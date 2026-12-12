@@ -1,0 +1,114 @@
+{
+  "1": {
+    "key": "G4",
+    "dynamic": "ff",
+    "order": [
+      "rail",
+      "seventh"
+    ]
+  },
+  "2": {
+    "key": "G5",
+    "dynamic": "mf",
+    "order": [
+      "rail",
+      "seventh"
+    ]
+  },
+  "3": {
+    "key": "D3",
+    "dynamic": "ff",
+    "order": [
+      "seventh",
+      "rail"
+    ]
+  },
+  "4": {
+    "key": "G6",
+    "dynamic": "pp",
+    "order": [
+      "seventh",
+      "rail"
+    ]
+  },
+  "5": {
+    "key": "D6",
+    "dynamic": "ff",
+    "order": [
+      "seventh",
+      "rail"
+    ]
+  },
+  "6": {
+    "key": "G2",
+    "dynamic": "mf",
+    "order": [
+      "rail",
+      "seventh"
+    ]
+  },
+  "7": {
+    "key": "D5",
+    "dynamic": "pp",
+    "order": [
+      "rail",
+      "seventh"
+    ]
+  },
+  "8": {
+    "key": "G3",
+    "dynamic": "pp",
+    "order": [
+      "rail",
+      "seventh"
+    ]
+  },
+  "9": {
+    "key": "D1",
+    "dynamic": "mf",
+    "order": [
+      "rail",
+      "seventh"
+    ]
+  },
+  "10": {
+    "key": "D2",
+    "dynamic": "pp",
+    "order": [
+      "rail",
+      "seventh"
+    ]
+  },
+  "11": {
+    "key": "D7",
+    "dynamic": "mf",
+    "order": [
+      "rail",
+      "seventh"
+    ]
+  },
+  "12": {
+    "key": "G1",
+    "dynamic": "ff",
+    "order": [
+      "rail",
+      "seventh"
+    ]
+  },
+  "13": {
+    "key": "D4",
+    "dynamic": "mf",
+    "order": [
+      "seventh",
+      "rail"
+    ]
+  },
+  "14": {
+    "key": "G7",
+    "dynamic": "ff",
+    "order": [
+      "seventh",
+      "rail"
+    ]
+  }
+}

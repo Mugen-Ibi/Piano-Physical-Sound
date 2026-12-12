@@ -6,7 +6,7 @@ import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, sosfiltfilt
 
-from acoustics import CACHE, iowa, read_results, suffix
+from acoustics import CACHE, add_subsets, appendix, iowa, read_results, suffix
 
 
 BANDS = ("wide", "sub", "mid", "high")
@@ -110,16 +110,14 @@ def self_test():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("names", nargs="*")
-    subset = parser.add_mutually_exclusive_group()
-    subset.add_argument("--validation", action="store_true")
-    subset.add_argument("--test-set", action="store_true")
+    add_subsets(parser)
     parser.add_argument("--details", action="store_true")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         self_test()
     elif args.names:
-        report(args.names, "-validation" if args.validation else "-test" if args.test_set else "",
+        report(args.names, appendix(args.validation, args.test_set, args.reserve),
                args.details)
     else:
         parser.error("provide one or more local run names")

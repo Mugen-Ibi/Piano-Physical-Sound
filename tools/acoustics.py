@@ -23,14 +23,30 @@ VELOCITIES = {"pp": 32, "mf": 76, "ff": 116}
 KEYS = [21, 23, 24, 33, 36, 45, 48, 57, 60, 69, 72, 81, 84, 93, 96, 105, 108]
 VALIDATION_KEYS = list(range(29, 102, 12))  # F1..F7
 TEST_KEYS = [base + step for base in range(24, 97, 12) for step in (2, 7)]  # D1..7, G1..7
+RESERVE_KEYS = [base + step for base in range(24, 97, 12) for step in (4, 11)]  # E1..7, B1..7
 AC_LISTEN = "A1 C2 A2 C3 A3 C4 A4 C5 A5 C6 A6 C7".split()
 TEST_LISTEN = "D1 G1 D2 G2 D3 G3 D4 G4 D5 G5 D6 G7".split()
+RESERVE_LISTEN = "E1 B1 E2 B2 E3 B3 E4 B4 E5 B5 E6 B6".split()
 
 
-def collection(validation=False, test_set=False):
-    keys = TEST_KEYS if test_set else (VALIDATION_KEYS if validation else KEYS)
+def add_subsets(parser):
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--validation", action="store_true", help="use F1 through F7")
+    group.add_argument("--test-set", action="store_true", help="use D1..7, G1..7")
+    group.add_argument("--reserve", action="store_true", help="use E1..7, B1..7")
+
+
+def appendix(validation, test_set=False, reserve=False):
+    if reserve:
+        return "-reserve"
+    return "-test" if test_set else ("-validation" if validation else "")
+
+
+def collection(validation=False, test_set=False, reserve=False):
+    keys = RESERVE_KEYS if reserve else TEST_KEYS if test_set else VALIDATION_KEYS if validation else KEYS
+    names = {0: "C", 2: "D", 4: "E", 5: "F", 7: "G", 9: "A", 11: "B"}
     for midi in keys:
-        key = {0: "C", 2: "D", 5: "F", 7: "G", 9: "A", 11: "B"}[midi % 12] + str(midi // 12 - 1)
+        key = names[midi % 12] + str(midi // 12 - 1)
         for dynamic, velocity in VELOCITIES.items():
             if midi != 21 or dynamic == "ff":  # A0 has only ff in the catalogue
                 yield midi, key, dynamic, velocity
@@ -179,9 +195,9 @@ def measure(rate, audio, midi):
     }
 
 
-def rows(label, fetch=False, executable=None, validation=False, test_set=False):
-    out = CACHE / suffix(label, validation, test_set)
-    for midi, key, dynamic, velocity in collection(validation, test_set):
+def rows(label, fetch=False, executable=None, validation=False, test_set=False, reserve=False):
+    out = CACHE / suffix(label, validation, test_set, reserve)
+    for midi, key, dynamic, velocity in collection(validation, test_set, reserve):
         if label == "iowa":
             fs, audio, checksum = iowa(key, dynamic, fetch)
         else:
@@ -211,10 +227,10 @@ def serialize(label, results):
                              for k,v in row.items()})
 
 
-def suffix(label, validation, test_set=False):
+def suffix(label, validation, test_set=False, reserve=False):
     if not re.fullmatch("[a-z][a-z0-9_-]{0,40}", label):
         raise ValueError("Use a short lowercase run name")
-    return label + ("-test" if test_set else ("-validation" if validation else ""))
+    return label + appendix(validation, test_set, reserve)
 
 
 def read_results(label):
@@ -309,18 +325,19 @@ def listening_dir(session):
     return CACHE / ("listen-" + suffix(session, False))
 
 
-def prepare_listening(run, session, test_set=False):
+def prepare_listening(run, session, test_set=False, reserve=False):
     """Make 12 randomized A/B pairs. Do not show the key to the listener."""
-    run = suffix(run, False, test_set)
+    run = suffix(run, False, test_set, reserve)
     folder = listening_dir(session)
     if folder.exists():
         raise FileExistsError("choose an unused listening session name")
     rng = secrets.SystemRandom()
-    lookup = {k: midi for midi, k, _, _ in collection(test_set=test_set)}
-    notes = list(zip(TEST_LISTEN if test_set else AC_LISTEN, ("pp", "mf", "ff") * 4, strict=True))
+    lookup = {k: midi for midi, k, _, _ in collection(test_set=test_set, reserve=reserve)}
+    selection = RESERVE_LISTEN if reserve else TEST_LISTEN if test_set else AC_LISTEN
+    notes = list(zip(selection, ("pp", "mf", "ff") * 4, strict=True))
     rng.shuffle(notes)
     keys = {}
-    sources = [read_results(label) for label in (suffix("iowa", False, test_set), run)]
+    sources = [read_results(label) for label in (suffix("iowa", False, test_set, reserve), run)]
     expected = [{(item["key"], item["dynamic"]): item["sha256"] for item in rows}
                 for rows in sources]
     for i, (key, dynamic) in enumerate(notes, start=1):
@@ -379,9 +396,7 @@ def score_listening(session):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    group = parser.add_mutually_exclusive_group()
-    group.add_argument("--validation", action="store_true", help="use F1 through F7")
-    group.add_argument("--test-set", action="store_true", help="use held-out D1..7, G1..7")
+    add_subsets(parser)
     parser.add_argument("--exe", type=Path, default=ROOT / "build" / "Release" / "atelier.exe")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--fetch", action="store_true", help="download or verify MIS prefixes")
@@ -393,9 +408,9 @@ def main():
     action.add_argument("--score", metavar="SESSION", help="score a completed listening session")
     args = parser.parse_args()
     if args.validation and (args.listen or args.score):
-        parser.error("use the default A/C trials or --test-set for D/G trials")
+        parser.error("use the default A/C trials, --test-set for D/G, or --reserve for E/B")
     if args.listen:
-        prepare_listening(*args.listen, test_set=args.test_set)
+        prepare_listening(*args.listen, test_set=args.test_set, reserve=args.reserve)
         return
     if args.score:
         score_listening(args.score)
@@ -403,7 +418,7 @@ def main():
     if args.self_test:
         check_estimator()
         return
-    selection = dict(validation=args.validation, test_set=args.test_set)
+    selection = dict(validation=args.validation, test_set=args.test_set, reserve=args.reserve)
     refname = suffix("iowa", **selection)
     if args.fetch:
         reference = list(rows("iowa", fetch=True, **selection))

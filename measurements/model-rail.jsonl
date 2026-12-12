@@ -1,0 +1,4 @@
+{"release_dbfs":-71.0884,"half_dbfs":-60.6508,"sustain_dbfs":-37.0867,"sostenuto_dbfs":-36.7876,"late_sostenuto_dbfs":-71.0884,"resonance_difference_db":-22.0186}
+{"rate":44100,"min_ff_pp_db":18.065,"inversions":0,"max_step_db":4.39156}
+{"rate":48000,"min_ff_pp_db":18.0274,"inversions":0,"max_step_db":4.39827}
+{"rate":96000,"min_ff_pp_db":17.9645,"inversions":0,"max_step_db":4.40001}
