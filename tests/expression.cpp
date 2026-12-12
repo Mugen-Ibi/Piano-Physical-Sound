@@ -3,6 +3,7 @@
 #include <array>
 #include <cmath>
 #include <iostream>
+#include <ranges>
 #include <stdexcept>
 #include <string_view>
 #include <vector>
@@ -96,7 +97,7 @@ Decay termination(Piano &p, int midi, int depth) {
 
 // Optional slow diagnostic. Check whether the velocity order survives the
 // nonlinear contact, and count local decreases between adjacent pedal depths.
-void sweep(Piano &p) {
+void sweep(Piano &p, const auto &keys) {
     constexpr int depths[]{0, 20, 30, 40, 45, 50, 55, 60, 62, 64, 66, 68, 70, 72, 76, 80, 84, 88, 92, 96, 104, 127};
     struct Window {
         double velocityStep = 180, pedalStep = 180;
@@ -106,7 +107,7 @@ void sweep(Piano &p) {
     };
     std::array<Window, 2> windows{};
     int strikes = 0;
-    for (int key : {24, 33, 43, 48, 55, 60, 62, 69, 75, 82, 88}) {
+    for (int key : keys) {
         std::array<std::array<double, 2>, std::size(depths)> previous{};
         for (int v : {24, 50, 76, 100, 127}) {
             for (size_t i = 0; i < previous.size(); ++i) {
@@ -161,10 +162,14 @@ void sweep(Piano &p) {
 int main(int argc, char **argv) try {
     Piano p(rate);
     if (argc == 2 && std::string_view(argv[1]) == "--sweep") {
-        sweep(p);
+        sweep(p, std::array{24, 33, 43, 48, 55, 60, 62, 69, 75, 82, 88});
         return 0;
     }
-    require(argc == 1, "usage: expression_test [--sweep]");
+    if (argc == 2 && std::string_view(argv[1]) == "--sweep-treble") {
+        sweep(p, std::views::iota(70, 89));
+        return 0;
+    }
+    require(argc == 1, "usage: expression_test [--sweep | --sweep-treble]");
     auto bass = termination(p, 24, 0);
     auto dry = termination(p, 55, 0);
     auto part = termination(p, 55, 64);
