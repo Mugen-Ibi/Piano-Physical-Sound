@@ -1,0 +1,328 @@
+{
+  "engine": "Atelier 0.4.0, defaults, 48 kHz stereo, commit 7173050",
+  "recordings": {
+    "moonlight-iii.mid": "f022f45035c99cc411bbd2412299450d5f69466048e2e863e453b1b9ff9f11ac",
+    "moonlight-iii.wav": "c79c272974d167c7b0314f5a0442972de333c59a56c1005f4ab3c3cd9da0a259"
+  },
+  "ffmpeg_ebur128": {
+    "integrated_LUFS": -25.0,
+    "LRA_LU": 10.2,
+    "true_peak_dBTP": -4.8
+  },
+  "repertoire": {
+    "events": 37852,
+    "max_error_ms": 0.11052
+  },
+  "balance": "K-weighted stereo energy in dB, foreground render minus remaining voices render, averaged by printed measure (first pass). Not additive.",
+  "foreground": [
+    "ascent",
+    "ornament",
+    "cantus",
+    "tenor",
+    "cadenza",
+    "roll"
+  ],
+  "takes": {
+    "A": {
+      "score_sha256": "44df816df686c646ad2fc2cde3e9b1df0b6d2f23211be8ead1ef4d9e5e9d57a5",
+      "mean_of_bar_differences_dB": {
+        "21-24": -1.34,
+        "43-48": -2.97,
+        "76-83": 5.09,
+        "172-175": -3.96
+      },
+      "peak_dBFS": {
+        "33": -6.21,
+        "50": -7.7,
+        "52": -6.24,
+        "129": -6.27,
+        "133": -5.87,
+        "165": -5.08,
+        "201": -4.38
+      },
+      "rms_dBFS": {
+        "19": -31.95,
+        "20": -24.82,
+        "21": -33.1,
+        "63": -31.46,
+        "64": -22.4,
+        "76": -31.92,
+        "189": -44.34,
+        "190": -46.23
+      },
+      "adagio_seconds": 9.542,
+      "last_bar_K_weighted_stereo_energy_dB_by_quarter": [
+        -14.5,
+        -24.5,
+        -53.4,
+        -81.5
+      ]
+    },
+    "B": {
+      "score_sha256": "520a29021b81fc694276f8c0d7cf869b7b45ad6b654088232634c43fd2d24d8c",
+      "mean_of_bar_differences_dB": {
+        "21-24": 0.97,
+        "43-48": -1.22,
+        "76-83": 3.33,
+        "172-175": -2.19
+      },
+      "peak_dBFS": {
+        "33": -6.14,
+        "50": -8.04,
+        "52": -7.49,
+        "129": -6.51,
+        "133": -5.94,
+        "165": -4.91,
+        "201": -4.97
+      },
+      "rms_dBFS": {
+        "19": -31.66,
+        "20": -28.07,
+        "21": -32.85,
+        "63": -32.22,
+        "64": -25.52,
+        "76": -31.88,
+        "189": -42.81,
+        "190": -44.46
+      },
+      "adagio_seconds": 7.594,
+      "last_bar_K_weighted_stereo_energy_dB_by_quarter": [
+        -15.1,
+        -24.6,
+        -47.6,
+        -79.1
+      ]
+    },
+    "C": {
+      "score_sha256": "8bca837fdde27233f75c684dffd84003c8e51a8faea7bdd2f15f4b2c928d5e2b",
+      "mean_of_bar_differences_dB": {
+        "21-24": 0.97,
+        "43-48": -1.32,
+        "76-83": 3.33,
+        "172-175": -2.52
+      },
+      "peak_dBFS": {
+        "33": -6.14,
+        "50": -11.56,
+        "52": -10.42,
+        "129": -6.51,
+        "133": -5.94,
+        "165": -4.91,
+        "201": -4.96
+      },
+      "rms_dBFS": {
+        "19": -31.68,
+        "20": -28.35,
+        "21": -32.85,
+        "63": -32.43,
+        "64": -26.32,
+        "76": -31.88,
+        "189": -42.81,
+        "190": -44.46
+      },
+      "adagio_seconds": 7.594,
+      "last_bar_K_weighted_stereo_energy_dB_by_quarter": [
+        -15.1,
+        -24.3,
+        -34.5,
+        -72.9
+      ]
+    },
+    "D": {
+      "score_sha256": "6c2ab5401b68169c003c562c6ce63f2342bff399f90c3ad65f507e085f6acded",
+      "mean_of_bar_differences_dB": {
+        "21-24": 0.97,
+        "43-48": -1.32,
+        "76-83": 3.33,
+        "172-175": -2.52
+      },
+      "peak_dBFS": {
+        "33": -5.99,
+        "50": -12.56,
+        "52": -10.91,
+        "129": -5.26,
+        "133": -3.68,
+        "165": -4.91,
+        "201": -4.79
+      },
+      "rms_dBFS": {
+        "19": -31.68,
+        "20": -28.35,
+        "21": -32.85,
+        "63": -32.05,
+        "64": -25.8,
+        "76": -31.88,
+        "189": -43.1,
+        "190": -44.64
+      },
+      "adagio_seconds": 8.173,
+      "last_bar_K_weighted_stereo_energy_dB_by_quarter": [
+        -15.1,
+        -24.3,
+        -34.5,
+        -72.9
+      ]
+    },
+    "E": {
+      "score_sha256": "cc38d309a69550d0d62bbbcffbaa7be61d5055054f888f42f823d22731bcb08f",
+      "mean_of_bar_differences_dB": {
+        "21-24": 0.97,
+        "43-48": -1.32,
+        "76-83": 3.33,
+        "172-175": -2.52
+      },
+      "peak_dBFS": {
+        "33": -6.64,
+        "50": -12.56,
+        "52": -10.91,
+        "129": -6.88,
+        "133": -6.66,
+        "165": -4.91,
+        "201": -4.79
+      },
+      "rms_dBFS": {
+        "19": -31.68,
+        "20": -28.35,
+        "21": -32.85,
+        "63": -32.05,
+        "64": -25.8,
+        "76": -31.88,
+        "189": -43.1,
+        "190": -44.64
+      },
+      "adagio_seconds": 8.173,
+      "last_bar_K_weighted_stereo_energy_dB_by_quarter": [
+        -15.1,
+        -24.3,
+        -34.5,
+        -72.9
+      ]
+    }
+  },
+  "blind_A_C": {
+    "start_measures": [
+      1,
+      20,
+      43,
+      49,
+      61,
+      76,
+      172,
+      188,
+      197,
+      131
+    ],
+    "end_measures": [
+      5,
+      24,
+      47,
+      53,
+      65,
+      80,
+      176,
+      191,
+      201,
+      136
+    ],
+    "first_in_pair": "CAACACACAC",
+    "preference": "AACCACCAC-",
+    "confidence": "LLHMMMMLML"
+  },
+  "cc64": {
+    "description": "Unweighted stereo RMS dBFS, CC64 omitted vs final. CC67 kept. All 25 printed sf/pedal pairs.",
+    "mean_final_sixteenth": [
+      -38.374,
+      -31.531
+    ],
+    "mean_next_first_sixteenth": [
+      -32.422,
+      -32.148
+    ],
+    "min_max_change_final_sixteenth_dB": [
+      5.01,
+      8.47
+    ],
+    "bar_165_beat_3": [
+      -36.087,
+      -31.22
+    ],
+    "bar_201_beat_2": [
+      -50.667,
+      -27.176
+    ]
+  },
+  "comparison_wav": [
+    {
+      "take": "without64",
+      "from": 1,
+      "to": 2,
+      "seconds": 0.0
+    },
+    {
+      "take": "E",
+      "from": 1,
+      "to": 2,
+      "seconds": 3.73
+    },
+    {
+      "take": "A",
+      "from": 21,
+      "to": 24,
+      "seconds": 8.043
+    },
+    {
+      "take": "E",
+      "from": 21,
+      "to": 24,
+      "seconds": 14.999
+    },
+    {
+      "take": "A",
+      "from": 43,
+      "to": 46,
+      "seconds": 22.538
+    },
+    {
+      "take": "E",
+      "from": 43,
+      "to": 46,
+      "seconds": 29.062
+    },
+    {
+      "take": "A",
+      "from": 76,
+      "to": 79,
+      "seconds": 36.223
+    },
+    {
+      "take": "E",
+      "from": 76,
+      "to": 79,
+      "seconds": 43.095
+    },
+    {
+      "take": "without64",
+      "from": 164,
+      "to": 165,
+      "seconds": 50.549
+    },
+    {
+      "take": "E",
+      "from": 164,
+      "to": 165,
+      "seconds": 55.942
+    },
+    {
+      "take": "A",
+      "from": 197,
+      "to": 201,
+      "seconds": 61.919
+    },
+    {
+      "take": "E",
+      "from": 197,
+      "to": 201,
+      "seconds": 70.981
+    }
+  ]
+}

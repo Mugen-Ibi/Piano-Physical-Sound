@@ -57,6 +57,17 @@ def main():
                 partial = sum(length for length, value in spans if 0 < value < 127 and pedal["cc"] != 66)
                 check(abs(pedal["engagedSeconds"] - down) < .0001, "pedal down time")
                 check(abs(pedal["intermediateSeconds"] - partial) < .0001, "partial pedal time")
+            if name == "moonlight-iii":
+                check(score["notes"] == 6532 and score["warningCount"] == 0, "incomplete finale")
+                # Exposition repeat, development, return, coda, cadenza, Adagio, Tempo I.
+                beats = {s["beat"] for s in score["sections"]}
+                check({256, 512, 660, 888, 1000, 1016, 1024} <= beats, "finale form")
+                check(score["pedals"][0]["positions"] >= 80 and score["pedals"][2]["positions"] >= 40,
+                      "lost continuous pedal motion")
+                voices = {v["name"]: v for v in score["voices"]}
+                for voice in ("cantus", "tenor"):
+                    check(voices[voice]["meanVelocity"] > voices["figures"]["meanVelocity"] + 15,
+                          "melody obscured by accompaniment")
             if name in {"platform", "spindle", "tide", "tram", "prism"}:
                 check(score["pedals"][0]["positions"] >= 10, "missing continuous sustain")
                 low, high = score["velocity"]

@@ -52,5 +52,5 @@ install(TARGETS Piano atelier RUNTIME DESTINATION .)
 install(DIRECTORY examples docs measurements src tests DESTINATION . PATTERN "__pycache__" EXCLUDE)
 install(FILES tools/acoustics.py tools/attack.py tools/evolution.py tools/onset.py tools/fit_board.py tools/second_piano.py tools/partial_motion.py tools/compare_listening.py
               tools/paired.py tools/instruments.py tools/treble.py tools/masked.py tools/longitudinal.py
-              tools/velocity.py tools/audition.html DESTINATION tools)
+              tools/velocity.py tools/audition.html tools/moonlight.py tools/moonlight_audit.py DESTINATION tools)
 install(FILES README.md CMakeLists.txt DESTINATION .)
