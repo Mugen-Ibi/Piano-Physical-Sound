@@ -1,4 +1,5 @@
 #include "piano.h"
+#include "strings.h"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -26,9 +27,9 @@ double level(const Audio &a) {
     }
     return 10 * std::log10(energy / a.size() + 1e-18);
 }
-// Stereo energy below F1 during and after the blow. Sum the two powers
-// separately so a spatial phase difference cannot erase an impact.
-double impactShare(const Audio &a, int rate, int startMs, int endMs) {
+// Sum the two powers separately so a spatial phase difference cannot
+// erase the energy in a frequency band.
+double bandShare(const Audio &a, int rate, int startMs, int endMs, double low, double high) {
     int start = rate * startMs / 1000, n = rate * endMs / 1000 - start;
     constexpr double tau = 2 * std::numbers::pi;
     double band = 0, total = 0;
@@ -38,7 +39,7 @@ double impactShare(const Audio &a, int rate, int startMs, int endMs) {
             window[i] = a[2 * (start + i) + ch] * (.5 - .5 * std::cos(tau * i / n));
             total += window[i] * window[i];
         }
-        for (int bin = (810 * n + rate - 1) / rate; bin * rate < 1120 * n; ++bin) {
+        for (int bin = int(std::ceil(low * n / rate)); double(bin) * rate < high * n; ++bin) {
             double re = 0, im = 0;
             for (int i = 0; i < n; ++i) {
                 double angle = tau * bin * i / n;
@@ -126,13 +127,31 @@ int main() try {
               << ",\"resonance_difference_db\":" << induced << "}\n";
     for (int rate : {44100, 48000, 96000}) {
         piano::Piano q(rate);
+        // In this bass bichord the sum frequency is clear of H27 and H28.
+        // Lock its level and the nearby strike node independently of tuning.
+        constexpr int bassKey = 29;
+        q.noteOn(bassKey, 102);
+        auto bass = take(q, rate, 137);
+        q.reset();
+        q.noteOn(bassKey, 102);
+        require(bass == take(q, rate, 64), "bass reset or block size");
+        auto mode = [](int n) {
+            using namespace piano::physics;
+            return partial(fundamental(bassKey), stiffness(bassKey), n);
+        };
+        double sumHz = mode(13) + mode(15);
+        double axial = bandShare(bass, rate, 60, 860, sumHz - 5, sumHz + 5);
+        double node = bandShare(bass, rate, 60, 860, mode(8) - 5, mode(8) + 5);
+        std::cout << "{\"rate\":" << rate << ",\"sum_13_15_db\":" << axial
+                  << ",\"wound_h8_db\":" << node << "}\n";
+        require(axial > -25 && axial < -5 && node < -24 && node > -50, "wound bass spectrum");
         double knock = 0, sustain = 0;
         for (int key : {93, 96, 101, 104, 108}) {
             q.reset();
             q.noteOn(key, 102);
             auto strike = take(q, rate * 12 / 100, 37);
-            knock += impactShare(strike, rate, 0, 25) / 5;
-            sustain += impactShare(strike, rate, 60, 120) / 5;
+            knock += bandShare(strike, rate, 0, 25, 810, 1120) / 5;
+            sustain += bandShare(strike, rate, 60, 120, 810, 1120) / 5;
             q.reset();
             q.noteOn(key, 102);
             require(strike == take(q, rate * 12 / 100), "treble reset or block size");

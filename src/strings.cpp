@@ -3,6 +3,7 @@
 
 namespace piano::physics {
 namespace {
+constexpr int firstTrichord = 41;
 #ifdef ATELIER_WIDE
 using V = __m256;
 constexpr int lanes = 8;
@@ -102,6 +103,10 @@ struct Axial {
         if (k >= 60)
             return;
         float ratio = curve(k, {17.1f, 15.7f, 13.9f, 13.2f, 13.f, 13.f, 13.f, 13.f, 13.f});
+        // The second axial mode lies close to f13 + f15 in the low
+        // bass. Relax this constraint across the winding transition.
+        const float wound = 1 - ease((k - 31.f) / 10.f);
+        ratio = mix(ratio, 14.08f, wound);
         float cT = 2 * f * length;
         float ea = tension * ratio * ratio;
         scale = .041f * trim * ea / (8 * cT * cT) * strings * unit((60.f - k) / 6.f) *
@@ -123,15 +128,25 @@ struct Axial {
             groups = i / lanes + 1;
         }
         for (int j = 1; j <= 3; ++j) {
-            float hz = f * ratio * j * (1 + .014f * std::sin(1.5f * j + .29f * k));
+            float hz = f * ratio * j * (1 + .014f * std::sin(1.5f * j + .29f * k) * (1 - wound));
             if (hz > 11000.f)
                 continue;
             float angle = 2 * pi * hz * dt;
-            float r = std::exp(-(44.f + .014f * hz) * dt);
+            float r = std::exp(-(44.f + .014f * hz) * dt * mix(1.f, .56f, wound));
             s.m128_f32[j] = r * std::sin(angle);
             c.m128_f32[j] = r * std::cos(angle);
             gain.m128_f32[j] = (j % 2 ? -1.f : 1.f) * angle / (1 + hz / 3300.f);
+            gain.m128_f32[j] *= 1 + .6f * (1 - ease((k - 26.f) / 5.f));
         }
+    }
+    void strike(int k, float vh) {
+        if (k >= 44)
+            return;
+        // Approximate the initial strain impulse missing from the truncated
+        // modal sum. The same three modes then follow the transverse motion.
+        const float impulse = 3.84f * (1 + .79f * (1 - ease((k - 23.f) / 7.f))) *
+                              std::pow(.25f * vh, 1.8f) * (1 - ease((k - 35.f) / 9.f));
+        speed = _mm_add_ps(speed, _mm_mul_ps(_mm_set1_ps(impulse), _mm_setr_ps(0, .45f, -1.f, .42f)));
     }
     void clear() {
         q = speed = _mm_setzero_ps();
@@ -228,7 +243,7 @@ struct Key {
         speeds = hammerSpeeds(k);
         dt = 1 / rate;
         float f = fundamental(k), b = stiffness(k), t = (k - 21) / 87.f;
-        strings = k < 29 ? 1 : k < 41 ? 2 : 3;
+        strings = k < 29 ? 1 : k < firstTrichord ? 2 : 3;
         damperState->alwaysOpen = k >= 89;
         // The short treble wires approach the right side of the player.
         // Compensate for energy shared with the central frame and plate.
@@ -263,6 +278,9 @@ struct Key {
         detune *= 1 - .15f * middleRegister;
         detune *= .68f + .32f * ease((k - 41.f) / 12.f);
         float point = .137f - .051f * t * t;
+        // Close to, but not exactly on, the node of the eighth partial.
+        if (k < 50)
+            point = mix(.1226f, point, ease((k - 37.f) / 13.f));
         // Move the contact node off the eighth partial near middle C.
         point -= .0047f * ease((k - 53.f) / 8.f) * (1 - ease((k - 71.f) / 12.f));
         float trim = curve(k, {.146f, .183f, .186f, .225f, .265f, .23f, .21f, .163f, .14f});
@@ -284,6 +302,7 @@ struct Key {
         voicing -= 1.15f * ease((k - 50.f) / 10.f) * (1 - ease((k - 65.f) / 6.f));
         const float tip = ease((k - 98.f) / 9.f);
         voicing += 3.4f * tip;
+        voicing += 1.4f * (1 - ease((k - 21.f) / 6.f));
         trim *= std::exp2(voicing / 6.0206f);
         axial.init(k, f, b, length, tension, strings, trim, dt);
         for (int n = 1; n <= 96; ++n) {
@@ -341,6 +360,7 @@ struct Key {
             bridge *= 1 - .46f * ease((k - 26.f) / 16.f) * (1 - ease((k - 67.f) / 7.f));
             bridge += 3.5f * shortWire + 2.2f * shortWire * (1 - ease((k - 84.f) / 4.f));
             loss += .52f * shortWire;
+            loss -= .1f * ease((k - 23.f) / 6.f) * (1 - ease((k - 43.f) / 6.f));
             if (n == 1)
                 bridge *= 1 - .1f * middleRegister;
             if (n >= 3)
@@ -456,6 +476,16 @@ struct Key {
                 lane(z.pickup, i) *= 1 - .12f * second;
             if (n == 3 || n == 4)
                 lane(z.pickup, i) *= 1 - .22f * lower;
+            if (k < 50) {
+                // Broad residual mobility of the bass bridge, in octaves.
+                auto bell = [fn](float freq, float spread) {
+                    float d = std::log2(fn / freq) / spread;
+                    return std::exp(-.5f * d * d);
+                };
+                float wound = 1 - ease((k - 41.f) / 9.f);
+                float color = 3.8f * bell(102.f, .266f) - 2.4f * bell(320.f, .59f);
+                lane(z.pickup, i) *= std::exp2(wound * color / 6.0206f);
+            }
             float pickup = lane(z.pickup, i);
             // The distributed plate replaces part of the local pickup. Undo
             // its smooth coloration and part of the upper-frequency rolloff
@@ -487,6 +517,7 @@ struct Key {
                           .11f * std::cos(.011f * fn)) *
                 std::cos(.49f * (n - 1)) * (1 - cross);
             lane(z.side, i) *= 1 + .16f * ease((k - 76.f) / 5.f) * (1 - ease((k - 91.f) / 6.f));
+            lane(z.side, i) *= 1 - .09f * (1 - ease((k - 38.f) / 9.f));
             lane(z.basePickup, i) = lane(z.pickup, i);
             lane(z.baseHPickup, i) = lane(z.hPickup, i);
             lane(z.baseSide, i) = lane(z.side, i);
@@ -525,6 +556,7 @@ struct Key {
         const int slot = int(velocity);
         float speed = mix(speeds[slot], speeds[std::min(slot + 1, 127)], velocity - slot);
         vh = speed * (1 - mix(.12f, .24f, pressure) * soft);
+        axial.strike(midi, vh);
         damperState->held = true;
         liftFromKey = 1;
         // A grand's action shifts across the unison. Apply the same weights
@@ -559,6 +591,8 @@ struct Key {
         // either end of the dynamic range or recolouring held notes.
         exponent += .29f * ease((midi - 54.f) / 10.f) * (1 - ease((midi - 71.f) / 8.f)) *
                     ease((velocity - 25.f) / 38.f) * (1 - ease((velocity - 76.f) / 28.f));
+        exponent += 4.f / 6.0206f * (1 - ease((midi - 33.f) / 10.f)) *
+                    ease((velocity - 32.f) / 35.f) * (1 - ease((velocity - 76.f) / 23.f));
         targetTransmission = std::exp2(exponent - .65f * soft) - 1;
         if (life) {
             // A soft restrike cannot recolour all of a still-ringing forte.
@@ -808,7 +842,9 @@ struct Key {
 
 struct Bank final : Strings {
     std::array<Key, 88> keys{};
+    __m128 delay[8]{}, pole{};
     explicit Bank(int rate) {
+        pole = _mm_set1_ps(std::exp(-2 * pi * 160.f / rate));
         for (int i = 0; i < 88; ++i) {
             keys[i].damperState = &dampers[i];
             keys[i].init(i + 21, float(rate));
@@ -817,12 +853,34 @@ struct Bank final : Strings {
     void reset() override {
         for (auto &k : keys)
             k.reset();
+        for (auto &d : delay)
+            d = _mm_setzero_ps();
     }
     float strike(int key, float velocity, float soft, float brightness) override {
         return keys[key].strike(velocity, soft, brightness);
     }
+    // First-order all-pass sections spread the low-frequency arrival
+    // without changing steady-state gain or relative phase across paths.
+    void disperse(float *l, float *r, int n, float *bass, float *longBridge) {
+        for (int i = 0; i < n; ++i) {
+            __m128 x = _mm_setr_ps(l[i], r[i], bass[i], longBridge[i]);
+            for (auto &d : delay) {
+                __m128 y = _mm_sub_ps(d, _mm_mul_ps(x, pole));
+                d = _mm_add_ps(x, _mm_mul_ps(y, pole));
+                x = y;
+            }
+            l[i] = x.m128_f32[0];
+            r[i] = x.m128_f32[1];
+            bass[i] = x.m128_f32[2];
+            longBridge[i] = x.m128_f32[3];
+        }
+    }
     void block(float *l, float *r, int n, const float *lift, float *bass, float *longBridge) override {
-        for (auto &key : keys)
+        for (auto &key : keys) {
+            // At this point only single and double courses have accumulated.
+            // Process the tail even when every bass key has gone quiet.
+            if (key.midi == firstTrichord)
+                disperse(l, r, n, bass, longBridge);
             if (key.life > 0) {
                 switch (key.strings) {
                 case 1:
@@ -836,6 +894,7 @@ struct Bank final : Strings {
                     break;
                 }
             }
+        }
     }
 };
 } // namespace

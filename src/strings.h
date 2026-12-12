@@ -53,7 +53,8 @@ struct Strings {
     virtual ~Strings() = default;
     virtual void reset() = 0;
     virtual float strike(int key, float velocity, float soft, float brightness) = 0;
-    // One value per sample, shared with the passive resonators.
+    // One value per sample, shared with the passive resonators. All four
+    // output buffers (l, r and both bridges) must start at zero.
     virtual void block(float *l, float *r, int n, const float *lift, float *bass, float *longBridge) = 0;
 };
 std::unique_ptr<Strings> makeSSE(int rate);
