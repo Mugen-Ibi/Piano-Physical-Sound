@@ -214,7 +214,7 @@ struct Key {
     int count{}, strings{}, midi{};
     float dt{}, mass{}, hardness{}, power{}, dtInvMass{}, pan{}, dampRate{}, treble{}, hysteresis{};
     // Broad, short-lived response near the first transverse mode.
-    float ax{}, av{}, ac{}, as{}, attackPickup{}, extraLoss{};
+    float ax{}, av{}, ac{}, as{}, attackPickup{}, extraLoss{}, stretchGain{};
     float xh{}, vh{}, stiffnessN{}, compression{}, compliance{}, pedalLoss{}, quiet{}, across{};
     float bassShare{}, bridgeDrive{}, excursionScale{}, slideLoss{};
     float liftFromKey{}, fallStep{}, motion{}, normalCompliance[3]{}, contactWeight[3]{};
@@ -278,10 +278,12 @@ struct Key {
         // present as the decay shortens. Use one trim at every dynamic.
         float voicing = curve(k, {1.3f, -.3f, -1.1f, -1.2f, .1f, 6.8f, 7.2f, 9.6f, 9.6f});
         if (k == 91 || k == 105)
-            voicing -= 1.1f;
+            voicing -= k == 91 ? 1.35f : 1.1f;
         if (k == 92 || k == 104)
             voicing += 1.1f;
         voicing -= 1.15f * ease((k - 50.f) / 10.f) * (1 - ease((k - 65.f) / 6.f));
+        const float tip = ease((k - 98.f) / 9.f);
+        voicing += 3.4f * tip;
         trim *= std::exp2(voicing / 6.0206f);
         axial.init(k, f, b, length, tension, strings, trim, dt);
         for (int n = 1; n <= 96; ++n) {
@@ -312,6 +314,10 @@ struct Key {
             cross *= 1 - .136f * unit((k - 53.f) / 8.f) * unit((76.f - k) / 6.f);
             float shape = std::sin(pi * n * point) * std::exp(-.5f * std::pow(pi * width * n, 2.f));
             float proj = shape / (2 * pi * fn * strings);
+            // Reduce persistent motion just above the damper break. Use
+            // the same fraction for contact compliance and radiation.
+            if (n == 1)
+                cross *= 1 - .42f * ease((k - 89.f) / 4.f) * (1 - ease((k - 96.f) / 4.f));
             lane(z.shape, i) = proj * (1 - cross);
             lane(z.impulse, i) = shape * dtInvMass;
             // Amplitude loss in s^-1. High partials have shorter lifetimes.
@@ -367,8 +373,14 @@ struct Key {
             slowRate += .64f * shortWire + .47f * ease((k - 68.f) / 10.f) * (1 - ease((k - 80.f) / 6.f));
             if (n >= 3)
                 slowRate += .49f * middleRegister;
-            if (n == 1)
+            if (n == 1) {
                 slowRate *= 1 - .4f * middleRegister;
+                // The measured late F1 survives longer in the lower
+                // treble, but loses energy much faster near the top.
+                slowRate += .37f * ease((k - 92.f) / 14.f) -
+                            .13f * ease((k - 76.f) / 5.f) * (1 - ease((k - 85.f) / 8.f));
+                slowRate += .45f * ease((k - 102.f) / 6.f);
+            }
             float hr = std::exp(-dt * ((slowRate + .115f * waistLoss + .142f * centerLoss) *
                                            (1 - .12f * uppers - .20f * ring) +
                                        .00029f * (fn - f)));
@@ -454,11 +466,17 @@ struct Key {
             if (n == 1)
                 lane(z.bridgeRatio, i) *= 1 - .30f * ease((fn - 1950.f) / 1150.f);
             if (n == 1 && shortString > 0) {
+                // Second-order extension of the fundamental in common motion.
+                stretchGain = 4.1f * pickup * pickup * ease((k - 91.f) / 4.f) *
+                              (1 - .82f * ease((k - 98.f) / 5.f));
                 float angle = 2 * pi * (fn + 3.5f) * dt;
-                float decay = std::exp(-dt * 44.f);
+                float decay = std::exp(-dt * (44.f + 28.f * tip));
                 ac = decay * std::cos(angle);
                 as = decay * std::sin(angle);
                 attackPickup = pickup * strings * shortString * (.35f + .94f * ease((k - 84.f) / 16.f));
+                float shoulderLoss = ease((k - 76.f) / 4.f) * (1 - ease((k - 86.f) / 8.f));
+                attackPickup *= 1 - .29f * ease((k - 82.f) / 8.f) * (1 - ease((k - 94.f) / 6.f));
+                attackPickup *= (1 - .8f * shoulderLoss) * (1 + 1.61f * tip);
             }
             lane(z.pickup, i) *= 1 - cross;
             if (n == 1)
@@ -468,6 +486,7 @@ struct Key {
                 pickup * (.42f + .16f * ease((k - 38.f) / 20.f) + .31f * ease((k - 62.f) / 21.f) +
                           .11f * std::cos(.011f * fn)) *
                 std::cos(.49f * (n - 1)) * (1 - cross);
+            lane(z.side, i) *= 1 + .16f * ease((k - 76.f) / 5.f) * (1 - ease((k - 91.f) / 6.f));
             lane(z.basePickup, i) = lane(z.pickup, i);
             lane(z.baseHPickup, i) = lane(z.hPickup, i);
             lane(z.baseSide, i) = lane(z.side, i);
@@ -717,6 +736,16 @@ struct Key {
         }
         if (axial.groups)
             separate += axial.run();
+        if constexpr (S == 3) {
+            // Re[(u+iv)^2] rejects DC and retains the sum frequencies
+            // of the three wires, distinct from the stiff second partial.
+            if (stretchGain > 0) {
+                auto &z = g[0];
+                float u = lane(z.x[0], 0) + lane(z.x[1], 0) + lane(z.x[2], 0);
+                float v = lane(z.v[0], 0) + lane(z.v[1], 0) + lane(z.v[2], 0);
+                separate += stretchGain * (u * u - v * v);
+            }
+        }
         bridgeDrive = sum(drive) + separate;
         return sum(out) + separate;
     }

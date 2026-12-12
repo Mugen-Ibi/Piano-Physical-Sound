@@ -68,7 +68,11 @@ def main():
                 for voice in ("cantus", "tenor"):
                     check(voices[voice]["meanVelocity"] > voices["figures"]["meanVelocity"] + 15,
                           "melody obscured by accompaniment")
-            if name in {"platform", "spindle", "tide", "tram", "prism"}:
+            if name == "steps":
+                check(score["warningCount"] == 0 and score["notes"] == 66, "treble study")
+                check([v for _, kind, key, v in before if kind == 1 and key == 108] == [106],
+                      "missing C8 climax")
+            if name in {"platform", "spindle", "tide", "tram", "prism", "steps"}:
                 check(score["pedals"][0]["positions"] >= 10, "missing continuous sustain")
                 low, high = score["velocity"]
                 check(high - low >= 45, "missing dynamic contrast")
@@ -81,7 +85,7 @@ def main():
                     elif a == 66 and b >= 64:
                         captured.append(sorted(held))
                 expected = {"platform": [[51], [39]], "tide": [[33], [33]],
-                            "tram": [[41]], "spindle": [], "prism": [[49]]}
+                            "tram": [[41]], "spindle": [], "prism": [[49]], "steps": []}
                 check(captured == expected[name], f"sostenuto targets {captured}")
                 if name == "prism":
                     first = [e[2:] for e in before if e[1] == 1 and abs(e[0] - .024) < 1e-7]

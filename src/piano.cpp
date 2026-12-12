@@ -83,17 +83,42 @@ struct Frame {
     V x{}, v{}, c{}, s{}, side{}, level{};
     void tune(int i, float f, float dt) {
         float loss = f < 1200 ? 5.45f + .017f * f : 2.7f + .00035f * f;
+        tune(i, f, dt, loss, 1 / std::sqrt(1 + f * f / 270000.f), .73f * std::sin(.021f * f));
+    }
+    void tune(int i, float f, float dt, float loss, float gain, float width) {
         float a = std::exp(-dt * loss);
         c.m128_f32[i] = a * std::cos(2 * pi * f * dt);
         s.m128_f32[i] = a * std::sin(2 * pi * f * dt);
-        side.m128_f32[i] = .73f * std::sin(.021f * f);
-        level.m128_f32[i] = 1 / std::sqrt(1 + f * f / 270000.f);
+        side.m128_f32[i] = width;
+        level.m128_f32[i] = gain;
     }
     V next() {
         V q = _mm_add_ps(_mm_mul_ps(c, x), _mm_mul_ps(s, v));
         v = _mm_sub_ps(_mm_mul_ps(c, v), _mm_mul_ps(s, x));
         x = q;
         return _mm_mul_ps(v, level);
+    }
+};
+// Short treble impact radiated by the action and adjacent board.
+// Two rotations in opposition let each band build up over several ms.
+struct Impact {
+    Frame ring, rise;
+    void tune(int i, float f, float weight, float dt) {
+        const float loss = 85.f + 145.f * ease((f - 1450.f) / 1900.f);
+        const float side = -.47f * std::sin(.014f * f);
+        ring.tune(i, f, dt, loss, weight, side);
+        rise.tune(i, f, dt, loss * 4.f, weight, side);
+    }
+    void excite(int first, int k, float kick) {
+        for (int i = 0; i < 4; ++i) {
+            int j = first + i + 1;
+            float at = .087f * j * (k - 74) + 1.31f * j * j;
+            float x = kick * std::sin(at), v = kick * std::cos(at);
+            ring.x.m128_f32[i] += x;
+            rise.x.m128_f32[i] += x;
+            ring.v.m128_f32[i] += v;
+            rise.v.m128_f32[i] += v;
+        }
     }
 };
 struct Delay {
@@ -155,6 +180,8 @@ struct Piano::Model {
     std::array<Pole, 36> board{};
     std::array<Pole, 12> actionModes{};
     std::array<Frame, 8> frame{};
+    std::array<Impact, 2> impact{};
+    int impactFrames{};
     std::array<float, 88> releaseStrength{};
     std::array<Delay, 3> diffuse{};
     std::array<Delay, 4> flexure{};
@@ -202,6 +229,10 @@ struct Piano::Model {
                                      841, 957, 1327, 1489, 1578, 1678, 1778, 2111, 2457, 3041};
         for (int i = 0; i < 32; ++i)
             frame[i / 4].tune(i % 4, frameHz[i], dt);
+        constexpr float attackHz[] = {941, 997, 1181, 1393, 1651, 2183, 2897, 3671};
+        constexpr float weights[] = {.83f, .71f, .36f, .30f, .27f, .60f, .48f, .54f};
+        for (int i = 0; i < 8; ++i)
+            impact[i / 4].tune(i % 4, attackHz[i], weights[i], dt);
     }
     void reset() {
         strings->reset();
@@ -212,6 +243,9 @@ struct Piano::Model {
             p.x = p.v = 0;
         for (auto &p : frame)
             p.x = p.v = _mm_setzero_ps();
+        impactFrames = 0;
+        for (auto &p : impact)
+            p.ring.x = p.ring.v = p.rise.x = p.rise.v = _mm_setzero_ps();
         for (auto &bank : sympathetic)
             for (auto &p : bank)
                 p.x = p.v = _mm_setzero_ps();
@@ -327,6 +361,19 @@ struct Piano::Model {
             left -= dcL;
             right -= dcR;
             room.process(left, right, 1.30f * returnLevel);
+            // Near-field path. Sending the impact through the diffuse
+            // room produced an excessive 1 kHz tail at 60–120 ms.
+            if (impactFrames > 0) {
+                --impactFrames;
+                V strike = _mm_setzero_ps(), offAxis = strike;
+                for (auto &p : impact) {
+                    V a = _mm_sub_ps(p.ring.next(), p.rise.next());
+                    strike = _mm_add_ps(strike, a);
+                    offAxis = _mm_add_ps(offAxis, _mm_mul_ps(a, p.ring.side));
+                }
+                left += sum(strike) + sum(offAxis);
+                right += sum(strike) - sum(offAxis);
+            }
             gain += dt * 240 * (params.gain - gain);
             // Preserve the crest of fortissimo chords after adding the two
             // plate paths. Fixed headroom, independent of notes and history.
@@ -369,6 +416,14 @@ void Piano::noteOn(int k, int v) {
     const float kick = curve(k, {.0002f, .00028f, .00053f, .00158f, .0021f, .0041f, .0062f, .0115f, .015f}) *
                        std::pow(speed, .82f - .085f * unit((k - 94.f) / 14.f));
     const float highWire = ease((k - 85.f) / 16.f);
+    if (k > 80) {
+        const float impulse = .2f * std::pow(speed * .25f, 1.36f) * ease((k - 80.f) / 13.f) *
+                              (1 - .45f * ease((k - 98.f) / 9.f));
+        m->impact[0].excite(0, k, impulse);
+        m->impact[1].excite(4, k, impulse);
+        // More than 30 time constants after the most recent strike.
+        m->impactFrames = int(.36f / m->dt);
+    }
     int i = 0;
     for (auto &p : m->actionModes) {
         float direction = std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1));

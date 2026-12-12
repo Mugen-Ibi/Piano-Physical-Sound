@@ -1,0 +1,88 @@
+piano 1
+title 雫の階段 • Steps of Light
+meter 3/4
+key D minor
+# D–A–E の水滴。右手の音を一段ずつ上げ、最高音に届いた後、内声へ返す。
+section 1:1 水面
+tempo 1:1 91
+soft 1:1 44
+sweep pedal 1:1.1 1:1.4 0 86
+n 1:1 D3,A3 1.24 48,35 LH
+n 1:1 D6 0.39 78 RH 17
+n 1:1.5 A6 0.24 69 RH 8
+n 1:2 E7 0.47 82 RH
+n 1:2.5 F4 0.83 43 LH 19
+n 1:3 D7 0.48 66 RH 5
+sweep pedal 1:3.6 2:1.05 86 31
+tempo 2:1 96
+sweep pedal 2:1.06 2:1.35 31 95
+n 2:1 Bb2,F3 1.52 51,39 LH
+n 2:1 A6 0.65 74 RH 16
+n 2:2 F6 0.27 62 RH
+n 2:2.5 D6 0.26 55 RH -8
+n 2:3 A3,D4 0.61 37,46 LH
+n 2:3 E6 0.5 69 RH 14
+sweep pedal 2:3.65 3:1 95 0
+
+section 3:1 空へ
+soft 3:1 0
+tempo 3:1 102
+n 3:1 G3,D4 0.68 55,45 LH
+n 3:1 G6 0.24 82 RH 13
+n 3:1.5 D7 0.26 74 RH 4
+n 3:2 A7 0.43 101 RH
+n 3:2 G4 0.51 50 LH 12
+n 3:2.5 G7 0.21 81 RH -4
+n 3:3 D7 0.22 73 RH 3
+n 3:3.5 Bb6 0.2 66 RH
+sweep pedal 4:1 4:1.26 0 78
+n 4:1 A2,E3 1.16 59,46 LH
+n 4:1 A6 0.44 87 RH 15
+n 4:1.5 E7 0.32 92 RH 8
+tempo 4:2 88
+n 4:2 C8 0.45 106 RH 11
+n 4:2.5 G3,C#4 0.56 40,52 LH 10
+n 4:2.5 Bb7 0.3 87 RH 25
+n 4:3 A7 0.41 80 RH
+sweep pedal 4:3.35 5:1 78 9
+
+section 5:1 波紋
+tempo 5:1 97
+sweep pedal 5:1 5:1.26 9 104
+n 5:1 D3,A3 1.28 56,43 LH
+n 5:1 D6,F6 0.56 66,89 RH 19
+n 5:1.5 A6 0.27 74 RH 12
+n 5:2 E7 0.33 85 RH
+n 5:2.5 D7 0.28 74 RH -9
+n 5:2.5 F4 0.86 49 LH 14
+n 5:3 A6 0.31 64 RH
+n 5:3.5 F6 0.28 59 RH 10
+sweep pedal 5:3.54 6:1.05 104 24
+sweep pedal 6:1.05 6:1.33 24 81
+n 6:1 G2,D3 1.04 50,37 LH
+n 6:1 E6 0.43 66 RH 6
+n 6:1.5 D6 0.25 62 RH
+n 6:2 Bb5 0.64 59 RH 13
+n 6:2.5 G3,Bb3 0.72 46,39 LH 10
+n 6:3 G5 0.56 55 RH 20
+sweep pedal 6:3.5 7:1 81 0
+
+section 7:1 帰り道
+tempo 7:1 82
+soft 7:1 76
+sweep pedal 7:1.02 7:1.25 0 75
+n 7:1 A2 1.6 48 LH
+n 7:1 D5 0.44 62 RH 12
+n 7:1.5 A5 0.32 55 RH
+n 7:2 E6 0.54 60 RH 14
+n 7:2.5 E3,G3 0.66 34,43 LH
+n 7:3 C#6 0.54 53 RH 26
+sweep pedal 7:3.5 8:1 75 0
+tempo 8:1 66
+sweep pedal 8:1.06 8:1.45 0 102
+n 8:1 D3,A3 1.62 44,31 LH
+n 8:1 F5,A5,D6 0.78 37,33,57 RH 22
+n 8:2 A6 0.39 43 RH 18
+n 8:2.5 E7 0.38 45 RH 30
+n 8:3 D7 0.49 37 RH 58
+sweep pedal 8:3.55 9:1.5 102 0

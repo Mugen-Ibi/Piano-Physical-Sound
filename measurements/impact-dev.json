@@ -1,0 +1,1085 @@
+{
+  "split": "dev",
+  "reference": "Plath D1 forte. See docs/reference-d.md. No audio is distributed.",
+  "proxy_velocity": 102,
+  "treble_notes": [
+    77,
+    78,
+    80,
+    81,
+    83,
+    84,
+    86,
+    87,
+    89,
+    90,
+    92,
+    93,
+    95,
+    96,
+    98,
+    99,
+    101,
+    102,
+    104,
+    105,
+    107,
+    108
+  ],
+  "notes_for_impact": [
+    89,
+    90,
+    92,
+    93,
+    95,
+    96,
+    98,
+    99,
+    101,
+    102,
+    104,
+    105,
+    107,
+    108
+  ],
+  "trials": {
+    "aftersound": {
+      "description": "8c0ae3b",
+      "grand_treble_mae": {
+        "pitch": 7.0835,
+        "centroid": 0.0562,
+        "high": 3.3344,
+        "attack": 2.7132,
+        "fall": 3.9775,
+        "late": 3.8402,
+        "side": 3.2848,
+        "late_side": 3.3696,
+        "balance": 6.5763,
+        "partial": 3.973,
+        "B_oct": 0.1956,
+        "relative_level": 4.2076
+      },
+      "grand_all_mae": {
+        "pitch": 7.9094,
+        "centroid": 0.205,
+        "high": 2.4976,
+        "attack": 1.8693,
+        "fall": 2.2242,
+        "late": 2.6089,
+        "side": 2.2518,
+        "late_side": 2.8064,
+        "balance": 4.05,
+        "partial": 4.6158,
+        "B_oct": 0.1677,
+        "relative_level": 2.8098
+      },
+      "attack_and_decay": {
+        "fundamental_body": {
+          "n": 22,
+          "reference_median": -24.1891,
+          "model_median": -23.2848,
+          "mae": 4.5448
+        },
+        "fundamental_ring": {
+          "n": 22,
+          "reference_median": -33.1932,
+          "model_median": -27.8214,
+          "mae": 5.8557
+        },
+        "fundamental_tail": {
+          "n": 22,
+          "reference_median": -44.5702,
+          "model_median": -47.1266,
+          "mae": 10.2939
+        },
+        "knock_attack": {
+          "n": 14,
+          "reference_median": -10.3432,
+          "model_median": -27.2449,
+          "mae": 16.6219
+        },
+        "off_partial_attack": {
+          "n": 14,
+          "reference_median": -15.9534,
+          "model_median": -23.0718,
+          "mae": 8.7821
+        },
+        "second_attack": {
+          "n": 14,
+          "reference_median": -20.1199,
+          "model_median": -35.5657,
+          "mae": 15.0786
+        },
+        "knock_sustain": {
+          "n": 14,
+          "reference_median": -35.6953,
+          "model_median": -32.3962,
+          "mae": 6.022
+        },
+        "off_partial_sustain": {
+          "n": 14,
+          "reference_median": -25.6731,
+          "model_median": -30.353,
+          "mae": 4.961
+        },
+        "second_sustain": {
+          "n": 14,
+          "reference_median": -24.3472,
+          "model_median": -35.6778,
+          "mae": 11.3789
+        }
+      }
+    },
+    "highD": {
+      "description": "early trial with room send and no quadratic extension",
+      "grand_treble_mae": {
+        "pitch": 6.9982,
+        "centroid": 0.0724,
+        "high": 3.2267,
+        "attack": 1.9105,
+        "fall": 3.9612,
+        "late": 3.9113,
+        "side": 3.1413,
+        "late_side": 3.492,
+        "balance": 6.6237,
+        "partial": 3.9962,
+        "B_oct": 0.1985,
+        "relative_level": 3.7433
+      },
+      "grand_all_mae": {
+        "pitch": 7.8776,
+        "centroid": 0.211,
+        "high": 2.4575,
+        "attack": 1.57,
+        "fall": 2.2181,
+        "late": 2.6354,
+        "side": 2.1983,
+        "late_side": 2.8521,
+        "balance": 4.0677,
+        "partial": 4.6198,
+        "B_oct": 0.1684,
+        "relative_level": 2.6367
+      },
+      "attack_and_decay": {
+        "fundamental_body": {
+          "n": 22,
+          "reference_median": -24.1891,
+          "model_median": -23.2401,
+          "mae": 4.654
+        },
+        "fundamental_ring": {
+          "n": 22,
+          "reference_median": -33.1932,
+          "model_median": -27.3978,
+          "mae": 6.0498
+        },
+        "fundamental_tail": {
+          "n": 22,
+          "reference_median": -44.5702,
+          "model_median": -46.9999,
+          "mae": 10.1318
+        },
+        "knock_attack": {
+          "n": 14,
+          "reference_median": -10.3432,
+          "model_median": -12.0073,
+          "mae": 2.6339
+        },
+        "off_partial_attack": {
+          "n": 14,
+          "reference_median": -15.9534,
+          "model_median": -17.1632,
+          "mae": 2.8979
+        },
+        "second_attack": {
+          "n": 14,
+          "reference_median": -20.1199,
+          "model_median": -31.9338,
+          "mae": 14.422
+        },
+        "knock_sustain": {
+          "n": 14,
+          "reference_median": -35.6953,
+          "model_median": -18.4869,
+          "mae": 18.2333
+        },
+        "off_partial_sustain": {
+          "n": 14,
+          "reference_median": -25.6731,
+          "model_median": -22.1865,
+          "mae": 8.1596
+        },
+        "second_sustain": {
+          "n": 14,
+          "reference_median": -24.3472,
+          "model_median": -30.866,
+          "mae": 10.1153
+        }
+      }
+    },
+    "highF2": {
+      "description": "direct path, weak quadratic extension, stronger treble damping",
+      "grand_treble_mae": {
+        "pitch": 6.9548,
+        "centroid": 0.0567,
+        "high": 3.1888,
+        "attack": 1.8544,
+        "fall": 4.6009,
+        "late": 4.3409,
+        "side": 3.2583,
+        "late_side": 3.6007,
+        "balance": 6.5965,
+        "partial": 3.9502,
+        "B_oct": 0.2016,
+        "relative_level": 3.8789
+      },
+      "grand_all_mae": {
+        "pitch": 7.8614,
+        "centroid": 0.2052,
+        "high": 2.4433,
+        "attack": 1.5491,
+        "fall": 2.4566,
+        "late": 2.7956,
+        "side": 2.2419,
+        "late_side": 2.8926,
+        "balance": 4.0575,
+        "partial": 4.6119,
+        "B_oct": 0.1691,
+        "relative_level": 2.6872
+      },
+      "attack_and_decay": {
+        "fundamental_body": {
+          "n": 22,
+          "reference_median": -24.1891,
+          "model_median": -23.3251,
+          "mae": 4.9582
+        },
+        "fundamental_ring": {
+          "n": 22,
+          "reference_median": -33.1932,
+          "model_median": -26.2895,
+          "mae": 4.8638
+        },
+        "fundamental_tail": {
+          "n": 22,
+          "reference_median": -44.5702,
+          "model_median": -47.4923,
+          "mae": 6.6688
+        },
+        "knock_attack": {
+          "n": 14,
+          "reference_median": -10.3432,
+          "model_median": -11.4421,
+          "mae": 2.198
+        },
+        "off_partial_attack": {
+          "n": 14,
+          "reference_median": -15.9534,
+          "model_median": -15.9304,
+          "mae": 3.28
+        },
+        "second_attack": {
+          "n": 14,
+          "reference_median": -20.1199,
+          "model_median": -26.4832,
+          "mae": 12.6646
+        },
+        "knock_sustain": {
+          "n": 14,
+          "reference_median": -35.6953,
+          "model_median": -31.2833,
+          "mae": 6.9038
+        },
+        "off_partial_sustain": {
+          "n": 14,
+          "reference_median": -25.6731,
+          "model_median": -28.2689,
+          "mae": 5.8176
+        },
+        "second_sustain": {
+          "n": 14,
+          "reference_median": -24.3472,
+          "model_median": -25.7774,
+          "mae": 8.4214
+        }
+      }
+    },
+    "highL": {
+      "description": "stronger broad upper trim, more sustained second partial",
+      "grand_treble_mae": {
+        "pitch": 7.1007,
+        "centroid": 0.0622,
+        "high": 3.0627,
+        "attack": 1.9052,
+        "fall": 3.8523,
+        "late": 3.1368,
+        "side": 3.1405,
+        "late_side": 3.5168,
+        "balance": 6.521,
+        "partial": 3.9769,
+        "B_oct": 0.1949,
+        "relative_level": 3.3957
+      },
+      "grand_all_mae": {
+        "pitch": 7.9158,
+        "centroid": 0.2072,
+        "high": 2.3963,
+        "attack": 1.568,
+        "fall": 2.1775,
+        "late": 2.3466,
+        "side": 2.198,
+        "late_side": 2.8613,
+        "balance": 4.0294,
+        "partial": 4.6165,
+        "B_oct": 0.1675,
+        "relative_level": 2.4996
+      },
+      "attack_and_decay": {
+        "fundamental_body": {
+          "n": 22,
+          "reference_median": -24.1891,
+          "model_median": -24.4744,
+          "mae": 4.4484
+        },
+        "fundamental_ring": {
+          "n": 22,
+          "reference_median": -33.1932,
+          "model_median": -29.4188,
+          "mae": 4.2866
+        },
+        "fundamental_tail": {
+          "n": 22,
+          "reference_median": -44.5702,
+          "model_median": -50.3848,
+          "mae": 7.5106
+        },
+        "knock_attack": {
+          "n": 14,
+          "reference_median": -10.3432,
+          "model_median": -12.274,
+          "mae": 2.4628
+        },
+        "off_partial_attack": {
+          "n": 14,
+          "reference_median": -15.9534,
+          "model_median": -16.4681,
+          "mae": 3.0667
+        },
+        "second_attack": {
+          "n": 14,
+          "reference_median": -20.1199,
+          "model_median": -18.0791,
+          "mae": 4.7216
+        },
+        "knock_sustain": {
+          "n": 14,
+          "reference_median": -35.6953,
+          "model_median": -31.5273,
+          "mae": 6.9333
+        },
+        "off_partial_sustain": {
+          "n": 14,
+          "reference_median": -25.6731,
+          "model_median": -27.8902,
+          "mae": 5.5065
+        },
+        "second_sustain": {
+          "n": 14,
+          "reference_median": -24.3472,
+          "model_median": -19.5045,
+          "mae": 6.397
+        }
+      }
+    },
+    "impact": {
+      "description": "selected direct path, common-motion doubling and high-end trim",
+      "grand_treble_mae": {
+        "pitch": 7.1264,
+        "centroid": 0.0619,
+        "high": 3.1713,
+        "attack": 1.9026,
+        "fall": 3.7866,
+        "late": 3.349,
+        "side": 3.1871,
+        "late_side": 3.1875,
+        "balance": 6.5386,
+        "partial": 4.0004,
+        "B_oct": 0.1947,
+        "relative_level": 3.5028
+      },
+      "grand_all_mae": {
+        "pitch": 7.9254,
+        "centroid": 0.2071,
+        "high": 2.4368,
+        "attack": 1.5671,
+        "fall": 2.153,
+        "late": 2.4257,
+        "side": 2.2154,
+        "late_side": 2.7385,
+        "balance": 4.0359,
+        "partial": 4.6205,
+        "B_oct": 0.1674,
+        "relative_level": 2.5398
+      },
+      "attack_and_decay": {
+        "fundamental_body": {
+          "n": 22,
+          "reference_median": -24.1891,
+          "model_median": -23.3954,
+          "mae": 4.3556
+        },
+        "fundamental_ring": {
+          "n": 22,
+          "reference_median": -33.1932,
+          "model_median": -30.1546,
+          "mae": 4.1246
+        },
+        "fundamental_tail": {
+          "n": 22,
+          "reference_median": -44.5702,
+          "model_median": -50.3334,
+          "mae": 7.1714
+        },
+        "knock_attack": {
+          "n": 14,
+          "reference_median": -10.3432,
+          "model_median": -11.7129,
+          "mae": 2.1918
+        },
+        "off_partial_attack": {
+          "n": 14,
+          "reference_median": -15.9534,
+          "model_median": -16.3133,
+          "mae": 3.1377
+        },
+        "second_attack": {
+          "n": 14,
+          "reference_median": -20.1199,
+          "model_median": -20.4143,
+          "mae": 5.5976
+        },
+        "knock_sustain": {
+          "n": 14,
+          "reference_median": -35.6953,
+          "model_median": -31.2319,
+          "mae": 6.9221
+        },
+        "off_partial_sustain": {
+          "n": 14,
+          "reference_median": -25.6731,
+          "model_median": -29.1586,
+          "mae": 5.216
+        },
+        "second_sustain": {
+          "n": 14,
+          "reference_median": -24.3472,
+          "model_median": -20.6941,
+          "mae": 6.1333
+        }
+      }
+    }
+  },
+  "pcd_steinway_d": {
+    "centroid_hz_mae": {
+      "baseline": 79.80229836855558,
+      "candidate": 79.47901967957114,
+      "candidate_minus_baseline": -0.32327868898444195,
+      "candidate_lower": 2,
+      "ties": 1
+    },
+    "high_db_mae": {
+      "baseline": 3.1058445113554,
+      "candidate": 3.1601957845379696,
+      "candidate_minus_baseline": 0.05435127318256931,
+      "candidate_lower": 1,
+      "ties": 1
+    },
+    "side_db_mae": {
+      "baseline": 1.266657435049641,
+      "candidate": 1.220975051829336,
+      "candidate_minus_baseline": -0.045682383220304955,
+      "candidate_lower": 4,
+      "ties": 1
+    },
+    "dynamic_range_db_mae": {
+      "baseline": 4.7266759875157796,
+      "candidate": 4.751839002822826,
+      "candidate_minus_baseline": 0.025163015307046167,
+      "candidate_lower": 2,
+      "ties": 1
+    },
+    "spectral_db": {
+      "baseline": 7.840891749067931,
+      "candidate": 7.853631353307022,
+      "candidate_minus_baseline": 0.01273960423909042,
+      "candidate_lower": 0,
+      "ties": 1
+    },
+    "integrated_spectral_db": {
+      "baseline": 4.531150423318663,
+      "candidate": 4.563984811233492,
+      "candidate_minus_baseline": 0.032834387914828955,
+      "candidate_lower": 0,
+      "ties": 1
+    },
+    "envelope_db": {
+      "baseline": 5.089839117762699,
+      "candidate": 5.084202212221864,
+      "candidate_minus_baseline": -0.005636905540834824,
+      "candidate_lower": 1,
+      "ties": 1
+    }
+  },
+  "velocity": {
+    "aftersound": {
+      "Iowa": {
+        "pitch_cents": 3.9325,
+        "centroid_pct": 27.88,
+        "high_db": 9.6376,
+        "change_1s_db": 4.4932,
+        "change_2s_db": 8.6599,
+        "B_pct": 22.0968,
+        "partial_db": 5.1575,
+        "ff_pp_span_db": 3.853,
+        "mf_pp_span_db": 3.1921,
+        "ff_mf_span_db": 2.157
+      },
+      "C5": {
+        "pitch_cents": 1.9026,
+        "centroid_pct": 44.8578,
+        "high_db": 6.17,
+        "change_1s_db": 4.5898,
+        "change_2s_db": 6.7723,
+        "B_pct": 14.4068,
+        "partial_db": 5.356,
+        "ff_pp_span_db": 10.4597,
+        "mf_pp_span_db": 3.6877,
+        "ff_mf_span_db": 6.772
+      }
+    },
+    "impact": {
+      "Iowa": {
+        "pitch_cents": 3.9373,
+        "centroid_pct": 28.2867,
+        "high_db": 9.7178,
+        "change_1s_db": 4.7592,
+        "change_2s_db": 9.2388,
+        "B_pct": 22.0557,
+        "partial_db": 5.1573,
+        "ff_pp_span_db": 3.8476,
+        "mf_pp_span_db": 3.1947,
+        "ff_mf_span_db": 2.1502
+      },
+      "C5": {
+        "pitch_cents": 1.8839,
+        "centroid_pct": 44.8652,
+        "high_db": 6.1713,
+        "change_1s_db": 4.753,
+        "change_2s_db": 6.4059,
+        "B_pct": 14.2873,
+        "partial_db": 5.355,
+        "ff_pp_span_db": 10.4572,
+        "mf_pp_span_db": 3.6877,
+        "ff_mf_span_db": 6.7695
+      }
+    }
+  },
+  "release_mae_db": {
+    "dry": 1.862,
+    "part": 2.081,
+    "full": 2.344
+  },
+  "expression": [
+    {
+      "strikes": 1210,
+      "release_ms": [
+        70,
+        260
+      ],
+      "min_velocity_step_db": 3.36945,
+      "min_pedal_step_db": -0.0861638,
+      "pedal_dips_over_0_5db": 0
+    },
+    {
+      "strikes": 1210,
+      "release_ms": [
+        540,
+        740
+      ],
+      "min_velocity_step_db": 2.05129,
+      "min_pedal_step_db": -1.01607,
+      "pedal_dips_over_0_5db": 4
+    }
+  ],
+  "grid_and_stereo": {
+    "conditions": 15,
+    "strikes": 167640,
+    "inversions": 0,
+    "minimum_step_db": 0.05245652831,
+    "largest_jump_db": 5.479741781,
+    "minimum_span_db": 38.07394442,
+    "minimum_mono_db": -7.10617,
+    "maximum_balance_db": 11.3843
+  },
+  "host": [
+    {
+      "outputs": 3,
+      "inputs": 0
+    },
+    {
+      "keys": 8,
+      "rate": 48000,
+      "channels": 2,
+      "fast": 1,
+      "period": 480,
+      "buffer": 1056,
+      "reported_ms": 0,
+      "mmcss": 1,
+      "callbacks": 1860,
+      "mean_load": 0.066829,
+      "max_load": 0.11793,
+      "over_budget": 0,
+      "wake_gaps": 0,
+      "avg_queue_ms": 8,
+      "empty": 0,
+      "nonfinite": 0,
+      "limited_ratio": 0,
+      "drops": 0,
+      "event_ms": 5.09627,
+      "max_event_ms": 10.1504,
+      "peak": 0.587565,
+      "cpu_one_core": 0.0748216,
+      "working_set_mib": 15.207
+    },
+    {
+      "keys": 32,
+      "rate": 48000,
+      "channels": 2,
+      "fast": 1,
+      "period": 480,
+      "buffer": 1056,
+      "reported_ms": 0,
+      "mmcss": 1,
+      "callbacks": 1845,
+      "mean_load": 0.135911,
+      "max_load": 0.21975,
+      "over_budget": 0,
+      "wake_gaps": 0,
+      "avg_queue_ms": 8,
+      "empty": 0,
+      "nonfinite": 0,
+      "limited_ratio": 0,
+      "drops": 0,
+      "event_ms": 5.02371,
+      "max_event_ms": 10.1954,
+      "peak": 0.672683,
+      "cpu_one_core": 0.128775,
+      "working_set_mib": 15.2734
+    },
+    {
+      "keys": 88,
+      "rate": 48000,
+      "channels": 2,
+      "fast": 1,
+      "period": 480,
+      "buffer": 1056,
+      "reported_ms": 0,
+      "mmcss": 1,
+      "callbacks": 1867,
+      "mean_load": 0.27944,
+      "max_load": 0.42644,
+      "over_budget": 0,
+      "wake_gaps": 0,
+      "avg_queue_ms": 8,
+      "empty": 0,
+      "nonfinite": 0,
+      "limited_ratio": 5.02142e-05,
+      "drops": 0,
+      "event_ms": 4.97528,
+      "max_event_ms": 10.2032,
+      "peak": 0.846711,
+      "cpu_one_core": 0.27541,
+      "working_set_mib": 15.2734
+    }
+  ],
+  "listening": {
+    "protocol": "Two GPT contexts, same masked mono order, reference then A then B. Equal preference =. No human panel.",
+    "trials": [
+      {
+        "midi": 105,
+        "selected_build": "B",
+        "first": "B",
+        "second": "B"
+      },
+      {
+        "midi": 92,
+        "selected_build": "B",
+        "first": "B",
+        "second": "B"
+      },
+      {
+        "midi": 84,
+        "selected_build": "A",
+        "first": "A",
+        "second": "="
+      },
+      {
+        "midi": 96,
+        "selected_build": "B",
+        "first": "B",
+        "second": "B"
+      },
+      {
+        "midi": 101,
+        "selected_build": "A",
+        "first": "A",
+        "second": "A"
+      },
+      {
+        "midi": 89,
+        "selected_build": "A",
+        "first": "B",
+        "second": "A"
+      },
+      {
+        "midi": 78,
+        "selected_build": "B",
+        "first": "=",
+        "second": "="
+      },
+      {
+        "midi": 98,
+        "selected_build": "A",
+        "first": "A",
+        "second": "A"
+      },
+      {
+        "midi": 104,
+        "selected_build": "A",
+        "first": "A",
+        "second": "A"
+      },
+      {
+        "midi": 93,
+        "selected_build": "A",
+        "first": "A",
+        "second": "A"
+      },
+      {
+        "midi": 108,
+        "selected_build": "B",
+        "first": "B",
+        "second": "B"
+      },
+      {
+        "midi": 81,
+        "selected_build": "B",
+        "first": "=",
+        "second": "="
+      }
+    ]
+  },
+  "attack_grid": [
+    {
+      "rate": 48000,
+      "soft": 0,
+      "dynamics": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1567544034,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.199937111,
+          "key": 23,
+          "velocity": 10
+        }
+      }
+    },
+    {
+      "rate": 48000,
+      "soft": 64,
+      "dynamics": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1518127194,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.185525673,
+          "key": 23,
+          "velocity": 11
+        }
+      }
+    },
+    {
+      "rate": 48000,
+      "soft": 127,
+      "dynamics": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1507295382,
+          "key": 45,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.124560455,
+          "key": 23,
+          "velocity": 13
+        }
+      }
+    },
+    {
+      "rate": 48000,
+      "soft": 0,
+      "dynamics": 60,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1314759283,
+          "key": 33,
+          "velocity": 51
+        },
+        "max_step": {
+          "db": 1.964681735,
+          "key": 23,
+          "velocity": 6
+        }
+      }
+    },
+    {
+      "rate": 48000,
+      "soft": 0,
+      "dynamics": 140,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.05298610465,
+          "key": 82,
+          "velocity": 127
+        },
+        "max_step": {
+          "db": 1.024378227,
+          "key": 23,
+          "velocity": 25
+        }
+      }
+    },
+    {
+      "rate": 44100,
+      "soft": 0,
+      "dynamics": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1565697637,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.198538457,
+          "key": 23,
+          "velocity": 10
+        }
+      }
+    },
+    {
+      "rate": 44100,
+      "soft": 64,
+      "dynamics": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1516609035,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.181128544,
+          "key": 23,
+          "velocity": 11
+        }
+      }
+    },
+    {
+      "rate": 44100,
+      "soft": 127,
+      "dynamics": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1507889533,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.117553853,
+          "key": 23,
+          "velocity": 13
+        }
+      }
+    },
+    {
+      "rate": 44100,
+      "soft": 0,
+      "dynamics": 60,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1315884733,
+          "key": 32,
+          "velocity": 51
+        },
+        "max_step": {
+          "db": 1.960337867,
+          "key": 23,
+          "velocity": 6
+        }
+      }
+    },
+    {
+      "rate": 44100,
+      "soft": 0,
+      "dynamics": 140,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.05298967519,
+          "key": 81,
+          "velocity": 127
+        },
+        "max_step": {
+          "db": 1.02759527,
+          "key": 23,
+          "velocity": 25
+        }
+      }
+    },
+    {
+      "rate": 96000,
+      "soft": 0,
+      "dynamics": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1564061223,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.212554744,
+          "key": 23,
+          "velocity": 10
+        }
+      }
+    },
+    {
+      "rate": 96000,
+      "soft": 64,
+      "dynamics": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.151646744,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.198712178,
+          "key": 23,
+          "velocity": 11
+        }
+      }
+    },
+    {
+      "rate": 96000,
+      "soft": 127,
+      "dynamics": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1501190636,
+          "key": 45,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.137224213,
+          "key": 23,
+          "velocity": 13
+        }
+      }
+    },
+    {
+      "rate": 96000,
+      "soft": 0,
+      "dynamics": 60,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1312794954,
+          "key": 32,
+          "velocity": 51
+        },
+        "max_step": {
+          "db": 1.985949672,
+          "key": 23,
+          "velocity": 6
+        }
+      }
+    },
+    {
+      "rate": 96000,
+      "soft": 0,
+      "dynamics": 140,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.05284790437,
+          "key": 81,
+          "velocity": 127
+        },
+        "max_step": {
+          "db": 1.033171204,
+          "key": 23,
+          "velocity": 25
+        }
+      }
+    }
+  ],
+  "demo": {
+    "file": "examples/steps.piano",
+    "notes": 66,
+    "velocity": [
+      31,
+      106
+    ],
+    "warnings": 0,
+    "peak_dbfs": -9.4938,
+    "above_knee_frames": 0,
+    "wav_channels": 2,
+    "wav_rate": 48000,
+    "wav_bits": 24,
+    "wav_frames": 991579,
+    "midi_notes": 66
+  }
+}

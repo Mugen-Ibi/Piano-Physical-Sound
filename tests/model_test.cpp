@@ -26,6 +26,30 @@ double level(const Audio &a) {
     }
     return 10 * std::log10(energy / a.size() + 1e-18);
 }
+// Stereo energy below F1 during and after the blow. Sum the two powers
+// separately so a spatial phase difference cannot erase an impact.
+double impactShare(const Audio &a, int rate, int startMs, int endMs) {
+    int start = rate * startMs / 1000, n = rate * endMs / 1000 - start;
+    constexpr double tau = 2 * std::numbers::pi;
+    double band = 0, total = 0;
+    std::vector<double> window(n);
+    for (int ch = 0; ch < 2; ++ch) {
+        for (int i = 0; i < n; ++i) {
+            window[i] = a[2 * (start + i) + ch] * (.5 - .5 * std::cos(tau * i / n));
+            total += window[i] * window[i];
+        }
+        for (int bin = (810 * n + rate - 1) / rate; bin * rate < 1120 * n; ++bin) {
+            double re = 0, im = 0;
+            for (int i = 0; i < n; ++i) {
+                double angle = tau * bin * i / n;
+                re += window[i] * std::cos(angle);
+                im += window[i] * std::sin(angle);
+            }
+            band += 2 * (re * re + im * im) / n;
+        }
+    }
+    return 10 * std::log10(band / total);
+}
 double tail(int cc, int value, int mode = 0) {
     piano::Piano p(48000);
     p.noteOn(48, 79);
@@ -102,6 +126,22 @@ int main() try {
               << ",\"resonance_difference_db\":" << induced << "}\n";
     for (int rate : {44100, 48000, 96000}) {
         piano::Piano q(rate);
+        double knock = 0, sustain = 0;
+        for (int key : {93, 96, 101, 104, 108}) {
+            q.reset();
+            q.noteOn(key, 102);
+            auto strike = take(q, rate * 12 / 100, 37);
+            knock += impactShare(strike, rate, 0, 25) / 5;
+            sustain += impactShare(strike, rate, 60, 120) / 5;
+            q.reset();
+            q.noteOn(key, 102);
+            require(strike == take(q, rate * 12 / 100), "treble reset or block size");
+        }
+        std::cout << "{\"rate\":" << rate << ",\"knock_share_db\":" << knock
+                  << ",\"knock_sustain_db\":" << sustain << "}\n";
+        require(knock > -19 && knock < -5 && sustain < knock - 10, "treble impact spectrum");
+        q.control(120, 0);
+        require(level(take(q, rate / 10)) < -170, "treble mute");
         double lowestSpan = 1000, largestJump = 0;
         double prev[5]{};
         int issues = 0;
