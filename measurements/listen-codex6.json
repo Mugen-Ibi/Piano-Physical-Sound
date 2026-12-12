@@ -1,0 +1,65 @@
+{
+  "run": "bronze-reserve",
+  "trials": {
+    "trial-01": {
+      "key": "B2",
+      "dynamic": "pp",
+      "recording": "B"
+    },
+    "trial-02": {
+      "key": "B3",
+      "dynamic": "ff",
+      "recording": "A"
+    },
+    "trial-03": {
+      "key": "B4",
+      "dynamic": "mf",
+      "recording": "A"
+    },
+    "trial-04": {
+      "key": "E3",
+      "dynamic": "mf",
+      "recording": "B"
+    },
+    "trial-05": {
+      "key": "B5",
+      "dynamic": "pp",
+      "recording": "A"
+    },
+    "trial-06": {
+      "key": "E1",
+      "dynamic": "pp",
+      "recording": "B"
+    },
+    "trial-07": {
+      "key": "E4",
+      "dynamic": "pp",
+      "recording": "B"
+    },
+    "trial-08": {
+      "key": "B1",
+      "dynamic": "mf",
+      "recording": "A"
+    },
+    "trial-09": {
+      "key": "B6",
+      "dynamic": "ff",
+      "recording": "A"
+    },
+    "trial-10": {
+      "key": "E2",
+      "dynamic": "ff",
+      "recording": "B"
+    },
+    "trial-11": {
+      "key": "E6",
+      "dynamic": "mf",
+      "recording": "A"
+    },
+    "trial-12": {
+      "key": "E5",
+      "dynamic": "ff",
+      "recording": "B"
+    }
+  }
+}

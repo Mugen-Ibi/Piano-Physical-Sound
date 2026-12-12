@@ -21,28 +21,33 @@ def mono(rate, samples):
     return clip / np.std(clip[640:3520])
 
 
-def prepare(first, second, name, reserve):
+def prepare(first, second, name, reserve, bass=False):
     if first == second:
         raise ValueError("choose two different models")
-    suffix = "-reserve" if reserve else "-test"
+    subsets = [False, True] if bass else [reserve]
     directory = ac.CACHE / ("comparison-" + ac.suffix(name, False))
     directory.mkdir(exist_ok=False)
     expected = {}
     for label in ["iowa", first, second]:
-        run = ac.suffix(label, False) + suffix
         expected[label] = {(int(row["midi"]), int(row["velocity"])): row["sha256"]
-                           for row in ac.read_results(run)}
+                           for subset in subsets
+                           for row in ac.read_results(ac.suffix(label, False, not subset, subset))}
     rng = secrets.SystemRandom()
-    pool = list(ac.collection(test_set=not reserve, reserve=reserve))
-    trials = [pool[3*i+(i+1) % 3] for i in range(14)]
+    pool = [(*item, ac.appendix(False, not subset, subset)) for subset in subsets
+            for item in ac.collection(test_set=not subset, reserve=subset)]
+    trials = ([t for t in pool if t[0] < 60 and t[2] == "ff"] if bass
+              else [pool[3*i+(i+1) % 3] for i in range(14)])
     rng.shuffle(trials)
     answers = {}
-    for i, (mid, note, dyn, velocity) in enumerate(trials, 1):
+    reverse = [True, False] * (len(trials)//2)
+    rng.shuffle(reverse)
+    for i, (mid, note, dyn, velocity, suffix) in enumerate(trials, 1):
         fs, original, checksum = ac.iowa(note, dyn, False)
         if checksum != expected["iowa"][mid, velocity]:
             raise ValueError("reference has changed")
         order = [first, second]
-        rng.shuffle(order)
+        if reverse[i-1]:
+            order.reverse()
         clips = [mono(fs, original)]
         for label in order:
             path = ac.CACHE / (label + suffix) / f"{mid}-{velocity}.wav"
@@ -66,8 +71,8 @@ def prepare(first, second, name, reserve):
 
 def score(key, responses):
     remaining = json.loads(Path(key).read_text(encoding="utf-8"))
-    if len(remaining) != 14:
-        raise ValueError("expected 14 trials")
+    if len(remaining) not in (12, 14):
+        raise ValueError("expected 12 or 14 trials")
     labels = set(remaining["1"]["order"])
     ratings = {label: [] for label in labels}
     counts = Counter()
@@ -94,9 +99,11 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--prepare", nargs=3, metavar=("MODEL1", "MODEL2", "SESSION"))
     group.add_argument("--score", nargs=2, metavar=("KEY", "RESPONSES"))
-    parser.add_argument("--reserve", action="store_true")
+    subset = parser.add_mutually_exclusive_group()
+    subset.add_argument("--reserve", action="store_true")
+    subset.add_argument("--bass", action="store_true", help="fortissimo D, E, G, B below middle C")
     args = parser.parse_args()
     if args.prepare:
-        prepare(*args.prepare, args.reserve)
+        prepare(*args.prepare, args.reserve, args.bass)
     else:
         score(*args.score)

@@ -336,6 +336,8 @@ def prepare_listening(run, session, test_set=False, reserve=False):
     selection = RESERVE_LISTEN if reserve else TEST_LISTEN if test_set else AC_LISTEN
     notes = list(zip(selection, ("pp", "mf", "ff") * 4, strict=True))
     rng.shuffle(notes)
+    positions = ["A", "B"] * 6
+    rng.shuffle(positions)
     keys = {}
     sources = [read_results(label) for label in (suffix("iowa", False, test_set, reserve), run)]
     expected = [{(item["key"], item["dynamic"]): item["sha256"] for item in rows}
@@ -349,7 +351,7 @@ def prepare_listening(run, session, test_set=False, reserve=False):
             raise ValueError("audio changed since measurement")
         fs, samples = wavfile.read(wav)
         pair = [listening_clip(rate, rec), listening_clip(fs, samples.astype(float) / 2**31)]
-        position = rng.choice(("A", "B"))
+        position = positions[i-1]
         if position == "B":
             pair.reverse()
         audio = np.vstack((pair[0], np.zeros((36000, 2)), pair[1]))
@@ -365,6 +367,8 @@ def prepare_listening(run, session, test_set=False, reserve=False):
             writer.writerow([trial, "", "", "", ""])
     with (folder / "answer-key.json").open("x", encoding="utf-8") as output:
         json.dump({"run": run, "trials": keys}, output, indent=2)
+    with (folder / "audition.html").open("xb") as page:
+        page.write(Path(__file__).with_name("audition.html").read_bytes())
     print(f"12 A/B trials prepared in {folder}")
 
 

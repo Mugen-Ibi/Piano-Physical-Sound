@@ -88,10 +88,101 @@ struct Group {
     V contactBand, basePickup, baseSide, baseHPickup;
 };
 
+// One-way axial response. Retain the sum frequencies of the geometric
+// strain and project onto the first three longitudinal modes.
+struct Axial {
+    static constexpr int size = 40;
+    alignas(32) float x[size + 8]{}, v[size + 8]{};
+    V weights[size / lanes]{};
+    __m128 c{}, s{}, gain{}, q{}, speed{};
+    int groups{};
+    float scale{}, a1{}, a2{}, b0{}, z1{}, z2{};
+
+    void init(int k, float f, float b, float length, float tension, int strings, float trim, float dt) {
+        if (k >= 60)
+            return;
+        float ratio = curve(k, {17.1f, 15.7f, 13.9f, 13.2f, 13.f, 13.f, 13.f, 13.f, 13.f});
+        float cT = 2 * f * length;
+        float ea = tension * ratio * ratio;
+        scale = .041f * trim * ea / (8 * cT * cT) * strings * unit((60.f - k) / 6.f) *
+                curve(k, {1.31f, 1.64f, 1.04f, .29f, 0.f, 0.f, 0.f, 0.f, 0.f});
+        // Band of higher mobility under a force along the string.
+        float center = 2 * pi * 1640.f * dt;
+        float alpha = std::sin(center) / 3.4f;
+        b0 = alpha / (1 + alpha);
+        a1 = -2 * std::cos(center) / (1 + alpha);
+        a2 = (1 - alpha) / (1 + alpha);
+        for (int i = 0; i < size; ++i) {
+            float fn = partial(f, b, i + 1);
+            if (fn > 5200.f)
+                break;
+            // Smooth bridge response, also suppressing the low-order pairs.
+            float a = fn / 435.f;
+            lane(weights[i / lanes], i % lanes) =
+                a * a / (1 + a * a) / std::sqrt(1 + b * (i + 1) * (i + 1)) / strings;
+            groups = i / lanes + 1;
+        }
+        for (int j = 1; j <= 3; ++j) {
+            float hz = f * ratio * j * (1 + .014f * std::sin(1.5f * j + .29f * k));
+            if (hz > 11000.f)
+                continue;
+            float angle = 2 * pi * hz * dt;
+            float r = std::exp(-(44.f + .014f * hz) * dt);
+            s.m128_f32[j] = r * std::sin(angle);
+            c.m128_f32[j] = r * std::cos(angle);
+            gain.m128_f32[j] = (j % 2 ? -1.f : 1.f) * angle / (1 + hz / 3300.f);
+        }
+    }
+    void clear() {
+        q = speed = _mm_setzero_ps();
+        z1 = z2 = 0;
+    }
+    static inline V load(const float *src) {
+#ifdef ATELIER_WIDE
+        return _mm256_loadu_ps(src);
+#else
+        return _mm_loadu_ps(src);
+#endif
+    }
+    static inline void store(float *dst, V value) {
+#ifdef ATELIER_WIDE
+        _mm256_store_ps(dst, value);
+#else
+        _mm_store_ps(dst, value);
+#endif
+    }
+    void capture(int i, V tx, V tv) {
+        store(x + i * lanes, mul(tx, weights[i]));
+        store(v + i * lanes, mul(tv, weights[i]));
+    }
+    float run() {
+        V a = zero(), b = a, d = a, e = a;
+        for (int i = 0; i < groups * lanes; i += lanes) {
+            V u = load(x + i), w = load(v + i);
+            a = add(a, sub(mul(u, u), mul(w, w)));
+            b = add(b, sub(mul(u, load(x + i + 1)), mul(w, load(v + i + 1))));
+            d = add(d, sub(mul(u, load(x + i + 2)), mul(w, load(v + i + 2))));
+            e = add(e, sub(mul(u, load(x + i + 3)), mul(w, load(v + i + 3))));
+        }
+        __m128 force = _mm_setr_ps(0, sum(b), sum(d), sum(e));
+        __m128 vel = _mm_add_ps(speed, _mm_mul_ps(force, gain));
+        speed = _mm_sub_ps(_mm_mul_ps(vel, c), _mm_mul_ps(q, s));
+        q = _mm_add_ps(_mm_mul_ps(q, c), _mm_mul_ps(vel, s));
+        float forceOut = scale * (sum(a) + q.m128_f32[1] + q.m128_f32[2] + q.m128_f32[3]);
+        float sample = b0 * forceOut + z1;
+        z1 = z2 - a1 * sample;
+        z2 = -b0 * forceOut - a2 * sample;
+        return sample;
+    }
+};
+
 struct Key {
+    Axial axial;
     std::array<Group, 96 / lanes> g{};
     int count{}, strings{}, midi{};
     float dt{}, mass{}, hardness{}, power{}, dtInvMass{}, pan{}, dampRate{}, treble{}, hysteresis{};
+    // Broad, short-lived response near the first transverse mode.
+    float ax{}, av{}, ac{}, as{}, attackPickup{}, extraLoss{};
     float xh{}, vh{}, stiffnessN{}, compression{}, compliance{}, pedalLoss{}, quiet{}, across{};
     // Second tangential unison component, resolved only on the fundamental.
     float bx{}, bv{}, bc{}, bs{}, bShape{}, bPickup{}, retreat{};
@@ -129,6 +220,7 @@ struct Key {
             trim *= 1 + .4f * unit((k - 23.f) / 5.f);
         if (k >= 29 && k <= 40)
             trim *= 1 - .12f * unit((35.f - k) / 6.f) + .13f * unit((k - 36.f) / 4.f);
+        axial.init(k, f, b, length, tension, strings, trim, dt);
         for (int n = 1; n <= 96; ++n) {
             float fn = partial(f, b, n);
             if (fn > std::min(.38f * rate, 16000.f))
@@ -146,6 +238,7 @@ struct Key {
             if (n == 1 || n > 4)
                 ring = 0;
             cross += .162f * ring;
+            cross *= 1 - .136f * unit((k - 53.f) / 8.f) * unit((76.f - k) / 6.f);
             float shape = std::sin(pi * n * point) * std::exp(-.5f * std::pow(pi * width * n, 2.f));
             float proj = shape / (2 * pi * fn * strings);
             lane(z.shape, i) = proj * (1 - cross);
@@ -160,6 +253,11 @@ struct Key {
             bridge *= curve(k, {.45f, .82f, 1.31f, 1.72f, 1.6f, 1.2f, .91f, .58f, .47f});
             bridge += normal / std::pow(float(n), .36f);
             bridge *= 1 - .24f * uppers * unit((2400.f - fn) / 950.f) - .19f * ring;
+            // The short treble strings lose energy quickly in common motion.
+            float shortString = unit((k - 68.f) / 12.f);
+            float highMode = shortString * unit((n - 1.f) / 1.5f);
+            float midrange = unit((k - 53.f) / 8.f) * unit((76.f - k) / 6.f);
+            bridge += (.92f * midrange + .32f * shortString) / std::sqrt(float(n));
             if (strings == 1) {
                 loss += .55f * bridge;
                 bridge *= .45f;
@@ -176,6 +274,7 @@ struct Key {
                 split = mix(split, center + fraction * separation, unit((k - 42.f) / 20.f));
             }
             float slowRate = curve(k, {.23f, .21f, .29f, .402f, .76f, .96f, 1.23f, 1.05f, 1.03f});
+            slowRate += .115f * midrange + .43f * highMode;
             float hr = std::exp(-dt * ((slowRate + .115f * waistLoss + .142f * centerLoss) *
                                            (1 - .12f * uppers - .20f * ring) +
                                        .00029f * (fn - f)));
@@ -230,7 +329,16 @@ struct Key {
                 roll *= 1 - .37f * unit((fn - 1700.f) / 800.f);
             lane(z.pickup, i) = trim * .041f * impedance * roll * radiation * ((n & 1) ? 1.f : -1.f) /
                                 std::sqrt(1 + b * n * n);
+            lane(z.pickup, i) *= 1.f - .12f * shortString - .72f * unit((k - 79.f) / 12.f) *
+                                             unit((fn - 4900.f) / 1500.f);
             float pickup = lane(z.pickup, i);
+            if (n == 1 && shortString > 0) {
+                float angle = 2 * pi * (fn + 3.5f) * dt;
+                float decay = std::exp(-dt * 44.f);
+                ac = decay * std::cos(angle);
+                as = decay * std::sin(angle);
+                attackPickup = pickup * strings * shortString * (.93f - .37f * unit((k - 95.f) / 7.f));
+            }
             lane(z.pickup, i) *= 1 - cross;
             if (n == 1)
                 bPickup = pickup * strings * cross * fraction;
@@ -260,8 +368,9 @@ struct Key {
             for (int j = 0; j < 3; ++j)
                 z.x[j] = z.v[j] = zero();
         }
+        axial.clear();
         contact = life = 0;
-        bx = bv = 0;
+        ax = av = bx = bv = 0;
         quiet = pedalLoss = 0;
         damperState->held = damperState->latched = false;
     }
@@ -300,6 +409,8 @@ struct Key {
         float compaction = 1 + (.19f + .55f * (1 - treble)) * std::max(0.f, (u - .6f) * 2.5f);
         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * (1 - .54f * soft) * compaction;
         contact = int(.025f / dt);
+        // Empirical extra loss at large hammer speeds, relaxing after the blow.
+        extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));
         life = int(25.f / dt);
         quiet = pedalLoss = 0;
         // The first non-zero force follows from the free-flight prediction.
@@ -392,6 +503,8 @@ struct Key {
                 tx = j == 0 ? nx[j] : add(tx, nx[j]);
                 tv = j == 0 ? nv[j] : add(tv, nv[j]);
             }
+            if (i < axial.groups)
+                axial.capture(i, tx, tv);
             V leakX = mul(tx, z.commonLoss), leakV = mul(tv, z.commonLoss);
             for (int j = 0; j < S; ++j) {
                 z.x[j] = open ? sub(nx[j], leakX) : mul(damp, sub(nx[j], leakX));
@@ -423,9 +536,21 @@ struct Key {
             separate = h * bPickup;
         }
         across = sum(lateral) - bPickup * bv;
+        if (attackPickup != 0) {
+            float velocity = av;
+            if constexpr (impact)
+                velocity += lane(force, 0) * lane(g[0].impulse, 0);
+            float h = ac * ax + as * velocity;
+            av = ac * velocity - as * ax;
+            ax = h;
+            separate += attackPickup * ax;
+            across += .38f * attackPickup * av;
+        }
         if constexpr (impact) {
             compression = xh - sum(y) - bShape * bx;
         }
+        if (axial.groups)
+            separate += axial.run();
         return sum(out) + separate;
     }
     template <int S> void run(float *l, float *r, int frames, float pedal) {
@@ -436,8 +561,10 @@ struct Key {
                 transmission = --blend ? transmission + ramp : targetTransmission;
                 updateTransmission();
             }
-            float a = contact ? step<S, true>(pedalLoss)
-                              : (pedalLoss == 0 ? step<S, false, true>(0) : step<S, false>(pedalLoss));
+            float loss = pedalLoss + extraLoss;
+            extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * (1 - .78f * dt);
+            float a = contact ? step<S, true>(loss)
+                              : (loss == 0 ? step<S, false, true>(0) : step<S, false>(loss));
             l[i] += a * (1 - pan) + across;
             r[i] += a * (1 + pan) - across;
             quiet = std::abs(a) + std::abs(across) < .0000005f ? quiet + dt : 0;
@@ -445,7 +572,8 @@ struct Key {
                 break;
         }
         if (life <= 0 || quiet > .12f) {
-            bx = bv = 0;
+            axial.clear();
+            ax = av = bx = bv = 0;
             for (int i = 0; i < count; ++i) {
                 g[i].hx = g[i].hv = zero();
                 for (int j = 0; j < S; ++j)

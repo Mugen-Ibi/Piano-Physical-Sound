@@ -1,0 +1,18 @@
+Reference Steinway | n, other recording, seventh, ring
+pitch_cents 24 3.13 3.27 3.26
+centroid_pct 24 19.1 10.8 10.68
+high_db 24 8.59 5.87 5.08
+change_1s_db 24 4.18 3.37 2.23
+change_2s_db 24 3.21 3.99 3.41
+B_pct 20 24.6 12.84 12.37
+partial_db 133 4.8 4.72 4.4
+ff_pp_span_db 8 10.24 3.0 2.91
+Reference Yamaha | n, other recording, seventh, ring
+pitch_cents 24 3.13 1.9 2.18
+centroid_pct 24 29.61 26.26 24.05
+high_db 24 8.59 6.31 5.93
+change_1s_db 24 4.18 3.25 3.56
+change_2s_db 24 3.21 3.54 3.38
+B_pct 20 38.91 35.53 28.41
+partial_db 143 6.33 6.8 5.98
+ff_pp_span_db 8 10.24 9.54 9.84

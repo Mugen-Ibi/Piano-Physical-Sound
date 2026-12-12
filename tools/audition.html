@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';">
+<title>Atelier ｜ ピアノの聴き比べ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f2ec;color:#19372f;font:16px/1.6 "Yu Gothic UI",Meiryo,sans-serif}
+main{width:min(760px,94%);margin:24px auto 40px}
+header,footer,.row,.bar{display:flex;gap:9px;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid #c5cfc6;padding-bottom:12px}
+strong{font:italic 28px Georgia,serif}
+h1{font-size:23px;margin:0;font-weight:600}
+nav,.choices{display:grid;gap:6px}
+nav{grid-template-columns:repeat(12,1fr);margin:18px 0}
+button,textarea,input{font:inherit;color:inherit}
+button{border:1px solid #c0cec5;border-radius:8px;background:#fff;cursor:pointer;padding:8px 12px;min-height:43px;font-weight:600}
+button:hover:enabled{border-color:#21725d;background:#e6f4ee}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #c18a2e;outline-offset:2px}
+button[aria-pressed=true],button[aria-current=true],.primary,.primary:hover:enabled,
+button[aria-pressed=true]:hover:enabled,button[aria-current=true]:hover:enabled{background:#165b4b;color:white;border-color:#165b4b}
+.primary:hover:enabled{background:#0b4135}
+nav button{padding:0;min-height:36px;font:600 14px/1.4 system-ui;font-variant-numeric:tabular-nums}
+.done{box-shadow:inset 0 -4px #bc8a35}
+article{border-radius:16px;background:#fff;border:1px solid #d9dfd5;padding:clamp(14px,4vw,28px)}
+p{margin:6px 0 12px}
+.note,small{font-size:14px;color:#536660}
+audio{display:block;width:100%;height:44px;margin:10px 0 16px}
+#phase{background:#eaf2ec;color:#165b4b;border-radius:6px;padding:3px 12px;min-width:92px;text-align:center}
+.choices{grid-template-columns:repeat(5,1fr);flex:1}
+#recording{grid-template-columns:1fr 1fr}
+.row{margin:8px 0;font-weight:600}
+.bar{margin-top:16px}
+textarea{display:block;resize:vertical;border:1px solid #c0cec5;border-radius:7px;padding:7px 11px;width:100%;margin-top:6px}
+footer{margin:16px 0;flex-wrap:wrap}
+#result,#warning{font-weight:600}
+#warning{color:#8a301c}
+input{max-width:100%}
+@media(max-width:560px){nav{grid-template-columns:repeat(6,1fr)}.row:first-of-type{flex-wrap:wrap}
+.bar{flex-wrap:wrap}.row{gap:5px}.choices{gap:4px}button{padding:7px 9px}h1{font-size:19px}}
+</style>
+<main>
+  <header><strong>Atelier</strong><span id="progress"></span></header>
+  <nav id="trials" aria-label="試聴する組を選択"></nav>
+  <article>
+    <div class="row"><h1 id="title"></h1><span id="phase">待機中</span></div>
+    <p class="note">同じ音を A、B の順に聴きます。音量を控えめにして、何度でも再生してください。</p>
+    <audio id="player" controls preload="auto" aria-label="A と B を続けて再生"></audio>
+    <div id="warning" role="alert"></div>
+    <div class="row"><span>実録音はどちら？</span>
+      <div class="choices" id="recording" role="group" aria-label="実録音"></div>
+    </div>
+    <div class="bar"><b>ピアノとしての自然さ</b><small>1 不自然　〜　5 とても自然</small></div>
+    <div class="row">A の音<div class="choices" id="a" role="group" aria-label="A の自然さ"></div></div>
+    <div class="row">B の音<div class="choices" id="b" role="group" aria-label="B の自然さ"></div></div>
+    <div class="bar"><label for="comments">聴こえた違い <small>（任意）</small></label></div>
+    <textarea id="comments" rows="2" maxlength="1000" placeholder="打鍵の音、弦のうなり、余韻の変化など"></textarea>
+    <div class="bar"><button id="back">前の組</button><small id="status" aria-live="polite"></small>
+      <button class="primary" id="next">次の組へ</button></div>
+  </article>
+  <footer>
+    <small>回答はこのページを閉じると消えます。外部送信はありません。</small>
+    <button id="save" disabled>回答を CSV で保存</button>
+  </footer>
+  <section hidden id="score">
+    <p><b>12 組の回答がそろいました。</b> 保存後に、このフォルダーの
+      <label for="key">answer-key.json</label> を選ぶと集計できます。採点後は回答が確定します。</p>
+    <input type="file" id="key" accept=".json">
+    <p id="result" role="status"></p>
+  </section>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const audio = byId('player');
+const pad = n => String(n).padStart(2,'0');
+const rows = Array.from({length:12}, (_,i) => ({
+  trial:'trial-'+pad(i+1), recording:'', a:'', b:'', comments:''
+}));
+let index = 0, locked = false, dirty = false;
+const complete = row => !!(row.recording && row.a && row.b);
+const choices = {recording:['A','B'], a:[1,2,3,4,5], b:[1,2,3,4,5]};
+const buttons = (id, labels, select) => labels.map((label,i) => {
+  const button = document.createElement('button');
+  button.textContent = label;
+  button.onclick = () => select(i);
+  byId(id).append(button);
+  return button;
+});
+const tabs = buttons('trials', rows.map((_,i)=>pad(i+1)), loadTrial);
+const inputs = {};
+for (const [id,values] of Object.entries(choices)) {
+  inputs[id] = buttons(id, values, i => {
+    if (locked) return;
+    rows[index][id] = values[i];
+    dirty = true;
+    update();
+  });
+}
+function update() {
+  const count = rows.filter(complete).length;
+  byId('progress').textContent = '回答済み　'+count+' / 12';
+  tabs.forEach((tab,i) => {
+    tab.classList.toggle('done',complete(rows[i]));
+    tab.setAttribute('aria-current',String(i===index));
+    tab.setAttribute('aria-label','第'+(i+1)+'組 '+(complete(rows[i])?'回答済み':'未回答'));
+  });
+  for (const [id,values] of Object.entries(choices)) {
+    inputs[id].forEach((button,i) => {
+      button.setAttribute('aria-pressed',String(values[i] === rows[index][id]));
+      button.disabled = locked;
+    });
+  }
+  byId('status').textContent = complete(rows[index]) ? '回答済み' : '未回答';
+  byId('comments').readOnly = locked;
+  byId('back').disabled = index === 0;
+  byId('next').textContent = index < 11 ? '次の組へ' : count === 12 ? '保存へ' : '未回答へ';
+  byId('save').disabled = count !== 12;
+  byId('score').hidden = count !== 12;
+}
+function loadTrial(i) {
+  index = i;
+  audio.pause();
+  byId('phase').textContent = '待機中';
+  byId('warning').textContent = '';
+  byId('title').textContent = 'ピアノの聴き比べ　'+pad(i+1);
+  byId('comments').value = rows[i].comments;
+  audio.src = './'+rows[i].trial+'.wav';
+  update();
+}
+audio.ontimeupdate = () => {
+  const t = audio.currentTime;
+  byId('phase').textContent = audio.ended ? '再生終了' : !t && audio.paused ? '待機中' :
+    t<2.5 ? '音 A' : t<3.25 ? '間' : '音 B';
+};
+audio.onerror = () => byId('warning').textContent =
+  rows[index].trial+'.wav を再生できません。試聴用 WAV とこのページを同じフォルダーに置いてください。';
+byId('back').onclick = () => loadTrial(index-1);
+byId('next').onclick = () => {
+  const next = index < 11 ? index+1 : rows.findIndex(r=>!complete(r));
+  if (next < 0) byId('save').focus();
+  else loadTrial(next);
+};
+byId('comments').oninput = e => {
+  if (locked) return;
+  rows[index].comments = e.target.value;
+  dirty = true;
+};
+function csvCell(value) {
+  const text = String(value);
+  // Preserve quotations and prevent spreadsheet formula interpretation.
+  const prefix = /^\s*[=+@\-＝＋＠－]|^[\t\r\n]/u.test(text) ? "'" : "";
+  return '"'+prefix+text.replaceAll('"','""')+'"';
+}
+function toCsv(records) {
+  return '\uFEFFtrial,recording,a_naturalness,b_naturalness,comments\r\n'+records.map(r =>
+    [r.trial,r.recording,r.a,r.b,r.comments].map(csvCell).join(',')
+  ).join('\r\n')+'\r\n';
+}
+byId('save').onclick = () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([toCsv(rows)],{type:'text/csv;charset=utf-8'}));
+  link.download = 'responses-'+new Date().toISOString().replace(/[^0-9]/g,'')+'.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+  dirty = false;
+};
+window.onbeforeunload = e => { if (dirty) { e.preventDefault(); e.returnValue = true; } };
+function evaluate(records, key) {
+  if (Object.keys(key.trials).length !== records.length) throw Error();
+  const real = [], model = [];
+  let correct = 0;
+  for (const row of records) {
+    const pos = key.trials[row.trial].recording;
+    if (!complete(row) || !['A','B'].includes(pos)) throw Error();
+    if (pos === row.recording) correct++;
+    real.push(pos === 'A' ? row.a : row.b);
+    model.push(pos === 'A' ? row.b : row.a);
+  }
+  function median(values) {
+    values.sort((x,y)=>x-y);
+    return (values[5]+values[6])/2;
+  }
+  return [correct, median(real), median(model)];
+}
+byId('key').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file || locked) return;
+  e.target.disabled = true;
+  try {
+    if (file.size > 65536 || file.name !== 'answer-key.json') throw Error();
+    const [correct, real, model] = evaluate(rows, JSON.parse(await file.text()));
+    locked = true;
+    update();
+    byId('result').textContent = '正解 '+correct+' / 12　自然さの中央値　実録音 '+real+' / 5　合成音 '+model+' / 5';
+  } catch {
+    e.target.value = '';
+    e.target.disabled = false;
+    byId('result').textContent = '集計できません。全組に回答し、同じフォルダーの answer-key.json を選んでください。';
+  }
+};
+loadTrial(0);
+</script>
+</html>

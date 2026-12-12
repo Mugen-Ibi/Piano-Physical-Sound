@@ -1,0 +1,49 @@
+iowa seventh rail ring
+pitch_cents 40 3.5 3.28 3.1
+centroid_pct 40 14.43 10.19 10.44
+high_db 40 6.15 3.54 3.76
+change_1s_db 40 2.25 2.11 2.28
+change_2s_db 40 3.55 3.57 3.43
+B_pct 33 10.87 9.53 9.52
+partial_db 215 4.53 3.54 3.55
+ff_pp_span_db 12 3.83 3.28 3.28
+
+iowa-validation seventh-validation rail-validation ring-validation
+pitch_cents 21 4.05 3.92 3.86
+centroid_pct 21 30.49 15.69 16.41
+high_db 21 6.29 3.75 3.56
+change_1s_db 21 5.13 4.49 3.99
+change_2s_db 21 6.16 4.61 4.51
+B_pct 16 22.54 21.39 18.38
+partial_db 106 5.86 4.33 4.31
+ff_pp_span_db 7 4.08 2.75 2.78
+
+iowa-test seventh-test rail-test ring-test
+pitch_cents 41 3.72 3.37 3.2
+centroid_pct 41 19.62 11.29 10.52
+high_db 41 6.19 3.97 3.91
+change_1s_db 41 3.81 3.24 3.07
+change_2s_db 41 5.39 4.03 4.0
+B_pct 32 17.17 10.68 12.25
+partial_db 214 5.05 4.54 4.58
+ff_pp_span_db 14 4.75 4.19 4.19
+
+iowa-reserve seventh-reserve rail-reserve ring-reserve
+pitch_cents 39 5.33 5.29 5.02
+centroid_pct 39 17.88 14.59 13.05
+high_db 39 6.73 4.81 4.8
+change_1s_db 39 4.5 3.38 3.63
+change_2s_db 39 5.13 4.96 4.85
+B_pct 29 26.13 20.78 21.79
+partial_db 202 4.72 4.5 4.5
+ff_pp_span_db 13 3.9 2.99 3.05
+
+c5-reference c5-seventh c5-rail c5-ring
+pitch_cents 24 1.9 1.91 2.18
+centroid_pct 24 26.26 22.22 24.05
+high_db 24 6.31 6.37 5.93
+change_1s_db 24 3.25 3.25 3.56
+change_2s_db 24 3.54 3.33 3.38
+B_pct 20 35.53 29.61 28.41
+partial_db 143 6.8 5.92 5.98
+ff_pp_span_db 8 9.54 9.78 9.84

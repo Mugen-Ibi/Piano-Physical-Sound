@@ -1,0 +1,7 @@
+
+crown-reserve   30 attacks   dB relative to 20-200 ms
+MAE    0-4 ms  4-12 ms  12-25 ms  25-50 ms    all    ref>=noise+10dB (cells)
+wide     3.67     3.28      1.55      0.87    2.34       2.37      116/120
+sub      8.33     5.34      4.63      3.30    5.40       5.16      112/120
+mid      5.00     4.60      5.32      5.36    5.07       4.87      107/120
+high     5.34     6.13      5.98      7.84    6.32       5.00      50/120

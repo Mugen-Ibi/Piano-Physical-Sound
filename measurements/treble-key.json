@@ -1,0 +1,122 @@
+{
+  "1": {
+    "key": "Db5",
+    "dynamic": "pp",
+    "order": [
+      "ring",
+      "crown"
+    ]
+  },
+  "2": {
+    "key": "Bb6",
+    "dynamic": "pp",
+    "order": [
+      "ring",
+      "crown"
+    ]
+  },
+  "3": {
+    "key": "Db4",
+    "dynamic": "ff",
+    "order": [
+      "crown",
+      "ring"
+    ]
+  },
+  "4": {
+    "key": "Db3",
+    "dynamic": "mf",
+    "order": [
+      "crown",
+      "ring"
+    ]
+  },
+  "5": {
+    "key": "Bb4",
+    "dynamic": "mf",
+    "order": [
+      "ring",
+      "crown"
+    ]
+  },
+  "6": {
+    "key": "Db6",
+    "dynamic": "mf",
+    "order": [
+      "ring",
+      "crown"
+    ]
+  },
+  "7": {
+    "key": "Ab7",
+    "dynamic": "pp",
+    "order": [
+      "ring",
+      "crown"
+    ]
+  },
+  "8": {
+    "key": "Db7",
+    "dynamic": "ff",
+    "order": [
+      "crown",
+      "ring"
+    ]
+  },
+  "9": {
+    "key": "Bb5",
+    "dynamic": "ff",
+    "order": [
+      "crown",
+      "ring"
+    ]
+  },
+  "10": {
+    "key": "Ab5",
+    "dynamic": "mf",
+    "order": [
+      "crown",
+      "ring"
+    ]
+  },
+  "11": {
+    "key": "Ab6",
+    "dynamic": "ff",
+    "order": [
+      "crown",
+      "ring"
+    ]
+  },
+  "12": {
+    "key": "Ab3",
+    "dynamic": "ff",
+    "order": [
+      "ring",
+      "crown"
+    ]
+  },
+  "13": {
+    "key": "Bb3",
+    "dynamic": "pp",
+    "order": [
+      "crown",
+      "ring"
+    ]
+  },
+  "14": {
+    "key": "Bb7",
+    "dynamic": "mf",
+    "order": [
+      "ring",
+      "crown"
+    ]
+  },
+  "15": {
+    "key": "Ab4",
+    "dynamic": "pp",
+    "order": [
+      "crown",
+      "ring"
+    ]
+  }
+}

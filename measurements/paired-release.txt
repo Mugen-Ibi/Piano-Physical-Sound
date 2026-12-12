@@ -1,0 +1,49 @@
+iowa seventh crown bronze
+pitch_cents 40 3.5 3.12 3.12
+centroid_pct 40 14.43 10.69 10.63
+high_db 40 6.15 3.78 3.79
+change_1s_db 40 2.25 2.41 2.42
+change_2s_db 40 3.55 2.84 2.84
+B_pct 32 10.66 9.59 9.59
+partial_db 214 4.54 3.58 3.58
+ff_pp_span_db 12 3.83 3.38 3.38
+
+iowa-validation seventh-validation crown-validation bronze-validation
+pitch_cents 21 4.05 3.84 3.84
+centroid_pct 21 30.49 15.35 15.35
+high_db 21 6.29 3.64 3.61
+change_1s_db 21 5.13 3.81 3.81
+change_2s_db 21 6.16 3.82 3.82
+B_pct 16 22.54 18.65 18.65
+partial_db 106 5.86 4.32 4.32
+ff_pp_span_db 7 4.08 2.76 2.76
+
+iowa-test seventh-test crown-test bronze-test
+pitch_cents 41 3.72 3.22 3.22
+centroid_pct 41 19.62 10.53 10.48
+high_db 41 6.19 3.82 3.95
+change_1s_db 41 3.81 3.05 3.06
+change_2s_db 41 5.39 4.01 4.01
+B_pct 30 17.9 12.79 12.79
+partial_db 212 4.98 4.47 4.47
+ff_pp_span_db 14 4.75 4.27 4.27
+
+iowa-reserve seventh-reserve crown-reserve bronze-reserve
+pitch_cents 39 5.33 5.09 5.09
+centroid_pct 39 17.88 13.25 13.2
+high_db 39 6.73 4.55 4.57
+change_1s_db 39 4.5 2.71 2.71
+change_2s_db 39 5.13 3.42 3.42
+B_pct 28 26.61 22.19 22.19
+partial_db 201 4.65 4.46 4.46
+ff_pp_span_db 13 3.9 3.21 3.21
+
+c5-reference c5-seventh c5-crown c5-bronze
+pitch_cents 24 1.9 2.22 2.22
+centroid_pct 24 26.26 24.1 24.17
+high_db 24 6.31 5.93 5.86
+change_1s_db 24 3.25 3.54 3.54
+change_2s_db 24 3.54 3.17 3.17
+B_pct 20 35.53 29.63 29.63
+partial_db 143 6.8 6.05 6.05
+ff_pp_span_db 8 9.54 9.71 9.71

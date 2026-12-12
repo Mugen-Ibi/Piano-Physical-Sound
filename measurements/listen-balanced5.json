@@ -1,0 +1,79 @@
+{
+  "run": "crown-test",
+  "seed": 3196988025033955935,
+  "balanced": true,
+  "trials": {
+    "trial-01": {
+      "key": "G2",
+      "dynamic": "pp",
+      "recording": "B",
+      "source": "trial-09"
+    },
+    "trial-02": {
+      "key": "G7",
+      "dynamic": "ff",
+      "recording": "A",
+      "source": "trial-12"
+    },
+    "trial-03": {
+      "key": "D6",
+      "dynamic": "mf",
+      "recording": "B",
+      "source": "trial-06"
+    },
+    "trial-04": {
+      "key": "G5",
+      "dynamic": "pp",
+      "recording": "A",
+      "source": "trial-10"
+    },
+    "trial-05": {
+      "key": "G4",
+      "dynamic": "mf",
+      "recording": "B",
+      "source": "trial-07"
+    },
+    "trial-06": {
+      "key": "D3",
+      "dynamic": "mf",
+      "recording": "B",
+      "source": "trial-08"
+    },
+    "trial-07": {
+      "key": "G1",
+      "dynamic": "mf",
+      "recording": "A",
+      "source": "trial-01"
+    },
+    "trial-08": {
+      "key": "D5",
+      "dynamic": "ff",
+      "recording": "B",
+      "source": "trial-11"
+    },
+    "trial-09": {
+      "key": "D1",
+      "dynamic": "pp",
+      "recording": "B",
+      "source": "trial-05"
+    },
+    "trial-10": {
+      "key": "D2",
+      "dynamic": "ff",
+      "recording": "A",
+      "source": "trial-03"
+    },
+    "trial-11": {
+      "key": "D4",
+      "dynamic": "pp",
+      "recording": "A",
+      "source": "trial-04"
+    },
+    "trial-12": {
+      "key": "G3",
+      "dynamic": "ff",
+      "recording": "A",
+      "source": "trial-02"
+    }
+  }
+}

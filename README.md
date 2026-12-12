@@ -2,7 +2,7 @@
 
 Windows 11 x64 用の物理モデリングピアノ。88 鍵の手弾きと、GPT が書いた演奏の両方を同じ音源で鳴らせます。DAW、サンプルライブラリ、API キーは不要です。
 
-**実用試験版 0.1.0**　実録音との比較、4 曲の制作・書き出し、Windows 実機での負荷試験を行いました。実録音と同等の聴感、実鍵盤での応答、人の聴取評価は未達・未確認です。[測定結果と限界](docs/results.md) に根拠をまとめました。
+**実用試験版 0.2.0**　2 方向の横振動、低音弦の縦振動、高音の減衰、再接触、筐体の余韻、打鍵強度の応答を改良しました。AVX2 対応を自動判定します。[新版の音質評価と聴取結果](docs/sound-0.2.md) に 2 台の録音との比較を掲載しています。実録音と同等の聴感、人による評価、物理 MIDI 鍵盤での応答は未確認です。
 
 ## すぐに弾く
 
@@ -44,7 +44,7 @@ cmake --install build --config Release --prefix dist/Atelier
 .\dist\Atelier\Piano.exe examples\tide.piano
 ~~~
 
-開発中は build/Release/atelier.exe または build/Release/Piano.exe を直接使用できます。build を作成した場所で上記の CLI 例を実行する場合は実行ファイルのパスを変更してください。Python 3.10 以上が検出されると標準ライブラリだけで CLI と全楽曲の統合試験も走ります。実録音との比較に限り NumPy と SciPy を使います。
+開発中は build/Release/atelier.exe または build/Release/Piano.exe を直接使用できます。build を作成した場所で上記の CLI 例を実行する場合は実行ファイルのパスを変更してください。Python 3.10 以上が検出されると標準ライブラリだけで CLI と全楽曲の統合試験も走ります。実録音との比較には NumPy と SciPy を使い、別個体の FLAC の取得・解析時だけ SoundFile も使用します。
 
 ## 文書
 
@@ -55,4 +55,5 @@ cmake --install build --config Release --prefix dist/Atelier
 - [GPT からの操作、作曲・評価・改訂](docs/composition.md)
 - [5拍子の曲の改訂記録](docs/platform.md)
 - [実録音の取得と測定、ブラインド試聴方法](docs/acoustics.md)
-- [総合評価と未検証項目](docs/results.md)
+- [0.2.0 の音質・性能と試聴](docs/sound-0.2.md)
+- [0.1.0 の総合評価と未検証項目](docs/results.md)

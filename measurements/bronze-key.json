@@ -1,0 +1,98 @@
+{
+  "1": {
+    "key": "B3",
+    "dynamic": "ff",
+    "order": [
+      "crown",
+      "bronze"
+    ]
+  },
+  "2": {
+    "key": "B2",
+    "dynamic": "ff",
+    "order": [
+      "bronze",
+      "crown"
+    ]
+  },
+  "3": {
+    "key": "D2",
+    "dynamic": "ff",
+    "order": [
+      "crown",
+      "bronze"
+    ]
+  },
+  "4": {
+    "key": "D3",
+    "dynamic": "ff",
+    "order": [
+      "bronze",
+      "crown"
+    ]
+  },
+  "5": {
+    "key": "B1",
+    "dynamic": "ff",
+    "order": [
+      "crown",
+      "bronze"
+    ]
+  },
+  "6": {
+    "key": "E1",
+    "dynamic": "ff",
+    "order": [
+      "crown",
+      "bronze"
+    ]
+  },
+  "7": {
+    "key": "G1",
+    "dynamic": "ff",
+    "order": [
+      "bronze",
+      "crown"
+    ]
+  },
+  "8": {
+    "key": "D1",
+    "dynamic": "ff",
+    "order": [
+      "bronze",
+      "crown"
+    ]
+  },
+  "9": {
+    "key": "G3",
+    "dynamic": "ff",
+    "order": [
+      "crown",
+      "bronze"
+    ]
+  },
+  "10": {
+    "key": "E2",
+    "dynamic": "ff",
+    "order": [
+      "crown",
+      "bronze"
+    ]
+  },
+  "11": {
+    "key": "E3",
+    "dynamic": "ff",
+    "order": [
+      "bronze",
+      "crown"
+    ]
+  },
+  "12": {
+    "key": "G2",
+    "dynamic": "ff",
+    "order": [
+      "bronze",
+      "crown"
+    ]
+  }
+}
