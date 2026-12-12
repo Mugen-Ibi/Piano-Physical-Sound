@@ -4,6 +4,7 @@
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
+#include <string_view>
 #include <thread>
 
 namespace fs = std::filesystem;
@@ -46,21 +47,73 @@ int integer(const wchar_t *s) {
     if (n != std::trunc(n)) throw std::runtime_error("Integer expected");
     return int(n);
 }
+size_t positive(std::wstring_view text, size_t upper) {
+    size_t n = 0;
+    for (wchar_t c : text) {
+        if (c < L'0' || c > L'9' || (n = 10 * n + (c - L'0')) > upper)
+            throw std::runtime_error("Note number or velocity out of range");
+    }
+    if (!n) throw std::runtime_error("Expected a positive integer");
+    return n;
+}
+void velocities(Score &score, const fs::path &dest, int count, wchar_t **changes) {
+    // Numbers follow playback order. CCs and note-offs do not consume IDs.
+    std::vector<size_t> attacks;
+    for (size_t i = 0; i < score.events.size(); ++i)
+        if (score.events[i].type == 1) attacks.push_back(i);
+    std::vector<bool> edited(attacks.size());
+    for (int i = 0; i < count; ++i) {
+        std::wstring_view pair(changes[i]);
+        const auto split = pair.find(L'=');
+        if (split == pair.npos) throw std::runtime_error("Expected NOTE=VELOCITY");
+        const size_t id = positive(pair.substr(0, split), attacks.size()) - 1;
+        if (edited[id]) throw std::runtime_error("Duplicate note number");
+        setNoteVelocity(score, attacks[id], int(positive(pair.substr(split + 1), 127)));
+        edited[id] = true;
+    }
+    if (_wcsicmp(dest.extension().c_str(), L".piano") == 0)
+        savePiano(score, dest);
+    else
+        saveMidi(score, dest);
+}
 } // namespace
 int wmain(int argc, wchar_t **argv) {
     try {
         std::wstring cmd = argc > 1 ? argv[1] : L"";
+        Params settings;
+        if ((cmd == L"render" || cmd == L"analyze" || cmd == L"play" || cmd == L"tone") &&
+            argc >= 5 && std::wstring_view(argv[argc - 2]) == L"--dynamics") {
+            int percent = integer(argv[argc - 1]);
+            if (percent < 60 || percent > 140)
+                throw std::runtime_error("Expected dynamics in 60..140 percent");
+            settings.dynamics = percent / 100.f;
+            argc -= 2;
+        }
         if (cmd == L"tone" && argc == 6) {
-            renderTone(integer(argv[2]), integer(argv[3]), number(argv[4]), local(argv[5], true));
+            renderTone(integer(argv[2]), integer(argv[3]), number(argv[4]), local(argv[5], true), settings);
             return 0;
         }
 
+        if (cmd == L"velocity" && argc >= 5) {
+            auto score = loadScore(local(argv[2]));
+            velocities(score, local(argv[3], true), argc - 4, argv + 4);
+            return 0;
+        }
+        if (cmd == L"notes" && argc == 3) {
+            const auto score = loadScore(local(argv[2]));
+            std::cout.precision(12);
+            int id = 0;
+            for (const auto &e : score.events)
+                if (e.type == 1)
+                    std::cout << "[" << ++id << "," << e.seconds << "," << e.a << "," << e.b << "]\n";
+            return 0;
+        }
         if (argc == 3 && (cmd == L"check" || cmd == L"analyze" || cmd == L"play" || cmd == L"events")) {
             auto score = loadScore(local(argv[2]));
             if (cmd == L"check")
                 std::cout << analyzeScore(score) << "\n";
             else if (cmd == L"analyze")
-                std::cout << "{\"score\":" << analyzeScore(score) << ",\"audio\":" << reportAudio(score)
+                std::cout << "{\"score\":" << analyzeScore(score) << ",\"audio\":" << reportAudio(score, settings)
                           << "}\n";
             else if (cmd == L"events") {
                 std::cout.precision(12);
@@ -69,6 +122,7 @@ int wmain(int argc, wchar_t **argv) {
             } else {
                 Host host;
                 host.start();
+                host.params(settings);
                 host.play(score);
                 while (host.running() && host.playing())
                     std::this_thread::sleep_for(std::chrono::milliseconds(20));
@@ -88,15 +142,17 @@ int wmain(int argc, wchar_t **argv) {
             auto score = loadScore(local(argv[2]));
             auto dest = local(argv[3], true);
             if (cmd == L"render")
-                renderWav(score, dest);
+                renderWav(score, dest, settings);
             else
                 saveMidi(score, dest);
             return 0;
         }
 
-        std::cerr << "atelier check|analyze|events|play score.piano|file.mid\n"
+        std::cerr << "atelier check|analyze|events|notes|play score.piano|file.mid\n"
+                     "atelier velocity input output.piano|output.mid NOTE=VELOCITY [NOTE=VELOCITY ...]\n"
                      "atelier render input output.wav\natelier midi input output.mid\n"
-                     "atelier tone MIDI VELOCITY SECONDS output.wav\n";
+                     "atelier tone MIDI VELOCITY SECONDS output.wav\n"
+                     "append --dynamics 60..140 to render, analyze, play or tone (default 100)\n";
         return cmd == L"--help" ? 0 : 2;
     } catch (const std::exception &e) {
         std::cerr << "atelier: " << e.what() << "\n";

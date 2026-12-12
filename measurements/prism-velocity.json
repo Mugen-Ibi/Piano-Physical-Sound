@@ -1,0 +1,408 @@
+{
+  "score": {
+    "title": "光の綾 • Prism",
+    "seconds": 46.618517,
+    "notes": 266,
+    "meter": "4/4",
+    "key": "Db major",
+    "tempoQpm": [
+      55,
+      104
+    ],
+    "tempoChanges": 40,
+    "velocity": [
+      17,
+      113
+    ],
+    "peakKeys": 6,
+    "sustainRatio": 0.8428503,
+    "sustainEvents": 1032,
+    "inScaleRatio": 0.98120301,
+    "pedals": [
+      {
+        "cc": 64,
+        "events": 1032,
+        "positions": 112,
+        "peak": 111,
+        "meanPosition": 81.432069,
+        "engagedSeconds": 39.292431,
+        "intermediateSeconds": 46.376304
+      },
+      {
+        "cc": 66,
+        "events": 2,
+        "positions": 2,
+        "peak": 127,
+        "meanPosition": 5.1402405,
+        "engagedSeconds": 1.8868534,
+        "intermediateSeconds": 0
+      },
+      {
+        "cc": 67,
+        "events": 246,
+        "positions": 86,
+        "peak": 85,
+        "meanPosition": 27.247072,
+        "engagedSeconds": 5.2196965,
+        "intermediateSeconds": 29.170423
+      }
+    ],
+    "outerMotion": {
+      "similar": 7,
+      "contrary": 12,
+      "oblique": 0,
+      "parallelPerfect": 1,
+      "parallelBars": [
+        5
+      ]
+    },
+    "voices": [
+      {
+        "name": "LH",
+        "notes": 111,
+        "range": [
+          37,
+          65
+        ],
+        "meanVelocity": 46.792793,
+        "velocityRange": [
+          21,
+          95
+        ],
+        "velocityStdDev": 17.712986,
+        "meanGate": 0.80486486,
+        "meanOffsetMs": 4.9099099
+      },
+      {
+        "name": "RH",
+        "notes": 155,
+        "range": [
+          57,
+          80
+        ],
+        "meanVelocity": 50.593548,
+        "velocityRange": [
+          17,
+          113
+        ],
+        "velocityStdDev": 19.360318,
+        "meanGate": 0.87270968,
+        "meanOffsetMs": 17.664516
+      }
+    ],
+    "sections": [
+      {
+        "beat": 0,
+        "name": "上声の光",
+        "seconds": 0,
+        "voices": [
+          {
+            "name": "LH",
+            "notes": 25,
+            "meanVelocity": 37.2
+          },
+          {
+            "name": "RH",
+            "notes": 37,
+            "meanVelocity": 41.027027
+          }
+        ]
+      },
+      {
+        "beat": 16,
+        "name": "和音の中へ",
+        "seconds": 11.424882,
+        "voices": [
+          {
+            "name": "LH",
+            "notes": 25,
+            "meanVelocity": 42.56
+          },
+          {
+            "name": "RH",
+            "notes": 43,
+            "meanVelocity": 49.651163
+          }
+        ]
+      },
+      {
+        "beat": 32,
+        "name": "左手から広がる",
+        "seconds": 22.645258,
+        "voices": [
+          {
+            "name": "LH",
+            "notes": 39,
+            "meanVelocity": 62.923077
+          },
+          {
+            "name": "RH",
+            "notes": 44,
+            "meanVelocity": 66.636364
+          }
+        ]
+      },
+      {
+        "beat": 48,
+        "name": "透きとおる影",
+        "seconds": 33.075852,
+        "voices": [
+          {
+            "name": "LH",
+            "notes": 22,
+            "meanVelocity": 33.909091
+          },
+          {
+            "name": "RH",
+            "notes": 31,
+            "meanVelocity": 40.548387
+          }
+        ]
+      }
+    ],
+    "bars": [
+      {
+        "bar": 1,
+        "notes": 17,
+        "bass": "C#",
+        "chord": "C#",
+        "coverage": 0.96090356,
+        "velocity": 36.941176,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 2,
+        "notes": 14,
+        "bass": "F#",
+        "chord": "F#",
+        "coverage": 0.87279152,
+        "velocity": 36.785714,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 3,
+        "notes": 16,
+        "bass": "F",
+        "chord": "Fm7",
+        "coverage": 0.81183612,
+        "velocity": 46.625,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 4,
+        "notes": 15,
+        "bass": "Eb",
+        "chord": "Ab7",
+        "coverage": 0.7530089,
+        "velocity": 37.266667,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 5,
+        "notes": 20,
+        "bass": "C#",
+        "chord": "C#",
+        "coverage": 0.88167499,
+        "velocity": 40.75,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 6,
+        "notes": 15,
+        "bass": "F#",
+        "chord": "F#m6",
+        "coverage": 0.92607636,
+        "velocity": 42.8,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 7,
+        "notes": 16,
+        "bass": "F",
+        "chord": "Bbm7",
+        "coverage": 0.91004498,
+        "velocity": 52.3125,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 8,
+        "notes": 17,
+        "bass": "Eb",
+        "chord": "Absus4",
+        "coverage": 0.59215298,
+        "velocity": 53.235294,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 9,
+        "notes": 24,
+        "bass": "C#",
+        "chord": "C#",
+        "coverage": 0.87437811,
+        "velocity": 52.583333,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 10,
+        "notes": 20,
+        "bass": "Bb",
+        "chord": "Bbm7",
+        "coverage": 0.77319855,
+        "velocity": 63.65,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 11,
+        "notes": 23,
+        "bass": "Eb",
+        "chord": "Ab7",
+        "coverage": 0.71889025,
+        "velocity": 71.217391,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 12,
+        "notes": 16,
+        "bass": "C#",
+        "chord": "C#",
+        "coverage": 0.8962536,
+        "velocity": 75.8125,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 13,
+        "notes": 14,
+        "bass": "F#",
+        "chord": "F#",
+        "coverage": 0.67920511,
+        "velocity": 48.928571,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 14,
+        "notes": 14,
+        "bass": "F",
+        "chord": "C#",
+        "coverage": 0.66627771,
+        "velocity": 40.071429,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 15,
+        "notes": 18,
+        "bass": "C#",
+        "chord": "C#",
+        "coverage": 0.9238948,
+        "velocity": 31.277778,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "RH",
+            "bar": 1,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 16,
+        "notes": 7,
+        "bass": "C#",
+        "chord": "C#",
+        "coverage": 1,
+        "velocity": 27.714286,
+        "echoOf": null,
+        "voiceEchoes": []
+      }
+    ],
+    "warningCount": 0,
+    "warnings": []
+  },
+  "audio": {
+    "sample_rate": 48000,
+    "frames": 2429689,
+    "peak_dbfs": -6.12012,
+    "rms_dbfs": -32.9096,
+    "dc": -3.78105e-12,
+    "max_step": 0.0386424,
+    "above_knee_frames": 0,
+    "side_dbfs": -40.09,
+    "approx_band_rms_dbfs": [
+      -38.6136,
+      -36.7246,
+      -49.4151
+    ],
+    "second_rms_dbfs": [
+      -40.6739,
+      -40.3996,
+      -42.8134,
+      -38.6671,
+      -39.9547,
+      -36.0164,
+      -36.4809,
+      -34.659,
+      -37.864,
+      -37.6679,
+      -41.4029,
+      -38.8719,
+      -34.0555,
+      -35.1441,
+      -35.0656,
+      -34.6577,
+      -38.998,
+      -33.5829,
+      -31.9725,
+      -32.985,
+      -32.3053,
+      -31.1844,
+      -32.9421,
+      -28.3365,
+      -26.8679,
+      -28.0718,
+      -26.0155,
+      -29.4909,
+      -28.6852,
+      -26.662,
+      -24.8825,
+      -27.8577,
+      -32.6243,
+      -34.0375,
+      -33.3821,
+      -39.5083,
+      -37.6654,
+      -38.0971,
+      -42.5089,
+      -43.7585,
+      -42.5675,
+      -47.6049,
+      -45.0903,
+      -48.4057,
+      -50.5642,
+      -61.2849,
+      -95.4954,
+      -150,
+      -150,
+      -150,
+      -150
+    ],
+    "section_rms_dbfs": [
+      -38.2904,
+      -33.834,
+      -27.6168,
+      -39.521
+    ]
+  }
+}

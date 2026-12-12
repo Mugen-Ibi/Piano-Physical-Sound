@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <stdexcept>
 #include <string>
 
@@ -40,11 +41,12 @@ std::string chunk(const std::string& bytes) {
 struct Fixture {
     fs::path dir =
         "score-test-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
-    fs::path source = dir / "input.piano", midi = dir / "import.mid", saved = dir / L"楽曲.midi";
+    fs::path source = dir / "input.piano", midi = dir / "import.mid", saved = dir / L"楽曲.midi",
+             edited = dir / L"改訂.piano", copy = dir / "copy.piano";
     Fixture() { expect(fs::create_directory(dir), "could not create test directory"); }
     ~Fixture() {
         std::error_code ec;
-        for (auto& f : {source, midi, saved, dir})
+        for (auto& f : {source, midi, saved, edited, copy, dir})
             fs::remove(f, ec);
     }
     Score load(const std::string& data, bool binary = false) {
@@ -56,10 +58,86 @@ struct Fixture {
         return loadScore(path);
     }
 };
+
+std::string readBytes(const fs::path& path) {
+    std::ifstream data(path, std::ios::binary);
+    expect(bool(data), "could not open saved score");
+    return {std::istreambuf_iterator<char>(data), std::istreambuf_iterator<char>()};
+}
+
+void velocityEditing() {
+    Fixture f;
+    const std::string header = "\xef\xbb\xbf# 演奏用\r\nvoice RH .5\r\nhairpin 0 2 RH 0 8\r\n"
+                               "vary 0 * RH 1 -3 0.8 5\r\npedal 0 72\r\n";
+    const std::string input = header +
+        "\tn 1 G4,C4,E4 1  43,58,86 RH -20 .9\r\nn 0 G3,C3,E3 1 +55 LH\r\nn 3 C5 1 90";
+    auto score = f.load(input);
+    auto copy = score;
+    expect(canSavePiano(score) && !canSavePiano(Score{}), "source availability");
+    expect(score.events[0].type == 2 && score.events[1].b == 55 && score.events[4].a == 68 &&
+               score.events[4].b == 23 && score.events[5].b == 30 && score.events[6].b == 44,
+           "chord member order, gain or hairpin");
+    auto before = analyzeScore(score);
+    rejects([&] { setNoteVelocity(score, 0, 54); }, "edited a pedal");
+    rejects([&] { setNoteVelocity(score, 7, 54); }, "edited a release");
+    rejects([&] { setNoteVelocity(score, score.events.size(), 54); }, "edited beyond score");
+    for (int value : {-1, 0, 128, 999})
+        rejects([&] { setNoteVelocity(score, 2, value); }, "invalid velocity accepted");
+    expect(score.notation == copy.notation && score.events[2].b == 55 && analyzeScore(score) == before,
+           "invalid edit changed source");
+    setNoteVelocity(score, 5, 127);
+    auto standalone = score.notation.get();
+    setNoteVelocity(score, 2, 1);
+    setNoteVelocity(score, 13, 104);
+    expect(score.notation.get() == standalone && score.notation != copy.notation,
+           "notation must detach on the first shared edit only");
+    expect(analyzeScore(copy) == before && copy.events[5].b == 30 && score.events[5].b == 127 &&
+               analyzeScore(score).find("\"velocityRange\":[23,127]") != std::string::npos,
+           "score or notation edits leaked to a snapshot");
+    rejects([&] { savePiano(score, f.source); }, "source overwrite");
+    rejects([&] { savePiano(score, f.midi); }, "incorrect output suffix");
+    expect(readBytes(f.source) == input, "source changed");
+    savePiano(score, f.edited);
+    const std::string expected = header +
+        "\tn 1 G4,C4,E4 1  43,=127,86 RH -20 .9\r\nn 0 G3,C3,E3 1 +55,1,+55 LH\r\nn 3 C5 1 104";
+    expect(readBytes(f.edited) == expected, "source formatting or chord order lost");
+    auto round = loadScore(f.edited);
+    expect(analyzeScore(round) == analyzeScore(score), "edited score analysis did not round trip");
+    for (size_t i = 0; i < score.events.size(); ++i) {
+        const auto& a = score.events[i];
+        const auto& b = round.events.at(i);
+        expect(a.type == b.type && a.a == b.a && a.b == b.b && a.seconds == b.seconds,
+               "edited .piano changed a performed event");
+    }
+    setNoteVelocity(score, 5, 30);
+    setNoteVelocity(score, 2, 55);
+    setNoteVelocity(score, 13, 90);
+    savePiano(score, f.copy);
+    expect(readBytes(f.copy) == input, "reverting edits changed original bytes");
+    saveMidi(round, f.midi);
+    auto midi = loadScore(f.midi);
+    expect(!canSavePiano(midi) && midi.events[5].b == 127, "MIDI source handling");
+    rejects([&] { savePiano(midi, f.dir / "invalid.piano"); }, "fabricated source from MIDI");
+    setNoteVelocity(midi, 5, 2);
+    saveMidi(midi, f.saved);
+    expect(loadScore(f.saved).events[5].b == 2, "MIDI velocity edit lost");
+
+    for (std::string field : {"12,13", "1,2,3,4", "0,2,3", "1,2,128", "1,=0,3", "=128", "=", "1,==2,3",
+                              "1,,3", ",2,3", "1,2,", "1, 2,3", "1,2.4,3"})
+        rejects([&] { f.load("n 0 C4,E4,G4 1 " + field + "\n"); }, "invalid velocity list accepted");
+    rejects([&] { f.load("n 0 C4 1 32,44\n"); }, "extra velocity on single note");
+    rejects([&] { f.load("n 0 C4,E4 1 65,110\nvary 0 1 * 0 20\n"); }, "bad effective velocity accepted");
+    auto padded = f.load("n 0 C4,E4 1 " + std::string(4081, ' ') + "64");
+    setNoteVelocity(padded, 0, 127);
+    auto tooWide = f.dir / "too-wide.piano";
+    rejects([&] { savePiano(padded, tooWide); }, "expanded chord exceeded parser line limit");
+    expect(!fs::exists(tooWide), "validation failed after opening output");
+}
 } // namespace
 
 int main() {
     try {
+        velocityEditing();
         Fixture f;
         auto s = f.load("\xef\xbb\xbf"
                         R"(piano 1

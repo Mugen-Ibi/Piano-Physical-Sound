@@ -39,7 +39,7 @@ $$\phi_n=\sin(n\pi a)\exp[-(n\pi w/L)^2/2]$$
 
 ## ハンマーと弦を同時に進める
 
-[フェルトの非線形ばね特性](https://www.acs.psu.edu/drussell/Piano/NonlinearHammer.html)と[散逸を伴う接触・駒・空気の連成](https://juliettechabassier.perso.math.cnrs.fr/public/focus/2023/piano/)を参考にした。速度は $u=v_{\rm MIDI}/127$、ソフト量 $s$ に対し $(0.085+5.7u^{p_k})(1-0.24s)$ m/s。指数 $p_k$ は鍵域に応じて 1.98〜2.68 の範囲で補間する。ハンマーの位置 $x_h$ を現在の打点に合わせ、残振動は消さない。打弦の分布で重み付けした弦平均の打点変位との差を圧縮量 $\delta$ とする。
+[フェルトの非線形ばね特性](https://www.acs.psu.edu/drussell/Piano/NonlinearHammer.html)と[散逸を伴う接触・駒・空気の連成](https://juliettechabassier.perso.math.cnrs.fr/public/focus/2023/piano/)を参考にした。0.4.0 では基準速度 $0.085+5.7(v/127)^{p_k}$ m/s の7点を音域と強弱に応じて補正し、[対数速度の補間とソフトペダルの効果](velocity.md)を適用する。指数 $p_k$ は鍵域に応じて 1.98〜2.68 の範囲で補間する。ハンマーの位置 $x_h$ を現在の打点に合わせ、残振動は消さない。打弦の分布で重み付けした弦平均の打点変位との差を圧縮量 $\delta$ とする。
 
 $$
 \delta=x_h-\sum_n \phi_n\left[{1-a_n\over S}\sum_j q_{nj}+a_n((1-b_n)h_n+b_ng_n)\right],\qquad

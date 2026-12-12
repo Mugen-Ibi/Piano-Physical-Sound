@@ -50,6 +50,9 @@ class Host {
 
     // Keep the Score immutable and alive until stop() joins the audio thread.
     void play(const Score&, double offsetSeconds = 0);
+    // Keep the Score immutable. The host retains this snapshot until the audio
+    // thread acknowledges a newer transport command. Released on control thread.
+    void playSnapshot(std::shared_ptr<const Score>, double offsetSeconds = 0);
     void halt();
     bool playing() const;
     double position() const;

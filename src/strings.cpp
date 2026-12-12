@@ -176,8 +176,40 @@ struct Axial {
     }
 };
 
+// Fit hammer speed per key. Piecewise cubic interpolation in log speed
+// gives the lightest touches useful resolution. Precompute once.
+std::array<float, 128> hammerSpeeds(int key) {
+    const float touch = curve(key, {1.98f, 2.01f, 2.11f, 2.14f, 2.35f, 2.43f, 2.68f, 2.57f, 2.49f});
+    const float upper = ease((key - 66.f) / 17.f);
+    constexpr int anchors[] = {1, 32, 62, 76, 106, 116, 127};
+    constexpr int count = int(std::size(anchors));
+    const float offsetDb[count] = {-3.4f, .95f - 1.5f * upper, -2.2f, -1.7f - .65f * upper,
+                                   .3f + 1.2f * upper, .25f + 1.6f * upper, 1.65f + .9f * upper};
+    float logSpeed[count], slope[count];
+    for (int i = 0; i < count; ++i)
+        logSpeed[i] = std::log2(.085f + 5.7f * std::pow(anchors[i] / 127.f, touch)) + offsetDb[i] / 6.0206f;
+    auto secant = [&](int i) { return (logSpeed[i + 1] - logSpeed[i]) / (anchors[i + 1] - anchors[i]); };
+    slope[0] = .86f * secant(0);
+    slope[count - 1] = secant(count - 2);
+    for (int i = 1; i < count - 1; ++i) {
+        const float a = secant(i - 1), b = secant(i);
+        slope[i] = a * b > 0 ? 2 * a * b / (a + b) : 0;
+    }
+    std::array<float, 128> table{};
+    for (int i = 0; i < count - 1; ++i) {
+        const float span = float(anchors[i + 1] - anchors[i]);
+        for (int v = anchors[i]; v <= anchors[i + 1]; ++v) {
+            const float x = (v - anchors[i]) / span;
+            const float bend = (1 - x) * slope[i] - x * slope[i + 1];
+            table[v] = std::exp2(mix(logSpeed[i], logSpeed[i + 1], ease(x)) + span * x * (1 - x) * bend);
+        }
+    }
+    return table;
+}
+
 struct Key {
     Axial axial;
+    std::array<float, 128> speeds{};
     std::array<Group, 96 / lanes> g{};
     int count{}, strings{}, midi{};
     float dt{}, mass{}, hardness{}, power{}, dtInvMass{}, pan{}, dampRate{}, treble{}, hysteresis{};
@@ -192,6 +224,7 @@ struct Key {
     Damper *damperState{};
     void init(int k, float rate) {
         midi = k;
+        speeds = hammerSpeeds(k);
         dt = 1 / rate;
         float f = fundamental(k), b = stiffness(k), t = (k - 21) / 87.f;
         strings = k < 29 ? 1 : k < 41 ? 2 : 3;
@@ -386,10 +419,14 @@ struct Key {
         quiet = pedalLoss = liftFromKey = motion = 0;
         damperState->held = damperState->latched = false;
     }
-    float strike(int velocity, float soft, float brightness) {
+    float strike(float velocity, float soft, float brightness) {
         float u = velocity / 127.f;
-        float touch = curve(midi, {1.98f, 2.01f, 2.11f, 2.14f, 2.35f, 2.43f, 2.68f, 2.57f, 2.49f});
-        vh = (.085f + 5.7f * std::pow(u, touch)) * (1 - .24f * soft);
+        // At very low compression, keep some launch speed and reduce the
+        // felt contrast between the worn groove and the adjacent surface.
+        const float pressure = ease((velocity - 1.f) / 36.f);
+        const int slot = int(velocity);
+        float speed = mix(speeds[slot], speeds[std::min(slot + 1, 127)], velocity - slot);
+        vh = speed * (1 - mix(.12f, .24f, pressure) * soft);
         damperState->held = true;
         liftFromKey = 1;
         // A grand's action shifts across the unison. Apply the same weights
@@ -441,7 +478,10 @@ struct Key {
         retreat = 0;
         compression = 0;
         float compaction = 1 + (.19f + .55f * (1 - treble)) * std::max(0.f, (u - .6f) * 2.5f);
-        stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * (1 - .54f * soft) * compaction;
+        float middle = ease((midi - 31.f) / 9) * ease((63.f - midi) / 9);
+        compaction *= 1 + .42f * middle * ease((u - .27f) / .35f);
+        const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;
+        stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;
         contact = int(.025f / dt);
         // Empirical extra loss at large hammer speeds, relaxing after the blow.
         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));
@@ -648,7 +688,7 @@ struct Bank final : Strings {
         for (auto &k : keys)
             k.reset();
     }
-    float strike(int key, int velocity, float soft, float brightness) override {
+    float strike(int key, float velocity, float soft, float brightness) override {
         return keys[key].strike(velocity, soft, brightness);
     }
     void block(float *l, float *r, int n, const float *lift) override {

@@ -38,6 +38,9 @@ struct Notation {
         double delayMs = 0, gate = 1;
         int line = 0;
         double on = 0, off = 0;
+        std::uint32_t eventIndex = 0, velocityOffset = 0;
+        int originalVelocity = 0;
+        bool fixedVelocity = false, scaledVelocity = false;
     };
     struct Tempo {
         double beat, bpm, seconds = 0;
@@ -49,6 +52,7 @@ struct Notation {
     vector<Note> notes;
     vector<Tempo> tempos;
     vector<Marker> sections;
+    std::shared_ptr<const string> source;
     int numerator = 4, denominator = 4;
     int tonic = -1;
     string spelledTonic;
@@ -129,6 +133,17 @@ string_view take(string_view& s) {
     const auto n = s.find_first_of(" \r\t");
     const auto item = s.substr(0, n);
     s = n == s.npos ? string_view{} : trim(s.substr(n));
+    return item;
+}
+// A scalar is broadcast across a chord. Lists must match it exactly.
+string_view takeVelocity(string_view& field, bool list, bool last) {
+    if (!list)
+        return field;
+    const auto comma = field.find(',');
+    check((comma == field.npos) == last, "expected one velocity per chord member");
+    auto item = field.substr(0, comma);
+    if (!last)
+        field.remove_prefix(comma + 1);
     return item;
 }
 template <class T> T number(string_view s, T low, T high, string_view name) {
@@ -263,6 +278,7 @@ void expandSweeps(vector<Event>& events, vector<Sweep>& sweeps) {
 // Files describe data only. There are no expressions, macros or include paths.
 void readText(string_view text, Score& out, Notation& x) {
     check(validText(text), "score must be plain UTF-8");
+    const auto* source = text.data();
     if (text.starts_with("\xef\xbb\xbf"))
         text.remove_prefix(3);
     std::map<string, double> gains;
@@ -341,15 +357,25 @@ void readText(string_view text, Score& out, Notation& x) {
                 auto start = time();
                 auto chord = take(row);
                 const double length = number(take(row), 0.001, double(maxBeats), "note length");
-                int velocity = number(take(row), 1, 127, "velocity");
+                auto velocities = take(row);
+                check(!velocities.empty(), "missing velocity");
+                const auto offset = std::uint32_t(velocities.data() - source);
+                const bool list = velocities.find(',') != velocities.npos;
                 string name = row.empty() ? "main" : voice();
                 auto delay = row.empty() ? 0 : number(take(row), -500., 500., "delay (ms)");
                 auto gate = row.empty() ? 1 : number(take(row), 0.01, 2., "gate");
                 while (true) {
                     const auto comma = chord.find(',');
                     check(x.notes.size() < maxNotes, "note limit exceeded");
+                    auto item = takeVelocity(velocities, list, comma == chord.npos);
+                    const bool absolute = item.starts_with('=');
+                    if (absolute)
+                        item.remove_prefix(1);
+                    int velocity = number(item, 1, 127, "velocity");
                     x.notes.push_back(
                         {start, length, pitch(chord.substr(0, comma)), velocity, name, delay, gate, line});
+                    x.notes.back().velocityOffset = offset;
+                    x.notes.back().fixedVelocity = absolute;
                     if (comma == chord.npos)
                         break;
                     chord.remove_prefix(comma + 1);
@@ -411,14 +437,19 @@ void readText(string_view text, Score& out, Notation& x) {
     for (auto& note : x.notes) {
         voices.insert(note.voice);
         check(voices.size() <= 64, "more than 64 voices");
-        if (auto g = gains.find(note.voice); g != gains.end())
+        if (auto g = gains.find(note.voice); !note.fixedVelocity && g != gains.end()) {
             note.velocity = int(std::lround(g->second * note.velocity));
+            note.scaledVelocity = g->second != 1.;
+        }
         for (auto& e : edits) {
             if (note.beat >= e.begin && note.beat < e.end && (note.voice == e.voice || e.voice == "*")) {
                 e.matched = true;
                 note.pitch += e.transpose;
-                const double phase = (note.beat - e.begin) / (e.end - e.begin);
-                note.velocity += int(std::lround(e.velocity + e.delta * smooth(phase)));
+                if (!note.fixedVelocity) {
+                    const double phase = (note.beat - e.begin) / (e.end - e.begin);
+                    note.velocity += int(std::lround(e.velocity + e.delta * smooth(phase)));
+                    note.scaledVelocity |= e.velocity != 0 || e.delta != 0;
+                }
                 note.gate *= e.gate;
                 note.delayMs += e.delay;
             }
@@ -645,7 +676,7 @@ void writeExclusive(const std::filesystem::path& path, const string& data) {
 #ifdef _WIN32
     HANDLE h = CreateFileW(path.c_str(), GENERIC_WRITE | DELETE, 0, nullptr, CREATE_NEW,
                            FILE_ATTRIBUTE_NORMAL, nullptr);
-    check(h != INVALID_HANDLE_VALUE, "cannot create MIDI (existing or inaccessible file)");
+    check(h != INVALID_HANDLE_VALUE, "cannot create output (existing or inaccessible file)");
     DWORD written = 0;
     bool ok = GetFileType(h) == FILE_TYPE_DISK &&
               WriteFile(h, data.data(), DWORD(data.size()), &written, nullptr) && written == data.size() &&
@@ -658,12 +689,12 @@ void writeExclusive(const std::filesystem::path& path, const string& data) {
         ok = false;
 #else
     auto* f = std::fopen(path.c_str(), "wbx");
-    check(f != nullptr, "cannot create MIDI (existing or inaccessible file)");
+    check(f != nullptr, "cannot create output (existing or inaccessible file)");
     bool ok = std::fwrite(data.data(), 1, data.size(), f) == data.size();
     if (std::fclose(f))
         ok = false;
 #endif
-    check(ok, "failed to finish MIDI output (partial file possible)");
+    check(ok, "failed to finish output (partial file possible)");
 }
 
 void appendVlq(string& track, int v) {
@@ -695,9 +726,10 @@ Score loadScore(const std::filesystem::path& path) {
           "cannot read stable score");
     Score out;
     auto x = std::make_shared<Notation>();
-    if (ext == ".piano")
+    if (ext == ".piano") {
         readText(data, out, *x);
-    else
+        x->source = std::make_shared<const string>(std::move(data));
+    } else
         readMidi(data, out, *x);
     check(!x->notes.empty(), "no piano notes");
     out.duration = std::max(out.duration, out.events.back().seconds);
@@ -713,18 +745,119 @@ Score loadScore(const std::filesystem::path& path) {
         check(x->sections.back().beat <= beats + 1e-8, "section after end of score");
 
     std::array<int, 128> pedals{};
+    size_t strike = 0;
     for (size_t i = 0; i < out.events.size(); ++i) {
         const auto& e = out.events[i];
+        // Both parsers preserve attack order, including simultaneous strikes.
+        if (e.type == 1) {
+            check(strike < x->notes.size(), "missing note for attack");
+            auto& n = x->notes[strike++];
+            check(n.pitch == e.a && n.on == e.seconds && n.velocity == e.b, "inconsistent attack order");
+            n.eventIndex = std::uint32_t(i);
+            n.originalVelocity = n.velocity;
+        }
         if (e.type == 2)
             pedals[e.a] = e.b;
         if (i >= 512)
             check(e.seconds - out.events[i - 512].seconds >= 0.01, "event burst exceeds 512 per 10 ms");
     }
+    check(strike == x->notes.size(), "missing attack for note");
     for (int cc : controllers)
         if (pedals[cc])
             out.events.push_back({out.duration, 2, cc, 0});
     out.notation = std::move(x);
     return out;
+}
+
+void setNoteVelocity(Score& score, size_t eventIndex, int velocity) {
+    check(velocity >= 1 && velocity <= 127, "velocity must be in 1..127");
+    check(score.notation && eventIndex < score.events.size() && score.events[eventIndex].type == 1,
+          "expected a strike event in a loaded score");
+    auto& e = score.events[eventIndex];
+    const auto& notes = score.notation->notes;
+    auto it = std::lower_bound(notes.begin(), notes.end(), eventIndex,
+                               [](const Note& n, size_t i) { return n.eventIndex < i; });
+    check(it != notes.end() && it->eventIndex == eventIndex && it->pitch == e.a && it->on == e.seconds &&
+              it->velocity == e.b,
+          "attack does not match notation");
+    if (e.b == velocity)
+        return;
+    const auto index = size_t(it - notes.begin());
+    if (score.notation.use_count() > 1)
+        score.notation = std::make_shared<Notation>(*score.notation);
+    score.notation->notes[index].velocity = velocity;
+    e.b = velocity;
+}
+
+bool canSavePiano(const Score& score) {
+    return score.notation && score.notation->source;
+}
+
+void savePiano(const Score& score, const std::filesystem::path& path) {
+    check(canSavePiano(score), "a .piano source is required, use MIDI export for MIDI input");
+    check(extension(path) == ".piano", "expected .piano output");
+    const auto& x = *score.notation;
+    const string_view source = *x.source;
+    // Restore source order. Chord members share an onset, so both stable
+    // sorts preserve their written order even if pitches are not ascending.
+    vector<const Note*> ordered;
+    ordered.reserve(x.notes.size());
+    for (const auto& n : x.notes) {
+        check(n.eventIndex < score.events.size() && score.events[n.eventIndex].b == n.velocity,
+              "velocity does not match notation");
+        ordered.push_back(&n);
+    }
+    std::stable_sort(ordered.begin(), ordered.end(), [](const Note* a, const Note* b) {
+        return a->velocityOffset < b->velocityOffset;
+    });
+    string output;
+    output.reserve(source.size());
+    size_t cursor = 0;
+    for (size_t i = 0; i < ordered.size();) {
+        size_t start = i, offset = ordered[i]->velocityOffset;
+        bool changed = false;
+        do {
+            changed |= ordered[i]->velocity != ordered[i]->originalVelocity;
+            ++i;
+        } while (i < ordered.size() && ordered[i]->velocityOffset == offset);
+        if (!changed)
+            continue;
+        output += source.substr(cursor, offset - cursor);
+        auto field = source.substr(offset, source.find_first_of(" \t\r\n", offset) - offset);
+        cursor = offset + field.size();
+        const bool list = field.find(',') != field.npos;
+        for (size_t j = start; j < i; ++j) {
+            if (j != start)
+                output += ',';
+            const auto& n = *ordered[j];
+            auto raw = takeVelocity(field, list, j + 1 == i);
+            if (n.velocity == n.originalVelocity) {
+                output += raw;
+            } else {
+                // A gain can skip integers and a hairpin may put an inverse
+                // outside 1..127. Encode the exact performed value in that case.
+                if (n.fixedVelocity || n.scaledVelocity)
+                    output += '=';
+                output += std::to_string(n.velocity);
+            }
+        }
+        check(output.size() <= maxBytes, "edited score exceeds 8 MiB");
+    }
+    output += source.substr(cursor);
+    check(output.size() <= maxBytes, "edited score exceeds 8 MiB");
+    // Expanding a single value to a list can exceed the parser's line limit.
+    string_view text = output;
+    if (text.starts_with("\xef\xbb\xbf"))
+        text.remove_prefix(3);
+    while (!text.empty()) {
+        auto end = text.find('\n');
+        auto row = trim(text.substr(0, end));
+        check(row.starts_with('#') || row.size() <= 4096, "edited line longer than 4096 bytes");
+        if (end == text.npos)
+            break;
+        text.remove_prefix(end + 1);
+    }
+    writeExclusive(path, output);
 }
 
 void saveMidi(const Score& score, const std::filesystem::path& path) {

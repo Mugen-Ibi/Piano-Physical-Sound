@@ -20,6 +20,8 @@
 |---|---|
 | atelier check file.piano | 構文と演奏の検査。曲全体、各セクション、各小節、声部、警告を JSON で返す |
 | atelier events file.piano | 打鍵、離鍵、CC を秒で列挙する JSON Lines。指定箇所以外が変わっていないか照合する |
+| atelier notes file.piano | 発音順に1音1行で `[打鍵番号,秒,MIDI音高,実効ベロシティ]` を返す。番号は1始まりで、離鍵とペダルは数えない |
+| atelier velocity file.piano new.piano 3=76 8=42 | 3音目と8音目の実効ベロシティを変更し、別名保存。MIDI 入力時は出力も MIDI にする |
 | atelier analyze file.piano | score と audio を持つ JSON。音を再計算し、全曲・秒ごと・セクションごとの実効値とピークを返す |
 | atelier play file.piano | 既定出力で演奏し、終了時に実時間の統計を出す。聴きながら移動する場合は Piano.exe --play file.piano |
 | atelier midi file.piano new.mid | 実演奏タイミングとペダルを含む標準 MIDI ファイルを新規作成 |
@@ -29,6 +31,23 @@
 入力は .mid、.midi も指定可能。実演奏は既存音源プラグインの音色指定を解釈せず、同一の物理モデルで再生する。戻り値 0 が成功、1 が入力・入出力・デバイス等の異常、2 が使い方の誤り。標準出力は UTF-8、エラーは標準エラー。作業ディレクトリ配下の既存のローカルフォルダーを指定する。再試行は別名で行う。パスと入力の制限は [architecture.md](architecture.md) と [score.md](score.md) を参照。
 
 audio の peak_dbfs は左右の標本ピーク、rms_dbfs は余韻込み、side_dbfs は (L−R)/2、dc は左右平均の DC、max_step は左右平均の隣接差の最大値。above_knee_frames は片側でも絶対値 0.68 を超えたフレーム数。approx_band_rms_dbfs はモノラルに対する約 250 Hz と 2.5 kHz の一次ローパスを使い、低域、両者の差、高域の順に示す簡易指標である。second_rms_dbfs は曲頭から1秒ごと、section_rms_dbfs は score.sections と同順。区間は開始位置を含み、次の境界を含めず、最終区間の後の4秒は除外する。0 フレームの区間は null。フロアは −150 dBFS。ピークが小さいだけで音質を良いと評価しない。
+
+### 楽器の応答と楽譜の強さを分けて試す
+
+`play`、`render`、`analyze`、`tone` の末尾に `--dynamics 140` を付けると「強弱幅」を変更できる。60〜140の整数で、省略時は100。例えば `atelier render examples/prism.piano wide.wav --dynamics 140`。弱音と強音を両方含む楽曲ではピークと区間別 RMS を同じ設定の `analyze` で確認する。この値は再生時の設定であり、MIDI や楽譜に書き込まない。
+
+## 和音の内声を変更する例
+
+「『光の綾』の冒頭の右手の和音で真ん中の音だけを前に出して」と依頼された場合、`notes` で同時刻の打鍵を区別する。先頭の低音に続く右手の3音は番号2〜4。元の順は F4、A♭4、D♭5、強度は 27、23、53。A♭4 だけを 76 にする場合は以下を実行する。
+
+```powershell
+.\atelier.exe notes examples\prism.piano | Select-Object -First 4
+.\atelier.exe velocity examples\prism.piano inner.piano 3=76
+.\atelier.exe notes inner.piano | Select-Object -First 4
+.\atelier.exe render inner.piano inner.wav
+```
+
+打鍵番号はアプリ右側に表示する番号と共通。時刻が同じなら `events` 内での順に数える。追加・削除・並べ替え後は番号を取り直す。1回の命令では番号の重複、範囲外の番号や強度、不正な書式を拒否し、エラー時に途中までの編集を保存しない。楽譜を再読込すると声部やクレッシェンドの効果が二重に掛からないように、必要な箇所だけ[確定強度](score.md)で保存する。
 
 ## 実際の制作での検証（初版の記録）
 

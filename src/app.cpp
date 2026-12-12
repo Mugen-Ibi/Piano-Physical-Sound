@@ -47,6 +47,7 @@ enum Control {
     Reset,
     Gain,
     Bright,
+    Dynamics,
     Res,
     Room,
     Velocity,
@@ -58,7 +59,19 @@ enum Control {
     SoftDepth,
     SustainDepth,
     Silence,
-    Keys
+    Keys,
+    EditMode,
+    SaveScore,
+    Undo,
+    Redo,
+    Overview,
+    Lane,
+    NoteSlider,
+    NoteValue,
+    PreviousNote,
+    NextNote,
+    Preview,
+    PlaySelection
 };
 constexpr int margin = 32;
 constexpr float bar = 76;
@@ -171,8 +184,12 @@ struct Canvas {
 };
 
 struct NoteBar {
-    float start, length;
-    int key, velocity;
+    double start, length;
+    int key, velocity, saved;
+    size_t event;
+};
+struct Change {
+    int index, before, after;
 };
 
 struct Window : Canvas {
@@ -197,9 +214,18 @@ struct Window : Canvas {
     std::future<void> job;
     fs::path source, destination;
     std::shared_ptr<Score> score;
+    std::shared_ptr<const Score> saving;
     std::vector<NoteBar> roll;
+    std::vector<Change> history;
+    size_t cursor{};
+    bool editing{}, numberEntry{};
+    int noteIndex{}, firstVisible{}, changedNotes{}, previewKey = -1;
+    ULONGLONG previewUntil{};
+    int dragValue{};
+    float dragOrigin{};
+    wstring digits;
     int bottomNote{}, topNote{};
-    Host host; // destroyed and joined before score
+    Host host;
     HostStats stats{};
 
     void alert(const std::exception& e) const {
@@ -253,13 +279,15 @@ struct Window : Canvas {
     float normalized(Control id) const {
         if (id == Gain) return settings.gain * .5f;
         if (id == Bright) return settings.brightness - .5f;
+        if (id == Dynamics) return (settings.dynamics - .6f) / .8f;
         if (id == Res) return settings.resonance * .5f;
         if (id == Room) return settings.room * .5f;
         return (velocity - 1) / 126.f;
     }
     void slider(Control id, float x, float y, float w) {
         float pos = normalized(id);
-        Box rect = xywh(x, y - 13, w, 26);
+        const float pad = id == Dynamics ? 7.f : 0.f;
+        Box rect = xywh(x - pad, y - 13, w + 2 * pad, 26);
         targets[id] = rect;
         line(x, y, x + w, y, stroke, 3);
         line(x, y, x + w * pos, y, gold, 3);
@@ -269,18 +297,20 @@ struct Window : Canvas {
     void controls() {
         fill(RectF(divider, bar + 1, width, rack), panel);
         float x = divider + 26, w = sidebar - 26 - margin;
-        text(xywh(x, bar + 15, 120, 32), L"音色設定", 17, ink, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
-        targets[Reset] = xywh(width - margin - 100, bar + 15, 100, 32);
+        text(xywh(x, bar + 8, 120, 30), L"音色設定", 17, ink, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        targets[Reset] = xywh(width - margin - 100, bar + 8, 100, 30);
         text(targets[Reset], L"リセット", 13, hoverAt(Reset) ? gold : mute, endText);
-        constexpr const wchar_t* labels[] = {L"音量", L"明るさ", L"共鳴", L"残響"};
-        for (int i = 0; i < 4; ++i) {
-            float y = bar + 55 + i * (rack - bar - 55) / 4;
+        constexpr const wchar_t* labels[] = {L"音量", L"明るさ", L"強弱幅", L"共鳴", L"残響"};
+        const float row = (rack - bar - 49) / std::size(labels);
+        for (int i = 0; i < int(std::size(labels)); ++i) {
+            float y = bar + 44 + i * row;
             Control id = Control(Gain + i);
-            text(xywh(x, y, 130, 22), labels[i], 14, ink);
-            float amount = normalized(id);
-            if (id == Bright) amount = .25f + .5f * amount;
-            text(xywh(x + w - 76, y, 76, 22), fixed(amount * 200, 0) + L"%", 14, gold, endText, 3);
-            slider(id, x, y + 34, w);
+            text(xywh(x, y, 130, 18), labels[i], 14, ink);
+            float amount = id == Bright ? settings.brightness
+                           : id == Dynamics ? settings.dynamics
+                                            : normalized(id) * 2;
+            text(xywh(x + w - 76, y, 76, 18), fixed(amount * 100, 0) + L"%", 14, gold, endText, 3);
+            slider(id, x, y + std::min(34.f, row * .70f), w);
         }
     }
 
@@ -321,11 +351,12 @@ struct Window : Canvas {
     }
 
     void drawRoll(double current) {
-        float x = margin, y = bar + 78, w = divider - 2 * margin, h = rack - y - 26;
+        float x = margin, y = bar + (editing ? 62 : 78), w = divider - 2 * margin;
+        float h = editing ? (rack - y - 12) * .32f : rack - y - 26;
         float range = float(topNote - bottomNote + 1), duration = float(score->duration + 4.);
         float played = w * float(current) / duration;
         Box b = xywh(x, y, w, h);
-        targets[Timeline] = b;
+        targets[editing ? Overview : Timeline] = b;
         fill(b, panel, 5);
         for (int i = 1; i < 16; ++i)
             line(x + w * i / 16, y, x + w * i / 16, y + h, stroke, 1, i % 4 ? .38f : .8f);
@@ -336,18 +367,25 @@ struct Window : Canvas {
         }
         fill(xywh(x, y, played, h), mint, 0, .04f);
         for (const auto& n : roll) {
-            float px = x + n.start * w / duration, py = y + h * (1 - (n.key - bottomNote + .5f) / range);
-            float len = std::max(1.7f, n.length * w / duration);
+            float px = x + float(n.start) * w / duration, py = y + h * (1 - (n.key - bottomNote + .5f) / range);
+            float len = std::max(1.7f, float(n.length) * w / duration);
             bool playing = px <= x + played && px + len >= x + played && host.playing();
             fill(xywh(px, py - 1.5f, len, 3.0f),
                  playing           ? ink
                  : px < x + played ? mint
                                    : gold,
-                 1, playing ? 1.f : .38f + n.velocity * .0048f);
+                 1, playing ? 1.f : (editing ? .18f : .38f) + n.velocity * .0048f);
         }
         line(x + played, y, x + played, y + h, ink, 1.6f);
         dot(x + played, y, 4, ink);
-        if (inside(b, mx, my)) {
+        if (editing) {
+            const auto& note = roll[noteIndex];
+            float px = x + w * float(note.start) / duration;
+            float py = y + h * (1 - (note.key - bottomNote + .5f) / range);
+            dot(px, py, 6, background);
+            dot(px, py, 4, gold);
+        }
+        if (inside(b, mx, my) && dragging == None) {
             line(mx, y, mx, y + h, ink, 1, .5f);
             float tx = std::clamp(mx - 30, x, x + w - 60);
             fill(xywh(tx, y + 7, 60, 24), background, 4);
@@ -355,14 +393,101 @@ struct Window : Canvas {
         }
     }
 
+    int capacity() const {
+        return std::max(1, int((divider - margin * 2) / 50.f));
+    }
+    void reveal() {
+        if (noteIndex < firstVisible || noteIndex >= firstVisible + capacity())
+            firstVisible = noteIndex - capacity() / 2;
+        firstVisible = std::clamp(firstVisible, 0, std::max(0, int(roll.size()) - capacity()));
+    }
+    int columnAt(Box b) const {
+        float step = (b.right - b.left) / capacity();
+        return firstVisible + std::clamp(int((mx - b.left) / step), 0, capacity() - 1);
+    }
+    void velocityLane() {
+        reveal();
+        Box b = targets.at(Overview);
+        b.top = b.bottom + 10;
+        b.bottom = rack - 12;
+        targets[Lane] = b;
+        fill(b, panel, 5);
+        const float step = (b.right - b.left) / capacity();
+        float y = b.top + 28, baseline = b.bottom - 27;
+        for (float ratio : {.25f, .5f, .75f})
+            line(b.left, y + (baseline - y) * ratio, b.right, y + (baseline - y) * ratio, stroke, 1, .6f);
+        // Deliberately one column per attack, not per timestamp. Even a chord
+        // occupying one pixel in the overview can be edited voice by voice.
+        for (int i = firstVisible; i < std::min(int(roll.size()), firstVisible + capacity()); ++i) {
+            const auto& n = roll[i];
+            float x = b.left + step * (i - firstVisible);
+            bool picked = i == noteIndex;
+            bool hot = dragging == None && inside(b, mx, my) && columnAt(b) == i;
+            int v = picked ? selectedValue() : n.velocity;
+            if (picked || hot)
+                fill(xywh(x + 2, b.top, step - 4, b.bottom - b.top), picked ? 0x3b342b : hover, 5);
+            Color color = picked ? gold : hot ? ink : mint;
+            text(xywh(x, b.top, step, 25), std::to_wstring(v), 15, picked ? gold : ink, center, 3);
+            text(xywh(x, baseline, step, 27), pitch(n.key), 14, picked ? gold : mute, center, 1);
+            float px = x + step * .5f, level = baseline - 3 - (baseline - y - 3) * v / 127.f;
+            fill(RectF(px - 6, level, px + 6, baseline), color, 3, picked ? 1.f : .72f);
+            if (i > firstVisible && n.start == roll[i - 1].start)
+                line(x - step * .5f, b.bottom - 3, px, b.bottom - 3, mint, 2);
+            if (v != n.saved) dot(x + step - 7, b.top + 12, 2.2f, gold);
+        }
+    }
+    void inspector() {
+        const auto& n = roll[noteIndex];
+        const float x = divider + 26, w = sidebar - 26 - margin;
+        const int v = selectedValue();
+        const float y = bar + 13;
+        fill(RectF(divider, bar + 1, width, rack), panel);
+        button(PreviousNote, xywh(x, y, 36, 35), L"\uE76B", false, noteIndex > 0, 4);
+        button(NextNote, xywh(x + w - 36, y, 36, 35), L"\uE76C", false, noteIndex + 1 < int(roll.size()), 4);
+        text(xywh(x + 40, y, w - 80, 35), pitch(n.key), 25, ink, center, 1);
+        text(xywh(x, y + 39, w, 24), std::to_wstring(noteIndex + 1) + L" / " + std::to_wstring(roll.size()) +
+             L"     " + fixed(n.start, 3) + L" s", 14, mute, center, 3);
+        line(x, y + 70, x + w, y + 70, stroke);
+        float mid = (y + 70 + rack - 64) * .5f;
+        text(xywh(x, mid - 38, 150, 32), L"ベロシティ", 15, ink, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        auto field = targets[NoteValue] = xywh(x + w - 68, mid - 38, 68, 32);
+        fill(field, numberEntry ? gold : hoverAt(NoteValue) ? hover : background, 5);
+        text(field, numberEntry ? digits + L"|" : std::to_wstring(v), 19, numberEntry ? background : gold, center, 3);
+        float cy = mid + 12, mark = x + w * (v - 1) / 126.f;
+        targets[NoteSlider] = xywh(x, cy - 12, w, 28);
+        line(x, cy, x + w, cy, stroke, 4);
+        line(x, cy, mark, cy, gold, 4);
+        dot(mark, cy, hoverAt(NoteSlider) ? 7.f : 5.f, gold);
+        text(xywh(x, cy + 6, 62, 23), L"1   pp", 13, mute, DWRITE_TEXT_ALIGNMENT_LEADING, 3);
+        text(xywh(x + w - 62, cy + 6, 62, 23), L"ff   127", 13, mute, endText, 3);
+        button(Preview, xywh(x, rack - 54, 85, 38), L"試聴", previewKey >= 0, host.running());
+        button(PlaySelection, xywh(x + 95, rack - 54, w - 95, 38), L"ここから再生", false, host.running());
+    }
     void stage(double current) {
         if (score) {
             auto label = score->title.empty() ? source.stem().wstring() : wide(score->title);
-            text(xywh(margin, bar + 13, divider - 360, 52), label, 26, ink, DWRITE_TEXT_ALIGNMENT_LEADING, 2);
-            text(xywh(divider - 305, bar + 13, 305 - margin, 52),
-                 std::to_wstring(roll.size()) + L" 音   /   譜面 " + timer(score->duration) + L"  +  余韻 4 秒",
-                 14, mute, endText);
+            if (changedNotes) label = L"* " + label;
+            float edge = divider - margin, y = bar + (editing ? 13 : 21);
+            text(xywh(margin, y - 5, edge - margin - 448, 46), label, editing ? 20 : 24, ink,
+                 DWRITE_TEXT_ALIGNMENT_LEADING, 2);
+            if (editing) {
+                button(Undo, xywh(edge - 434, y, 84, 36), L"元に戻す", false, cursor > 0);
+                button(Redo, xywh(edge - 342, y, 84, 36), L"やり直す", false, cursor < history.size());
+                button(SaveScore, xywh(edge - 248, y, 122, 36), canSavePiano(*score) ? L"楽譜を別名保存" : L"MIDI を別名保存",
+                       false, !job.valid());
+            } else {
+                text(xywh(edge - 438, y, 292, 36),
+                     std::to_wstring(roll.size()) + L" 音   /   譜面 " + timer(score->duration) + L"  +  余韻 4 秒",
+                     14, mute, endText);
+            }
+            button(EditMode, xywh(edge - 116, y, 116, 36), editing ? L"編集を終了" : L"強弱を編集",
+                   editing, !roll.empty());
             drawRoll(current);
+            if (editing) {
+                velocityLane();
+                inspector();
+                return;
+            }
         } else {
             strings();
             float mid = (bar + rack) * .5f;
@@ -379,7 +504,7 @@ struct Window : Canvas {
         float y = rack + 14;
         fill(xywh(0, rack, width, 72), panel);
         line(0, rack, width, rack, stroke);
-        button(Open, xywh(margin, y, 136, 44), L"楽曲を開く", !score);
+        button(Open, xywh(margin, y, 136, 44), L"楽曲を開く", !score, !job.valid());
         button(Rewind, xywh(181, y, 44, 44), L"\uE892", false, !!score, 4, 16);
         button(Play, xywh(234, y, 58, 44), host.playing() ? L"\uE769" : L"\uE768", !!score,
                score && host.running(), 4, 17);
@@ -513,6 +638,17 @@ struct Window : Canvas {
             status = L"ソステヌート　クリックまたは V で、その瞬間に押している音だけを保持";
         } else if (hoverAt(Velocity)) {
             status = L"PC・マウスの基準ベロシティ　↑ ↓ で微調整　1〜9 で強弱を選択　Shift でアクセント";
+        } else if (!editing && hoverAt(Dynamics)) {
+            status = L"強弱幅　手弾き・曲の次の打鍵と WAV の音量・音色に反映　1 / 64 / 127 の響きと楽譜・MIDI の値は維持";
+        } else if (editing) {
+            if (numberEntry)
+                status = L"1〜127 を入力    Enter で確定    Esc で取消";
+            else if (hoverAt(NoteSlider) || hoverAt(NoteValue))
+                status = L"選択音の強さ　数値をクリックして入力    ↑ ↓ で 1 ずつ変更    F3 で試聴";
+            else if (hoverAt(Overview))
+                status = L"曲全体の音をクリックして選択　下の列は 1 音ずつ表示します";
+            else
+                status = L"音を上下にドラッグ　← → 選択　↑ ↓ 強弱　F2 数値入力　F3 試聴　Ctrl + S 別名保存";
         } else {
             for (int k = 21; k <= 108; ++k) {
                 if (!stats.keys[k]) continue;
@@ -571,9 +707,120 @@ struct Window : Canvas {
             if (inside(rect, mx, my)) return id;
         return None;
     }
+    int selectedValue() const {
+        return dragging == Lane || dragging == NoteSlider ? dragValue : roll[noteIndex].velocity;
+    }
+    void stopPreview() {
+        if (previewKey >= 0 && !pc[previewKey] && mouseNote != previewKey) host.note(previewKey, 0);
+        previewKey = -1;
+    }
+    void pauseForEdit() {
+        stopPreview();
+        if (host.playing()) host.halt();
+        wasPlaying = false;
+    }
+    void selectNote(int index) {
+        if (roll.empty()) return;
+        pauseForEdit();
+        noteIndex = std::clamp(index, 0, int(roll.size()) - 1);
+        offset = roll[noteIndex].start;
+        reveal();
+    }
+    void audition() {
+        if (!host.running()) return;
+        selectNote(noteIndex);
+        previewKey = roll[noteIndex].key;
+        host.note(previewKey, roll[noteIndex].velocity);
+        previewUntil = GetTickCount64() + 500;
+    }
+    int closestAttack(double seconds) const {
+        auto it = std::lower_bound(roll.begin(), roll.end(), seconds,
+                                   [](const NoteBar& n, double t) { return n.start < t; });
+        if (it != roll.begin() && (it == roll.end() || seconds - it[-1].start < it->start - seconds))
+            --it;
+        return int(it - roll.begin());
+    }
+    int hitOverview(Box b) const {
+        float range = float(topNote - bottomNote + 1);
+        double best = 1.e30;
+        int index = 0;
+        for (int i = 0; i < int(roll.size()); ++i) {
+            const auto& n = roll[i];
+            double scaleX = (b.right - b.left) / (score->duration + 4);
+            double x = b.left + n.start * scaleX;
+            double dx = mx - std::clamp(double(mx), x, x + n.length * scaleX);
+            double dy = my - b.bottom + (b.bottom - b.top) * (n.key - bottomNote + .5f) / range;
+            double d = dx * dx + dy * dy;
+            if (d < best) {
+                best = d;
+                index = i;
+            }
+        }
+        return index;
+    }
+    void applyVelocity(int index, int value) {
+        selectNote(index);
+        auto& n = roll[index];
+        // Playback and export may still be reading an older score. Only copy
+        // on the first change after sharing, never in the render callback.
+        if (score.use_count() > 1) score = std::make_shared<Score>(*score);
+        setNoteVelocity(*score, n.event, value);
+        changedNotes += (value != n.saved) - (n.velocity != n.saved);
+        n.velocity = value;
+        noticeUntil = 0;
+    }
+    void editVelocity(int value) {
+        const int old = roll[noteIndex].velocity;
+        value = std::clamp(value, 1, 127);
+        if (old == value) return;
+        applyVelocity(noteIndex, value);
+        history.resize(cursor);
+        history.push_back({noteIndex, old, value});
+        ++cursor;
+    }
+    void finishNumber() {
+        if (!numberEntry) return;
+        numberEntry = false;
+        if (digits.empty()) return;
+        int value = std::stoi(digits);
+        if (value >= 1 && value <= 127)
+            editVelocity(value);
+        else
+            say(L"ベロシティは 1〜127 の範囲で入力してください。値は変更されませんでした。");
+    }
+    void clearEdits() {
+        roll.clear();
+        history.clear();
+        editing = numberEntry = false;
+        changedNotes = firstVisible = noteIndex = 0;
+        cursor = 0;
+        saving.reset();
+    }
+    bool mayDiscard() {
+        // Saving can finish while a later edit is being made, but the attack
+        // indices must still refer to the very same document when it does.
+        if (job.valid()) {
+            say(L"保存が終わってから楽曲を切り替えてください。");
+            return false;
+        }
+        endDrag();
+        finishNumber();
+        if (!changedNotes) return true;
+        return MessageBoxW(wnd, L"未保存のベロシティ変更を破棄しますか？", title,
+                           MB_YESNO | MB_DEFBUTTON2 | MB_ICONWARNING) == IDYES;
+    }
     void update() {
+        if (previewKey >= 0 && GetTickCount64() >= previewUntil) stopPreview();
         if (job.valid() && job.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+            auto saved = std::move(saving);
             job.get();
+            if (saved) {
+                changedNotes = 0;
+                for (auto& n : roll) {
+                    n.saved = saved->events[n.event].b;
+                    changedNotes += n.velocity != n.saved;
+                }
+            }
             say(L"保存しました    " + destination.wstring());
         }
         auto previous = stats;
@@ -604,22 +851,30 @@ struct Window : Canvas {
 
     void playPause() {
         if (!score) return;
+        stopPreview();
         releasePedals();
         if (host.playing()) {
             offset = std::min(score->duration + 4., host.position());
             host.halt();
             wasPlaying = false;
         } else
-            host.play(*score, offset);
+            host.playSnapshot(score, offset);
     }
     int touch(int depth = 0) const {
         int accent = (GetKeyState(VK_SHIFT) & 0x8000) ? 12 : 0;
         return std::clamp(velocity + depth + accent, 1, 127);
     }
+    int mouseVelocity(float position) const {
+        // The configured base remains at the centre of both black and white
+        // keys. Reserve a small edge band for reliably reaching each extreme.
+        float t = std::clamp((position - .5f) / .47f, -1.f, 1.f);
+        return touch(int(std::lround(t * (t < 0 ? velocity - 1 : 127 - velocity))));
+    }
     void pianoKey(int key, bool down) {
         for (int i = 0; i < int(std::size(bindings)); ++i)
             if (key == bindings[i]) {
                 int n = (octave + 1) * 12 + i;
+                if (pc[n] == down) return;
                 pc[n] = down;
                 if (mouseNote != n) host.note(n, down ? touch() : 0);
             }
@@ -641,6 +896,7 @@ struct Window : Canvas {
         sendPedals();
     }
     void releaseKeys() {
+        stopPreview();
         if (mouseNote >= 0) host.note(mouseNote, 0);
         mouseNote = -1;
         for (int n = 21; n <= 108; ++n)
@@ -689,24 +945,26 @@ struct Window : Canvas {
     }
     void load(const fs::path& path, bool autoplay = false) {
         auto next = std::make_shared<Score>(loadScore(path));
+        if (!mayDiscard()) return;
         releaseLocal();
-        // The render thread borrows the score. Join before invalidating any pointers.
-        if (score) host.stop();
+        if (score) panic();
         score = std::move(next);
         source = path;
-        roll.clear();
+        clearEdits();
         bottomNote = 60;
         topNote = 60;
-        std::array<Event, 128> active{};
-        for (const auto& e : score->events) {
-            if (e.type == 1)
-                active[e.a] = e;
-            else if (e.type == 0 && active[e.a].b) {
-                const auto& strike = active[e.a];
+        std::array<size_t, 128> active{};
+        for (size_t i = 0; i < score->events.size(); ++i) {
+            const auto& e = score->events[i];
+            if (e.type == 1) {
                 bottomNote = std::min(bottomNote, e.a);
                 topNote = std::max(topNote, e.a);
-                roll.push_back({float(strike.seconds), float(e.seconds - strike.seconds), e.a, strike.b});
-                active[e.a] = {};
+                roll.push_back({e.seconds, 0., e.a, e.b, e.b, i});
+                active[e.a] = roll.size();
+            } else if (e.type == 0 && active[e.a]) {
+                auto& n = roll[active[e.a] - 1];
+                n.length = e.seconds - n.start;
+                active[e.a] = 0;
             }
         }
         bottomNote -= 3;
@@ -715,22 +973,25 @@ struct Window : Canvas {
         if (autoplay) playPause();
     }
     void chooseFile(Control action) {
-        bool open = action == Open, midi = action == Midi;
-        if (!open && (!score || job.valid())) return;
+        bool open = action == Open;
+        if (job.valid() || (!open && !score)) return;
+        bool piano = action == SaveScore && canSavePiano(*score);
+        bool midi = action == Midi || (action == SaveScore && !piano);
         std::vector<wchar_t> name(32768);
         if (!open) {
-            auto suggestion = source.stem().wstring() + (midi ? L"-export.mid" : L".wav");
+            auto suggestion = source.stem().wstring() + (piano ? L"-edit.piano" : midi ? L"-export.mid" : L".wav");
             if (suggestion.size() < name.size()) std::copy(suggestion.begin(), suggestion.end(), name.begin());
         }
         OPENFILENAMEW dialog{};
         dialog.lStructSize = sizeof(dialog);
         dialog.hwndOwner = wnd;
         dialog.lpstrFilter = open   ? L"演奏データ (*.piano;*.mid;*.midi)\0*.piano;*.mid;*.midi\0"
+                             : piano ? L"楽譜 (*.piano)\0*.piano\0"
                              : midi ? L"MIDI (*.mid)\0*.mid\0"
                                     : L"WAVE (*.wav)\0*.wav\0";
         dialog.lpstrFile = name.data();
         dialog.nMaxFile = DWORD(name.size());
-        dialog.lpstrDefExt = open ? L"piano" : midi ? L"mid" : L"wav";
+        dialog.lpstrDefExt = open || piano ? L"piano" : midi ? L"mid" : L"wav";
         dialog.Flags = OFN_EXPLORER | OFN_NOCHANGEDIR | OFN_PATHMUSTEXIST | OFN_HIDEREADONLY |
                        (open ? OFN_FILEMUSTEXIST : 0);
         dialog.lpstrTitle = open ? L"楽曲を開く" : L"別名で保存  （既存ファイルの上書き不可）";
@@ -740,12 +1001,15 @@ struct Window : Canvas {
             destination = name.data();
             if (fs::exists(destination))
                 throw std::runtime_error("同名ファイルがあります。別名で保存してください。");
-            job = std::async(std::launch::async, [s = score, p = settings, file = destination, midi] {
-                if (midi)
+            job = std::async(std::launch::async, [s = score, p = settings, file = destination, midi, piano] {
+                if (piano)
+                    savePiano(*s, file);
+                else if (midi)
                     saveMidi(*s, file);
                 else
                     renderWav(*s, file, p);
             });
+            if (piano || (midi && !canSavePiano(*score))) saving = score;
         }
     }
     int menu(Control id, const std::vector<wstring>& items, int selected) {
@@ -808,23 +1072,25 @@ struct Window : Canvas {
                         L"C    ソフト　　V    ソステヌート\nB    ハーフペダル　　Space    サステイン\n"
                         L"Enter    再生・一時停止\nHome    曲頭に戻る\nEsc    "
                         L"全音停止\nCtrl + O    楽曲を開く\nCtrl + M / Ctrl + W    MIDI / WAV "
-                        L"保存\n\nペダル名で保持・解除、下のバーで深さを調整します。\n"
+                        L"保存\nCtrl + E    強弱を編集　　Ctrl + S    楽譜を別名保存\n"
+                        L"編集中    ← → 選択　↑ ↓ で 1 ずつ変更　F2 数値入力　F3 試聴\n"
+                        L"Ctrl + Z / Ctrl + Y    元に戻す・やり直す\n\nペダル名で保持・解除、下のバーで深さを調整します。\n"
                         L"鍵盤の手前を押すほど強い音になります。\nピアノロールをクリックすると再生位置"
                         L"を移動します。",
                         L"キー操作", MB_OK);
             break;
         case 6:
-            if (score) {
-                host.stop();
+            if (score && mayDiscard()) {
+                panic();
                 score.reset();
-                roll.clear();
+                clearEdits();
                 source.clear();
-                start();
             }
             break;
         }
     }
     void activate(Control id) {
+        if (id != NoteValue) finishNumber();
         switch (id) {
         case Output: {
             auto devices = Host::devices();
@@ -854,8 +1120,63 @@ struct Window : Canvas {
             break;
         case Open:
         case Midi:
+        case SaveScore:
         case Wav:
             chooseFile(id);
+            break;
+        case EditMode:
+            if (roll.empty()) break;
+            if (!editing) selectNote(closestAttack(host.playing() ? host.position() : offset));
+            editing = !editing;
+            noticeUntil = 0;
+            break;
+        case NoteValue:
+            numberEntry = true;
+            noticeUntil = 0;
+            digits.clear();
+            break;
+        case Undo:
+            if (cursor > 0) {
+                const auto& item = history[cursor - 1];
+                applyVelocity(item.index, item.before);
+                --cursor;
+            }
+            break;
+        case Redo:
+            if (cursor < history.size()) {
+                const auto& item = history[cursor];
+                applyVelocity(item.index, item.after);
+                ++cursor;
+            }
+            break;
+        case PreviousNote:
+        case NextNote:
+            selectNote(noteIndex + (id == NextNote ? 1 : -1));
+            break;
+        case Overview:
+            selectNote(hitOverview(targets.at(Overview)));
+            break;
+        case Lane:
+        case NoteSlider:
+            if (id == Lane) {
+                int column = columnAt(targets.at(Lane));
+                if (column >= int(roll.size())) break;
+                selectNote(column);
+            }
+            dragValue = roll[noteIndex].velocity;
+            dragOrigin = my;
+            dragging = id;
+            SetCapture(wnd);
+            drag();
+            break;
+        case Preview:
+            audition();
+            break;
+        case PlaySelection:
+            stopPreview();
+            releasePedals();
+            offset = roll[noteIndex].start;
+            host.playSnapshot(score, offset);
             break;
         case Play:
             playPause();
@@ -864,14 +1185,22 @@ struct Window : Canvas {
             if (!score) break;
             releasePedals();
             offset = 0;
-            if (host.playing()) host.play(*score);
+            if (editing) {
+                noteIndex = 0;
+                reveal();
+            }
+            if (host.playing()) host.playSnapshot(score);
             break;
         case Timeline: {
             if (!score) break;
             releasePedals();
             Box area = inside(progress(), mx, my) ? progress() : targets.at(Timeline);
             offset = std::clamp((mx - area.left) / (area.right - area.left), 0.f, 1.f) * (score->duration + 4.);
-            if (host.playing()) host.play(*score, offset);
+            if (editing) {
+                noteIndex = closestAttack(offset);
+                reveal();
+            }
+            if (host.playing()) host.playSnapshot(score, offset);
             break;
         }
         case Soft:
@@ -909,14 +1238,22 @@ struct Window : Canvas {
         }
     }
     void drag() {
-        if (dragging == Keys) {
+        if (dragging == Lane) {
+            auto b = targets.at(Lane);
+            float delta = (dragOrigin - my) * 127.f / std::max(1.f, b.bottom - b.top - 58);
+            dragValue = std::clamp(roll[noteIndex].velocity + int(std::lround(delta)), 1, 127);
+        } else if (dragging == NoteSlider) {
+            auto b = targets.at(NoteSlider);
+            float t = std::clamp((mx - b.left) / (b.right - b.left), 0.f, 1.f);
+            dragValue = 1 + int(std::lround(126 * t));
+        } else if (dragging == Keys) {
             int n = hitKey(mx, my);
             if (n == mouseNote) return;
             if (mouseNote >= 0 && !pc[mouseNote]) host.note(mouseNote, 0);
             mouseNote = n;
             if (n >= 0) {
                 float position = (my - keys[n].top) / (keys[n].bottom - keys[n].top);
-                host.note(n, touch(int(std::lround((position - .5f) * 74))));
+                host.note(n, mouseVelocity(position));
             }
         } else if (dragging == SoftDepth || dragging == SustainDepth) {
             Box b = targets.at(dragging);
@@ -925,11 +1262,17 @@ struct Window : Canvas {
             sendPedals();
         } else if (dragging != None) {
             Box b = targets.at(dragging);
+            if (dragging == Dynamics) {
+                b.left += 7;
+                b.right -= 7;
+            }
             float t = std::clamp((mx - b.left) / (b.right - b.left), 0.f, 1.f);
             if (dragging == Gain)
                 settings.gain = t * 2;
             else if (dragging == Bright)
                 settings.brightness = .5f + t;
+            else if (dragging == Dynamics)
+                settings.dynamics = (60.f + std::round(t * 80)) / 100.f;
             else if (dragging == Res)
                 settings.resonance = t * 2;
             else if (dragging == Room)
@@ -944,10 +1287,36 @@ struct Window : Canvas {
     void endDrag() {
         if (mouseNote >= 0 && !pc[mouseNote]) host.note(mouseNote, 0);
         mouseNote = -1;
+        bool commit = dragging == NoteSlider || dragging == Lane;
         dragging = None;
         if (GetCapture() == wnd) ReleaseCapture();
+        if (commit) editVelocity(dragValue);
     }
     void key(int code, bool down) {
+        if (down && dragging != None && code != VK_ESCAPE &&
+            (dragging == Lane || dragging == NoteSlider || (GetKeyState(VK_CONTROL) & 0x8000))) return;
+        if (down && numberEntry) {
+            int digit = code >= VK_NUMPAD0 && code <= VK_NUMPAD9 ? code - VK_NUMPAD0 : code - '0';
+            if (digit >= 0 && digit <= 9 && !(GetKeyState(VK_CONTROL) & 0x8000)) {
+                if (digits.size() < 3) digits += wchar_t('0' + digit);
+                return;
+            }
+            if (code == VK_BACK) {
+                if (!digits.empty()) digits.pop_back();
+                return;
+            }
+            if (code == VK_ESCAPE) {
+                numberEntry = false;
+                return;
+            }
+            if (code == VK_RETURN || code == VK_TAB) {
+                finishNumber();
+                if (code == VK_TAB) selectNote(noteIndex + ((GetKeyState(VK_SHIFT) & 0x8000) ? -1 : 1));
+                return;
+            }
+            if (code == VK_SHIFT || code == VK_CONTROL) return;
+            finishNumber();
+        }
         if (down && (GetKeyState(VK_CONTROL) & 0x8000)) {
             if (code == 'O')
                 chooseFile(Open);
@@ -955,7 +1324,36 @@ struct Window : Canvas {
                 chooseFile(Midi);
             else if (code == 'W')
                 chooseFile(Wav);
+            else if (code == 'S')
+                chooseFile(SaveScore);
+            else if (code == 'E')
+                activate(EditMode);
+            else if (code == 'Z' || code == 'Y')
+                activate(code == 'Y' || (GetKeyState(VK_SHIFT) & 0x8000) ? Redo : Undo);
             return;
+        }
+        if (editing && down) {
+            switch (code) {
+            case VK_LEFT:
+            case VK_RIGHT:
+                selectNote(noteIndex + (code == VK_RIGHT ? 1 : -1));
+                return;
+            case VK_PRIOR:
+            case VK_NEXT:
+                selectNote(noteIndex + (code == VK_NEXT ? capacity() : -capacity()));
+                return;
+            case VK_UP:
+            case VK_DOWN:
+                editVelocity(roll[noteIndex].velocity + (code == VK_UP ? 1 : -1) *
+                             ((GetKeyState(VK_SHIFT) & 0x8000) ? 8 : 1));
+                return;
+            case VK_F2:
+                activate(NoteValue);
+                return;
+            case VK_F3:
+                audition();
+                return;
+            }
         }
         if (code == VK_SPACE || code == 'B' || code == 'V' || code == 'C') {
             if (code == VK_SPACE) space = down;
@@ -1041,6 +1439,31 @@ struct Window : Canvas {
             if (length) load(path.data());
             return 0;
         }
+        case WM_MOUSEWHEEL:
+            if (editing && dragging == None) {
+                POINT pt{GET_X_LPARAM(l), GET_Y_LPARAM(l)};
+                ScreenToClient(wnd, &pt);
+                if (pt.y / scale > bar && pt.y / scale < rack) {
+                    finishNumber();
+                    int dir = GET_WHEEL_DELTA_WPARAM(w) > 0 ? 1 : -1;
+                    if (pt.x / scale >= divider)
+                        editVelocity(roll[noteIndex].velocity + dir);
+                    else
+                        selectNote(noteIndex - dir);
+                    InvalidateRect(wnd, nullptr, FALSE);
+                }
+            }
+            return 0;
+        case WM_RBUTTONDOWN:
+            mx = GET_X_LPARAM(l) / scale;
+            my = GET_Y_LPARAM(l) / scale;
+            if (!editing && dragging == None && !roll.empty() && targets.count(Timeline) &&
+                inside(targets.at(Timeline), mx, my)) {
+                selectNote(hitOverview(targets.at(Timeline)));
+                editing = true;
+                InvalidateRect(wnd, nullptr, FALSE);
+            }
+            return 0;
         case WM_MOUSEMOVE:
         case WM_LBUTTONDOWN:
             mx = GET_X_LPARAM(l) / scale;
@@ -1061,9 +1484,10 @@ struct Window : Canvas {
         case WM_LBUTTONUP:
         case WM_CAPTURECHANGED:
             endDrag();
+            InvalidateRect(wnd, nullptr, FALSE);
             return 0;
         case WM_KEYDOWN:
-            if (!(l & (1L << 30))) key(int(w), true);
+            if (!(l & (1L << 30)) || (editing && w >= VK_LEFT && w <= VK_DOWN)) key(int(w), true);
             InvalidateRect(wnd, nullptr, FALSE);
             return 0;
         case WM_KEYUP:
@@ -1072,6 +1496,7 @@ struct Window : Canvas {
             return 0;
         case WM_KILLFOCUS:
             endDrag();
+            finishNumber();
             releaseLocal();
             return 0;
         case WM_CLOSE:
@@ -1079,7 +1504,7 @@ struct Window : Canvas {
                 MessageBoxW(wnd, L"保存完了後に閉じられます。", title, MB_OK);
                 return 0;
             }
-            DestroyWindow(wnd);
+            if (mayDiscard()) DestroyWindow(wnd);
             return 0;
         case WM_DESTROY:
             KillTimer(wnd, 1);

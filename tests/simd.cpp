@@ -21,7 +21,7 @@ int main() {
             for (int j = 0; j < rate / 2; j += 64) {
                 if (j == 2048 || j == 7168)
                     for (auto *bank : {narrow.get(), wide.get()})
-                        bank->strike(key, j == 2048 ? 124 : 79, 0, 1.12f);
+                        bank->strike(key, j == 2048 ? 124.25f : 79.6f, 0, 1.12f);
                 if (j == 4096)
                     narrow->dampers[key].held = wide->dampers[key].held = false;
                 float a[128]{}, b[128]{};

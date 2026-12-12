@@ -1,0 +1,42 @@
+{
+  "1": {
+    "piece": "tide",
+    "seconds": 21.258041666666667,
+    "wide": "B"
+  },
+  "2": {
+    "piece": "prism",
+    "seconds": 33.045854166666665,
+    "wide": "A"
+  },
+  "3": {
+    "piece": "platform",
+    "seconds": 0.0,
+    "wide": "A"
+  },
+  "4": {
+    "piece": "prism",
+    "seconds": 11.394875,
+    "wide": "A"
+  },
+  "5": {
+    "piece": "tram",
+    "seconds": 0.0,
+    "wide": "A"
+  },
+  "6": {
+    "piece": "prism",
+    "seconds": 0.0,
+    "wide": "B"
+  },
+  "7": {
+    "piece": "spindle",
+    "seconds": 9.417145833333333,
+    "wide": "B"
+  },
+  "8": {
+    "piece": "prism",
+    "seconds": 22.61525,
+    "wide": "B"
+  }
+}

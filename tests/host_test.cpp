@@ -85,6 +85,27 @@ int main(int argc, char** argv) try {
     host.halt();
     std::this_thread::sleep_for(80ms);
     expect(!host.playing() && !host.stats().keys[69] && host.stats().keys[60], "Halt");
+    // Edit one member of a held chord while a snapshot of the old score may
+    // still be queued. The control thread owns the snapshots, including the
+    // last one until the worker releases it and a newer request arrives.
+    auto chord = std::make_shared<piano::Score>();
+    chord->events = {{0., 1, 48, 37}, {0., 1, 52, 1}, {0., 1, 55, 62},
+                     {1., 0, 48, 0}, {1., 0, 52, 0}, {1., 0, 55, 0}};
+    chord->duration = 1.;
+    std::weak_ptr<const piano::Score> original = chord;
+    host.playSnapshot(chord);
+    chord = std::make_shared<piano::Score>(*chord);
+    chord->events[1].b = 127;
+    std::this_thread::sleep_for(80ms);
+    expect(!original.expired() && host.stats().keys[52] == 1, "Snapshot lifetime during edit");
+    host.halt();
+    host.playSnapshot(chord);
+    std::this_thread::sleep_for(80ms);
+    s = host.stats();
+    expect(s.keys[48] == 37 && s.keys[52] == 127 && s.keys[55] == 62, "Edited chord playback");
+    std::weak_ptr<const piano::Score> edited = chord;
+    host.playSnapshot(std::move(chord), .2);
+    expect(original.expired() && !edited.expired(), "Reclaim only acknowledged older snapshots");
     host.panic();
     std::this_thread::sleep_for(80ms);
     expect(!host.stats().keys[60], "Panic");
@@ -95,6 +116,7 @@ int main(int argc, char** argv) try {
     std::this_thread::sleep_for(80ms);
     expect(host.stats().drops && !host.stats().keys[64], "Queue overflow recovery");
     host.stop();
+    expect(edited.expired(), "Release all snapshots at stop");
 
     for (int count : {8, 32, 88}) {
         host.start({}, !standard, true);

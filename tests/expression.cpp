@@ -111,6 +111,16 @@ int main() try {
         return play(p, 400);
     };
     require(sustained(127) == sustained(0), "soft pedal changed a held tone");
+    for (int velocity : {1, 64, 127}) {
+        auto strike = [&](float width) {
+            p.reset();
+            p.setParams({1, 1, 1, 1, width});
+            p.noteOn(60, velocity);
+            return play(p, 200);
+        };
+        require(strike(.6f) == strike(1.4f), "dynamics moved a fixed point");
+    }
+    p.setParams({});
     // With the rail fully raised the strings ring in both renders. Subtraction
     // isolates the mechanical release without measuring the note's loudness.
     auto keyReturn = [&](int velocity) {

@@ -305,7 +305,7 @@ void Piano::reset() {
 }
 void Piano::setParams(const Params &p) {
     m->params = {bounded(p.gain, 0, 2), bounded(p.brightness, .5f, 1.5f), bounded(p.resonance, 0, 2),
-                 bounded(p.room, 0, 2)};
+                 bounded(p.room, 0, 2), bounded(p.dynamics, .6f, 1.4f)};
 }
 void Piano::noteOn(int k, int v) {
     if (k < 21 || k > 108)
@@ -314,7 +314,13 @@ void Piano::noteOn(int k, int v) {
         noteOff(k);
         return;
     }
-    float speed = m->strings->strike(k - 21, std::min(127, v), m->soft, m->params.brightness);
+    // This odd cubic fixes v=1,64,127 and changes the slope at 64. Its
+    // derivative stays positive over the entire control range. Keep fractional
+    // values so that adjacent MIDI velocities remain distinct at either end.
+    float velocity = float(std::min(127, v));
+    float x = (velocity - 64) / 63.f;
+    velocity += (m->params.dynamics - 1) * (velocity - 64) * (1 - x * x);
+    float speed = m->strings->strike(k - 21, velocity, m->soft, m->params.brightness);
     // No key-return sensor in the score. Estimate the released action's
     // energy from this key's attack, independent of subsequent chord tones.
     m->releaseStrength[k - 21] = .00028f + .00172f * std::sqrt(unit(speed / 4.2f));

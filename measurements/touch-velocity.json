@@ -1,0 +1,208 @@
+{
+  "score": {
+    "title": "タッチの聴き比べ",
+    "seconds": 11.8,
+    "notes": 22,
+    "meter": "4/4",
+    "key": "C major",
+    "tempoQpm": [
+      60,
+      60
+    ],
+    "tempoChanges": 0,
+    "velocity": [
+      24,
+      120
+    ],
+    "peakKeys": 5,
+    "sustainRatio": 0,
+    "sustainEvents": 0,
+    "inScaleRatio": 1,
+    "pedals": [
+      {
+        "cc": 64,
+        "events": 0,
+        "positions": 0,
+        "peak": 0,
+        "meanPosition": 0,
+        "engagedSeconds": 0,
+        "intermediateSeconds": 0
+      },
+      {
+        "cc": 66,
+        "events": 0,
+        "positions": 0,
+        "peak": 0,
+        "meanPosition": 0,
+        "engagedSeconds": 0,
+        "intermediateSeconds": 0
+      },
+      {
+        "cc": 67,
+        "events": 0,
+        "positions": 0,
+        "peak": 0,
+        "meanPosition": 0,
+        "engagedSeconds": 0,
+        "intermediateSeconds": 0
+      }
+    ],
+    "outerMotion": {
+      "similar": 0,
+      "contrary": 0,
+      "oblique": 0,
+      "parallelPerfect": 0,
+      "parallelBars": []
+    },
+    "voices": [
+      {
+        "name": "RH",
+        "notes": 17,
+        "range": [
+          60,
+          67
+        ],
+        "meanVelocity": 63.352941,
+        "velocityRange": [
+          24,
+          120
+        ],
+        "velocityStdDev": 25.626138,
+        "meanGate": 1,
+        "meanOffsetMs": 0
+      },
+      {
+        "name": "both",
+        "notes": 5,
+        "range": [
+          48,
+          72
+        ],
+        "meanVelocity": 47.4,
+        "velocityRange": [
+          35,
+          70
+        ],
+        "velocityStdDev": 12.289833,
+        "meanGate": 1,
+        "meanOffsetMs": 0
+      }
+    ],
+    "sections": [
+      {
+        "beat": 0,
+        "name": "同じ強さ → ソ → ミ → ド",
+        "seconds": 0,
+        "voices": [
+          {
+            "name": "RH",
+            "notes": 12,
+            "meanVelocity": 59.75
+          }
+        ]
+      },
+      {
+        "beat": 4,
+        "name": "弱打から強打へ",
+        "seconds": 4,
+        "voices": [
+          {
+            "name": "RH",
+            "notes": 5,
+            "meanVelocity": 72
+          }
+        ]
+      },
+      {
+        "beat": 9,
+        "name": "余韻",
+        "seconds": 9,
+        "voices": [
+          {
+            "name": "both",
+            "notes": 5,
+            "meanVelocity": 47.4
+          }
+        ]
+      }
+    ],
+    "bars": [
+      {
+        "bar": 1,
+        "notes": 12,
+        "bass": "C",
+        "chord": "C",
+        "coverage": 1,
+        "velocity": 59.75,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 2,
+        "notes": 4,
+        "bass": "C",
+        "chord": null,
+        "coverage": 0,
+        "velocity": 60,
+        "echoOf": 1,
+        "voiceEchoes": [
+          {
+            "name": "RH",
+            "bar": 1,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 3,
+        "notes": 6,
+        "bass": "C",
+        "chord": "C",
+        "coverage": 1,
+        "velocity": 59.5,
+        "echoOf": null,
+        "voiceEchoes": []
+      }
+    ],
+    "warningCount": 0,
+    "warnings": []
+  },
+  "audio": {
+    "sample_rate": 48000,
+    "frames": 758400,
+    "peak_dbfs": -9.02805,
+    "rms_dbfs": -32.6312,
+    "dc": 2.64466e-11,
+    "max_step": 0.0403955,
+    "above_knee_frames": 0,
+    "side_dbfs": -41.8224,
+    "approx_band_rms_dbfs": [
+      -38.2385,
+      -36.0203,
+      -47.6702
+    ],
+    "second_rms_dbfs": [
+      -35.1012,
+      -29.9599,
+      -30.9826,
+      -30.7586,
+      -53.7738,
+      -44.2367,
+      -37.1203,
+      -29.4708,
+      -23.9163,
+      -36.3988,
+      -50.3773,
+      -55.9041,
+      -92.995,
+      -150,
+      -150,
+      -150
+    ],
+    "section_rms_dbfs": [
+      -31.3143,
+      -29.6464,
+      -40.6546
+    ]
+  }
+}

@@ -49,7 +49,7 @@ struct Strings {
     std::array<Damper, 88> dampers{};
     virtual ~Strings() = default;
     virtual void reset() = 0;
-    virtual float strike(int key, int velocity, float soft, float brightness) = 0;
+    virtual float strike(int key, float velocity, float soft, float brightness) = 0;
     // One value per sample, shared with the passive resonators.
     virtual void block(float *l, float *r, int n, const float *lift) = 0;
 };

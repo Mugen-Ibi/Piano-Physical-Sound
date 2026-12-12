@@ -3,7 +3,7 @@
 
 namespace piano {
 struct Params {
-    float gain = 1, brightness = 1, resonance = 1, room = 1;
+    float gain = 1, brightness = 1, resonance = 1, room = 1, dynamics = 1;
 };
 
 class Piano {

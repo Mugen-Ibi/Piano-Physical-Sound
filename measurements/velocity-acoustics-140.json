@@ -1,0 +1,87 @@
+{
+  "tones": 214,
+  "Iowa": {
+    "pitch_cents": {
+      "count": 182,
+      "mae": 4.1104
+    },
+    "centroid_pct": {
+      "count": 182,
+      "mae": 11.0992
+    },
+    "high_db": {
+      "count": 182,
+      "mae": 4.6038
+    },
+    "change_1s_db": {
+      "count": 182,
+      "mae": 3.3883
+    },
+    "change_2s_db": {
+      "count": 182,
+      "mae": 4.0437
+    },
+    "B_pct": {
+      "count": 136,
+      "mae": 15.2489
+    },
+    "partial_db": {
+      "count": 903,
+      "mae": 4.1613
+    },
+    "ff_pp_span_db": {
+      "count": 60,
+      "mae": 6.5873
+    },
+    "mf_pp_span_db": {
+      "count": 59,
+      "mae": 6.277
+    },
+    "ff_mf_span_db": {
+      "count": 59,
+      "mae": 2.0376
+    }
+  },
+  "C5": {
+    "pitch_cents": {
+      "count": 24,
+      "mae": 2.2416
+    },
+    "centroid_pct": {
+      "count": 24,
+      "mae": 24.0725
+    },
+    "high_db": {
+      "count": 24,
+      "mae": 6.0634
+    },
+    "change_1s_db": {
+      "count": 24,
+      "mae": 3.543
+    },
+    "change_2s_db": {
+      "count": 24,
+      "mae": 3.2415
+    },
+    "B_pct": {
+      "count": 20,
+      "mae": 30.6914
+    },
+    "partial_db": {
+      "count": 143,
+      "mae": 5.808
+    },
+    "ff_pp_span_db": {
+      "count": 8,
+      "mae": 16.6617
+    },
+    "mf_pp_span_db": {
+      "count": 8,
+      "mae": 10.1027
+    },
+    "ff_mf_span_db": {
+      "count": 8,
+      "mae": 6.559
+    }
+  }
+}

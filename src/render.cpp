@@ -182,14 +182,14 @@ void renderWav(const Score &score, const std::filesystem::path &path, Params p) 
     Writer w(path);
     generate(score, 4, p, &w, nullptr);
 }
-void renderTone(int key, int velocity, double seconds, const std::filesystem::path &path) {
+void renderTone(int key, int velocity, double seconds, const std::filesystem::path &path, Params params) {
     if (key < 21 || key > 108 || velocity < 1 || velocity > 127 || !(seconds >= .05 && seconds <= 60))
         throw std::runtime_error("Expected key 21..108 velocity 1..127 seconds 0.05..60");
     Score score;
     score.events.push_back({0, 1, key, velocity});
     score.duration = seconds;
     Writer w(path);
-    generate(score, 0, {}, &w, nullptr);
+    generate(score, 0, params, &w, nullptr);
 }
 std::string reportAudio(const Score &score, Params p) {
     Meter meter(score);

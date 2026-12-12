@@ -2,17 +2,20 @@
 
 Windows 11 x64 用の物理モデリングピアノ。88 鍵の手弾きと、GPT が書いた演奏の両方を同じ音源で鳴らせます。DAW、サンプルライブラリ、API キーは不要です。
 
-**実用試験版 0.3.0**　[ペダルとタッチの改良](docs/expression.md) に合わせ、4曲の演奏を作り直しました。『引き潮の灯』では、低音だけを残して内声の響きを入れ替える様子を聴けます。人による聴感評価、実物の連続ペダルと MIDI 鍵盤での応答は未確認です。
+**実用試験版 0.4.0**　[1音ごとの強弱編集](docs/velocity.md) を追加しました。同じ和音の中で旋律だけを少し強く弾くことも、連打の2音目だけを弱くすることもできます。ハンマーの速度とフェルトの応答を調整し、弱音から強打までの表現の幅を広げました。人による聴感評価と実物の MIDI 鍵盤での応答は未確認です。
 
 ## すぐに弾く
 
 1. ビルド済みフォルダーでは Piano.exe を起動します。インストールやアカウント登録は不要です。
 2. 画面の鍵盤をクリックするか、PC の A、S、D、F でド、レ、ミ、ファを弾きます。Z / X でオクターブ移動、1〜9 で強さを選び、Shift と同時に押すとアクセントが付きます。MIDI 鍵盤は画面右上で選択します。
 3. 「楽曲を開く」で examples 内の曲か手元の MIDI を開き、Enter で再生します。ロールをクリックすると曲の途中に移動します。
-4. 「MIDI 保存」「WAV 保存」で読み込んだ曲を書き出します。既存ファイルには上書きしません。手弾きの録音はこの版の対象外です。
+4. **「強弱を編集」** で音を選び、棒を上下にドラッグします。F2 で 1〜127 の数値入力、F3 でその音を試聴、Ctrl + Z で元に戻せます。「音色設定」の **強弱幅** を右に動かすと、同じ打鍵でも抑揚が強くなります。詳しくは[編集操作](docs/windows.md)を参照してください。
+5. Ctrl + S で楽譜または読み込んだ MIDI を別名保存します。「MIDI 保存」「WAV 保存」には編集結果が反映されます。既存ファイルには上書きしません。手弾きの録音はこの版の対象外です。
 
 | 例 | 試せる表現 |
 |---|---|
+| [タッチの聴き比べ](examples/touch.piano) | 同じド・ミ・ソを4回弾き、均等 → ソ → ミ → ドの順で強調。後半は中央ハの5段階の強弱 |
+| [光の綾](examples/prism.piano) | 和音の上声から内声へ、さらに左手へと旋律を受け渡す変ニ長調の小品 |
 | [雨上がりのホーム](examples/platform.piano) | 5拍子の 3+2、ソステヌートで残す低音、弱音での主題の回帰 |
 | [引き潮の灯](examples/tide.piano) | 夜想曲、旋律の山、控えめな内声、余韻を残す踏み替え |
 | [最終便のあとで](examples/tram.piano) | シャッフル、裏拍の軽重、ペダルを外して歩く低音 |
@@ -28,6 +31,8 @@ Windows 11 x64 用の物理モデリングピアノ。88 鍵の手弾きと、GP
 
 ~~~powershell
 .\atelier.exe check examples\platform.piano
+.\atelier.exe notes examples\prism.piano
+.\atelier.exe velocity examples\prism.piano inner.piano 3=76
 .\atelier.exe analyze examples\platform.piano
 .\atelier.exe play examples\platform.piano
 .\atelier.exe midi examples\platform.piano my-take.mid
@@ -50,6 +55,7 @@ cmake --install build --config Release --prefix dist/Atelier
 
 ## 文書
 
+- [0.4.0 の1音ごとの強弱編集、実録音との比較と試聴](docs/velocity.md)
 - [0.3.0 の演奏例、ペダルの数式、測定と比較試聴](docs/expression.md)
 - [演奏、機器設定、負荷と遅延](docs/windows.md)
 - [構成、採用技術、外部依存、ライセンス、保守](docs/architecture.md)

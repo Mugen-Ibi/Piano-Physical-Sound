@@ -189,6 +189,8 @@ struct Host::State {
     Ring<Transport, 32> transport;
     u64 generation{};
     bool requested{};
+    // Control thread only. Never increment or release references in synthesis.
+    std::vector<std::pair<u64, std::shared_ptr<const Score>>> snapshots;
 
     // Below here: audio thread only during playback.
     std::unique_ptr<Piano> instrument;
@@ -564,6 +566,7 @@ void Host::stop() {
     }
     s.instrument.reset();
     s.song = nullptr;
+    s.snapshots.clear();
     s.clearKeys();
 }
 
@@ -653,6 +656,21 @@ void Host::play(const Score& score, double offset) {
         }
     }
     state->command(command);
+}
+void Host::playSnapshot(std::shared_ptr<const Score> score, double offset) {
+    if (!score) throw std::invalid_argument("Missing playback score");
+    auto& s = *state;
+    // seen is published after the worker has stopped using the previous song.
+    // Retain the acknowledged generation itself and every queued successor.
+    const auto seen = s.seen.load(std::memory_order_acquire);
+    std::erase_if(s.snapshots, [seen](const auto& item) { return item.first < seen; });
+    s.snapshots.emplace_back(s.generation + 1, std::move(score));
+    try {
+        play(*s.snapshots.back().second, offset);
+    } catch (...) {
+        s.snapshots.pop_back();
+        throw;
+    }
 }
 void Host::halt() {
     if (running()) state->command({Halt});

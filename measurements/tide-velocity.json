@@ -1,0 +1,591 @@
+{
+  "score": {
+    "title": "引き潮の灯 • Lanterns at low tide",
+    "seconds": 65.389958,
+    "notes": 239,
+    "meter": "3/4",
+    "key": "D minor",
+    "tempoQpm": [
+      40,
+      82
+    ],
+    "tempoChanges": 68,
+    "velocity": [
+      24,
+      97
+    ],
+    "peakKeys": 4,
+    "sustainRatio": 0.71349875,
+    "sustainEvents": 329,
+    "inScaleRatio": 0.9539749,
+    "pedals": [
+      {
+        "cc": 64,
+        "events": 329,
+        "positions": 97,
+        "peak": 113,
+        "meanPosition": 73.26367,
+        "engagedSeconds": 46.655653,
+        "intermediateSeconds": 63.366919
+      },
+      {
+        "cc": 66,
+        "events": 4,
+        "positions": 2,
+        "peak": 127,
+        "meanPosition": 9.0982386,
+        "engagedSeconds": 4.6845153,
+        "intermediateSeconds": 0
+      },
+      {
+        "cc": 67,
+        "events": 70,
+        "positions": 52,
+        "peak": 81,
+        "meanPosition": 21.534068,
+        "engagedSeconds": 7.6517501,
+        "intermediateSeconds": 26.273338
+      }
+    ],
+    "outerMotion": {
+      "similar": 25,
+      "contrary": 12,
+      "oblique": 0,
+      "parallelPerfect": 4,
+      "parallelBars": [
+        1,
+        6,
+        9,
+        17
+      ]
+    },
+    "voices": [
+      {
+        "name": "bass",
+        "notes": 24,
+        "range": [
+          31,
+          45
+        ],
+        "meanVelocity": 49.083333,
+        "velocityRange": [
+          35,
+          72
+        ],
+        "velocityStdDev": 8.8831144,
+        "meanGate": 0.80666667,
+        "meanOffsetMs": -6.0833333
+      },
+      {
+        "name": "canto",
+        "notes": 96,
+        "range": [
+          61,
+          79
+        ],
+        "meanVelocity": 61.354167,
+        "velocityRange": [
+          41,
+          97
+        ],
+        "velocityStdDev": 12.338945,
+        "meanGate": 0.93208333,
+        "meanOffsetMs": 17.09375
+      },
+      {
+        "name": "inner",
+        "notes": 119,
+        "range": [
+          38,
+          62
+        ],
+        "meanVelocity": 37.563025,
+        "velocityRange": [
+          24,
+          59
+        ],
+        "velocityStdDev": 7.2234895,
+        "meanGate": 0.84529412,
+        "meanOffsetMs": 8.6806723
+      }
+    ],
+    "sections": [
+      {
+        "beat": 0,
+        "name": "A 岸辺",
+        "seconds": 0,
+        "voices": [
+          {
+            "name": "bass",
+            "notes": 8,
+            "meanVelocity": 50
+          },
+          {
+            "name": "canto",
+            "notes": 30,
+            "meanVelocity": 62.266667
+          },
+          {
+            "name": "inner",
+            "notes": 40,
+            "meanVelocity": 36.275
+          }
+        ]
+      },
+      {
+        "beat": 24,
+        "name": "B 灯が沖へ移る",
+        "seconds": 21.288049,
+        "voices": [
+          {
+            "name": "bass",
+            "notes": 8,
+            "meanVelocity": 55.75
+          },
+          {
+            "name": "canto",
+            "notes": 38,
+            "meanVelocity": 67.947368
+          },
+          {
+            "name": "inner",
+            "notes": 40,
+            "meanVelocity": 41.675
+          }
+        ]
+      },
+      {
+        "beat": 48,
+        "name": "A′ 余光",
+        "seconds": 40.866471,
+        "voices": [
+          {
+            "name": "bass",
+            "notes": 8,
+            "meanVelocity": 41.5
+          },
+          {
+            "name": "canto",
+            "notes": 28,
+            "meanVelocity": 51.428571
+          },
+          {
+            "name": "inner",
+            "notes": 39,
+            "meanVelocity": 34.666667
+          }
+        ]
+      }
+    ],
+    "bars": [
+      {
+        "bar": 1,
+        "notes": 10,
+        "bass": "D",
+        "chord": "Dm",
+        "coverage": 0.85902877,
+        "velocity": 46.9,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 2,
+        "notes": 10,
+        "bass": "Bb",
+        "chord": "Bb",
+        "coverage": 0.8390835,
+        "velocity": 45.1,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 3,
+        "notes": 10,
+        "bass": "G",
+        "chord": "Gm7",
+        "coverage": 0.85213801,
+        "velocity": 49.4,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 4,
+        "notes": 9,
+        "bass": "A",
+        "chord": "A7",
+        "coverage": 1,
+        "velocity": 40.111111,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 5,
+        "notes": 10,
+        "bass": "D",
+        "chord": "Dm",
+        "coverage": 0.85033224,
+        "velocity": 50.8,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "canto",
+            "bar": 1,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 6,
+        "notes": 10,
+        "bass": "C",
+        "chord": "C6",
+        "coverage": 0.89603718,
+        "velocity": 49.3,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "canto",
+            "bar": 3,
+            "match": "rhythmChanged"
+          }
+        ]
+      },
+      {
+        "bar": 7,
+        "notes": 10,
+        "bass": "Bb",
+        "chord": "Bbmaj7",
+        "coverage": 0.90439771,
+        "velocity": 56.6,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 8,
+        "notes": 9,
+        "bass": "A",
+        "chord": "A7",
+        "coverage": 1,
+        "velocity": 41.888889,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 9,
+        "notes": 11,
+        "bass": "F",
+        "chord": "F",
+        "coverage": 0.77617012,
+        "velocity": 55.727273,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 10,
+        "notes": 11,
+        "bass": "E",
+        "chord": "C7",
+        "coverage": 0.90291262,
+        "velocity": 52.636364,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "inner",
+            "bar": 6,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 11,
+        "notes": 11,
+        "bass": "D",
+        "chord": "Dm",
+        "coverage": 0.81830952,
+        "velocity": 50.272727,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 12,
+        "notes": 10,
+        "bass": "C",
+        "chord": "C",
+        "coverage": 0.83232945,
+        "velocity": 45,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 13,
+        "notes": 10,
+        "bass": "Bb",
+        "chord": "Bb",
+        "coverage": 0.81384868,
+        "velocity": 62,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "canto",
+            "bar": 1,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 14,
+        "notes": 11,
+        "bass": "G",
+        "chord": "Gm7",
+        "coverage": 0.91918648,
+        "velocity": 68.454545,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 15,
+        "notes": 12,
+        "bass": "A",
+        "chord": "Dm7",
+        "coverage": 0.73783956,
+        "velocity": 58.583333,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 16,
+        "notes": 10,
+        "bass": "A",
+        "chord": "A7",
+        "coverage": 1,
+        "velocity": 42.4,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 17,
+        "notes": 10,
+        "bass": "D",
+        "chord": "Dm",
+        "coverage": 0.85833866,
+        "velocity": 44.6,
+        "echoOf": 1,
+        "voiceEchoes": [
+          {
+            "name": "canto",
+            "bar": 1,
+            "match": "exact"
+          },
+          {
+            "name": "inner",
+            "bar": 1,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 18,
+        "notes": 10,
+        "bass": "Bb",
+        "chord": "Bb",
+        "coverage": 0.82971486,
+        "velocity": 42.1,
+        "echoOf": 2,
+        "voiceEchoes": [
+          {
+            "name": "canto",
+            "bar": 2,
+            "match": "exact"
+          },
+          {
+            "name": "inner",
+            "bar": 2,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 19,
+        "notes": 10,
+        "bass": "G",
+        "chord": "Gm7",
+        "coverage": 0.8474029,
+        "velocity": 48.3,
+        "echoOf": 3,
+        "voiceEchoes": [
+          {
+            "name": "canto",
+            "bar": 3,
+            "match": "exact"
+          },
+          {
+            "name": "canto",
+            "bar": 6,
+            "match": "rhythmChanged"
+          },
+          {
+            "name": "inner",
+            "bar": 3,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 20,
+        "notes": 10,
+        "bass": "A",
+        "chord": "A7",
+        "coverage": 1,
+        "velocity": 40.8,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "inner",
+            "bar": 4,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 21,
+        "notes": 10,
+        "bass": "D",
+        "chord": "Dm",
+        "coverage": 0.87696941,
+        "velocity": 43,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "inner",
+            "bar": 5,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 22,
+        "notes": 10,
+        "bass": "Bb",
+        "chord": "Bbmaj7",
+        "coverage": 0.90757158,
+        "velocity": 40,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 23,
+        "notes": 9,
+        "bass": "A",
+        "chord": "A7",
+        "coverage": 1,
+        "velocity": 35.222222,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 24,
+        "notes": 6,
+        "bass": "D",
+        "chord": "Dm",
+        "coverage": 1,
+        "velocity": 36.5,
+        "echoOf": null,
+        "voiceEchoes": []
+      }
+    ],
+    "warningCount": 0,
+    "warnings": []
+  },
+  "audio": {
+    "sample_rate": 48000,
+    "frames": 3330718,
+    "peak_dbfs": -15.0512,
+    "rms_dbfs": -36.9611,
+    "dc": 1.3478e-12,
+    "max_step": 0.0127516,
+    "above_knee_frames": 0,
+    "side_dbfs": -44.2887,
+    "approx_band_rms_dbfs": [
+      -42.9478,
+      -40.5787,
+      -53.5132
+    ],
+    "second_rms_dbfs": [
+      -37.3222,
+      -37.4618,
+      -38.3507,
+      -39.6558,
+      -37.1971,
+      -34.9764,
+      -35.9652,
+      -36.7507,
+      -41.4924,
+      -37.3788,
+      -36.5627,
+      -38.9781,
+      -33.997,
+      -35.4111,
+      -36.197,
+      -33.3261,
+      -37.082,
+      -33.4137,
+      -37.6411,
+      -39.3852,
+      -41.4376,
+      -33.4596,
+      -35.2813,
+      -36.1827,
+      -34.7614,
+      -37.5435,
+      -34.195,
+      -37.5899,
+      -37.8554,
+      -38.4311,
+      -34.3403,
+      -35.0826,
+      -31.0183,
+      -29.7751,
+      -31.5137,
+      -32.6508,
+      -34.8434,
+      -35.764,
+      -37.4714,
+      -38.2067,
+      -41.9144,
+      -40.3384,
+      -39.1838,
+      -40.2106,
+      -39.9688,
+      -38.7022,
+      -36.5525,
+      -36.5576,
+      -37.8357,
+      -39.1309,
+      -38.7894,
+      -38.8357,
+      -41.5833,
+      -38.6633,
+      -42.1539,
+      -40.6304,
+      -40.1668,
+      -41.5517,
+      -43.6142,
+      -44.9123,
+      -48.8026,
+      -43.6129,
+      -46.3931,
+      -44.3845,
+      -50.6901,
+      -65.1309,
+      -132.008,
+      -150,
+      -150,
+      -150
+    ],
+    "section_rms_dbfs": [
+      -36.6573,
+      -34.4226,
+      -40.2752
+    ]
+  }
+}

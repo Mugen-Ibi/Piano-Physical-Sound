@@ -83,6 +83,81 @@ class CliTest(unittest.TestCase):
         return (20 * math.log10(max(peaks) / 8388607),
                 10 * math.log10(power / (frames * 2 * 8388607**2)))
 
+    def test_per_note_velocity(self):
+        before = self.events(self.song)
+        ids = [i for i, e in enumerate(before) if e[1] == 1]
+        notes = [json.loads(s) for s in self.cli("notes", self.song).splitlines()]
+        self.assertEqual(notes, [[n, before[i][0], *before[i][2:]] for n, i in enumerate(ids, 1)])
+        self.cli("velocity", self.song, "edit.piano", "2=127", "5=1")
+        expected = self.events(self.song)
+        expected[ids[1]][3] = 127  # middle of a chord with a non-unity voice gain
+        expected[ids[4]][3] = 1
+        self.assertEqual(self.events("edit.piano"), expected)
+        self.assertEqual(self.events(self.song), before)
+        self.cli("velocity", "edit.piano", "edit.mid", "2=89")
+        self.cli("velocity", "edit.mid", "repeat.mid", "4=108")
+        expected[ids[1]][3] = 89
+        expected[ids[3]][3] = 108
+        self.assertEqual([e[1:] for e in self.events("repeat.mid")], [e[1:] for e in expected])
+        for arg in ["2=0", "6=45", "0=22", "2=-1", "2=128", "2=1.5", "2=", "=12", "2=2=2",
+                    "2", "2=42", "11474836480=3"]:
+            self.cli("velocity", self.song, "bad.piano", "2=5", arg, reject=True)
+            self.assertFalse((self.work / "bad.piano").exists())
+        self.cli("velocity", self.song, "edit.piano", "1=60", reject=True)
+        self.cli("velocity", "edit.mid", "bad.piano", "1=60", reject=True)
+        self.cli("velocity", self.song, "../bad.mid", "1=60", reject=True)
+        self.cli("velocity", self.song, "bad.wav", "1=60", reject=True)
+
+    def test_chord_voicing_audio(self):
+        # Every note starts and ends together. Verify the emphasized pitch
+        # changes in the rendered sound as well as in the data.
+        (self.work / "trio.piano").write_text(
+            "tempo 0 60\nn 0 C4,E4,G4 .82 42,42,91\nn 1 C4,E4,G4 .82 42,91,42\n"
+            "n 2 C4,E4,G4 .82 91,42,42\n", encoding="utf-8"
+        )
+        self.cli("render", "trio.piano", "trio.wav")
+        with wave.open(str(self.work / "trio.wav")) as f:
+            for second, leader in enumerate([67, 64, 60]):
+                f.setpos(second * RATE + RATE // 20)
+                raw = f.readframes(RATE // 5)
+                signal = [int.from_bytes(raw[i:i+3], "little", signed=True) +
+                          int.from_bytes(raw[i+3:i+6], "little", signed=True)
+                          for i in range(0, len(raw), 6)]
+                window = [v * (1 - math.cos(math.tau * i / len(signal))) for i, v in enumerate(signal)]
+                levels = {}
+                for midi in [60, 64, 67]:
+                    w = math.tau * 440 * 2**((midi - 69) / 12) / RATE
+                    re = sum(x * math.cos(w*i) for i, x in enumerate(window))
+                    im = sum(x * math.sin(w*i) for i, x in enumerate(window))
+                    levels[midi] = 10 * math.log10(re*re + im*im)
+                lead = levels.pop(leader)
+                self.assertGreater(lead - max(levels.values()), 6., (leader, lead, levels))
+
+    def test_touch_width(self):
+        (self.work / "units.piano").write_text(
+            "tempo 0 60\nn 0 C4 .8 48\nn 1 C4 .8 88\n", encoding="utf-8"
+        )
+        levels = []
+        for width in ("60", "100", "140"):
+            dest = f"width{width}.wav"
+            self.cli("render", "units.piano", dest, "--dynamics", width)
+            summary = json.loads(self.cli("analyze", "units.piano", "--dynamics", width))
+            self.assertEqual(summary["score"]["velocity"], [48, 88])
+            with wave.open(str(self.work / dest)) as f:
+                audio = f.readframes(f.getnframes())
+                for start in (0, RATE):
+                    part = audio[6*(start + 960):6*(start + 9600)]
+                    energy = sum(int.from_bytes(part[i:i+3], "little", signed=True)**2
+                                 for i in range(0, len(part), 3))
+                    levels.append(10*math.log10(energy))
+        self.assertTrue(levels[0] > levels[2] > levels[4])
+        self.assertTrue(levels[1] < levels[3] < levels[5])
+        self.cli("render", "units.piano", "default.wav")
+        self.assertEqual((self.work / "default.wav").read_bytes(), (self.work / "width100.wav").read_bytes())
+        for width in ("59", "141", "nan", "80.5"):
+            self.cli("render", "units.piano", "bad.wav", "--dynamics", width, reject=True)
+            self.assertFalse((self.work / "bad.wav").exists())
+
     def test_score_revision_and_midi(self):
         score = json.loads(self.cli("check", self.song))
         self.assertEqual(score["title"], 'I. 水滴 "Echo"')

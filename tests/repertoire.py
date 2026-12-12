@@ -57,7 +57,7 @@ def main():
                 partial = sum(length for length, value in spans if 0 < value < 127 and pedal["cc"] != 66)
                 check(abs(pedal["engagedSeconds"] - down) < .0001, "pedal down time")
                 check(abs(pedal["intermediateSeconds"] - partial) < .0001, "partial pedal time")
-            if name in {"platform", "spindle", "tide", "tram"}:
+            if name in {"platform", "spindle", "tide", "tram", "prism"}:
                 check(score["pedals"][0]["positions"] >= 10, "missing continuous sustain")
                 low, high = score["velocity"]
                 check(high - low >= 45, "missing dynamic contrast")
@@ -70,8 +70,11 @@ def main():
                     elif a == 66 and b >= 64:
                         captured.append(sorted(held))
                 expected = {"platform": [[51], [39]], "tide": [[33], [33]],
-                            "tram": [[41]], "spindle": []}
+                            "tram": [[41]], "spindle": [], "prism": [[49]]}
                 check(captured == expected[name], f"sostenuto targets {captured}")
+                if name == "prism":
+                    first = [e[2:] for e in before if e[1] == 1 and abs(e[0] - .024) < 1e-7]
+                    check(first == [[65, 27], [68, 23], [73, 53]], "first chord voicing")
             error_ms = 1000 * max(abs(x[0] - y[0]) for x, y in zip(before, after))
             check(math.isfinite(error_ms) and error_ms < .5, "MIDI timing")
             print(json.dumps({"name": name, "notes": score["notes"], "events": len(after),
