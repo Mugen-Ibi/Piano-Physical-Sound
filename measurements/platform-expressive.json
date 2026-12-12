@@ -1,0 +1,472 @@
+{
+  "score": {
+    "title": "雨上がりのホーム",
+    "seconds": 61.92921,
+    "notes": 177,
+    "meter": "5/4",
+    "key": "Eb major",
+    "tempoQpm": [
+      53,
+      88
+    ],
+    "tempoChanges": 54,
+    "velocity": [
+      24,
+      91
+    ],
+    "peakKeys": 5,
+    "sustainRatio": 0.77097413,
+    "sustainEvents": 254,
+    "inScaleRatio": 0.98305085,
+    "pedals": [
+      {
+        "cc": 64,
+        "events": 254,
+        "positions": 92,
+        "peak": 110,
+        "meanPosition": 73.09511,
+        "engagedSeconds": 47.745819,
+        "intermediateSeconds": 59.3684
+      },
+      {
+        "cc": 66,
+        "events": 4,
+        "positions": 2,
+        "peak": 127,
+        "meanPosition": 14.489613,
+        "engagedSeconds": 7.0655927,
+        "intermediateSeconds": 0
+      },
+      {
+        "cc": 67,
+        "events": 15,
+        "positions": 11,
+        "peak": 68,
+        "meanPosition": 6.7914155,
+        "engagedSeconds": 2.7530362,
+        "intermediateSeconds": 8.3125994
+      }
+    ],
+    "outerMotion": {
+      "similar": 14,
+      "contrary": 8,
+      "oblique": 1,
+      "parallelPerfect": 1,
+      "parallelBars": [
+        9
+      ]
+    },
+    "voices": [
+      {
+        "name": "LH",
+        "notes": 91,
+        "range": [
+          39,
+          63
+        ],
+        "meanVelocity": 35.736264,
+        "velocityRange": [
+          24,
+          56
+        ],
+        "velocityStdDev": 6.6643799,
+        "meanGate": 0.74274725,
+        "meanOffsetMs": 2.7912088
+      },
+      {
+        "name": "RH",
+        "notes": 81,
+        "range": [
+          65,
+          87
+        ],
+        "meanVelocity": 58.888889,
+        "velocityRange": [
+          41,
+          91
+        ],
+        "velocityStdDev": 10.121484,
+        "meanGate": 0.90555556,
+        "meanOffsetMs": 13.08642
+      },
+      {
+        "name": "inner",
+        "notes": 5,
+        "range": [
+          67,
+          77
+        ],
+        "meanVelocity": 43.2,
+        "velocityRange": [
+          38,
+          49
+        ],
+        "velocityStdDev": 3.8678159,
+        "meanGate": 0.842,
+        "meanOffsetMs": 10.2
+      }
+    ],
+    "sections": [
+      {
+        "beat": 0,
+        "name": "軒のしずく",
+        "seconds": 0,
+        "voices": [
+          {
+            "name": "LH",
+            "notes": 24,
+            "meanVelocity": 34.083333
+          },
+          {
+            "name": "RH",
+            "notes": 19,
+            "meanVelocity": 56.526316
+          }
+        ]
+      },
+      {
+        "beat": 20,
+        "name": "レールの反射",
+        "seconds": 15.137754,
+        "voices": [
+          {
+            "name": "LH",
+            "notes": 23,
+            "meanVelocity": 38.217391
+          },
+          {
+            "name": "RH",
+            "notes": 23,
+            "meanVelocity": 59.565217
+          }
+        ]
+      },
+      {
+        "beat": 40,
+        "name": "向かいの窓",
+        "seconds": 29.94229,
+        "voices": [
+          {
+            "name": "LH",
+            "notes": 24,
+            "meanVelocity": 38.916667
+          },
+          {
+            "name": "RH",
+            "notes": 23,
+            "meanVelocity": 66.608696
+          },
+          {
+            "name": "inner",
+            "notes": 5,
+            "meanVelocity": 43.2
+          }
+        ]
+      },
+      {
+        "beat": 60,
+        "name": "雨のあと",
+        "seconds": 44.550162,
+        "voices": [
+          {
+            "name": "LH",
+            "notes": 20,
+            "meanVelocity": 31.05
+          },
+          {
+            "name": "RH",
+            "notes": 16,
+            "meanVelocity": 49.625
+          }
+        ]
+      }
+    ],
+    "bars": [
+      {
+        "bar": 1,
+        "notes": 10,
+        "bass": "Eb",
+        "chord": "Ebsus2",
+        "coverage": 0.8358209,
+        "velocity": 42.8,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 2,
+        "notes": 12,
+        "bass": "D",
+        "chord": "Bb",
+        "coverage": 0.89757128,
+        "velocity": 44,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 3,
+        "notes": 11,
+        "bass": "Ab",
+        "chord": "Absus2",
+        "coverage": 0.77766798,
+        "velocity": 47.454545,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 4,
+        "notes": 10,
+        "bass": "Bb",
+        "chord": "Bb7",
+        "coverage": 0.82733051,
+        "velocity": 41.4,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 5,
+        "notes": 12,
+        "bass": "C",
+        "chord": "Cm",
+        "coverage": 0.7601626,
+        "velocity": 48.25,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 6,
+        "notes": 12,
+        "bass": "Ab",
+        "chord": "Ab",
+        "coverage": 0.89871087,
+        "velocity": 49.25,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 7,
+        "notes": 13,
+        "bass": "F",
+        "chord": "F7",
+        "coverage": 0.752,
+        "velocity": 52.230769,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 8,
+        "notes": 9,
+        "bass": "Bb",
+        "chord": "Bb7",
+        "coverage": 0.8267565,
+        "velocity": 44.444444,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 9,
+        "notes": 12,
+        "bass": "G",
+        "chord": "Eb",
+        "coverage": 0.82539683,
+        "velocity": 49,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "RH",
+            "bar": 1,
+            "match": "rhythmChanged"
+          }
+        ]
+      },
+      {
+        "bar": 10,
+        "notes": 14,
+        "bass": "Ab",
+        "chord": "Abmaj7",
+        "coverage": 0.95074627,
+        "velocity": 55.142857,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 11,
+        "notes": 14,
+        "bass": "F",
+        "chord": "Fm7",
+        "coverage": 0.89931034,
+        "velocity": 56.214286,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 12,
+        "notes": 12,
+        "bass": "Bb",
+        "chord": "Ebsus2",
+        "coverage": 0.57055215,
+        "velocity": 44.583333,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "LH",
+            "bar": 4,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 13,
+        "notes": 9,
+        "bass": "G",
+        "chord": "Eb",
+        "coverage": 0.82934132,
+        "velocity": 39.888889,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "RH",
+            "bar": 1,
+            "match": "exact"
+          },
+          {
+            "name": "RH",
+            "bar": 9,
+            "match": "rhythmChanged"
+          }
+        ]
+      },
+      {
+        "bar": 14,
+        "notes": 8,
+        "bass": "Ab",
+        "chord": "Abm6",
+        "coverage": 0.85714286,
+        "velocity": 40.75,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 15,
+        "notes": 10,
+        "bass": "Bb",
+        "chord": "Ebmaj7",
+        "coverage": 0.89296333,
+        "velocity": 39.3,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 16,
+        "notes": 9,
+        "bass": "Eb",
+        "chord": "Eb",
+        "coverage": 0.89211618,
+        "velocity": 37.444444,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "RH",
+            "bar": 1,
+            "match": "rhythmChanged"
+          },
+          {
+            "name": "RH",
+            "bar": 9,
+            "match": "exact"
+          }
+        ]
+      }
+    ],
+    "warningCount": 0,
+    "warnings": []
+  },
+  "audio": {
+    "sample_rate": 48000,
+    "frames": 3164603,
+    "peak_dbfs": -16.7134,
+    "rms_dbfs": -38.5372,
+    "dc": 3.38987e-12,
+    "max_step": 0.0160144,
+    "above_knee_frames": 0,
+    "side_dbfs": -46.6956,
+    "approx_band_rms_dbfs": [
+      -45.2176,
+      -41.7123,
+      -53.6242
+    ],
+    "second_rms_dbfs": [
+      -37.9109,
+      -40.0633,
+      -40.3865,
+      -39.4506,
+      -38.1652,
+      -42.1774,
+      -37.1766,
+      -38.8113,
+      -34.5553,
+      -40.1875,
+      -44.4146,
+      -39.2125,
+      -39.5472,
+      -40.2904,
+      -47.6865,
+      -37.7834,
+      -37.0092,
+      -37.5937,
+      -34.1281,
+      -38.0808,
+      -40.0486,
+      -33.7827,
+      -33.6956,
+      -36.2172,
+      -36.9905,
+      -37.9716,
+      -38.1799,
+      -39.9368,
+      -38.4132,
+      -41.7995,
+      -33.4751,
+      -36.4345,
+      -37.6063,
+      -34.2225,
+      -35.5393,
+      -37.0641,
+      -35.9214,
+      -33.1514,
+      -35.1414,
+      -36.738,
+      -38.6468,
+      -38.1039,
+      -42.0038,
+      -39.5725,
+      -43.0391,
+      -41.2745,
+      -47.5786,
+      -46.3728,
+      -42.3666,
+      -41.0203,
+      -47.1997,
+      -39.6705,
+      -41.4874,
+      -42.4929,
+      -42.5539,
+      -41.609,
+      -46.5454,
+      -40.1792,
+      -42.8289,
+      -44.8637,
+      -50.5852,
+      -61.3659,
+      -109.407,
+      -150,
+      -150,
+      -150
+    ],
+    "section_rms_dbfs": [
+      -39.1875,
+      -36.8973,
+      -36.1832,
+      -43.0263
+    ]
+  }
+}

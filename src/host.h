@@ -21,6 +21,7 @@ struct HostStats {
     float peak{}, left{}, right{};
     std::array<int, 128> keys{};
     int sustain{}, soft{}, sostenuto{};
+    int lastPitch{}, lastVelocity{}; // Last attack across all sources, even after key-up.
 };
 
 class Host {

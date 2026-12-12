@@ -1,0 +1,148 @@
+#include "piano.h"
+#include <algorithm>
+#include <cmath>
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+
+namespace {
+using Samples = std::vector<float>;
+using piano::Piano;
+constexpr int rate = 48000;
+void require(bool ok, const char *what) {
+    if (!ok)
+        throw std::runtime_error(what);
+}
+Samples play(Piano &p, int ms, int block = 256) {
+    int frames = rate / 1000 * ms;
+    Samples x(2 * frames);
+    for (int i = 0; i < frames; i += block)
+        p.render(x.data() + 2 * i, std::min(frames - i, block));
+    return x;
+}
+double level(const Samples &x, bool diff = false) {
+    double sum = 0;
+    for (size_t i = 2; i < x.size(); ++i) {
+        require(std::isfinite(x[i]) && std::abs(x[i]) <= .991f, "invalid sample");
+        double y = x[i] - (diff ? x[i - 2] : 0.f);
+        sum += y * y;
+    }
+    return 10 * std::log10(sum / (x.size() - 2) + 1e-18);
+}
+double release(Piano &p, int depth, int delay) {
+    p.reset();
+    p.noteOn(48, 79);
+    p.control(64, delay < 0 ? depth : 127);
+    play(p, 125);
+    p.noteOff(48);
+    if (delay >= 0) {
+        p.control(64, 0);
+        play(p, delay);
+        p.control(64, depth);
+    }
+    play(p, 375 - std::max(delay, 0));
+    return level(play(p, 250));
+}
+Samples sequence(Piano &p, int block, bool extra) {
+    p.reset();
+    Samples x;
+    auto run = [&](int ms) {
+        auto part = play(p, ms, block);
+        x.insert(x.end(), part.begin(), part.end());
+    };
+    p.noteOn(44, 87);
+    run(57);
+    p.control(66, 127);
+    p.noteOff(44);
+    p.noteOn(62, 107);
+    for (int value : {0, 15, 45, 84, 93, 80, 70, 58, 43, 15, 0, 75, 127}) {
+        p.control(64, value);
+        run(7);
+        if (extra)
+            p.control(64, value);
+        run(8);
+    }
+    p.noteOff(62);
+    p.control(67, 96);
+    run(32);
+    p.noteOn(62, 29);
+    run(93);
+    p.noteOff(62);
+    p.control(121, 0);
+    run(1100);
+    return x;
+}
+} // namespace
+
+int main() try {
+    Piano p(rate);
+    double prev = -180;
+    for (int depth : {0, 40, 52, 60, 64, 68, 76, 84, 92, 104, 127}) {
+        double tail = release(p, depth, -1);
+        std::cout << "{\"cc64\":" << depth << ",\"tail_dbfs\":" << tail << "}\n";
+        require(tail >= prev - .2, "deeper sustain shortened the release");
+        if (depth >= 60 && depth <= 84)
+            require(tail > prev + .5, "no response within half pedal");
+        prev = tail;
+    }
+    for (int delay : {0, 20, 80, 200}) {
+        double tail = release(p, 127, delay);
+        std::cout << "{\"repedal_ms\":" << delay << ",\"tail_dbfs\":" << tail << "}\n";
+        require(!delay || tail < prev - .5, "late repedal recreated lost energy");
+        prev = tail;
+    }
+    for (int soft : {0, 32, 64, 96, 127}) {
+        p.reset();
+        p.control(67, soft);
+        p.noteOn(60, 90);
+        play(p, 20);
+        auto attack = play(p, 180);
+        double rms = level(attack);
+        std::cout << "{\"cc67\":" << soft << ",\"attack_dbfs\":" << rms
+                  << ",\"difference_ratio_db\":" << level(attack, true) - rms << "}\n";
+        require(!soft || rms < prev, "soft pedal failed to soften C4");
+        prev = rms;
+    }
+    auto sustained = [&](int soft) {
+        p.reset();
+        p.noteOn(62, 97);
+        play(p, 145);
+        p.control(67, soft);
+        return play(p, 400);
+    };
+    require(sustained(127) == sustained(0), "soft pedal changed a held tone");
+    // With the rail fully raised the strings ring in both renders. Subtraction
+    // isolates the mechanical release without measuring the note's loudness.
+    auto keyReturn = [&](int velocity) {
+        auto trial = [&](bool releaseKey) {
+            p.reset();
+            p.control(64, 127);
+            p.noteOn(57, velocity);
+            play(p, 500);
+            if (releaseKey)
+                p.noteOff(57);
+            return play(p, 120);
+        };
+        auto diff = trial(true);
+        const auto sustainedKey = trial(false);
+        for (size_t i = 0; i < diff.size(); ++i)
+            diff[i] -= sustainedKey[i];
+        double db = level(diff);
+        std::cout << "{\"velocity\":" << velocity << ",\"release_only_dbfs\":" << db << "}\n";
+        return db;
+    };
+    double quiet = keyReturn(33), medium = keyReturn(80), loud = keyReturn(115);
+    require(quiet > -115 && quiet + 3 < medium && medium + 1 < loud && loud < -88, "key return level");
+    auto a = sequence(p, 256, false);
+    require(a == sequence(p, 256, true), "repeated CC generated a mechanical impulse");
+    auto b = sequence(p, 31, false);
+    double maxError = 0;
+    for (size_t i = 0; i < a.size(); ++i)
+        maxError = std::max(maxError, std::abs(double(a[i]) - b[i]));
+    std::cout << "{\"block_error\":" << maxError << "}\n";
+    require(maxError < 1.e-7, "pedal depends on buffer length");
+    require(level(play(p, 500)) < -85, "controller reset left notes ringing");
+} catch (const std::exception &e) {
+    std::cerr << e.what() << '\n';
+    return 1;
+}

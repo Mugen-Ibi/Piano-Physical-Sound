@@ -1,0 +1,38 @@
+{
+  "1": {
+    "other": "take2",
+    "song": "tide",
+    "section": -1,
+    "new": "B"
+  },
+  "2": {
+    "other": "bronze",
+    "song": "platform",
+    "section": 1,
+    "new": "A"
+  },
+  "3": {
+    "other": "take2",
+    "song": "platform",
+    "section": 1,
+    "new": "A"
+  },
+  "4": {
+    "other": "take2",
+    "song": "spindle",
+    "section": 1,
+    "new": "B"
+  },
+  "5": {
+    "other": "bronze",
+    "song": "tide",
+    "section": -1,
+    "new": "B"
+  },
+  "6": {
+    "other": "bronze",
+    "song": "spindle",
+    "section": 1,
+    "new": "A"
+  }
+}

@@ -1,5 +1,7 @@
 # 雨上がりのホーム
 
+> 以下は旧版の制作記録。現在の examples の演奏と数値は [0.3.0 の比較](expression.md) を参照。
+
 変ホ長調、5/4拍子、16小節のピアノ独奏。演奏は61.196秒、余韻を含めた録音は65.196秒。2026年12月12日に、GPT が[譜面の仕様](score.md)を読み、既存曲や作曲用 Skill、外部 API を使わずに書いた。
 
 [編集用の楽譜](../examples/platform.piano) · [初稿の分析値](../measurements/platform-draft.json) · [改訂後の分析値](../measurements/platform.json)

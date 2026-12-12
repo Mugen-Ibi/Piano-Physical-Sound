@@ -11,6 +11,10 @@ constexpr float pi = std::numbers::pi_v<float>;
 static inline float unit(float v) {
     return std::clamp(v, 0.f, 1.f);
 }
+static inline float ease(float v) {
+    v = unit(v);
+    return v * v * (3.f - 2.f * v);
+}
 static inline float mix(float a, float b, float t) {
     return a + (b - a) * t;
 }
@@ -46,7 +50,8 @@ struct Strings {
     virtual ~Strings() = default;
     virtual void reset() = 0;
     virtual float strike(int key, int velocity, float soft, float brightness) = 0;
-    virtual void block(float *l, float *r, int n, float pedal) = 0;
+    // One value per sample, shared with the passive resonators.
+    virtual void block(float *l, float *r, int n, const float *lift) = 0;
 };
 std::unique_ptr<Strings> makeSSE(int rate);
 std::unique_ptr<Strings> makeAVX(int rate);

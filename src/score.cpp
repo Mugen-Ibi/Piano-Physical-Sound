@@ -196,7 +196,69 @@ struct Edit {
     int transpose, velocity, line;
     double gate, delay;
     bool matched = false;
+    int delta = 0; // change in velocity offset across a hairpin
 };
+
+double smooth(double phase) {
+    return phase * phase * (3 - 2 * phase);
+}
+
+struct Sweep {
+    double begin, end;
+    int cc, from, to, line;
+};
+
+// Build bounded MIDI-compatible gestures before converting beats to seconds.
+// A sweep owns its interval. Explicit points may agree with its endpoints.
+void expandSweeps(vector<Event>& events, vector<Sweep>& sweeps) {
+    if (sweeps.empty())
+        return;
+    std::sort(sweeps.begin(), sweeps.end(), [](const Sweep& a, const Sweep& b) {
+        return std::tie(a.cc, a.begin) < std::tie(b.cc, b.begin);
+    });
+    std::map<std::pair<int, double>, int> points;
+    for (auto& e : events) {
+        auto [it, added] = points.emplace(std::make_pair(e.a, e.seconds), e.b);
+        if (!added && it->second != e.b)
+            it->second = -1;
+    }
+    const Sweep* last = nullptr;
+    for (auto& s : sweeps) {
+        bool adjacent = last && last->cc == s.cc && last->end == s.begin;
+        if (last && last->cc == s.cc && (s.begin < last->end || (adjacent && last->to != s.from)))
+            throw std::runtime_error(lineError(s.line, "overlapping or discontinuous pedal sweeps"));
+        auto it = points.lower_bound({s.cc, s.begin});
+        bool hasBegin = adjacent, hasEnd = false;
+        while (it != points.end() && it->first.first == s.cc && it->first.second <= s.end) {
+            if (it->first.second == s.begin && it->second == s.from)
+                hasBegin = true;
+            else if (it->first.second == s.end && it->second == s.to)
+                hasEnd = true;
+            else
+                throw std::runtime_error(lineError(s.line, "explicit controller conflicts with sweep"));
+            ++it;
+        }
+        int steps = std::clamp(int(std::ceil((s.end - s.begin) * 96)), 2, 192);
+        auto emit = [&](double beat, int value) {
+            if (events.size() >= maxControls)
+                throw std::runtime_error(lineError(s.line, "controller limit exceeded"));
+            events.push_back({beat, 2, s.cc, value});
+        };
+        if (!hasBegin)
+            emit(s.begin, s.from);
+        int prev = s.from;
+        for (int i = 1; i < steps; ++i) {
+            double x = double(i) / steps;
+            int value = int(std::lround(s.from + smooth(x) * (s.to - s.from)));
+            if (value != prev && value != s.to)
+                emit(s.begin + x * (s.end - s.begin), value);
+            prev = value;
+        }
+        if (!hasEnd)
+            emit(s.end, s.to);
+        last = &s;
+    }
+}
 
 // Files describe data only. There are no expressions, macros or include paths.
 void readText(string_view text, Score& out, Notation& x) {
@@ -205,6 +267,7 @@ void readText(string_view text, Score& out, Notation& x) {
         text.remove_prefix(3);
     std::map<string, double> gains;
     vector<Edit> edits;
+    vector<Sweep> sweeps;
     std::set<string> single;
     double speed = 1, endBeat = 0;
     int line = 0;
@@ -295,6 +358,27 @@ void readText(string_view text, Score& out, Notation& x) {
                 check(out.events.size() < maxControls, "controller limit exceeded");
                 const int cc = cmd == "pedal" ? 64 : cmd == "soft" ? 67 : 66;
                 out.events.push_back({time(), 2, cc, number(take(row), 0, 127, "pedal position")});
+            } else if (cmd == "sweep") {
+                check(sweeps.size() < maxControls, "too many pedal sweeps");
+                auto kind = take(row);
+                check(kind == "pedal" || kind == "soft", "sweep needs pedal or soft");
+                double begin = time();
+                double end = time();
+                check(end > begin, "empty pedal sweep");
+                int from = number(take(row), 0, 127, "initial position");
+                int to = number(take(row), 0, 127, "final position");
+                check(from != to, "constant sweep, use one pedal position");
+                sweeps.push_back({begin, end, kind == "pedal" ? 64 : 67, from, to, line});
+            } else if (cmd == "hairpin") {
+                check(edits.size() < 128, "more than 128 edits");
+                double begin = time();
+                double end = time();
+                check(end > begin, "empty hairpin");
+                auto name = take(row);
+                check(!name.empty() && name.size() <= 48, "missing or invalid hairpin voice");
+                int from = number(take(row), -126, 126, "initial velocity offset");
+                int to = number(take(row), -126, 126, "final velocity offset");
+                edits.push_back({begin, end, string(name), 0, from, line, 1., 0., false, to - from});
             } else if (cmd == "vary") {
                 check(edits.size() < 128, "more than 128 edits");
                 auto begin = time();
@@ -315,6 +399,7 @@ void readText(string_view text, Score& out, Notation& x) {
             throw std::runtime_error(lineError(line, e.what()));
         }
     }
+    expandSweeps(out.events, sweeps);
     setTempos(x, speed);
     out.duration = x.seconds(endBeat);
     x.writtenLength = endBeat;
@@ -332,7 +417,8 @@ void readText(string_view text, Score& out, Notation& x) {
             if (note.beat >= e.begin && note.beat < e.end && (note.voice == e.voice || e.voice == "*")) {
                 e.matched = true;
                 note.pitch += e.transpose;
-                note.velocity += e.velocity;
+                const double phase = (note.beat - e.begin) / (e.end - e.begin);
+                note.velocity += int(std::lround(e.velocity + e.delta * smooth(phase)));
                 note.gate *= e.gate;
                 note.delayMs += e.delay;
             }
@@ -808,9 +894,44 @@ void voiceEchoReport(std::ostream& out, const Bar& bar, size_t number, EchoIndex
 
 struct Voice {
     int count = 0, low = 108, high = 21;
-    double velocity = 0, delayMs = 0, gate = 0;
+    int minVelocity = 127, maxVelocity = 1;
+    double velocity = 0, sumSquares = 0, delayMs = 0, gate = 0;
     std::map<int, double> held;
 };
+
+void pedalReport(std::ostream& out, const Score& score) {
+    out << ",\"pedals\":[";
+    for (int cc : {64, 66, 67}) {
+        std::array<bool, 128> used{};
+        int value = 0, count = 0, peak = 0;
+        double last = 0, sum = 0, partial = 0, engaged = 0;
+        auto accumulate = [&](double time) {
+            sum += value * (time - last);
+            if (value >= 64)
+                engaged += time - last;
+            if (cc != 66 && value > 0 && value < 127)
+                partial += time - last;
+            last = time;
+        };
+        for (const auto& e : score.events) {
+            if (e.type != 2 || e.a != cc)
+                continue;
+            accumulate(e.seconds);
+            value = e.b;
+            used[value] = true;
+            peak = std::max(peak, value);
+            ++count;
+        }
+        accumulate(score.duration);
+        if (cc != 64)
+            out << ',';
+        out << "{\"cc\":" << cc << ",\"events\":" << count
+            << ",\"positions\":" << std::count(used.begin(), used.end(), true)
+            << ",\"peak\":" << peak << ",\"meanPosition\":" << sum / score.duration
+            << ",\"engagedSeconds\":" << engaged << ",\"intermediateSeconds\":" << partial << '}';
+    }
+    out << ']';
+}
 
 // Compare simultaneous outer attacks only. Long rests and single-voice passages
 // are not enough evidence to infer voice leading between two points.
@@ -1012,6 +1133,9 @@ std::string analyzeScore(const Score& score) {
         v.low = std::min(v.low, n.pitch);
         v.high = std::max(v.high, n.pitch);
         v.velocity += n.velocity;
+        v.sumSquares += n.velocity * n.velocity;
+        v.minVelocity = std::min(v.minVelocity, n.velocity);
+        v.maxVelocity = std::max(v.maxVelocity, n.velocity);
         v.delayMs += n.delayMs;
         v.gate += n.gate;
         std::erase_if(v.held, [&](auto& entry) { return entry.second <= n.on; });
@@ -1050,6 +1174,7 @@ std::string analyzeScore(const Score& score) {
         out << double(diatonic) / count;
     else
         out << "null";
+    pedalReport(out, score);
     motionReport(out, x);
     out << ",\"voices\":[";
     bool first = true;
@@ -1057,8 +1182,11 @@ std::string analyzeScore(const Score& score) {
         if (!first)
             out << ',';
         first = false;
+        const double mean = v.velocity / v.count;
         out << "{\"name\":" << quote(name) << ",\"notes\":" << v.count << ",\"range\":[" << v.low << ','
-            << v.high << "],\"meanVelocity\":" << v.velocity / v.count << ",\"meanGate\":";
+            << v.high << "],\"meanVelocity\":" << mean << ",\"velocityRange\":[" << v.minVelocity << ','
+            << v.maxVelocity << "],\"velocityStdDev\":" << std::sqrt(std::max(0., v.sumSquares / v.count - mean * mean))
+            << ",\"meanGate\":";
         if (x.imported)
             out << "null,\"meanOffsetMs\":null";
         else

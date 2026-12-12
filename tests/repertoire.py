@@ -46,6 +46,32 @@ def main():
             before, after = events(path), events(midi)
             check(len(before) == len(after), "event count")
             check(all(x[1:] == y[1:] for x, y in zip(before, after)), "MIDI event mismatch")
+            for pedal in score["pedals"]:
+                points = [(t, b) for t, kind, a, b in before if kind == 2 and a == pedal["cc"]]
+                check(len(points) == pedal["events"], "pedal message count")
+                check(len(set(b for t, b in points)) == pedal["positions"], "pedal position count")
+                check(not points or points[-1][1] == 0, "pedal left down")
+                spans = [(end - start, value)
+                         for (start, value), (end, _) in zip(points, points[1:])]
+                down = sum(length for length, value in spans if value >= 64)
+                partial = sum(length for length, value in spans if 0 < value < 127 and pedal["cc"] != 66)
+                check(abs(pedal["engagedSeconds"] - down) < .0001, "pedal down time")
+                check(abs(pedal["intermediateSeconds"] - partial) < .0001, "partial pedal time")
+            if name in {"platform", "spindle", "tide", "tram"}:
+                check(score["pedals"][0]["positions"] >= 10, "missing continuous sustain")
+                low, high = score["velocity"]
+                check(high - low >= 45, "missing dynamic contrast")
+                held, captured = set(), []
+                for _, kind, a, b in before:
+                    if kind == 1:
+                        held.add(a)
+                    elif kind == 0:
+                        held.discard(a)
+                    elif a == 66 and b >= 64:
+                        captured.append(sorted(held))
+                expected = {"platform": [[51], [39]], "tide": [[33], [33]],
+                            "tram": [[41]], "spindle": []}
+                check(captured == expected[name], f"sostenuto targets {captured}")
             error_ms = 1000 * max(abs(x[0] - y[0]) for x, y in zip(before, after))
             check(math.isfinite(error_ms) and error_ms < .5, "MIDI timing")
             print(json.dumps({"name": name, "notes": score["notes"], "events": len(after),

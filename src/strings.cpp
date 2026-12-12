@@ -83,7 +83,7 @@ float mobility(float hz) {
 struct Group {
     V x[3], v[3], hx, hv;
     V c[3], s[3], hc, hs;
-    V commonLoss, pickup, hPickup, side;
+    V commonLoss, pickup, hPickup, side, felt;
     V impulse, shape, hProjection;
     V contactBand, basePickup, baseSide, baseHPickup;
 };
@@ -184,6 +184,8 @@ struct Key {
     // Broad, short-lived response near the first transverse mode.
     float ax{}, av{}, ac{}, as{}, attackPickup{}, extraLoss{};
     float xh{}, vh{}, stiffnessN{}, compression{}, compliance{}, pedalLoss{}, quiet{}, across{};
+    float liftFromKey{}, fallStep{}, motion{}, normalCompliance[3]{}, contactWeight[3]{};
+    float fullCompliance{}, projectionNorm{};
     // Second tangential unison component, resolved only on the fundamental.
     float bx{}, bv{}, bc{}, bs{}, bShape{}, bPickup{}, retreat{};
     int contact{}, life{};
@@ -207,7 +209,8 @@ struct Key {
         float modalMass = tension * (1 + b) / (8 * f * f * length);
         dtInvMass = dt / (strings * modalMass);
         compliance = dt * dt / mass;
-        dampRate = dt * (16.f + 32.f * t);
+        dampRate = dt * (19.f + 37.f * t);
+        fallStep = dt / mix(.025f, .013f, t);
         float detune = curve(k, {.47f, 1.63f, 1.10f, 1.02f, 1.06f, .29f, .13f, .06f, .05f}) *
                        (1 + .09f * std::sin(1.73f * k));
         float point = .137f - .051f * t * t;
@@ -227,6 +230,12 @@ struct Key {
                 break;
             auto &z = g[(n - 1) / lanes];
             int i = (n - 1) % lanes;
+            // Mean-square mode shape under a finite, Gaussian damper foot.
+            // Partial nodes are less affected than antinodes.
+            float span = pi * n * mix(.018f, .035f, t);
+            float position = mix(.177f, .138f, t);
+            float bearing = .5f - .5f * std::exp(-2 * span * span) * std::cos(2 * pi * n * position);
+            lane(z.felt, i) = .63f + .91f * bearing + .19f * unit(fn / 3500.f);
             count = (n + lanes - 1) / lanes;
             float width = (.004f + .004f * treble) / length;
             float first = n == 1 ? pooled : std::min(pooled, .152f);
@@ -302,7 +311,9 @@ struct Key {
                 float w = 2 * pi * fn * std::exp2(d / 1200.f) * dt;
                 lane(z.c[j], i) = r * std::cos(w);
                 lane(z.s[j], i) = r * std::sin(w);
-                compliance += lane(z.s[j], i) * lane(z.impulse, i) * lane(z.shape, i);
+                float contribution = lane(z.s[j], i) * lane(z.impulse, i) * lane(z.shape, i);
+                normalCompliance[j] += contribution;
+                compliance += contribution;
             }
             lane(z.contactBand, i) = unit((fn - 400.f) / 1570.f) * unit((n - 1.f) / 1.4f);
             // Transverse bridge force T*dq/dx; regularized high-frequency radiation.
@@ -349,6 +360,7 @@ struct Key {
             lane(z.baseHPickup, i) = lane(z.hPickup, i);
             lane(z.baseSide, i) = lane(z.side, i);
         }
+        fullCompliance = compliance;
     }
     float transmission{}, targetTransmission{}, ramp{};
     int blend{};
@@ -371,7 +383,7 @@ struct Key {
         axial.clear();
         contact = life = 0;
         ax = av = bx = bv = 0;
-        quiet = pedalLoss = 0;
+        quiet = pedalLoss = liftFromKey = motion = 0;
         damperState->held = damperState->latched = false;
     }
     float strike(int velocity, float soft, float brightness) {
@@ -379,17 +391,39 @@ struct Key {
         float touch = curve(midi, {1.98f, 2.01f, 2.11f, 2.14f, 2.35f, 2.43f, 2.68f, 2.57f, 2.49f});
         vh = (.085f + 5.7f * std::pow(u, touch)) * (1 - .24f * soft);
         damperState->held = true;
+        liftFromKey = 1;
+        // A grand's action shifts across the unison. Apply the same weights
+        // in the impulse and the collocated displacement measurement.
+        float shift = strings == 1 ? 0.f : ease((soft - .15f) / .85f);
+        float norm = strings / (strings - shift);
+        compliance = fullCompliance;
+        projectionNorm = 0;
+        for (int j = 0; j < strings; ++j) {
+            float weight = norm * (j == 0 ? 1.f - shift : 1.f);
+            contactWeight[j] = weight;
+            projectionNorm += weight * weight;
+            compliance += (weight * weight - 1) * normalCompliance[j];
+        }
         V y = zero();
         // Approximate velocity-dependent upper-partial transmission without
         // changing the hammer's effective mass. Smooth changes on restrikes.
         float pp = curve(midi, {-.05f, .09f, -.33f, -1.14f, -1.68f, -.57f, .35f, 0.f, 0.f});
         float mf = curve(midi, {-1.19f, -1.3f, -1.5f, -1.52f, -.96f, -.4f, -.24f, 0.f, 0.f});
         float ff = curve(midi, {1.25f, .46f, -.77f, -.65f, .66f, 1.17f, .93f, .6f, .45f});
-        float exponent = velocity <= 76 ? mix(pp, mf, unit((velocity - 32.f) / 44.f))
-                                        : mix(mf, ff, unit((velocity - 76.f) / 40.f));
-        targetTransmission = std::exp2(exponent) - 1;
+        // Shape-preserving interpolation in log gain. Preserve the measured
+        // pp / mf / ff anchors even for keys with a local minimum at mf.
+        float a = (mf - pp) / 44, b = (ff - mf) / 40;
+        float slope = a * b > 0 ? 2 * a * b / (a + b) : 0;
+        float t = velocity < 76 ? unit((velocity - 32.f) / 44.f) : unit((velocity - 76.f) / 40.f);
+        float exponent = velocity < 76 ? mix(pp, mf, ease(t)) - 44 * slope * t * t * (1 - t)
+                                       : mix(mf, ff, ease(t)) + 40 * slope * t * (1 - t) * (1 - t);
+        exponent += .18f * ease((velocity - 116.f) / 11.f) - .43f * ease((32.f - velocity) / 31.f);
+        targetTransmission = std::exp2(exponent - .65f * soft) - 1;
         if (life) {
-            blend = int(.003f / dt);
+            // A soft restrike cannot recolour all of a still-ringing forte.
+            float retained = unit(motion / (motion + vh * .15f));
+            targetTransmission = mix(targetTransmission, transmission, retained * retained);
+            blend = int((.003f + .009f * retained) / dt);
             ramp = (targetTransmission - transmission) / blend;
         } else {
             blend = 0;
@@ -397,9 +431,9 @@ struct Key {
             updateTransmission();
         }
         for (int i = 0; i < count; ++i) {
-            V q = g[i].x[0];
+            V q = mul(g[i].x[0], splat(contactWeight[0]));
             for (int j = 1; j < strings; ++j)
-                q = add(q, g[i].x[j]);
+                q = add(q, mul(g[i].x[j], splat(contactWeight[j])));
             y = add(y, mul(q, g[i].shape));
             y = add(y, mul(g[i].hx, g[i].hProjection));
         }
@@ -427,7 +461,7 @@ struct Key {
             V e = zero();
             for (int j = 0; j < S; ++j)
                 e = add(e, add(square(z.x[j]), square(z.v[j])));
-            V a = root(mul(e, splat(float(S))));
+            V a = root(mul(e, splat(projectionNorm)));
             V h = root(add(square(z.hx), square(z.hv)));
             total = add(total, mul(a, clearMask(sign, z.shape)));
             total = add(total, mul(h, clearMask(sign, z.hProjection)));
@@ -442,7 +476,7 @@ struct Key {
             const auto &z = g[i];
             V q = zero();
             for (int j = 0; j < S; ++j)
-                q = add(q, add(mul(z.c[j], z.x[j]), mul(z.s[j], z.v[j])));
+                q = add(q, mul(splat(contactWeight[j]), add(mul(z.c[j], z.x[j]), mul(z.s[j], z.v[j]))));
             projection = add(projection, mul(q, z.shape));
             V h = add(mul(z.hc, z.hx), mul(z.hs, z.hv));
             projection = add(projection, mul(h, z.hProjection));
@@ -486,7 +520,7 @@ struct Key {
     template <int S, bool impact, bool open = false> float step(float damper) {
         V force = splat(impact ? hammer<S>() : 0.f);
         V out = zero(), y = out, lateral = out;
-        V damp = splat(1 - damper);
+        V freeDecay = splat(1 - (damper - pedalLoss));
         for (int i = 0; i < count; ++i) {
             Group &z = g[i];
             V tx = zero(), tv = tx;
@@ -497,7 +531,7 @@ struct Key {
             for (int j = 0; j < S; ++j) {
                 V x = z.x[j], v = z.v[j];
                 if constexpr (impact)
-                    v = add(v, impulse);
+                    v = add(v, mul(impulse, splat(contactWeight[j])));
                 nx[j] = add(mul(z.c[j], x), mul(z.s[j], v));
                 nv[j] = sub(mul(z.c[j], v), mul(z.s[j], x));
                 tx = j == 0 ? nx[j] : add(tx, nx[j]);
@@ -506,6 +540,7 @@ struct Key {
             if (i < axial.groups)
                 axial.capture(i, tx, tv);
             V leakX = mul(tx, z.commonLoss), leakV = mul(tv, z.commonLoss);
+            V damp = open ? freeDecay : sub(freeDecay, mul(splat(pedalLoss), z.felt));
             for (int j = 0; j < S; ++j) {
                 z.x[j] = open ? sub(nx[j], leakX) : mul(damp, sub(nx[j], leakX));
                 z.v[j] = open ? sub(nv[j], leakV) : mul(damp, sub(nv[j], leakV));
@@ -518,7 +553,10 @@ struct Key {
             z.hv = open ? hv : mul(damp, hv);
             z.hx = open ? h : mul(damp, h);
             if constexpr (impact) {
-                y = add(y, mul(tx, z.shape));
+                V projected = mul(nx[0], splat(contactWeight[0]));
+                for (int j = 1; j < S; ++j)
+                    projected = add(projected, mul(nx[j], splat(contactWeight[j])));
+                y = add(y, mul(projected, z.shape));
                 y = add(y, mul(h, z.hProjection));
             }
             out = add(out, mul(tx, z.pickup));
@@ -553,10 +591,21 @@ struct Key {
             separate += axial.run();
         return sum(out) + separate;
     }
-    template <int S> void run(float *l, float *r, int frames, float pedal) {
-        float target = damperState->raised() ? 0.f : dampRate * (1 - pedal) * (1 - pedal);
+    template <int S> void run(float *l, float *r, int frames, const float *lift) {
+        const bool supported = damperState->raised();
         for (int i = 0; i < frames; ++i) {
-            pedalLoss += (target - pedalLoss) * (180 * dt);
+            // Key and rail independently support the damper. On release it
+            // falls onto whichever support is higher. No reset on repedal.
+            liftFromKey = supported ? 1.f : std::max(0.f, liftFromKey - fallStep);
+            float gap = std::max(liftFromKey, lift[i]);
+            float d = 1 - gap;
+            // Grazing contact is stronger when oscillations still reach the
+            // felt. As they recede, losses approach the static pressure term.
+            float grazing = unit(motion * 4.f);
+            float target = dampRate * d * d * (d + gap * (0.35f + 1.75f * grazing));
+            pedalLoss += (target - pedalLoss) * (320 * dt);
+            if (target == 0 && pedalLoss < 2.e-8f)
+                pedalLoss = 0;
             if (blend > 0) {
                 transmission = --blend ? transmission + ramp : targetTransmission;
                 updateTransmission();
@@ -565,6 +614,8 @@ struct Key {
             extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * (1 - .78f * dt);
             float a = contact ? step<S, true>(loss)
                               : (loss == 0 ? step<S, false, true>(0) : step<S, false>(loss));
+            float travel = std::abs(lane(g[0].x[S-1], 0)) + .5f * std::abs(lane(g[0].x[S-1], 1));
+            motion += (travel - motion) * (90 * dt);
             l[i] += a * (1 - pan) + across;
             r[i] += a * (1 + pan) - across;
             quiet = std::abs(a) + std::abs(across) < .0000005f ? quiet + dt : 0;
@@ -573,6 +624,7 @@ struct Key {
         }
         if (life <= 0 || quiet > .12f) {
             axial.clear();
+            motion = 0;
             ax = av = bx = bv = 0;
             for (int i = 0; i < count; ++i) {
                 g[i].hx = g[i].hv = zero();
@@ -599,18 +651,18 @@ struct Bank final : Strings {
     float strike(int key, int velocity, float soft, float brightness) override {
         return keys[key].strike(velocity, soft, brightness);
     }
-    void block(float *l, float *r, int n, float pedal) override {
+    void block(float *l, float *r, int n, const float *lift) override {
         for (auto &key : keys)
             if (key.life > 0) {
                 switch (key.strings) {
                 case 1:
-                    key.run<1>(l, r, n, pedal);
+                    key.run<1>(l, r, n, lift);
                     break;
                 case 2:
-                    key.run<2>(l, r, n, pedal);
+                    key.run<2>(l, r, n, lift);
                     break;
                 default:
-                    key.run<3>(l, r, n, pedal);
+                    key.run<3>(l, r, n, lift);
                     break;
                 }
             }

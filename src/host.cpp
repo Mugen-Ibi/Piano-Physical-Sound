@@ -89,7 +89,7 @@ template <class T, unsigned N = 512> struct Ring {
 };
 
 enum Source { Local, Midi, Song, Sources };
-enum Action { Note, Pedal, Release, SetParams, Begin, Halt, Panic };
+enum Action { Note, Pedal, Release, ResetPedals, SetParams, Begin, Halt, Panic };
 struct Message {
     Action action{};
     int a{}, b{};
@@ -101,7 +101,7 @@ struct Transport {
     const Score* score{};
     u64 index{}, generation{};
     double offset{};
-    std::array<std::uint8_t, 128> keys{}, cc{};
+    std::array<std::uint8_t, 128> keys{}, cc{}, captured{}, attackSoft{};
 };
 
 void CALLBACK midiProc(HMIDIIN, UINT message, DWORD_PTR target, DWORD_PTR data, DWORD_PTR) {
@@ -182,6 +182,7 @@ struct Host::State {
     std::atomic<double> cursor{}, load{}, maxLoad{}, average{}, waitMs{}, maxWait{}, queued{};
     std::atomic<float> peak{}, left{}, right{};
     std::array<std::atomic<int>, 128> down{}, pedals{};
+    std::atomic<int> lastStrike{}; // Publish pitch and velocity as a single coherent pair.
     std::string lastError;
     HostStats info{};
     Ring<Message> ui, midi;
@@ -216,9 +217,10 @@ struct Host::State {
         keys[source][n] = v;
         int held = std::max({keys[Local][n], keys[Midi][n], keys[Song][n]});
         down[n].store(held, std::memory_order_relaxed);
-        if (v)
+        if (v) {
+            lastStrike.store(n * 128 + v, std::memory_order_relaxed);
             instrument->noteOn(n, v);
-        else if (!held)
+        } else if (!held)
             instrument->noteOff(n);
     }
     void pedal(Source source, int n, int v) {
@@ -230,12 +232,16 @@ struct Host::State {
             instrument->control(n, amount);
         }
     }
-    void release(Source source) {
+    void resetPedals(Source source) {
         for (int n : {64, 66, 67}) pedal(source, n, 0);
+    }
+    void release(Source source) {
+        resetPedals(source);
         for (int n = 21; n <= 108; ++n)
             if (keys[source][n]) key(source, n, 0);
     }
     void clearKeys() {
+        lastStrike.store(0, std::memory_order_relaxed);
         for (auto& k : down) k = 0;
         for (auto& c : pedals) c = 0;
         keys = {};
@@ -270,6 +276,9 @@ struct Host::State {
                 case Release:
                     release(static_cast<Source>(m.a));
                     break;
+                case ResetPedals:
+                    resetPedals(source);
+                    break;
                 case SetParams:
                     instrument->setParams(m.params);
                     break;
@@ -283,22 +292,37 @@ struct Host::State {
         }
         Transport t;
         if (transport.read(t)) {
+            bool panic = t.action == Panic;
             while (true) {
                 Transport newer;
                 if (!transport.read(newer)) break;
+                panic |= newer.action == Panic;
                 t = newer;
             }
-            release(Song);
+            if (panic)
+                reset();
+            else
+                release(Song);
             song = t.score;
-            if (t.action == Panic) reset();
             if (song) {
                 frame = static_cast<u64>(std::llround(t.offset * info.rate));
                 cursor = t.offset;
                 next = t.index;
-                for (int n : {64, 67}) pedal(Song, n, t.cc[n]);
+                pedal(Song, 64, t.cc[64]);
+                // Una corda affects the strike only. Restore each key with the
+                // depth it had at onset, including any live override now held.
+                auto restore = [&](int n) {
+                    pedal(Song, 67, t.attackSoft[n]);
+                    key(Song, n, t.keys[n]);
+                };
+                // Rebuild the sostenuto edge before notes played after that edge.
+                // Released notes are never re-attacked just to reconstruct a tail.
                 for (int n = 21; n <= 108; ++n)
-                    if (t.keys[n]) key(Song, n, t.keys[n]);
+                    if (t.keys[n] && t.captured[n]) restore(n);
                 pedal(Song, 66, t.cc[66]);
+                for (int n = 21; n <= 108; ++n)
+                    if (t.keys[n] && !t.captured[n]) restore(n);
+                pedal(Song, 67, t.cc[67]);
             }
             active = song != nullptr;
             seen = t.generation;
@@ -574,6 +598,9 @@ HostStats Host::stats() const {
     out.sustain = s.pedals[64];
     out.sostenuto = s.pedals[66];
     out.soft = s.pedals[67];
+    int strike = s.lastStrike.load(std::memory_order_relaxed);
+    out.lastPitch = strike / 128;
+    out.lastVelocity = strike % 128;
     return out;
 }
 void Host::note(int pitch, int velocity) {
@@ -594,6 +621,8 @@ void Host::receiveMidi(std::uint32_t message) noexcept {
         msg = {Pedal, a, b, ticks()};
     else if (op == 0xb0 && (a == 120 || a == 123))
         msg = {Release, Midi};
+    else if (op == 0xb0 && a == 121)
+        msg = {ResetPedals};
     else
         return;
     if (!state->midi.send(msg)) state->dropped();
@@ -610,10 +639,18 @@ void Host::play(const Score& score, double offset) {
         if (e.seconds >= offset) break;
         ++command.index;
         if (e.a < 0 || e.a > 127) continue;
-        if (e.type == 2)
+        if (e.type == 2) {
+            if (e.a == 66) {
+                if (e.b < 64)
+                    command.captured = {};
+                else if (command.cc[66] < 64)
+                    command.captured = command.keys;
+            }
             command.cc[e.a] = static_cast<std::uint8_t>(e.b);
-        else
+        } else {
+            if (e.type == 1) command.attackSoft[e.a] = command.cc[67];
             command.keys[e.a] = static_cast<std::uint8_t>(e.type == 1 ? e.b : 0);
+        }
     }
     state->command(command);
 }

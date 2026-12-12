@@ -25,8 +25,11 @@ int main() {
                 if (j == 4096)
                     narrow->dampers[key].held = wide->dampers[key].held = false;
                 float a[128]{}, b[128]{};
-                narrow->block(a, a + 64, 64, .45f);
-                wide->block(b, b + 64, 64, .45f);
+                float lift[64];
+                for (int i = 0; i < 64; ++i)
+                    lift[i] = .45f + .20f * std::sin((i + j) * .001f);
+                narrow->block(a, a + 64, 64, lift);
+                wide->block(b, b + 64, 64, lift);
                 for (int i = 0; i < 128; ++i) {
                     const double d = double(a[i]) - b[i];
                     power += double(a[i]) * a[i];

@@ -239,7 +239,47 @@ n 3 D5 1 70 RH 12 1.2
             rejects([&] { f.load(smfHeader + chunk(tempo + end) + chunk(bad + stream + end), true); },
                     "malformed MIDI accepted");
 
+        auto shaped = f.load(R"(tempo 0 60
+tempo 1 120
+n 0 C4 0.5 70 RH
+n 1 D4 0.5 70 RH
+n 1 C3 0.5 48 LH
+n 2 E4 0.5 70 RH
+hairpin 0 2 RH -10 6
+sweep pedal 0 1 0 84
+sweep pedal 1 2 84 0
+soft 0 80
+sweep soft 0 2 80 0
+)");
+        int count = 0, prev = -1, soft = 128, peak = 0;
+        for (auto& e : shaped.events) {
+            if (e.type == 1) {
+                int wanted = e.a == 48 ? 48 : e.a == 60 ? 60 : e.a == 62 ? 68 : 70;
+                expect(e.b == wanted, "hairpin voice, midpoint or boundary");
+            } else if (e.type == 2 && e.a == 64) {
+                expect(e.seconds <= 1 ? e.b > prev : e.b < prev, "nonmonotonic sweep");
+                if (e.b == 84) {
+                    ++peak;
+                    expect(near(e.seconds, 1.), "misplaced pedal peak");
+                }
+                if (e.seconds > 1 && e.b == 0)
+                    expect(near(e.seconds, 1.5), "sweep ignored tempo");
+                prev = e.b;
+                ++count;
+            } else if (e.type == 2 && e.a == 67) {
+                expect(e.b < soft, "duplicate shared endpoint");
+                soft = e.b;
+            }
+        }
+        expect(count > 80 && peak == 1 && prev == 0 && soft == 0, "missing controller curve");
+        expect(analyzeScore(shaped).find("\"velocityRange\":[60,70]") != std::string::npos, "velocity range");
         std::string valid = "n 0 C4 1 55\n";
+        for (std::string bad : {"hairpin 0 0 * -1 4\n", "hairpin 0 1 * 99 0\n", "hairpin 0 1 nobody 1 2\n",
+                                "sweep pedal 0 1 0 128\n", "sweep soft 1 0 0 90\n", "sweep soft 0 2 3 3\n",
+                                "sweep sostenuto 0 1 0 127\n", "sweep pedal 0 1 5 99\npedal .5 0\n",
+                                "sweep pedal 0 1 0 80\nsweep pedal 1 2 60 0\n",
+                                "sweep pedal 0 1 0 80\nsweep pedal .8 1.2 80 0\n"})
+            rejects([&] { f.load(bad + valid); }, "invalid controller or hairpin accepted");
         for (const auto* bad : {"title \xc0\x80\n",
                                 "title \xed\xa0\x80\n",
                                 "title \xf4\x90\x80\x80\n",

@@ -17,7 +17,7 @@ constexpr int first = 21, last = 108, levels = 127;
 constexpr double inversionLimit = .05, jumpLimit = 6;
 using Grid = std::array<std::array<double, levels + 1>, last - first + 1>;
 
-void measure(int rate, Grid &db) {
+void measure(int rate, int soft, Grid &db) {
     const int start = int(std::lround(rate * .02)), end = int(std::lround(rate * .2));
     std::atomic<int> next{first};
     std::array<std::exception_ptr, 6> errors{};
@@ -28,6 +28,7 @@ void measure(int rate, Grid &db) {
             for (int key; (key = next.fetch_add(1)) <= last;) {
                 for (int v = 1; v <= levels; ++v) {
                     p.reset();
+                    p.control(67, soft);
                     p.noteOn(key, v);
                     p.render(audio.data(), end);
                     double energy = 0;
@@ -64,7 +65,7 @@ std::ostream &operator<<(std::ostream &out, Step s) {
     return out << "{\"db\":" << s.db << ",\"key\":" << s.key << ",\"velocity\":" << s.velocity << "}";
 }
 
-bool report(int rate, const Grid &db) {
+bool report(int rate, int soft, const Grid &db) {
     int inversions = 0, severe = 0, jumps = 0;
     Step minimum{1e6}, maximum{-1e6}, jump{-1};
     std::cout << std::setprecision(10);
@@ -93,7 +94,7 @@ bool report(int rate, const Grid &db) {
         }
     }
     bool pass = !severe && !jumps;
-    std::cout << "{\"rate\":" << rate << ",\"strikes\":" << db.size() * levels
+    std::cout << "{\"rate\":" << rate << ",\"soft\":" << soft << ",\"strikes\":" << db.size() * levels
               << ",\"inversions\":" << inversions << ",\"inversions_beyond_0_05_db\":" << severe
               << ",\"jumps_above_6_db\":" << jumps << ",\"min_velocity_step\":" << minimum
               << ",\"max_velocity_step\":" << maximum << ",\"max_adjacent_key_jump\":" << jump
@@ -103,18 +104,24 @@ bool report(int rate, const Grid &db) {
 } // namespace
 
 int main(int argc, char **argv) try {
-    int rate = 48000;
-    if (argc == 2) {
+    int rate = 48000, soft = 0;
+    if (argc == 2 || argc == 3) {
         std::string_view arg(argv[1]);
         auto [ptr, ec] = std::from_chars(arg.data(), arg.data() + arg.size(), rate);
         if (ec != std::errc{} || ptr != arg.data() + arg.size() || rate < 44100 || rate > 96000)
             throw std::invalid_argument("rate must be 44100 through 96000");
     } else if (argc != 1) {
-        throw std::invalid_argument("usage: dynamics [sample_rate]");
+        throw std::invalid_argument("usage: dynamics [sample_rate [soft_position]]");
+    }
+    if (argc == 3) {
+        std::string_view arg(argv[2]);
+        auto [ptr, ec] = std::from_chars(arg.data(), arg.data() + arg.size(), soft);
+        if (ec != std::errc{} || ptr != arg.data() + arg.size() || soft < 0 || soft > 127)
+            throw std::invalid_argument("soft position must be 0 through 127");
     }
     Grid db{};
-    measure(rate, db);
-    return report(rate, db) ? 0 : 1;
+    measure(rate, soft, db);
+    return report(rate, soft, db) ? 0 : 1;
 } catch (const std::exception &e) {
     std::cerr << e.what() << "\n";
     return 2;

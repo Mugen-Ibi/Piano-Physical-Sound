@@ -112,12 +112,14 @@ struct Piano::Model {
     std::array<Pole, 36> board{};
     std::array<Pole, 12> actionModes{};
     std::array<Frame, 8> frame{};
+    std::array<float, 88> releaseStrength{};
     std::array<Delay, 3> diffuse{};
     std::array<Delay, 4> flexure{};
     Room room;
     float dt, pedal{}, soft{}, sost{}, noise{}, knock{}, lp{}, slow{}, dcL{}, dcR{},
         gain = 1, returnLevel = 1, symLevel = 1;
-    float noiseScale, pedalImpulse{}, pedalBody{}, felt{}, keybed{};
+    float noiseScale, pedalImpulse{}, pedalBody{}, felt{}, keybed{}, railDepth{}, railSpeed{};
+    float returnKick{}, returnThump{};
     unsigned rng = 12345;
     Params params;
     explicit Model(int rate)
@@ -173,7 +175,9 @@ struct Piano::Model {
         for (auto &d : room.paths)
             d.reset();
         pedal = soft = sost = noise = knock = lp = slow = dcL = dcR = 0;
-        pedalImpulse = pedalBody = felt = keybed = 0;
+        pedalImpulse = pedalBody = felt = keybed = railDepth = railSpeed = 0;
+        returnKick = returnThump = 0;
+        releaseStrength.fill(0);
         for (auto &d : diffuse)
             d.reset();
         for (auto &d : flexure)
@@ -185,18 +189,35 @@ struct Piano::Model {
     }
     void block(float *out, int n) {
         float l[quantum]{}, r[quantum]{}, sym[quantum]{};
-        strings->block(l, r, n, pedal);
+        float lift[quantum], mechanical[quantum];
+        bool railActive = false;
+        for (int i = 0; i < n; ++i) {
+            // Critically damped trapwork. A switch and a continuous sensor
+            // follow the same trajectory for an identical target history.
+            float w = pedal > railDepth ? 310.f : 245.f;
+            railSpeed += dt * w * (w * (pedal - railDepth) - 2 * railSpeed);
+            railDepth = unit(railDepth + dt * railSpeed);
+            if (std::abs(pedal - railDepth) < .00004f && std::abs(railSpeed) < .02f) {
+                railDepth = pedal;
+                railSpeed = 0;
+            }
+            lift[i] = ease((railDepth - .12f) / .68f);
+            railActive |= lift[i] != 0;
+            // Noise follows actual motion, not the number of CC packets.
+            float speed = std::abs(railSpeed);
+            mechanical[i] = speed * dt * (railSpeed < 0 ? .0060f : .0045f) * (.24f + .76f * unit(speed / 75));
+        }
+        strings->block(l, r, n, lift);
         // A one-way projection onto the first three modes of the passive strings.
         // The drop in Q at damper contact is continuous for partial pedal positions.
         for (int k = 0; k < 88; ++k) {
             auto &key = strings->dampers[k];
-            float raised = key.raised() ? 1.f : pedal;
+            bool free = key.raised();
             auto &bank = sympathetic[k];
-            if (raised == 0 && std::abs(bank[0].v) + std::abs(bank[0].x) + std::abs(bank[1].v) +
+            if (!free && !railActive && std::abs(bank[0].v) + std::abs(bank[0].x) + std::abs(bank[1].v) +
                                        std::abs(bank[1].x) + std::abs(bank[2].v) + std::abs(bank[2].x) <
                                    1.e-9f)
                 continue;
-            float damp = 1 - (1 - raised) * 48 * dt;
 
             V x = _mm_setr_ps(bank[0].x, bank[1].x, bank[2].x, 0);
             V v = _mm_setr_ps(bank[0].v, bank[1].v, bank[2].v, 0);
@@ -204,6 +225,8 @@ struct Piano::Model {
             V s = _mm_setr_ps(bank[0].s, bank[1].s, bank[2].s, 0);
             V w = _mm_setr_ps(bank[0].weight, bank[1].weight, bank[2].weight, 0);
             for (int i = 0; i < n; ++i) {
+                float raised = free ? 1.f : lift[i];
+                float damp = 1 - (1 - raised) * (1 - raised) * 48 * dt;
                 V p = _mm_add_ps(v, _mm_mul_ps(_mm_set1_ps(raised * .5f * (l[i] + r[i])), w));
                 v = _mm_mul_ps(_mm_sub_ps(_mm_mul_ps(c, p), _mm_mul_ps(s, x)), _mm_set1_ps(damp));
                 x = _mm_mul_ps(_mm_add_ps(_mm_mul_ps(s, p), _mm_mul_ps(c, x)), _mm_set1_ps(damp));
@@ -225,12 +248,16 @@ struct Piano::Model {
             for (auto &p : actionModes)
                 rail += p.run(0);
             // The pedal train reaches the frame more slowly than a hammer.
+            pedalImpulse = std::min(.014f, pedalImpulse + mechanical[i]);
             pedalBody += dt * 325 * (pedalImpulse - pedalBody);
             pedalImpulse *= 1 - 43 * dt;
+            returnThump += dt * 680 * (returnKick - returnThump);
+            returnKick *= 1 - 68 * dt;
             felt += dt * 10000 * (lp - felt);
             keybed += dt * 10000 * (slow - keybed);
             float action =
-                .2f * mix(lp, felt, .9f) * noise + mix(slow, keybed, .9f) * (knock + pedalBody) + rail;
+                .2f * mix(lp, felt, .9f) * noise +
+                mix(slow, keybed, .9f) * (knock + pedalBody + returnThump) + rail;
             noise *= 1 - 190 * dt;
             knock *= 1 - 54 * dt;
             float bridge = .5f * (l[i] + r[i]);
@@ -288,6 +315,9 @@ void Piano::noteOn(int k, int v) {
         return;
     }
     float speed = m->strings->strike(k - 21, std::min(127, v), m->soft, m->params.brightness);
+    // No key-return sensor in the score. Estimate the released action's
+    // energy from this key's attack, independent of subsequent chord tones.
+    m->releaseStrength[k - 21] = .00028f + .00172f * std::sqrt(unit(speed / 4.2f));
     const float kick = curve(k, {.0002f, .00028f, .00053f, .00158f, .0021f, .0041f, .0062f, .0115f, .015f}) *
                        std::pow(speed, .82f - .085f * unit((k - 94.f) / 14.f));
     int i = 0;
@@ -312,17 +342,18 @@ void Piano::noteOn(int k, int v) {
 void Piano::noteOff(int k) {
     if (k < 21 || k > 108)
         return;
-    if (m->strings->dampers[k - 21].held)
-        m->knock = std::min(.08f, m->knock + .002f);
-    m->strings->dampers[k - 21].held = false;
+    auto &key = m->strings->dampers[k - 21];
+    if (key.held) {
+        float support = key.latched || key.alwaysOpen ? 1.f : m->railDepth;
+        float pulse = m->releaseStrength[k - 21] * (1 - .43f * support);
+        m->returnKick = std::min(.012f, m->returnKick + pulse);
+        key.held = false;
+    }
 }
 void Piano::control(int cc, int value) {
     float u = unit(value / 127.f);
-    if (cc == 64) {
-        float strength = u > m->pedal ? .0045f : .0060f;
-        m->pedalImpulse = std::min(.014f, m->pedalImpulse + strength * std::abs(u - m->pedal));
+    if (cc == 64)
         m->pedal = u;
-    }
     if (cc == 66) {
         if ((u >= .5f) != (m->sost >= .5f))
             for (auto &key : m->strings->dampers)

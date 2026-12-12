@@ -1,0 +1,595 @@
+{
+  "score": {
+    "title": "最終便のあとで • Last tram shuffle",
+    "seconds": 45.127789,
+    "notes": 260,
+    "meter": "4/4",
+    "key": "F major",
+    "tempoQpm": [
+      83,
+      136
+    ],
+    "tempoChanges": 30,
+    "velocity": [
+      41,
+      104
+    ],
+    "peakKeys": 5,
+    "sustainRatio": 0.10211563,
+    "sustainEvents": 137,
+    "inScaleRatio": 0.82692308,
+    "pedals": [
+      {
+        "cc": 64,
+        "events": 137,
+        "positions": 72,
+        "peak": 119,
+        "meanPosition": 12.374063,
+        "engagedSeconds": 4.6082525,
+        "intermediateSeconds": 8.2311215
+      },
+      {
+        "cc": 66,
+        "events": 2,
+        "positions": 2,
+        "peak": 127,
+        "meanPosition": 1.8194328,
+        "engagedSeconds": 0.64651163,
+        "intermediateSeconds": 0
+      },
+      {
+        "cc": 67,
+        "events": 0,
+        "positions": 0,
+        "peak": 0,
+        "meanPosition": 0,
+        "engagedSeconds": 0,
+        "intermediateSeconds": 0
+      }
+    ],
+    "outerMotion": {
+      "similar": 8,
+      "contrary": 6,
+      "oblique": 0,
+      "parallelPerfect": 0,
+      "parallelBars": []
+    },
+    "voices": [
+      {
+        "name": "left",
+        "notes": 114,
+        "range": [
+          38,
+          65
+        ],
+        "meanVelocity": 57.807018,
+        "velocityRange": [
+          41,
+          80
+        ],
+        "velocityStdDev": 8.7698419,
+        "meanGate": 0.53359649,
+        "meanOffsetMs": 2.0438596
+      },
+      {
+        "name": "right",
+        "notes": 146,
+        "range": [
+          67,
+          87
+        ],
+        "meanVelocity": 75.39726,
+        "velocityRange": [
+          51,
+          104
+        ],
+        "velocityStdDev": 12.168047,
+        "meanGate": 0.83054795,
+        "meanOffsetMs": 12.472603
+      }
+    ],
+    "sections": [
+      {
+        "beat": 0,
+        "name": "Head",
+        "seconds": 0,
+        "voices": [
+          {
+            "name": "left",
+            "notes": 24,
+            "meanVelocity": 55.125
+          },
+          {
+            "name": "right",
+            "notes": 22,
+            "meanVelocity": 76.090909
+          }
+        ]
+      },
+      {
+        "beat": 16,
+        "name": "Answer",
+        "seconds": 7.5304596,
+        "voices": [
+          {
+            "name": "left",
+            "notes": 24,
+            "meanVelocity": 55.375
+          },
+          {
+            "name": "right",
+            "notes": 23,
+            "meanVelocity": 77.869565
+          }
+        ]
+      },
+      {
+        "beat": 32,
+        "name": "Turn",
+        "seconds": 14.905326,
+        "voices": [
+          {
+            "name": "left",
+            "notes": 24,
+            "meanVelocity": 53.958333
+          },
+          {
+            "name": "right",
+            "notes": 23,
+            "meanVelocity": 72.652174
+          }
+        ]
+      },
+      {
+        "beat": 48,
+        "name": "Stop time",
+        "seconds": 22.431412,
+        "voices": [
+          {
+            "name": "left",
+            "notes": 8,
+            "meanVelocity": 69.375
+          },
+          {
+            "name": "right",
+            "notes": 25,
+            "meanVelocity": 75.4
+          }
+        ]
+      },
+      {
+        "beat": 64,
+        "name": "Walking bass",
+        "seconds": 29.894037,
+        "voices": [
+          {
+            "name": "left",
+            "notes": 16,
+            "meanVelocity": 63.375
+          },
+          {
+            "name": "right",
+            "notes": 26,
+            "meanVelocity": 79.038462
+          }
+        ]
+      },
+      {
+        "beat": 80,
+        "name": "Tag",
+        "seconds": 37.06278,
+        "voices": [
+          {
+            "name": "left",
+            "notes": 18,
+            "meanVelocity": 59.666667
+          },
+          {
+            "name": "right",
+            "notes": 27,
+            "meanVelocity": 71.555556
+          }
+        ]
+      }
+    ],
+    "bars": [
+      {
+        "bar": 1,
+        "notes": 12,
+        "bass": "F",
+        "chord": "F7",
+        "coverage": 0.85455945,
+        "velocity": 65,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 2,
+        "notes": 11,
+        "bass": "F",
+        "chord": "Ddim",
+        "coverage": 0.8027013,
+        "velocity": 65.272727,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 3,
+        "notes": 12,
+        "bass": "F",
+        "chord": "F7",
+        "coverage": 0.84938549,
+        "velocity": 66.583333,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "left",
+            "bar": 1,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 4,
+        "notes": 11,
+        "bass": "F",
+        "chord": "F7",
+        "coverage": 0.87817677,
+        "velocity": 63.636364,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "left",
+            "bar": 1,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 5,
+        "notes": 12,
+        "bass": "F",
+        "chord": "Bb7",
+        "coverage": 0.92988543,
+        "velocity": 65.666667,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "left",
+            "bar": 2,
+            "match": "exact"
+          },
+          {
+            "name": "right",
+            "bar": 2,
+            "match": "rhythmChanged"
+          }
+        ]
+      },
+      {
+        "bar": 6,
+        "notes": 12,
+        "bass": "F",
+        "chord": "Bb",
+        "coverage": 0.71132619,
+        "velocity": 60.333333,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "left",
+            "bar": 2,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 7,
+        "notes": 12,
+        "bass": "F",
+        "chord": "F7",
+        "coverage": 0.85714561,
+        "velocity": 69.166667,
+        "echoOf": 1,
+        "voiceEchoes": [
+          {
+            "name": "left",
+            "bar": 1,
+            "match": "exact"
+          },
+          {
+            "name": "right",
+            "bar": 1,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 8,
+        "notes": 11,
+        "bass": "D",
+        "chord": "D7",
+        "coverage": 0.9213712,
+        "velocity": 70.727273,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "left",
+            "bar": 1,
+            "match": "exact"
+          },
+          {
+            "name": "right",
+            "bar": 2,
+            "match": "rhythmChanged"
+          }
+        ]
+      },
+      {
+        "bar": 9,
+        "notes": 12,
+        "bass": "G",
+        "chord": "Gm7",
+        "coverage": 0.90360927,
+        "velocity": 61.75,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 10,
+        "notes": 12,
+        "bass": "G",
+        "chord": "C7",
+        "coverage": 0.91776099,
+        "velocity": 64.166667,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "left",
+            "bar": 2,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 11,
+        "notes": 12,
+        "bass": "F",
+        "chord": "F7",
+        "coverage": 0.89075906,
+        "velocity": 61.25,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "left",
+            "bar": 1,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 12,
+        "notes": 11,
+        "bass": "G",
+        "chord": "C7",
+        "coverage": 0.90619484,
+        "velocity": 65.454545,
+        "echoOf": null,
+        "voiceEchoes": [
+          {
+            "name": "left",
+            "bar": 2,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 13,
+        "notes": 9,
+        "bass": "F",
+        "chord": "F7",
+        "coverage": 0.85393843,
+        "velocity": 76.777778,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 14,
+        "notes": 8,
+        "bass": "Bb",
+        "chord": "Bb",
+        "coverage": 0.80757111,
+        "velocity": 78.875,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 15,
+        "notes": 9,
+        "bass": "F",
+        "chord": "Fm7",
+        "coverage": 0.96071264,
+        "velocity": 67.666667,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 16,
+        "notes": 7,
+        "bass": "F",
+        "chord": "F7",
+        "coverage": 1,
+        "velocity": 72.714286,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 17,
+        "notes": 11,
+        "bass": "Bb",
+        "chord": "Bb7",
+        "coverage": 0.89160865,
+        "velocity": 71.909091,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 18,
+        "notes": 10,
+        "bass": "D",
+        "chord": "Gm7",
+        "coverage": 0.80232987,
+        "velocity": 67,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 19,
+        "notes": 11,
+        "bass": "A",
+        "chord": "F7",
+        "coverage": 1,
+        "velocity": 79,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 20,
+        "notes": 10,
+        "bass": "D",
+        "chord": "D7",
+        "coverage": 1,
+        "velocity": 73.9,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 21,
+        "notes": 11,
+        "bass": "C#",
+        "chord": "Gm7",
+        "coverage": 0.80728355,
+        "velocity": 64.454545,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 22,
+        "notes": 12,
+        "bass": "G",
+        "chord": "C7",
+        "coverage": 0.90870913,
+        "velocity": 74,
+        "echoOf": null,
+        "voiceEchoes": []
+      },
+      {
+        "bar": 23,
+        "notes": 12,
+        "bass": "F",
+        "chord": "F7",
+        "coverage": 0.85655995,
+        "velocity": 58.583333,
+        "echoOf": 1,
+        "voiceEchoes": [
+          {
+            "name": "left",
+            "bar": 1,
+            "match": "exact"
+          },
+          {
+            "name": "right",
+            "bar": 1,
+            "match": "exact"
+          }
+        ]
+      },
+      {
+        "bar": 24,
+        "notes": 10,
+        "bass": "F",
+        "chord": "F6",
+        "coverage": 0.90007463,
+        "velocity": 70.6,
+        "echoOf": null,
+        "voiceEchoes": []
+      }
+    ],
+    "warningCount": 0,
+    "warnings": []
+  },
+  "audio": {
+    "sample_rate": 48000,
+    "frames": 2358134,
+    "peak_dbfs": -10.4741,
+    "rms_dbfs": -30.5325,
+    "dc": 4.04696e-12,
+    "max_step": 0.0256481,
+    "above_knee_frames": 0,
+    "side_dbfs": -39.1317,
+    "approx_band_rms_dbfs": [
+      -37.3952,
+      -33.6255,
+      -44.5241
+    ],
+    "second_rms_dbfs": [
+      -30.2537,
+      -29.8664,
+      -30.9023,
+      -31.7597,
+      -30.8604,
+      -27.9208,
+      -33.1538,
+      -29.9269,
+      -31.1381,
+      -30.6864,
+      -31.4358,
+      -30.52,
+      -29.0416,
+      -29.1223,
+      -31.6918,
+      -31.5829,
+      -31.8589,
+      -30.8613,
+      -30.0506,
+      -31.6181,
+      -33.7031,
+      -29.9738,
+      -27.5687,
+      -33.4866,
+      -28.4075,
+      -33.8423,
+      -31.2341,
+      -32.9433,
+      -28.8698,
+      -32.1165,
+      -29.6653,
+      -28.0613,
+      -30.1245,
+      -30.2882,
+      -27.1349,
+      -28.6981,
+      -29.2106,
+      -29.9616,
+      -30.8237,
+      -29.359,
+      -27.9034,
+      -32.8412,
+      -28.5712,
+      -29.9791,
+      -32.0571,
+      -53.688,
+      -120.935,
+      -143.316,
+      -150,
+      -150
+    ],
+    "section_rms_dbfs": [
+      -30.5558,
+      -30.2143,
+      -31.1892,
+      -30.5422,
+      -28.8423,
+      -29.9576
+    ]
+  }
+}

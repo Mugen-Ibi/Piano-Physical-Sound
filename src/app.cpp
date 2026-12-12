@@ -52,7 +52,11 @@ enum Control {
     Velocity,
     Down,
     Up,
+    Soft,
+    Sostenuto,
     Sustain,
+    SoftDepth,
+    SustainDepth,
     Silence,
     Keys
 };
@@ -181,7 +185,10 @@ struct Window : Canvas {
     std::array<float, 128> glow{};
     Control dragging{};
     int mouseNote = -1, octave = 4, velocity = 80;
-    bool sustain{}, space{}, preferFast = true, wasPlaying{};
+    // Mouse settings persist until released. Held shortcuts temporarily override them.
+    int damperLatch{}, softLatch{};
+    bool sostenutoLatch{}, space{}, half{}, softKey{}, sostenutoKey{}, preferFast = true, wasPlaying{};
+    int sentDamper{}, sentSoft{}, sentSostenuto{};
     double offset{};
     Params settings{};
     std::wstring deviceName = L"システム既定の出力", deviceId, midiName = L"未接続", notice;
@@ -390,27 +397,44 @@ struct Window : Canvas {
         line(0, rack + 72, width, rack + 72, stroke);
     }
     Box progress() const { return xywh(477, rack + 19, width - margin - 477 - 264, 34); }
+    void pedalControl(Control id, float x, float y, float w, const wchar_t* label, int value, int latch) {
+        Control depth = id == Sustain ? SustainDepth : id == Soft ? SoftDepth : None;
+        targets[id] = xywh(x, y, w, depth == None ? 46.f : 26.f);
+        if (depth != None) targets[depth] = xywh(x, y + 26, w, 20);
+        bool hot = hoverAt(id) || (depth != None && hoverAt(depth));
+        fill(xywh(x, y, w, 46), hot ? hover : raised, 6);
+        text(xywh(x + 11, y + 2, w - 50, 24), label, 14, latch ? gold : ink, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        text(xywh(x + w - 42, y + 2, 31, 24), std::to_wstring(value), 15, value ? mint : mute, endText, 3);
+        // The meter shows the combined live CC. The handle is the local setting only.
+        float a = x + 12, length = w - 24, cy = y + 34;
+        line(a, cy, a + length, cy, stroke, 4);
+        if (value) line(a, cy, a + length * value / 127.f, cy, mint, 4);
+        if (depth != None) {
+            line(a + length * .5f, cy - 4, a + length * .5f, cy + 4, mute);
+            dot(a + length * latch / 127.f, cy, hoverAt(depth) ? 6.f : 4.f, gold);
+        } else {
+            dot(a + length * .5f, cy, 3.5f, value >= 64 ? mint : mute);
+        }
+    }
     void instrumentStrip() {
-        float y = rack + 90;
-        text(xywh(margin, y, 80, 32), L"基準音", 14, mute);
-        button(Down, xywh(margin + 64, y, 34, 32), L"−", false, octave > 1, 1, 19);
-        text(xywh(margin + 100, y, 52, 32), L"C" + std::to_wstring(octave), 16, ink, center, 3);
-        button(Up, xywh(margin + 154, y, 34, 32), L"+", false, octave < 6, 1, 18);
-        text(xywh(256, y, 105, 32), L"ベロシティ", 14, mute);
-        slider(Velocity, 354, y + 16, 126);
-        text(xywh(491, y, 40, 32), std::to_wstring(velocity), 15, ink, center, 3);
-        button(Sustain, xywh(556, y, 134, 32), L"サステイン", stats.sustain > 0);
-        button(Silence, xywh(702, y, 95, 32), L"全音停止");
-        wstring notes;
-        for (int k = 21; k <= 108; ++k)
-            if (stats.keys[k]) {
-                if (notes.size() > 16) {
-                    notes += L"…";
-                    break;
-                }
-                notes += pitch(k) + L" ";
-            }
-        text(RectF(820, y, width - margin - 185, y + 32), notes, 15, gold);
+        float y = rack + 83;
+        button(Down, xywh(margin, y + 7, 32, 32), L"−", false, octave > 1, 1, 19);
+        text(xywh(64, y + 1, 62, 20), L"基準音", 13, mute, center);
+        text(xywh(64, y + 21, 62, 23), L"C" + std::to_wstring(octave), 16, ink, center, 3);
+        button(Up, xywh(126, y + 7, 32, 32), L"+", false, octave < 6, 1, 18);
+        text(xywh(184, y + 1, 84, 22), L"ベロシティ", 14, mute);
+        text(xywh(268, y + 1, 38, 22), std::to_wstring(velocity), 15, gold, endText, 3);
+        slider(Velocity, 184, y + 34, 122);
+        text(xywh(330, y + 1, 94, 22), L"直近の打鍵", 13, mute, center);
+        text(xywh(330, y + 22, 94, 22),
+             stats.lastVelocity ? pitch(stats.lastPitch) + L"  " + std::to_wstring(stats.lastVelocity) : L"–",
+             16, mint, center, 3);
+        float extra = (width - 1180) / 3;
+        pedalControl(Soft, 444, y, 122 + extra, L"ソフト", stats.soft, softLatch);
+        pedalControl(Sostenuto, 578 + extra, y, 135 + extra, L"ソステヌート", stats.sostenuto, sostenutoLatch);
+        pedalControl(Sustain, 725 + 2 * extra, y, 135 + extra, L"サステイン", stats.sustain, damperLatch);
+        button(Silence, xywh(width - 300, y + 7, 84, 32), L"全音停止");
+        y += 7;
         float x = width - margin - 150;
         text(xywh(x - 20, y, 18, 16), L"L", 11, mute);
         text(xywh(x - 20, y + 16, 18, 16), L"R", 11, mute);
@@ -483,9 +507,27 @@ struct Window : Canvas {
         } else if (stats.drops) {
             status = L"入力が集中したため全音を停止しました。";
             c = gold;
-        } else
-            status = L"Z / X   オクターブ移動         Space   サステイン         Enter   再生・一時停止        "
-                     L" Esc   全音停止";
+        } else if (hoverAt(Sustain) || hoverAt(SustainDepth) || hoverAt(Soft) || hoverAt(SoftDepth)) {
+            status = L"名前で保持・解除　下のバーで深さを調整　金の点は手動設定、緑は演奏中の値";
+        } else if (hoverAt(Sostenuto)) {
+            status = L"ソステヌート　クリックまたは V で、その瞬間に押している音だけを保持";
+        } else if (hoverAt(Velocity)) {
+            status = L"PC・マウスの基準ベロシティ　↑ ↓ で微調整　1〜9 で強弱を選択　Shift でアクセント";
+        } else {
+            for (int k = 21; k <= 108; ++k) {
+                if (!stats.keys[k]) continue;
+                if (status.empty()) status = L"押鍵中　";
+                if (status.size() > 70) {
+                    status += L"…";
+                    break;
+                }
+                status += pitch(k) + L"   ";
+            }
+            if (!status.empty()) c = gold;
+            else
+                status = L"Z / X   オクターブ     C   ソフト     V   ソステヌート     B   ハーフ     Space   サステイン     "
+                         L"Enter   再生・一時停止     Esc   全音停止";
+        }
         text(RectF(margin, bottom, width - 380, height), status, 13, c);
         if (host.running()) {
             wstring engine = std::to_wstring(stats.period) + L" frames    /    " +
@@ -536,7 +578,15 @@ struct Window : Canvas {
         }
         auto previous = stats;
         stats = host.stats();
-        bool changed = previous.keys != stats.keys || previous.sustain != stats.sustain;
+        // The audio thread clears all sources on overflow or an invalid sample.
+        // Discard cached mouse latches and held shortcuts in the same recovery.
+        if (previous.drops != stats.drops || previous.nonFinite != stats.nonFinite) {
+            endDrag();
+            releaseLocal();
+        }
+        bool changed = previous.keys != stats.keys || previous.sustain != stats.sustain ||
+                       previous.sostenuto != stats.sostenuto || previous.soft != stats.soft ||
+                       previous.lastPitch != stats.lastPitch || previous.lastVelocity != stats.lastVelocity;
         for (int i = 21; i <= 108; ++i) {
             glow[i] = stats.keys[i] ? 1.f : glow[i] * .86f;
             if (!score && !stats.keys[i] && glow[i] > .01f) changed = true;
@@ -554,6 +604,7 @@ struct Window : Canvas {
 
     void playPause() {
         if (!score) return;
+        releasePedals();
         if (host.playing()) {
             offset = std::min(score->duration + 4., host.position());
             host.halt();
@@ -561,16 +612,35 @@ struct Window : Canvas {
         } else
             host.play(*score, offset);
     }
+    int touch(int depth = 0) const {
+        int accent = (GetKeyState(VK_SHIFT) & 0x8000) ? 12 : 0;
+        return std::clamp(velocity + depth + accent, 1, 127);
+    }
     void pianoKey(int key, bool down) {
         for (int i = 0; i < int(std::size(bindings)); ++i)
             if (key == bindings[i]) {
                 int n = (octave + 1) * 12 + i;
                 pc[n] = down;
-                if (mouseNote != n) host.note(n, down ? velocity : 0);
+                if (mouseNote != n) host.note(n, down ? touch() : 0);
             }
     }
-    void sustainPedal() { host.cc(64, (sustain || space) ? 127 : 0); }
-    void releaseLocal() {
+    void sendPedals() {
+        auto change = [&](int cc, int& previous, int amount) {
+            if (previous == amount) return;
+            host.cc(cc, amount);
+            previous = amount;
+        };
+        change(64, sentDamper, space ? 127 : half ? 64 : damperLatch);
+        change(66, sentSostenuto, sostenutoKey || sostenutoLatch ? 127 : 0);
+        change(67, sentSoft, softKey ? 127 : softLatch);
+    }
+    void releasePedals() {
+        if (dragging == SustainDepth || dragging == SoftDepth) endDrag();
+        space = half = softKey = sostenutoKey = sostenutoLatch = false;
+        damperLatch = softLatch = 0;
+        sendPedals();
+    }
+    void releaseKeys() {
         if (mouseNote >= 0) host.note(mouseNote, 0);
         mouseNote = -1;
         for (int n = 21; n <= 108; ++n)
@@ -578,18 +648,18 @@ struct Window : Canvas {
                 host.note(n, 0);
                 pc[n] = false;
             }
-        if (space) {
-            space = false;
-            sustainPedal();
-        }
+    }
+    void releaseLocal() {
+        releaseKeys();
+        releasePedals();
     }
     void shift(int delta) {
-        releaseLocal();
+        releaseKeys();
         octave = std::clamp(octave + delta, 1, 6);
     }
     void panic() {
+        endDrag();
         releaseLocal();
-        sustain = false;
         wasPlaying = false;
         offset = 0;
         host.panic();
@@ -608,7 +678,6 @@ struct Window : Canvas {
         host.start(deviceId, preferFast);
         stats = host.stats();
         host.params(settings);
-        sustainPedal();
         if (midiIndex >= 0) {
             auto names = Host::midiInputs();
             auto it = std::find(names.begin(), names.end(), midiName);
@@ -620,6 +689,7 @@ struct Window : Canvas {
     }
     void load(const fs::path& path, bool autoplay = false) {
         auto next = std::make_shared<Score>(loadScore(path));
+        releaseLocal();
         // The render thread borrows the score. Join before invalidating any pointers.
         if (score) host.stop();
         score = std::move(next);
@@ -734,9 +804,12 @@ struct Window : Canvas {
         case 5:
             MessageBoxW(wnd,
                         L"A W S E D F T G Y H U J K O L P …    演奏\nZ / X    オクターブ移動\n↑ / ↓    "
-                        L"ベロシティ\nSpace    サステイン\nEnter    再生・一時停止\nHome    曲頭に戻る\nEsc    "
+                        L"ベロシティ\n1 〜 9    強弱の選択　　Shift ＋ 打鍵    アクセント\n"
+                        L"C    ソフト　　V    ソステヌート\nB    ハーフペダル　　Space    サステイン\n"
+                        L"Enter    再生・一時停止\nHome    曲頭に戻る\nEsc    "
                         L"全音停止\nCtrl + O    楽曲を開く\nCtrl + M / Ctrl + W    MIDI / WAV "
-                        L"保存\n\n鍵盤の手前を押すほど強い音になります。\nピアノロールをクリックすると再生位置"
+                        L"保存\n\nペダル名で保持・解除、下のバーで深さを調整します。\n"
+                        L"鍵盤の手前を押すほど強い音になります。\nピアノロールをクリックすると再生位置"
                         L"を移動します。",
                         L"キー操作", MB_OK);
             break;
@@ -788,19 +861,30 @@ struct Window : Canvas {
             playPause();
             break;
         case Rewind:
+            if (!score) break;
+            releasePedals();
             offset = 0;
-            if (score && host.playing()) host.play(*score);
+            if (host.playing()) host.play(*score);
             break;
         case Timeline: {
             if (!score) break;
+            releasePedals();
             Box area = inside(progress(), mx, my) ? progress() : targets.at(Timeline);
             offset = std::clamp((mx - area.left) / (area.right - area.left), 0.f, 1.f) * (score->duration + 4.);
             if (host.playing()) host.play(*score, offset);
             break;
         }
+        case Soft:
+            softLatch = softLatch ? 0 : 127;
+            sendPedals();
+            break;
+        case Sostenuto:
+            sostenutoLatch = !sostenutoLatch;
+            sendPedals();
+            break;
         case Sustain:
-            sustain = !sustain;
-            sustainPedal();
+            damperLatch = damperLatch ? 0 : 127;
+            sendPedals();
             break;
         case Silence:
             panic();
@@ -812,11 +896,12 @@ struct Window : Canvas {
             shift(1);
             break;
         case Reset:
+            releasePedals();
             settings = {};
             host.params(settings);
             break;
         default:
-            if ((id >= Gain && id <= Velocity) || id == Keys) {
+            if ((id >= Gain && id <= Velocity) || id == SoftDepth || id == SustainDepth || id == Keys) {
                 dragging = id;
                 SetCapture(wnd);
                 drag();
@@ -831,8 +916,13 @@ struct Window : Canvas {
             mouseNote = n;
             if (n >= 0) {
                 float position = (my - keys[n].top) / (keys[n].bottom - keys[n].top);
-                host.note(n, std::clamp(int(velocity + (position - .5f) * 74), 1, 127));
+                host.note(n, touch(int(std::lround((position - .5f) * 74))));
             }
+        } else if (dragging == SoftDepth || dragging == SustainDepth) {
+            Box b = targets.at(dragging);
+            float t = std::clamp((mx - b.left - 12) / (b.right - b.left - 24), 0.f, 1.f);
+            (dragging == SoftDepth ? softLatch : damperLatch) = int(t * 127 + .5f);
+            sendPedals();
         } else if (dragging != None) {
             Box b = targets.at(dragging);
             float t = std::clamp((mx - b.left) / (b.right - b.left), 0.f, 1.f);
@@ -844,8 +934,10 @@ struct Window : Canvas {
                 settings.resonance = t * 2;
             else if (dragging == Room)
                 settings.room = t * 2;
-            else if (dragging == Velocity)
+            else if (dragging == Velocity) {
                 velocity = 1 + int(t * 126 + .5f);
+                return;
+            }
             host.params(settings);
         }
     }
@@ -865,12 +957,20 @@ struct Window : Canvas {
                 chooseFile(Wav);
             return;
         }
-        if (code == VK_SPACE) {
-            space = down;
-            sustainPedal();
+        if (code == VK_SPACE || code == 'B' || code == 'V' || code == 'C') {
+            if (code == VK_SPACE) space = down;
+            if (code == 'B') half = down;
+            if (code == 'V') sostenutoKey = down;
+            if (code == 'C') softKey = down;
+            sendPedals();
             return;
         }
         if (down) {
+            if (code >= '1' && code <= '9') {
+                constexpr int levels[] = {20, 32, 45, 60, 75, 88, 101, 114, 126};
+                velocity = levels[code - '1'];
+                return;
+            }
             switch (code) {
             case VK_RETURN:
                 playPause();
