@@ -1,0 +1,65 @@
+{
+  "run": "fifth",
+  "trials": {
+    "trial-01": {
+      "key": "C7",
+      "dynamic": "ff",
+      "recording": "A"
+    },
+    "trial-02": {
+      "key": "A5",
+      "dynamic": "ff",
+      "recording": "B"
+    },
+    "trial-03": {
+      "key": "C5",
+      "dynamic": "mf",
+      "recording": "A"
+    },
+    "trial-04": {
+      "key": "C6",
+      "dynamic": "pp",
+      "recording": "B"
+    },
+    "trial-05": {
+      "key": "A6",
+      "dynamic": "mf",
+      "recording": "B"
+    },
+    "trial-06": {
+      "key": "A1",
+      "dynamic": "pp",
+      "recording": "A"
+    },
+    "trial-07": {
+      "key": "A3",
+      "dynamic": "mf",
+      "recording": "A"
+    },
+    "trial-08": {
+      "key": "A2",
+      "dynamic": "ff",
+      "recording": "B"
+    },
+    "trial-09": {
+      "key": "C3",
+      "dynamic": "pp",
+      "recording": "A"
+    },
+    "trial-10": {
+      "key": "C2",
+      "dynamic": "mf",
+      "recording": "B"
+    },
+    "trial-11": {
+      "key": "C4",
+      "dynamic": "ff",
+      "recording": "A"
+    },
+    "trial-12": {
+      "key": "A4",
+      "dynamic": "pp",
+      "recording": "A"
+    }
+  }
+}

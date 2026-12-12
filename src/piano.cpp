@@ -30,7 +30,7 @@ float fundamental(int k) {
     return 440.f*std::exp2((k-69+stretch/100.f)/12.f);
 }
 float stiffness(int k) {
-    return curve(k,{.00029f,.00015f,.0001f,.00016f,.0004f,.0013f,.0046f,.013f,.026f});
+    return curve(k,{.00031f,.00015f,.00013f,.00022f,.00072f,.00195f,.0055f,.014f,.026f});
 }
 float partial(float f, float b, int n) {
     return f*n*std::sqrt((1+b*n*n)/(1+b));
@@ -44,8 +44,8 @@ struct Group {
 struct Key {
     std::array<Group,24> g{};
     int count{}, strings{};
-    float dt{}, mass{}, hardness{}, power{}, dtInvMass{}, pan{}, dampRate{};
-    float xh{}, vh{}, stiffnessN{}, compression{}, felt{}, pedalLoss{}, quiet{};
+    float dt{}, mass{}, hardness{}, power{}, dtInvMass{}, pan{}, dampRate{}, treble{}, hysteresis{};
+    float xh{}, vh{}, stiffnessN{}, compression{}, compliance{}, pedalLoss{}, quiet{};
     int contact{}, life{};
     bool held{}, latched{}, alwaysOpen{};
     void init(int k, float rate) {
@@ -54,30 +54,37 @@ struct Key {
         strings=k<29 ? 1 : k<41 ? 2 : 3;
         alwaysOpen=k>=89;
         pan=(t-.49f)*.68f;
-        mass=mix(.012f,.0037f,t);
-        hardness=52.f*std::exp2(3.3f*t);
-        power=mix(2.35f,3.05f,t);
+        treble=unit((k-62.f)/10.f);
+        hysteresis=mix(.12f,.03f,treble);
+        mass=mix(.012f,.0037f,t)*(1-.6f*treble);
+        float bassK=curve(k,{57.f,94.f,172.f,276.f,490.f,800.f,1600.f,3500.f,5000.f});
+        hardness=std::exp(mix(std::log(bassK),std::log(130.f*std::pow(f/1000.f,1.35f)),treble));
+        power=mix(mix(2.35f,3.05f,t),1.24f,treble);
         float tension=curve(k,{780.f,760.f,710.f,700.f,690.f,680.f,660.f,640.f,630.f});
         float length=std::min(1.99f*std::exp(-.013f*(k-21)),390.f*std::pow(f,-.965f));
         // Fundamental fixes linear density at the chosen speaking length and tension.
         float modalMass=tension*(1+b)/(8*f*f*length);
         dtInvMass=dt/(strings*modalMass);
+        compliance=dt*dt/mass;
         dampRate=dt*(16.f+32.f*t);
-        float detune=curve(k,{0.f,.58f,1.05f,1.27f,1.06f,.77f,.58f,.4f,.36f});
+        float detune=curve(k,{.42f,.58f,.89f,1.16f,.96f,.29f,.13f,.06f,.05f})*(1+.09f*std::sin(1.73f*k));
         float point=.137f-.051f*t*t;
-        float trim=curve(k,{.31f,.265f,.22f,.21f,.22f,.22f,.225f,.24f,.25f});
+        float trim=curve(k,{.146f,.183f,.186f,.225f,.265f,.23f,.21f,.163f,.14f});
+        if(k<29) trim*=1+.4f*unit((k-23.f)/5.f);
+        if(k>=29&&k<=40) trim*=1-.12f*unit((35.f-k)/6.f)+.13f*unit((k-36.f)/4.f);
         for(int n=1;n<=96;++n) {
             float fn=partial(f,b,n);
             if(fn>std::min(.38f*rate,16000.f)) break;
             auto& z=g[(n-1)/4]; int i=(n-1)%4;
             count=(n+3)/4;
-            float width=.004f/length;
+            float width=(.004f+.004f*treble)/length;
             float shape=std::sin(pi*n*point)*std::exp(-.5f*std::pow(pi*width*n,2.f));
             z.shape.m128_f32[i]=shape/(2*pi*fn*strings);
             z.impulse.m128_f32[i]=shape*dtInvMass;
             // Amplitude loss in s^-1. High partials have shorter lifetimes.
-            float loss=.29f+.00040f*fn+1.6e-7f*fn*fn+.0016f*n;
-            float bridge=(.39f+.00044f*fn+4.e-8f*fn*fn)*(.9f+.24f*std::cos(.024f*fn));
+            float loss=.188f+.00040f*fn+4.e-8f*fn*fn+.0011f*n;
+            float bridge=(.4f+.00039f*fn+9.e-8f*fn*fn)*(.97f+.21f*std::cos(.023f*fn)/(1+fn/1500.f));
+            bridge*=curve(k,{.45f,.82f,1.31f,1.72f,1.6f,1.2f,.91f,.58f,.47f});
             if(strings==1) {loss+=.55f*bridge;bridge*=.45f;}
             z.commonLoss.m128_f32[i]=(1-std::exp(-dt*bridge))/strings;
             float r=std::exp(-dt*loss);
@@ -86,11 +93,18 @@ struct Key {
                 float w=2*pi*fn*std::exp2(d/1200.f)*dt;
                 z.c[j].m128_f32[i]=r*std::cos(w);
                 z.s[j].m128_f32[i]=r*std::sin(w);
+                compliance+=z.s[j].m128_f32[i]*z.impulse.m128_f32[i]*z.shape.m128_f32[i];
             }
             // Transverse bridge force T*dq/dx; regularized high-frequency radiation.
             float impedance=tension/(2*f*length);
-            float radiation=fn/std::sqrt(fn*fn+95.f*95.f);
+            float radiation=fn/std::sqrt(fn*fn+175.f*175.f);
+            radiation*=mix(.42f,1.f,unit((fn-68.f)/50.f));
+            // Smooth residual mobility above the sparsely resolved board modes.
+            radiation*=1+(.19f*std::sin(.0137f*fn)+.15f*std::sin(.037f*fn))/(1+std::pow(fn/730.f,3.f));
+            float waist=curve(k,{0.f,.12f,.24f,.9f,.42f,0.f,0.f,0.f,0.f});
+            radiation*=1+waist*unit((fn-275.f)/645.f);
             float roll=1.f/std::sqrt(1+std::pow(fn/3200.f,2.f));
+            roll*=std::pow(float(n),-.9f*unit((k-65.f)/13.f));
             z.pickup.m128_f32[i]=trim*.041f*impedance*roll*radiation*((n&1)?1.f:-1.f)
                                 /std::sqrt(1+b*n*n);
         }
@@ -101,7 +115,7 @@ struct Key {
     }
     float strike(int velocity, float soft, float brightness) {
         float u=velocity/127.f;
-        vh=(.12f+4.98f*std::pow(u,1.55f))*(1-.24f*soft);
+        vh=(.085f+5.7f*std::pow(u,2.24f))*(1-.24f*soft);
         held=true;
         V y=_mm_setzero_ps();
         for(int i=0;i<count;++i) {
@@ -111,17 +125,43 @@ struct Key {
         }
         xh=sum(y);
         compression=0;
-        stiffnessN=hardness*std::pow(brightness,3.f)*(1-.54f*soft);
+        float compaction=1+(.19f+.55f*(1-treble))*std::max(0.f,(u-.6f)*2.5f);
+        stiffnessN=hardness*std::pow(brightness,mix(3.f,.45f,treble))*(1-.54f*soft)*compaction;
         contact=int(.025f/dt);
         life=int(25.f/dt);
         quiet=pedalLoss=0;
-        felt=0;
+        // The first non-zero force follows from the free-flight prediction.
         return vh;
     }
-    // Hunt-Crossley type unilateral contact. Bound the force and dissipation on release.
+    // Eliminate the linear string modes before solving the unilateral contact.
+    // For an impulse F*dt, next compression is freeCompression - compliance*F.
+    template<int S>
     float hammer() {
-        float mm=std::clamp(compression*1000.f,0.f,3.5f);
-        float force=std::min(950.f,stiffnessN*std::pow(mm,power)*std::clamp(1+.12f*felt,.18f,1.9f));
+        V projection=_mm_setzero_ps();
+        for(int i=0;i<count;++i) {
+            const auto& z=g[i]; V q=_mm_setzero_ps();
+            for(int j=0;j<S;++j)q=_mm_add_ps(q,_mm_add_ps(_mm_mul_ps(z.c[j],z.x[j]),_mm_mul_ps(z.s[j],z.v[j])));
+            projection=_mm_add_ps(projection,_mm_mul_ps(q,z.shape));
+        }
+        float freeCompression=xh+dt*vh-sum(projection);
+        float midpoint=.5f*(freeCompression+compression);
+        float force=0;
+        if(midpoint>0) {
+            float lo=0,hi=std::min(950.f,2*midpoint/compliance);
+            for(int it=0;it<7;++it) {
+                float mm=1000*(midpoint-.5f*compliance*force);
+                float rate=(freeCompression-compression-compliance*force)/dt;
+                float damp=std::clamp(1+hysteresis*rate,.18f,1.9f);
+                float spring=stiffnessN*std::pow(std::max(mm,0.f),power);
+                float residual=spring*damp-force;
+                if(std::abs(residual)<.00002f)break;
+                if(residual<0)hi=force;else lo=force;
+                float slope=1+spring*compliance*(500*power*damp/std::max(.00001f,mm)
+                            +(damp>.18f && damp<1.9f ? hysteresis/dt : 0.f));
+                float candidate=force+residual/slope;
+                force=candidate>lo && candidate<hi ? candidate : .5f*(lo+hi);
+            }
+        }
         vh-=dt*force/mass;
         xh+=vh*dt;
         if(--contact<=0 || (vh<0 && compression<-.00022f)) contact=0;
@@ -129,7 +169,7 @@ struct Key {
     }
     template<int S,bool impact>
     float step(float damper) {
-        V force=splat(impact ? hammer() : 0.f);
+        V force=splat(impact ? hammer<S>() : 0.f);
         V out=_mm_setzero_ps(), y=out;
         V damp=splat(1-damper);
         for(int i=0;i<count;++i) {
@@ -151,9 +191,7 @@ struct Key {
             out=_mm_add_ps(out,_mm_mul_ps(tx,z.pickup));
         }
         if constexpr(impact) {
-            float d=xh-sum(y);
-            felt=(d-compression)/dt;
-            compression=d;
+            compression=xh-sum(y);
         }
         return sum(out);
     }
@@ -206,9 +244,9 @@ struct Room {
     void process(float& l,float& r,float send) {
         float a[8],sumAll=0;
         for(int i=0;i<8;++i){a[i]=paths[i].read();sumAll+=a[i];}
-        for(int i=0;i<8;++i) paths[i].write(((i&1)?r:l)*((i&2)?1.f:-1.f)+.71f*(.25f*sumAll-a[i]));
-        l+=send*.057f*(a[0]+a[3]-a[5]+a[6]);
-        r+=send*.057f*(a[1]-a[2]+a[4]+a[7]);
+        for(int i=0;i<8;++i) paths[i].write(((i&1)?r:l)*((i&2)?1.f:-1.f)+.753f*(.25f*sumAll-a[i]));
+        l+=send*.086f*(a[0]+a[3]-a[5]+a[6]);
+        r+=send*.086f*(a[1]-a[2]+a[4]+a[7]);
     }
 };
 float bounded(float v,float lo,float hi) {
@@ -241,7 +279,7 @@ struct Piano::Model {
             1799,1970,2230,2651,3057,3571,4205,5320,6411};
         for(int i=0;i<36;++i) {
             float f=modes[i];
-            board[i].tune(f,9+.098f*f,9+.12f*f,dt);
+            board[i].tune(f,9+(.098f+.080f*unit((f-450)/450))*f,9+.12f*f,dt);
         }
     }
     void reset() {
@@ -312,8 +350,8 @@ void Piano::noteOn(int k,int v) {
     if(k<21||k>108)return;
     if(v<=0){noteOff(k);return;}
     float speed=m->keys[k-21].strike(std::min(127,v),m->soft,m->params.brightness);
-    m->noise=std::min(.06f,m->noise+.003f*speed);
-    m->knock=std::min(.06f,m->knock+.0017f*speed);
+    m->noise=std::min(.08f,m->noise+.006f*speed);
+    m->knock=std::min(.08f,m->knock+.0039f*speed);
 }
 void Piano::noteOff(int k) {
     if(k<21||k>108)return;

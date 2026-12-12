@@ -1,0 +1,375 @@
+piano 1
+title 引き潮の灯 • Lanterns at low tide
+meter 3/4
+key D minor
+voice bass 1
+voice inner 0.91
+voice canto 1
+section 1:1 A 岸辺
+section 9:1 B 灯が沖へ移る
+section 17:1 A′ 余光
+tempo 1:1 66
+tempo 2:2 69
+tempo 4:2 62
+tempo 4:3 57
+tempo 5:1 67
+tempo 6:2 71
+tempo 8:1 63
+tempo 8:3 51
+tempo 9:1 73
+tempo 10:2 76
+tempo 12:2 68
+tempo 13:1 76
+tempo 14:2 79
+tempo 15:1 74
+tempo 16:1 66
+tempo 16:2.5 55
+tempo 17:1 64
+tempo 19:1 69
+tempo 20:2 62
+tempo 21:1 64
+tempo 22:1 58
+tempo 23:1 53
+tempo 23:3 43
+tempo 24:1 42
+soft 1:1 43
+soft 5:1 0
+soft 17:1 20
+soft 22:1 76
+end 25:1
+
+# 1
+pedal 1:1.09 119
+n 1:1 D2 0.82 55 bass 0 0.94
+n 1:1.5 A2 0.49 46 inner 7 0.94
+n 1:2 D3 0.49 50 inner 2 0.94
+n 1:2.5 F3 0.49 51 inner 11 0.94
+n 1:3 E3 0.49 48 inner 5 0.94
+n 1:3.5 A2 0.49 44 inner 13 0.94
+n 1:1 A4 1.5 69 canto 16 0.97
+n 1:2.5 F4 .5 65 canto 9 0.94
+n 1:3 E4 .5 68 canto 19 0.94
+n 1:3.5 D4 .5 63 canto 12 0.94
+pedal 1:3.91 17
+
+# 2
+pedal 2:1.09 119
+n 2:1 Bb1 0.82 50 bass 0 0.94
+n 2:1.5 F2 0.49 41 inner 7 0.94
+n 2:2 D3 0.49 45 inner 2 0.94
+n 2:2.5 A3 0.49 46 inner 11 0.94
+n 2:3 F3 0.49 43 inner 5 0.94
+n 2:3.5 D3 0.49 39 inner 13 0.94
+n 2:1 F4 1 64 canto 16 0.97
+n 2:2 D4 .5 60 canto 9 0.94
+n 2:2.5 E4 .5 63 canto 19 0.94
+n 2:3 F4 1 58 canto 12 0.94
+pedal 2:3.91 17
+
+# 3
+pedal 3:1.09 119
+n 3:1 G2 0.82 59 bass 0 0.94
+n 3:1.5 D3 0.49 50 inner 7 0.94
+n 3:2 F3 0.49 54 inner 2 0.94
+n 3:2.5 Bb3 0.49 55 inner 11 0.94
+n 3:3 A3 0.49 52 inner 5 0.94
+n 3:3.5 F3 0.49 48 inner 13 0.94
+n 3:1 Bb4 1.5 73 canto 16 0.97
+n 3:2.5 A4 .5 69 canto 9 0.94
+n 3:3 G4 .5 72 canto 19 0.94
+n 3:3.5 F4 .5 67 canto 12 0.94
+pedal 3:3.91 17
+
+# 4
+pedal 4:1.09 119
+n 4:1 A2 0.82 47 bass 0 0.94
+n 4:1.5 E3 0.49 38 inner 7 0.94
+n 4:2 G3 0.49 42 inner 2 0.94
+n 4:2.5 C#4 0.49 43 inner 11 0.94
+n 4:3 G3 0.49 40 inner 5 0.94
+n 4:3.5 E3 0.49 36 inner 13 0.94
+n 4:1 E4 1.5 61 canto 16 0.97
+n 4:2.5 C#5 .5 57 canto 9 0.94
+n 4:3 A4 1 60 canto 19 0.94
+pedal 4:3.91 17
+
+# 5
+pedal 5:1.09 119
+n 5:1 D2 0.82 59 bass 0 0.94
+n 5:1.5 A2 0.49 50 inner 7 0.94
+n 5:2 E3 0.49 54 inner 2 0.94
+n 5:2.5 F3 0.49 55 inner 11 0.94
+n 5:3 A3 0.49 52 inner 5 0.94
+n 5:3.5 D3 0.49 48 inner 13 0.94
+n 5:1 A4 1.5 73 canto 16 0.97
+n 5:2.5 F4 .5 69 canto 9 0.94
+n 5:3 E4 .5 72 canto 19 0.94
+n 5:3.5 D4 .5 67 canto 12 0.94
+pedal 5:3.91 17
+
+# 6
+pedal 6:1.09 119
+n 6:1 C2 0.82 58 bass 0 0.94
+n 6:1.5 G2 0.49 49 inner 7 0.94
+n 6:2 E3 0.49 53 inner 2 0.94
+n 6:2.5 A3 0.49 54 inner 11 0.94
+n 6:3 G3 0.49 51 inner 5 0.94
+n 6:3.5 E3 0.49 47 inner 13 0.94
+n 6:1 C5 1 72 canto 16 0.97
+n 6:2 B4 .5 68 canto 9 0.94
+n 6:2.5 A4 .5 71 canto 19 0.94
+n 6:3 G4 1 66 canto 12 0.94
+pedal 6:3.91 17
+
+# 7
+pedal 7:1.09 119
+n 7:1 Bb1 0.82 67 bass 0 0.94
+n 7:1.5 F2 0.49 58 inner 7 0.94
+n 7:2 Bb2 0.49 62 inner 2 0.94
+n 7:2.5 D3 0.49 63 inner 11 0.94
+n 7:3 F3 0.49 60 inner 5 0.94
+n 7:3.5 A3 0.49 56 inner 13 0.94
+n 7:1 D5 1.5 81 canto 16 0.97
+n 7:2.5 C5 .5 77 canto 9 0.94
+n 7:3 Bb4 .5 80 canto 19 0.94
+n 7:3.5 A4 .5 75 canto 12 0.94
+pedal 7:3.91 17
+
+# 8
+pedal 8:1.09 119
+n 8:1 A1 0.82 49 bass 0 0.94
+n 8:1.5 E2 0.49 40 inner 7 0.94
+n 8:2 A2 0.49 44 inner 2 0.94
+n 8:2.5 C#3 0.49 45 inner 11 0.94
+n 8:3 G3 0.49 42 inner 5 0.94
+n 8:3.5 E3 0.49 38 inner 13 0.94
+n 8:1 G4 1 63 canto 16 0.97
+n 8:2 E4 1 59 canto 9 0.94
+n 8:3 C#4 .5 62 canto 19 0.94
+pedal 8:3.91 17
+
+# 9
+pedal 9:1.09 119
+n 9:1 F2 0.82 62 bass 0 0.94
+n 9:1.5 C3 0.49 53 inner 7 0.94
+n 9:2 A3 0.49 57 inner 2 0.94
+n 9:2.5 C4 0.49 58 inner 11 0.94
+n 9:3 A3 0.49 55 inner 5 0.94
+n 9:3.5 G3 0.49 51 inner 13 0.94
+n 9:1 A4 .5 76 canto 16 0.97
+n 9:1.5 C5 .5 72 canto 9 0.94
+n 9:2 F5 1 75 canto 19 0.94
+n 9:3 E5 .5 70 canto 12 0.94
+n 9:3.5 D5 .5 68 canto 17 0.94
+pedal 9:3.91 17
+
+# 10
+pedal 10:1.09 119
+n 10:1 E2 0.82 60 bass 0 0.94
+n 10:1.5 Bb2 0.49 51 inner 7 0.94
+n 10:2 G3 0.49 55 inner 2 0.94
+n 10:2.5 C4 0.49 56 inner 11 0.94
+n 10:3 Bb3 0.49 53 inner 5 0.94
+n 10:3.5 G3 0.49 49 inner 13 0.94
+n 10:1 G4 .5 74 canto 16 0.97
+n 10:1.5 Bb4 .5 70 canto 9 0.94
+n 10:2 E5 1 73 canto 19 0.94
+n 10:3 D5 .5 68 canto 12 0.94
+n 10:3.5 C5 .5 66 canto 17 0.94
+pedal 10:3.91 17
+
+# 11
+pedal 11:1.09 119
+n 11:1 D2 0.82 58 bass 0 0.94
+n 11:1.5 A2 0.49 49 inner 7 0.94
+n 11:2 F3 0.49 53 inner 2 0.94
+n 11:2.5 A3 0.49 54 inner 11 0.94
+n 11:3 D4 0.49 51 inner 5 0.94
+n 11:3.5 A3 0.49 47 inner 13 0.94
+n 11:1 F4 .5 72 canto 16 0.97
+n 11:1.5 A4 .5 68 canto 9 0.94
+n 11:2 D5 1 71 canto 19 0.94
+n 11:3 C5 .5 66 canto 12 0.94
+n 11:3.5 Bb4 .5 64 canto 17 0.94
+pedal 11:3.91 17
+
+# 12
+pedal 12:1.09 119
+n 12:1 C2 0.82 56 bass 0 0.94
+n 12:1.5 G2 0.49 47 inner 7 0.94
+n 12:2 C3 0.49 51 inner 2 0.94
+n 12:2.5 E3 0.49 52 inner 11 0.94
+n 12:3 G3 0.49 49 inner 5 0.94
+n 12:3.5 Bb3 0.49 45 inner 13 0.94
+n 12:1 G4 1 70 canto 16 0.97
+n 12:2 E4 .5 66 canto 9 0.94
+n 12:2.5 F4 .5 69 canto 19 0.94
+n 12:3 G4 1 64 canto 12 0.94
+pedal 12:3.91 17
+
+# 13
+pedal 13:1.09 119
+n 13:1 Bb1 0.82 69 bass 0 0.94
+n 13:1.5 F2 0.49 60 inner 7 0.94
+n 13:2 D3 0.49 64 inner 2 0.94
+n 13:2.5 F3 0.49 65 inner 11 0.94
+n 13:3 Bb3 0.49 62 inner 5 0.94
+n 13:3.5 D4 0.49 58 inner 13 0.94
+n 13:1 D5 1.5 83 canto 16 0.97
+n 13:2.5 Bb4 .5 79 canto 9 0.94
+n 13:3 A4 .5 82 canto 19 0.94
+n 13:3.5 G4 .5 77 canto 12 0.94
+pedal 13:3.91 17
+
+# 14
+pedal 14:1.09 119
+n 14:1 G1 0.82 76 bass 0 0.94
+n 14:1.5 D2 0.49 67 inner 7 0.94
+n 14:2 Bb2 0.49 71 inner 2 0.94
+n 14:2.5 F3 0.49 72 inner 11 0.94
+n 14:3 G3 0.49 69 inner 5 0.94
+n 14:3.5 Bb3 0.49 65 inner 13 0.94
+n 14:1 Bb4 .5 90 canto 16 0.97
+n 14:1.5 D5 .5 86 canto 9 0.94
+n 14:2 G5 1 89 canto 19 0.94
+n 14:3 F5 .5 84 canto 12 0.94
+n 14:3.5 E5 .5 82 canto 17 0.94
+pedal 14:3.91 17
+
+# 15
+pedal 15:1.09 94
+n 15:1 A1 0.82 72 bass 0 0.94
+n 15:1.5 E2 0.49 63 inner 7 0.94
+n 15:2 A2 0.49 67 inner 2 0.94
+n 15:2.5 D3 0.49 68 inner 11 0.94
+n 15:3 F3 0.49 65 inner 5 0.94
+n 15:3.5 A3 0.49 61 inner 13 0.94
+n 15:1 D5,F5 1 86 canto 16 0.97
+n 15:2 C5,E5 1 82 canto 9 0.94
+n 15:3 Bb4,D5 1 85 canto 19 0.94
+pedal 15:3.91 17
+
+# 16
+pedal 16:1.09 119
+n 16:1 A1 0.82 56 bass 0 0.94
+n 16:1.5 E2 0.49 47 inner 7 0.94
+n 16:2 A2 0.49 51 inner 2 0.94
+n 16:2.5 E3 0.49 52 inner 11 0.94
+n 16:3 G3 0.49 49 inner 5 0.94
+n 16:3.5 C#4 0.49 45 inner 13 0.94
+n 16:1 A4,C#5 1.5 70 canto 16 0.97
+n 16:2.5 G4 .5 66 canto 9 0.94
+n 16:3 E4 .5 69 canto 19 0.94
+pedal 16:3.91 17
+
+# 17
+pedal 17:1.09 119
+n 17:1 D2 0.82 53 bass 0 0.94
+n 17:1.5 A2 0.49 44 inner 7 0.94
+n 17:2 D3 0.49 48 inner 2 0.94
+n 17:2.5 F3 0.49 49 inner 11 0.94
+n 17:3 E3 0.49 46 inner 5 0.94
+n 17:3.5 A2 0.49 42 inner 13 0.94
+n 17:1 A4 1.5 67 canto 16 0.97
+n 17:2.5 F4 .5 63 canto 9 0.94
+n 17:3 E4 .5 66 canto 19 0.94
+n 17:3.5 D4 .5 61 canto 12 0.94
+pedal 17:3.91 17
+
+# 18
+pedal 18:1.09 119
+n 18:1 Bb1 0.82 49 bass 0 0.94
+n 18:1.5 F2 0.49 40 inner 7 0.94
+n 18:2 D3 0.49 44 inner 2 0.94
+n 18:2.5 A3 0.49 45 inner 11 0.94
+n 18:3 F3 0.49 42 inner 5 0.94
+n 18:3.5 D3 0.49 38 inner 13 0.94
+n 18:1 F4 1 63 canto 16 0.97
+n 18:2 D4 .5 59 canto 9 0.94
+n 18:2.5 E4 .5 62 canto 19 0.94
+n 18:3 F4 1 57 canto 12 0.94
+pedal 18:3.91 17
+
+# 19
+pedal 19:1.09 119
+n 19:1 G2 0.82 55 bass 0 0.94
+n 19:1.5 D3 0.49 46 inner 7 0.94
+n 19:2 F3 0.49 50 inner 2 0.94
+n 19:2.5 Bb3 0.49 51 inner 11 0.94
+n 19:3 A3 0.49 48 inner 5 0.94
+n 19:3.5 F3 0.49 44 inner 13 0.94
+n 19:1 Bb4 1.5 69 canto 16 0.97
+n 19:2.5 A4 .5 65 canto 9 0.94
+n 19:3 G4 .5 68 canto 19 0.94
+n 19:3.5 F4 .5 63 canto 12 0.94
+pedal 19:3.91 17
+
+# 20
+pedal 20:1.09 119
+n 20:1 A2 0.82 47 bass 0 0.94
+n 20:1.5 E3 0.49 38 inner 7 0.94
+n 20:2 G3 0.49 42 inner 2 0.94
+n 20:2.5 C#4 0.49 43 inner 11 0.94
+n 20:3 G3 0.49 40 inner 5 0.94
+n 20:3.5 E3 0.49 36 inner 13 0.94
+n 20:1 E4 1 61 canto 16 0.97
+n 20:2 C#5 .5 57 canto 9 0.94
+n 20:2.5 A4 .5 60 canto 19 0.94
+n 20:3 G4 1 55 canto 12 0.94
+pedal 20:3.91 17
+
+# 21
+pedal 21:1.09 119
+n 21:1 D2 0.82 49 bass 0 0.94
+n 21:1.5 A2 0.49 40 inner 7 0.94
+n 21:2 E3 0.49 44 inner 2 0.94
+n 21:2.5 F3 0.49 45 inner 11 0.94
+n 21:3 A3 0.49 42 inner 5 0.94
+n 21:3.5 D3 0.49 38 inner 13 0.94
+n 21:1 F4,A4 1.5 63 canto 16 0.97
+n 21:2.5 E4 .5 59 canto 9 0.94
+n 21:3 D4 1 62 canto 19 0.94
+pedal 21:3.91 17
+
+# 22
+pedal 22:1.09 119
+n 22:1 Bb1 0.82 42 bass 0 0.94
+n 22:1.5 F2 0.49 33 inner 7 0.94
+n 22:2 D3 0.49 37 inner 2 0.94
+n 22:2.5 F3 0.49 38 inner 11 0.94
+n 22:3 A3 0.49 35 inner 5 0.94
+n 22:3.5 F3 0.49 31 inner 13 0.94
+n 22:1 F4 1 56 canto 16 0.97
+n 22:2 D4 .5 52 canto 9 0.94
+n 22:2.5 E4 .5 55 canto 19 0.94
+n 22:3 A4 1 50 canto 12 0.94
+pedal 22:3.91 17
+
+# 23
+pedal 23:1.09 119
+n 23:1 A1 0.82 38 bass 0 0.94
+n 23:1.5 E2 0.49 29 inner 7 0.94
+n 23:2 G2 0.49 33 inner 2 0.94
+n 23:2.5 C#3 0.49 34 inner 11 0.94
+n 23:3 E3 0.49 31 inner 5 0.94
+n 23:3.5 A3 0.49 27 inner 13 0.94
+n 23:1 G4 1 52 canto 16 0.97
+n 23:2 E4 1 48 canto 9 0.94
+n 23:3 C#4 1 51 canto 19 0.94
+pedal 23:3.91 17
+
+# 24
+pedal 24:1.09 119
+n 24:1 D2 0.82 34 bass 0 0.94
+n 24:1.5 A2 0.49 25 inner 7 0.94
+n 24:2 D3 0.49 29 inner 2 0.94
+n 24:2.5 F3 0.49 30 inner 11 0.94
+n 24:3 A3 0.49 27 inner 5 0.94
+n 24:1 D4 2.9 48 canto 16 0.97
+pedal 24:3.95 0
+
+# 改訂版。中間部で左手を少し前へ、再現部は内声を残し、全体にわずかな推進力を。
+speed 1.035
+vary 9:1 17:1 inner 0 3 1 -4
+vary 17:1 * inner 0 8 1.02 -5
+vary 17:1 21:1 canto 0 -2 1 4
