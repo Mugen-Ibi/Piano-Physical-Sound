@@ -844,7 +844,7 @@ std::pair<string, double> harmony(const Bar& bar) {
         if (!fraction(0))
             continue;
         for (const auto& s : shapes) {
-            if (!fraction(s.third) || (!fraction(s.fifth) && s.extra < 0))
+            if (!fraction(s.third) || !fraction(s.extra < 0 ? s.fifth : s.extra))
                 continue;
             const auto covered =
                 fraction(0) + fraction(s.third) + fraction(s.fifth) + (s.extra >= 0 ? fraction(s.extra) : 0);

@@ -67,7 +67,10 @@ int wmain(int argc,wchar_t** argv) {
                 if(!host.running())throw std::runtime_error(host.error());
                 auto s=host.stats();host.stop();
                 std::cout<<"{\"rate\":"<<s.rate<<",\"callbacks\":"<<s.callbacks<<",\"gaps\":"<<s.gaps
-                         <<",\"drops\":"<<s.drops<<",\"overruns\":"<<s.overruns<<"}\n";
+                         <<",\"drops\":"<<s.drops<<",\"overruns\":"<<s.overruns
+                         <<",\"empty\":"<<s.empty<<",\"queued_ms\":"<<s.queuedMs
+                         <<",\"nonfinite\":"<<s.nonFinite<<",\"above_knee_frames\":"<<s.limited<<"}\n";
+                if(s.nonFinite||s.drops) throw std::runtime_error("Playback interrupted");
             }
             return 0;
         }

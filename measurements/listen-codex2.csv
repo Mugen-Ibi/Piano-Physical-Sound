@@ -1,0 +1,13 @@
+trial,recording,a_naturalness,b_naturalness,comments
+trial-01,B,4,5,A にも胴の音があるが B の打鍵音の方が長い
+trial-02,B,3,4,B の残響に空気感と雑音がある
+trial-03,A,5,3,B は発音直後から丸い音が強い
+trial-04,B,2,4,B の背景音に対し A は乾いた立ち上がり
+trial-05,B,3,5,A には短い打撃があるが B はより鈍く響く
+trial-06,A,5,3,B は両端が均質で明るさが早く落ちる
+trial-07,A,5,3,B はアタック時に倍音が弱い
+trial-08,A,4,3,A は金属感が余韻まである
+trial-09,A,4,3,A に背景雑音と細かいうなり
+trial-10,B,3,5,A は倍音より基音に重さ B は響きが複雑
+trial-11,B,3,5,A は硬い短い打音 B は広がりがある
+trial-12,A,4,3,B の伸びが均質で空気感が少ない

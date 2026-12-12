@@ -90,6 +90,10 @@ struct Key {
             float r=std::exp(-dt*loss);
             for(int j=0;j<strings;++j) {
                 float d=(j-.5f*(strings-1))*detune*(j==0 ? 1.09f : .94f);
+                // Avoid a perfectly correlated notch sweeping through every overtone.
+                // Upper modes share the bridge and exhibit smaller relative splits.
+                float locking = std::pow(float(n), -.85f*unit((k-30.f)/21.f));
+                if(n>1) d*=locking*(1+.108f*std::sin(float(n*j+k+3*n)));
                 float w=2*pi*fn*std::exp2(d/1200.f)*dt;
                 z.c[j].m128_f32[i]=r*std::cos(w);
                 z.s[j].m128_f32[i]=r*std::sin(w);
@@ -104,7 +108,9 @@ struct Key {
             float waist=curve(k,{0.f,.12f,.24f,.9f,.42f,0.f,0.f,0.f,0.f});
             radiation*=1+waist*unit((fn-275.f)/645.f);
             float roll=1.f/std::sqrt(1+std::pow(fn/3200.f,2.f));
-            roll*=std::pow(float(n),-.9f*unit((k-65.f)/13.f));
+            roll*=std::pow(float(n),-1.05f*unit((k-66.f)/13.f));
+            if(n==2) roll*=1+.70f*std::exp(-.5f*std::pow((k-68.f)/3.1f,2.f));
+            if(fn>1700 && n>1) roll*=1-.37f*unit((fn-1700.f)/800.f);
             z.pickup.m128_f32[i]=trim*.041f*impedance*roll*radiation*((n&1)?1.f:-1.f)
                                 /std::sqrt(1+b*n*n);
         }
@@ -203,8 +209,8 @@ struct Key {
             float a=contact ? step<S,true>(pedalLoss) : step<S,false>(pedalLoss);
             l[i]+=a*(1-pan); r[i]+=a*(1+pan);
             quiet=std::abs(a)<.0000005f ? quiet+dt : 0;
+            if(--life<=0 || quiet>.12f)break;
         }
-        life-=frames;
         if(life<=0 || quiet>.12f) {
             for(int i=0;i<count;++i) for(int j=0;j<S;++j) g[i].x[j]=g[i].v[j]=_mm_setzero_ps();
             life=0;
@@ -229,15 +235,16 @@ struct Pole {
 struct Delay {
     std::vector<float> data;
     size_t pos=0;
-    float low=0;
+    float low=0,alpha=.58f;
     void reset(){ pos=0; low=0; std::fill(data.begin(),data.end(),0.f); }
-    float read(){ low+=.58f*(data[pos]-low); return low; }
+    float read(){ low+=alpha*(data[pos]-low); return low; }
     void write(float a){ data[pos]=a; if(++pos==data.size())pos=0; }
 };
 struct Room {
     std::array<Delay,8> paths;
     explicit Room(float rate) {
         int i=0;
+        for(auto& d:paths) d.alpha=1-std::pow(1-.58f,48000.f/rate);
         for(float ms:{17.11f,21.39f,26.71f,32.03f,37.39f,41.77f,47.63f,53.11f})
             paths[i++].data.resize(size_t(rate*.001f*ms));
     }
@@ -261,11 +268,14 @@ struct Piano::Model {
     std::array<Key,88> keys{};
     std::array<std::array<Pole,3>,88> sympathetic{};
     std::array<Pole,36> board{};
+    std::array<Pole,12> actionModes{};
     Room room;
-    float dt, pedal{},soft{},sost{},noise{},knock{},lp{},slow{},dcL{},dcR{},gain=1;
+    float dt, pedal{},soft{},sost{},noise{},knock{},lp{},slow{},dcL{},dcR{},gain=1,returnLevel=1,symLevel=1;
+    float noiseScale;
     unsigned rng=12345;
     Params params;
     explicit Model(int rate) : room(float(rate)),dt(1.f/rate) {
+        noiseScale=std::sqrt(rate/48000.f);
         for(int i=0;i<88;++i) {
             int k=i+21;
             keys[i].init(k,float(rate));
@@ -273,6 +283,12 @@ struct Piano::Model {
                 float f=partial(fundamental(k),stiffness(k),n);
                 sympathetic[i][n-1].tune(f,.95f+f*.001f,.87f/n,dt);
             }
+        }
+        // Short-lived flexure of the action rail / key bed. The broadband
+        // impact drives this second path even for a very short treble string.
+        int j=0;
+        for(float f:{113.f,155.f,197.f,242.f,295.f,374.f,441.f,517.f,629.f,758.f,916.f,1194.f}){
+            actionModes[j++].tune(f,87+.074f*f,1,dt);
         }
         constexpr float modes[]={53,82,107,126,155,180,212,247,268,298,324,371,
             409,458,496,527,603,662,703,797,887,960,1030,1171,1285,1437,1577,
@@ -285,10 +301,13 @@ struct Piano::Model {
     void reset() {
         for(auto& key:keys) key.reset();
         for(auto& p:board)p.x=p.v=0;
+        for(auto& p:actionModes)p.x=p.v=0;
         for(auto& bank:sympathetic)for(auto& p:bank)p.x=p.v=0;
         for(auto& d:room.paths)d.reset();
         pedal=soft=sost=noise=knock=lp=slow=dcL=dcR=0; rng=12345;
         gain=params.gain;
+        returnLevel=params.room;
+        symLevel=params.resonance;
     }
     void block(float* out,int n) {
         float l[quantum]{},r[quantum]{},sym[quantum]{};
@@ -315,9 +334,11 @@ struct Piano::Model {
         }
         for(int i=0;i<n;++i) {
             rng=1664525*rng+1013904223;
-            float white=(int(rng>>8)-8388608)/8388608.f;
+            float white=noiseScale*((int(rng>>8)-8388608)/8388608.f);
             lp+=dt*10000*(white-lp); slow+=dt*1840*(white-slow);
-            float action=lp*noise+slow*knock;
+            float rail=0;
+            for(auto& p:actionModes) rail+=p.run(0);
+            float action=lp*noise+slow*knock+rail;
             noise*=1-190*dt; knock*=1-54*dt;
             float input=.5f*(l[i]+r[i])+action;
             float body=0,side=0;
@@ -325,11 +346,13 @@ struct Piano::Model {
                 float p=board[j].run(input);
                 body+=p; side+=j%2?p:-p;
             }
-            float bodyOut=.56f*body+action+params.resonance*.32f*sym[i];
+            symLevel+=dt*240*(params.resonance-symLevel);
+            returnLevel+=dt*240*(params.room-returnLevel);
+            float bodyOut=.56f*body+action+symLevel*.32f*sym[i];
             float left=l[i]+bodyOut+.18f*side,right=r[i]+bodyOut-.18f*side;
             dcL+=dt*175*(left-dcL); dcR+=dt*175*(right-dcR);
             left-=dcL;right-=dcR;
-            room.process(left,right,params.room);
+            room.process(left,right,returnLevel);
             gain+=dt*240*(params.gain-gain);
             *out++=limit(left*gain);
             *out++=limit(right*gain);
@@ -350,18 +373,26 @@ void Piano::noteOn(int k,int v) {
     if(k<21||k>108)return;
     if(v<=0){noteOff(k);return;}
     float speed=m->keys[k-21].strike(std::min(127,v),m->soft,m->params.brightness);
-    m->noise=std::min(.08f,m->noise+.006f*speed);
+    const float kick=curve(k,{.00018f,.00018f,.00024f,.00038f,.00145f,.0105f,.016f,.013f,.011f})
+        *std::pow(speed,.78f);
+    int i=0;
+    for(auto& p:m->actionModes) {
+        float direction=std::sin(.032f*(k+31)*(i+1));
+        p.v+=kick*direction;
+        ++i;
+    }
+    m->noise=std::min(.08f,m->noise+.004f*speed);
     m->knock=std::min(.08f,m->knock+.0039f*speed);
 }
 void Piano::noteOff(int k) {
     if(k<21||k>108)return;
-    if(m->keys[k-21].held)m->knock=std::min(.04f,m->knock+.002f);
+    if(m->keys[k-21].held)m->knock=std::min(.08f,m->knock+.002f);
     m->keys[k-21].held=false;
 }
 void Piano::control(int cc,int value) {
     float u=unit(value/127.f);
     if(cc==64){
-        m->knock=std::min(.06f,m->knock+.018f*std::abs(u-m->pedal)); m->pedal=u;
+        m->knock=std::min(.08f,m->knock+.018f*std::abs(u-m->pedal)); m->pedal=u;
     }
     if(cc==66){
         if((u>=.5f)!=(m->sost>=.5f)) for(auto& key:m->keys)key.latched=u>=.5f&&key.held;

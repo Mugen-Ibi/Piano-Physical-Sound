@@ -1,4 +1,4 @@
-{"release_dbfs":-70.9433,"half_dbfs":-58.5482,"sustain_dbfs":-33.6686,"sostenuto_dbfs":-34.1603,"late_sostenuto_dbfs":-70.9433,"resonance_difference_db":-21.5791}
-{"rate":44100,"min_ff_pp_db":22.945,"inversions":0,"max_step_db":4.02971}
-{"rate":48000,"min_ff_pp_db":22.9471,"inversions":0,"max_step_db":4.20356}
-{"rate":96000,"min_ff_pp_db":22.9487,"inversions":0,"max_step_db":4.28289}
+{"release_dbfs":-70.8343,"half_dbfs":-57.2002,"sustain_dbfs":-32.189,"sostenuto_dbfs":-32.6484,"late_sostenuto_dbfs":-70.8343,"resonance_difference_db":-21.6764}
+{"rate":44100,"min_ff_pp_db":22.9315,"inversions":0,"max_step_db":3.83727}
+{"rate":48000,"min_ff_pp_db":22.9317,"inversions":0,"max_step_db":3.99648}
+{"rate":96000,"min_ff_pp_db":22.9251,"inversions":0,"max_step_db":3.97244}

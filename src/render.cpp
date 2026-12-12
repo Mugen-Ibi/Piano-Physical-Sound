@@ -43,6 +43,7 @@ struct Writer {
     void samples(float* x,int count){
         unsigned char bytes[chunk*6];
         for(int i=0;i<count*2;++i){
+            if(!std::isfinite(x[i])) throw std::runtime_error("Non-finite sample");
             float d=random();d-=random();
             int s=int(std::nearbyint(x[i]*8388607.f+d));
             for(int j=0;j<3;++j) bytes[i*3+j]=static_cast<unsigned char>(s>>(8*j));

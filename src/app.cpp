@@ -606,6 +606,7 @@ struct Window : Canvas {
         offset = 0;
         wasPlaying = false;
         host.start(deviceId, preferFast);
+        stats = host.stats();
         host.params(settings);
         sustainPedal();
         if (midiIndex >= 0) {

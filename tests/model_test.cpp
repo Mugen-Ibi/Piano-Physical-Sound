@@ -39,6 +39,14 @@ int main() try {
     piano.reset();piano.noteOn(69,85);
     auto b=take(piano,48000,31);
     require(a==b,"render depends on buffer size");
+    auto released=[&](int block){
+        piano.reset();piano.noteOn(57,94);
+        take(piano,7600,block);piano.noteOff(57);
+        return take(piano,96000,block);
+    };
+    auto tail1=released(256),tail2=released(31);
+    for(size_t i=0;i<tail1.size();++i)
+        require(std::abs(tail1[i]-tail2[i])<1.e-7f,"tail depends on buffer size");
     int crossings=0;
     for(int i=9600;i<96000;i+=2)if(a[i-2]<=0&&a[i]>0)++crossings;
     require(std::abs(crossings/.9-440)<5,"A4 fundamental");
