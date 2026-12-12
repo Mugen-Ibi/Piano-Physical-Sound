@@ -121,17 +121,80 @@ struct Impact {
         }
     }
 };
+// A common long-wavelength pressure and a more directional upper field.
+// Each input has its own integrator states. The two branches of the low
+// crossover are phase matched (negative squared low-pass, squared high-pass).
+struct Pickup {
+    struct Channel {
+        float low1{}, low2{}, lower{}, upper{};
+    } common, difference;
+    float near1{}, near2{};
+    float crossover, lowerEdge, upperEdge, offAxis;
+    explicit Pickup(int rate) {
+        auto coeff = [rate](float f) {
+            const float t = std::tan(pi * f / rate);
+            return t / (1 + t);
+        };
+        crossover = coeff(225.f);
+        lowerEdge = coeff(530.f);
+        upperEdge = coeff(1340.f);
+        offAxis = coeff(2400.f);
+    }
+    void reset() {
+        common = difference = {};
+        near1 = near2 = 0;
+    }
+    static float lowpass(float x, float a, float &state) {
+        const float v = (x - state) * a;
+        const float y = v + state;
+        state = v + y;
+        return y;
+    }
+    float split(float x, Channel &ch, float trim) const {
+        const float low = lowpass(x, crossover, ch.low1);
+        return (x - 2 * low) - trim * lowpass(low, crossover, ch.low2);
+    }
+    float band(float x, Channel &ch) const {
+        return lowpass(x - lowpass(x, lowerEdge, ch.lower), upperEdge, ch.upper);
+    }
+    void project(float &left, float &right) {
+        const float m = split(.5f * (left + right), common, .385f);
+        const float s = split(.5f * (left - right), difference, -.88f);
+        const float h = m - lowpass(m, offAxis, near1);
+        const float oblique = h - lowpass(h, offAxis, near2);
+        const float mid = m - .135f * band(m, common);
+        const float width = s + .455f * band(s, difference) + .15f * oblique;
+        left = mid + width;
+        right = mid - width;
+    }
+};
 struct Delay {
     std::vector<float> data;
     size_t pos = 0;
     float low = 0, alpha = .58f;
+    float residual = 0, history = 0;
+    // Calibrated lengths are in 48 kHz samples. A first-order all-pass
+    // interpolates the fractional delay without damping the feedback loop.
+    void tune(int samples, int rate) {
+        const double total = samples * (double(rate) / 48000);
+        const auto whole = size_t(total + .5) - 1;
+        const double d = total - whole; // 0.5 to 1.5 samples
+        residual = float((1 - d) / (1 + d));
+        data.resize(whole);
+    }
+    float tap() {
+        const float x = data[pos];
+        const float value = residual * x + history;
+        history = x - residual * value;
+        return value;
+    }
     void reset() {
         pos = 0;
-        low = 0;
+        low = history = 0;
         std::fill(data.begin(), data.end(), 0.f);
     }
     float read() {
-        low += alpha * (data[pos] - low);
+        low += alpha * (tap() - low);
         return low;
     }
     void write(float a) {
@@ -140,19 +203,21 @@ struct Delay {
             pos = 0;
     }
     float scatter(float x, float k) {
-        float y = data[pos] - k * x;
+        float y = tap() - k * x;
         write(x + k * y);
         return y;
     }
 };
 struct Room {
     std::array<Delay, 8> paths;
-    explicit Room(float rate) {
+    explicit Room(int rate) {
         int i = 0;
+        // Keep (1 - alpha) / alpha, the group delay at DC in samples,
+        // proportional to sample rate so the wall paths retain their length.
         for (auto &d : paths)
-            d.alpha = 1 - std::pow(1 - .58f, 48000.f / rate);
-        for (float ms : {17.11f, 21.39f, 26.71f, 32.03f, 37.39f, 41.77f, 47.63f, 53.11f})
-            paths[i++].data.resize(size_t(rate * .001f * ms));
+            d.alpha = .58f / (.58f + .42f * rate / 48000.f);
+        for (int samples : {821, 1026, 1282, 1537, 1794, 2004, 2286, 2549})
+            paths[i++].tune(samples, rate);
     }
     void process(float &l, float &r, float send) {
         float a[8], sumAll = 0;
@@ -185,6 +250,7 @@ struct Piano::Model {
     std::array<float, 88> releaseStrength{};
     std::array<Delay, 3> diffuse{};
     std::array<Delay, 4> flexure{};
+    Pickup pickup;
     Room room;
     Radiation radiation;
     float dt, pedal{}, soft{}, sost{}, noise{}, knock{}, lp{}, slow{}, dcL{}, dcR{},
@@ -195,14 +261,14 @@ struct Piano::Model {
     Params params;
     explicit Model(int rate)
         : strings(IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) ? makeAVX(rate) : makeSSE(rate)),
-          room(float(rate)), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000), dt(1.f / rate) {
-        diffuse[0].data.resize(size_t(.00289f * rate));
-        diffuse[1].data.resize(size_t(.00477f * rate));
-        diffuse[2].data.resize(size_t(.00619f * rate));
-        flexure[0].data.resize(size_t(.00131f * rate));
-        flexure[1].data.resize(size_t(.00273f * rate));
-        flexure[2].data.resize(flexure[0].data.size());
-        flexure[3].data.resize(flexure[1].data.size());
+          pickup(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000), dt(1.f / rate) {
+        diffuse[0].tune(138, rate);
+        diffuse[1].tune(228, rate);
+        diffuse[2].tune(297, rate);
+        for (int i : {0, 2}) {
+            flexure[i].tune(62, rate);
+            flexure[i + 1].tune(131, rate);
+        }
         noiseScale = std::sqrt(rate / 48000.f);
         for (int i = 0; i < 88; ++i) {
             int k = i + 21;
@@ -237,6 +303,7 @@ struct Piano::Model {
     void reset() {
         strings->reset();
         radiation.reset();
+        pickup.reset();
         for (auto &p : board)
             p.x = p.v = 0;
         for (auto &p : actionModes)
@@ -347,20 +414,21 @@ struct Piano::Model {
             float mid = direct + bodyOut + sum(box);
             float field = diffuse[2].scatter(diffuse[1].scatter(diffuse[0].scatter(mid, .21f), -.58f), .65f);
             float lateral = flexure[3].scatter(flexure[2].scatter(.5f * (l[i] - r[i]), .57f), -.66f);
-            float width = lateral + .16f * side + .306f * field + sum(boxSide);
+            float width = 1.11f * lateral + .16f * side + .214f * field + sum(boxSide);
             float plateL, plateR;
             radiation.tick(bass[i], longBridge[i] + .18f * action + .22f * symLevel * sym[i], plateL, plateR);
             float plateMid = .5f * (plateL + plateR);
             float plateSide = .5f * (plateL - plateR);
             plateLevel += dt * 240 * (params.plate - plateLevel);
             mid = .925f * mid + .245f * plateLevel * plateMid;
-            width = .95f * width + .47f * plateLevel * plateSide;
+            width = .95f * width + .35f * plateLevel * plateSide;
             float left = mid + width, right = mid - width;
             dcL += dt * 175 * (left - dcL);
             dcR += dt * 175 * (right - dcR);
             left -= dcL;
             right -= dcR;
             room.process(left, right, 1.30f * returnLevel);
+            pickup.project(left, right);
             // Near-field path. Sending the impact through the diffuse
             // room produced an excessive 1 kHz tail at 60–120 ms.
             if (impactFrames > 0) {

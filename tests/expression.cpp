@@ -100,6 +100,8 @@ void sweep(Piano &p) {
     constexpr int depths[]{0, 20, 30, 40, 45, 50, 55, 60, 62, 64, 66, 68, 70, 72, 76, 80, 84, 88, 92, 96, 104, 127};
     struct Window {
         double velocityStep = 180, pedalStep = 180;
+        double loudestDip = -180;
+        int loudestKey = 0, loudestVelocity = 0, loudestPedal = 0;
         int dips = 0;
     };
     std::array<Window, 2> windows{};
@@ -125,7 +127,16 @@ void sweep(Piano &p) {
                     if (i) {
                         double delta = values[j] - previous[i - 1][j];
                         w.pedalStep = std::min(w.pedalStep, delta);
-                        w.dips += delta < -.5;
+                        if (delta < -.5) {
+                            ++w.dips;
+                            double before = previous[i - 1][j];
+                            if (before > w.loudestDip) {
+                                w.loudestDip = before;
+                                w.loudestKey = key;
+                                w.loudestVelocity = v;
+                                w.loudestPedal = depths[i];
+                            }
+                        }
                     }
                 }
                 previous[i] = values;
@@ -137,7 +148,11 @@ void sweep(Piano &p) {
         auto w = windows[j];
         std::cout << "{\"strikes\":" << strikes << ",\"release_ms\":" << (j ? "[540,740]" : "[70,260]")
                   << ",\"min_velocity_step_db\":" << w.velocityStep << ",\"min_pedal_step_db\":" << w.pedalStep
-                  << ",\"pedal_dips_over_0_5db\":" << w.dips << "}\n";
+                  << ",\"pedal_dips_over_0_5db\":" << w.dips;
+        if (w.dips)
+            std::cout << ",\"loudest_dip_before_dbfs\":" << w.loudestDip << ",\"key\":" << w.loudestKey
+                      << ",\"velocity\":" << w.loudestVelocity << ",\"to_cc64\":" << w.loudestPedal;
+        std::cout << "}\n";
         require(w.velocityStep > 0, "velocity inversion in released notes");
     }
 }

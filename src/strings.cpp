@@ -248,6 +248,7 @@ struct Key {
         // The short treble wires approach the right side of the player.
         // Compensate for energy shared with the central frame and plate.
         pan = (t - .32f) * .41f + .19f * ease((k - 59.f) / 29.f);
+        pan += .023f * ease((k - 68.f) / 20.f) - .074f * (1 - ease((k - 34.f) / 21.f));
         bassShare = 1 - ease((k - 35.f) / 16.f);
         treble = unit((k - 62.f) / 10.f);
         hysteresis = mix(.12f, .03f, treble);
@@ -518,6 +519,12 @@ struct Key {
                 std::cos(.49f * (n - 1)) * (1 - cross);
             lane(z.side, i) *= 1 + .16f * ease((k - 76.f) / 5.f) * (1 - ease((k - 91.f) / 6.f));
             lane(z.side, i) *= 1 - .09f * (1 - ease((k - 38.f) / 9.f));
+            // Retain a common fundamental on the short wires while allowing
+            // higher bass and midrange partials to radiate further off-axis.
+            if (n == 1)
+                lane(z.side, i) *= 1 - .35f * ease((k - 74.f) / 13.f) * (1 - ease((k - 95.f) / 11.f));
+            lane(z.side, i) *= 1 + .21f * ease((fn - 330.f) / 300.f) * (1 - ease((fn - 1390.f) / 650.f)) *
+                                       (1 - ease((k - 67.f) / 14.f));
             lane(z.basePickup, i) = lane(z.pickup, i);
             lane(z.baseHPickup, i) = lane(z.hPickup, i);
             lane(z.baseSide, i) = lane(z.side, i);

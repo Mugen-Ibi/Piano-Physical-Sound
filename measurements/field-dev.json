@@ -1,0 +1,1512 @@
+{
+  "split": "dev",
+  "baseline": "9d425eb (wound)",
+  "selected": "field",
+  "pcd_ids": [
+    5,
+    18,
+    27,
+    32,
+    73
+  ],
+  "plath_keys": [
+    21,
+    23,
+    24,
+    26,
+    27,
+    29,
+    30,
+    32,
+    33,
+    35,
+    36,
+    38,
+    39,
+    41,
+    42,
+    44,
+    45,
+    47,
+    48,
+    50,
+    51,
+    53,
+    54,
+    56,
+    57,
+    59,
+    60,
+    62,
+    63,
+    65,
+    66,
+    68,
+    69,
+    71,
+    72,
+    74,
+    75,
+    77,
+    78,
+    80,
+    81,
+    83,
+    84,
+    86,
+    87,
+    89,
+    90,
+    92,
+    93,
+    95,
+    96,
+    98,
+    99,
+    101,
+    102,
+    104,
+    105,
+    107,
+    108
+  ],
+  "band_edges_hz": [
+    25,
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "reference_side_db_means": {
+    "pcd": {
+      "25-125": -17.94929,
+      "125-250": -12.7579,
+      "250-500": -8.99149,
+      "500-1000": -4.8064,
+      "1000-2000": -1.94499,
+      "2000-4000": -3.89546,
+      "4000-8000": -3.51707
+    },
+    "plath_20_200_ms": {
+      "25-125": -16.30186,
+      "125-250": -14.37574,
+      "250-500": -9.01937,
+      "500-1000": -6.03734,
+      "1000-2000": -3.89663,
+      "2000-4000": -3.21163,
+      "4000-8000": -4.3902
+    },
+    "plath_400_600_ms": {
+      "25-125": -16.02981,
+      "125-250": -14.42918,
+      "250-500": -9.78479,
+      "500-1000": -6.13617,
+      "1000-2000": -3.74961,
+      "2000-4000": -3.05181,
+      "4000-8000": -4.09722
+    }
+  },
+  "calibration": {
+    "base": {
+      "max_balance_db": 11.3843,
+      "min_mono_db": -7.10617,
+      "max_jump_db": 15.3713,
+      "max_drift_db": 4.6536,
+      "mean_drift_db": 0.32806,
+      "bass_right_minus_left_db": -1.78998,
+      "treble_right_minus_left_db": 1.65569
+    },
+    "time": {
+      "max_balance_db": 9.76793,
+      "min_mono_db": -6.8454,
+      "max_jump_db": 11.8952,
+      "max_drift_db": 0.510975,
+      "mean_drift_db": 0.04294,
+      "bass_right_minus_left_db": -1.80176,
+      "treble_right_minus_left_db": 1.68078
+    },
+    "t2": {
+      "max_balance_db": 9.57359,
+      "min_mono_db": -6.83854,
+      "max_jump_db": 11.4875,
+      "max_drift_db": 0.409151,
+      "mean_drift_db": 0.0276,
+      "bass_right_minus_left_db": -1.80216,
+      "treble_right_minus_left_db": 1.67361
+    }
+  },
+  "variants": {
+    "wound": {
+      "pcd": {
+        "pairs": 35,
+        "mae": {
+          "power_db": 2.48363,
+          "side_db": 4.01701,
+          "mono_db": 1.11885,
+          "balance_db": 2.09299,
+          "correlation": 0.33973,
+          "quadrature": 0.4206
+        },
+        "side_db_mean": {
+          "25-125": -4.22882,
+          "125-250": -6.20292,
+          "250-500": -8.03403,
+          "500-1000": -6.99696,
+          "1000-2000": -5.34827,
+          "2000-4000": -4.70178,
+          "4000-8000": -3.59368
+        }
+      },
+      "plath_20_200_ms": {
+        "pairs": 274,
+        "mae": {
+          "power_db": 3.48295,
+          "side_db": 4.56676,
+          "mono_db": 1.61756,
+          "balance_db": 4.96271,
+          "correlation": 0.45025,
+          "quadrature": 0.52276
+        },
+        "side_db_mean": {
+          "25-125": -4.88188,
+          "125-250": -7.20023,
+          "250-500": -7.9025,
+          "500-1000": -8.29079,
+          "1000-2000": -5.57651,
+          "2000-4000": -3.94704,
+          "4000-8000": -5.13383
+        }
+      },
+      "plath_400_600_ms": {
+        "pairs": 272,
+        "mae": {
+          "power_db": 4.42742,
+          "side_db": 4.7015,
+          "mono_db": 1.81947,
+          "balance_db": 5.18249,
+          "correlation": 0.4905,
+          "quadrature": 0.53911
+        },
+        "side_db_mean": {
+          "25-125": -4.80584,
+          "125-250": -5.62561,
+          "250-500": -8.04428,
+          "500-1000": -5.67757,
+          "1000-2000": -5.12832,
+          "2000-4000": -4.34959,
+          "4000-8000": -3.45039
+        }
+      },
+      "pcd_ensemble_mae_or_rmse": {
+        "centroid_hz_mae": 77.75589,
+        "high_db_mae": 3.0683,
+        "side_db_mae": 1.24616,
+        "dynamic_range_db_mae": 4.70008,
+        "spectral_db": 7.81789,
+        "integrated_spectral_db": 4.38882,
+        "envelope_db": 5.07591
+      },
+      "plath_all_mae": {
+        "pitch": 7.9219,
+        "centroid": 0.2179,
+        "high": 2.4113,
+        "attack": 1.3429,
+        "fall": 2.0663,
+        "late": 2.3175,
+        "side": 2.2192,
+        "late_side": 2.7829,
+        "balance": 4.0001,
+        "partial": 4.1479,
+        "B_oct": 0.1664,
+        "relative_level": 2.4721
+      },
+      "stereo": {
+        "max_balance_db": 11.3843,
+        "min_mono_db": -7.10617,
+        "max_jump_db": 15.3713,
+        "max_drift_db": 4.6536,
+        "mean_drift_db": 0.32806,
+        "bass_right_minus_left_db": -1.78998,
+        "treble_right_minus_left_db": 1.65569
+      },
+      "wound_mae": {
+        "body_75_145_early": 3.1465,
+        "body_75_145_late": 4.7015,
+        "onset": 1.0592,
+        "partial_1_32_early": 5.2047,
+        "partial_1_32_late": 5.8233,
+        "partial_8_16_25_early": 5.8998,
+        "partial_8_16_25_late": 6.0834,
+        "sum_band_early": 5.6313,
+        "sum_band_late": 11.3436
+      },
+      "velocity": {
+        "tones": 214,
+        "Iowa": {
+          "pitch_cents": {
+            "count": 182,
+            "mae": 3.9364
+          },
+          "centroid_pct": {
+            "count": 182,
+            "mae": 27.7811
+          },
+          "high_db": {
+            "count": 182,
+            "mae": 9.9145
+          },
+          "change_1s_db": {
+            "count": 182,
+            "mae": 4.8512
+          },
+          "change_2s_db": {
+            "count": 182,
+            "mae": 9.2403
+          },
+          "B_pct": {
+            "count": 146,
+            "mae": 22.0588
+          },
+          "partial_db": {
+            "count": 919,
+            "mae": 4.8228
+          },
+          "ff_pp_span_db": {
+            "count": 60,
+            "mae": 3.8531
+          },
+          "mf_pp_span_db": {
+            "count": 59,
+            "mae": 3.2071
+          },
+          "ff_mf_span_db": {
+            "count": 59,
+            "mae": 2.1155
+          }
+        },
+        "C5": {
+          "pitch_cents": {
+            "count": 24,
+            "mae": 1.8811
+          },
+          "centroid_pct": {
+            "count": 24,
+            "mae": 45.4065
+          },
+          "high_db": {
+            "count": 24,
+            "mae": 6.5136
+          },
+          "change_1s_db": {
+            "count": 24,
+            "mae": 4.7101
+          },
+          "change_2s_db": {
+            "count": 24,
+            "mae": 6.736
+          },
+          "B_pct": {
+            "count": 24,
+            "mae": 14.2876
+          },
+          "partial_db": {
+            "count": 148,
+            "mae": 4.7035
+          },
+          "ff_pp_span_db": {
+            "count": 8,
+            "mae": 10.5242
+          },
+          "mf_pp_span_db": {
+            "count": 8,
+            "mae": 3.8003
+          },
+          "ff_mf_span_db": {
+            "count": 8,
+            "mae": 6.7239
+          }
+        }
+      },
+      "pedal_mae_db": {
+        "dry": 1.855,
+        "part": 2.013,
+        "full": 2.22
+      },
+      "sweep": [
+        {
+          "strikes": 1210,
+          "release_ms": [
+            70,
+            260
+          ],
+          "min_velocity_step_db": 3.36945,
+          "min_pedal_step_db": -0.0861638,
+          "pedal_dips_over_0_5db": 0
+        },
+        {
+          "strikes": 1210,
+          "release_ms": [
+            540,
+            740
+          ],
+          "min_velocity_step_db": 2.13118,
+          "min_pedal_step_db": -1.01607,
+          "pedal_dips_over_0_5db": 4
+        }
+      ],
+      "host": [
+        {
+          "outputs": 3,
+          "inputs": 0
+        },
+        {
+          "keys": 8,
+          "rate": 48000,
+          "channels": 2,
+          "fast": 1,
+          "period": 480,
+          "buffer": 1056,
+          "reported_ms": 0,
+          "mmcss": 1,
+          "callbacks": 1861,
+          "mean_load": 0.067078,
+          "max_load": 0.13116,
+          "over_budget": 0,
+          "wake_gaps": 0,
+          "avg_queue_ms": 8,
+          "empty": 0,
+          "nonfinite": 0,
+          "limited_ratio": 0,
+          "drops": 0,
+          "event_ms": 5.05142,
+          "max_event_ms": 10.1202,
+          "peak": 0.637325,
+          "cpu_one_core": 0.0671883,
+          "working_set_mib": 15.2227
+        },
+        {
+          "keys": 32,
+          "rate": 48000,
+          "channels": 2,
+          "fast": 1,
+          "period": 480,
+          "buffer": 1056,
+          "reported_ms": 0,
+          "mmcss": 1,
+          "callbacks": 1834,
+          "mean_load": 0.137114,
+          "max_load": 0.2185,
+          "over_budget": 0,
+          "wake_gaps": 0,
+          "avg_queue_ms": 8,
+          "empty": 0,
+          "nonfinite": 0,
+          "limited_ratio": 0,
+          "drops": 0,
+          "event_ms": 4.99722,
+          "max_event_ms": 10.3487,
+          "peak": 0.66415,
+          "cpu_one_core": 0.140679,
+          "working_set_mib": 15.2812
+        },
+        {
+          "keys": 88,
+          "rate": 48000,
+          "channels": 2,
+          "fast": 1,
+          "period": 480,
+          "buffer": 1056,
+          "reported_ms": 0,
+          "mmcss": 1,
+          "callbacks": 1860,
+          "mean_load": 0.27946,
+          "max_load": 0.46081,
+          "over_budget": 0,
+          "wake_gaps": 0,
+          "avg_queue_ms": 8,
+          "empty": 0,
+          "nonfinite": 0,
+          "limited_ratio": 6.49642e-05,
+          "drops": 0,
+          "event_ms": 5.10596,
+          "max_event_ms": 10.1497,
+          "peak": 0.847285,
+          "cpu_one_core": 0.264764,
+          "working_set_mib": 15.2734
+        }
+      ],
+      "grid": {
+        "conditions": 15,
+        "strikes": 167640,
+        "passed": true,
+        "inversions": 0,
+        "early_inversions": 0,
+        "max_jump_db": 5.632980965
+      }
+    },
+    "pickE": {
+      "pcd": {
+        "pairs": 35,
+        "mae": {
+          "power_db": 2.4524,
+          "side_db": 1.41769,
+          "mono_db": 0.60134,
+          "balance_db": 1.8318,
+          "correlation": 0.15696,
+          "quadrature": 0.3391
+        },
+        "side_db_mean": {
+          "25-125": -16.73999,
+          "125-250": -14.28569,
+          "250-500": -9.7762,
+          "500-1000": -6.17699,
+          "1000-2000": -4.46021,
+          "2000-4000": -4.64067,
+          "4000-8000": -3.80076
+        }
+      },
+      "plath_20_200_ms": {
+        "pairs": 274,
+        "mae": {
+          "power_db": 3.66412,
+          "side_db": 3.09906,
+          "mono_db": 1.2162,
+          "balance_db": 4.21012,
+          "correlation": 0.31922,
+          "quadrature": 0.44993
+        },
+        "side_db_mean": {
+          "25-125": -17.93875,
+          "125-250": -16.03689,
+          "250-500": -10.47813,
+          "500-1000": -8.12725,
+          "1000-2000": -4.93552,
+          "2000-4000": -3.82964,
+          "4000-8000": -5.21448
+        }
+      },
+      "plath_400_600_ms": {
+        "pairs": 272,
+        "mae": {
+          "power_db": 4.48307,
+          "side_db": 3.19807,
+          "mono_db": 1.41512,
+          "balance_db": 3.94991,
+          "correlation": 0.36474,
+          "quadrature": 0.45807
+        },
+        "side_db_mean": {
+          "25-125": -17.88889,
+          "125-250": -13.43388,
+          "250-500": -10.09105,
+          "500-1000": -5.23583,
+          "1000-2000": -4.44252,
+          "2000-4000": -4.30532,
+          "4000-8000": -4.01282
+        }
+      },
+      "pcd_ensemble_mae_or_rmse": {
+        "centroid_hz_mae": 84.49904,
+        "high_db_mae": 3.04119,
+        "side_db_mae": 1.48512,
+        "dynamic_range_db_mae": 4.75671,
+        "spectral_db": 8.13224,
+        "integrated_spectral_db": 4.45066,
+        "envelope_db": 5.0728
+      },
+      "plath_all_mae": {
+        "pitch": 7.9353,
+        "centroid": 0.2091,
+        "high": 2.4023,
+        "attack": 1.3617,
+        "fall": 2.1098,
+        "late": 2.4387,
+        "side": 2.086,
+        "late_side": 2.4894,
+        "balance": 3.7043,
+        "partial": 4.1269,
+        "B_oct": 0.1677,
+        "relative_level": 2.3804
+      },
+      "stereo": {
+        "max_balance_db": 7.64786,
+        "min_mono_db": -7.92241,
+        "max_jump_db": 9.55787,
+        "max_drift_db": 0.330023,
+        "mean_drift_db": 0.02408,
+        "bass_right_minus_left_db": -1.24609,
+        "treble_right_minus_left_db": 1.27441
+      }
+    },
+    "pickF": {
+      "pcd": {
+        "pairs": 35,
+        "mae": {
+          "power_db": 2.46842,
+          "side_db": 2.4754,
+          "mono_db": 0.70663,
+          "balance_db": 1.94379,
+          "correlation": 0.19585,
+          "quadrature": 0.35042
+        },
+        "side_db_mean": {
+          "25-125": -10.01066,
+          "125-250": -10.27988,
+          "250-500": -9.22033,
+          "500-1000": -6.36725,
+          "1000-2000": -4.66174,
+          "2000-4000": -4.76639,
+          "4000-8000": -3.86408
+        }
+      },
+      "plath_20_200_ms": {
+        "pairs": 274,
+        "mae": {
+          "power_db": 3.6399,
+          "side_db": 3.77001,
+          "mono_db": 1.39307,
+          "balance_db": 4.3377,
+          "correlation": 0.3754,
+          "quadrature": 0.45643
+        },
+        "side_db_mean": {
+          "25-125": -8.53127,
+          "125-250": -11.79326,
+          "250-500": -9.54641,
+          "500-1000": -8.46509,
+          "1000-2000": -5.30371,
+          "2000-4000": -3.97425,
+          "4000-8000": -5.13381
+        }
+      },
+      "plath_400_600_ms": {
+        "pairs": 272,
+        "mae": {
+          "power_db": 4.64487,
+          "side_db": 4.11405,
+          "mono_db": 1.70396,
+          "balance_db": 4.14338,
+          "correlation": 0.45035,
+          "quadrature": 0.49513
+        },
+        "side_db_mean": {
+          "25-125": -6.86331,
+          "125-250": -9.58919,
+          "250-500": -8.95825,
+          "500-1000": -5.40753,
+          "1000-2000": -4.74902,
+          "2000-4000": -4.34079,
+          "4000-8000": -4.34345
+        }
+      },
+      "pcd_ensemble_mae_or_rmse": {
+        "centroid_hz_mae": 81.35529,
+        "high_db_mae": 3.02616,
+        "side_db_mae": 1.2228,
+        "dynamic_range_db_mae": 4.78485,
+        "spectral_db": 7.98465,
+        "integrated_spectral_db": 4.43097,
+        "envelope_db": 5.07686
+      },
+      "plath_all_mae": {
+        "pitch": 7.9315,
+        "centroid": 0.2114,
+        "high": 2.4005,
+        "attack": 1.3395,
+        "fall": 2.1093,
+        "late": 2.4844,
+        "side": 2.0427,
+        "late_side": 2.4404,
+        "balance": 3.6966,
+        "partial": 4.1437,
+        "B_oct": 0.1667,
+        "relative_level": 2.3725
+      },
+      "stereo": {
+        "max_balance_db": 8.2071,
+        "min_mono_db": -7.82968,
+        "max_jump_db": 10.7702,
+        "max_drift_db": 0.327332,
+        "mean_drift_db": 0.02452,
+        "bass_right_minus_left_db": -1.13824,
+        "treble_right_minus_left_db": 1.31861
+      }
+    },
+    "pickK": {
+      "pcd": {
+        "pairs": 35,
+        "mae": {
+          "power_db": 2.50216,
+          "side_db": 1.19223,
+          "mono_db": 0.47323,
+          "balance_db": 1.8027,
+          "correlation": 0.12016,
+          "quadrature": 0.3515
+        },
+        "side_db_mean": {
+          "25-125": -16.38786,
+          "125-250": -13.46681,
+          "250-500": -9.16562,
+          "500-1000": -5.46371,
+          "1000-2000": -3.72742,
+          "2000-4000": -3.93126,
+          "4000-8000": -3.42937
+        }
+      },
+      "plath_20_200_ms": {
+        "pairs": 274,
+        "mae": {
+          "power_db": 3.55685,
+          "side_db": 2.97816,
+          "mono_db": 1.2534,
+          "balance_db": 4.29116,
+          "correlation": 0.32228,
+          "quadrature": 0.45693
+        },
+        "side_db_mean": {
+          "25-125": -17.87563,
+          "125-250": -15.12561,
+          "250-500": -9.75382,
+          "500-1000": -7.22175,
+          "1000-2000": -4.20125,
+          "2000-4000": -3.28244,
+          "4000-8000": -4.91435
+        }
+      },
+      "plath_400_600_ms": {
+        "pairs": 272,
+        "mae": {
+          "power_db": 4.49475,
+          "side_db": 3.16433,
+          "mono_db": 1.46039,
+          "balance_db": 4.01854,
+          "correlation": 0.36349,
+          "quadrature": 0.46924
+        },
+        "side_db_mean": {
+          "25-125": -17.93456,
+          "125-250": -12.63889,
+          "250-500": -9.47904,
+          "500-1000": -4.51483,
+          "1000-2000": -3.72784,
+          "2000-4000": -3.7162,
+          "4000-8000": -3.52328
+        }
+      },
+      "pcd_ensemble_mae_or_rmse": {
+        "centroid_hz_mae": 65.15469,
+        "high_db_mae": 3.13787,
+        "side_db_mae": 1.07799,
+        "dynamic_range_db_mae": 4.77125,
+        "spectral_db": 7.91811,
+        "integrated_spectral_db": 4.25143,
+        "envelope_db": 5.10619
+      },
+      "plath_all_mae": {
+        "pitch": 7.9271,
+        "centroid": 0.2221,
+        "high": 2.4289,
+        "attack": 1.4024,
+        "fall": 2.1157,
+        "late": 2.4161,
+        "side": 2.0061,
+        "late_side": 2.4986,
+        "balance": 3.7495,
+        "partial": 4.1448,
+        "B_oct": 0.1682,
+        "relative_level": 2.5222
+      },
+      "stereo": {
+        "max_balance_db": 8.68681,
+        "min_mono_db": -8.89218,
+        "max_jump_db": 10.2968,
+        "max_drift_db": 0.388226,
+        "mean_drift_db": 0.02557,
+        "bass_right_minus_left_db": -1.26043,
+        "treble_right_minus_left_db": 1.09516
+      }
+    },
+    "pickW": {
+      "pcd": {
+        "pairs": 35,
+        "mae": {
+          "power_db": 2.40267,
+          "side_db": 1.33866,
+          "mono_db": 0.51552,
+          "balance_db": 1.85086,
+          "correlation": 0.13469,
+          "quadrature": 0.37748
+        },
+        "side_db_mean": {
+          "25-125": -15.71416,
+          "125-250": -13.18025,
+          "250-500": -8.76188,
+          "500-1000": -5.18045,
+          "1000-2000": -3.9466,
+          "2000-4000": -4.2388,
+          "4000-8000": -3.80189
+        }
+      },
+      "plath_20_200_ms": {
+        "pairs": 274,
+        "mae": {
+          "power_db": 3.54945,
+          "side_db": 2.9047,
+          "mono_db": 1.23541,
+          "balance_db": 4.47485,
+          "correlation": 0.32234,
+          "quadrature": 0.46754
+        },
+        "side_db_mean": {
+          "25-125": -16.73293,
+          "125-250": -14.52737,
+          "250-500": -9.51075,
+          "500-1000": -6.71634,
+          "1000-2000": -4.45238,
+          "2000-4000": -3.65091,
+          "4000-8000": -5.14138
+        }
+      },
+      "plath_400_600_ms": {
+        "pairs": 272,
+        "mae": {
+          "power_db": 4.50296,
+          "side_db": 3.13358,
+          "mono_db": 1.47305,
+          "balance_db": 4.15338,
+          "correlation": 0.36918,
+          "quadrature": 0.48935
+        },
+        "side_db_mean": {
+          "25-125": -16.55121,
+          "125-250": -12.01626,
+          "250-500": -8.98865,
+          "500-1000": -4.34711,
+          "1000-2000": -3.85786,
+          "2000-4000": -3.70818,
+          "4000-8000": -3.12386
+        }
+      },
+      "pcd_ensemble_mae_or_rmse": {
+        "centroid_hz_mae": 62.68552,
+        "high_db_mae": 3.1166,
+        "side_db_mae": 0.88338,
+        "dynamic_range_db_mae": 4.81726,
+        "spectral_db": 7.94631,
+        "integrated_spectral_db": 4.24839,
+        "envelope_db": 5.09555
+      },
+      "plath_all_mae": {
+        "pitch": 7.9132,
+        "centroid": 0.2208,
+        "high": 2.4667,
+        "attack": 1.3729,
+        "fall": 2.0767,
+        "late": 2.3448,
+        "side": 1.9992,
+        "late_side": 2.4555,
+        "balance": 4.0292,
+        "partial": 4.1333,
+        "B_oct": 0.1681,
+        "relative_level": 2.5075
+      },
+      "stereo": {
+        "max_balance_db": 9.17695,
+        "min_mono_db": -7.30048,
+        "max_jump_db": 9.88683,
+        "max_drift_db": 0.387885,
+        "mean_drift_db": 0.0268,
+        "bass_right_minus_left_db": -2.0454,
+        "treble_right_minus_left_db": 2.60134
+      }
+    },
+    "pickX": {
+      "pcd": {
+        "pairs": 35,
+        "mae": {
+          "power_db": 2.42393,
+          "side_db": 1.45967,
+          "mono_db": 0.57128,
+          "balance_db": 1.85608,
+          "correlation": 0.15162,
+          "quadrature": 0.37116
+        },
+        "side_db_mean": {
+          "25-125": -15.50236,
+          "125-250": -13.28026,
+          "250-500": -8.93906,
+          "500-1000": -5.34137,
+          "1000-2000": -4.15789,
+          "2000-4000": -4.58996,
+          "4000-8000": -4.03511
+        }
+      },
+      "plath_20_200_ms": {
+        "pairs": 274,
+        "mae": {
+          "power_db": 3.56924,
+          "side_db": 2.95052,
+          "mono_db": 1.22767,
+          "balance_db": 4.43769,
+          "correlation": 0.32183,
+          "quadrature": 0.465
+        },
+        "side_db_mean": {
+          "25-125": -16.38918,
+          "125-250": -14.64165,
+          "250-500": -9.68263,
+          "500-1000": -6.91447,
+          "1000-2000": -4.69403,
+          "2000-4000": -3.91255,
+          "4000-8000": -5.37276
+        }
+      },
+      "plath_400_600_ms": {
+        "pairs": 272,
+        "mae": {
+          "power_db": 4.48145,
+          "side_db": 3.15468,
+          "mono_db": 1.45695,
+          "balance_db": 4.15335,
+          "correlation": 0.37103,
+          "quadrature": 0.48395
+        },
+        "side_db_mean": {
+          "25-125": -16.17603,
+          "125-250": -12.11274,
+          "250-500": -9.15741,
+          "500-1000": -4.544,
+          "1000-2000": -4.10262,
+          "2000-4000": -4.02448,
+          "4000-8000": -3.40577
+        }
+      },
+      "pcd_ensemble_mae_or_rmse": {
+        "centroid_hz_mae": 69.8189,
+        "high_db_mae": 3.0798,
+        "side_db_mae": 0.95385,
+        "dynamic_range_db_mae": 4.78852,
+        "spectral_db": 8.01513,
+        "integrated_spectral_db": 4.32491,
+        "envelope_db": 5.08674
+      },
+      "plath_all_mae": {
+        "pitch": 7.9156,
+        "centroid": 0.2125,
+        "high": 2.4491,
+        "attack": 1.3567,
+        "fall": 2.0621,
+        "late": 2.354,
+        "side": 2.0158,
+        "late_side": 2.4457,
+        "balance": 3.961,
+        "partial": 4.1205,
+        "B_oct": 0.1678,
+        "relative_level": 2.4787
+      },
+      "stereo": {
+        "max_balance_db": 8.57796,
+        "min_mono_db": -7.10785,
+        "max_jump_db": 9.63297,
+        "max_drift_db": 0.375978,
+        "mean_drift_db": 0.02606,
+        "bass_right_minus_left_db": -1.99894,
+        "treble_right_minus_left_db": 2.51057
+      }
+    },
+    "field": {
+      "pcd": {
+        "pairs": 35,
+        "mae": {
+          "power_db": 2.42447,
+          "side_db": 1.33217,
+          "mono_db": 0.55448,
+          "balance_db": 1.86029,
+          "correlation": 0.1462,
+          "quadrature": 0.36631
+        },
+        "side_db_mean": {
+          "25-125": -16.2289,
+          "125-250": -13.35057,
+          "250-500": -8.81534,
+          "500-1000": -5.32188,
+          "1000-2000": -4.13763,
+          "2000-4000": -4.48636,
+          "4000-8000": -3.91584
+        }
+      },
+      "plath_20_200_ms": {
+        "pairs": 274,
+        "mae": {
+          "power_db": 3.54992,
+          "side_db": 2.9293,
+          "mono_db": 1.2331,
+          "balance_db": 4.45132,
+          "correlation": 0.32335,
+          "quadrature": 0.46304
+        },
+        "side_db_mean": {
+          "25-125": -17.31821,
+          "125-250": -14.66372,
+          "250-500": -9.52546,
+          "500-1000": -6.80615,
+          "1000-2000": -4.59149,
+          "2000-4000": -3.822,
+          "4000-8000": -5.27063
+        }
+      },
+      "plath_400_600_ms": {
+        "pairs": 272,
+        "mae": {
+          "power_db": 4.47821,
+          "side_db": 3.19015,
+          "mono_db": 1.46177,
+          "balance_db": 4.13531,
+          "correlation": 0.37067,
+          "quadrature": 0.48294
+        },
+        "side_db_mean": {
+          "25-125": -17.20304,
+          "125-250": -12.1768,
+          "250-500": -9.10915,
+          "500-1000": -4.43541,
+          "1000-2000": -4.01069,
+          "2000-4000": -4.01609,
+          "4000-8000": -3.44265
+        }
+      },
+      "pcd_ensemble_mae_or_rmse": {
+        "centroid_hz_mae": 64.86558,
+        "high_db_mae": 3.08492,
+        "side_db_mae": 0.97566,
+        "dynamic_range_db_mae": 4.83506,
+        "spectral_db": 7.97599,
+        "integrated_spectral_db": 4.28199,
+        "envelope_db": 5.09449
+      },
+      "plath_all_mae": {
+        "pitch": 7.9104,
+        "centroid": 0.2158,
+        "high": 2.4619,
+        "attack": 1.3591,
+        "fall": 2.0796,
+        "late": 2.3562,
+        "side": 2.0187,
+        "late_side": 2.4789,
+        "balance": 4.0123,
+        "partial": 4.1315,
+        "B_oct": 0.1681,
+        "relative_level": 2.5246
+      },
+      "stereo": {
+        "max_balance_db": 8.90194,
+        "min_mono_db": -7.0246,
+        "max_jump_db": 9.83372,
+        "max_drift_db": 0.374393,
+        "mean_drift_db": 0.02674,
+        "bass_right_minus_left_db": -1.93879,
+        "treble_right_minus_left_db": 2.31784
+      },
+      "wound_mae": {
+        "body_75_145_early": 3.3626,
+        "body_75_145_late": 4.8881,
+        "onset": 1.0642,
+        "partial_1_32_early": 5.2359,
+        "partial_1_32_late": 5.8343,
+        "partial_8_16_25_early": 5.6896,
+        "partial_8_16_25_late": 5.9687,
+        "sum_band_early": 5.8674,
+        "sum_band_late": 11.6841
+      },
+      "velocity": {
+        "tones": 214,
+        "Iowa": {
+          "pitch_cents": {
+            "count": 182,
+            "mae": 3.9143
+          },
+          "centroid_pct": {
+            "count": 182,
+            "mae": 24.9945
+          },
+          "high_db": {
+            "count": 182,
+            "mae": 9.5601
+          },
+          "change_1s_db": {
+            "count": 182,
+            "mae": 4.5257
+          },
+          "change_2s_db": {
+            "count": 182,
+            "mae": 8.918
+          },
+          "B_pct": {
+            "count": 146,
+            "mae": 22.2639
+          },
+          "partial_db": {
+            "count": 919,
+            "mae": 4.8045
+          },
+          "ff_pp_span_db": {
+            "count": 60,
+            "mae": 3.827
+          },
+          "mf_pp_span_db": {
+            "count": 59,
+            "mae": 3.2018
+          },
+          "ff_mf_span_db": {
+            "count": 59,
+            "mae": 2.066
+          }
+        },
+        "C5": {
+          "pitch_cents": {
+            "count": 24,
+            "mae": 1.8599
+          },
+          "centroid_pct": {
+            "count": 24,
+            "mae": 40.139
+          },
+          "high_db": {
+            "count": 24,
+            "mae": 6.0302
+          },
+          "change_1s_db": {
+            "count": 24,
+            "mae": 4.7215
+          },
+          "change_2s_db": {
+            "count": 24,
+            "mae": 6.2277
+          },
+          "B_pct": {
+            "count": 24,
+            "mae": 14.4676
+          },
+          "partial_db": {
+            "count": 148,
+            "mae": 4.4606
+          },
+          "ff_pp_span_db": {
+            "count": 8,
+            "mae": 10.3507
+          },
+          "mf_pp_span_db": {
+            "count": 8,
+            "mae": 3.7493
+          },
+          "ff_mf_span_db": {
+            "count": 8,
+            "mae": 6.6014
+          }
+        }
+      },
+      "pedal_mae_db": {
+        "dry": 1.891,
+        "part": 2.132,
+        "full": 2.252
+      },
+      "sweep": [
+        {
+          "strikes": 1210,
+          "release_ms": [
+            70,
+            260
+          ],
+          "min_velocity_step_db": 3.30215,
+          "min_pedal_step_db": -0.295123,
+          "pedal_dips_over_0_5db": 0
+        },
+        {
+          "strikes": 1210,
+          "release_ms": [
+            540,
+            740
+          ],
+          "min_velocity_step_db": 2.02012,
+          "min_pedal_step_db": -1.16399,
+          "pedal_dips_over_0_5db": 5,
+          "loudest_dip_before_dbfs": -86.0493,
+          "key": 69,
+          "velocity": 50,
+          "to_cc64": 40
+        }
+      ],
+      "host": [
+        {
+          "outputs": 3,
+          "inputs": 0
+        },
+        {
+          "keys": 8,
+          "rate": 48000,
+          "channels": 2,
+          "fast": 1,
+          "period": 480,
+          "buffer": 1056,
+          "reported_ms": 0,
+          "mmcss": 1,
+          "callbacks": 1865,
+          "mean_load": 0.0677374,
+          "max_load": 0.11916,
+          "over_budget": 0,
+          "wake_gaps": 0,
+          "avg_queue_ms": 8,
+          "empty": 0,
+          "nonfinite": 0,
+          "limited_ratio": 0,
+          "drops": 0,
+          "event_ms": 5.15477,
+          "max_event_ms": 10.4404,
+          "peak": 0.592451,
+          "cpu_one_core": 0.0687187,
+          "working_set_mib": 15.2383
+        },
+        {
+          "keys": 32,
+          "rate": 48000,
+          "channels": 2,
+          "fast": 1,
+          "period": 480,
+          "buffer": 1056,
+          "reported_ms": 0,
+          "mmcss": 1,
+          "callbacks": 1840,
+          "mean_load": 0.137028,
+          "max_load": 0.2168,
+          "over_budget": 0,
+          "wake_gaps": 0,
+          "avg_queue_ms": 8,
+          "empty": 0,
+          "nonfinite": 0,
+          "limited_ratio": 0,
+          "drops": 0,
+          "event_ms": 5.03358,
+          "max_event_ms": 10.224,
+          "peak": 0.565561,
+          "cpu_one_core": 0.140199,
+          "working_set_mib": 15.3008
+        },
+        {
+          "keys": 88,
+          "rate": 48000,
+          "channels": 2,
+          "fast": 1,
+          "period": 480,
+          "buffer": 1056,
+          "reported_ms": 0,
+          "mmcss": 1,
+          "callbacks": 1855,
+          "mean_load": 0.281013,
+          "max_load": 0.45182,
+          "over_budget": 0,
+          "wake_gaps": 0,
+          "avg_queue_ms": 8,
+          "empty": 0,
+          "nonfinite": 0,
+          "limited_ratio": 6.28931e-05,
+          "drops": 0,
+          "event_ms": 5.14088,
+          "max_event_ms": 10.1947,
+          "peak": 0.811681,
+          "cpu_one_core": 0.291495,
+          "working_set_mib": 15.2969
+        }
+      ],
+      "grid": {
+        "conditions": 15,
+        "strikes": 167640,
+        "passed": true,
+        "inversions": 0,
+        "early_inversions": 0,
+        "max_jump_db": 5.724547365
+      }
+    }
+  },
+  "stereo": [
+    {
+      "rate": 48000,
+      "velocity": 32,
+      "bass_R_over_L_db": -1.5736,
+      "treble_R_over_L_db": 2.20255,
+      "mean_drift_db": 0,
+      "max_drift_db": 0,
+      "max_jump_db": 9.06831,
+      "max_balance_db": 8.79249,
+      "mean_side_db": -8.0381,
+      "min_side_db": -13.6222,
+      "min_side_key": 60,
+      "min_mono_db": -6.94107,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 48000,
+      "velocity": 76,
+      "bass_R_over_L_db": -1.81176,
+      "treble_R_over_L_db": 2.31946,
+      "mean_drift_db": 0,
+      "max_drift_db": 0,
+      "max_jump_db": 9.80127,
+      "max_balance_db": 8.89101,
+      "mean_side_db": -7.32074,
+      "min_side_db": -12.3892,
+      "min_side_key": 65,
+      "min_mono_db": -7.02433,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 48000,
+      "velocity": 116,
+      "bass_R_over_L_db": -2.43659,
+      "treble_R_over_L_db": 2.43133,
+      "mean_drift_db": 0,
+      "max_drift_db": 0,
+      "max_jump_db": 9.76,
+      "max_balance_db": 8.74318,
+      "mean_side_db": -6.13556,
+      "min_side_db": -10.2474,
+      "min_side_key": 70,
+      "min_mono_db": -6.94555,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 44100,
+      "velocity": 32,
+      "bass_R_over_L_db": -1.5759,
+      "treble_R_over_L_db": 2.20866,
+      "mean_drift_db": 0.00923434,
+      "max_drift_db": 0.0860404,
+      "max_jump_db": 9.10496,
+      "max_balance_db": 8.80302,
+      "mean_side_db": -8.03593,
+      "min_side_db": -13.6251,
+      "min_side_key": 60,
+      "min_mono_db": -6.93683,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 44100,
+      "velocity": 76,
+      "bass_R_over_L_db": -1.8134,
+      "treble_R_over_L_db": 2.32333,
+      "mean_drift_db": 0.00901612,
+      "max_drift_db": 0.0656572,
+      "max_jump_db": 9.83372,
+      "max_balance_db": 8.90194,
+      "mean_side_db": -7.3204,
+      "min_side_db": -12.3763,
+      "min_side_key": 65,
+      "min_mono_db": -7.01951,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 44100,
+      "velocity": 116,
+      "bass_R_over_L_db": -2.43785,
+      "treble_R_over_L_db": 2.43474,
+      "mean_drift_db": 0.00928717,
+      "max_drift_db": 0.0591284,
+      "max_jump_db": 9.79267,
+      "max_balance_db": 8.71227,
+      "mean_side_db": -6.13625,
+      "min_side_db": -10.2522,
+      "min_side_key": 70,
+      "min_mono_db": -6.94139,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 96000,
+      "velocity": 32,
+      "bass_R_over_L_db": -1.56216,
+      "treble_R_over_L_db": 2.19325,
+      "mean_drift_db": 0.0435109,
+      "max_drift_db": 0.365311,
+      "max_jump_db": 9.11457,
+      "max_balance_db": 8.7381,
+      "mean_side_db": -8.03926,
+      "min_side_db": -13.5818,
+      "min_side_key": 60,
+      "min_mono_db": -6.939,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 96000,
+      "velocity": 76,
+      "bass_R_over_L_db": -1.80561,
+      "treble_R_over_L_db": 2.32093,
+      "mean_drift_db": 0.0434971,
+      "max_drift_db": 0.367808,
+      "max_jump_db": 9.55649,
+      "max_balance_db": 8.83518,
+      "mean_side_db": -7.31216,
+      "min_side_db": -12.434,
+      "min_side_key": 65,
+      "min_mono_db": -7.0246,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 96000,
+      "velocity": 116,
+      "bass_R_over_L_db": -2.43221,
+      "treble_R_over_L_db": 2.42634,
+      "mean_drift_db": 0.045889,
+      "max_drift_db": 0.374393,
+      "max_jump_db": 9.51049,
+      "max_balance_db": 8.68589,
+      "mean_side_db": -6.12148,
+      "min_side_db": -10.1834,
+      "min_side_key": 70,
+      "min_mono_db": -6.94532,
+      "min_mono_key": 91
+    }
+  ],
+  "listening": {
+    "method": "Reference, A, B. field = revised position. Two GPT contexts, no human ratings. = denotes tie.",
+    "trials": {
+      "side": [
+        {
+          "reference": "Plath MIDI 89",
+          "field": "B",
+          "choice_1": "B",
+          "choice_2": "B"
+        },
+        {
+          "reference": "PCD 32",
+          "field": "B",
+          "choice_1": "B",
+          "choice_2": "="
+        },
+        {
+          "reference": "Plath MIDI 57",
+          "field": "B",
+          "choice_1": "B",
+          "choice_2": "B"
+        },
+        {
+          "reference": "PCD 18",
+          "field": "A",
+          "choice_1": "B",
+          "choice_2": "="
+        },
+        {
+          "reference": "PCD 73",
+          "field": "B",
+          "choice_1": "A",
+          "choice_2": "B"
+        },
+        {
+          "reference": "Plath MIDI 26",
+          "field": "A",
+          "choice_1": "A",
+          "choice_2": "A"
+        },
+        {
+          "reference": "Plath MIDI 72",
+          "field": "A",
+          "choice_1": "B",
+          "choice_2": "B"
+        },
+        {
+          "reference": "Plath MIDI 38",
+          "field": "A",
+          "choice_1": "A",
+          "choice_2": "A"
+        }
+      ],
+      "mono": [
+        {
+          "reference": "Plath MIDI 53",
+          "field": "A",
+          "choice_1": "=",
+          "choice_2": "A"
+        },
+        {
+          "reference": "PCD 27",
+          "field": "B",
+          "choice_1": "A",
+          "choice_2": "="
+        },
+        {
+          "reference": "Plath MIDI 26",
+          "field": "B",
+          "choice_1": "A",
+          "choice_2": "B"
+        },
+        {
+          "reference": "Plath MIDI 89",
+          "field": "A",
+          "choice_1": "B",
+          "choice_2": "="
+        }
+      ],
+      "stereo": [
+        {
+          "reference": "PCD 27",
+          "field": "A",
+          "choice_1": "B",
+          "choice_2": "B"
+        },
+        {
+          "reference": "PCD 73",
+          "field": "B",
+          "choice_1": "B",
+          "choice_2": "B"
+        },
+        {
+          "reference": "Plath MIDI 32",
+          "field": "B",
+          "choice_1": "A",
+          "choice_2": "A"
+        },
+        {
+          "reference": "PCD 18",
+          "field": "B",
+          "choice_1": "A",
+          "choice_2": "B"
+        },
+        {
+          "reference": "Plath MIDI 65",
+          "field": "A",
+          "choice_1": "=",
+          "choice_2": "="
+        },
+        {
+          "reference": "Plath MIDI 90",
+          "field": "B",
+          "choice_1": "B",
+          "choice_2": "B"
+        },
+        {
+          "reference": "PCD 32",
+          "field": "A",
+          "choice_1": "=",
+          "choice_2": "="
+        },
+        {
+          "reference": "PCD 5",
+          "field": "A",
+          "choice_1": "A",
+          "choice_2": "A"
+        }
+      ]
+    }
+  },
+  "prism": {
+    "rate": 48000,
+    "bits": 24,
+    "channels": 2,
+    "duration_s": 50.618520833333335,
+    "peak": 0.5113505125045776,
+    "correlation": 0.546166388938371,
+    "side_db": -6.4254716443484226,
+    "mono_db": -1.1224044622465559,
+    "sha256": "dc9e29947197386fc8008081321ed7d1db7ae5b71a978ea8a88d420b4cdf36bc"
+  }
+}
