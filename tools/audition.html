@@ -73,6 +73,7 @@ input{max-width:100%}
 </main>
 <script>
 "use strict";
+const session = '__SESSION_ID__';
 const byId = id => document.getElementById(id);
 const audio = byId('player');
 const pad = n => String(n).padStart(2,'0');
@@ -155,14 +156,14 @@ function csvCell(value) {
   return '"'+prefix+text.replaceAll('"','""')+'"';
 }
 function toCsv(records) {
-  return '\uFEFFtrial,recording,a_naturalness,b_naturalness,comments\r\n'+records.map(r =>
-    [r.trial,r.recording,r.a,r.b,r.comments].map(csvCell).join(',')
+  return '\uFEFFtrial,recording,a_naturalness,b_naturalness,comments,session\r\n'+records.map(r =>
+    [r.trial,r.recording,r.a,r.b,r.comments,session].map(csvCell).join(',')
   ).join('\r\n')+'\r\n';
 }
 byId('save').onclick = () => {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([toCsv(rows)],{type:'text/csv;charset=utf-8'}));
-  link.download = 'responses-'+new Date().toISOString().replace(/[^0-9]/g,'')+'.csv';
+  link.download = 'responses-'+session.slice(0,10)+'-'+new Date().toISOString().replace(/[^0-9]/g,'')+'.csv';
   document.body.append(link);
   link.click();
   link.remove();
@@ -171,7 +172,7 @@ byId('save').onclick = () => {
 };
 window.onbeforeunload = e => { if (dirty) { e.preventDefault(); e.returnValue = true; } };
 function evaluate(records, key) {
-  if (Object.keys(key.trials).length !== records.length) throw Error();
+  if (key.session !== session || Object.keys(key.trials).length !== records.length) throw Error();
   const real = [], model = [];
   let correct = 0;
   for (const row of records) {

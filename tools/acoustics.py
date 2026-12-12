@@ -360,42 +360,15 @@ def prepare_listening(run, session, test_set=False, reserve=False):
             folder.mkdir()
         wavfile.write(folder / (label + ".wav"), 48000, np.rint(audio * 32767).astype(np.int16))
         keys[label] = {"key": key, "dynamic": dynamic, "recording": position}
-    with (folder / "responses.csv").open("x", newline="", encoding="utf-8-sig") as output:
-        writer = csv.writer(output)
-        writer.writerow(["trial", "recording", "a_naturalness", "b_naturalness", "comments"])
-        for trial in keys:
-            writer.writerow([trial, "", "", "", ""])
-    with (folder / "answer-key.json").open("x", encoding="utf-8") as output:
-        json.dump({"run": run, "trials": keys}, output, indent=2)
-    with (folder / "audition.html").open("xb") as page:
-        page.write(Path(__file__).with_name("audition.html").read_bytes())
+    import audition
+    audition.prepare(folder, keys, run=run)
     print(f"12 A/B trials prepared in {folder}")
 
 
 def score_listening(session):
+    import audition
     folder = listening_dir(session)
-    key = json.loads((folder / "answer-key.json").read_text(encoding="utf-8"))
-    remaining = key["trials"]
-    if len(remaining) != 12:
-        raise ValueError("expected 12 trials")
-    correct, real, synth = 0, [], []
-    with (folder / "responses.csv").open(newline="", encoding="utf-8-sig") as source:
-        for row in csv.DictReader(source):
-            trial = row["trial"]
-            choice = (row["recording"] or "").strip().upper()
-            ratings = [row[k] for k in ("a_naturalness", "b_naturalness")]
-            if (trial not in remaining or choice not in ("A", "B")
-                    or any(rating not in ("1", "2", "3", "4", "5") for rating in ratings)):
-                raise ValueError(f"missing, duplicate or invalid response: {trial}")
-            position = remaining.pop(trial)["recording"]
-            correct += choice == position
-            real.append(int(ratings[0 if position == "A" else 1]))
-            synth.append(int(ratings[1 if position == "A" else 0]))
-    if remaining:
-        raise ValueError("missing responses")
-    print(json.dumps({"correct": correct, "trials": len(real),
-                      "median_naturalness_recording": float(np.median(real)),
-                      "median_naturalness_model": float(np.median(synth))}))
+    print(json.dumps(audition.score(folder, folder / "responses.csv", allow_legacy=True)))
 
 
 def main():

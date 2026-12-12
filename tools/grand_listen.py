@@ -1,15 +1,14 @@
 """Prepare 12 anonymous stereo A/B pairs locally, never for redistribution."""
 import argparse
-import json
 from pathlib import Path
 import secrets
-import shutil
 import subprocess
 import tempfile
 
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, resample_poly, sosfiltfilt
+import audition
 
 FS = 48000
 KEYS = [22, 28, 34, 40, 46, 52, 58, 64, 70, 79, 85, 97]
@@ -60,8 +59,7 @@ def main():
             name = f'trial-{i:02}'
             trials[name] = {'midi': k, 'recording': side}
             wavfile.write(out/(name+'.wav'), FS, np.rint(29500*y/abs(y).max()).astype('<i2'))
-    (out/'answer-key.json').write_text(json.dumps({'trials': trials}, indent=2)+'\n', encoding='utf8')
-    shutil.copyfile(Path(__file__).with_name('audition.html'), out/'index.html')
+    audition.prepare(out, trials)
 
 
 if __name__ == '__main__':
