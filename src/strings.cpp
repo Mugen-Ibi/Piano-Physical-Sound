@@ -338,6 +338,12 @@ struct Key {
         voicing += 1.4f * (1 - ease((k - 21.f) / 6.f));
         trim *= std::exp2(voicing / 6.0206f);
         axial.init(k, f, b, length, tension, strings, trim, dt);
+        // The transition from the lower treble to the last damped wires
+        // changes both the unison beat period and the bridge response.
+        const float slowBeat = ease((k - 70.f) / 4.f) * (1 - ease((k - 76.f) / 5.f));
+        const float transition = ease((k - 76.f) / 4.f);
+        const float lowerTreble = ease((k - 72.f) / 2.f) * (1 - transition);
+        const float upperTreble = transition * (1 - ease((k - 82.f) / 7.f));
         for (int n = 1; n <= 96; ++n) {
             float fn = partial(f, b, n);
             if (fn > std::min(.38f * rate, 16000.f))
@@ -362,6 +368,10 @@ struct Key {
             float ring = unit((k - 56.f) / 15.f) * unit((91.f - k) / 8.f) * unit((3600.f - fn) / 1450.f);
             if (n == 1 || n > 4)
                 ring = 0;
+            // Less energy enters the slowly decaying second partial here.
+            // This projection also enters the moving hammer's compliance.
+            if (n == 2)
+                ring *= 1 - .82f * upperTreble;
             cross += .162f * ring;
             cross *= 1 - .136f * unit((k - 53.f) / 8.f) * unit((76.f - k) / 6.f);
             float shape = std::sin(pi * n * point) * std::exp(-.5f * std::pow(pi * width * n, 2.f));
@@ -394,8 +404,10 @@ struct Key {
             bridge += 3.5f * shortWire + 2.2f * shortWire * (1 - ease((k - 84.f) / 4.f));
             loss += .52f * shortWire;
             loss -= .1f * ease((k - 23.f) / 6.f) * (1 - ease((k - 43.f) / 6.f));
-            if (n == 1)
+            if (n == 1) {
                 bridge *= 1 - .1f * middleRegister;
+                bridge -= .74f * slowBeat + .8f * upperTreble;
+            }
             if (n >= 3)
                 loss += .49f * middleRegister;
             if (strings == 1) {
@@ -414,10 +426,14 @@ struct Key {
                 // minimum followed by a recovery in the lower treble.
                 fraction *= 1 - .1f * middleRegister;
                 float pair = ease((k - 69.f) / 3.f) * (1 - ease((k - 82.f) / 6.f));
-                float zone = ease((k - 76.f) / 4.f);
-                fraction = mix(fraction, mix(.32f, .42f, zone), pair);
-                separation = mix(separation, mix(1.55f, 1.04f, zone), pair);
+                fraction = mix(fraction, mix(.32f, .42f, transition), pair);
+                separation = mix(separation, mix(1.55f, 1.04f, transition), pair);
+                // Delay the first deep cancellation around the middle of
+                // the fifth octave. Adjust both offsets about their mean.
+                fraction += .01f * slowBeat;
+                separation -= .96f * slowBeat;
                 float center = curve(k, {.2f, .26f, .37f, .51f, .75f, .56f, 1.78f, 1.62f, 1.62f});
+                center -= .62f * slowBeat;
                 split = mix(split, center + fraction * separation, unit((k - 42.f) / 20.f));
                 split -= (.43f + .26f * ease((k - 63.f) / 9.f)) * middleRegister;
             }
@@ -433,6 +449,10 @@ struct Key {
                 slowRate += .37f * ease((k - 92.f) / 14.f) -
                             .13f * ease((k - 76.f) / 5.f) * (1 - ease((k - 85.f) / 8.f));
                 slowRate += .45f * ease((k - 102.f) / 6.f);
+                slowRate -= .16f * slowBeat;
+            } else if (n == 2) {
+                // Retain the tail after reducing its initial projection.
+                slowRate -= .48f * upperTreble;
             }
             float hr = std::exp(-dt * ((slowRate + .115f * waistLoss + .142f * centerLoss) *
                                            (1 - .12f * uppers - .20f * ring) +
@@ -485,8 +505,12 @@ struct Key {
                 1.f + .055f * unit((k - 39.f) / 7.f) * unit((70.f - k) / 12.f) * std::cos(fn * .0153f);
             float roll = 1.f / std::sqrt(1 + std::pow(fn / 3200.f, 2.f));
             roll *= std::pow(float(n), -.76f * unit((k - 66.f) / 13.f));
-            if (n == 2)
+            if (n == 1) {
+                roll *= 1 + .11f * upperTreble;
+            } else if (n == 2) {
                 roll *= 1 + .70f * std::exp(-.5f * std::pow((k - 68.f) / 3.1f, 2.f));
+                roll *= std::exp2((6.f * lowerTreble - 4.f * upperTreble) / 6.0206f);
+            }
             if (fn > 1700 && n > 1)
                 roll *= 1 - .37f * unit((fn - 1700.f) / 800.f);
             lane(z.pickup, i) = trim * .041f * impedance * roll * radiation * ((n & 1) ? 1.f : -1.f) /

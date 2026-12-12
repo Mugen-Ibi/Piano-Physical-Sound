@@ -186,6 +186,28 @@ int main() try {
                   << ",\"bed_chord_db\":" << chordBed << "}\n";
         require(bed > -30 && bed < -17 && tail < bed - 10 && std::abs(chordBed - bed) < 5,
                 "body resonance decay or chord balance");
+        // Check the change in second-partial colour across the short-wire
+        // transition and the timing of the first deep beat in E-flat 5.
+        auto secondShare = [&](int key) {
+            q.reset();
+            q.noteOn(key, 102);
+            const double hz = 2 * piano::physics::fundamental(key);
+            return bandShare(take(q, rate / 5), rate, 40, 160, hz - 65, hz + 65);
+        };
+        const double eb = secondShare(75), upperA = secondShare(81);
+        q.reset();
+        q.noteOn(75, 102);
+        auto windowLevel = [&](int skipMs) {
+            take(q, rate * skipMs / 1000);
+            return level(take(q, rate * 120 / 1000));
+        };
+        const double onset = windowLevel(40);
+        const double body = windowLevel(115) - onset;
+        const double decay = windowLevel(320) - onset;
+        std::cout << "{\"rate\":" << rate << ",\"eb5_second_db\":" << eb << ",\"a5_second_db\":" << upperA
+                  << ",\"eb5_body_db\":" << body << ",\"eb5_decay_db\":" << decay << "}\n";
+        require(eb > -16 && eb < -6 && upperA < -12 && upperA > -24, "second partial transition");
+        require(body > -14 && body < -5 && decay < body - 7, "early unison cancellation");
         double knock = 0, sustain = 0;
         for (int key : {93, 96, 101, 104, 108}) {
             q.reset();

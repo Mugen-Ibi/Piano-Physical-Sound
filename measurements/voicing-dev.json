@@ -1,0 +1,643 @@
+{
+  "baseline_commit": "9f3551b",
+  "adopted": "I",
+  "split": "dev",
+  "plate": "default",
+  "room": 100,
+  "velocity": 102,
+  "keys": [
+    71,
+    72,
+    74,
+    75,
+    77,
+    78,
+    80,
+    81,
+    83,
+    84,
+    86,
+    87
+  ],
+  "iowa": {
+    "keys": [
+      72,
+      81,
+      84
+    ],
+    "velocities": [
+      32,
+      76,
+      116
+    ]
+  },
+  "edges_ms": [
+    30,
+    65,
+    105,
+    160,
+    230,
+    330,
+    500,
+    700,
+    850,
+    1000,
+    1250,
+    1500
+  ],
+  "before": {
+    "grand_mae": {
+      "pitch": 7.9539,
+      "centroid": 0.216,
+      "high": 2.4768,
+      "attack": 1.3538,
+      "fall": 2.097,
+      "late": 2.198,
+      "side": 2.0196,
+      "late_side": 2.5142,
+      "balance": 4.0061,
+      "partial": 4.1346,
+      "B_oct": 0.165,
+      "relative_level": 2.5266
+    },
+    "pcd_mae_or_rms": {
+      "centroid_hz_mae": 64.5309,
+      "high_db_mae": 3.0621,
+      "side_db_mae": 0.9872,
+      "dynamic_range_db_mae": 4.8536,
+      "spectral_db": 7.3911,
+      "integrated_spectral_db": 3.8726,
+      "envelope_db": 5.0964
+    },
+    "voicing_mae_db": {
+      "lower": {
+        "h1_early": 0.6584,
+        "h1_body": 3.1636,
+        "h1_ring": 4.185,
+        "h1_late": 5.2656,
+        "h1_all": 3.4304,
+        "h2_early": 6.0793,
+        "h2_body": 6.5197,
+        "h2_ring": 5.6607,
+        "h2_late": 6.1094,
+        "h2_all": 6.0942,
+        "total_early": 0.5799,
+        "total_body": 3.1572,
+        "total_ring": 3.1266,
+        "total_late": 3.9457,
+        "total_all": 2.7355
+      },
+      "upper": {
+        "h1_early": 0.9109,
+        "h1_body": 3.3082,
+        "h1_ring": 4.9234,
+        "h1_late": 6.2458,
+        "h1_all": 4.0163,
+        "h2_early": 5.3623,
+        "h2_body": 7.5446,
+        "h2_ring": 10.5674,
+        "h2_late": 7.0484,
+        "h2_all": 7.3186,
+        "total_early": 0.6771,
+        "total_body": 2.9227,
+        "total_ring": 4.7741,
+        "total_late": 5.5923,
+        "total_all": 3.6177
+      }
+    },
+    "iowa_mae_db": {
+      "lower": {
+        "h1_early": 0.9363,
+        "h1_body": 0.57,
+        "h1_ring": 3.2834,
+        "h1_late": 4.8317,
+        "h1_all": 2.7129,
+        "h2_early": 10.6669,
+        "h2_body": 11.9362,
+        "h2_ring": 9.4839,
+        "h2_late": 6.175,
+        "h2_all": 9.0492,
+        "total_early": 0.8498,
+        "total_body": 0.4645,
+        "total_ring": 3.9625,
+        "total_late": 4.1762,
+        "total_all": 2.5553
+      },
+      "upper": {
+        "h1_early": 0.9351,
+        "h1_body": 2.0966,
+        "h1_ring": 8.1147,
+        "h1_late": 6.8852,
+        "h1_all": 4.6153,
+        "h2_early": 8.1022,
+        "h2_body": 9.5188,
+        "h2_ring": 7.5101,
+        "h2_late": 6.6515,
+        "h2_all": 7.7246,
+        "total_early": 0.7899,
+        "total_body": 2.0381,
+        "total_ring": 6.5145,
+        "total_late": 6.5155,
+        "total_all": 4.1397
+      }
+    },
+    "aftersound_mae_db": {
+      "rebound": 0.946,
+      "fundamental_rebound": 1.4952,
+      "high_early": 2.3554,
+      "fundamental_early": 1.0643,
+      "second_early": 5.0816,
+      "third_to_seventh_early": 2.7153,
+      "level_middle": 1.4379,
+      "high_middle": 2.69,
+      "fundamental_middle": 0.9755,
+      "second_middle": 4.2499,
+      "third_to_seventh_middle": 4.0101,
+      "level_late": 1.9187,
+      "high_late": 4.4116,
+      "fundamental_late": 2.0003,
+      "second_late": 3.3391,
+      "third_to_seventh_late": 2.5914
+    },
+    "impact_mae_db": {
+      "fundamental_body": 4.3302,
+      "fundamental_ring": 4.3943,
+      "fundamental_tail": 6.9394
+    }
+  },
+  "after": {
+    "grand_mae": {
+      "pitch": 8.0242,
+      "centroid": 0.2131,
+      "high": 2.4875,
+      "attack": 1.3383,
+      "fall": 1.9947,
+      "late": 2.1893,
+      "side": 2.0496,
+      "late_side": 2.3781,
+      "balance": 3.9965,
+      "partial": 4.0687,
+      "B_oct": 0.1621,
+      "relative_level": 2.5172
+    },
+    "pcd_mae_or_rms": {
+      "centroid_hz_mae": 63.9796,
+      "high_db_mae": 2.9928,
+      "side_db_mae": 0.9007,
+      "dynamic_range_db_mae": 4.8479,
+      "spectral_db": 7.3872,
+      "integrated_spectral_db": 3.8257,
+      "envelope_db": 5.0439
+    },
+    "voicing_mae_db": {
+      "lower": {
+        "h1_early": 0.5131,
+        "h1_body": 0.939,
+        "h1_ring": 2.1227,
+        "h1_late": 3.8899,
+        "h1_all": 2.1111,
+        "h2_early": 3.4659,
+        "h2_body": 3.8981,
+        "h2_ring": 5.0575,
+        "h2_late": 5.6149,
+        "h2_all": 4.6153,
+        "total_early": 0.4047,
+        "total_body": 1.0545,
+        "total_ring": 1.5768,
+        "total_late": 3.6909,
+        "total_all": 1.9309
+      },
+      "upper": {
+        "h1_early": 0.6758,
+        "h1_body": 2.6862,
+        "h1_ring": 4.5249,
+        "h1_late": 5.2677,
+        "h1_all": 3.411,
+        "h2_early": 3.4939,
+        "h2_body": 4.7148,
+        "h2_ring": 5.5869,
+        "h2_late": 4.6611,
+        "h2_all": 4.5209,
+        "total_early": 0.6248,
+        "total_body": 2.6249,
+        "total_ring": 4.2243,
+        "total_late": 4.6894,
+        "total_all": 3.1209
+      }
+    },
+    "iowa_mae_db": {
+      "lower": {
+        "h1_early": 0.9917,
+        "h1_body": 0.4201,
+        "h1_ring": 2.4642,
+        "h1_late": 4.13,
+        "h1_all": 2.2967,
+        "h2_early": 10.3866,
+        "h2_body": 11.6601,
+        "h2_ring": 9.1971,
+        "h2_late": 5.9968,
+        "h2_all": 8.8056,
+        "total_early": 0.9563,
+        "total_body": 0.773,
+        "total_ring": 3.2981,
+        "total_late": 3.5973,
+        "total_all": 2.3091
+      },
+      "upper": {
+        "h1_early": 0.8345,
+        "h1_body": 2.0158,
+        "h1_ring": 8.0697,
+        "h1_late": 6.9266,
+        "h1_all": 4.5801,
+        "h2_early": 4.362,
+        "h2_body": 6.4502,
+        "h2_ring": 5.3842,
+        "h2_late": 4.3648,
+        "h2_all": 4.9285,
+        "total_early": 0.7833,
+        "total_body": 1.8648,
+        "total_ring": 7.763,
+        "total_late": 6.942,
+        "total_all": 4.4885
+      }
+    },
+    "aftersound_mae_db": {
+      "rebound": 0.9101,
+      "fundamental_rebound": 1.8317,
+      "high_early": 2.5033,
+      "fundamental_early": 1.0453,
+      "second_early": 4.3708,
+      "third_to_seventh_early": 2.8169,
+      "level_middle": 1.0605,
+      "high_middle": 2.5078,
+      "fundamental_middle": 0.9522,
+      "second_middle": 4.3683,
+      "third_to_seventh_middle": 3.6426,
+      "level_late": 1.9482,
+      "high_late": 4.5045,
+      "fundamental_late": 1.9236,
+      "second_late": 2.7672,
+      "third_to_seventh_late": 2.6844
+    },
+    "impact_mae_db": {
+      "fundamental_body": 3.9131,
+      "fundamental_ring": 3.6365,
+      "fundamental_tail": 6.6981
+    }
+  },
+  "candidate_columns_db": [
+    "h1_all",
+    "h2_all",
+    "total_all"
+  ],
+  "candidate_mae": {
+    "A": {
+      "plath": {
+        "lower": [
+          3.4282,
+          5.0818,
+          2.7052
+        ],
+        "upper": [
+          4.0025,
+          4.6806,
+          3.5912
+        ]
+      },
+      "iowa": {
+        "lower": [
+          2.7503,
+          11.4433,
+          2.5237
+        ],
+        "upper": [
+          4.5473,
+          5.7244,
+          4.4739
+        ]
+      },
+      "partial_db": 4.0559,
+      "high_db": 2.4254,
+      "pcd_centroid_hz": 63.696
+    },
+    "B": {
+      "plath": {
+        "lower": [
+          3.427,
+          4.7066,
+          2.6818
+        ],
+        "upper": [
+          4.0058,
+          4.6919,
+          3.5854
+        ]
+      },
+      "iowa": {
+        "lower": [
+          2.7221,
+          9.7183,
+          2.5474
+        ],
+        "upper": [
+          4.5615,
+          5.4877,
+          4.4781
+        ]
+      },
+      "partial_db": 4.0986,
+      "high_db": 2.5426,
+      "pcd_centroid_hz": 64.854
+    },
+    "C": {
+      "plath": {
+        "lower": [
+          2.1307,
+          4.8569,
+          1.9488
+        ],
+        "upper": [
+          3.4509,
+          4.6045,
+          3.1522
+        ]
+      },
+      "iowa": {
+        "lower": [
+          2.2651,
+          8.8143,
+          2.28
+        ],
+        "upper": [
+          4.5445,
+          5.5607,
+          4.4625
+        ]
+      },
+      "partial_db": 4.0779,
+      "high_db": 2.4636,
+      "pcd_centroid_hz": 62.959
+    },
+    "D": {
+      "plath": {
+        "lower": [
+          2.2927,
+          4.8812,
+          2.0053
+        ],
+        "upper": [
+          3.3663,
+          4.6217,
+          3.1067
+        ]
+      },
+      "iowa": {
+        "lower": [
+          2.3852,
+          9.8352,
+          2.3653
+        ],
+        "upper": [
+          4.5414,
+          5.3747,
+          4.4202
+        ]
+      },
+      "partial_db": 4.0739,
+      "high_db": 2.4711,
+      "pcd_centroid_hz": 63.101
+    },
+    "E": {
+      "plath": {
+        "lower": [
+          2.4801,
+          5.2884,
+          1.9991
+        ],
+        "upper": [
+          3.57,
+          4.5918,
+          3.1788
+        ]
+      },
+      "iowa": {
+        "lower": [
+          2.4504,
+          12.4802,
+          2.3566
+        ],
+        "upper": [
+          4.5426,
+          5.0356,
+          4.4164
+        ]
+      },
+      "partial_db": 4.0775,
+      "high_db": 2.4911,
+      "pcd_centroid_hz": 64.147
+    },
+    "F": {
+      "plath": {
+        "lower": [
+          2.0977,
+          4.4703,
+          1.9002
+        ],
+        "upper": [
+          3.4402,
+          4.6213,
+          3.1486
+        ]
+      },
+      "iowa": {
+        "lower": [
+          2.2892,
+          8.7954,
+          2.3097
+        ],
+        "upper": [
+          4.5409,
+          4.9905,
+          4.4226
+        ]
+      },
+      "partial_db": 4.0713,
+      "high_db": 2.475,
+      "pcd_centroid_hz": 63.508
+    },
+    "G": {
+      "plath": {
+        "lower": [
+          2.0343,
+          5.173,
+          1.9721
+        ],
+        "upper": [
+          3.375,
+          4.5586,
+          3.1507
+        ]
+      },
+      "iowa": {
+        "lower": [
+          2.3309,
+          9.7253,
+          2.313
+        ],
+        "upper": [
+          5.0606,
+          5.0437,
+          4.9677
+        ]
+      },
+      "partial_db": 4.0723,
+      "high_db": 2.4745,
+      "pcd_centroid_hz": 63.106
+    },
+    "H": {
+      "plath": {
+        "lower": [
+          2.186,
+          5.1106,
+          2.0603
+        ],
+        "upper": [
+          3.3907,
+          4.5204,
+          3.1
+        ]
+      },
+      "iowa": {
+        "lower": [
+          2.3377,
+          8.8144,
+          2.3279
+        ],
+        "upper": [
+          5.4715,
+          5.0868,
+          5.339
+        ]
+      },
+      "partial_db": 4.0745,
+      "high_db": 2.4882,
+      "pcd_centroid_hz": 63.202
+    },
+    "I": {
+      "plath": {
+        "lower": [
+          2.1111,
+          4.6153,
+          1.9309
+        ],
+        "upper": [
+          3.411,
+          4.5209,
+          3.1209
+        ]
+      },
+      "iowa": {
+        "lower": [
+          2.2967,
+          8.8056,
+          2.3091
+        ],
+        "upper": [
+          4.5801,
+          4.9285,
+          4.4885
+        ]
+      },
+      "partial_db": 4.0687,
+      "high_db": 2.4875,
+      "pcd_centroid_hz": 63.98
+    },
+    "J": {
+      "plath": {
+        "lower": [
+          2.1561,
+          4.6018,
+          1.9186
+        ],
+        "upper": [
+          3.4577,
+          4.5479,
+          3.1874
+        ]
+      },
+      "iowa": {
+        "lower": [
+          2.2967,
+          8.8056,
+          2.3091
+        ],
+        "upper": [
+          4.7931,
+          4.961,
+          4.6281
+        ]
+      },
+      "partial_db": 4.0701,
+      "high_db": 2.4752,
+      "pcd_centroid_hz": 63.773
+    },
+    "K": {
+      "plath": {
+        "lower": [
+          2.0999,
+          4.9187,
+          1.9387
+        ],
+        "upper": [
+          3.4055,
+          4.5102,
+          3.1599
+        ]
+      },
+      "iowa": {
+        "lower": [
+          2.3029,
+          8.8145,
+          2.3074
+        ],
+        "upper": [
+          4.7066,
+          4.954,
+          4.5596
+        ]
+      },
+      "partial_db": 4.0776,
+      "high_db": 2.4712,
+      "pcd_centroid_hz": 63.147
+    },
+    "L": {
+      "plath": {
+        "lower": [
+          2.1099,
+          4.8657,
+          1.9397
+        ],
+        "upper": [
+          3.3978,
+          4.5201,
+          3.1496
+        ]
+      },
+      "iowa": {
+        "lower": [
+          2.3088,
+          8.8129,
+          2.322
+        ],
+        "upper": [
+          4.6503,
+          4.9149,
+          4.5354
+        ]
+      },
+      "partial_db": 4.0751,
+      "high_db": 2.4747,
+      "pcd_centroid_hz": 63.306
+    }
+  }
+}
