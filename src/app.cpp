@@ -640,6 +640,8 @@ struct Window : Canvas {
             status = L"PC・マウスの基準ベロシティ　↑ ↓ で微調整　1〜9 で強弱を選択　Shift でアクセント";
         } else if (!editing && hoverAt(Dynamics)) {
             status = L"強弱幅　手弾き・曲の次の打鍵と WAV の音量・音色に反映　1 / 64 / 127 の響きと楽譜・MIDI の値は維持";
+        } else if (!editing && hoverAt(Room)) {
+            status = L"残響　0% は室内反射なし、100% は近くで聴く響き。右に動かすとホールの余韻が広がります";
         } else if (editing) {
             if (numberEntry)
                 status = L"1〜127 を入力    Enter で確定    Esc で取消";

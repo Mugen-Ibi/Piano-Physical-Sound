@@ -154,10 +154,18 @@ class CliTest(unittest.TestCase):
         self.assertTrue(levels[1] < levels[3] < levels[5])
         self.cli("render", "units.piano", "default.wav")
         self.assertEqual((self.work / "default.wav").read_bytes(), (self.work / "width100.wav").read_bytes())
-        self.cli("render", "units.piano", "plate.wav", "--plate", "100", "--dynamics", "100")
+        self.cli("render", "units.piano", "plate.wav", "--plate", "100", "--room", "100", "--dynamics", "100")
         self.cli("render", "units.piano", "local.wav", "--dynamics", "100", "--plate", "0")
         self.assertEqual((self.work / "default.wav").read_bytes(), (self.work / "plate.wav").read_bytes())
         self.assertNotEqual((self.work / "default.wav").read_bytes(), (self.work / "local.wav").read_bytes())
+        for amount in ("0", "200"):
+            self.cli("render", "units.piano", f"room{amount}.wav", "--room", amount)
+            self.assertNotEqual((self.work / "default.wav").read_bytes(),
+                                (self.work / f"room{amount}.wav").read_bytes())
+        self.assertNotEqual((self.work / "room0.wav").read_bytes(), (self.work / "room200.wav").read_bytes())
+        for options in [("-1",), ("201",), ("0.5",), ("50", "--room", "150")]:
+            self.cli("render", "units.piano", "bad.wav", "--room", *options, reject=True)
+            self.assertFalse((self.work / "bad.wav").exists())
         for options in [("-1",), ("101",), ("2.5",), ("0", "--plate", "1")]:
             self.cli("render", "units.piano", "bad.wav", "--plate", *options, reject=True)
             self.assertFalse((self.work / "bad.wav").exists())

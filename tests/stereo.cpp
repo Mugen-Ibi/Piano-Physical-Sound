@@ -3,15 +3,21 @@
 #include <array>
 #include <cmath>
 #include <iostream>
+#include <string_view>
 #include <vector>
 
 // The signal must retain a clear mono component and a nontrivial stereo
-// component across the keyboard. Measure 20-200 ms, excluding room tails.
-int main() {
+// component across the keyboard. Measure 20-200 ms, including early reflections.
+int main(int argc, char **argv) {
+    const bool hall = argc == 2 && std::string_view(argv[1]) == "--hall";
+    if (argc != 1 && !hall)
+        return 2;
     bool ok = true;
     std::array<std::array<double, 88>, 3> reference{};
     for (int fs : {48000, 44100, 96000}) {
         piano::Piano p(fs);
+        if (hall)
+            p.setParams({1, 1, 1, 2});
         std::vector<float> audio(2 * (fs/5));
         int row = 0;
         for (int velocity : {32, 76, 116}) {

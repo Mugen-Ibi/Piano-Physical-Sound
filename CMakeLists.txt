@@ -41,6 +41,9 @@ if(BUILD_TESTING)
   add_executable(stereo_test tests/stereo.cpp)
   target_link_libraries(stereo_test PRIVATE model)
   add_test(NAME stereo COMMAND stereo_test)
+  add_test(NAME stereo_hall COMMAND stereo_test --hall)
+  add_executable(room_test tests/room.cpp)
+  add_test(NAME room COMMAND room_test)
   add_executable(expression_test tests/expression.cpp)
   target_link_libraries(expression_test PRIVATE model)
   add_test(NAME expression COMMAND expression_test)
@@ -67,5 +70,5 @@ install(FILES tools/acoustics.py tools/attack.py tools/evolution.py tools/onset.
               tools/velocity.py tools/audition.html tools/moonlight.py tools/moonlight_audit.py
               tools/build_plate.ps1 tools/bake_board.py tools/grand.py tools/reference_d.py
               tools/ensemble.py tools/grand_listen.py tools/dampers.py tools/aftersound.py tools/impact.py
-              tools/wound.py tools/spatial.py tools/carry.py tools/halo.py DESTINATION tools)
+              tools/wound.py tools/spatial.py tools/carry.py tools/halo.py tools/room.py DESTINATION tools)
 install(FILES README.md CMakeLists.txt DESTINATION .)

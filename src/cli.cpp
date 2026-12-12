@@ -82,7 +82,7 @@ int wmain(int argc, wchar_t **argv) {
         std::wstring cmd = argc > 1 ? argv[1] : L"";
         Params settings;
         if (cmd == L"render" || cmd == L"analyze" || cmd == L"play" || cmd == L"tone") {
-            bool dynamics = false, plate = false;
+            bool dynamics = false, plate = false, room = false;
             int required = cmd == L"tone" ? 6 : cmd == L"render" ? 4 : 3;
             while (argc >= required + 2) {
                 std::wstring_view option(argv[argc - 2]);
@@ -93,8 +93,11 @@ int wmain(int argc, wchar_t **argv) {
                 } else if (option == L"--plate" && !plate && percent >= 0 && percent <= 100) {
                     settings.plate = percent / 100.f;
                     plate = true;
+                } else if (option == L"--room" && !room && percent >= 0 && percent <= 200) {
+                    settings.room = percent / 100.f;
+                    room = true;
                 } else {
-                    throw std::runtime_error("Use --dynamics 60..140 and --plate 0..100 at most once each");
+                    throw std::runtime_error("Use --dynamics 60..140, --plate 0..100, --room 0..200 at most once each");
                 }
                 argc -= 2;
             }
@@ -162,7 +165,7 @@ int wmain(int argc, wchar_t **argv) {
                      "atelier velocity input output.piano|output.mid NOTE=VELOCITY [NOTE=VELOCITY ...]\n"
                      "atelier render input output.wav\natelier midi input output.mid\n"
                      "atelier tone MIDI VELOCITY SECONDS output.wav\n"
-                     "render/analyze/play/tone accept --dynamics 60..140 and --plate 0..100 (default 100)\n";
+                     "render/analyze/play/tone accept --dynamics 60..140, --plate 0..100, --room 0..200 (default 100)\n";
         return cmd == L"--help" ? 0 : 2;
     } catch (const std::exception &e) {
         std::cerr << "atelier: " << e.what() << "\n";

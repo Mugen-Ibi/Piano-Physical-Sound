@@ -49,7 +49,8 @@ void report(piano::Host& host, int voices, double cpu) {
 int main(int argc, char** argv) try {
     bool standard = argc > 1 && std::string(argv[1]) == "--standard";
     bool soak = argc > 1 && std::string(argv[1]) == "--soak";
-    bool partial = argc > 1 && std::string(argv[1]) == "--half-pedal";
+    bool hall = argc > 1 && std::string(argv[1]) == "--hall";
+    bool partial = hall || (argc > 1 && std::string(argv[1]) == "--half-pedal");
     auto devices = piano::Host::devices();
     std::cout << "{\"outputs\":" << devices.size() - 1 << ",\"inputs\":" << piano::Host::midiInputs().size()
               << "}\n";
@@ -122,6 +123,8 @@ int main(int argc, char** argv) try {
 
     for (int count : {8, 32, 88}) {
         host.start({}, !standard, true);
+        if (hall)
+            host.params({1, 1, 1, 2});
         auto start = std::chrono::steady_clock::now();
         double cpu = processTime();
         host.cc(64, partial ? 64 : 127);

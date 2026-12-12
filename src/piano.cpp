@@ -1,5 +1,6 @@
 #include "piano.h"
 #include "radiation.h"
+#include "room.h"
 #include "strings.h"
 #include <Windows.h>
 #include <algorithm>
@@ -172,69 +173,6 @@ struct Pickup {
         right = mid - width;
     }
 };
-struct Delay {
-    std::vector<float> data;
-    size_t pos = 0;
-    float low = 0, alpha = .58f;
-    float residual = 0, history = 0;
-    // Calibrated lengths are in 48 kHz samples. A first-order all-pass
-    // interpolates the fractional delay without damping the feedback loop.
-    void tune(int samples, int rate) {
-        const double total = samples * (double(rate) / 48000);
-        const auto whole = size_t(total + .5) - 1;
-        const double d = total - whole; // 0.5 to 1.5 samples
-        residual = float((1 - d) / (1 + d));
-        data.resize(whole);
-    }
-    float tap() {
-        const float x = data[pos];
-        const float value = residual * x + history;
-        history = x - residual * value;
-        return value;
-    }
-    void reset() {
-        pos = 0;
-        low = history = 0;
-        std::fill(data.begin(), data.end(), 0.f);
-    }
-    float read() {
-        low += alpha * (tap() - low);
-        return low;
-    }
-    void write(float a) {
-        data[pos] = a;
-        if (++pos == data.size())
-            pos = 0;
-    }
-    float scatter(float x, float k) {
-        float y = tap() - k * x;
-        write(x + k * y);
-        return y;
-    }
-};
-struct Room {
-    std::array<Delay, 8> paths;
-    explicit Room(int rate) {
-        int i = 0;
-        // Keep (1 - alpha) / alpha, the group delay at DC in samples,
-        // proportional to sample rate so the wall paths retain their length.
-        for (auto &d : paths)
-            d.alpha = .58f / (.58f + .42f * rate / 48000.f);
-        for (int samples : {821, 1026, 1282, 1537, 1794, 2004, 2286, 2549})
-            paths[i++].tune(samples, rate);
-    }
-    void process(float &l, float &r, float send) {
-        float a[8], sumAll = 0;
-        for (int i = 0; i < 8; ++i) {
-            a[i] = paths[i].read();
-            sumAll += a[i];
-        }
-        for (int i = 0; i < 8; ++i)
-            paths[i].write(((i & 1) ? r : l) * ((i & 2) ? 1.f : -1.f) + .753f * (.25f * sumAll - a[i]));
-        l += send * .086f * (a[0] + a[3] - a[5] + a[6]);
-        r += send * .086f * (a[1] - a[2] + a[4] + a[7]);
-    }
-};
 float bounded(float v, float lo, float hi) {
     return std::isfinite(v) ? std::clamp(v, lo, hi) : 1.f;
 }
@@ -320,8 +258,7 @@ struct Piano::Model {
         for (auto &bank : sympathetic)
             for (auto &p : bank)
                 p.x = p.v = _mm_setzero_ps();
-        for (auto &d : room.paths)
-            d.reset();
+        room.reset();
         pedal = soft = sost = noise = knock = lp = slow = dcL = dcR = 0;
         pedalImpulse = pedalBody = felt = keybed = railDepth = railSpeed = 0;
         returnKick = returnThump = 0;
@@ -450,7 +387,7 @@ struct Piano::Model {
             dcR += dt * 175 * (right - dcR);
             left -= dcL;
             right -= dcR;
-            room.process(left, right, 1.30f * returnLevel);
+            room.process(left, right, returnLevel);
             pickup.project(left, right);
             // Near-field path. Sending the impact through the diffuse
             // room produced an excessive 1 kHz tail at 60–120 ms.
