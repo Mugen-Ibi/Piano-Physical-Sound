@@ -35,6 +35,9 @@ if(BUILD_TESTING)
   add_executable(coupling_test tests/coupling.cpp)
   target_link_libraries(coupling_test PRIVATE model)
   add_test(NAME coupling COMMAND coupling_test)
+  add_executable(sustain_test tests/sustain.cpp)
+  target_link_libraries(sustain_test PRIVATE model)
+  add_test(NAME sustain COMMAND sustain_test)
   add_executable(stereo_test tests/stereo.cpp)
   target_link_libraries(stereo_test PRIVATE model)
   add_test(NAME stereo COMMAND stereo_test)
@@ -64,5 +67,5 @@ install(FILES tools/acoustics.py tools/attack.py tools/evolution.py tools/onset.
               tools/velocity.py tools/audition.html tools/moonlight.py tools/moonlight_audit.py
               tools/build_plate.ps1 tools/bake_board.py tools/grand.py tools/reference_d.py
               tools/ensemble.py tools/grand_listen.py tools/dampers.py tools/aftersound.py tools/impact.py
-              tools/wound.py tools/spatial.py DESTINATION tools)
+              tools/wound.py tools/spatial.py tools/carry.py tools/halo.py DESTINATION tools)
 install(FILES README.md CMakeLists.txt DESTINATION .)

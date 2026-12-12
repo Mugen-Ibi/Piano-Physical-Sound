@@ -17,6 +17,9 @@ class Piano {
     void setParams(const Params &);
     void noteOn(int midi, int velocity);
     void noteOff(int midi);
+    // Measurement only. Instantly arrest one group of strings under an
+    // open pedal, leaving the other strings and the soundboard ringing.
+    void stopCourse(int midi);
     void control(int cc, int value);
     void render(float *interleavedStereo, int frames);
 };

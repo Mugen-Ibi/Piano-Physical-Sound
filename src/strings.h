@@ -8,6 +8,7 @@
 namespace piano::physics {
 // Keep the helpers local to each CPU target, even when link order changes.
 constexpr float pi = std::numbers::pi_v<float>;
+constexpr int firstUndamped = 89;
 static inline float unit(float v) {
     return std::clamp(v, 0.f, 1.f);
 }
@@ -46,15 +47,34 @@ struct Damper {
     bool raised() const { return held || latched || alwaysOpen; }
 };
 
+// Common motion and the difference between the two bridges. The local
+// term makes it possible to exclude a course from its own receiver force.
+struct BridgeField {
+    static constexpr int frames = 64;
+    using Buffer = std::array<float, frames>;
+    Buffer common{}, contrast{}, contact{};
+    std::array<Buffer, 88> local{};
+    void reset(int n) {
+        std::fill_n(common.begin(), n, 0.f);
+        std::fill_n(contrast.begin(), n, 0.f);
+        std::fill_n(contact.begin(), n, 0.f);
+        for (auto &row : local)
+            std::fill_n(row.begin(), n, 0.f);
+    }
+};
+
 // Chosen once on construction. Physical parameters and event processing
 // remain shared between the two CPU implementations.
 struct Strings {
     std::array<Damper, 88> dampers{};
+    BridgeField bridge{};
     virtual ~Strings() = default;
     virtual void reset() = 0;
+    virtual void stopCourse(int key) = 0;
     virtual float strike(int key, float velocity, float soft, float brightness) = 0;
     // One value per sample, shared with the passive resonators. All four
     // output buffers (l, r and both bridges) must start at zero.
+    // Each call processes at most BridgeField::frames samples.
     virtual void block(float *l, float *r, int n, const float *lift, float *bass, float *longBridge) = 0;
 };
 std::unique_ptr<Strings> makeSSE(int rate);

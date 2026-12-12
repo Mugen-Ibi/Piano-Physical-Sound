@@ -13,7 +13,7 @@
 namespace piano {
 namespace {
 using namespace physics;
-constexpr int quantum = 64;
+constexpr int quantum = BridgeField::frames;
 // The solver runs once per instrument design. No file, CUDA context,
 // device transfer or allocation is needed on the audio thread.
 constexpr int plateMatrix[] = {
@@ -60,10 +60,14 @@ struct Passive {
             float f = partial(fundamental(k), stiffness(k), n);
             if (f > 16000)
                 break;
-            float a = std::exp(-(.77f + f * .0011f + .031f * n) * dt);
+            float a = std::exp(-(0.625f + f * 0.0004f + 0.014f * n) * dt);
             c.m128_f32[lane] = a * std::cos(2 * pi * f * dt);
             s.m128_f32[lane] = a * std::sin(2 * pi * f * dt);
-            drive.m128_f32[lane] = dt * .78f / std::pow(float(n), .71f);
+            const float notch = std::log2(f / 172.f) / .51f;
+            const float peak = std::log2(f / 640.f) / .85f;
+            drive.m128_f32[lane] = (1 - .29f * std::exp(-.5f * notch * notch))
+                                 * dt * 1.56f / std::pow(float(n), .65f)
+                                 * (1 + .27f * std::exp(-.5f * std::pow(peak, 2.f)));
         }
     }
     bool silent() const {
@@ -333,7 +337,7 @@ struct Piano::Model {
         plateLevel = params.plate;
     }
     void block(float *out, int n) {
-        float l[quantum]{}, r[quantum]{}, sym[quantum]{};
+        float l[quantum]{}, r[quantum]{}, sym[quantum]{}, symBass[quantum]{};
         float bass[quantum]{}, longBridge[quantum]{};
         float lift[quantum], mechanical[quantum];
         bool railActive = false;
@@ -354,6 +358,16 @@ struct Piano::Model {
             mechanical[i] = speed * dt * (railSpeed < 0 ? .0060f : .0045f) * (.24f + .76f * unit(speed / 75));
         }
         strings->block(l, r, n, lift, bass, longBridge);
+        int openCourses = 0;
+        for (const auto &key : strings->dampers)
+            openCourses += !key.alwaysOpen && key.raised();
+        // Scale the distributed hammer impulse with the fraction of
+        // dampers lifted. An isolated held key retains pitch selectivity.
+        const float opening = openCourses / float(firstUndamped - 21);
+        for (int i = 0; i < n; ++i) {
+            const float area = mix(opening, 1.f, lift[i]);
+            strings->bridge.contact[i] *= .036f * area;
+        }
         // Project bridge motion onto the passive strings without creating
         // a feedback loop through the output transfer function.
         // The drop in Q at damper contact is continuous for partial pedal positions.
@@ -363,13 +377,21 @@ struct Piano::Model {
             auto &bank = sympathetic[k];
             if (!free && !railActive && bank[0].silent() && bank[1].silent())
                 continue;
-            const float location = ease((k - 14.f) / 16.f);
+            const float location = 1 - ease((k - 14.f) / 16.f);
+            const float position = 2 * location - 1;
+            const auto &bridge = strings->bridge;
             for (int i = 0; i < n; ++i) {
                 float raised = free ? 1.f : lift[i];
                 V damp = _mm_set1_ps(1 - (1 - raised) * (1 - raised) * 48 * dt);
-                float local = mix(bass[i], longBridge[i], location);
-                V force = _mm_set1_ps(raised * (.39f * (l[i] + r[i]) + .37f * local));
-                sym[i] += sum(_mm_add_ps(bank[0].next(force, damp), bank[1].next(force, damp)));
+                const float own = bridge.local[k][i];
+                const float remote = bridge.common[i] - own;
+                const float gradient = bridge.contrast[i] - position * own;
+                // Account separately for unresolved modes of this course.
+                V force = _mm_set1_ps(raised * (bridge.contact[i] + remote
+                                              + .18f * position * gradient + .385f * own));
+                const float pressure = sum(_mm_add_ps(bank[0].next(force, damp), bank[1].next(force, damp)));
+                sym[i] += pressure;
+                symBass[i] += location * pressure;
             }
         }
         for (int i = 0; i < n; ++i) {
@@ -416,7 +438,8 @@ struct Piano::Model {
             float lateral = flexure[3].scatter(flexure[2].scatter(.5f * (l[i] - r[i]), .57f), -.66f);
             float width = 1.11f * lateral + .16f * side + .214f * field + sum(boxSide);
             float plateL, plateR;
-            radiation.tick(bass[i], longBridge[i] + .18f * action + .22f * symLevel * sym[i], plateL, plateR);
+            radiation.tick(bass[i] + .22f * symLevel * symBass[i],
+                           longBridge[i] + .18f * action + .22f * symLevel * (sym[i] - symBass[i]), plateL, plateR);
             float plateMid = .5f * (plateL + plateR);
             float plateSide = .5f * (plateL - plateR);
             plateLevel += dt * 240 * (params.plate - plateLevel);
@@ -521,6 +544,15 @@ void Piano::noteOff(int k) {
         m->returnKick = std::min(.012f, m->returnKick + pulse);
         key.held = false;
     }
+}
+void Piano::stopCourse(int midi) {
+    if (midi < 21 || midi > 108)
+        return;
+    const int index = midi - 21;
+    m->strings->stopCourse(index);
+    m->releaseStrength[index] = 0;
+    for (auto &p : m->sympathetic[index])
+        p.x = p.v = _mm_setzero_ps();
 }
 void Piano::control(int cc, int value) {
     float u = unit(value / 127.f);

@@ -227,7 +227,7 @@ struct Key {
     std::array<float, 128> speeds{};
     std::array<Group, 96 / lanes> g{};
     int count{}, strings{}, midi{};
-    float dt{}, mass{}, hardness{}, power{}, dtInvMass{}, pan{}, dampRate{}, treble{}, hysteresis{};
+    float dt{}, mass{}, hardness{}, power{}, dtInvMass{}, pan{}, dampRate{}, treble{}, hysteresis{}, contactGain{};
     // Broad, short-lived response near the first transverse mode.
     float ax{}, av{}, ac{}, as{}, attackPickup{}, extraLoss{}, stretchGain{};
     float xh{}, vh{}, stiffnessN{}, compression{}, compliance{}, pedalLoss{}, quiet{}, across{};
@@ -244,12 +244,16 @@ struct Key {
         dt = 1 / rate;
         float f = fundamental(k), b = stiffness(k), t = (k - 21) / 87.f;
         strings = k < 29 ? 1 : k < firstTrichord ? 2 : 3;
-        damperState->alwaysOpen = k >= 89;
+        damperState->alwaysOpen = k >= firstUndamped;
         // The short treble wires approach the right side of the player.
         // Compensate for energy shared with the central frame and plate.
         pan = (t - .32f) * .41f + .19f * ease((k - 59.f) / 29.f);
         pan += .023f * ease((k - 68.f) / 20.f) - .074f * (1 - ease((k - 34.f) / 21.f));
         bassShare = 1 - ease((k - 35.f) / 16.f);
+        // Empirical transmission of broadband hammer load across the
+        // bridge transition and into the much shorter treble strings.
+        contactGain = 1 - ease((k - 63.f) / 20.f);
+        contactGain *= 1 - .52f * ease((k - 32.f) / 13.f) * (1 - ease((k - 53.f) / 10.f));
         treble = unit((k - 62.f) / 10.f);
         hysteresis = mix(.12f, .03f, treble);
         mass = mix(.012f, .0037f, t) * (1 - .6f * treble);
@@ -702,8 +706,11 @@ struct Key {
         }
         return force;
     }
-    template <int S, bool impact, bool open = false> float step(float damper) {
-        V force = splat(impact ? hammer<S>() : 0.f);
+    template <int S, bool impact, bool open = false> float step(float damper, float &load) {
+        const float push = impact ? hammer<S>() : 0.f;
+        if constexpr (impact)
+            load += push * contactGain;
+        V force = splat(push);
         V out = zero(), y = out, lateral = out, drive = out;
         V freeDecay = splat(1 - (damper - pedalLoss));
         for (int i = 0; i < count; ++i) {
@@ -790,8 +797,10 @@ struct Key {
         bridgeDrive = sum(drive) + separate;
         return sum(out) + separate;
     }
-    template <int S> void run(float *l, float *r, int frames, const float *lift, float *bass, float *longBridge) {
+    template <int S> void run(float *l, float *r, int frames, const float *lift, float *bass, float *longBridge,
+                             BridgeField &field) {
         const bool supported = damperState->raised();
+        const float position = 2 * bassShare - 1;
         for (int i = 0; i < frames; ++i) {
             // Key and rail independently support the damper. On release it
             // falls onto whichever support is higher. No reset on repedal.
@@ -821,14 +830,21 @@ struct Key {
             }
             float loss = pedalLoss + extraLoss;
             extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * (1 - .78f * dt);
-            float a = contact ? step<S, true>(loss)
-                              : (loss == 0 ? step<S, false, true>(0) : step<S, false>(loss));
+            float a = contact ? step<S, true>(loss, field.contact[i])
+                              : (loss == 0 ? step<S, false, true>(0, field.contact[i])
+                                           : step<S, false>(loss, field.contact[i]));
             float travel = std::abs(lane(g[0].x[S-1], 0)) + .5f * std::abs(lane(g[0].x[S-1], 1));
             motion += (travel - motion) * (90 * dt);
             l[i] += a * (1 - pan) + across;
             r[i] += a * (1 + pan) - across;
             bass[i] += bridgeDrive * bassShare;
             longBridge[i] += bridgeDrive * (1 - bassShare);
+            // Project the motion at the source, before dispersion on the
+            // path to the listener. No room or passive signal feeds back.
+            const float load = .70f * a + .30f * bridgeDrive;
+            field.common[i] += load;
+            field.contrast[i] += position * load;
+            field.local[midi - 21][i] = load;
             quiet = std::abs(a) + std::abs(across) < .0000005f ? quiet + dt : 0;
             if (--life <= 0 || quiet > .12f)
                 break;
@@ -863,6 +879,9 @@ struct Bank final : Strings {
         for (auto &d : delay)
             d = _mm_setzero_ps();
     }
+    void stopCourse(int key) override {
+        keys[key].reset();
+    }
     float strike(int key, float velocity, float soft, float brightness) override {
         return keys[key].strike(velocity, soft, brightness);
     }
@@ -883,6 +902,7 @@ struct Bank final : Strings {
         }
     }
     void block(float *l, float *r, int n, const float *lift, float *bass, float *longBridge) override {
+        bridge.reset(n);
         for (auto &key : keys) {
             // At this point only single and double courses have accumulated.
             // Process the tail even when every bass key has gone quiet.
@@ -891,13 +911,13 @@ struct Bank final : Strings {
             if (key.life > 0) {
                 switch (key.strings) {
                 case 1:
-                    key.run<1>(l, r, n, lift, bass, longBridge);
+                    key.run<1>(l, r, n, lift, bass, longBridge, bridge);
                     break;
                 case 2:
-                    key.run<2>(l, r, n, lift, bass, longBridge);
+                    key.run<2>(l, r, n, lift, bass, longBridge, bridge);
                     break;
                 default:
-                    key.run<3>(l, r, n, lift, bass, longBridge);
+                    key.run<3>(l, r, n, lift, bass, longBridge, bridge);
                     break;
                 }
             }
