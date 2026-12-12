@@ -145,6 +145,26 @@ int main() try {
         std::cout << "{\"rate\":" << rate << ",\"sum_13_15_db\":" << axial
                   << ",\"wound_h8_db\":" << node << "}\n";
         require(axial > -25 && axial < -5 && node < -24 && node > -50, "wound bass spectrum");
+        // In middle C, f6 + f7 is well below the stiff thirteenth partial.
+        // Inspect the attack and the aftersound, with different block sizes.
+        auto middle = [&](int velocity, int block) {
+            q.reset();
+            q.noteOn(60, velocity);
+            return take(q, rate, block);
+        };
+        auto forte = middle(102, 137);
+        require(forte == middle(102, 64), "middle register reset or block size");
+        auto mixed = [&](const Audio &a, int begin, int end) {
+            using namespace piano::physics;
+            double hz = partial(fundamental(60), stiffness(60), 6) + partial(fundamental(60), stiffness(60), 7);
+            return bandShare(a, rate, begin, end, hz - 9, hz + 9);
+        };
+        double early = mixed(forte, 50, 350), late = mixed(forte, 380, 850);
+        double soft = mixed(middle(48, 37), 50, 350);
+        std::cout << "{\"rate\":" << rate << ",\"sum_6_7_db\":" << early << ",\"late_sum_6_7_db\":" << late
+                  << ",\"soft_sum_6_7_db\":" << soft << "}\n";
+        require(early > -48 && early < -29 && late > -54 && late < -31 && soft < early - 6,
+                "middle register strain response");
         double knock = 0, sustain = 0;
         for (int key : {93, 96, 101, 104, 108}) {
             q.reset();
