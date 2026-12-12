@@ -63,5 +63,5 @@ install(FILES tools/acoustics.py tools/attack.py tools/evolution.py tools/onset.
               tools/paired.py tools/instruments.py tools/treble.py tools/masked.py tools/longitudinal.py
               tools/velocity.py tools/audition.html tools/moonlight.py tools/moonlight_audit.py
               tools/build_plate.ps1 tools/bake_board.py tools/grand.py tools/reference_d.py
-              tools/ensemble.py tools/grand_listen.py tools/dampers.py DESTINATION tools)
+              tools/ensemble.py tools/grand_listen.py tools/dampers.py tools/aftersound.py DESTINATION tools)
 install(FILES README.md CMakeLists.txt DESTINATION .)

@@ -237,6 +237,8 @@ struct Key {
         treble = unit((k - 62.f) / 10.f);
         hysteresis = mix(.12f, .03f, treble);
         mass = mix(.012f, .0037f, t) * (1 - .6f * treble);
+        // Smooth transition between the long unisons and the short treble.
+        float middleRegister = ease((k - 55.f) / 6.f) * (1 - ease((k - 70.f) / 8.f));
         float bassK = curve(k, {57.f, 94.f, 172.f, 276.f, 490.f, 800.f, 1600.f, 3500.f, 5000.f});
         hardness = std::exp(mix(std::log(bassK), std::log(130.f * std::pow(f / 1000.f, 1.35f)), treble));
         hardness *= curve(k, {1.44f, 1.68f, 1.76f, 1.46f, 1.08f, 1.f, 1.f, 1.f, 1.f});
@@ -250,12 +252,19 @@ struct Key {
         // Wound strings take longer to arrest than the lighter plain wires.
         dampRate = dt * (4.6f + 4.f * ease((k - 24.f) / 10.f) + 21.f * ease((k - 38.f) / 19.f) +
                          21.f * ease((k - 43.f) / 21.f));
-        excursionScale = 200.f / f;
+        // Grade the change from wedge contact to a flat cushion. The
+        // coefficient converts string excursion to relative felt clearance.
+        dampRate *= 1 - .37f * ease((k - 55.f) / 9.f);
+        float cushion = ease((k - 63.f) / 7.f);
+        excursionScale = (200.f + 85.f * ease((k - 55.f) / 6.f) * (2 * cushion - 1)) / f;
         fallStep = dt / mix(.025f, .013f, t);
         float detune = curve(k, {.47f, 1.63f, 1.10f, 1.02f, 1.06f, .29f, .13f, .06f, .05f}) *
                        (1 + .09f * std::sin(1.73f * k));
+        detune *= 1 - .15f * middleRegister;
         detune *= .68f + .32f * ease((k - 41.f) / 12.f);
         float point = .137f - .051f * t * t;
+        // Move the contact node off the eighth partial near middle C.
+        point -= .0047f * ease((k - 53.f) / 8.f) * (1 - ease((k - 71.f) / 12.f));
         float trim = curve(k, {.146f, .183f, .186f, .225f, .265f, .23f, .21f, .163f, .14f});
         // Additional loss through the bridge for motion normal to the board.
         float normal = curve(k, {0.f, .18f, .34f, .63f, 2.35f, 3.26f, .39f, 1.64f, 3.12f});
@@ -272,6 +281,7 @@ struct Key {
             voicing -= 1.1f;
         if (k == 92 || k == 104)
             voicing += 1.1f;
+        voicing -= 1.15f * ease((k - 50.f) / 10.f) * (1 - ease((k - 65.f) / 6.f));
         trim *= std::exp2(voicing / 6.0206f);
         axial.init(k, f, b, length, tension, strings, trim, dt);
         for (int n = 1; n <= 96; ++n) {
@@ -289,6 +299,8 @@ struct Key {
             count = (n + lanes - 1) / lanes;
             float width = (.004f + .004f * treble) / length;
             float first = n == 1 ? pooled : std::min(pooled, .152f);
+            if (n == 1)
+                first *= 1 + .2f * ease((k - 44.f) / 8.f) * (1 - ease((k - 57.f) / 10.f));
             float cross = first + (.28f - first) * unit((fn - 950.f) / 1600.f) * unit((n - 1.f) / 6.f);
             // Higher-order bending motion is less efficiently coupled to the bridge.
             float uppers = unit((n - 1.f) / 4.f) * unit((k - 24.f) / 8.f) * unit((76.f - k) / 12.f);
@@ -323,6 +335,10 @@ struct Key {
             bridge *= 1 - .46f * ease((k - 26.f) / 16.f) * (1 - ease((k - 67.f) / 7.f));
             bridge += 3.5f * shortWire + 2.2f * shortWire * (1 - ease((k - 84.f) / 4.f));
             loss += .52f * shortWire;
+            if (n == 1)
+                bridge *= 1 - .1f * middleRegister;
+            if (n >= 3)
+                loss += .49f * middleRegister;
             if (strings == 1) {
                 loss += .55f * bridge;
                 bridge *= .45f;
@@ -335,12 +351,24 @@ struct Key {
             float separation = curve(k, {1.f, 1.f, 1.f, 1.f, 1.84f, 1.89f, 1.15f, 1.31f, 1.4f}) *
                                (1 + .046f * std::sin(k * 1.13f));
             if (n == 1) {
+                // A pair of lateral modes accounts for the deeper envelope
+                // minimum followed by a recovery in the lower treble.
+                fraction *= 1 - .1f * middleRegister;
+                float pair = ease((k - 69.f) / 3.f) * (1 - ease((k - 82.f) / 6.f));
+                float zone = ease((k - 76.f) / 4.f);
+                fraction = mix(fraction, mix(.32f, .42f, zone), pair);
+                separation = mix(separation, mix(1.55f, 1.04f, zone), pair);
                 float center = curve(k, {.2f, .26f, .37f, .51f, .75f, .56f, 1.78f, 1.62f, 1.62f});
                 split = mix(split, center + fraction * separation, unit((k - 42.f) / 20.f));
+                split -= (.43f + .26f * ease((k - 63.f) / 9.f)) * middleRegister;
             }
             float slowRate = curve(k, {.23f, .21f, .29f, .402f, .76f, .96f, 1.23f, 1.05f, 1.03f});
             slowRate += .115f * midrange + .43f * highMode;
             slowRate += .64f * shortWire + .47f * ease((k - 68.f) / 10.f) * (1 - ease((k - 80.f) / 6.f));
+            if (n >= 3)
+                slowRate += .49f * middleRegister;
+            if (n == 1)
+                slowRate *= 1 - .4f * middleRegister;
             float hr = std::exp(-dt * ((slowRate + .115f * waistLoss + .142f * centerLoss) *
                                            (1 - .12f * uppers - .20f * ring) +
                                        .00029f * (fn - f)));
@@ -405,6 +433,17 @@ struct Key {
             const float shoulder = (.46f + 1.08f * shortString) * upper * unit(n - 1.f);
             const float stop = .56f * ease((fn - 5560.f) / 1450.f) * (1 - shortString);
             lane(z.pickup, i) *= 1 + shoulder - stop;
+            // Empirical bridge transmission. Keep upper partials in the
+            // attack while their energy decays faster than the fundamental.
+            float presence = ease((fn - 1800.f) / 400.f) * (1 - ease((fn - 2700.f) / 720.f));
+            lane(z.pickup, i) *= 1 + .32f * presence * ease((n - 3.f) / 2.f) *
+                                           ease((k - 39.f) / 8.f) * (1 - ease((k - 72.f) / 8.f));
+            float second = ease((k - 40.f) / 8.f) * (1 - ease((k - 56.f) / 6.f));
+            float lower = ease((k - 48.f) / 8.f) * (1 - ease((k - 64.f) / 7.f));
+            if (n == 2)
+                lane(z.pickup, i) *= 1 - .12f * second;
+            if (n == 3 || n == 4)
+                lane(z.pickup, i) *= 1 - .22f * lower;
             float pickup = lane(z.pickup, i);
             // The distributed plate replaces part of the local pickup. Undo
             // its smooth coloration and part of the upper-frequency rolloff
@@ -497,6 +536,10 @@ struct Key {
         exponent += .18f * ease((velocity - 116.f) / 11.f) - .43f * ease((32.f - velocity) / 31.f);
         exponent += curve(midi, {.03f, .68f, 1.04f, .84f, .77f, .85f, .44f, .3f, .2f}) *
                     (.84f + .16f * ease((velocity - 66.f) / 34.f));
+        // Increase transmission at intermediate touch without changing
+        // either end of the dynamic range or recolouring held notes.
+        exponent += .29f * ease((midi - 54.f) / 10.f) * (1 - ease((midi - 71.f) / 8.f)) *
+                    ease((velocity - 25.f) / 38.f) * (1 - ease((velocity - 76.f) / 28.f));
         targetTransmission = std::exp2(exponent - .65f * soft) - 1;
         if (life) {
             // A soft restrike cannot recolour all of a still-ringing forte.
