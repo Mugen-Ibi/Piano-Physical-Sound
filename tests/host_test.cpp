@@ -49,6 +49,7 @@ void report(piano::Host& host, int voices, double cpu) {
 int main(int argc, char** argv) try {
     bool standard = argc > 1 && std::string(argv[1]) == "--standard";
     bool soak = argc > 1 && std::string(argv[1]) == "--soak";
+    bool partial = argc > 1 && std::string(argv[1]) == "--half-pedal";
     auto devices = piano::Host::devices();
     std::cout << "{\"outputs\":" << devices.size() - 1 << ",\"inputs\":" << piano::Host::midiInputs().size()
               << "}\n";
@@ -123,9 +124,19 @@ int main(int argc, char** argv) try {
         host.start({}, !standard, true);
         auto start = std::chrono::steady_clock::now();
         double cpu = processTime();
-        host.cc(64, 127);
+        host.cc(64, partial ? 64 : 127);
         for (int i = 0; i < count; ++i) host.note(21 + (37 * i) % 88, 82);
-        for (int i = 0; i < (soak ? 600 : 120); ++i) {
+        if (partial) {
+            std::this_thread::sleep_for(120ms);
+            for (int i = 0; i < count; ++i) host.note(21 + (37 * i) % 88, 0);
+        }
+        for (int i = 0; i < (soak || partial ? 600 : 120); ++i) {
+            if (partial) {
+                // Keep at most four keys down while the other strings decay,
+                // grazing the felt as the rail moves between CC64 60 and 84.
+                host.cc(64, 60 + std::abs(i % 48 - 24));
+                if (i >= 4) host.note(21 + (37 * ((i - 4) % count)) % 88, 0);
+            }
             host.note(21 + (37 * (i % count)) % 88, 72 + i % 31);
             std::this_thread::sleep_for(16ms);
         }

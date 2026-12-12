@@ -1,8 +1,10 @@
 #include "piano.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -72,10 +74,93 @@ Samples sequence(Piano &p, int block, bool extra) {
     run(1100);
     return x;
 }
+struct Decay {
+    double early, middle, late;
+};
+Decay termination(Piano &p, int midi, int depth) {
+    p.reset();
+    p.control(64, depth);
+    play(p, 100);
+    p.noteOn(midi, 76);
+    play(p, 850);
+    double held = level(play(p, 100));
+    p.noteOff(midi);
+    play(p, 50);
+    double early = level(play(p, 100)) - held;
+    play(p, 150);
+    double middle = level(play(p, 100)) - held;
+    play(p, 300);
+    double late = level(play(p, 100)) - held;
+    return {early, middle, late};
+}
+
+// Optional slow diagnostic. Check whether the velocity order survives the
+// nonlinear contact, and count local decreases between adjacent pedal depths.
+void sweep(Piano &p) {
+    constexpr int depths[]{0, 20, 30, 40, 45, 50, 55, 60, 62, 64, 66, 68, 70, 72, 76, 80, 84, 88, 92, 96, 104, 127};
+    struct Window {
+        double velocityStep = 180, pedalStep = 180;
+        int dips = 0;
+    };
+    std::array<Window, 2> windows{};
+    int strikes = 0;
+    for (int key : {24, 33, 43, 48, 55, 60, 62, 69, 75, 82, 88}) {
+        std::array<std::array<double, 2>, std::size(depths)> previous{};
+        for (int v : {24, 50, 76, 100, 127}) {
+            for (size_t i = 0; i < previous.size(); ++i) {
+                p.reset();
+                p.control(64, depths[i]);
+                play(p, 70);
+                p.noteOn(key, v);
+                play(p, 170);
+                p.noteOff(key);
+                play(p, 70);
+                double early = level(play(p, 190));
+                play(p, 280);
+                std::array<double, 2> values{early, level(play(p, 200))};
+                for (size_t j = 0; j < windows.size(); ++j) {
+                    auto &w = windows[j];
+                    if (v != 24)
+                        w.velocityStep = std::min(w.velocityStep, values[j] - previous[i][j]);
+                    if (i) {
+                        double delta = values[j] - previous[i - 1][j];
+                        w.pedalStep = std::min(w.pedalStep, delta);
+                        w.dips += delta < -.5;
+                    }
+                }
+                previous[i] = values;
+                ++strikes;
+            }
+        }
+    }
+    for (size_t j = 0; j < windows.size(); ++j) {
+        auto w = windows[j];
+        std::cout << "{\"strikes\":" << strikes << ",\"release_ms\":" << (j ? "[540,740]" : "[70,260]")
+                  << ",\"min_velocity_step_db\":" << w.velocityStep << ",\"min_pedal_step_db\":" << w.pedalStep
+                  << ",\"pedal_dips_over_0_5db\":" << w.dips << "}\n";
+        require(w.velocityStep > 0, "velocity inversion in released notes");
+    }
+}
 } // namespace
 
-int main() try {
+int main(int argc, char **argv) try {
     Piano p(rate);
+    if (argc == 2 && std::string_view(argv[1]) == "--sweep") {
+        sweep(p);
+        return 0;
+    }
+    require(argc == 1, "usage: expression_test [--sweep]");
+    auto bass = termination(p, 24, 0);
+    auto dry = termination(p, 55, 0);
+    auto part = termination(p, 55, 64);
+    auto full = termination(p, 55, 127);
+    // Wide relative bounds, independent of the external study recordings.
+    require(bass.middle > -21 && bass.middle < -8 && bass.late < -22 && bass.middle > dry.middle + 6,
+            "wound bass damping lost its slower termination");
+    require(part.early < -3 && part.middle < part.early - 3 && part.late < part.middle &&
+                (part.middle - part.late) < (part.early - part.middle),
+            "partial pedal failed to transition to a slower decay");
+    require(part.late > dry.late + 10 && part.late < full.late - 3, "partial pedal tail outside dry/wet range");
     double prev = -180;
     for (int depth : {0, 40, 52, 60, 64, 68, 76, 84, 92, 104, 127}) {
         double tail = release(p, depth, -1);

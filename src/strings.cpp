@@ -216,7 +216,7 @@ struct Key {
     // Broad, short-lived response near the first transverse mode.
     float ax{}, av{}, ac{}, as{}, attackPickup{}, extraLoss{};
     float xh{}, vh{}, stiffnessN{}, compression{}, compliance{}, pedalLoss{}, quiet{}, across{};
-    float bassShare{}, bridgeDrive{};
+    float bassShare{}, bridgeDrive{}, excursionScale{}, slideLoss{};
     float liftFromKey{}, fallStep{}, motion{}, normalCompliance[3]{}, contactWeight[3]{};
     float fullCompliance{}, projectionNorm{};
     // Second tangential unison component, resolved only on the fundamental.
@@ -247,7 +247,10 @@ struct Key {
         float modalMass = tension * (1 + b) / (8 * f * f * length);
         dtInvMass = dt / (strings * modalMass);
         compliance = dt * dt / mass;
-        dampRate = dt * (19.f + 37.f * t);
+        // Wound strings take longer to arrest than the lighter plain wires.
+        dampRate = dt * (4.6f + 4.f * ease((k - 24.f) / 10.f) + 21.f * ease((k - 38.f) / 19.f) +
+                         21.f * ease((k - 43.f) / 21.f));
+        excursionScale = 200.f / f;
         fallStep = dt / mix(.025f, .013f, t);
         float detune = curve(k, {.47f, 1.63f, 1.10f, 1.02f, 1.06f, .29f, .13f, .06f, .05f}) *
                        (1 + .09f * std::sin(1.73f * k));
@@ -453,7 +456,7 @@ struct Key {
         axial.clear();
         contact = life = 0;
         ax = av = bx = bv = 0;
-        quiet = pedalLoss = liftFromKey = motion = 0;
+        quiet = pedalLoss = slideLoss = liftFromKey = motion = 0;
         damperState->held = damperState->latched = false;
     }
     float strike(float velocity, float soft, float brightness) {
@@ -525,7 +528,7 @@ struct Key {
         // Empirical extra loss at large hammer speeds, relaxing after the blow.
         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));
         life = int(25.f / dt);
-        quiet = pedalLoss = 0;
+        quiet = pedalLoss = slideLoss = 0;
         // The first non-zero force follows from the free-flight prediction.
         return vh;
     }
@@ -629,8 +632,9 @@ struct Key {
                 v = add(v, impulse);
             V h = add(mul(z.hc, z.hx), mul(z.hs, v));
             V hv = sub(mul(z.hc, v), mul(z.hs, z.hx));
-            z.hv = open ? hv : mul(damp, hv);
-            z.hx = open ? h : mul(damp, h);
+            V slide = open ? freeDecay : sub(freeDecay, mul(splat(slideLoss), z.felt));
+            z.hv = open ? hv : mul(slide, hv);
+            z.hx = open ? h : mul(slide, h);
             if constexpr (impact) {
                 V projected = mul(nx[0], splat(contactWeight[0]));
                 for (int j = 1; j < S; ++j)
@@ -649,8 +653,9 @@ struct Key {
             if constexpr (impact)
                 velocity += lane(force, 0) * lane(g[0].impulse, 0);
             float h = bc * bx + bs * velocity;
-            bv = (bc * velocity - bs * bx) * (1 - damper);
-            bx = h * (1 - damper);
+            float slide = 1 - ((damper - pedalLoss) + slideLoss);
+            bv = (bc * velocity - bs * bx) * slide;
+            bx = h * slide;
             separate = h * bPickup;
         }
         across = sum(lateral) - bPickup * bv;
@@ -678,15 +683,25 @@ struct Key {
             // Key and rail independently support the damper. On release it
             // falls onto whichever support is higher. No reset on repedal.
             liftFromKey = supported ? 1.f : std::max(0.f, liftFromKey - fallStep);
-            float gap = std::max(liftFromKey, lift[i]);
+            // Travel from rest under gravity, stopped by the pedal rail.
+            float gap = std::max(liftFromKey * (2 - liftFromKey), lift[i]);
             float d = 1 - gap;
-            // Grazing contact is stronger when oscillations still reach the
-            // felt. As they recede, losses approach the static pressure term.
-            float grazing = unit(motion * 4.f);
-            float target = dampRate * d * d * (d + gap * (0.35f + 1.75f * grazing));
+            // The smoothed modal coordinates are velocity-scaled. Convert
+            // to relative excursion at the damper. At part pedal the felt
+            // gradually loses contact as the vibration falls below its gap.
+            float target = dampRate * d * d, tangential = target;
+            if (gap > 0 && gap < 1) {
+                float grazing = ease((motion * excursionScale - .5f * gap * gap * gap) * 3.f);
+                float seated = d * d * (.15f + .85f * d);
+                // A grazing damper arrests normal motion more efficiently
+                // than lateral sliding. Both losses converge on full contact.
+                target *= mix(seated, 1 + .45f * gap, grazing);
+                tangential *= mix(seated, 1 - .68f * gap, grazing);
+            }
             pedalLoss += (target - pedalLoss) * (320 * dt);
+            slideLoss += (tangential - slideLoss) * (320 * dt);
             if (target == 0 && pedalLoss < 2.e-8f)
-                pedalLoss = 0;
+                pedalLoss = slideLoss = 0;
             if (blend > 0) {
                 transmission = --blend ? transmission + ramp : targetTransmission;
                 updateTransmission();
