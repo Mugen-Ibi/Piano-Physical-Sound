@@ -9,14 +9,15 @@ struct Params {
 class Piano {
     struct Model;
     std::unique_ptr<Model> m;
-public:
+
+  public:
     explicit Piano(int sampleRate);
     ~Piano();
     void reset();
-    void setParams(const Params&);
+    void setParams(const Params &);
     void noteOn(int midi, int velocity);
     void noteOff(int midi);
     void control(int cc, int value);
-    void render(float* interleavedStereo, int frames);
+    void render(float *interleavedStereo, int frames);
 };
 } // namespace piano

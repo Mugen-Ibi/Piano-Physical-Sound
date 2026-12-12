@@ -714,6 +714,17 @@ void saveMidi(const Score& score, const std::filesystem::path& path) {
     writeExclusive(path, file);
 }
 
+std::vector<double> sectionTimes(const Score& score) {
+    vector<double> times;
+    if (score.notation) {
+        const auto& x = *score.notation;
+        times.reserve(x.sections.size());
+        for (const auto& marker : x.sections)
+            times.push_back(x.seconds(marker.beat));
+    }
+    return times;
+}
+
 namespace {
 string quote(string_view value) {
     string s = "\"";
@@ -745,8 +756,56 @@ constexpr const char* names[] = {"C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab"
 struct Bar {
     std::array<double, 12> weights{};
     std::map<int, int> melody; // 48 bins per quarter note, retain highest attack
+    std::map<string_view, std::map<int, int>> byVoice;
     int count = 0, sumVelocity = 0, bass = 128;
 };
+
+struct SectionVoice {
+    int notes = 0, velocity = 0;
+};
+
+// Save just the first occurrence of each rhythmic setting of an interval sequence.
+// Even thousands of identical bars produce at most two references per voice/bar.
+struct RhythmHistory {
+    size_t first = 0, alternate = 0;
+    std::map<vector<int>, size_t> firstByRhythm;
+};
+using EchoIndex = std::map<std::pair<string_view, vector<int>>, RhythmHistory>;
+void voiceEchoReport(std::ostream& out, const Bar& bar, size_t number, EchoIndex& index) {
+    out << ",\"voiceEchoes\":[";
+    bool firstEntry = true;
+    for (const auto& [voice, line] : bar.byVoice) {
+        if (line.size() < 4)
+            continue;
+        vector<int> pitches, rhythm;
+        for (auto [pos, pitch] : line) {
+            pitches.push_back(pitch - line.begin()->second);
+            rhythm.push_back(pos);
+        }
+        auto& history = index[{voice, std::move(pitches)}];
+        auto [it, newRhythm] = history.firstByRhythm.emplace(std::move(rhythm), number);
+        if (!history.first) {
+            history.first = number;
+            continue;
+        }
+        auto report = [&](size_t source) {
+            if (!source)
+                return;
+            if (!firstEntry)
+                out << ',';
+            firstEntry = false;
+            out << "{\"name\":" << quote(voice) << ",\"bar\":" << source << ",\"match\":\""
+                << (source == it->second ? "exact" : "rhythmChanged") << "\"}";
+        };
+        report(history.first);
+        if (!newRhythm)
+            report(history.first == it->second ? history.alternate : it->second);
+        else if (!history.alternate)
+            history.alternate = number;
+    }
+    out << ']';
+}
+
 struct Voice {
     int count = 0, low = 108, high = 21;
     double velocity = 0, delayMs = 0, gate = 0;
@@ -908,6 +967,7 @@ std::string analyzeScore(const Score& score) {
     }
 
     std::map<string, Voice> voices;
+    vector<std::map<string_view, SectionVoice>> sections(x.sections.size());
     vector<Bar> bars(size_t(std::ceil(x.writtenLength / barLength - 1e-9)));
     std::array<double, 128> last;
     last.fill(-1);
@@ -921,8 +981,21 @@ std::string analyzeScore(const Score& score) {
         auto& bar = bars[i];
         ++bar.count;
         bar.sumVelocity += n.velocity;
-        auto& top = bar.melody[int(std::lround((n.beat - double(i) * barLength) * 48))];
+        const int pos = int(std::lround((n.beat - double(i) * barLength) * 48));
+        auto& top = bar.melody[pos];
         top = std::max(top, n.pitch);
+        auto& voiceTop = bar.byVoice[n.voice][pos];
+        voiceTop = std::max(voiceTop, n.pitch);
+
+        // Notes are in performed order. A negative delay can move a written
+        // downbeat before the previous section's last strike in that ordering.
+        auto boundary = std::upper_bound(x.sections.begin(), x.sections.end(), n.beat,
+                                         [](double beat, const auto& s) { return beat < s.beat; });
+        if (boundary != x.sections.begin()) {
+            auto& part = sections[size_t(boundary - x.sections.begin() - 1)][n.voice];
+            ++part.notes;
+            part.velocity += n.velocity;
+        }
         for (auto j = i; j < stop; ++j) {
             const auto overlap =
                 std::min(end, (double(j) + 1) * barLength) - std::max(n.beat, double(j) * barLength);
@@ -993,15 +1066,26 @@ std::string analyzeScore(const Score& score) {
         out << '}';
     }
     out << "],\"sections\":[";
-    first = true;
-    for (auto& s : x.sections) {
-        if (!first)
+    const auto starts = sectionTimes(score);
+    for (size_t i = 0; i < x.sections.size(); ++i) {
+        const auto& s = x.sections[i];
+        if (i)
             out << ',';
-        first = false;
-        out << "{\"beat\":" << s.beat << ",\"name\":" << quote(s.label) << "}";
+        out << "{\"beat\":" << s.beat << ",\"name\":" << quote(s.label) << ",\"seconds\":" << starts[i]
+            << ",\"voices\":[";
+        first = true;
+        for (const auto& [name, part] : sections[i]) {
+            if (!first)
+                out << ',';
+            first = false;
+            out << "{\"name\":" << quote(name) << ",\"notes\":" << part.notes
+                << ",\"meanVelocity\":" << double(part.velocity) / part.notes << '}';
+        }
+        out << "]}";
     }
     out << "],\"bars\":[";
     std::map<vector<int>, size_t> motifs;
+    EchoIndex voiceMotifs;
     for (size_t i = 0; i < bars.size(); ++i) {
         if (i)
             out << ',';
@@ -1026,6 +1110,7 @@ std::string analyzeScore(const Score& score) {
             out << echo;
         else
             out << "null";
+        voiceEchoReport(out, b, i + 1, voiceMotifs);
         out << '}';
     }
     out << "],\"warningCount\":" << warningCount << ",\"warnings\":[";

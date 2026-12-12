@@ -122,6 +122,58 @@ vary 1 2 LH 12 -10 .5 +10
         expect(revision.events[2].b == 66 && revision.events[2].a == 73 &&
                    near(revision.events[3].seconds, .76),
                "partial edit interval and timing");
+        expect(sectionTimes(revision).empty() && sectionTimes(Score{}).empty(),
+               "no implicit section or end marker");
+        expect(sectionTimes(rt) == std::vector<double>{0}, "SMF marker roundtrip");
+
+        auto reprise = f.load(R"(meter 5/4
+tempo 0 60
+tempo 9:1 120
+section 13:1 Return
+section 9:1 B
+section 1:1 A
+n 1:1.5 G4 .5 50 RH
+n 1:2 Bb4 .5 60 RH
+n 1:2.5 D5,F5 1.5 70 RH
+n 1:4 Eb5 2 50 RH
+n 8:5.99 F3 .1 28 LH 50
+n 9:1 G4 1 55 RH -20
+n 9:2 Bb4 1 65 RH
+n 9:3 F5 1 75 RH
+n 9:4 Eb5 2 65 RH
+n 13:1.5 A4 .5 55 RH
+n 13:2 C5 .5 65 RH
+n 13:2.5 G5 1.5 75 RH
+n 13:4 F5 2 65 RH
+n 16:1 G4 1 55 RH
+n 16:2 Bb4 1 65 RH
+n 16:3 F5 1 75 RH
+n 16:4 Eb5 2 65 RH
+)");
+        expect(sectionTimes(reprise) == std::vector<double>({0, 40, 50}),
+               "sorted section starts with tempo map");
+        auto result = analyzeScore(reprise);
+        expect(
+            result.find(
+                R"("name":"A","seconds":0,"voices":[{"name":"LH","notes":1,"meanVelocity":28},{"name":"RH","notes":5,"meanVelocity":60}])") !=
+                    std::string::npos &&
+                result.find(
+                    R"("name":"B","seconds":40,"voices":[{"name":"RH","notes":4,"meanVelocity":65}])") !=
+                    std::string::npos,
+            "section statistics follow written positions rather than offset attacks");
+        auto echoes = [&](int bar) {
+            const auto start = result.find("{\"bar\":" + std::to_string(bar) + ",\"notes\":");
+            const auto field = result.find("\"voiceEchoes\":[", start);
+            return result.substr(field, result.find(']', field) - field + 1);
+        };
+        expect(
+            echoes(1) == R"("voiceEchoes":[])" &&
+                echoes(9) == R"("voiceEchoes":[{"name":"RH","bar":1,"match":"rhythmChanged"}])" &&
+                echoes(13) ==
+                    R"("voiceEchoes":[{"name":"RH","bar":1,"match":"exact"},{"name":"RH","bar":9,"match":"rhythmChanged"}])" &&
+                echoes(16) ==
+                    R"("voiceEchoes":[{"name":"RH","bar":1,"match":"rhythmChanged"},{"name":"RH","bar":9,"match":"exact"}])",
+            "voice intervals, chord tops and alternate rhythmic settings");
 
         auto analysis = analyzeScore(f.load(R"(meter 3/4
 key C major
@@ -139,6 +191,8 @@ n 6 C3,F4 1 60 LH
                    analysis.find("span exceeds octave") != std::string::npos,
                "motif, harmony and playability");
 
+        const auto incomplete = analyzeScore(f.load("n 0 C3,E3,F#3 1 65\n"));
+        expect(incomplete.find("\"chord\":null") != std::string::npos, "do not infer absent sevenths");
         const auto ambiguous = analyzeScore(f.load(R"(n 0 G2,Bb3,D4,F4 4 60
 n 4 Bb2,D3,F3,G4 4 60
 n 8 E2,G3,C4 4 60

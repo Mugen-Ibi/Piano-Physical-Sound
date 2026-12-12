@@ -1,0 +1,4 @@
+{"name": "platform", "notes": 177, "events": 418, "seconds": 61.196456, "max_event_error_ms": 0.06457, "peak_dbfs": -17.6974, "rms_dbfs": -35.3464}
+{"name": "spindle", "notes": 233, "events": 466, "seconds": 28.56887, "max_event_error_ms": 0.04841, "peak_dbfs": -11.3833, "rms_dbfs": -26.895}
+{"name": "tide", "notes": 239, "events": 531, "seconds": 64.31038, "max_event_error_ms": 0.0861, "peak_dbfs": -10.3372, "rms_dbfs": -30.7992}
+{"name": "tram", "notes": 260, "events": 522, "seconds": 44.905546, "max_event_error_ms": 0.05031, "peak_dbfs": -8.62502, "rms_dbfs": -26.5639}

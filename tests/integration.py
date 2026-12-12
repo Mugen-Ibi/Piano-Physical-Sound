@@ -16,6 +16,7 @@ title I. 水滴 "Echo"
 meter 3/4
 key D minor
 section 1:1 A
+section 2:1 B
 tempo 0 120
 tempo 2 80
 voice LH 0.8
@@ -127,11 +128,21 @@ class CliTest(unittest.TestCase):
         frames = 348000  # 3.25 s written + 4 s soundboard tail.
         self.assertEqual((audio["sample_rate"], audio["frames"]), (RATE, frames))
         self.assertEqual(len(audio["second_rms_dbfs"]), 8)
+        self.assertEqual(len(audio["section_rms_dbfs"]), 2)
+        self.assertEqual(report["score"]["sections"][1]["seconds"], 1.75)
+        self.assertEqual(report["score"]["sections"][1]["voices"][0]["meanVelocity"], 62)
         self.assertTrue(all(math.isfinite(v) for v in audio["second_rms_dbfs"]))
         self.cli("render", self.song, "mix.wav")
         peak, rms = self.levels("mix.wav", frames)
         self.assertAlmostEqual(peak, audio["peak_dbfs"], delta=0.01)
         self.assertAlmostEqual(rms, audio["rms_dbfs"], delta=0.01)
+        with wave.open(str(self.work / "mix.wav"), "rb") as wav:
+            for seconds, measured in zip([1.75, 1.5], audio["section_rms_dbfs"]):
+                buf = wav.readframes(int(RATE * seconds))
+                actual = sum(int.from_bytes(buf[i:i+3], "little", signed=True)**2
+                             for i in range(0, len(buf), 3))
+                db = 10 * math.log10(actual / (RATE * seconds * 2 * 8388607**2))
+                self.assertAlmostEqual(measured, db, delta=0.01)
         self.cli("tone", "69", "35", ".25", "quiet.wav")
         self.cli("tone", "69", "105", ".25", "loud.wav")
         self.assertGreater(self.levels("loud.wav", RATE // 4)[1],
