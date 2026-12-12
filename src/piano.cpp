@@ -104,6 +104,45 @@ struct Frame {
         return _mm_mul_ps(v, level);
     }
 };
+// Low-frequency motion shared by the key bed and case. The response
+// starts at zero and develops over several cycles before dying away.
+struct Keybed {
+    Frame ring, rise;
+    float recent{}, release{};
+    void init(float dt) {
+        auto mode = [&](int i, float hz, float loss, float weight, float side) {
+            ring.tune(i, hz, dt, loss, weight, side);
+            rise.tune(i, hz, dt, loss + 31.f, weight, side);
+        };
+        mode(0, 86.1f, 7.55f, 1.f, -.4f);
+        mode(1, 108.3f, 14.3f, 1.03f, -.08f);
+        mode(2, 67.f, 11.5f, .66f, -.72f);
+        mode(3, 130.f, 14.5f, .85f, -.58f);
+        release = std::exp(-dt / .004f);
+    }
+    void reset() {
+        recent = 0;
+        ring.x = ring.v = rise.x = rise.v = _mm_setzero_ps();
+    }
+    void excite(int key, float speed) {
+        if (key <= 43 || key >= 84 || speed <= .44f)
+            return;
+        const float drive = .00925f * ease((key - 43.f) / 11.f) * (1 - ease((key - 69.f) / 15.f)) *
+                            ease((speed - .44f) / 1.05f) * std::pow(speed / 3.65f, 1.15f);
+        // Different points of impact do not apply perfectly coherent forces.
+        // Add just the increment in the norm of recent strikes. A simultaneous
+        // chord thus excites the modes with the root of the summed energies.
+        const float next = std::sqrt(recent * recent + drive * drive);
+        const V impulse = _mm_set1_ps(next - recent);
+        recent = next;
+        ring.x = _mm_add_ps(ring.x, impulse);
+        rise.x = _mm_add_ps(rise.x, impulse);
+    }
+    V next() {
+        recent *= release;
+        return _mm_sub_ps(ring.next(), rise.next());
+    }
+};
 // Short treble impact radiated by the action and adjacent board.
 // Two rotations in opposition let each band build up over several ms.
 struct Impact {
@@ -186,6 +225,7 @@ struct Piano::Model {
     std::array<std::array<Passive, 2>, 88> sympathetic{};
     std::array<Pole, 36> board{};
     std::array<Pole, 12> actionModes{};
+    Keybed bed;
     std::array<Frame, 8> frame{};
     std::array<Impact, 2> impact{};
     int impactFrames{};
@@ -211,6 +251,7 @@ struct Piano::Model {
             flexure[i].tune(62, rate);
             flexure[i + 1].tune(131, rate);
         }
+        bed.init(dt);
         noiseScale = std::sqrt(rate / 48000.f);
         for (int i = 0; i < 88; ++i) {
             int k = i + 21;
@@ -252,6 +293,7 @@ struct Piano::Model {
             p.x = p.v = 0;
         for (auto &p : frame)
             p.x = p.v = _mm_setzero_ps();
+        bed.reset();
         impactFrames = 0;
         for (auto &p : impact)
             p.ring.x = p.ring.v = p.rise.x = p.rise.v = _mm_setzero_ps();
@@ -364,7 +406,7 @@ struct Piano::Model {
             symLevel += dt * 240 * (params.resonance - symLevel);
             returnLevel += dt * 240 * (params.room - returnLevel);
             float bodyOut = .56f * body + action + symLevel * .32f * sym[i];
-            V box = _mm_setzero_ps(), boxSide = box;
+            V box = bed.next(), boxSide = _mm_mul_ps(box, bed.ring.side);
             for (auto &p : frame) {
                 V a = p.next();
                 box = _mm_add_ps(box, a);
@@ -438,6 +480,7 @@ void Piano::noteOn(int k, int v) {
     float x = (velocity - 64) / 63.f;
     velocity += (m->params.dynamics - 1) * (velocity - 64) * (1 - x * x);
     float speed = m->strings->strike(k - 21, velocity, m->soft, m->params.brightness);
+    m->bed.excite(k, speed);
     // No key-return sensor in the score. Estimate the released action's
     // energy from this key's attack, independent of subsequent chord tones.
     m->releaseStrength[k - 21] = .00028f + .00172f * std::sqrt(unit(speed / 4.2f));

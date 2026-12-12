@@ -159,12 +159,33 @@ int main() try {
             double hz = partial(fundamental(60), stiffness(60), 6) + partial(fundamental(60), stiffness(60), 7);
             return bandShare(a, rate, begin, end, hz - 9, hz + 9);
         };
-        double early = mixed(forte, 50, 350), late = mixed(forte, 380, 850);
+        double early = mixed(forte, 50, 350), lateSum = mixed(forte, 380, 850);
         double soft = mixed(middle(48, 37), 50, 350);
-        std::cout << "{\"rate\":" << rate << ",\"sum_6_7_db\":" << early << ",\"late_sum_6_7_db\":" << late
+        std::cout << "{\"rate\":" << rate << ",\"sum_6_7_db\":" << early << ",\"late_sum_6_7_db\":" << lateSum
                   << ",\"soft_sum_6_7_db\":" << soft << "}\n";
-        require(early > -48 && early < -29 && late > -54 && late < -31 && soft < early - 6,
+        require(early > -48 && early < -29 && lateSum > -54 && lateSum < -31 && soft < early - 6,
                 "middle register strain response");
+        // The body resonates well below middle C. Its contribution should
+        // fall away while the string is still ringing.
+        const double bed = bandShare(forte, rate, 0, 100, 80, 120);
+        const double tail = bandShare(forte, rate, 430, 760, 80, 120);
+        auto chord = [&](int block) {
+            q.reset();
+            for (int key : {55, 60, 64, 67, 71})
+                q.noteOn(key, 102);
+            auto first = take(q, rate / 500, block);
+            q.noteOn(74, 90);
+            auto later = take(q, rate / 4, block);
+            first.insert(first.end(), later.begin(), later.end());
+            return first;
+        };
+        auto cluster = chord(103);
+        require(cluster == chord(29), "shared keybed reset or block size");
+        const double chordBed = bandShare(cluster, rate, 0, 100, 80, 120);
+        std::cout << "{\"rate\":" << rate << ",\"bed_db\":" << bed << ",\"bed_tail_db\":" << tail
+                  << ",\"bed_chord_db\":" << chordBed << "}\n";
+        require(bed > -30 && bed < -17 && tail < bed - 10 && std::abs(chordBed - bed) < 5,
+                "body resonance decay or chord balance");
         double knock = 0, sustain = 0;
         for (int key : {93, 96, 101, 104, 108}) {
             q.reset();
