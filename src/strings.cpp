@@ -305,7 +305,7 @@ struct Key {
         dampRate *= 1 - .37f * ease((k - 55.f) / 9.f);
         float cushion = ease((k - 63.f) / 7.f);
         excursionScale = (200.f + 85.f * ease((k - 55.f) / 6.f) * (2 * cushion - 1)) / f;
-        fallStep = dt / mix(.025f, .013f, t);
+        fallStep = damperStep(k, dt);
         float detune = curve(k, {.47f, 1.63f, 1.10f, 1.02f, 1.06f, .29f, .13f, .06f, .05f}) *
                        (1 + .09f * std::sin(1.73f * k));
         detune *= 1 - .15f * middleRegister;
@@ -857,9 +857,7 @@ struct Key {
         for (int i = 0; i < frames; ++i) {
             // Key and rail independently support the damper. On release it
             // falls onto whichever support is higher. No reset on repedal.
-            liftFromKey = supported ? 1.f : std::max(0.f, liftFromKey - fallStep);
-            // Travel from rest under gravity, stopped by the pedal rail.
-            float gap = std::max(liftFromKey * (2 - liftFromKey), lift[i]);
+            float gap = std::max(damperHeight(liftFromKey, fallStep, supported), lift[i]);
             float d = 1 - gap;
             // The smoothed modal coordinates are velocity-scaled. Convert
             // to relative excursion at the damper. At part pedal the felt

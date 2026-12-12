@@ -29,7 +29,8 @@ double level(const Audio &a) {
 }
 // Sum the two powers separately so a spatial phase difference cannot
 // erase the energy in a frequency band.
-double bandShare(const Audio &a, int rate, int startMs, int endMs, double low, double high) {
+double bandShare(const Audio &a, int rate, int startMs, int endMs, double low, double high,
+                 bool absolute = false) {
     int start = rate * startMs / 1000, n = rate * endMs / 1000 - start;
     constexpr double tau = 2 * std::numbers::pi;
     double band = 0, total = 0;
@@ -49,7 +50,8 @@ double bandShare(const Audio &a, int rate, int startMs, int endMs, double low, d
             band += 2 * (re * re + im * im) / n;
         }
     }
-    return 10 * std::log10(band / total);
+    // A periodic Hann has mean square 3/8 per channel.
+    return 10 * std::log10(band / (absolute ? .75 * n : total));
 }
 double tail(int cc, int value, int mode = 0) {
     piano::Piano p(48000);
@@ -208,6 +210,39 @@ int main() try {
                   << ",\"eb5_body_db\":" << body << ",\"eb5_decay_db\":" << decay << "}\n";
         require(eb > -16 && eb < -6 && upperA < -12 && upperA > -24, "second partial transition");
         require(body > -14 && body < -5 && decay < body - 7, "early unison cancellation");
+        // Capture the case response below D4. A partial rail catches the
+        // falling damper sooner, a latched one never hits the strings.
+        auto landing = [&](int depth, bool latched) {
+            q.reset();
+            q.control(64, depth);
+            take(q, rate / 10);
+            q.noteOn(62, 76);
+            take(q, rate / 50);
+            double reference = level(take(q, rate * 18 / 100));
+            if (latched)
+                q.control(66, 127);
+            take(q, rate * 62 / 100);
+            q.noteOff(62);
+            return bandShare(take(q, rate / 5), rate, 45, 190, 35, 180, true) - reference;
+        };
+        const double fall = landing(0, false), caught = landing(64, false), held = landing(0, true);
+        std::cout << "{\"rate\":" << rate << ",\"fall_db\":" << fall << ",\"caught_db\":" << caught
+                  << ",\"latched_db\":" << held << "}\n";
+        require(fall > -37 && fall < -27 && caught < fall - 5 && caught > fall - 15 && held < caught - 8,
+                "damper return or rail support");
+        auto movingRail = [&](bool keyFirst, int block) {
+            q.reset();
+            q.noteOn(62, 76);
+            take(q, rate / 5, block);
+            if (keyFirst)
+                q.noteOff(62);
+            q.control(64, 60);
+            q.noteOff(62);
+            return take(q, rate / 4, block);
+        };
+        require(movingRail(true, 31) == movingRail(false, 256), "key/rail order, duplicate off or buffer size");
+        q.control(120, 0);
+        require(level(take(q, rate / 10)) < -170, "return mute");
         double knock = 0, sustain = 0;
         for (int key : {93, 96, 101, 104, 108}) {
             q.reset();

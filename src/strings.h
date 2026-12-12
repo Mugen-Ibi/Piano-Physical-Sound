@@ -42,6 +42,16 @@ static inline float partial(float f, float b, int n) {
     return f * n * std::sqrt((1 + b * n * n) / (1 + b));
 }
 
+// The string termination and the action both use the same free fall.
+// Normalized height is 1 - elapsed^2 until the rail or the strings catch it.
+static inline float damperStep(int midi, float dt) {
+    return dt / mix(.025f, .013f, (midi - 21) / 87.f);
+}
+static inline float damperHeight(float &remaining, float step, bool supported) {
+    remaining = supported ? 1.f : std::max(0.f, remaining - step);
+    return remaining * (2 - remaining);
+}
+
 struct Damper {
     bool held{}, latched{}, alwaysOpen{};
     bool raised() const { return held || latched || alwaysOpen; }

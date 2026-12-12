@@ -104,6 +104,99 @@ struct Frame {
         return _mm_mul_ps(v, level);
     }
 };
+// The case also responds when a descending damper reaches the rail or
+// the strings. This is distinct from the light key-return noise. Keep
+// the flight alive independently of the lifetime of a sounding string.
+struct DamperReturn {
+    struct Flight {
+        V impulse{};
+        float remaining{}, step{}, cushion{};
+    };
+    std::array<Flight, firstUndamped - 21> flights{};
+    Frame ring, transfer, rise;
+    V recent{}, energy[quantum]{};
+    float memory{};
+
+    void init(float dt) {
+        constexpr float hz[] = {59.2f, 99.7f, 121.8f, 151.8f};
+        constexpr float loss[] = {11, 15, 16, 17};
+        constexpr float side[] = {-.26f, .13f, -.30f, .27f};
+        for (int i = 0; i < 4; ++i) {
+            ring.tune(i, hz[i], dt, loss[i], 1, side[i]);
+            transfer.tune(i, hz[i], dt, loss[i] + 11, 1, side[i]);
+            rise.tune(i, hz[i], dt, loss[i] + 22, 1, side[i]);
+        }
+        for (int k = 21; k < firstUndamped; ++k) {
+            auto &key = flights[k - 21];
+            key.step = damperStep(k, dt);
+            key.cushion = .14f + .4f * ease((k - 57.f) / 14.f);
+        }
+        memory = std::exp(-dt / .004f);
+    }
+    void reset() {
+        recent = ring.x = ring.v = transfer.x = transfer.v = rise.x = rise.v = _mm_setzero_ps();
+        for (auto &key : flights)
+            key.remaining = 0;
+    }
+    void arm(int k, float speed) {
+        if (k >= firstUndamped)
+            return;
+        auto &key = flights[k - 21];
+        // A restrike catches a falling damper. Only strike speed is
+        // available, so cap the estimated return impulse at forte.
+        key.remaining = 1;
+        float position = (.74f + .26f * ease((k - 43.f) / 12.f)) * (1 - ease((k - 70.f) / 18.f));
+        position *= 1 - .32f * ease((k - 62.f) / 8.f);
+        float amount = .0064f * std::min(1.6f, std::pow(speed / 1.54f, .9f)) * position;
+        const float low = 1 - ease((k - 43.f) / 14.f), high = ease((k - 54.f) / 10.f);
+        const float middle = ease((k - 41.f) / 14.f);
+        const float tip = .36f + .64f * ease((k - 48.f) / 15.f);
+        V shape = _mm_setr_ps(.62f + .38f * low, (1.08f - .60f * high) * middle,
+                              (.56f + .30f * high) * middle, (.43f + .67f * high) * tip);
+        key.impulse = _mm_mul_ps(shape, _mm_set1_ps(amount));
+    }
+    void cancel(int k) {
+        if (k < firstUndamped)
+            flights[k - 21].remaining = 0;
+    }
+    void collect(const std::array<Damper, 88> &dampers, const float *lift, int n) {
+        std::fill_n(energy, n, _mm_setzero_ps());
+        for (size_t k = 0; k < flights.size(); ++k) {
+            auto &key = flights[k];
+            if (key.remaining == 0 || dampers[k].raised())
+                continue;
+            for (int i = 0; i < n; ++i) {
+                // Sample the actual moving rail at the first crossing.
+                // In particular, pedal and key events can share a sample.
+                if (damperHeight(key.remaining, key.step, false) > lift[i])
+                    continue;
+                const float drive = (1 - lift[i]) * (1 - key.cushion * lift[i]);
+                const V force = _mm_mul_ps(key.impulse, _mm_set1_ps(drive));
+                energy[i] = _mm_add_ps(energy[i], _mm_mul_ps(force, force));
+                key.remaining = 0;
+                break;
+            }
+        }
+    }
+    V next(int i) {
+        if (_mm_movemask_ps(_mm_cmpgt_ps(energy[i], _mm_setzero_ps()))) {
+            // Chord releases share four modes. Add only the increment in
+            // the norm of recent impulses to avoid coherent pile-up.
+            const V norm = _mm_sqrt_ps(_mm_add_ps(_mm_mul_ps(recent, recent), energy[i]));
+            const V delta = _mm_sub_ps(recent, norm);
+            recent = norm;
+            ring.x = _mm_add_ps(ring.x, delta);
+            transfer.x = _mm_add_ps(transfer.x, delta);
+            rise.x = _mm_add_ps(rise.x, delta);
+        }
+        recent = _mm_mul_ps(recent, _mm_set1_ps(memory));
+        // e^(-loss*t) (1 - e^(-11*t))^2 gives each resonant impulse
+        // zero initial amplitude and slope without an envelope restart.
+        const V y = transfer.next();
+        return _mm_sub_ps(_mm_add_ps(ring.next(), rise.next()), _mm_add_ps(y, y));
+    }
+};
+
 // Low-frequency motion shared by the key bed and case. The response
 // starts at zero and develops over several cycles before dying away.
 struct Keybed {
@@ -226,6 +319,7 @@ struct Piano::Model {
     std::array<Pole, 36> board{};
     std::array<Pole, 12> actionModes{};
     Keybed bed;
+    DamperReturn returns;
     std::array<Frame, 8> frame{};
     std::array<Impact, 2> impact{};
     int impactFrames{};
@@ -252,6 +346,7 @@ struct Piano::Model {
             flexure[i + 1].tune(131, rate);
         }
         bed.init(dt);
+        returns.init(dt);
         noiseScale = std::sqrt(rate / 48000.f);
         for (int i = 0; i < 88; ++i) {
             int k = i + 21;
@@ -294,6 +389,7 @@ struct Piano::Model {
         for (auto &p : frame)
             p.x = p.v = _mm_setzero_ps();
         bed.reset();
+        returns.reset();
         impactFrames = 0;
         for (auto &p : impact)
             p.ring.x = p.ring.v = p.rise.x = p.rise.v = _mm_setzero_ps();
@@ -337,6 +433,7 @@ struct Piano::Model {
             mechanical[i] = speed * dt * (railSpeed < 0 ? .0060f : .0045f) * (.24f + .76f * unit(speed / 75));
         }
         strings->block(l, r, n, lift, bass, longBridge);
+        returns.collect(strings->dampers, lift, n);
         int openCourses = 0;
         for (const auto &key : strings->dampers)
             openCourses += !key.alwaysOpen && key.raised();
@@ -407,6 +504,9 @@ struct Piano::Model {
             returnLevel += dt * 240 * (params.room - returnLevel);
             float bodyOut = .56f * body + action + symLevel * .32f * sym[i];
             V box = bed.next(), boxSide = _mm_mul_ps(box, bed.ring.side);
+            const V fall = returns.next(i);
+            box = _mm_add_ps(box, fall);
+            boxSide = _mm_add_ps(boxSide, _mm_mul_ps(fall, returns.ring.side));
             for (auto &p : frame) {
                 V a = p.next();
                 box = _mm_add_ps(box, a);
@@ -481,6 +581,7 @@ void Piano::noteOn(int k, int v) {
     velocity += (m->params.dynamics - 1) * (velocity - 64) * (1 - x * x);
     float speed = m->strings->strike(k - 21, velocity, m->soft, m->params.brightness);
     m->bed.excite(k, speed);
+    m->returns.arm(k, speed);
     // No key-return sensor in the score. Estimate the released action's
     // energy from this key's attack, independent of subsequent chord tones.
     m->releaseStrength[k - 21] = .00028f + .00172f * std::sqrt(unit(speed / 4.2f));
@@ -530,6 +631,7 @@ void Piano::stopCourse(int midi) {
         return;
     const int index = midi - 21;
     m->strings->stopCourse(index);
+    m->returns.cancel(midi);
     m->releaseStrength[index] = 0;
     for (auto &p : m->sympathetic[index])
         p.x = p.v = _mm_setzero_ps();
