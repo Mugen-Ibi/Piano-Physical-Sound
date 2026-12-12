@@ -1,8 +1,8 @@
 # ベートーヴェン《月光》第3楽章　Presto agitato
 
-ピアノソナタ第14番 嬰ハ短調 Op.27 No.2。Atelier 0.4.0 の標準音色・強弱幅 100% で仕上げた。演奏は 6分58.885秒、WAV は書き出し時の余韻4秒を含めて **7分02.885秒**。音源本体と既定値は変更していない。
+ピアノソナタ第14番 嬰ハ短調 Op.27 No.2。演奏は 6分58.885秒、WAV は書き出し時の余韻4秒を含めて **7分02.885秒**。以下の制作記録と音響測定は 0.4.0 の標準音色・強弱幅 100% での結果。0.5.0 の配布版では同じ演奏を新しい音源で書き出し直し、[ピーク −4.38 dBFS、実効値 −28.66 dBFS](validation-0.5.md) となった。
 
-Piano.exe の「楽曲を開く」で [moonlight-iii.piano](../examples/moonlight-iii.piano) を選び、Enter で再生する。今回の専用 ZIP は展開後に `Play-Moonlight.cmd` をダブルクリックしてもよい。アプリのフォルダーで次のコマンドを実行するとすぐに演奏が始まる。
+Piano.exe の「楽曲を開く」で [moonlight-iii.piano](../examples/moonlight-iii.piano) を選び、Enter で再生する。Windows 版 ZIP には `Recordings/moonlight-iii.wav` も入っている。アプリのフォルダーで次のコマンドを実行するとすぐに演奏が始まる。
 
 ~~~powershell
 .\Piano.exe --play .\examples\moonlight-iii.piano

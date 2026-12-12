@@ -8,6 +8,24 @@ from tempfile import TemporaryDirectory
 import wave
 
 
+def stereo_energy(stream):
+    """Check the encoded PCM too. A duplicated mono channel passes the header test."""
+    ll = rr = lr = 0
+    # One stereo pair every 97 frames keeps even a full sonata inexpensive.
+    # Align the chunk size with the stride so short final chunks are sampled.
+    while pcm := stream.readframes(97 * 1024):
+        for i in range(0, len(pcm), 97 * 6):
+            left = int.from_bytes(pcm[i:i + 3], "little", signed=True)
+            right = int.from_bytes(pcm[i + 3:i + 6], "little", signed=True)
+            ll += left * left
+            rr += right * right
+            lr += left * right
+    total = ll + rr
+    if total == 0:
+        return 0., 0., 0.
+    return min(ll, rr) / total, .5 + lr / total, .5 - lr / total
+
+
 def main():
     root = Path(__file__).resolve().parents[1]
     exe = Path(sys.argv[1]).resolve(strict=True)
@@ -43,6 +61,11 @@ def main():
             with wave.open(str(wav)) as data:
                 check((data.getnchannels(), data.getframerate(), data.getsampwidth(),
                        data.getnframes()) == (2, 48000, 3, audio["frames"]), "WAV format or length")
+                quiet_channel, mid, side = stereo_energy(data)
+                # Loose bounds for this repertoire, independent of absolute gain.
+                check(quiet_channel > .05, "missing or very weak output channel")
+                check(mid > .1, "stereo render cancels in mono")
+                check(side > .01, "stereo render collapsed to mono")
             before, after = events(path), events(midi)
             check(len(before) == len(after), "event count")
             check(all(x[1:] == y[1:] for x, y in zip(before, after)), "MIDI event mismatch")

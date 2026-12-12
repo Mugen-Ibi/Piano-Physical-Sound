@@ -59,7 +59,7 @@ def write_score(annotation, score):
     return sorted(events), clipped
 
 
-def render(exe, score, events, output, room=None):
+def render(exe, score, events, output, room=None, *, plate=None, dynamics=None):
     # Atelier only opens ordinary files in the CLI's working directory.
     result = subprocess.run([exe, "events", score.name], cwd=score.parent, check=True,
                             stdout=subprocess.PIPE, text=True)
@@ -67,7 +67,10 @@ def render(exe, score, events, output, room=None):
                     for t, kind, pitch, velocity in map(json.loads, result.stdout.splitlines()))
     if len(played) != len(events) or not np.allclose(played, events, atol=1e-8, rtol=0):
         raise ValueError(f"{exe.name}: playback events differ for {score.name}")
-    options = [] if room is None else ["--room", str(room)]
+    options = []
+    for name, value in (("--room", room), ("--plate", plate), ("--dynamics", dynamics)):
+        if value is not None:
+            options.extend((name, str(value)))
     subprocess.run([exe, "render", score.name, output.name, *options], cwd=score.parent, check=True)
 
 
@@ -133,7 +136,7 @@ def compare(reference, x):
     return {"values": test.values, "errors": errors}
 
 
-def evaluate(number, root, work, engines, room=None):
+def evaluate(number, root, work, engines, room=None, *, plate=None, dynamics=None):
     wav, csv_path = root / f"{number}.wav", root / f"{number}.csv"
     score = work / f"{number}.piano"
     events, clipped = write_score(csv_path, score)
@@ -146,7 +149,10 @@ def evaluate(number, root, work, engines, room=None):
     }
     for label, exe in engines.items():
         output = work / f"{number}-{label}.wav"
-        render(exe, score, events, output, room if label == "candidate" else None)
+        if label == "candidate":
+            render(exe, score, events, output, room, plate=plate, dynamics=dynamics)
+        else:
+            render(exe, score, events, output)
         row[label] = compare(reference, read_audio(output))
         row[label]["wav_sha256"] = sha256(output)
     return row
@@ -176,9 +182,15 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="new JSON report")
     parser.add_argument("--keep", type=Path, help="new folder for generated scores and renders")
     parser.add_argument("--room", type=int, help="candidate room percentage (0..200), baseline stays at default")
+    parser.add_argument("--plate", type=int, help="candidate soundboard radiation percentage (0..100)")
+    parser.add_argument("--dynamics", type=int, help="candidate touch width percentage (60..140)")
     args = parser.parse_args()
     if args.room is not None and not 0 <= args.room <= 200:
         parser.error("--room must be in 0..200")
+    if args.plate is not None and not 0 <= args.plate <= 100:
+        parser.error("--plate must be in 0..100")
+    if args.dynamics is not None and not 60 <= args.dynamics <= 140:
+        parser.error("--dynamics must be in 60..140")
     engines = {"baseline": args.baseline.resolve(strict=True),
                "candidate": args.candidate.resolve(strict=True)}
     if args.out.exists():
@@ -192,12 +204,15 @@ def main():
                     for key, exe in engines.items()},
     }
     with tempfile.TemporaryDirectory(dir=args.out.parent) as tmp:
-        if args.room is not None:
-            report["candidate_room_percent"] = args.room
+        for name in ("room", "plate", "dynamics"):
+            value = getattr(args, name)
+            if value is not None:
+                report[f"candidate_{name}_percent"] = value
         work = args.keep or Path(tmp)
         if args.keep:
             work.mkdir(parents=True, exist_ok=False)
-        rows = [evaluate(i, args.ref, work, engines, args.room) for i in SPLITS[args.split]]
+        rows = [evaluate(i, args.ref, work, engines, args.room, plate=args.plate, dynamics=args.dynamics)
+                for i in SPLITS[args.split]]
     report["summary"] = summarize(rows)
     report["details"] = rows
     with args.out.open("x", encoding="utf-8") as f:

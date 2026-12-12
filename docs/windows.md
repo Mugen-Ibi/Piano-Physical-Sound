@@ -67,18 +67,24 @@ Windows 11 x64 で `Piano.exe` を開く。ネットワーク、DAW、別プロ�
 
 ## 実機診断
 
+[0.5.0 の実機試験](validation-0.5.md)では既定出力が 48 kHz、480 フレーム周期で、外部 MIDI 入力は未接続だった。以下には比較のため過去の 96 kHz の測定も残している。
+
 CMake の `BUILD_TESTING=ON` でビルドする。通常の自動テストとは分けて、実機で以下を実行する。
 
 ```powershell
 .\build\Release\host_test.exe
 .\build\Release\host_test.exe --standard
 .\build\Release\host_test.exe --soak
+.\build\Release\host_test.exe --half-pedal
+.\build\Release\host_test.exe --hall
 .\build\Release\host_test.exe --midi-open
 ```
 
 最後のコマンドは入力 0 を約 1.2 秒開き、受信した対応イベントを数える。ほかの診断では WinMM 形式のメッセージを受信処理に直接投入し、ベロシティ 0、ペダル値、別の入力元との競合、再生・シーク・停止、全音停止、過剰入力からの回復を検査する。計測区間は起動し直し、CC64 を最大、異なる 8 / 32 / 88 鍵を押したまま順番に再打鍵する。通常は各 120 回、`--soak` は各 600 回。ハードウェアのバッファに書き込むまで合成し、返却時に [AUDCLNT_BUFFERFLAGS_SILENT](https://learn.microsoft.com/en-us/windows/win32/api/audioclient/nf-audioclient-iaudiorenderclient-releasebuffer) を指定する。大きな和音がスピーカーから出ることを避けるためで、音楽的な聴取試験と区別する。
 
-### 2026-12-12 の実測
+`--half-pedal` と `--hall` は別の操作を使う。最初の和音を 120 ms で離し、CC64 を 60～84 で往復しながら最大4鍵を保持して600回打鍵する。`--hall` では残響を200%に上げる。鍵盤を押したままの負荷を測るには `--soak` を使う。
+
+### 旧版の実測（2026-12-12）
 
 Windows 11 Education 10.0.26300、Ryzen 7 260、MSVC x64 /O2。既定デバイス 96 kHz、周期 1,024 フレーム（10.67 ms）、確保容量 2,252 フレーム。MMCSS の登録に成功した。出力は 5 個、MIDI 入力は 1 個。WinMM 実ポート 0 のオープンから受信開始、停止、クローズまで成功。観測中の物理 MIDI メッセージは 0 件で、実鍵盤からの入出力は未確認。
 

@@ -1,0 +1,314 @@
+{
+  "evaluators": "Two GPT contexts, audio files via 24 kHz conversion. Not human listener tests.",
+  "tones_session": "ead8e0b2a060231c07ec032121273f05de9ac08d4c5a2e8ff6afc8a8e3f72fdd",
+  "tones": [
+    {
+      "summary": {
+        "correct": 4,
+        "trials": 12,
+        "median_naturalness_recording": 3.0,
+        "median_naturalness_model": 4.0
+      },
+      "evaluations": [
+        {
+          "midi": 64,
+          "recording": "A",
+          "choice": "A",
+          "a": 4,
+          "b": 3,
+          "comment": "A の立ち上がりに胴鳴りがあり、B は中抜けした硬さが少しある。"
+        },
+        {
+          "midi": 28,
+          "recording": "A",
+          "choice": "A",
+          "a": 4,
+          "b": 3,
+          "comment": "A は金属的な響きの中で弱いうなりが動く。B の持続が均一に聞こえる。"
+        },
+        {
+          "midi": 58,
+          "recording": "B",
+          "choice": "A",
+          "a": 4,
+          "b": 2,
+          "comment": "A では少しずつ色が変わり、B はすぐに単一の音色になる。"
+        },
+        {
+          "midi": 34,
+          "recording": "A",
+          "choice": "A",
+          "a": 4,
+          "b": 2,
+          "comment": "A の余韻は複数の成分が動く。B は音色が一方向に大きく変化する。"
+        },
+        {
+          "midi": 52,
+          "recording": "A",
+          "choice": "B",
+          "a": 3,
+          "b": 3,
+          "comment": "A の持続が平坦に感じる一方、B の減衰もやや単調。確信が低い。"
+        },
+        {
+          "midi": 40,
+          "recording": "B",
+          "choice": "A",
+          "a": 4,
+          "b": 2,
+          "comment": "B は打音のあとにフィルターが動くようなうねりが目立つ。"
+        },
+        {
+          "midi": 97,
+          "recording": "B",
+          "choice": "A",
+          "a": 4,
+          "b": 4,
+          "comment": "B には芯のある打撃、A には後ろに残るかすかな高い響きがある。確信が低い。"
+        },
+        {
+          "midi": 85,
+          "recording": "A",
+          "choice": "B",
+          "a": 3,
+          "b": 4,
+          "comment": "A の細い基音がやや長い。B の打撃には複数の成分を感じる。"
+        },
+        {
+          "midi": 22,
+          "recording": "B",
+          "choice": "A",
+          "a": 4,
+          "b": 3,
+          "comment": "A の低域は厚みがあり、B はやや薄く、位相感の動きが目立つ。"
+        },
+        {
+          "midi": 46,
+          "recording": "A",
+          "choice": "B",
+          "a": 3,
+          "b": 4,
+          "comment": "A の高い成分の持続に比べ、B は低音に厚さがある。"
+        },
+        {
+          "midi": 70,
+          "recording": "B",
+          "choice": "B",
+          "a": 3,
+          "b": 3,
+          "comment": "A は中空の音、B は金属質。確信が低い。"
+        },
+        {
+          "midi": 79,
+          "recording": "B",
+          "choice": "A",
+          "a": 4,
+          "b": 3,
+          "comment": "B は強い打撃の後にきれいな音が長く残る。A の方が軽く消える。"
+        }
+      ]
+    },
+    {
+      "summary": {
+        "correct": 3,
+        "trials": 12,
+        "median_naturalness_recording": 3.5,
+        "median_naturalness_model": 4.0
+      },
+      "evaluations": [
+        {
+          "midi": 64,
+          "recording": "A",
+          "choice": "B",
+          "a": 4,
+          "b": 4,
+          "comment": "Bの方が持続中の音色の変化が大きい。確信が低い。"
+        },
+        {
+          "midi": 28,
+          "recording": "A",
+          "choice": "A",
+          "a": 4,
+          "b": 3,
+          "comment": "Bの打撃後の唸りが目立つ。確信が低い。"
+        },
+        {
+          "midi": 58,
+          "recording": "B",
+          "choice": "A",
+          "a": 5,
+          "b": 3,
+          "comment": "Aの倍音が滑らかに弱まり、Bには空洞感がある。"
+        },
+        {
+          "midi": 34,
+          "recording": "A",
+          "choice": "A",
+          "a": 4,
+          "b": 3,
+          "comment": "Bの共鳴が掃引するように聞こえる。"
+        },
+        {
+          "midi": 52,
+          "recording": "A",
+          "choice": "B",
+          "a": 3,
+          "b": 4,
+          "comment": "Aの明るい唸りが一定に続く。"
+        },
+        {
+          "midi": 40,
+          "recording": "B",
+          "choice": "A",
+          "a": 5,
+          "b": 2,
+          "comment": "Bの余韻に母音のような強い変化を感じる。"
+        },
+        {
+          "midi": 97,
+          "recording": "B",
+          "choice": "B",
+          "a": 4,
+          "b": 4,
+          "comment": "Bの持続の下に重い打音がある。確信が低い。"
+        },
+        {
+          "midi": 85,
+          "recording": "A",
+          "choice": "B",
+          "a": 4,
+          "b": 5,
+          "comment": "Bの打撃は柔らかく広がる余韻につながる。"
+        },
+        {
+          "midi": 22,
+          "recording": "B",
+          "choice": "A",
+          "a": 4,
+          "b": 3,
+          "comment": "Aに低音の厚みがあり、Bは細くざらつく。"
+        },
+        {
+          "midi": 46,
+          "recording": "A",
+          "choice": "B",
+          "a": 3,
+          "b": 4,
+          "comment": "Bは明るい打音から温かい音に落ち着く。"
+        },
+        {
+          "midi": 70,
+          "recording": "B",
+          "choice": "A",
+          "a": 4,
+          "b": 3,
+          "comment": "Bには細い鼻音のような響きがある。"
+        },
+        {
+          "midi": 79,
+          "recording": "B",
+          "choice": "A",
+          "a": 5,
+          "b": 4,
+          "comment": "Aは層状に消え、Bは澄んだ鐘のような音が続く。"
+        }
+      ]
+    }
+  ],
+  "music": {
+    "method": "PCD holdout seconds 3-7, first real then random A/B/C. Trial files use per-excerpt stereo RMS matching and one common peak gain for each quartet. = includes uncertain leads.",
+    "variants": {
+      "04": "0.4.0",
+      "05": "0.5.0",
+      "hall": "0.5.0 room 200"
+    },
+    "order": {
+      "1": {
+        "id": 7,
+        "order": [
+          "hall",
+          "05",
+          "04"
+        ]
+      },
+      "2": {
+        "id": 22,
+        "order": [
+          "hall",
+          "04",
+          "05"
+        ]
+      },
+      "3": {
+        "id": 45,
+        "order": [
+          "hall",
+          "04",
+          "05"
+        ]
+      },
+      "4": {
+        "id": 66,
+        "order": [
+          "05",
+          "04",
+          "hall"
+        ]
+      },
+      "5": {
+        "id": 78,
+        "order": [
+          "04",
+          "05",
+          "hall"
+        ]
+      }
+    },
+    "ranking_notes": {
+      "first": [
+        [
+          "A>B>C",
+          "A で余韻が少しつながる。B は強い打音、C は倍音が弱い。全て低音和音が前に出過ぎる。"
+        ],
+        [
+          "A>C>B",
+          "実録音の最上声が薄く光る感じが少ない。音がつながる A が一番近い。B は丸い電子音に聞こえる。"
+        ],
+        [
+          "A>C>B",
+          "伴奏が目立ちすぎ、実演の穏やかな下声が失われた。A がややつながるが、全て弦を直接はじくような硬さ。"
+        ],
+        [
+          "C>A>B",
+          "C が最も音同士が響き合い、B は丸く立ち上がりが弱い。実演より全て同じ強さの反復に聞こえる。"
+        ],
+        [
+          "C>B>A",
+          "実演では大きな和音が次の和音の間を満たす。C は余韻があるが途中の切れ目が深い。A はくぐもる。"
+        ]
+      ],
+      "second": [
+        [
+          "A=B>C",
+          "低音和音が厚い。C は丸く中空の音。"
+        ],
+        [
+          "A=C>B",
+          "A はやや滑らか。C も近い。B は高音の輝きが弱く、弾くような音。"
+        ],
+        [
+          "A=C>B",
+          "A と C は鼻にかかる唸りがあり、B は切れ際が急。全て柔らかな胴鳴りが乏しい。"
+        ],
+        [
+          "C>A>B",
+          "C は繰り返される高音の間の響きが近い。B は弱く純音に近い。"
+        ],
+        [
+          "C>B>A",
+          "C は低音と和音の余韻が近い。B は打撃はよいが短い。A は暗く途切れる。"
+        ]
+      ]
+    }
+  }
+}

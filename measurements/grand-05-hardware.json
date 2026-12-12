@@ -1,0 +1,2693 @@
+{
+  "host": {
+    "soak": [
+      {
+        "outputs": 3,
+        "inputs": 0
+      },
+      {
+        "keys": 8,
+        "rate": 48000,
+        "channels": 2,
+        "fast": 1,
+        "period": 480,
+        "buffer": 1056,
+        "reported_ms": 0,
+        "mmcss": 1,
+        "callbacks": 1846,
+        "mean_load": 0.0718263,
+        "max_load": 0.14914,
+        "over_budget": 0,
+        "wake_gaps": 0,
+        "avg_queue_ms": 8,
+        "empty": 0,
+        "nonfinite": 0,
+        "limited_ratio": 0,
+        "drops": 0,
+        "event_ms": 4.99582,
+        "max_event_ms": 10.1844,
+        "peak": 0.579537,
+        "cpu_one_core": 0.0635297,
+        "working_set_mib": 15.4062
+      },
+      {
+        "keys": 32,
+        "rate": 48000,
+        "channels": 2,
+        "fast": 1,
+        "period": 480,
+        "buffer": 1056,
+        "reported_ms": 0,
+        "mmcss": 1,
+        "callbacks": 1857,
+        "mean_load": 0.130726,
+        "max_load": 0.24843,
+        "over_budget": 0,
+        "wake_gaps": 0,
+        "avg_queue_ms": 8,
+        "empty": 0,
+        "nonfinite": 0,
+        "limited_ratio": 0,
+        "drops": 0,
+        "event_ms": 5.02773,
+        "max_event_ms": 10.0987,
+        "peak": 0.66696,
+        "cpu_one_core": 0.122093,
+        "working_set_mib": 15.4688
+      },
+      {
+        "keys": 88,
+        "rate": 48000,
+        "channels": 2,
+        "fast": 1,
+        "period": 480,
+        "buffer": 1056,
+        "reported_ms": 0,
+        "mmcss": 1,
+        "callbacks": 1846,
+        "mean_load": 0.25179,
+        "max_load": 0.45735,
+        "over_budget": 0,
+        "wake_gaps": 0,
+        "avg_queue_ms": 8,
+        "empty": 0,
+        "nonfinite": 0,
+        "limited_ratio": 9.81853e-05,
+        "drops": 0,
+        "event_ms": 4.92218,
+        "max_event_ms": 10.0827,
+        "peak": 0.889122,
+        "cpu_one_core": 0.241375,
+        "working_set_mib": 15.4609
+      }
+    ],
+    "half_pedal": [
+      {
+        "outputs": 3,
+        "inputs": 0
+      },
+      {
+        "keys": 8,
+        "rate": 48000,
+        "channels": 2,
+        "fast": 1,
+        "period": 480,
+        "buffer": 1056,
+        "reported_ms": 0,
+        "mmcss": 1,
+        "callbacks": 1852,
+        "mean_load": 0.0744775,
+        "max_load": 0.19228,
+        "over_budget": 0,
+        "wake_gaps": 0,
+        "avg_queue_ms": 8,
+        "empty": 0,
+        "nonfinite": 0,
+        "limited_ratio": 0,
+        "drops": 0,
+        "event_ms": 5.28421,
+        "max_event_ms": 10.6509,
+        "peak": 0.593393,
+        "cpu_one_core": 0.0877876,
+        "working_set_mib": 15.4102
+      },
+      {
+        "keys": 32,
+        "rate": 48000,
+        "channels": 2,
+        "fast": 1,
+        "period": 480,
+        "buffer": 1056,
+        "reported_ms": 0,
+        "mmcss": 1,
+        "callbacks": 1855,
+        "mean_load": 0.147599,
+        "max_load": 0.21745,
+        "over_budget": 0,
+        "wake_gaps": 0,
+        "avg_queue_ms": 8,
+        "empty": 0,
+        "nonfinite": 0,
+        "limited_ratio": 0,
+        "drops": 0,
+        "event_ms": 5.05721,
+        "max_event_ms": 10.1251,
+        "peak": 0.607213,
+        "cpu_one_core": 0.156741,
+        "working_set_mib": 15.4766
+      },
+      {
+        "keys": 88,
+        "rate": 48000,
+        "channels": 2,
+        "fast": 1,
+        "period": 480,
+        "buffer": 1056,
+        "reported_ms": 0,
+        "mmcss": 1,
+        "callbacks": 1860,
+        "mean_load": 0.296235,
+        "max_load": 0.46651,
+        "over_budget": 0,
+        "wake_gaps": 0,
+        "avg_queue_ms": 8,
+        "empty": 0,
+        "nonfinite": 0,
+        "limited_ratio": 9.52061e-05,
+        "drops": 0,
+        "event_ms": 5.19819,
+        "max_event_ms": 10.2253,
+        "peak": 0.889513,
+        "cpu_one_core": 0.298334,
+        "working_set_mib": 15.4609
+      }
+    ],
+    "hall": [
+      {
+        "outputs": 3,
+        "inputs": 0
+      },
+      {
+        "keys": 8,
+        "rate": 48000,
+        "channels": 2,
+        "fast": 1,
+        "period": 480,
+        "buffer": 1056,
+        "reported_ms": 0,
+        "mmcss": 1,
+        "callbacks": 1862,
+        "mean_load": 0.0738732,
+        "max_load": 0.14563,
+        "over_budget": 0,
+        "wake_gaps": 0,
+        "avg_queue_ms": 8,
+        "empty": 0,
+        "nonfinite": 0,
+        "limited_ratio": 0,
+        "drops": 0,
+        "event_ms": 5.17868,
+        "max_event_ms": 10.1345,
+        "peak": 0.602532,
+        "cpu_one_core": 0.0638194,
+        "working_set_mib": 15.4023
+      },
+      {
+        "keys": 32,
+        "rate": 48000,
+        "channels": 2,
+        "fast": 1,
+        "period": 480,
+        "buffer": 1056,
+        "reported_ms": 0,
+        "mmcss": 1,
+        "callbacks": 1852,
+        "mean_load": 0.147567,
+        "max_load": 0.24825,
+        "over_budget": 0,
+        "wake_gaps": 0,
+        "avg_queue_ms": 8,
+        "empty": 0,
+        "nonfinite": 0,
+        "limited_ratio": 0,
+        "drops": 0,
+        "event_ms": 4.94258,
+        "max_event_ms": 10.241,
+        "peak": 0.630013,
+        "cpu_one_core": 0.145178,
+        "working_set_mib": 15.4805
+      },
+      {
+        "keys": 88,
+        "rate": 48000,
+        "channels": 2,
+        "fast": 1,
+        "period": 480,
+        "buffer": 1056,
+        "reported_ms": 0,
+        "mmcss": 1,
+        "callbacks": 1855,
+        "mean_load": 0.294846,
+        "max_load": 0.44844,
+        "over_budget": 0,
+        "wake_gaps": 0,
+        "avg_queue_ms": 8,
+        "empty": 0,
+        "nonfinite": 0,
+        "limited_ratio": 9.54627e-05,
+        "drops": 0,
+        "event_ms": 4.82424,
+        "max_event_ms": 10.2594,
+        "peak": 0.889513,
+        "cpu_one_core": 0.282319,
+        "working_set_mib": 15.457
+      }
+    ]
+  },
+  "render": "CPU",
+  "os": "Windows 11 x64",
+  "gpu_design": {
+    "solver_sha256": "cd85fc6f80d2767f75659e2053ea266ee2d955b67b04046420699ec4aad958e7",
+    "source_sha256": "39bb44be4a20844bcac5cacf396c4754487fff072c05abe2898ad8f892153ece",
+    "fields": [
+      "utilization.gpu",
+      "utilization.memory",
+      "memory.used",
+      "memory.total"
+    ],
+    "sample_requested_ms": 100,
+    "wall_s": 15.5453,
+    "generator": [
+      "NVIDIA GeForce RTX 5070 Laptop GPU VRAM_MiB=8123",
+      "compute=12.0 SM_count=36 bus_bits=128 threads_per_SM=1536 advance_max_threads_per_SM=1280 radiate_max_threads_per_SM=1536",
+      "cells=24631 area_m2=2.4631 mass_kg=14.4156 stability_bound=3.39446 limit=4",
+      "solver_alloc_MiB=783.702",
+      "GPU_ms=14563.7 M_cellsteps_per_s=974.166",
+      "solver_and_output_s=15.05",
+      "frames=28800 rate=48000",
+      "stream_copy_GBps=263.14 stream_copy_ms=130.576"
+    ],
+    "samples": 146,
+    "utilization.gpu": {
+      "first": 0.0,
+      "mean": 82.507,
+      "median": 90.0,
+      "peak": 92.0,
+      "missing": 0
+    },
+    "utilization.memory": {
+      "first": 0.0,
+      "mean": 8.205,
+      "median": 9.0,
+      "peak": 10.0,
+      "missing": 0
+    },
+    "memory.used": {
+      "first": 0.0,
+      "mean": 836.836,
+      "median": 902.0,
+      "peak": 902.0,
+      "missing": 0
+    },
+    "memory.total": {
+      "first": 8151.0,
+      "mean": 8151.0,
+      "median": 8151.0,
+      "peak": 8151.0,
+      "missing": 0
+    },
+    "raw_sha256": "1f52ea57c0f54751f072a7e31e3aa6c2974eaa5f5e8ac8d1c02fb4bd5e33ec48",
+    "coefficient_sha256": "74c1263e78e14e212c9e2d8c2398e3550a76a7f2d860aae03735a48e0e0be0dc",
+    "same_as_source_table": true
+  },
+  "piano_exe_sha256": "02a87d62da312880ccd5e96c60fb82f7c8d7aa59640def410d7afb3ea0ac9cb9",
+  "cli_sha256": "4f4db187725c407633b836bd39febcd07e6be3b371265aeaa1c1f5efa007a5f5",
+  "dynamics": [
+    {
+      "rate": 48000,
+      "soft": 0,
+      "dynamics": 100,
+      "room": 200,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1541367979,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.28028551,
+          "key": 25,
+          "velocity": 12
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1511999325,
+        "key": 44,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 0.9419247868,
+        "key": 63,
+        "velocity": 9
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.305357334,
+        "key": 85,
+        "velocity": 37
+      },
+      "span_1_127_db": {
+        "min": 44.26007536,
+        "mean": 47.99532475,
+        "max": 53.12700973
+      },
+      "span_16_120_db": {
+        "min": 32.58241966,
+        "mean": 36.24134132,
+        "max": 42.07869942
+      },
+      "span_32_116_db": {
+        "min": 21.6250807,
+        "mean": 26.23811453,
+        "max": 33.22012028
+      },
+      "span_60_100_db": {
+        "min": 11.24415385,
+        "mean": 13.34721958,
+        "max": 16.2590571
+      },
+      "span_76_116_db": {
+        "min": 10.08834298,
+        "mean": 12.52525471,
+        "max": 16.35907381
+      },
+      "pass": true
+    },
+    {
+      "rate": 48000,
+      "soft": 64,
+      "dynamics": 100,
+      "room": 200,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1484627405,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.239274886,
+          "key": 24,
+          "velocity": 11
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1464831333,
+        "key": 44,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 0.9498515848,
+        "key": 63,
+        "velocity": 9
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.382828355,
+        "key": 85,
+        "velocity": 41
+      },
+      "span_1_127_db": {
+        "min": 43.66504891,
+        "mean": 47.71489743,
+        "max": 53.33774101
+      },
+      "span_16_120_db": {
+        "min": 31.64873983,
+        "mean": 36.19890188,
+        "max": 44.2007675
+      },
+      "span_32_116_db": {
+        "min": 21.53217384,
+        "mean": 26.65555648,
+        "max": 35.60321686
+      },
+      "span_60_100_db": {
+        "min": 11.10761229,
+        "mean": 13.56714161,
+        "max": 17.45885428
+      },
+      "span_76_116_db": {
+        "min": 9.798663697,
+        "mean": 12.52784348,
+        "max": 16.59375559
+      },
+      "pass": true
+    },
+    {
+      "rate": 48000,
+      "soft": 127,
+      "dynamics": 100,
+      "room": 200,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1460909452,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.173690524,
+          "key": 24,
+          "velocity": 13
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1434121719,
+        "key": 41,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 1.033519908,
+        "key": 66,
+        "velocity": 2
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.665004967,
+        "key": 29,
+        "velocity": 4
+      },
+      "span_1_127_db": {
+        "min": 40.23392318,
+        "mean": 46.44447067,
+        "max": 55.43708665
+      },
+      "span_16_120_db": {
+        "min": 30.54289103,
+        "mean": 35.4672974,
+        "max": 42.46545151
+      },
+      "span_32_116_db": {
+        "min": 20.73866522,
+        "mean": 26.75190125,
+        "max": 36.75084476
+      },
+      "span_60_100_db": {
+        "min": 10.73690456,
+        "mean": 14.05834478,
+        "max": 20.55379329
+      },
+      "span_76_116_db": {
+        "min": 9.628704696,
+        "mean": 13.17213649,
+        "max": 20.89136236
+      },
+      "pass": true
+    },
+    {
+      "rate": 48000,
+      "soft": 0,
+      "dynamics": 60,
+      "room": 200,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1426736205,
+          "key": 40,
+          "velocity": 51
+        },
+        "max_step": {
+          "db": 2.051306283,
+          "key": 24,
+          "velocity": 6
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1320785646,
+        "key": 23,
+        "velocity": 51
+      },
+      "max_velocity_step": {
+        "db": 1.577282275,
+        "key": 63,
+        "velocity": 4
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.305334903,
+        "key": 85,
+        "velocity": 27
+      },
+      "span_1_127_db": {
+        "min": 44.26007536,
+        "mean": 47.99532475,
+        "max": 53.12700973
+      },
+      "span_16_120_db": {
+        "min": 25.644171,
+        "mean": 29.9877735,
+        "max": 36.52519457
+      },
+      "span_32_116_db": {
+        "min": 17.56864868,
+        "mean": 21.46839567,
+        "max": 27.18283418
+      },
+      "span_60_100_db": {
+        "min": 7.887893957,
+        "mean": 9.464132733,
+        "max": 11.26798371
+      },
+      "span_76_116_db": {
+        "min": 10.28272312,
+        "mean": 12.5658836,
+        "max": 15.92874072
+      },
+      "pass": true
+    },
+    {
+      "rate": 48000,
+      "soft": 0,
+      "dynamics": 140,
+      "room": 200,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.05324627163,
+          "key": 82,
+          "velocity": 127
+        },
+        "max_step": {
+          "db": 1.1669827,
+          "key": 23,
+          "velocity": 29
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.05301625081,
+        "key": 83,
+        "velocity": 127
+      },
+      "max_velocity_step": {
+        "db": 0.8579240386,
+        "key": 57,
+        "velocity": 30
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.305322323,
+        "key": 85,
+        "velocity": 44
+      },
+      "span_1_127_db": {
+        "min": 44.26007536,
+        "mean": 47.99532475,
+        "max": 53.12700973
+      },
+      "span_16_120_db": {
+        "min": 40.1770721,
+        "mean": 43.06566935,
+        "max": 47.68433728
+      },
+      "span_32_116_db": {
+        "min": 28.69181037,
+        "mean": 33.00663917,
+        "max": 39.82515957
+      },
+      "span_60_100_db": {
+        "min": 13.83666721,
+        "mean": 16.5768062,
+        "max": 20.49609634
+      },
+      "span_76_116_db": {
+        "min": 10.69947585,
+        "mean": 12.93036603,
+        "max": 16.78372707
+      },
+      "pass": true
+    },
+    {
+      "rate": 44100,
+      "soft": 0,
+      "dynamics": 100,
+      "room": 200,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1541260602,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.272502545,
+          "key": 24,
+          "velocity": 10
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1512308788,
+        "key": 44,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 0.9413647173,
+        "key": 63,
+        "velocity": 9
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.30675717,
+        "key": 85,
+        "velocity": 38
+      },
+      "span_1_127_db": {
+        "min": 44.26604977,
+        "mean": 47.98524669,
+        "max": 53.12290234
+      },
+      "span_16_120_db": {
+        "min": 32.58230848,
+        "mean": 36.23253763,
+        "max": 41.99959525
+      },
+      "span_32_116_db": {
+        "min": 21.62615829,
+        "mean": 26.23362029,
+        "max": 33.2545284
+      },
+      "span_60_100_db": {
+        "min": 11.24561427,
+        "mean": 13.34507921,
+        "max": 16.27308548
+      },
+      "span_76_116_db": {
+        "min": 10.08727733,
+        "mean": 12.52377371,
+        "max": 16.38569517
+      },
+      "pass": true
+    },
+    {
+      "rate": 44100,
+      "soft": 64,
+      "dynamics": 100,
+      "room": 200,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1485338381,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.262949801,
+          "key": 24,
+          "velocity": 11
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1464976206,
+        "key": 44,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 0.9491526651,
+        "key": 63,
+        "velocity": 9
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.386258531,
+        "key": 85,
+        "velocity": 42
+      },
+      "span_1_127_db": {
+        "min": 43.66871828,
+        "mean": 47.70630715,
+        "max": 53.33499931
+      },
+      "span_16_120_db": {
+        "min": 31.64247095,
+        "mean": 36.18710757,
+        "max": 44.00680928
+      },
+      "span_32_116_db": {
+        "min": 21.53346882,
+        "mean": 26.64227209,
+        "max": 35.38978219
+      },
+      "span_60_100_db": {
+        "min": 11.10788091,
+        "mean": 13.56091993,
+        "max": 17.38719413
+      },
+      "span_76_116_db": {
+        "min": 9.798402272,
+        "mean": 12.52286363,
+        "max": 16.61678257
+      },
+      "pass": true
+    },
+    {
+      "rate": 44100,
+      "soft": 127,
+      "dynamics": 100,
+      "room": 200,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1461275083,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.196919143,
+          "key": 24,
+          "velocity": 13
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1434257969,
+        "key": 41,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 1.032137056,
+        "key": 66,
+        "velocity": 2
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.654440255,
+        "key": 29,
+        "velocity": 5
+      },
+      "span_1_127_db": {
+        "min": 40.57879883,
+        "mean": 46.4992883,
+        "max": 55.42611248
+      },
+      "span_16_120_db": {
+        "min": 30.53643158,
+        "mean": 35.52641325,
+        "max": 42.45541269
+      },
+      "span_32_116_db": {
+        "min": 20.73340482,
+        "mean": 26.81554026,
+        "max": 36.7648254
+      },
+      "span_60_100_db": {
+        "min": 10.7354216,
+        "mean": 14.11279769,
+        "max": 20.83927748
+      },
+      "span_76_116_db": {
+        "min": 9.624198523,
+        "mean": 13.19507131,
+        "max": 20.89138629
+      },
+      "pass": true
+    },
+    {
+      "rate": 44100,
+      "soft": 0,
+      "dynamics": 60,
+      "room": 200,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1424343102,
+          "key": 40,
+          "velocity": 51
+        },
+        "max_step": {
+          "db": 2.088336838,
+          "key": 24,
+          "velocity": 6
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1320512774,
+        "key": 23,
+        "velocity": 51
+      },
+      "max_velocity_step": {
+        "db": 1.576110513,
+        "key": 63,
+        "velocity": 4
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.306850563,
+        "key": 85,
+        "velocity": 27
+      },
+      "span_1_127_db": {
+        "min": 44.26604977,
+        "mean": 47.98524669,
+        "max": 53.12290234
+      },
+      "span_16_120_db": {
+        "min": 25.64444058,
+        "mean": 29.97896649,
+        "max": 36.53479797
+      },
+      "span_32_116_db": {
+        "min": 17.57006179,
+        "mean": 21.46580112,
+        "max": 27.19431821
+      },
+      "span_60_100_db": {
+        "min": 7.888260559,
+        "mean": 9.462244379,
+        "max": 11.26725289
+      },
+      "span_76_116_db": {
+        "min": 10.28203539,
+        "mean": 12.56403558,
+        "max": 15.94849459
+      },
+      "pass": true
+    },
+    {
+      "rate": 44100,
+      "soft": 0,
+      "dynamics": 140,
+      "room": 200,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.05333412378,
+          "key": 82,
+          "velocity": 127
+        },
+        "max_step": {
+          "db": 1.181245929,
+          "key": 23,
+          "velocity": 29
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.05309604009,
+        "key": 83,
+        "velocity": 127
+      },
+      "max_velocity_step": {
+        "db": 0.8574629702,
+        "key": 57,
+        "velocity": 30
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.306787311,
+        "key": 85,
+        "velocity": 45
+      },
+      "span_1_127_db": {
+        "min": 44.26604977,
+        "mean": 47.98524669,
+        "max": 53.12290234
+      },
+      "span_16_120_db": {
+        "min": 40.16432871,
+        "mean": 43.05781649,
+        "max": 47.61716972
+      },
+      "span_32_116_db": {
+        "min": 28.69226107,
+        "mean": 32.99730759,
+        "max": 39.84532538
+      },
+      "span_60_100_db": {
+        "min": 13.83728375,
+        "mean": 16.57212822,
+        "max": 20.52560331
+      },
+      "span_76_116_db": {
+        "min": 10.69836136,
+        "mean": 12.929,
+        "max": 16.81903002
+      },
+      "pass": true
+    },
+    {
+      "rate": 96000,
+      "soft": 0,
+      "dynamics": 100,
+      "room": 200,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1536693285,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.292841918,
+          "key": 25,
+          "velocity": 12
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.151167037,
+        "key": 44,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 0.9424300184,
+        "key": 63,
+        "velocity": 9
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.290156067,
+        "key": 85,
+        "velocity": 38
+      },
+      "span_1_127_db": {
+        "min": 44.23763,
+        "mean": 48.03089024,
+        "max": 53.16398093
+      },
+      "span_16_120_db": {
+        "min": 32.60133832,
+        "mean": 36.27222905,
+        "max": 42.41089559
+      },
+      "span_32_116_db": {
+        "min": 21.63020974,
+        "mean": 26.25848016,
+        "max": 33.18133083
+      },
+      "span_60_100_db": {
+        "min": 11.2408049,
+        "mean": 13.35261228,
+        "max": 16.25396482
+      },
+      "span_76_116_db": {
+        "min": 10.09783243,
+        "mean": 12.53821167,
+        "max": 16.29289322
+      },
+      "pass": true
+    },
+    {
+      "rate": 96000,
+      "soft": 64,
+      "dynamics": 100,
+      "room": 200,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1480650905,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.249821388,
+          "key": 24,
+          "velocity": 12
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1464193551,
+        "key": 44,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 0.9504173002,
+        "key": 63,
+        "velocity": 9
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.372284534,
+        "key": 85,
+        "velocity": 43
+      },
+      "span_1_127_db": {
+        "min": 43.65070124,
+        "mean": 47.75918693,
+        "max": 53.85966765
+      },
+      "span_16_120_db": {
+        "min": 31.67914401,
+        "mean": 36.24644969,
+        "max": 44.8605467
+      },
+      "span_32_116_db": {
+        "min": 21.53748685,
+        "mean": 26.69597564,
+        "max": 36.14695378
+      },
+      "span_60_100_db": {
+        "min": 11.11019169,
+        "mean": 13.58496714,
+        "max": 17.67854174
+      },
+      "span_76_116_db": {
+        "min": 9.80434199,
+        "mean": 12.54896765,
+        "max": 16.72230319
+      },
+      "pass": true
+    },
+    {
+      "rate": 96000,
+      "soft": 127,
+      "dynamics": 100,
+      "room": 200,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1457472325,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.175962141,
+          "key": 24,
+          "velocity": 14
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1433330933,
+        "key": 41,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 1.034677246,
+        "key": 66,
+        "velocity": 2
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.661445319,
+        "key": 29,
+        "velocity": 5
+      },
+      "span_1_127_db": {
+        "min": 38.79140791,
+        "mean": 46.21750224,
+        "max": 55.43525681
+      },
+      "span_16_120_db": {
+        "min": 30.59822615,
+        "mean": 35.21893862,
+        "max": 42.44873813
+      },
+      "span_32_116_db": {
+        "min": 20.78700638,
+        "mean": 26.48027799,
+        "max": 36.63085179
+      },
+      "span_60_100_db": {
+        "min": 10.75027079,
+        "mean": 13.81558841,
+        "max": 19.33704168
+      },
+      "span_76_116_db": {
+        "min": 9.646598439,
+        "mean": 13.03365669,
+        "max": 20.77776713
+      },
+      "pass": true
+    },
+    {
+      "rate": 96000,
+      "soft": 0,
+      "dynamics": 60,
+      "room": 200,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1424088049,
+          "key": 40,
+          "velocity": 51
+        },
+        "max_step": {
+          "db": 2.075148236,
+          "key": 24,
+          "velocity": 6
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1321485772,
+        "key": 23,
+        "velocity": 51
+      },
+      "max_velocity_step": {
+        "db": 1.57834876,
+        "key": 63,
+        "velocity": 4
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.290002796,
+        "key": 85,
+        "velocity": 28
+      },
+      "span_1_127_db": {
+        "min": 44.23763,
+        "mean": 48.03089024,
+        "max": 53.16398093
+      },
+      "span_16_120_db": {
+        "min": 25.65744494,
+        "mean": 30.01368667,
+        "max": 36.72187988
+      },
+      "span_32_116_db": {
+        "min": 17.56952918,
+        "mean": 21.48466592,
+        "max": 27.14871262
+      },
+      "span_60_100_db": {
+        "min": 7.882621649,
+        "mean": 9.464904854,
+        "max": 11.34068214
+      },
+      "span_76_116_db": {
+        "min": 10.29079324,
+        "mean": 12.57832677,
+        "max": 15.88155111
+      },
+      "pass": true
+    },
+    {
+      "rate": 96000,
+      "soft": 0,
+      "dynamics": 140,
+      "room": 200,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.0531483809,
+          "key": 82,
+          "velocity": 127
+        },
+        "max_step": {
+          "db": 1.152541975,
+          "key": 23,
+          "velocity": 30
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.05293470025,
+        "key": 83,
+        "velocity": 127
+      },
+      "max_velocity_step": {
+        "db": 0.8615624919,
+        "key": 57,
+        "velocity": 30
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.290155383,
+        "key": 85,
+        "velocity": 45
+      },
+      "span_1_127_db": {
+        "min": 44.23763,
+        "mean": 48.03089024,
+        "max": 53.16398093
+      },
+      "span_16_120_db": {
+        "min": 40.23024706,
+        "mean": 43.10146975,
+        "max": 48.11593537
+      },
+      "span_32_116_db": {
+        "min": 28.70474933,
+        "mean": 33.03113517,
+        "max": 39.75264161
+      },
+      "span_60_100_db": {
+        "min": 13.83926764,
+        "mean": 16.5879143,
+        "max": 20.46456915
+      },
+      "span_76_116_db": {
+        "min": 10.70851506,
+        "mean": 12.94089401,
+        "max": 16.68716788
+      },
+      "pass": true
+    },
+    {
+      "rate": 48000,
+      "soft": 0,
+      "dynamics": 100,
+      "room": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.15413844,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.280557091,
+          "key": 25,
+          "velocity": 12
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1503001591,
+        "key": 44,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 0.9208748804,
+        "key": 63,
+        "velocity": 9
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.521980322,
+        "key": 59,
+        "velocity": 10
+      },
+      "span_1_127_db": {
+        "min": 44.24550279,
+        "mean": 47.94010683,
+        "max": 53.23143217
+      },
+      "span_16_120_db": {
+        "min": 32.4171542,
+        "mean": 36.18511784,
+        "max": 42.12322529
+      },
+      "span_32_116_db": {
+        "min": 21.50286649,
+        "mean": 26.19245191,
+        "max": 33.28625797
+      },
+      "span_60_100_db": {
+        "min": 11.08525322,
+        "mean": 13.32170617,
+        "max": 16.28187882
+      },
+      "span_76_116_db": {
+        "min": 10.02719752,
+        "mean": 12.49011816,
+        "max": 16.37905906
+      },
+      "pass": true
+    },
+    {
+      "rate": 48000,
+      "soft": 0,
+      "dynamics": 100,
+      "room": 150,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1541376698,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.280420632,
+          "key": 25,
+          "velocity": 12
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1506627613,
+        "key": 44,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 0.9315485508,
+        "key": 63,
+        "velocity": 9
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.22187274,
+        "key": 85,
+        "velocity": 36
+      },
+      "span_1_127_db": {
+        "min": 44.24876041,
+        "mean": 47.96285334,
+        "max": 53.18975273
+      },
+      "span_16_120_db": {
+        "min": 32.49197802,
+        "mean": 36.20827243,
+        "max": 42.11215086
+      },
+      "span_32_116_db": {
+        "min": 21.56108378,
+        "mean": 26.21111981,
+        "max": 33.27579665
+      },
+      "span_60_100_db": {
+        "min": 11.17271411,
+        "mean": 13.33149064,
+        "max": 16.27726592
+      },
+      "span_76_116_db": {
+        "min": 10.05691931,
+        "mean": 12.50368413,
+        "max": 16.38486422
+      },
+      "pass": true
+    },
+    {
+      "rate": 44100,
+      "soft": 0,
+      "dynamics": 100,
+      "room": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1541279096,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.27279863,
+          "key": 24,
+          "velocity": 10
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1503285566,
+        "key": 44,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 0.9204693139,
+        "key": 63,
+        "velocity": 9
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.524184619,
+        "key": 59,
+        "velocity": 10
+      },
+      "span_1_127_db": {
+        "min": 44.25063106,
+        "mean": 47.93063742,
+        "max": 53.22838684
+      },
+      "span_16_120_db": {
+        "min": 32.41753025,
+        "mean": 36.17669742,
+        "max": 42.05002157
+      },
+      "span_32_116_db": {
+        "min": 21.50413974,
+        "mean": 26.1882217,
+        "max": 33.32129093
+      },
+      "span_60_100_db": {
+        "min": 11.08420768,
+        "mean": 13.31961201,
+        "max": 16.29599272
+      },
+      "span_76_116_db": {
+        "min": 10.02611146,
+        "mean": 12.4887705,
+        "max": 16.40579669
+      },
+      "pass": true
+    },
+    {
+      "rate": 44100,
+      "soft": 0,
+      "dynamics": 100,
+      "room": 150,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1541270796,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.272650703,
+          "key": 24,
+          "velocity": 10
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1506922512,
+        "key": 44,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 0.9310539703,
+        "key": 63,
+        "velocity": 9
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.224826842,
+        "key": 85,
+        "velocity": 36
+      },
+      "span_1_127_db": {
+        "min": 44.25434517,
+        "mean": 47.95309782,
+        "max": 53.1860642
+      },
+      "span_16_120_db": {
+        "min": 32.49220082,
+        "mean": 36.19967863,
+        "max": 42.03168056
+      },
+      "span_32_116_db": {
+        "min": 21.56234178,
+        "mean": 26.20678736,
+        "max": 33.31094077
+      },
+      "span_60_100_db": {
+        "min": 11.17190178,
+        "mean": 13.3293837,
+        "max": 16.29153098
+      },
+      "span_76_116_db": {
+        "min": 10.0558776,
+        "mean": 12.50230543,
+        "max": 16.41192781
+      },
+      "pass": true
+    },
+    {
+      "rate": 96000,
+      "soft": 0,
+      "dynamics": 100,
+      "room": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1536709516,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.293065466,
+          "key": 25,
+          "velocity": 12
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1502826974,
+        "key": 44,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 0.9209275473,
+        "key": 63,
+        "velocity": 9
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.512873439,
+        "key": 59,
+        "velocity": 10
+      },
+      "span_1_127_db": {
+        "min": 44.22529951,
+        "mean": 47.97402932,
+        "max": 53.27068314
+      },
+      "span_16_120_db": {
+        "min": 32.43355711,
+        "mean": 36.21428798,
+        "max": 42.4633852
+      },
+      "span_32_116_db": {
+        "min": 21.50599098,
+        "mean": 26.21143336,
+        "max": 33.24311391
+      },
+      "span_60_100_db": {
+        "min": 11.08680332,
+        "mean": 13.32658173,
+        "max": 16.27582476
+      },
+      "span_76_116_db": {
+        "min": 10.03628038,
+        "mean": 12.50198183,
+        "max": 16.30663951
+      },
+      "pass": true
+    },
+    {
+      "rate": 96000,
+      "soft": 0,
+      "dynamics": 100,
+      "room": 150,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.153670145,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.292954509,
+          "key": 25,
+          "velocity": 12
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1506363426,
+        "key": 44,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 0.9318088992,
+        "key": 63,
+        "velocity": 9
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.199050534,
+        "key": 59,
+        "velocity": 10
+      },
+      "span_1_127_db": {
+        "min": 44.22727328,
+        "mean": 47.99741049,
+        "max": 53.2283771
+      },
+      "span_16_120_db": {
+        "min": 32.50926677,
+        "mean": 36.23810708,
+        "max": 42.4510816
+      },
+      "span_32_116_db": {
+        "min": 21.56494977,
+        "mean": 26.23061451,
+        "max": 33.23463022
+      },
+      "span_60_100_db": {
+        "min": 11.17362666,
+        "mean": 13.33653423,
+        "max": 16.27153133
+      },
+      "span_76_116_db": {
+        "min": 10.06598345,
+        "mean": 12.51590789,
+        "max": 16.31490243
+      },
+      "pass": true
+    },
+    {
+      "rate": 44100,
+      "soft": 64,
+      "dynamics": 100,
+      "room": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1485346135,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.263209362,
+          "key": 24,
+          "velocity": 11
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1455445922,
+        "key": 44,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 0.9414008432,
+        "key": 62,
+        "velocity": 7
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.494860134,
+        "key": 59,
+        "velocity": 14
+      },
+      "span_1_127_db": {
+        "min": 43.67028896,
+        "mean": 47.69107839,
+        "max": 53.45478597
+      },
+      "span_16_120_db": {
+        "min": 31.20264673,
+        "mean": 36.16122998,
+        "max": 44.08972913
+      },
+      "span_32_116_db": {
+        "min": 21.11010557,
+        "mean": 26.61869584,
+        "max": 35.47493326
+      },
+      "span_60_100_db": {
+        "min": 10.89672639,
+        "mean": 13.54406091,
+        "max": 17.42494401
+      },
+      "span_76_116_db": {
+        "min": 9.740101274,
+        "mean": 12.49500911,
+        "max": 16.65896253
+      },
+      "pass": true
+    },
+    {
+      "rate": 44100,
+      "soft": 127,
+      "dynamics": 100,
+      "room": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1461278861,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.197106947,
+          "key": 24,
+          "velocity": 13
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1363446808,
+        "key": 101,
+        "velocity": 50
+      },
+      "max_velocity_step": {
+        "db": 1.062740795,
+        "key": 66,
+        "velocity": 2
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.735362753,
+        "key": 29,
+        "velocity": 1
+      },
+      "span_1_127_db": {
+        "min": 40.16741875,
+        "mean": 46.58762456,
+        "max": 55.63365657
+      },
+      "span_16_120_db": {
+        "min": 30.05804182,
+        "mean": 35.59692083,
+        "max": 42.80047601
+      },
+      "span_32_116_db": {
+        "min": 20.30526506,
+        "mean": 26.87802074,
+        "max": 37.07246124
+      },
+      "span_60_100_db": {
+        "min": 10.51380054,
+        "mean": 14.20193098,
+        "max": 21.71783131
+      },
+      "span_76_116_db": {
+        "min": 9.610158004,
+        "mean": 13.29395883,
+        "max": 21.6300527
+      },
+      "pass": true
+    },
+    {
+      "rate": 44100,
+      "soft": 0,
+      "dynamics": 60,
+      "room": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1424334076,
+          "key": 40,
+          "velocity": 51
+        },
+        "max_step": {
+          "db": 2.088811449,
+          "key": 24,
+          "velocity": 6
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1302711601,
+        "key": 23,
+        "velocity": 51
+      },
+      "max_velocity_step": {
+        "db": 1.560631737,
+        "key": 62,
+        "velocity": 3
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.522515509,
+        "key": 59,
+        "velocity": 6
+      },
+      "span_1_127_db": {
+        "min": 44.25063106,
+        "mean": 47.93063742,
+        "max": 53.22838684
+      },
+      "span_16_120_db": {
+        "min": 25.47098957,
+        "mean": 29.92896867,
+        "max": 36.62429354
+      },
+      "span_32_116_db": {
+        "min": 17.46818925,
+        "mean": 21.42622222,
+        "max": 27.24107031
+      },
+      "span_60_100_db": {
+        "min": 7.754413923,
+        "mean": 9.448647803,
+        "max": 11.28500545
+      },
+      "span_76_116_db": {
+        "min": 10.21873913,
+        "mean": 12.53026839,
+        "max": 15.96884349
+      },
+      "pass": true
+    },
+    {
+      "rate": 44100,
+      "soft": 0,
+      "dynamics": 140,
+      "room": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.05333434553,
+          "key": 82,
+          "velocity": 127
+        },
+        "max_step": {
+          "db": 1.181056544,
+          "key": 23,
+          "velocity": 29
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.05320096009,
+        "key": 83,
+        "velocity": 127
+      },
+      "max_velocity_step": {
+        "db": 0.8523199446,
+        "key": 57,
+        "velocity": 30
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.523824598,
+        "key": 59,
+        "velocity": 19
+      },
+      "span_1_127_db": {
+        "min": 44.25063106,
+        "mean": 47.93063742,
+        "max": 53.22838684
+      },
+      "span_16_120_db": {
+        "min": 40.02449234,
+        "mean": 42.99884835,
+        "max": 47.65729557
+      },
+      "span_32_116_db": {
+        "min": 28.54130401,
+        "mean": 32.94264386,
+        "max": 39.94282953
+      },
+      "span_60_100_db": {
+        "min": 13.75590946,
+        "mean": 16.53495344,
+        "max": 20.55331769
+      },
+      "span_76_116_db": {
+        "min": 10.63944959,
+        "mean": 12.89270794,
+        "max": 16.83767385
+      },
+      "pass": true
+    },
+    {
+      "rate": 48000,
+      "soft": 64,
+      "dynamics": 100,
+      "room": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.148463484,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.239532781,
+          "key": 24,
+          "velocity": 11
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1455265204,
+        "key": 44,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 0.9413984028,
+        "key": 62,
+        "velocity": 7
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.492602904,
+        "key": 59,
+        "velocity": 14
+      },
+      "span_1_127_db": {
+        "min": 43.66683379,
+        "mean": 47.69946376,
+        "max": 53.45664683
+      },
+      "span_16_120_db": {
+        "min": 31.20927225,
+        "mean": 36.17304869,
+        "max": 44.28829715
+      },
+      "span_32_116_db": {
+        "min": 21.11516572,
+        "mean": 26.63219491,
+        "max": 35.69353026
+      },
+      "span_60_100_db": {
+        "min": 10.89818623,
+        "mean": 13.55041501,
+        "max": 17.49826767
+      },
+      "span_76_116_db": {
+        "min": 9.740270309,
+        "mean": 12.49996835,
+        "max": 16.63596201
+      },
+      "pass": true
+    },
+    {
+      "rate": 48000,
+      "soft": 127,
+      "dynamics": 100,
+      "room": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1460915159,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.173873108,
+          "key": 24,
+          "velocity": 13
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1392695851,
+        "key": 101,
+        "velocity": 53
+      },
+      "max_velocity_step": {
+        "db": 1.064250574,
+        "key": 66,
+        "velocity": 2
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.74074002,
+        "key": 29,
+        "velocity": 1
+      },
+      "span_1_127_db": {
+        "min": 39.79441176,
+        "mean": 46.52822889,
+        "max": 55.6453431
+      },
+      "span_16_120_db": {
+        "min": 30.06249558,
+        "mean": 35.53222655,
+        "max": 42.82035061
+      },
+      "span_32_116_db": {
+        "min": 20.30887517,
+        "mean": 26.80886822,
+        "max": 37.06576828
+      },
+      "span_60_100_db": {
+        "min": 10.51477367,
+        "mean": 14.13906423,
+        "max": 21.41074393
+      },
+      "span_76_116_db": {
+        "min": 9.614385507,
+        "mean": 13.27031426,
+        "max": 21.51548517
+      },
+      "pass": true
+    },
+    {
+      "rate": 48000,
+      "soft": 0,
+      "dynamics": 60,
+      "room": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1426716112,
+          "key": 40,
+          "velocity": 51
+        },
+        "max_step": {
+          "db": 2.051773625,
+          "key": 24,
+          "velocity": 6
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1303040181,
+        "key": 23,
+        "velocity": 51
+      },
+      "max_velocity_step": {
+        "db": 1.560649186,
+        "key": 62,
+        "velocity": 3
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.520288067,
+        "key": 59,
+        "velocity": 6
+      },
+      "span_1_127_db": {
+        "min": 44.24550279,
+        "mean": 47.94010683,
+        "max": 53.23143217
+      },
+      "span_16_120_db": {
+        "min": 25.47837945,
+        "mean": 29.93749123,
+        "max": 36.61485079
+      },
+      "span_32_116_db": {
+        "min": 17.4666407,
+        "mean": 21.42863846,
+        "max": 27.22948606
+      },
+      "span_60_100_db": {
+        "min": 7.754109642,
+        "mean": 9.450544366,
+        "max": 11.28426132
+      },
+      "span_76_116_db": {
+        "min": 10.21940796,
+        "mean": 12.53200331,
+        "max": 15.94904244
+      },
+      "pass": true
+    },
+    {
+      "rate": 48000,
+      "soft": 0,
+      "dynamics": 140,
+      "room": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.05324643414,
+          "key": 82,
+          "velocity": 127
+        },
+        "max_step": {
+          "db": 1.166805849,
+          "key": 23,
+          "velocity": 29
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.05312341536,
+        "key": 83,
+        "velocity": 127
+      },
+      "max_velocity_step": {
+        "db": 0.8527207358,
+        "key": 57,
+        "velocity": 30
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.52164717,
+        "key": 59,
+        "velocity": 19
+      },
+      "span_1_127_db": {
+        "min": 44.24550279,
+        "mean": 47.94010683,
+        "max": 53.23143217
+      },
+      "span_16_120_db": {
+        "min": 40.03245054,
+        "mean": 43.00610593,
+        "max": 47.72516419
+      },
+      "span_32_116_db": {
+        "min": 28.54055442,
+        "mean": 32.95167745,
+        "max": 39.92280463
+      },
+      "span_60_100_db": {
+        "min": 13.75523441,
+        "mean": 16.53955688,
+        "max": 20.52354846
+      },
+      "span_76_116_db": {
+        "min": 10.6406471,
+        "mean": 12.89394215,
+        "max": 16.80218102
+      },
+      "pass": true
+    },
+    {
+      "rate": 96000,
+      "soft": 64,
+      "dynamics": 100,
+      "room": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1480661332,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.250261055,
+          "key": 24,
+          "velocity": 12
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1454537334,
+        "key": 44,
+        "velocity": 112
+      },
+      "max_velocity_step": {
+        "db": 0.941832391,
+        "key": 62,
+        "velocity": 7
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.482326714,
+        "key": 59,
+        "velocity": 14
+      },
+      "span_1_127_db": {
+        "min": 43.65223024,
+        "mean": 47.74575467,
+        "max": 53.91320922
+      },
+      "span_16_120_db": {
+        "min": 31.27094862,
+        "mean": 36.22243967,
+        "max": 44.98137033
+      },
+      "span_32_116_db": {
+        "min": 21.13797925,
+        "mean": 26.67393109,
+        "max": 36.26363743
+      },
+      "span_60_100_db": {
+        "min": 10.90247677,
+        "mean": 13.56864689,
+        "max": 17.72474637
+      },
+      "span_76_116_db": {
+        "min": 9.745110836,
+        "mean": 12.52078972,
+        "max": 16.76111073
+      },
+      "pass": true
+    },
+    {
+      "rate": 96000,
+      "soft": 127,
+      "dynamics": 100,
+      "room": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1457482691,
+          "key": 46,
+          "velocity": 112
+        },
+        "max_step": {
+          "db": 1.176301136,
+          "key": 24,
+          "velocity": 14
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1158199744,
+        "key": 105,
+        "velocity": 77
+      },
+      "max_velocity_step": {
+        "db": 1.065882077,
+        "key": 66,
+        "velocity": 2
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.72897472,
+        "key": 29,
+        "velocity": 1
+      },
+      "span_1_127_db": {
+        "min": 38.25891897,
+        "mean": 46.28371691,
+        "max": 55.64357302
+      },
+      "span_16_120_db": {
+        "min": 30.10585262,
+        "mean": 35.26205869,
+        "max": 42.8259671
+      },
+      "span_32_116_db": {
+        "min": 20.34608711,
+        "mean": 26.51409102,
+        "max": 36.95642337
+      },
+      "span_60_100_db": {
+        "min": 10.52232264,
+        "mean": 13.85926439,
+        "max": 19.93344864
+      },
+      "span_76_116_db": {
+        "min": 9.631505551,
+        "mean": 13.11963493,
+        "max": 21.56536925
+      },
+      "pass": true
+    },
+    {
+      "rate": 96000,
+      "soft": 0,
+      "dynamics": 60,
+      "room": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.1424050543,
+          "key": 40,
+          "velocity": 51
+        },
+        "max_step": {
+          "db": 2.07589502,
+          "key": 24,
+          "velocity": 6
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.1303334668,
+        "key": 23,
+        "velocity": 51
+      },
+      "max_velocity_step": {
+        "db": 1.561296616,
+        "key": 62,
+        "velocity": 3
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.51201754,
+        "key": 59,
+        "velocity": 6
+      },
+      "span_1_127_db": {
+        "min": 44.22529951,
+        "mean": 47.97402932,
+        "max": 53.27068314
+      },
+      "span_16_120_db": {
+        "min": 25.51335589,
+        "mean": 29.96182632,
+        "max": 36.76990274
+      },
+      "span_32_116_db": {
+        "min": 17.46590548,
+        "mean": 21.44381024,
+        "max": 27.19221015
+      },
+      "span_60_100_db": {
+        "min": 7.74905255,
+        "mean": 9.451194119,
+        "max": 11.35605141
+      },
+      "span_76_116_db": {
+        "min": 10.22684539,
+        "mean": 12.54345774,
+        "max": 15.89789127
+      },
+      "pass": true
+    },
+    {
+      "rate": 96000,
+      "soft": 0,
+      "dynamics": 140,
+      "room": 100,
+      "strikes": 11176,
+      "attack_0_20_ms": {
+        "inversions": 0,
+        "min_step": {
+          "db": 0.05314895152,
+          "key": 82,
+          "velocity": 127
+        },
+        "max_step": {
+          "db": 1.152409909,
+          "key": 23,
+          "velocity": 30
+        }
+      },
+      "inversions": 0,
+      "inversions_beyond_0_05_db": 0,
+      "jumps_above_6_db": 0,
+      "min_velocity_step": {
+        "db": 0.05304196568,
+        "key": 83,
+        "velocity": 127
+      },
+      "max_velocity_step": {
+        "db": 0.8558688295,
+        "key": 57,
+        "velocity": 30
+      },
+      "max_adjacent_key_jump": {
+        "db": 5.5122229,
+        "key": 59,
+        "velocity": 19
+      },
+      "span_1_127_db": {
+        "min": 44.22529951,
+        "mean": 47.97402932,
+        "max": 53.27068314
+      },
+      "span_16_120_db": {
+        "min": 40.07420566,
+        "mean": 43.0402603,
+        "max": 48.1670474
+      },
+      "span_32_116_db": {
+        "min": 28.55117987,
+        "mean": 32.97444918,
+        "max": 39.84433369
+      },
+      "span_60_100_db": {
+        "min": 13.75678116,
+        "mean": 16.5496745,
+        "max": 20.48840958
+      },
+      "span_76_116_db": {
+        "min": 10.64963997,
+        "mean": 12.90326805,
+        "max": 16.69622929
+      },
+      "pass": true
+    }
+  ],
+  "stereo": [
+    {
+      "rate": 48000,
+      "velocity": 32,
+      "bass_R_over_L_db": -1.5672,
+      "treble_R_over_L_db": 2.19819,
+      "mean_drift_db": 0,
+      "max_drift_db": 0,
+      "max_jump_db": 9.04007,
+      "max_balance_db": 9.38993,
+      "mean_side_db": -8.04094,
+      "min_side_db": -13.6226,
+      "min_side_key": 60,
+      "min_mono_db": -6.94022,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 48000,
+      "velocity": 76,
+      "bass_R_over_L_db": -1.80548,
+      "treble_R_over_L_db": 2.3151,
+      "mean_drift_db": 0,
+      "max_drift_db": 0,
+      "max_jump_db": 9.75398,
+      "max_balance_db": 9.60907,
+      "mean_side_db": -7.32762,
+      "min_side_db": -12.4214,
+      "min_side_key": 65,
+      "min_mono_db": -7.02391,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 48000,
+      "velocity": 116,
+      "bass_R_over_L_db": -2.43047,
+      "treble_R_over_L_db": 2.44418,
+      "mean_drift_db": 0,
+      "max_drift_db": 0,
+      "max_jump_db": 9.71112,
+      "max_balance_db": 8.72764,
+      "mean_side_db": -6.15763,
+      "min_side_db": -11.5264,
+      "min_side_key": 81,
+      "min_mono_db": -6.94693,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 44100,
+      "velocity": 32,
+      "bass_R_over_L_db": -1.56948,
+      "treble_R_over_L_db": 2.20423,
+      "mean_drift_db": 0.00943502,
+      "max_drift_db": 0.0867708,
+      "max_jump_db": 9.06216,
+      "max_balance_db": 9.39947,
+      "mean_side_db": -8.03867,
+      "min_side_db": -13.6255,
+      "min_side_key": 60,
+      "min_mono_db": -6.9358,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 44100,
+      "velocity": 76,
+      "bass_R_over_L_db": -1.80711,
+      "treble_R_over_L_db": 2.31886,
+      "mean_drift_db": 0.00923627,
+      "max_drift_db": 0.0660563,
+      "max_jump_db": 9.78429,
+      "max_balance_db": 9.62174,
+      "mean_side_db": -7.3272,
+      "min_side_db": -12.4108,
+      "min_side_key": 81,
+      "min_mono_db": -7.0189,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 44100,
+      "velocity": 116,
+      "bass_R_over_L_db": -2.4317,
+      "treble_R_over_L_db": 2.44752,
+      "mean_drift_db": 0.00925489,
+      "max_drift_db": 0.0597371,
+      "max_jump_db": 9.74174,
+      "max_balance_db": 8.69657,
+      "mean_side_db": -6.1581,
+      "min_side_db": -11.5243,
+      "min_side_key": 81,
+      "min_mono_db": -6.94261,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 96000,
+      "velocity": 32,
+      "bass_R_over_L_db": -1.55586,
+      "treble_R_over_L_db": 2.18982,
+      "mean_drift_db": 0.0448296,
+      "max_drift_db": 0.354539,
+      "max_jump_db": 9.08831,
+      "max_balance_db": 9.32681,
+      "mean_side_db": -8.0426,
+      "min_side_db": -13.5818,
+      "min_side_key": 60,
+      "min_mono_db": -6.93923,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 96000,
+      "velocity": 76,
+      "bass_R_over_L_db": -1.79942,
+      "treble_R_over_L_db": 2.31761,
+      "mean_drift_db": 0.0448521,
+      "max_drift_db": 0.354663,
+      "max_jump_db": 9.52808,
+      "max_balance_db": 9.53292,
+      "mean_side_db": -7.31943,
+      "min_side_db": -12.4628,
+      "min_side_key": 65,
+      "min_mono_db": -7.0253,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 96000,
+      "velocity": 116,
+      "bass_R_over_L_db": -2.42627,
+      "treble_R_over_L_db": 2.44012,
+      "mean_drift_db": 0.04676,
+      "max_drift_db": 0.361312,
+      "max_jump_db": 9.48023,
+      "max_balance_db": 8.67317,
+      "mean_side_db": -6.14435,
+      "min_side_db": -11.4723,
+      "min_side_key": 81,
+      "min_mono_db": -6.94763,
+      "min_mono_key": 91
+    }
+  ],
+  "stereo_hall": [
+    {
+      "rate": 48000,
+      "velocity": 32,
+      "bass_R_over_L_db": -1.41488,
+      "treble_R_over_L_db": 1.94819,
+      "mean_drift_db": 0,
+      "max_drift_db": 0,
+      "max_jump_db": 9.20751,
+      "max_balance_db": 7.48215,
+      "mean_side_db": -7.47575,
+      "min_side_db": -13.7472,
+      "min_side_key": 60,
+      "min_mono_db": -7.509,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 48000,
+      "velocity": 76,
+      "bass_R_over_L_db": -1.64503,
+      "treble_R_over_L_db": 2.0532,
+      "mean_drift_db": 0,
+      "max_drift_db": 0,
+      "max_jump_db": 10.2528,
+      "max_balance_db": 7.68765,
+      "mean_side_db": -6.80838,
+      "min_side_db": -12.0003,
+      "min_side_key": 60,
+      "min_mono_db": -7.62222,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 48000,
+      "velocity": 116,
+      "bass_R_over_L_db": -2.22139,
+      "treble_R_over_L_db": 2.15253,
+      "mean_drift_db": 0,
+      "max_drift_db": 0,
+      "max_jump_db": 10.2741,
+      "max_balance_db": 7.6295,
+      "mean_side_db": -5.73174,
+      "min_side_db": -10.1631,
+      "min_side_key": 81,
+      "min_mono_db": -7.48157,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 44100,
+      "velocity": 32,
+      "bass_R_over_L_db": -1.41704,
+      "treble_R_over_L_db": 1.94954,
+      "mean_drift_db": 0.00853041,
+      "max_drift_db": 0.0572566,
+      "max_jump_db": 9.25743,
+      "max_balance_db": 7.4249,
+      "mean_side_db": -7.47514,
+      "min_side_db": -13.7525,
+      "min_side_key": 60,
+      "min_mono_db": -7.50359,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 44100,
+      "velocity": 76,
+      "bass_R_over_L_db": -1.64636,
+      "treble_R_over_L_db": 2.05292,
+      "mean_drift_db": 0.00843341,
+      "max_drift_db": 0.0613488,
+      "max_jump_db": 10.2846,
+      "max_balance_db": 7.71817,
+      "mean_side_db": -6.80934,
+      "min_side_db": -12.0176,
+      "min_side_key": 60,
+      "min_mono_db": -7.61573,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 44100,
+      "velocity": 116,
+      "bass_R_over_L_db": -2.22241,
+      "treble_R_over_L_db": 2.15257,
+      "mean_drift_db": 0.00853948,
+      "max_drift_db": 0.0454177,
+      "max_jump_db": 10.3046,
+      "max_balance_db": 7.58408,
+      "mean_side_db": -5.73384,
+      "min_side_db": -10.1633,
+      "min_side_key": 81,
+      "min_mono_db": -7.47586,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 96000,
+      "velocity": 32,
+      "bass_R_over_L_db": -1.40301,
+      "treble_R_over_L_db": 1.9401,
+      "mean_drift_db": 0.0380613,
+      "max_drift_db": 0.283183,
+      "max_jump_db": 8.93516,
+      "max_balance_db": 7.46352,
+      "mean_side_db": -7.46963,
+      "min_side_db": -13.6966,
+      "min_side_key": 60,
+      "min_mono_db": -7.51166,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 96000,
+      "velocity": 76,
+      "bass_R_over_L_db": -1.63869,
+      "treble_R_over_L_db": 2.05472,
+      "mean_drift_db": 0.0390078,
+      "max_drift_db": 0.254841,
+      "max_jump_db": 10.0367,
+      "max_balance_db": 7.61903,
+      "mean_side_db": -6.79314,
+      "min_side_db": -11.8748,
+      "min_side_key": 60,
+      "min_mono_db": -7.62819,
+      "min_mono_key": 91
+    },
+    {
+      "rate": 96000,
+      "velocity": 116,
+      "bass_R_over_L_db": -2.21715,
+      "treble_R_over_L_db": 2.148,
+      "mean_drift_db": 0.0421843,
+      "max_drift_db": 0.245226,
+      "max_jump_db": 10.0735,
+      "max_balance_db": 7.62442,
+      "mean_side_db": -5.71071,
+      "min_side_db": -10.1231,
+      "min_side_key": 81,
+      "min_mono_db": -7.4856,
+      "min_mono_key": 91
+    }
+  ]
+}

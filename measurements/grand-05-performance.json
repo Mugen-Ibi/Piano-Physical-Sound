@@ -1,0 +1,574 @@
+{
+  "cli_sha256": "4f4db187725c407633b836bd39febcd07e6be3b371265aeaa1c1f5efa007a5f5",
+  "gpt": {
+    "motif_first_bar_beat_pitch_duration": [
+      [
+        0.0,
+        68,
+        1.0
+      ],
+      [
+        1.0,
+        72,
+        0.5
+      ],
+      [
+        1.5,
+        75,
+        0.5
+      ],
+      [
+        2.0,
+        73,
+        0.5
+      ],
+      [
+        2.5,
+        72,
+        0.5
+      ]
+    ],
+    "bars_1_2_to_5_6_semitones": -24,
+    "first": {
+      "events": 951,
+      "notes": 105,
+      "cc": {
+        "64": 668,
+        "67": 73
+      },
+      "max_midi_error_ms": 0.09326906659268275,
+      "max_cli_midi_error_ms": 0.09326909999884947,
+      "max_expected_note_on_off_error_ms": 4.957634303082159e-08,
+      "score_seconds": 29.75633445883892,
+      "wav_seconds": 33.75635416666667,
+      "wav_frames": 1620305,
+      "wav_peak_dbfs": -23.405691569679465,
+      "wav_rms_dbfs": -42.448575071844786,
+      "wav_sections_dbfs": [
+        -41.111754381034196,
+        -40.91881952113526,
+        -43.80951905896704
+      ],
+      "wav_last_second_dbfs": -144.48427618490243,
+      "velocity_by_section": [
+        {
+          "beat": 0,
+          "name": "窓辺",
+          "seconds": 0,
+          "voices": [
+            {
+              "name": "LH",
+              "notes": 4,
+              "meanVelocity": 42
+            },
+            {
+              "name": "RH",
+              "notes": 16,
+              "meanVelocity": 50.625
+            },
+            {
+              "name": "inner",
+              "notes": 16,
+              "meanVelocity": 29.4375
+            }
+          ]
+        },
+        {
+          "beat": 12,
+          "name": "低い歌",
+          "seconds": 9.2223834,
+          "voices": [
+            {
+              "name": "LH",
+              "notes": 16,
+              "meanVelocity": 49.5
+            },
+            {
+              "name": "inner",
+              "notes": 20,
+              "meanVelocity": 28.8
+            }
+          ]
+        },
+        {
+          "beat": 24,
+          "name": "白む空",
+          "seconds": 18.191216,
+          "voices": [
+            {
+              "name": "LH",
+              "notes": 4,
+              "meanVelocity": 37.25
+            },
+            {
+              "name": "RH",
+              "notes": 13,
+              "meanVelocity": 49
+            },
+            {
+              "name": "inner",
+              "notes": 16,
+              "meanVelocity": 26.0625
+            }
+          ]
+        }
+      ],
+      "final_qpm": [
+        74.0,
+        70.0,
+        64.0,
+        60.0,
+        55.0,
+        50.0,
+        43.0
+      ],
+      "sha256": {
+        "piano": "096b542ca005386cc2dde27daa662cca90e73c78d784b84f809954f115f424bb",
+        "wav": "93a5bbcf3b204fc2a470213acf87615c6a09de5b77c6234d7add1afd12dd67bf",
+        "mid": "8db5cc95d2a377a219278e0c5ee470652d0263fe4562898c1cd21fdd0f2804f0"
+      }
+    },
+    "revised": {
+      "events": 951,
+      "notes": 105,
+      "cc": {
+        "64": 668,
+        "67": 73
+      },
+      "max_midi_error_ms": 0.08729044992250579,
+      "max_cli_midi_error_ms": 0.08729039999977317,
+      "max_expected_note_on_off_error_ms": 4.6565418188038166e-08,
+      "score_seconds": 29.03057020374529,
+      "wav_seconds": 33.03058333333333,
+      "wav_frames": 1585468,
+      "wav_peak_dbfs": -23.935506500874617,
+      "wav_rms_dbfs": -42.07641059102335,
+      "wav_sections_dbfs": [
+        -41.00805612762958,
+        -40.08458377200298,
+        -43.74597619606058
+      ],
+      "wav_last_second_dbfs": -144.5188959488044,
+      "velocity_by_section": [
+        {
+          "beat": 0,
+          "name": "窓辺",
+          "seconds": 0,
+          "voices": [
+            {
+              "name": "LH",
+              "notes": 4,
+              "meanVelocity": 42
+            },
+            {
+              "name": "RH",
+              "notes": 16,
+              "meanVelocity": 50.625
+            },
+            {
+              "name": "inner",
+              "notes": 16,
+              "meanVelocity": 29.4375
+            }
+          ]
+        },
+        {
+          "beat": 12,
+          "name": "低い歌",
+          "seconds": 8.9974472,
+          "voices": [
+            {
+              "name": "LH",
+              "notes": 16,
+              "meanVelocity": 53.5
+            },
+            {
+              "name": "inner",
+              "notes": 20,
+              "meanVelocity": 28.8
+            }
+          ]
+        },
+        {
+          "beat": 24,
+          "name": "白む空",
+          "seconds": 17.747527,
+          "voices": [
+            {
+              "name": "LH",
+              "notes": 4,
+              "meanVelocity": 37.25
+            },
+            {
+              "name": "RH",
+              "notes": 13,
+              "meanVelocity": 49
+            },
+            {
+              "name": "inner",
+              "notes": 16,
+              "meanVelocity": 26.0625
+            }
+          ]
+        }
+      ],
+      "final_qpm": [
+        75.85,
+        71.75,
+        65.6,
+        61.49999999999999,
+        56.37499999999999,
+        51.24999999999999,
+        44.074999999999996
+      ],
+      "sha256": {
+        "piano": "a4528a5cf43d41ef681885e469c7a6d5895ed15db9077e8058342ba7e1bdcf08",
+        "wav": "e9025e017944c6d9a2679ab1c5b352c083cf6969f69b0361b6594da2a0dd840e",
+        "mid": "fd0165b2896de2bc4bcbe16825aa63f428d46a84c88fd70343570478bbe22ecf"
+      }
+    },
+    "cc_scale_max_error_ms": 9.512213239304401e-08,
+    "changed_ids": [
+      [
+        52,
+        53
+      ],
+      [
+        53,
+        54
+      ],
+      [
+        54,
+        52
+      ]
+    ],
+    "velocity_changes": {
+      "0": 89,
+      "4": 16
+    },
+    "velocity_changes_last_four": {
+      "0": 33
+    },
+    "section_rms_change_db": [
+      0.10369825340461603,
+      0.8342357491322829,
+      0.06354286290645916
+    ]
+  },
+  "expression": [
+    {
+      "cc64": 0,
+      "tail_dbfs": -73.863
+    },
+    {
+      "cc64": 40,
+      "tail_dbfs": -72.2819
+    },
+    {
+      "cc64": 52,
+      "tail_dbfs": -62.5641
+    },
+    {
+      "cc64": 60,
+      "tail_dbfs": -55.8033
+    },
+    {
+      "cc64": 64,
+      "tail_dbfs": -53.0334
+    },
+    {
+      "cc64": 68,
+      "tail_dbfs": -50.5136
+    },
+    {
+      "cc64": 76,
+      "tail_dbfs": -45.733
+    },
+    {
+      "cc64": 84,
+      "tail_dbfs": -41.9294
+    },
+    {
+      "cc64": 92,
+      "tail_dbfs": -40.4296
+    },
+    {
+      "cc64": 104,
+      "tail_dbfs": -40.2524
+    },
+    {
+      "cc64": 127,
+      "tail_dbfs": -40.253
+    },
+    {
+      "repedal_ms": 0,
+      "tail_dbfs": -40.253
+    },
+    {
+      "repedal_ms": 20,
+      "tail_dbfs": -42.0449
+    },
+    {
+      "repedal_ms": 80,
+      "tail_dbfs": -54.9628
+    },
+    {
+      "repedal_ms": 200,
+      "tail_dbfs": -72.444
+    },
+    {
+      "cc67": 0,
+      "attack_dbfs": -28.232,
+      "difference_ratio_db": -21.5513
+    },
+    {
+      "cc67": 32,
+      "attack_dbfs": -28.9071,
+      "difference_ratio_db": -22.1232
+    },
+    {
+      "cc67": 64,
+      "attack_dbfs": -29.8365,
+      "difference_ratio_db": -22.7371
+    },
+    {
+      "cc67": 96,
+      "attack_dbfs": -31.5695,
+      "difference_ratio_db": -23.5023
+    },
+    {
+      "cc67": 127,
+      "attack_dbfs": -33.0219,
+      "difference_ratio_db": -24.0129
+    },
+    {
+      "velocity": 33,
+      "release_only_dbfs": -104.54
+    },
+    {
+      "velocity": 80,
+      "release_only_dbfs": -99.9503
+    },
+    {
+      "velocity": 115,
+      "release_only_dbfs": -97.0028
+    },
+    {
+      "block_error": 4.65661e-10
+    }
+  ],
+  "sustain": [
+    {
+      "key": 21,
+      "initial_dbfs": -50.55744,
+      "first_db": -26.15489,
+      "late_db": -34.09717
+    },
+    {
+      "key": 24,
+      "initial_dbfs": -52.03624,
+      "first_db": -24.38098,
+      "late_db": -30.31883
+    },
+    {
+      "key": 28,
+      "initial_dbfs": -49.00955,
+      "first_db": -26.27342,
+      "late_db": -28.51453
+    },
+    {
+      "key": 33,
+      "initial_dbfs": -48.82918,
+      "first_db": -26.39857,
+      "late_db": -28.30681
+    },
+    {
+      "key": 36,
+      "initial_dbfs": -50.65625,
+      "first_db": -27.3002,
+      "late_db": -28.78525
+    },
+    {
+      "key": 40,
+      "initial_dbfs": -49.43154,
+      "first_db": -31.7295,
+      "late_db": -32.35963
+    },
+    {
+      "key": 45,
+      "initial_dbfs": -49.67398,
+      "first_db": -26.61345,
+      "late_db": -32.2667
+    },
+    {
+      "key": 48,
+      "initial_dbfs": -50.55347,
+      "first_db": -24.81353,
+      "late_db": -30.1865
+    },
+    {
+      "key": 55,
+      "initial_dbfs": -49.43208,
+      "first_db": -26.33849,
+      "late_db": -33.36141
+    },
+    {
+      "key": 60,
+      "initial_dbfs": -49.98092,
+      "first_db": -29.79163,
+      "late_db": -34.40461
+    },
+    {
+      "key": 64,
+      "initial_dbfs": -52.29496,
+      "first_db": -30.08893,
+      "late_db": -35.04474
+    },
+    {
+      "key": 69,
+      "initial_dbfs": -54.3295,
+      "first_db": -30.81014,
+      "late_db": -35.27659
+    },
+    {
+      "key": 74,
+      "initial_dbfs": -57.89965,
+      "first_db": -25.69387,
+      "late_db": -27.74004
+    },
+    {
+      "key": 79,
+      "initial_dbfs": -61.44777,
+      "first_db": -32.91686,
+      "late_db": -38.06231
+    },
+    {
+      "key": 84,
+      "initial_dbfs": -66.58016,
+      "first_db": -30.14945,
+      "late_db": -37.28324
+    },
+    {
+      "key": 88,
+      "initial_dbfs": -62.63939,
+      "first_db": -39.21749,
+      "late_db": -43.99431
+    },
+    {
+      "key": 93,
+      "initial_dbfs": -69.87697,
+      "first_db": -37.62545,
+      "late_db": -47.3196
+    },
+    {
+      "key": 96,
+      "initial_dbfs": -72.72279,
+      "first_db": -39.51813,
+      "late_db": -49.69521
+    },
+    {
+      "key": 103,
+      "initial_dbfs": -73.72943,
+      "first_db": -39.82486,
+      "late_db": -45.27815
+    },
+    {
+      "key": 108,
+      "initial_dbfs": -80.22266,
+      "first_db": -36.29577,
+      "late_db": -41.3299
+    }
+  ],
+  "simd": [
+    {
+      "rate": 44100,
+      "worst_difference_db": -101.25,
+      "worst_bridge_db": -101.654,
+      "max_abs": 4.4331e-06
+    },
+    {
+      "rate": 48000,
+      "worst_difference_db": -102.285,
+      "worst_bridge_db": -102.6,
+      "max_abs": 4.05312e-06
+    },
+    {
+      "rate": 96000,
+      "worst_difference_db": -101.794,
+      "worst_bridge_db": -102.357,
+      "max_abs": 4.78327e-06
+    }
+  ],
+  "coupling": [
+    {
+      "rate": 44100,
+      "fifth_partial_dbfs": -99.292788,
+      "semitone_up_dbfs": -107.05761,
+      "disabled_dbfs": -199.09357
+    },
+    {
+      "rate": 48000,
+      "fifth_partial_dbfs": -99.286823,
+      "semitone_up_dbfs": -107.06231,
+      "disabled_dbfs": -199.17552
+    },
+    {
+      "rate": 96000,
+      "fifth_partial_dbfs": -99.287589,
+      "semitone_up_dbfs": -107.05632,
+      "disabled_dbfs": -198.6704
+    }
+  ],
+  "treble-sweep": [
+    {
+      "strikes": 2090,
+      "release_ms": [
+        70,
+        260
+      ],
+      "min_velocity_step_db": 4.92864,
+      "min_pedal_step_db": -0.299898,
+      "pedal_dips_over_0_5db": 0
+    },
+    {
+      "strikes": 2090,
+      "release_ms": [
+        540,
+        740
+      ],
+      "min_velocity_step_db": 4.45389,
+      "min_pedal_step_db": -1.76542,
+      "pedal_dips_over_0_5db": 17,
+      "loudest_dip_before_dbfs": -51.3018,
+      "key": 71,
+      "velocity": 76,
+      "to_cc64": 84
+    }
+  ],
+  "sweep": [
+    {
+      "strikes": 1210,
+      "release_ms": [
+        70,
+        260
+      ],
+      "min_velocity_step_db": 3.32316,
+      "min_pedal_step_db": -0.299898,
+      "pedal_dips_over_0_5db": 0
+    },
+    {
+      "strikes": 1210,
+      "release_ms": [
+        540,
+        740
+      ],
+      "min_velocity_step_db": 2.02606,
+      "min_pedal_step_db": -1.76542,
+      "pedal_dips_over_0_5db": 8,
+      "loudest_dip_before_dbfs": -85.9814,
+      "key": 69,
+      "velocity": 50,
+      "to_cc64": 40
+    }
+  ]
+}

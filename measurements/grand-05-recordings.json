@@ -1,0 +1,256 @@
+{
+  "cli_sha256": "4f4db187725c407633b836bd39febcd07e6be3b371265aeaa1c1f5efa007a5f5",
+  "sample_rate_hz": 48000,
+  "bits": 24,
+  "channels": 2,
+  "recordings": {
+    "moonlight-iii": {
+      "frames": 20298502,
+      "seconds": 422.88546,
+      "events": 37852,
+      "max_event_delta_ms": 0.110515,
+      "peak_dbfs": -4.38482,
+      "rms_dbfs": -28.6579,
+      "lr_correlation": 0.497815,
+      "side_mid_db": -4.66333,
+      "fold_db": -1.27661,
+      "different_frames_fraction": 0.99987,
+      "score_sha256": "cc38d309a69550d0d62bbbcffbaa7be61d5055054f888f42f823d22731bcb08f",
+      "midi_sha256": "f022f45035c99cc411bbd2412299450d5f69466048e2e863e453b1b9ff9f11ac",
+      "wav_sha256": "c79bc315601fe5b060ec913f8a9405ecb0c5b9eb017184a1ec8699c498f8101e",
+      "score_lf_sha256": "cc38d309a69550d0d62bbbcffbaa7be61d5055054f888f42f823d22731bcb08f",
+      "notes": 6532,
+      "meter": "4/4",
+      "key": "C# minor",
+      "tempoQpm": [
+        49,
+        292
+      ],
+      "velocity": [
+        24,
+        116
+      ],
+      "peakKeys": 10,
+      "sustainEvents": 23493,
+      "warningCount": 0,
+      "above_knee_frames": 0
+    },
+    "platform": {
+      "frames": 3164603,
+      "seconds": 65.92923,
+      "events": 627,
+      "max_event_delta_ms": 0.06598,
+      "peak_dbfs": -15.20142,
+      "rms_dbfs": -40.61401,
+      "lr_correlation": 0.563142,
+      "side_mid_db": -5.1873,
+      "fold_db": -1.14904,
+      "different_frames_fraction": 0.991022,
+      "score_sha256": "f91afbf2a0401630485363b65c55771765d041b035d0ace84e02e4a5dc4394b8",
+      "midi_sha256": "8bceea98543a7b4ae3a820b28b4d7a1c4ad0e40284790d3d807d8312613d4186",
+      "wav_sha256": "9c3eb19c682105495568566bc9a2d513808cafc4e08c27cedb8e0849bb1a3b0b",
+      "score_lf_sha256": "f91afbf2a0401630485363b65c55771765d041b035d0ace84e02e4a5dc4394b8",
+      "notes": 177,
+      "meter": "5/4",
+      "key": "Eb major",
+      "tempoQpm": [
+        53,
+        88
+      ],
+      "velocity": [
+        24,
+        91
+      ],
+      "peakKeys": 5,
+      "sustainEvents": 254,
+      "warningCount": 0,
+      "above_knee_frames": 0
+    },
+    "prism": {
+      "frames": 2429689,
+      "seconds": 50.61852,
+      "events": 1812,
+      "max_event_delta_ms": 0.070448,
+      "peak_dbfs": -5.80832,
+      "rms_dbfs": -34.73172,
+      "lr_correlation": 0.540106,
+      "side_mid_db": -5.20188,
+      "fold_db": -1.14566,
+      "different_frames_fraction": 0.965165,
+      "score_sha256": "2584f9e00b55d03dd4499f2d75f752eaa6837f891811e772731a844c5893e406",
+      "midi_sha256": "20dfec491d7ededecfa2517e7afc2469116f39c5a02239cbe5f99759ddaa7302",
+      "wav_sha256": "c716f9a13fc70326305d53d7050d221829fb2ce61ee9acb9c64174d92a744ca5",
+      "score_lf_sha256": "e32a9ec8f0270292d9e09b41c19b1745a8fece67daeb26fd895d81a0146cca72",
+      "notes": 266,
+      "meter": "4/4",
+      "key": "Db major",
+      "tempoQpm": [
+        55,
+        104
+      ],
+      "velocity": [
+        17,
+        113
+      ],
+      "peakKeys": 6,
+      "sustainEvents": 1032,
+      "warningCount": 0,
+      "above_knee_frames": 0
+    },
+    "spindle": {
+      "frames": 1571100,
+      "seconds": 32.73125,
+      "events": 529,
+      "max_event_delta_ms": 0.055917,
+      "peak_dbfs": -13.72616,
+      "rms_dbfs": -33.67559,
+      "lr_correlation": 0.486507,
+      "side_mid_db": -4.53426,
+      "fold_db": -1.30985,
+      "different_frames_fraction": 0.991568,
+      "score_sha256": "e1530141589d11aad6135c57390e6e4972b2112afc2aac88b24f4000cabc9b9f",
+      "midi_sha256": "08922613103d22b348f5d823fce85cf7d124b2e0dbaa2824f0122a28565377af",
+      "wav_sha256": "6ed83ffb6803fd7067ccee52779064bb01fbe9b7d0aaa147b16223909f27131e",
+      "score_lf_sha256": "e1530141589d11aad6135c57390e6e4972b2112afc2aac88b24f4000cabc9b9f",
+      "notes": 233,
+      "meter": "2/4",
+      "key": "A minor",
+      "tempoQpm": [
+        69,
+        110
+      ],
+      "velocity": [
+        39,
+        92
+      ],
+      "peakKeys": 4,
+      "sustainEvents": 52,
+      "warningCount": 0,
+      "above_knee_frames": 0
+    },
+    "steps": {
+      "frames": 991579,
+      "seconds": 20.6579,
+      "events": 655,
+      "max_event_delta_ms": 0.058915,
+      "peak_dbfs": -9.38449,
+      "rms_dbfs": -38.97286,
+      "lr_correlation": 0.351842,
+      "side_mid_db": -3.03778,
+      "fold_db": -1.75177,
+      "different_frames_fraction": 0.954796,
+      "score_sha256": "5b987232e3ae03ab6106c2bdcb64d6ecb71728dd07a94d02277707531c921579",
+      "midi_sha256": "0d3fc8a99b85b42eddc7899a29da5b8dd1fdfbab13e4a4b86e7a0fa4bb698c9b",
+      "wav_sha256": "d529886f5cb57e72fa0f5f2bf282bfc532065786357faa044ab56bcf11c50572",
+      "score_lf_sha256": "5b987232e3ae03ab6106c2bdcb64d6ecb71728dd07a94d02277707531c921579",
+      "notes": 66,
+      "meter": "3/4",
+      "key": "D minor",
+      "tempoQpm": [
+        66,
+        102
+      ],
+      "velocity": [
+        31,
+        106
+      ],
+      "peakKeys": 5,
+      "sustainEvents": 519,
+      "warningCount": 0,
+      "above_knee_frames": 0
+    },
+    "tide": {
+      "frames": 3330718,
+      "seconds": 69.38996,
+      "events": 881,
+      "max_event_delta_ms": 0.098588,
+      "peak_dbfs": -14.59302,
+      "rms_dbfs": -38.13778,
+      "lr_correlation": 0.54913,
+      "side_mid_db": -5.29415,
+      "fold_db": -1.12444,
+      "different_frames_fraction": 0.977666,
+      "score_sha256": "5ef140b5f694dca021ef5124567799fff4a4772730fe8d20b65b9802cac04e93",
+      "midi_sha256": "c985f41f1fb87a4aaedbb64e6e074470f8a0eae94d11af04ba58122da562a84f",
+      "wav_sha256": "44be3a34a1f66446029fc96765b4729b55e19d88451a48eea30b8adba8ffdc70",
+      "score_lf_sha256": "5ef140b5f694dca021ef5124567799fff4a4772730fe8d20b65b9802cac04e93",
+      "notes": 239,
+      "meter": "3/4",
+      "key": "D minor",
+      "tempoQpm": [
+        40,
+        82
+      ],
+      "velocity": [
+        24,
+        97
+      ],
+      "peakKeys": 4,
+      "sustainEvents": 329,
+      "warningCount": 0,
+      "above_knee_frames": 0
+    },
+    "touch": {
+      "frames": 758400,
+      "seconds": 15.8,
+      "events": 44,
+      "max_event_delta_ms": 0.052083,
+      "peak_dbfs": -10.25633,
+      "rms_dbfs": -34.16286,
+      "lr_correlation": 0.768012,
+      "side_mid_db": -8.6974,
+      "fold_db": -0.54987,
+      "different_frames_fraction": 0.977288,
+      "score_sha256": "e62f560e02175fe141cfe900a4171ed37383eb8638f29ee262d29324ef1ea7f3",
+      "midi_sha256": "3e0a12f1e69f5573d8ce66b5e3c5e7dc383b45d6f90d114742ce6be7aafca69d",
+      "wav_sha256": "cedd9fe34e1efc2fed60d921ec9f8719c7f099d3c844c53778778a34a459a9bf",
+      "score_lf_sha256": "e62f560e02175fe141cfe900a4171ed37383eb8638f29ee262d29324ef1ea7f3",
+      "notes": 22,
+      "meter": "4/4",
+      "key": "C major",
+      "tempoQpm": [
+        60,
+        60
+      ],
+      "velocity": [
+        24,
+        120
+      ],
+      "peakKeys": 5,
+      "sustainEvents": 0,
+      "warningCount": 0,
+      "above_knee_frames": 0
+    },
+    "tram": {
+      "frames": 2358134,
+      "seconds": 49.12779,
+      "events": 659,
+      "max_event_delta_ms": 0.067833,
+      "peak_dbfs": -10.39017,
+      "rms_dbfs": -32.15242,
+      "lr_correlation": 0.548822,
+      "side_mid_db": -4.86058,
+      "fold_db": -1.22722,
+      "different_frames_fraction": 0.999354,
+      "score_sha256": "98c2464d0279a8840d4eb79b047c05de43c1e26fa481f9815e8950b98d2f928c",
+      "midi_sha256": "a7ea2ce953f9c833272c373a0835e716bbdf3fe92ddc0d41bd2dd3903386ddc5",
+      "wav_sha256": "c52b90bd3ea06392d4acac73f40357d4e7367725845b3af040c6bfabf0e7ebe7",
+      "score_lf_sha256": "98c2464d0279a8840d4eb79b047c05de43c1e26fa481f9815e8950b98d2f928c",
+      "notes": 260,
+      "meter": "4/4",
+      "key": "F major",
+      "tempoQpm": [
+        83,
+        136
+      ],
+      "velocity": [
+        41,
+        104
+      ],
+      "peakKeys": 5,
+      "sustainEvents": 137,
+      "warningCount": 0,
+      "above_knee_frames": 0
+    }
+  }
+}
