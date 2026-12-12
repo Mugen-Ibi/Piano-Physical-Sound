@@ -22,11 +22,15 @@ LIMIT = 7 * 44100 * 4 + 512
 VELOCITIES = {"pp": 32, "mf": 76, "ff": 116}
 KEYS = [21, 23, 24, 33, 36, 45, 48, 57, 60, 69, 72, 81, 84, 93, 96, 105, 108]
 VALIDATION_KEYS = list(range(29, 102, 12))  # F1..F7
+TEST_KEYS = [base + step for base in range(24, 97, 12) for step in (2, 7)]  # D1..7, G1..7
+AC_LISTEN = "A1 C2 A2 C3 A3 C4 A4 C5 A5 C6 A6 C7".split()
+TEST_LISTEN = "D1 G1 D2 G2 D3 G3 D4 G4 D5 G5 D6 G7".split()
 
 
-def collection(validation=False):
-    for midi in (VALIDATION_KEYS if validation else KEYS):
-        key = {0: "C", 5: "F", 9: "A", 11: "B"}[midi % 12] + str(midi // 12 - 1)
+def collection(validation=False, test_set=False):
+    keys = TEST_KEYS if test_set else (VALIDATION_KEYS if validation else KEYS)
+    for midi in keys:
+        key = {0: "C", 2: "D", 5: "F", 7: "G", 9: "A", 11: "B"}[midi % 12] + str(midi // 12 - 1)
         for dynamic, velocity in VELOCITIES.items():
             if midi != 21 or dynamic == "ff":  # A0 has only ff in the catalogue
                 yield midi, key, dynamic, velocity
@@ -175,9 +179,9 @@ def measure(rate, audio, midi):
     }
 
 
-def rows(label, fetch=False, executable=None, validation=False):
-    out = CACHE / suffix(label, validation)
-    for midi, key, dynamic, velocity in collection(validation):
+def rows(label, fetch=False, executable=None, validation=False, test_set=False):
+    out = CACHE / suffix(label, validation, test_set)
+    for midi, key, dynamic, velocity in collection(validation, test_set):
         if label == "iowa":
             fs, audio, checksum = iowa(key, dynamic, fetch)
         else:
@@ -207,10 +211,10 @@ def serialize(label, results):
                              for k,v in row.items()})
 
 
-def suffix(label, validation):
+def suffix(label, validation, test_set=False):
     if not re.fullmatch("[a-z][a-z0-9_-]{0,40}", label):
         raise ValueError("Use a short lowercase run name")
-    return label + ("-validation" if validation else "")
+    return label + ("-test" if test_set else ("-validation" if validation else ""))
 
 
 def read_results(label):
@@ -305,19 +309,18 @@ def listening_dir(session):
     return CACHE / ("listen-" + suffix(session, False))
 
 
-def prepare_listening(run, session):
+def prepare_listening(run, session, test_set=False):
     """Make 12 randomized A/B pairs. Do not show the key to the listener."""
-    run = suffix(run, False)
+    run = suffix(run, False, test_set)
     folder = listening_dir(session)
     if folder.exists():
         raise FileExistsError("choose an unused listening session name")
     rng = secrets.SystemRandom()
-    lookup = {k: midi for midi, k, _, _ in collection()}
-    notes = list(zip("A1 C2 A2 C3 A3 C4 A4 C5 A5 C6 A6 C7".split(),
-                     ("pp", "mf", "ff") * 4, strict=True))
+    lookup = {k: midi for midi, k, _, _ in collection(test_set=test_set)}
+    notes = list(zip(TEST_LISTEN if test_set else AC_LISTEN, ("pp", "mf", "ff") * 4, strict=True))
     rng.shuffle(notes)
     keys = {}
-    sources = [read_results(label) for label in ("iowa", run)]
+    sources = [read_results(label) for label in (suffix("iowa", False, test_set), run)]
     expected = [{(item["key"], item["dynamic"]): item["sha256"] for item in rows}
                 for rows in sources]
     for i, (key, dynamic) in enumerate(notes, start=1):
@@ -376,7 +379,9 @@ def score_listening(session):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--validation", action="store_true", help="use F1 through F7")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--validation", action="store_true", help="use F1 through F7")
+    group.add_argument("--test-set", action="store_true", help="use held-out D1..7, G1..7")
     parser.add_argument("--exe", type=Path, default=ROOT / "build" / "Release" / "atelier.exe")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--fetch", action="store_true", help="download or verify MIS prefixes")
@@ -388,9 +393,9 @@ def main():
     action.add_argument("--score", metavar="SESSION", help="score a completed listening session")
     args = parser.parse_args()
     if args.validation and (args.listen or args.score):
-        parser.error("listening uses the A/C set")
+        parser.error("use the default A/C trials or --test-set for D/G trials")
     if args.listen:
-        prepare_listening(*args.listen)
+        prepare_listening(*args.listen, test_set=args.test_set)
         return
     if args.score:
         score_listening(args.score)
@@ -398,10 +403,10 @@ def main():
     if args.self_test:
         check_estimator()
         return
-    validation = args.validation
-    refname = suffix("iowa", validation)
+    selection = dict(validation=args.validation, test_set=args.test_set)
+    refname = suffix("iowa", **selection)
     if args.fetch:
-        reference = list(rows("iowa", fetch=True, validation=validation))
+        reference = list(rows("iowa", fetch=True, **selection))
         if (DATA / f"acoustic-{refname}.csv").exists():
             for before, after in zip(read_results(refname), reference, strict=True):
                 if before["sha256"] != after["sha256"]:
@@ -412,14 +417,14 @@ def main():
         return
     reference = read_results(refname)
     if args.run:
-        name = suffix(args.run, validation)
+        name = suffix(args.run, **selection)
         if not args.exe.is_file():
             raise FileNotFoundError(f"build atelier first or pass --exe, missing {args.exe}")
         if (DATA / f"acoustic-{name}.csv").exists() or (CACHE / name).exists():
             raise FileExistsError("Choose an unused run name")
-        serialize(name, list(rows(args.run, executable=args.exe, validation=validation)))
+        serialize(name, list(rows(args.run, executable=args.exe, **selection)))
     for label in args.report or [args.run]:
-        name = suffix(label, validation)
+        name = suffix(label, **selection)
         print(f"{name} vs {refname}")
         report(reference, read_results(name))
 

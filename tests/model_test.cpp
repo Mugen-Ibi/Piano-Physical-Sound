@@ -2,12 +2,14 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <numbers>
 #include <stdexcept>
 #include <vector>
 
 namespace {
 void require(bool ok, const char *msg) {
-    if (!ok) throw std::runtime_error(msg);
+    if (!ok)
+        throw std::runtime_error(msg);
 }
 using Audio = std::vector<float>;
 Audio take(piano::Piano &p, int frames, int block = 256) {
@@ -28,7 +30,8 @@ double tail(int cc, int value, int mode = 0) {
     piano::Piano p(48000);
     p.noteOn(48, 79);
     take(p, 6000);
-    if (mode == 1) p.noteOff(48);
+    if (mode == 1)
+        p.noteOff(48);
     p.control(cc, value);
     p.noteOff(48);
     take(p, 18000);
@@ -55,10 +58,27 @@ int main() try {
     auto tail1 = released(256), tail2 = released(31);
     for (size_t i = 0; i < tail1.size(); ++i)
         require(std::abs(tail1[i] - tail2[i]) < 1.e-7f, "tail depends on buffer size");
-    int crossings = 0;
-    for (int i = 9600; i < 96000; i += 2)
-        if (a[i - 2] <= 0 && a[i] > 0) ++crossings;
-    require(std::abs(crossings / .9 - 440) < 5, "A4 fundamental");
+    // Zero crossings also count the upper partials during unison minima.
+    // Require a strong 440 Hz spectral line in each channel independently.
+    for (int ch : {0, 1}) {
+        double best = 0, peak = 0;
+        for (double f = 428; f <= 452; f += .25) {
+            double re = 0, im = 0, energy = 0;
+            for (int j = 2400; j < 31200; ++j) {
+                double phase = 2 * std::numbers::pi * j * f / 48000;
+                double s = a[2 * j + ch];
+                re += s * std::cos(phase);
+                im += s * std::sin(phase);
+                energy += s * s;
+            }
+            double fraction = 2 * (re * re + im * im) / (28800 * energy);
+            if (fraction > best) {
+                peak = f;
+                best = fraction;
+            }
+        }
+        require(std::abs(peak - 440) <= 2 && best > .12, "A4 fundamental");
+    }
     double dry = tail(64, 0), half = tail(64, 64), wet = tail(64, 127), sost = tail(66, 127),
            late = tail(66, 127, 1);
     require(half > dry + 3 && wet > half + 3 && sost > late + 18, "half pedal or sostenuto");
@@ -93,8 +113,10 @@ int main() try {
                 q.noteOn(key, v);
                 level(take(q, rate / 50));
                 db[i] = level(take(q, rate * 18 / 100));
-                if (i && db[i] <= db[i - 1]) ++issues;
-                if (key > 21) largestJump = std::max(largestJump, std::abs(prev[i] - db[i]));
+                if (i && db[i] <= db[i - 1])
+                    ++issues;
+                if (key > 21)
+                    largestJump = std::max(largestJump, std::abs(prev[i] - db[i]));
                 prev[i] = db[i];
                 ++i;
             }
