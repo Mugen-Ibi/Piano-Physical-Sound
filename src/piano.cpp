@@ -1,0 +1,348 @@
+#include "piano.h"
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <immintrin.h>
+#include <numbers>
+#include <stdexcept>
+#include <vector>
+
+namespace piano {
+namespace {
+constexpr float pi = std::numbers::pi_v<float>;
+constexpr int quantum = 64;
+using V = __m128;
+inline V splat(float x) { return _mm_set1_ps(x); }
+float sum(V x) {
+    x = _mm_add_ps(x, _mm_movehl_ps(x,x));
+    return _mm_cvtss_f32(_mm_add_ss(x,_mm_shuffle_ps(x,x,1)));
+}
+float unit(float v) { return std::clamp(v,0.f,1.f); }
+float mix(float a, float b, float t) { return a + (b-a)*t; }
+template<size_t N>
+float curve(int key, const float (&values)[N]) {
+    float u = (key-21)/12.f;
+    size_t i = std::min(size_t(u),N-2);
+    return mix(values[i],values[i+1],unit(u-i));
+}
+float fundamental(int k) {
+    float stretch = curve(k,{-17.f,-9.f,-4.f,-1.5f,0.f,3.f,10.f,26.f,42.f});
+    return 440.f*std::exp2((k-69+stretch/100.f)/12.f);
+}
+float stiffness(int k) {
+    return curve(k,{.00029f,.00015f,.0001f,.00016f,.0004f,.0013f,.0046f,.013f,.026f});
+}
+float partial(float f, float b, int n) {
+    return f*n*std::sqrt((1+b*n*n)/(1+b));
+}
+// Four adjacent partials per lane group. Coordinates are [omega*q, q'] (m/s).
+struct Group {
+    V x[3], v[3], c[3], s[3];
+    V commonLoss, pickup, impulse, shape;
+};
+
+struct Key {
+    std::array<Group,24> g{};
+    int count{}, strings{};
+    float dt{}, mass{}, hardness{}, power{}, dtInvMass{}, pan{}, dampRate{};
+    float xh{}, vh{}, stiffnessN{}, compression{}, felt{}, pedalLoss{}, quiet{};
+    int contact{}, life{};
+    bool held{}, latched{}, alwaysOpen{};
+    void init(int k, float rate) {
+        dt=1/rate;
+        float f=fundamental(k), b=stiffness(k), t=(k-21)/87.f;
+        strings=k<29 ? 1 : k<41 ? 2 : 3;
+        alwaysOpen=k>=89;
+        pan=(t-.49f)*.68f;
+        mass=mix(.012f,.0037f,t);
+        hardness=52.f*std::exp2(3.3f*t);
+        power=mix(2.35f,3.05f,t);
+        float tension=curve(k,{780.f,760.f,710.f,700.f,690.f,680.f,660.f,640.f,630.f});
+        float length=std::min(1.99f*std::exp(-.013f*(k-21)),390.f*std::pow(f,-.965f));
+        // Fundamental fixes linear density at the chosen speaking length and tension.
+        float modalMass=tension*(1+b)/(8*f*f*length);
+        dtInvMass=dt/(strings*modalMass);
+        dampRate=dt*(16.f+32.f*t);
+        float detune=curve(k,{0.f,.58f,1.05f,1.27f,1.06f,.77f,.58f,.4f,.36f});
+        float point=.137f-.051f*t*t;
+        float trim=curve(k,{.31f,.265f,.22f,.21f,.22f,.22f,.225f,.24f,.25f});
+        for(int n=1;n<=96;++n) {
+            float fn=partial(f,b,n);
+            if(fn>std::min(.38f*rate,16000.f)) break;
+            auto& z=g[(n-1)/4]; int i=(n-1)%4;
+            count=(n+3)/4;
+            float width=.004f/length;
+            float shape=std::sin(pi*n*point)*std::exp(-.5f*std::pow(pi*width*n,2.f));
+            z.shape.m128_f32[i]=shape/(2*pi*fn*strings);
+            z.impulse.m128_f32[i]=shape*dtInvMass;
+            // Amplitude loss in s^-1. High partials have shorter lifetimes.
+            float loss=.29f+.00040f*fn+1.6e-7f*fn*fn+.0016f*n;
+            float bridge=(.39f+.00044f*fn+4.e-8f*fn*fn)*(.9f+.24f*std::cos(.024f*fn));
+            if(strings==1) {loss+=.55f*bridge;bridge*=.45f;}
+            z.commonLoss.m128_f32[i]=(1-std::exp(-dt*bridge))/strings;
+            float r=std::exp(-dt*loss);
+            for(int j=0;j<strings;++j) {
+                float d=(j-.5f*(strings-1))*detune*(j==0 ? 1.09f : .94f);
+                float w=2*pi*fn*std::exp2(d/1200.f)*dt;
+                z.c[j].m128_f32[i]=r*std::cos(w);
+                z.s[j].m128_f32[i]=r*std::sin(w);
+            }
+            // Transverse bridge force T*dq/dx; regularized high-frequency radiation.
+            float impedance=tension/(2*f*length);
+            float radiation=fn/std::sqrt(fn*fn+95.f*95.f);
+            float roll=1.f/std::sqrt(1+std::pow(fn/3200.f,2.f));
+            z.pickup.m128_f32[i]=trim*.041f*impedance*roll*radiation*((n&1)?1.f:-1.f)
+                                /std::sqrt(1+b*n*n);
+        }
+    }
+    void reset() {
+        for(auto& z:g) for(int j=0;j<3;++j) z.x[j]=z.v[j]=_mm_setzero_ps();
+        contact=life=0; quiet=pedalLoss=0; held=latched=false;
+    }
+    float strike(int velocity, float soft, float brightness) {
+        float u=velocity/127.f;
+        vh=(.12f+4.98f*std::pow(u,1.55f))*(1-.24f*soft);
+        held=true;
+        V y=_mm_setzero_ps();
+        for(int i=0;i<count;++i) {
+            V q=g[i].x[0];
+            for(int j=1;j<strings;++j) q=_mm_add_ps(q,g[i].x[j]);
+            y=_mm_add_ps(y,_mm_mul_ps(q,g[i].shape));
+        }
+        xh=sum(y);
+        compression=0;
+        stiffnessN=hardness*std::pow(brightness,3.f)*(1-.54f*soft);
+        contact=int(.025f/dt);
+        life=int(25.f/dt);
+        quiet=pedalLoss=0;
+        felt=0;
+        return vh;
+    }
+    // Hunt-Crossley type unilateral contact. Bound the force and dissipation on release.
+    float hammer() {
+        float mm=std::clamp(compression*1000.f,0.f,3.5f);
+        float force=std::min(950.f,stiffnessN*std::pow(mm,power)*std::clamp(1+.12f*felt,.18f,1.9f));
+        vh-=dt*force/mass;
+        xh+=vh*dt;
+        if(--contact<=0 || (vh<0 && compression<-.00022f)) contact=0;
+        return force;
+    }
+    template<int S,bool impact>
+    float step(float damper) {
+        V force=splat(impact ? hammer() : 0.f);
+        V out=_mm_setzero_ps(), y=out;
+        V damp=splat(1-damper);
+        for(int i=0;i<count;++i) {
+            Group& z=g[i]; V tx=_mm_setzero_ps(),tv=tx;
+            V nx[S],nv[S];
+            for(int j=0;j<S;++j) {
+                V x=z.x[j], v=z.v[j];
+                if constexpr(impact) v=_mm_add_ps(v,_mm_mul_ps(force,z.impulse));
+                nx[j]=_mm_add_ps(_mm_mul_ps(z.c[j],x),_mm_mul_ps(z.s[j],v));
+                nv[j]=_mm_sub_ps(_mm_mul_ps(z.c[j],v),_mm_mul_ps(z.s[j],x));
+                tx=_mm_add_ps(tx,nx[j]); tv=_mm_add_ps(tv,nv[j]);
+            }
+            V leakX=_mm_mul_ps(tx,z.commonLoss),leakV=_mm_mul_ps(tv,z.commonLoss);
+            for(int j=0;j<S;++j) {
+                z.x[j]=_mm_mul_ps(damp,_mm_sub_ps(nx[j],leakX));
+                z.v[j]=_mm_mul_ps(damp,_mm_sub_ps(nv[j],leakV));
+            }
+            if constexpr(impact) y=_mm_add_ps(y,_mm_mul_ps(tx,z.shape));
+            out=_mm_add_ps(out,_mm_mul_ps(tx,z.pickup));
+        }
+        if constexpr(impact) {
+            float d=xh-sum(y);
+            felt=(d-compression)/dt;
+            compression=d;
+        }
+        return sum(out);
+    }
+    template<int S>
+    void run(float* l,float* r,int frames,float pedal) {
+        float target=(held||latched||alwaysOpen)?0.f:dampRate*(1-pedal)*(1-pedal);
+        for(int i=0;i<frames;++i) {
+            pedalLoss+=(target-pedalLoss)*(180*dt);
+            float a=contact ? step<S,true>(pedalLoss) : step<S,false>(pedalLoss);
+            l[i]+=a*(1-pan); r[i]+=a*(1+pan);
+            quiet=std::abs(a)<.0000005f ? quiet+dt : 0;
+        }
+        life-=frames;
+        if(life<=0 || quiet>.12f) {
+            for(int i=0;i<count;++i) for(int j=0;j<S;++j) g[i].x[j]=g[i].v[j]=_mm_setzero_ps();
+            life=0;
+        }
+    }
+};
+// A damped rotation driven by a bridge impulse.
+struct Pole {
+    float x{},v{},s{},c{},weight{};
+    void tune(float f,float loss,float w,float dt) {
+        float r=std::exp(-loss*dt);
+        c=r*std::cos(2*pi*f*dt); s=r*std::sin(2*pi*f*dt);
+        weight=w*dt;
+    }
+    float run(float input,float damp=1) {
+        float p=v+input*weight;
+        v=(c*p-s*x)*damp;
+        x=(s*p+c*x)*damp;
+        return v;
+    }
+};
+struct Delay {
+    std::vector<float> data;
+    size_t pos=0;
+    float low=0;
+    void reset(){ pos=0; low=0; std::fill(data.begin(),data.end(),0.f); }
+    float read(){ low+=.58f*(data[pos]-low); return low; }
+    void write(float a){ data[pos]=a; if(++pos==data.size())pos=0; }
+};
+struct Room {
+    std::array<Delay,8> paths;
+    explicit Room(float rate) {
+        int i=0;
+        for(float ms:{17.11f,21.39f,26.71f,32.03f,37.39f,41.77f,47.63f,53.11f})
+            paths[i++].data.resize(size_t(rate*.001f*ms));
+    }
+    void process(float& l,float& r,float send) {
+        float a[8],sumAll=0;
+        for(int i=0;i<8;++i){a[i]=paths[i].read();sumAll+=a[i];}
+        for(int i=0;i<8;++i) paths[i].write(((i&1)?r:l)*((i&2)?1.f:-1.f)+.71f*(.25f*sumAll-a[i]));
+        l+=send*.057f*(a[0]+a[3]-a[5]+a[6]);
+        r+=send*.057f*(a[1]-a[2]+a[4]+a[7]);
+    }
+};
+float bounded(float v,float lo,float hi) {
+    return std::isfinite(v)?std::clamp(v,lo,hi):1.f;
+}
+float limit(float a) {
+    float x=std::abs(a);
+    return x<.68f ? a : std::copysign(.68f+.31f*(x-.68f)/(.31f+x-.68f),a);
+}
+} // namespace
+struct Piano::Model {
+    std::array<Key,88> keys{};
+    std::array<std::array<Pole,3>,88> sympathetic{};
+    std::array<Pole,36> board{};
+    Room room;
+    float dt, pedal{},soft{},sost{},noise{},knock{},lp{},slow{},dcL{},dcR{},gain=1;
+    unsigned rng=12345;
+    Params params;
+    explicit Model(int rate) : room(float(rate)),dt(1.f/rate) {
+        for(int i=0;i<88;++i) {
+            int k=i+21;
+            keys[i].init(k,float(rate));
+            for(int n=1;n<=3;++n){
+                float f=partial(fundamental(k),stiffness(k),n);
+                sympathetic[i][n-1].tune(f,.95f+f*.001f,.87f/n,dt);
+            }
+        }
+        constexpr float modes[]={53,82,107,126,155,180,212,247,268,298,324,371,
+            409,458,496,527,603,662,703,797,887,960,1030,1171,1285,1437,1577,
+            1799,1970,2230,2651,3057,3571,4205,5320,6411};
+        for(int i=0;i<36;++i) {
+            float f=modes[i];
+            board[i].tune(f,9+.098f*f,9+.12f*f,dt);
+        }
+    }
+    void reset() {
+        for(auto& key:keys) key.reset();
+        for(auto& p:board)p.x=p.v=0;
+        for(auto& bank:sympathetic)for(auto& p:bank)p.x=p.v=0;
+        for(auto& d:room.paths)d.reset();
+        pedal=soft=sost=noise=knock=lp=slow=dcL=dcR=0; rng=12345;
+        gain=params.gain;
+    }
+    void block(float* out,int n) {
+        float l[quantum]{},r[quantum]{},sym[quantum]{};
+        for(auto& key:keys) if(key.life>0) {
+            switch(key.strings) {
+                case 1:key.run<1>(l,r,n,pedal);break;
+                case 2:key.run<2>(l,r,n,pedal);break;
+                default:key.run<3>(l,r,n,pedal);break;
+            }
+        }
+        // A one-way projection onto the first three modes of the passive strings.
+        // The drop in Q at damper contact is continuous for partial pedal positions.
+        for(int k=0;k<88;++k) {
+            auto& key=keys[k];
+            float raised=key.held||key.latched||key.alwaysOpen ? 1.f : pedal;
+            auto& bank=sympathetic[k];
+            if(raised==0 && std::abs(bank[0].v)+std::abs(bank[0].x)+std::abs(bank[1].v)
+                +std::abs(bank[1].x)+std::abs(bank[2].v)+std::abs(bank[2].x)<1.e-9f)continue;
+            float damp=1-(1-raised)*48*dt;
+            for(int i=0;i<n;++i) {
+                float f=raised*.5f*(l[i]+r[i]);
+                for(auto& p:bank)sym[i]+=p.run(f,damp);
+            }
+        }
+        for(int i=0;i<n;++i) {
+            rng=1664525*rng+1013904223;
+            float white=(int(rng>>8)-8388608)/8388608.f;
+            lp+=dt*10000*(white-lp); slow+=dt*1840*(white-slow);
+            float action=lp*noise+slow*knock;
+            noise*=1-190*dt; knock*=1-54*dt;
+            float input=.5f*(l[i]+r[i])+action;
+            float body=0,side=0;
+            for(int j=0;j<36;++j) {
+                float p=board[j].run(input);
+                body+=p; side+=j%2?p:-p;
+            }
+            float bodyOut=.56f*body+action+params.resonance*.32f*sym[i];
+            float left=l[i]+bodyOut+.18f*side,right=r[i]+bodyOut-.18f*side;
+            dcL+=dt*175*(left-dcL); dcR+=dt*175*(right-dcR);
+            left-=dcL;right-=dcR;
+            room.process(left,right,params.room);
+            gain+=dt*240*(params.gain-gain);
+            *out++=limit(left*gain);
+            *out++=limit(right*gain);
+        }
+    }
+};
+Piano::Piano(int rate) {
+    if(rate<44100||rate>96000)throw std::invalid_argument("Unsupported sample rate");
+    m=std::make_unique<Model>(rate);
+}
+Piano::~Piano()=default;
+void Piano::reset(){m->reset();}
+void Piano::setParams(const Params& p) {
+    m->params={bounded(p.gain,0,2),bounded(p.brightness,.5f,1.5f),
+        bounded(p.resonance,0,2),bounded(p.room,0,2)};
+}
+void Piano::noteOn(int k,int v) {
+    if(k<21||k>108)return;
+    if(v<=0){noteOff(k);return;}
+    float speed=m->keys[k-21].strike(std::min(127,v),m->soft,m->params.brightness);
+    m->noise=std::min(.06f,m->noise+.003f*speed);
+    m->knock=std::min(.06f,m->knock+.0017f*speed);
+}
+void Piano::noteOff(int k) {
+    if(k<21||k>108)return;
+    if(m->keys[k-21].held)m->knock=std::min(.04f,m->knock+.002f);
+    m->keys[k-21].held=false;
+}
+void Piano::control(int cc,int value) {
+    float u=unit(value/127.f);
+    if(cc==64){
+        m->knock=std::min(.06f,m->knock+.018f*std::abs(u-m->pedal)); m->pedal=u;
+    }
+    if(cc==66){
+        if((u>=.5f)!=(m->sost>=.5f)) for(auto& key:m->keys)key.latched=u>=.5f&&key.held;
+        m->sost=u;
+    }
+    if(cc==67)m->soft=u;
+    if(cc==123)for(auto& key:m->keys)key.held=false;
+    if(cc==120)m->reset();
+    if(cc==121){control(64,0);control(66,0);control(67,0);}
+}
+void Piano::render(float* out,int frames) {
+    unsigned csr=_mm_getcsr();
+    _mm_setcsr(csr|0x8040u); // flush denormals locally
+    while(frames>0) {
+        int n=std::min(frames,quantum);
+        m->block(out,n);
+        out+=n*2;
+        frames-=n;
+    }
+    _mm_setcsr(csr);
+}
+} // namespace piano

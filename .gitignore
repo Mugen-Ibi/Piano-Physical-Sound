@@ -1,0 +1,12 @@
+/build*/
+/dist/
+/out/
+/.vs/
+__pycache__/
+*.wav
+*.obj
+*.pdb
+*.ilk
+*.exe
+*.user
+*.tmp
