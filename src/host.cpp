@@ -374,6 +374,7 @@ struct Host::State {
         Stream stream(id, lowLatency);
         info = {};
         info.rate = static_cast<int>(stream.rate);
+        info.channels = static_cast<int>(stream.channels);
         info.latencyMs = stream.latency / 10000.;
         info.period = static_cast<int>(stream.period);
         info.buffer = static_cast<int>(stream.frames);

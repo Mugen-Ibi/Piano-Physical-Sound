@@ -1,4 +1,5 @@
 #include "piano.h"
+#include "radiation.h"
 #include "strings.h"
 #include <Windows.h>
 #include <algorithm>
@@ -13,6 +14,21 @@ namespace piano {
 namespace {
 using namespace physics;
 constexpr int quantum = 64;
+// The solver runs once per instrument design. No file, CUDA context,
+// device transfer or allocation is needed on the audio thread.
+constexpr int plateMatrix[] = {
+#include "board.inc"
+};
+static_assert(std::size(plateMatrix) % 4 == 0);
+const float *transfer() {
+    static const auto decoded = [] {
+        std::vector<float> v(std::size(plateMatrix));
+        for (size_t i = 0; i < v.size(); ++i)
+            v[i] = plateMatrix[i] / 8388608.f;
+        return v;
+    }();
+    return decoded.data();
+}
 using V = __m128;
 float sum(V x) {
     x = _mm_add_ps(x, _mm_movehl_ps(x, x));
@@ -31,6 +47,33 @@ struct Pole {
         float p = v + input * weight;
         v = (c * p - s * x) * damp;
         x = (s * p + c * x) * damp;
+        return v;
+    }
+};
+// Four passive modes per SIMD vector. The short and long bridges can
+// excite each other through the body, most strongly on their own side.
+struct Passive {
+    V x{}, v{}, c{}, s{}, drive{};
+    void tune(int k, int start, float dt) {
+        for (int lane = 0; lane < 4; ++lane) {
+            int n = start + lane;
+            float f = partial(fundamental(k), stiffness(k), n);
+            if (f > 16000)
+                break;
+            float a = std::exp(-(.77f + f * .0011f + .031f * n) * dt);
+            c.m128_f32[lane] = a * std::cos(2 * pi * f * dt);
+            s.m128_f32[lane] = a * std::sin(2 * pi * f * dt);
+            drive.m128_f32[lane] = dt * .78f / std::pow(float(n), .71f);
+        }
+    }
+    bool silent() const {
+        V energy = _mm_add_ps(_mm_mul_ps(x, x), _mm_mul_ps(v, v));
+        return _mm_movemask_ps(_mm_cmpgt_ps(energy, _mm_set1_ps(1.e-24f))) == 0;
+    }
+    V next(V input, V damper) {
+        V q = _mm_add_ps(v, _mm_mul_ps(input, drive));
+        v = _mm_mul_ps(_mm_sub_ps(_mm_mul_ps(c, q), _mm_mul_ps(s, x)), damper);
+        x = _mm_mul_ps(_mm_add_ps(_mm_mul_ps(s, q), _mm_mul_ps(c, x)), damper);
         return v;
     }
 };
@@ -108,7 +151,7 @@ float limit(float a) {
 } // namespace
 struct Piano::Model {
     std::unique_ptr<Strings> strings;
-    std::array<std::array<Pole, 3>, 88> sympathetic{};
+    std::array<std::array<Passive, 2>, 88> sympathetic{};
     std::array<Pole, 36> board{};
     std::array<Pole, 12> actionModes{};
     std::array<Frame, 8> frame{};
@@ -116,15 +159,16 @@ struct Piano::Model {
     std::array<Delay, 3> diffuse{};
     std::array<Delay, 4> flexure{};
     Room room;
+    Radiation radiation;
     float dt, pedal{}, soft{}, sost{}, noise{}, knock{}, lp{}, slow{}, dcL{}, dcR{},
-        gain = 1, returnLevel = 1, symLevel = 1;
+        gain = 1, returnLevel = 1, symLevel = 1, plateLevel = 1;
     float noiseScale, pedalImpulse{}, pedalBody{}, felt{}, keybed{}, railDepth{}, railSpeed{};
     float returnKick{}, returnThump{};
     unsigned rng = 12345;
     Params params;
     explicit Model(int rate)
         : strings(IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) ? makeAVX(rate) : makeSSE(rate)),
-          room(float(rate)), dt(1.f / rate) {
+          room(float(rate)), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000), dt(1.f / rate) {
         diffuse[0].data.resize(size_t(.00289f * rate));
         diffuse[1].data.resize(size_t(.00477f * rate));
         diffuse[2].data.resize(size_t(.00619f * rate));
@@ -136,10 +180,8 @@ struct Piano::Model {
         for (int i = 0; i < 88; ++i) {
             int k = i + 21;
 
-            for (int n = 1; n <= 3; ++n) {
-                float f = partial(fundamental(k), stiffness(k), n);
-                sympathetic[i][n - 1].tune(f, .95f + f * .001f, .87f / n, dt);
-            }
+            sympathetic[i][0].tune(k, 1, dt);
+            sympathetic[i][1].tune(k, 5, dt);
         }
         // Short-lived flexure of the action rail / key bed. The broadband
         // impact drives this second path even for a very short treble string.
@@ -163,6 +205,7 @@ struct Piano::Model {
     }
     void reset() {
         strings->reset();
+        radiation.reset();
         for (auto &p : board)
             p.x = p.v = 0;
         for (auto &p : actionModes)
@@ -171,7 +214,7 @@ struct Piano::Model {
             p.x = p.v = _mm_setzero_ps();
         for (auto &bank : sympathetic)
             for (auto &p : bank)
-                p.x = p.v = 0;
+                p.x = p.v = _mm_setzero_ps();
         for (auto &d : room.paths)
             d.reset();
         pedal = soft = sost = noise = knock = lp = slow = dcL = dcR = 0;
@@ -186,9 +229,11 @@ struct Piano::Model {
         gain = params.gain;
         returnLevel = params.room;
         symLevel = params.resonance;
+        plateLevel = params.plate;
     }
     void block(float *out, int n) {
         float l[quantum]{}, r[quantum]{}, sym[quantum]{};
+        float bass[quantum]{}, longBridge[quantum]{};
         float lift[quantum], mechanical[quantum];
         bool railActive = false;
         for (int i = 0; i < n; ++i) {
@@ -207,36 +252,23 @@ struct Piano::Model {
             float speed = std::abs(railSpeed);
             mechanical[i] = speed * dt * (railSpeed < 0 ? .0060f : .0045f) * (.24f + .76f * unit(speed / 75));
         }
-        strings->block(l, r, n, lift);
-        // A one-way projection onto the first three modes of the passive strings.
+        strings->block(l, r, n, lift, bass, longBridge);
+        // Project bridge motion onto the passive strings without creating
+        // a feedback loop through the output transfer function.
         // The drop in Q at damper contact is continuous for partial pedal positions.
         for (int k = 0; k < 88; ++k) {
             auto &key = strings->dampers[k];
             bool free = key.raised();
             auto &bank = sympathetic[k];
-            if (!free && !railActive && std::abs(bank[0].v) + std::abs(bank[0].x) + std::abs(bank[1].v) +
-                                       std::abs(bank[1].x) + std::abs(bank[2].v) + std::abs(bank[2].x) <
-                                   1.e-9f)
+            if (!free && !railActive && bank[0].silent() && bank[1].silent())
                 continue;
-
-            V x = _mm_setr_ps(bank[0].x, bank[1].x, bank[2].x, 0);
-            V v = _mm_setr_ps(bank[0].v, bank[1].v, bank[2].v, 0);
-            V c = _mm_setr_ps(bank[0].c, bank[1].c, bank[2].c, 0);
-            V s = _mm_setr_ps(bank[0].s, bank[1].s, bank[2].s, 0);
-            V w = _mm_setr_ps(bank[0].weight, bank[1].weight, bank[2].weight, 0);
+            const float location = ease((k - 14.f) / 16.f);
             for (int i = 0; i < n; ++i) {
                 float raised = free ? 1.f : lift[i];
-                float damp = 1 - (1 - raised) * (1 - raised) * 48 * dt;
-                V p = _mm_add_ps(v, _mm_mul_ps(_mm_set1_ps(raised * .5f * (l[i] + r[i])), w));
-                v = _mm_mul_ps(_mm_sub_ps(_mm_mul_ps(c, p), _mm_mul_ps(s, x)), _mm_set1_ps(damp));
-                x = _mm_mul_ps(_mm_add_ps(_mm_mul_ps(s, p), _mm_mul_ps(c, x)), _mm_set1_ps(damp));
-                sym[i] += v.m128_f32[0];
-                sym[i] += v.m128_f32[1];
-                sym[i] += v.m128_f32[2];
-            }
-            for (int j = 0; j < 3; ++j) {
-                bank[j].x = x.m128_f32[j];
-                bank[j].v = v.m128_f32[j];
+                V damp = _mm_set1_ps(1 - (1 - raised) * (1 - raised) * 48 * dt);
+                float local = mix(bass[i], longBridge[i], location);
+                V force = _mm_set1_ps(raised * (.39f * (l[i] + r[i]) + .37f * local));
+                sym[i] += sum(_mm_add_ps(bank[0].next(force, damp), bank[1].next(force, damp)));
             }
         }
         for (int i = 0; i < n; ++i) {
@@ -281,16 +313,26 @@ struct Piano::Model {
             float mid = direct + bodyOut + sum(box);
             float field = diffuse[2].scatter(diffuse[1].scatter(diffuse[0].scatter(mid, .21f), -.58f), .65f);
             float lateral = flexure[3].scatter(flexure[2].scatter(.5f * (l[i] - r[i]), .57f), -.66f);
-            float width = lateral + .16f * side + .254f * field + sum(boxSide);
-            float left = .94f * mid + width, right = .94f * mid - width;
+            float width = lateral + .16f * side + .306f * field + sum(boxSide);
+            float plateL, plateR;
+            radiation.tick(bass[i], longBridge[i] + .18f * action + .22f * symLevel * sym[i], plateL, plateR);
+            float plateMid = .5f * (plateL + plateR);
+            float plateSide = .5f * (plateL - plateR);
+            plateLevel += dt * 240 * (params.plate - plateLevel);
+            mid = .925f * mid + .245f * plateLevel * plateMid;
+            width = .95f * width + .47f * plateLevel * plateSide;
+            float left = mid + width, right = mid - width;
             dcL += dt * 175 * (left - dcL);
             dcR += dt * 175 * (right - dcR);
             left -= dcL;
             right -= dcR;
-            room.process(left, right, returnLevel);
+            room.process(left, right, 1.30f * returnLevel);
             gain += dt * 240 * (params.gain - gain);
-            *out++ = limit(left * gain);
-            *out++ = limit(right * gain);
+            // Preserve the crest of fortissimo chords after adding the two
+            // plate paths. Fixed headroom, independent of notes and history.
+            constexpr float headroom = .70f;
+            *out++ = limit(left * gain * headroom);
+            *out++ = limit(right * gain * headroom);
         }
     }
 };
@@ -305,7 +347,7 @@ void Piano::reset() {
 }
 void Piano::setParams(const Params &p) {
     m->params = {bounded(p.gain, 0, 2), bounded(p.brightness, .5f, 1.5f), bounded(p.resonance, 0, 2),
-                 bounded(p.room, 0, 2), bounded(p.dynamics, .6f, 1.4f)};
+                 bounded(p.room, 0, 2), bounded(p.dynamics, .6f, 1.4f), bounded(p.plate, 0, 1)};
 }
 void Piano::noteOn(int k, int v) {
     if (k < 21 || k > 108)
@@ -326,10 +368,11 @@ void Piano::noteOn(int k, int v) {
     m->releaseStrength[k - 21] = .00028f + .00172f * std::sqrt(unit(speed / 4.2f));
     const float kick = curve(k, {.0002f, .00028f, .00053f, .00158f, .0021f, .0041f, .0062f, .0115f, .015f}) *
                        std::pow(speed, .82f - .085f * unit((k - 94.f) / 14.f));
+    const float highWire = ease((k - 85.f) / 16.f);
     int i = 0;
     for (auto &p : m->actionModes) {
         float direction = std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1));
-        p.v += kick * direction;
+        p.v += kick * direction * (1 - .79f * highWire);
         ++i;
     }
     float flex = curve(k, {.00013f, .00027f, .00038f, .00047f, .0006f, .00088f, .00138f, .00261f, .00284f}) *
@@ -340,7 +383,7 @@ void Piano::noteOn(int k, int v) {
     for (int j = 0; j < 32; ++j) {
         float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;
         float direction = std::sin(at * (j + 1) + .97f * j * j);
-        m->frame[j / 4].x.m128_f32[j % 4] += direction * (j < 24 ? flex : tail);
+        m->frame[j / 4].x.m128_f32[j % 4] += direction * (j < 24 ? flex : tail) * (1 - .85f * highWire);
     }
     m->noise = std::min(.08f, m->noise + .0032f * speed * (1.f + 1.25f * unit((speed - 2.f) / 2.5f)));
     m->knock = std::min(.08f, m->knock + .0039f * speed);

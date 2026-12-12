@@ -154,6 +154,13 @@ class CliTest(unittest.TestCase):
         self.assertTrue(levels[1] < levels[3] < levels[5])
         self.cli("render", "units.piano", "default.wav")
         self.assertEqual((self.work / "default.wav").read_bytes(), (self.work / "width100.wav").read_bytes())
+        self.cli("render", "units.piano", "plate.wav", "--plate", "100", "--dynamics", "100")
+        self.cli("render", "units.piano", "local.wav", "--dynamics", "100", "--plate", "0")
+        self.assertEqual((self.work / "default.wav").read_bytes(), (self.work / "plate.wav").read_bytes())
+        self.assertNotEqual((self.work / "default.wav").read_bytes(), (self.work / "local.wav").read_bytes())
+        for options in [("-1",), ("101",), ("2.5",), ("0", "--plate", "1")]:
+            self.cli("render", "units.piano", "bad.wav", "--plate", *options, reject=True)
+            self.assertFalse((self.work / "bad.wav").exists())
         for width in ("59", "141", "nan", "80.5"):
             self.cli("render", "units.piano", "bad.wav", "--dynamics", width, reject=True)
             self.assertFalse((self.work / "bad.wav").exists())

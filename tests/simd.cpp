@@ -24,13 +24,13 @@ int main() {
                         bank->strike(key, j == 2048 ? 124.25f : 79.6f, 0, 1.12f);
                 if (j == 4096)
                     narrow->dampers[key].held = wide->dampers[key].held = false;
-                float a[128]{}, b[128]{};
+                float a[256]{}, b[256]{};
                 float lift[64];
                 for (int i = 0; i < 64; ++i)
                     lift[i] = .45f + .20f * std::sin((i + j) * .001f);
-                narrow->block(a, a + 64, 64, lift);
-                wide->block(b, b + 64, 64, lift);
-                for (int i = 0; i < 128; ++i) {
+                narrow->block(a, a + 64, 64, lift, a + 128, a + 192);
+                wide->block(b, b + 64, 64, lift, b + 128, b + 192);
+                for (int i = 0; i < 256; ++i) {
                     const double d = double(a[i]) - b[i];
                     power += double(a[i]) * a[i];
                     residual += d * d;

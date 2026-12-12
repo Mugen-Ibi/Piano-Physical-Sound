@@ -24,14 +24,17 @@ template <size_t N> static inline float curve(int key, const float (&values)[N])
     return mix(values[i], values[i + 1], unit(u - i));
 }
 static inline float fundamental(int k) {
-    float stretch = curve(k, {-17.f, -9.f, -4.f, -1.5f, 0.f, 3.f, 10.f, 26.f, 42.f});
+    float stretch = curve(k, {-17.f, -8.f, -3.f, -.4f, 0.f, 3.f, 10.f, 26.f, 42.f});
     return 440.f * std::exp2((k - 69 + stretch / 100.f) / 12.f);
 }
 static inline float stiffness(int k) {
-    // Interpolate stiffness in log space, since string length changes by ratios.
-    float logB = curve(k, {-8.04f, -8.87f, -8.86f, -8.35f, -7.202f, -6.27f, -5.16f, -4.28f, -3.68f});
-    // The scaling law changes near the transition to plain wire.
-    logB -= .28f * unit((k - 44.f) / 4.f) * unit((57.f - k) / 6.f);
+    // Log parabolas share a minimum at A1. Fit A0, A1, A2 only
+    // (Galembo & Askenfelt, 1994, table 1). Leave E1 and E2 for testing.
+    if (k <= 45) {
+        float octaves = (k - 33.f) / 12.f;
+        return 59.e-6f * std::exp((k < 33 ? .99764f : .47635f) * octaves * octaves);
+    }
+    float logB = curve(k, {-8.74f, -9.74f, -9.262f, -8.35f, -7.202f, -6.27f, -5.16f, -4.28f, -3.68f});
     return std::exp(logB);
 }
 static inline float partial(float f, float b, int n) {
@@ -51,7 +54,7 @@ struct Strings {
     virtual void reset() = 0;
     virtual float strike(int key, float velocity, float soft, float brightness) = 0;
     // One value per sample, shared with the passive resonators.
-    virtual void block(float *l, float *r, int n, const float *lift) = 0;
+    virtual void block(float *l, float *r, int n, const float *lift, float *bass, float *longBridge) = 0;
 };
 std::unique_ptr<Strings> makeSSE(int rate);
 std::unique_ptr<Strings> makeAVX(int rate);

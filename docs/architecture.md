@@ -2,6 +2,8 @@
 
 ## 境界
 
+0.5.0 から、[CUDA による響板設計](plate.md) → [4経路の係数化](../tools/bake_board.py) → [CPU での畳み込み](radiation.md) の順に処理する。最初の2段は楽器を設計し直すときだけ実行する。通常のビルドでは [board.inc](../src/board.inc) をアプリに埋め込む。モデルと音響スレッドを分ける待ち行列は増やさない。
+
 ~~~text
 演奏者 → Windows GUI / WinMM → 入力キュー ┐
 GPT → .piano → 楽譜解析 → 秒単位イベント列 ├→ WASAPI スレッド → Piano → 出力
@@ -31,6 +33,8 @@ SMF → MIDI 解析 ──────────────┘
 |---|---|---|
 | Windows 11 / Windows SDK | Win32、Direct2D、DirectWrite、WASAPI、WinMM、COM、MMCSS、標準ダイアログ。Microsoft の OS・SDK ライセンス | 標準システム DLL を利用。OS と SDK の更新時にはデバイス一覧、再接続、実時間試験を行う。他 OS はホスト、UI、出力の作成処理を移植 |
 | MSVC Build Tools / C++ ランタイム | コンパイラと /MT。Microsoft の Build Tools 利用条件・[ランタイムの再頒布条件](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files) | ビルド環境にインストール済みのツールを使用。有償の音響 SDK は不要。静的リンクなのでランタイムの修正時は再ビルド。clang-cl への変更は浮動小数点と性能の再測定が前提 |
+| [CUDA Toolkit と NVIDIA ドライバー](https://docs.nvidia.com/cuda/eula/index.html) | 無償の開発基盤。NVIDIA の利用条件に従い、差分法・放射の自作カーネルのコンパイルと設計時の計算に使う | nvcc とドライバーの更新時には[固有モードと出力の検査](plate.md)を再実行。汎用の4列の数値表に変換後は生成器を置換可能。CPU 版のビルド・演奏・配布に NVIDIA のバイナリは不要 |
+| [PCD・Plath ほか](reference-d.md) | 音響検証だけに使う録音と注釈。各配布元の条件に従う | 取得操作は任意。保存データを検査し、原録音と編集物は配布しない。別の同条件の録音と差し替え可能 |
 | [CMake](https://cmake.org/licensing/) | BSD-3-Clause。生成、テスト、配置。ビルド時のみ | ネットワーク取得なし。MSBuild のプロジェクトを直接管理する構成に交換可能 |
 | [Python](https://docs.python.org/3/license.html) | PSF License。任意の統合試験と測定用。実行本体には不要 | Python 3.10 以上。テストは標準ライブラリ中心、ディレクトリリンク試験のみ Windows 固有。外部評価環境へ交換可能 |
 | [NumPy](https://github.com/numpy/numpy/blob/main/LICENSE.txt) / [SciPy](https://github.com/scipy/scipy/blob/main/LICENSE.txt) | BSD-3-Clause を基本とする。実録音比較と試聴素材の準備用。アプリにはリンクしない | 取得・実行時には個別配布物の条件も確認。評価の FFT 等を別の実装に置換可能。本体の合成、作曲、検証、音響計測、再生に不要 |
@@ -44,7 +48,7 @@ SMF → MIDI 解析 ──────────────┘
 
 ## CPU ごとの処理
 
-[src/strings.cpp](../src/strings.cpp) を 4 レーンと 8 レーンの 2 回コンパイルする。Windows の IsProcessorFeaturePresent で AVX2 対応を確認して構築時に一度だけ選ぶ。ダンパー状態は [共通のインターフェース](../src/strings.h) で共有する。割り当ては楽器の構築時のみ。自由振動時にダンパー損失が厳密にゼロなら、乗数 1 の処理を省く。受動弦は 3 モードを並列に更新する。SIMD による加算順序の違いは [両経路の比較試験](../tests/simd.cpp) で検査する。AVX2 非対応の PC ではこの比較試験だけをスキップする。
+[src/strings.cpp](../src/strings.cpp) を 4 レーンと 8 レーンの 2 回コンパイルする。Windows の IsProcessorFeaturePresent で AVX2 対応を確認して構築時に一度だけ選ぶ。ダンパー状態は [共通のインターフェース](../src/strings.h) で共有する。割り当ては楽器の構築時のみ。自由振動時にダンパー損失が厳密にゼロなら、乗数 1 の処理を省く。受動弦は最大 8 モードを 4 レーンずつ並列に更新する。SIMD による加算順序の違いは [両経路の比較試験](../tests/simd.cpp) で検査する。AVX2 非対応の PC ではこの比較試験だけをスキップする。
 
 ## 保守時の留意点
 

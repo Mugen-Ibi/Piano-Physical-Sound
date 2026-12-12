@@ -14,7 +14,7 @@ struct AudioDevice {
 };
 
 struct HostStats {
-    int rate{}, period{}, buffer{};
+    int rate{}, channels{}, period{}, buffer{};
     double latencyMs{}, queuedMs{}, load{}, averageLoad{}, maxLoad{}, inputMs{}, maxInputMs{};
     std::uint64_t callbacks{}, overruns{}, gaps{}, drops{}, inputs{}, empty{}, nonFinite{}, limited{}, frames{};
     bool lowLatency{}, mmcss{};

@@ -81,13 +81,23 @@ int wmain(int argc, wchar_t **argv) {
     try {
         std::wstring cmd = argc > 1 ? argv[1] : L"";
         Params settings;
-        if ((cmd == L"render" || cmd == L"analyze" || cmd == L"play" || cmd == L"tone") &&
-            argc >= 5 && std::wstring_view(argv[argc - 2]) == L"--dynamics") {
-            int percent = integer(argv[argc - 1]);
-            if (percent < 60 || percent > 140)
-                throw std::runtime_error("Expected dynamics in 60..140 percent");
-            settings.dynamics = percent / 100.f;
-            argc -= 2;
+        if (cmd == L"render" || cmd == L"analyze" || cmd == L"play" || cmd == L"tone") {
+            bool dynamics = false, plate = false;
+            int required = cmd == L"tone" ? 6 : cmd == L"render" ? 4 : 3;
+            while (argc >= required + 2) {
+                std::wstring_view option(argv[argc - 2]);
+                int percent = integer(argv[argc - 1]);
+                if (option == L"--dynamics" && !dynamics && percent >= 60 && percent <= 140) {
+                    settings.dynamics = percent / 100.f;
+                    dynamics = true;
+                } else if (option == L"--plate" && !plate && percent >= 0 && percent <= 100) {
+                    settings.plate = percent / 100.f;
+                    plate = true;
+                } else {
+                    throw std::runtime_error("Use --dynamics 60..140 and --plate 0..100 at most once each");
+                }
+                argc -= 2;
+            }
         }
         if (cmd == L"tone" && argc == 6) {
             renderTone(integer(argv[2]), integer(argv[3]), number(argv[4]), local(argv[5], true), settings);
@@ -152,7 +162,7 @@ int wmain(int argc, wchar_t **argv) {
                      "atelier velocity input output.piano|output.mid NOTE=VELOCITY [NOTE=VELOCITY ...]\n"
                      "atelier render input output.wav\natelier midi input output.mid\n"
                      "atelier tone MIDI VELOCITY SECONDS output.wav\n"
-                     "append --dynamics 60..140 to render, analyze, play or tone (default 100)\n";
+                     "render/analyze/play/tone accept --dynamics 60..140 and --plate 0..100 (default 100)\n";
         return cmd == L"--help" ? 0 : 2;
     } catch (const std::exception &e) {
         std::cerr << "atelier: " << e.what() << "\n";

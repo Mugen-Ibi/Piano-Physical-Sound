@@ -28,7 +28,8 @@ void report(piano::Host& host, int voices, double cpu) {
     auto s = host.stats();
     PROCESS_MEMORY_COUNTERS mem{};
     GetProcessMemoryInfo(GetCurrentProcess(), &mem, sizeof(mem));
-    std::cout << "{\"keys\":" << voices << ",\"rate\":" << s.rate << ",\"fast\":" << s.lowLatency
+    std::cout << "{\"keys\":" << voices << ",\"rate\":" << s.rate << ",\"channels\":" << s.channels
+              << ",\"fast\":" << s.lowLatency
               << ",\"period\":" << s.period << ",\"buffer\":" << s.buffer << ",\"reported_ms\":" << s.latencyMs
               << ",\"mmcss\":" << s.mmcss << ",\"callbacks\":" << s.callbacks
               << ",\"mean_load\":" << s.averageLoad << ",\"max_load\":" << s.maxLoad

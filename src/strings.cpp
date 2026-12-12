@@ -85,7 +85,7 @@ struct Group {
     V c[3], s[3], hc, hs;
     V commonLoss, pickup, hPickup, side, felt;
     V impulse, shape, hProjection;
-    V contactBand, basePickup, baseSide, baseHPickup;
+    V contactBand, basePickup, baseSide, baseHPickup, bridgeRatio;
 };
 
 // One-way axial response. Retain the sum frequencies of the geometric
@@ -216,6 +216,7 @@ struct Key {
     // Broad, short-lived response near the first transverse mode.
     float ax{}, av{}, ac{}, as{}, attackPickup{}, extraLoss{};
     float xh{}, vh{}, stiffnessN{}, compression{}, compliance{}, pedalLoss{}, quiet{}, across{};
+    float bassShare{}, bridgeDrive{};
     float liftFromKey{}, fallStep{}, motion{}, normalCompliance[3]{}, contactWeight[3]{};
     float fullCompliance{}, projectionNorm{};
     // Second tangential unison component, resolved only on the fundamental.
@@ -229,15 +230,19 @@ struct Key {
         float f = fundamental(k), b = stiffness(k), t = (k - 21) / 87.f;
         strings = k < 29 ? 1 : k < 41 ? 2 : 3;
         damperState->alwaysOpen = k >= 89;
-        pan = (t - .49f) * .54f;
+        // The short treble wires approach the right side of the player.
+        // Compensate for energy shared with the central frame and plate.
+        pan = (t - .32f) * .41f + .19f * ease((k - 59.f) / 29.f);
+        bassShare = 1 - ease((k - 35.f) / 16.f);
         treble = unit((k - 62.f) / 10.f);
         hysteresis = mix(.12f, .03f, treble);
         mass = mix(.012f, .0037f, t) * (1 - .6f * treble);
         float bassK = curve(k, {57.f, 94.f, 172.f, 276.f, 490.f, 800.f, 1600.f, 3500.f, 5000.f});
         hardness = std::exp(mix(std::log(bassK), std::log(130.f * std::pow(f / 1000.f, 1.35f)), treble));
+        hardness *= curve(k, {1.44f, 1.68f, 1.76f, 1.46f, 1.08f, 1.f, 1.f, 1.f, 1.f});
         power = mix(mix(2.35f, 3.05f, t), 1.24f, treble);
         float tension = curve(k, {780.f, 760.f, 710.f, 700.f, 690.f, 680.f, 660.f, 640.f, 630.f});
-        float length = std::min(1.99f * std::exp(-.013f * (k - 21)), 390.f * std::pow(f, -.965f));
+        float length = std::min(2.01f * std::exp(-.013f * (k - 21)), 390.f * std::pow(f, -.965f));
         // Fundamental fixes linear density at the chosen speaking length and tension.
         float modalMass = tension * (1 + b) / (8 * f * f * length);
         dtInvMass = dt / (strings * modalMass);
@@ -246,6 +251,7 @@ struct Key {
         fallStep = dt / mix(.025f, .013f, t);
         float detune = curve(k, {.47f, 1.63f, 1.10f, 1.02f, 1.06f, .29f, .13f, .06f, .05f}) *
                        (1 + .09f * std::sin(1.73f * k));
+        detune *= .68f + .32f * ease((k - 41.f) / 12.f);
         float point = .137f - .051f * t * t;
         float trim = curve(k, {.146f, .183f, .186f, .225f, .265f, .23f, .21f, .163f, .14f});
         // Additional loss through the bridge for motion normal to the board.
@@ -256,6 +262,14 @@ struct Key {
             trim *= 1 + .4f * unit((k - 23.f) / 5.f);
         if (k >= 29 && k <= 40)
             trim *= 1 - .12f * unit((35.f - k) / 6.f) + .13f * unit((k - 36.f) / 4.f);
+        // Regulation of the two bridge regions. Keep the high strings
+        // present as the decay shortens. Use one trim at every dynamic.
+        float voicing = curve(k, {1.3f, -.3f, -1.1f, -1.2f, .1f, 6.8f, 7.2f, 9.6f, 9.6f});
+        if (k == 91 || k == 105)
+            voicing -= 1.1f;
+        if (k == 92 || k == 104)
+            voicing += 1.1f;
+        trim *= std::exp2(voicing / 6.0206f);
         axial.init(k, f, b, length, tension, strings, trim, dt);
         for (int n = 1; n <= 96; ++n) {
             float fn = partial(f, b, n);
@@ -300,6 +314,12 @@ struct Key {
             float highMode = shortString * unit((n - 1.f) / 1.5f);
             float midrange = unit((k - 53.f) / 8.f) * unit((76.f - k) / 6.f);
             bridge += (.92f * midrange + .32f * shortString) / std::sqrt(float(n));
+            // Coupled normal motion and the tangential aftersound have
+            // different lifetimes, particularly above the damper break.
+            float shortWire = ease((k - 70.f) / 11.f);
+            bridge *= 1 - .46f * ease((k - 26.f) / 16.f) * (1 - ease((k - 67.f) / 7.f));
+            bridge += 3.5f * shortWire + 2.2f * shortWire * (1 - ease((k - 84.f) / 4.f));
+            loss += .52f * shortWire;
             if (strings == 1) {
                 loss += .55f * bridge;
                 bridge *= .45f;
@@ -317,6 +337,7 @@ struct Key {
             }
             float slowRate = curve(k, {.23f, .21f, .29f, .402f, .76f, .96f, 1.23f, 1.05f, 1.03f});
             slowRate += .115f * midrange + .43f * highMode;
+            slowRate += .64f * shortWire + .47f * ease((k - 68.f) / 10.f) * (1 - ease((k - 80.f) / 6.f));
             float hr = std::exp(-dt * ((slowRate + .115f * waistLoss + .142f * centerLoss) *
                                            (1 - .12f * uppers - .20f * ring) +
                                        .00029f * (fn - f)));
@@ -366,7 +387,7 @@ struct Key {
             radiation *=
                 1.f + .055f * unit((k - 39.f) / 7.f) * unit((70.f - k) / 12.f) * std::cos(fn * .0153f);
             float roll = 1.f / std::sqrt(1 + std::pow(fn / 3200.f, 2.f));
-            roll *= std::pow(float(n), -1.08f * unit((k - 66.f) / 13.f));
+            roll *= std::pow(float(n), -.76f * unit((k - 66.f) / 13.f));
             if (n == 2)
                 roll *= 1 + .70f * std::exp(-.5f * std::pow((k - 68.f) / 3.1f, 2.f));
             if (fn > 1700 && n > 1)
@@ -375,20 +396,36 @@ struct Key {
                                 std::sqrt(1 + b * n * n);
             lane(z.pickup, i) *= 1.f - .12f * shortString - .72f * unit((k - 79.f) / 12.f) *
                                              unit((fn - 4900.f) / 1500.f);
+            // Bridge directivity in the upper register. The old, monotone
+            // rolloff missed the shoulder below 6 kHz in both recordings.
+            const float upper = ease((fn - 2370.f) / 2020.f) * (1 - ease((fn - 5320.f) / 1320.f));
+            const float shoulder = (.46f + 1.08f * shortString) * upper * unit(n - 1.f);
+            const float stop = .56f * ease((fn - 5560.f) / 1450.f) * (1 - shortString);
+            lane(z.pickup, i) *= 1 + shoulder - stop;
             float pickup = lane(z.pickup, i);
+            // The distributed plate replaces part of the local pickup. Undo
+            // its smooth coloration and part of the upper-frequency rolloff
+            // for this branch only. Both paths see the same moving felt.
+            lane(z.bridgeRatio, i) = (.62f + 2.50f * ease((fn - 480) / 1640)) *
+                                     (1 - .48f * shortString) * (1 + 1.06f * upper * unit(n - 1.f)) /
+                                     std::max(.85f, radiation);
+            if (n == 1)
+                lane(z.bridgeRatio, i) *= 1 - .30f * ease((fn - 1950.f) / 1150.f);
             if (n == 1 && shortString > 0) {
                 float angle = 2 * pi * (fn + 3.5f) * dt;
                 float decay = std::exp(-dt * 44.f);
                 ac = decay * std::cos(angle);
                 as = decay * std::sin(angle);
-                attackPickup = pickup * strings * shortString * (.93f - .37f * unit((k - 95.f) / 7.f));
+                attackPickup = pickup * strings * shortString * (.35f + .94f * ease((k - 84.f) / 16.f));
             }
             lane(z.pickup, i) *= 1 - cross;
             if (n == 1)
                 bPickup = pickup * strings * cross * fraction;
             lane(z.hPickup, i) = pickup * strings * cross * (1 - fraction);
             lane(z.side, i) =
-                pickup * (.45f + .12f * std::cos(.011f * fn)) * std::cos(.49f * (n - 1)) * (1 - cross);
+                pickup * (.42f + .16f * ease((k - 38.f) / 20.f) + .31f * ease((k - 62.f) / 21.f) +
+                          .11f * std::cos(.011f * fn)) *
+                std::cos(.49f * (n - 1)) * (1 - cross);
             lane(z.basePickup, i) = lane(z.pickup, i);
             lane(z.baseHPickup, i) = lane(z.hPickup, i);
             lane(z.baseSide, i) = lane(z.side, i);
@@ -455,6 +492,8 @@ struct Key {
         float exponent = velocity < 76 ? mix(pp, mf, ease(t)) - 44 * slope * t * t * (1 - t)
                                        : mix(mf, ff, ease(t)) + 40 * slope * t * (1 - t) * (1 - t);
         exponent += .18f * ease((velocity - 116.f) / 11.f) - .43f * ease((32.f - velocity) / 31.f);
+        exponent += curve(midi, {.03f, .68f, 1.04f, .84f, .77f, .85f, .44f, .3f, .2f}) *
+                    (.84f + .16f * ease((velocity - 66.f) / 34.f));
         targetTransmission = std::exp2(exponent - .65f * soft) - 1;
         if (life) {
             // A soft restrike cannot recolour all of a still-ringing forte.
@@ -559,7 +598,7 @@ struct Key {
     }
     template <int S, bool impact, bool open = false> float step(float damper) {
         V force = splat(impact ? hammer<S>() : 0.f);
-        V out = zero(), y = out, lateral = out;
+        V out = zero(), y = out, lateral = out, drive = out;
         V freeDecay = splat(1 - (damper - pedalLoss));
         for (int i = 0; i < count; ++i) {
             Group &z = g[i];
@@ -599,9 +638,10 @@ struct Key {
                 y = add(y, mul(projected, z.shape));
                 y = add(y, mul(h, z.hProjection));
             }
-            out = add(out, mul(tx, z.pickup));
-            out = add(out, mul(h, z.hPickup));
-            lateral = add(lateral, sub(mul(tv, z.side), mul(hv, z.hPickup)));
+            V forceAtBridge = add(mul(tx, z.pickup), mul(h, z.hPickup));
+            out = add(out, forceAtBridge);
+            drive = add(drive, mul(forceAtBridge, z.bridgeRatio));
+            lateral = add(lateral, sub(mul(tv, z.side), mul(mul(hv, z.hPickup), splat(.75f))));
         }
         float separate = 0;
         if (bPickup != 0) {
@@ -629,9 +669,10 @@ struct Key {
         }
         if (axial.groups)
             separate += axial.run();
+        bridgeDrive = sum(drive) + separate;
         return sum(out) + separate;
     }
-    template <int S> void run(float *l, float *r, int frames, const float *lift) {
+    template <int S> void run(float *l, float *r, int frames, const float *lift, float *bass, float *longBridge) {
         const bool supported = damperState->raised();
         for (int i = 0; i < frames; ++i) {
             // Key and rail independently support the damper. On release it
@@ -658,6 +699,8 @@ struct Key {
             motion += (travel - motion) * (90 * dt);
             l[i] += a * (1 - pan) + across;
             r[i] += a * (1 + pan) - across;
+            bass[i] += bridgeDrive * bassShare;
+            longBridge[i] += bridgeDrive * (1 - bassShare);
             quiet = std::abs(a) + std::abs(across) < .0000005f ? quiet + dt : 0;
             if (--life <= 0 || quiet > .12f)
                 break;
@@ -691,18 +734,18 @@ struct Bank final : Strings {
     float strike(int key, float velocity, float soft, float brightness) override {
         return keys[key].strike(velocity, soft, brightness);
     }
-    void block(float *l, float *r, int n, const float *lift) override {
+    void block(float *l, float *r, int n, const float *lift, float *bass, float *longBridge) override {
         for (auto &key : keys)
             if (key.life > 0) {
                 switch (key.strings) {
                 case 1:
-                    key.run<1>(l, r, n, lift);
+                    key.run<1>(l, r, n, lift, bass, longBridge);
                     break;
                 case 2:
-                    key.run<2>(l, r, n, lift);
+                    key.run<2>(l, r, n, lift, bass, longBridge);
                     break;
                 default:
-                    key.run<3>(l, r, n, lift);
+                    key.run<3>(l, r, n, lift, bass, longBridge);
                     break;
                 }
             }
