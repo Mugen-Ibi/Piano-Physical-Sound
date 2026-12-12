@@ -2,7 +2,7 @@
 
 ピアノソナタ第14番 嬰ハ短調 Op.27 No.2。Atelier 0.4.0 の標準音色・強弱幅 100% で仕上げた。演奏は 6分58.885秒、WAV は書き出し時の余韻4秒を含めて **7分02.885秒**。音源本体と既定値は変更していない。
 
-Piano.exe の「楽曲を開く」で [moonlight-iii.piano](../examples/moonlight-iii.piano) を選び、Enter で再生する。アプリのフォルダーで次のコマンドを実行するとすぐに演奏が始まる。
+Piano.exe の「楽曲を開く」で [moonlight-iii.piano](../examples/moonlight-iii.piano) を選び、Enter で再生する。今回の専用 ZIP は展開後に `Play-Moonlight.cmd` をダブルクリックしてもよい。アプリのフォルダーで次のコマンドを実行するとすぐに演奏が始まる。
 
 ~~~powershell
 .\Piano.exe --play .\examples\moonlight-iii.piano
@@ -39,7 +39,7 @@ Piano.exe の「楽曲を開く」で [moonlight-iii.piano](../examples/moonligh
 
 ## 譜面の扱い
 
-- 演奏データの入力には Craig Stuart Sapp が符号化した [Durand 版の **kern データ](https://github.com/craigsapp/beethoven-piano-sonatas/blob/2d6627b8a2b085145b2be48e640fbb993771542b/kern/sonata14-3.krn) を使った。Paul Dukas 校訂、1915年、版番号 9327/9328。[印刷譜](https://github.com/craigsapp/beethoven-piano-sonatas/blob/main/reference-edition/sonata14-3.pdf) と、ロチェスター大学所蔵の [Gio. Cappi 初版、版番号879](https://sibleydigitalscores.lib.rochester.edu/s/sibley-digital-scores/item/470179) の[画像](https://sibleydigitalscores.lib.rochester.edu/files/original/470179/39087013630183.score.pdf)で、音の相違、反復、ペダル、装飾の要所を確認した。
+- 演奏データの入力には Craig Stuart Sapp が符号化した [Durand 版の Humdrum データ](https://github.com/craigsapp/beethoven-piano-sonatas/blob/2d6627b8a2b085145b2be48e640fbb993771542b/kern/sonata14-3.krn) を使った。Paul Dukas 校訂、1915年、版番号 9327/9328。[印刷譜](https://github.com/craigsapp/beethoven-piano-sonatas/blob/main/reference-edition/sonata14-3.pdf) と、ロチェスター大学所蔵の [Gio. Cappi 初版、版番号879](https://sibleydigitalscores.lib.rochester.edu/s/sibley-digital-scores/item/470179) の[画像](https://sibleydigitalscores.lib.rochester.edu/files/original/470179/39087013630183.score.pdf)で、音の相違、反復、ペダル、装飾の要所を確認した。
 - 独立した機械照合には Berners 1908年版をもとにした [Noctave 版 MusicXML](https://noctavepiano.com/en/sheet-music/beethoven-sonate-op27-2-3/)（[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)）を使用。原入力は [Stewart Holmes / Mutopia Project #276](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=276)（[CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/)）。生成器はこのファイルを読み込まない。
 - 終盤の異同は [Seymour Bernstein の楽譜](https://tonebase-piano-client.s3.us-east-2.amazonaws.com/enrichment/editions/beethoven_-_moonlight_sonata_-_seymour_bernstein_-_tonebase_piano_edition.pdf#page=22) も参照した。形式と和声の確認には [楽章の分析](https://tonic-chord.com/beethoven-piano-sonata-no-14-in-c-minor-analysis/) と [DCML の音符・和声資料](https://github.com/DCMLab/beethoven_piano_sonatas) を参照。後者の出典は Hentschel ほか [2024](https://doi.org/10.18061/emr.v18i1.8903)・[2025](https://doi.org/10.1038/s41597-025-04976-z)。各資料のファイルは同梱していない。
 
@@ -61,3 +61,60 @@ Piano.exe の「楽曲を開く」で [moonlight-iii.piano](../examples/moonligh
 - **時間**　四分音符単位で1,026件のテンポ指定を置いた。最速の292は自由な小音符を3連符で記した部分の換算値。打鍵の時間差とゲートを実時間で確認し、同鍵を弾き直す前に約21 ms以上の離鍵時間を設けた。和音の広がりと、次の位置への手の移動も考慮した。
 - **響き**　[音源のペダル機構](expression.md) には踏み込みと戻りの遅れがあり、CC64 の中間値も減衰を変える。上昇中は指でつなぎ、頂点では短く深く踏む。第2小節の指令値は 0 → 97 → 73 → 83 → 0。第76小節以降の左手の歌では踏み込みを浅くし、第88小節以降の低音の動きを分離した。CC64 は0〜106の107段階、64以上の時間は28.36%。CC67 は0〜65の66段階で、主題の入りや弱奏のほか、反復和音の硬さを抑える箇所にも使った。ソフトの深さは今回の解釈。原譜の con sordino はダンパーの指示として扱った。CC66 は使っていない。
 
+## 検証と改訂
+
+2026年12月12日、Windows x64 で実施。制作中にプロジェクトの音源が 0.3.0 から 0.4.0 に更新されたため、下の5稿の比較は全て 0.4.0（7173050）でレンダリングした。旧 0.3.0 でも最終稿の読み込みと全曲解析を確認した。ピークは旧版で −4.33 dBFS。音色と強弱の基準は 0.4.0 に置いた。
+
+### 音符・強弱・アーティキュレーション
+
+[照合プログラム](../tools/moonlight_audit.py) は別版の反復を独立に展開する。[照合結果](../measurements/moonlight-iii-audit.json) では、タイ結合後の通常音6,376打鍵の音高・開始位置・記譜音価が一致した。許容差は四分音符の10万分の1。さらに前打音など28組58打鍵の音順、トリル10組98打鍵の交互音・後打音・区間を確認した。合計6,532打鍵、相違0件。上声のトリルは主音から開始し、後打音18音をトリルの長さの中に収めた。装飾音を何回反復するか、各音をどこまで保持するかは解釈に属する。
+
+強弱記号130か所について、同時に始まる通常音の最大ベロシティを調べた。中央値は pp 43、p 60.5、f 100、sf 102.5、ff 104。スタッカート付きの8分音符1,056音の実押鍵時間は記譜音価に対して中央値46%、ほかの8分音符1,275音では67%。実際の響きはペダルと弦の減衰にも左右される。全てのスラー、ヘアピン、異版の記号を機械的に逐一判定できるわけではない。
+
+### 試聴と声部のバランス
+
+初稿 A では第2主題が伴奏に隠れ、反復和音が同じ長さに聞こえた。B で旋律と伴奏を分け、C で上声を長く残し、内声を先に離した。初稿と C を伏せた10組の比較では、別のAIが C を5組、A を4組、同等を1組と評価した。最も差が明瞭だったのは第43〜47小節の上声。第61〜65小節の低中音の厚みは初稿の方が好まれた。比較時は抜粋ごとにモノラルの標準偏差を合わせ、順序を入れ替えた。
+
+D では第63〜64小節の推進力を戻し、強奏の内声とソフトペダル、長いトリル、Adagio の呼吸を調整した。E では第33・37・129・133小節の強奏で両手と和音内の打鍵間隔を詰めた。第133小節のピークは D の −3.68 から −6.66 dBFS に下がり、全曲の最大ピークは終止和音に移った。E を最終稿とした。
+
+| 区間 | 初稿 A | 最終稿 E | 判断 |
+|---|---:|---:|---|
+| 21–24 | −1.34 dB | +0.97 dB | 右手の長い音が左手の動きから浮かび上がる |
+| 43–48 | −2.97 dB | −1.32 dB | 和音の厚みを保ったまま上声を追いやすくした |
+| 76–83 | +5.09 dB | +3.33 dB | 左手の突出を抑え、右手の分散和音の細部を戻した |
+| 172–175 | −3.96 dB | −2.52 dB | オクターヴ上声のアクセントを明確にした |
+
+表は主な旋律・上行音型・装飾を抜き出した演奏と、残る全声部の演奏をそれぞれ音源で合成し、両者のステレオ K 特性重み付きエネルギーの差を小節ごとに dB で求めて平均したもの。反復前の数値を採用した。残る声部にはオクターヴの重複音も含む。共鳴と再打鍵は非線形なので、数値は声部調整の目安となる。[5稿の測定結果と比較区間](../measurements/moonlight-iii-review.json) に記録した。
+
+### ペダルと響き
+
+- 楽譜上の sf とペダル開始が重なる25か所で、前の1拍から打鍵50 ms前までの CC64 はすべて0。強調する拍の最大値は97〜106。二つ目の和音の最大ベロシティは一つ目より15低い。
+- 同じ音符と CC67 を保ち、CC64 だけを取り除いた全曲を別に合成した。25か所の小節末の最後の16分音符では、ステレオ RMS の平均が −38.37 から −31.53 dBFS に上がった。次の小節の最初の16分音符では −32.42 と −32.15 dBFS で差は0.27 dB。響きを残してから次の上昇へ切り替えられている。RMS だけで和声の濁りは判定できないため、音声でも確認した。
+
+### 再生と書き出し
+
+- [全曲解析](../measurements/moonlight-iii.json) で警告0、同時押鍵最大10。手の割り当てから求めた最大同時押鍵は左右各5、最大幅は左12半音、右14半音。右手の第58・60小節などには9度がある。実際の運指の容易さは未検証。
+- 48 kHz・24 bit・ステレオ、20,298,502フレーム。ピーク −4.79 dBFS、RMS −27.67 dBFS、ピーク抑制作動0フレーム。FFmpeg の ebur128 で −25.0 LUFS、LRA 10.2 LU、真のピーク −4.8 dBTP。書き出し後の音量調整、追加残響、圧縮は行っていない。
+- [全曲の回帰試験](../tests/repertoire.py) を含む CTest 7件が成功。MIDI 往復で打鍵・離鍵・ペダル37,852イベントの順序と値が一致し、時刻差は最大0.111 ms。MIDI には曲線の展開後の値が残る。声部名や原譜番号を編集する場合は .piano を使う。
+- アプリの読み込みと再生処理を使う試験では、ピアノロール6,532音、最短押鍵46.725 ms。既定出力96 kHz で合成を動かし、出力だけを無音にした。冒頭と 64.8、210、345.8、387、410.6 秒から再生し、終曲後の停止を確認。検査区間でイベント欠落、処理時間超過、非有限値は0。全曲をリアルタイムで連続再生する負荷試験は行っていない。
+
+### 評価の限界
+
+初版と印刷譜の目視確認は異同や解釈の要所に絞った。別版と一致することはベートーヴェンの意図を一意に決める根拠にはならない。全曲の最終確認はAIが約22秒ずつに分け、試聴用に16 kHz モノラル化し、区間ごとにピークを合わせて聴いた。長い時間にわたる音量の連続性と左右の広がりについては、元のステレオ波形の測定で補った。強奏時の中高音の硬さ、長いトリルの規則性、Adagio の低音の減衰中に音色変化が少ない点はなお残る。人による通し試聴、演奏家との比較、外部 MIDI 機器での連続ペダル動作は未確認。
+
+## 再現手順
+
+再生用ファイルは単独で動作する。再生成と譜面照合にだけ Python 3.10 以上と外部の譜面が必要。以下は配布フォルダーで PowerShell を使う場合。ソースツリーでは `.\atelier.exe` を `.\build\Release\atelier.exe` に読み替える。保存先は未使用の名前を選ぶ。
+
+~~~powershell
+Invoke-WebRequest 'https://raw.githubusercontent.com/craigsapp/beethoven-piano-sonatas/2d6627b8a2b085145b2be48e640fbb993771542b/kern/sonata14-3.krn' -OutFile sonata14-3.krn
+Invoke-WebRequest 'https://noctavepiano.com/partitions/beethoven-sonate-op27-2-3/beethoven-sonate-op27-2-3.mxl' -OutFile reference.mxl
+python tools/moonlight.py sonata14-3.krn rebuilt.piano
+Get-FileHash examples/moonlight-iii.piano,rebuilt.piano
+python tools/moonlight_audit.py rebuilt.piano --mxl reference.mxl --exe .\atelier.exe
+.\atelier.exe analyze rebuilt.piano
+.\atelier.exe render rebuilt.piano rebuilt.wav
+.\atelier.exe midi rebuilt.piano rebuilt.mid
+~~~
+
+入力ファイルはそれぞれ SHA-256 で照合する。照合用の版が将来差し替わった場合は同じファイルが必要になる。開発ツリーでは [ビルド手順](../README.md) に従って CTest を実行すれば、外部譜面なしでも全曲の合成と MIDI 往復を再検証できる。
