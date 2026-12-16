@@ -344,6 +344,8 @@ struct Key {
         const float transition = ease((k - 76.f) / 4.f);
         const float lowerTreble = ease((k - 72.f) / 2.f) * (1 - transition);
         const float upperTreble = transition * (1 - ease((k - 82.f) / 7.f));
+        const float shoulderKeys = ease((k - 72.f) / 7.f) * (1 - ease((k - 86.f) / 7.f));
+        const float winding = 1 - ease((k - 38.f) / 9.f);
         for (int n = 1; n <= 96; ++n) {
             float fn = partial(f, b, n);
             if (fn > std::min(.38f * rate, 16000.f))
@@ -374,6 +376,15 @@ struct Key {
                 ring *= 1 - .82f * upperTreble;
             cross += .162f * ring;
             cross *= 1 - .136f * unit((k - 53.f) / 8.f) * unit((76.f - k) / 6.f);
+            // The first low board modes draw energy from the long strings.
+            // Higher wound partials project more into the slower polarization.
+            // Use the same partition for contact, compliance and radiation.
+            const float boardMode = winding * ease((k - 24.f) / 6.f) * ease((fn - 43.f) / 45.f) *
+                                    (1 - ease((fn - 128.f) / 72.f));
+            const float woundRing = winding * ease((fn - 290.f) / 520.f) * ease((n - 3.f) / 4.f) *
+                                    (1 - ease((fn - 1280.f) / 680.f));
+            cross += .11f * woundRing + .04f * winding * ease((fn - 142.f) / 112.f) *
+                                          (1 - ease((fn - 375.f) / 215.f));
             float shape = std::sin(pi * n * point) * std::exp(-.5f * std::pow(pi * width * n, 2.f));
             float proj = shape / (2 * pi * fn * strings);
             // Reduce persistent motion just above the damper break. Use
@@ -406,7 +417,7 @@ struct Key {
             loss -= .1f * ease((k - 23.f) / 6.f) * (1 - ease((k - 43.f) / 6.f));
             if (n == 1) {
                 bridge *= 1 - .1f * middleRegister;
-                bridge -= .74f * slowBeat + .8f * upperTreble;
+                bridge -= .74f * slowBeat + .8f * upperTreble + .28f * shoulderKeys;
             }
             if (n >= 3)
                 loss += .49f * middleRegister;
@@ -414,10 +425,17 @@ struct Key {
                 loss += .55f * bridge;
                 bridge *= .45f;
             }
+            bridge = bridge * (1 - .19f * woundRing) + .125f * boardMode;
+            loss *= 1 - .19f * woundRing;
             lane(z.commonLoss, i) = (1 - std::exp(-dt * bridge)) / strings;
             // The less mobile polarization is shared by the strings of this
             // key. Its state is stored per string in strike-axis coordinates.
             float split = (.38f + .0014f * std::min(fn, 1200.f)) * (.86f + .35f * std::cos(.043f * fn));
+            // Narrow the separation for the wound partials that radiate
+            // in both planes. An overly sharp lateral peak pulls the
+            // perceived partial series away from the bending stiffness.
+            split *= 1 - .9f * ease((n - 2.f) / 5.f) * (1 - ease((k - firstTrichord) / 9.f)) *
+                             (1 - ease((fn - 1360.f) / 620.f));
             float fraction = n == 1 ? curve(k, {0.f, 0.f, 0.f, 0.f, .075f, .318f, .143f, .16f, .14f}) : 0;
             float separation = curve(k, {1.f, 1.f, 1.f, 1.f, 1.84f, 1.89f, 1.15f, 1.31f, 1.4f}) *
                                (1 + .046f * std::sin(k * 1.13f));
@@ -450,6 +468,8 @@ struct Key {
                             .13f * ease((k - 76.f) / 5.f) * (1 - ease((k - 85.f) / 8.f));
                 slowRate += .45f * ease((k - 102.f) / 6.f);
                 slowRate -= .16f * slowBeat;
+                slowRate -= .25f * ease((k - 72.f) / 5.f) * (1 - ease((k - 78.f) / 4.f));
+                slowRate += .45f * upperTreble;
             } else if (n == 2) {
                 // Retain the tail after reducing its initial projection.
                 slowRate -= .48f * upperTreble;
@@ -462,8 +482,11 @@ struct Key {
             lane(z.hs, i) = hr * std::sin(hw);
             if (fraction > 0) {
                 float angle = hw - 2 * pi * separation * dt;
-                bc = hr * std::cos(angle);
-                bs = hr * std::sin(angle);
+                // Give the smaller component a longer lifetime. This keeps
+                // the early dip without losing both components at once.
+                const float secondary = hr * std::exp(dt * .95f * upperTreble);
+                bc = secondary * std::cos(angle);
+                bs = secondary * std::sin(angle);
                 bShape = proj * strings * cross * fraction;
                 compliance += bs * lane(z.impulse, i) * bShape;
             }
@@ -479,6 +502,14 @@ struct Key {
                     std::pow(float(n), -.60f * unit((k - 30.f) / 18.f) - .25f * unit((k - 64.f) / 8.f));
                 if (n > 1)
                     d *= locking * (1 + .24f * std::sin(float(n * j + k + 3 * n)));
+                if (strings == 2 && n > 1) {
+                    // Allow a small difference in bending stiffness across
+                    // a wound pair. First-order change in cents at fixed F1
+                    // for a relative B spread of 1.5%, tapered at high modes.
+                    float x = fn / 1670.f;
+                    d += .015f * (j - .5f) * 865.62f * b * (n * n - 1.f) /
+                         ((1 + b * n * n) * (1 + x * x * x * x));
+                }
                 float w = 2 * pi * fn * std::exp2(d / 1200.f) * dt;
                 lane(z.c[j], i) = r * std::cos(w);
                 lane(z.s[j], i) = r * std::sin(w);
@@ -562,6 +593,7 @@ struct Key {
                 ac = decay * std::cos(angle);
                 as = decay * std::sin(angle);
                 attackPickup = pickup * strings * shortString * (.35f + .94f * ease((k - 84.f) / 16.f));
+                attackPickup *= 1 - .40f * shoulderKeys;
                 float shoulderLoss = ease((k - 76.f) / 4.f) * (1 - ease((k - 86.f) / 8.f));
                 attackPickup *= 1 - .29f * ease((k - 82.f) / 8.f) * (1 - ease((k - 94.f) / 6.f));
                 attackPickup *= (1 - .8f * shoulderLoss) * (1 + 1.61f * tip);
@@ -657,6 +689,10 @@ struct Key {
                     ease((velocity - 25.f) / 38.f) * (1 - ease((velocity - 76.f) / 28.f));
         exponent += 4.f / 6.0206f * (1 - ease((midi - 33.f) / 10.f)) *
                     ease((velocity - 32.f) / 35.f) * (1 - ease((velocity - 76.f) / 23.f));
+        // Moderate the rise in high partials on a hard blow in the last
+        // damped treble courses. Leave soft transmission and F1 alone.
+        exponent -= .65f * ease((midi - 71.f) / 7.f) * (1 - ease((midi - 88.f) / 5.f)) *
+                    ease((velocity - 89.f) / 31.f);
         targetTransmission = std::exp2(exponent - .65f * soft) - 1;
         if (life) {
             // A soft restrike cannot recolour all of a still-ringing forte.

@@ -1,0 +1,2648 @@
+{
+  "date": "2026-12-16",
+  "base": "5220d5064debfccd2ed7c2bdc4319acb3e154295",
+  "platform": "Windows x64 Release",
+  "cli_sha256": {
+    "v05": "4f4db187725c407633b836bd39febcd07e6be3b371265aeaa1c1f5efa007a5f5",
+    "v06": "0cefd8916283945cdd9b4aff6c29f1ea45bc50768f740f0c231042e123ae1438"
+  },
+  "ebur128": {
+    "engine": {
+      "LUFS": -25.7,
+      "LRA": 10.8,
+      "dBTP": -4.6
+    },
+    "moonlight-iii-comparison": {
+      "LUFS": -24.3,
+      "LRA": 12.8,
+      "dBTP": -4.5
+    },
+    "original": {
+      "LUFS": -25.7,
+      "LRA": 10.9,
+      "dBTP": -4.4
+    },
+    "performance": {
+      "LUFS": -26.6,
+      "LRA": 9.1,
+      "dBTP": -3.8
+    },
+    "revised": {
+      "LUFS": -26.5,
+      "LRA": 9.1,
+      "dBTP": -4.1
+    },
+    "revised-hall": {
+      "LUFS": -26.2,
+      "LRA": 9.0,
+      "dBTP": -4.1
+    }
+  },
+  "playback": {
+    "v05": {
+      "roll": 6532,
+      "shortest": 0.046725,
+      "duration": 418.885,
+      "ms": 422969,
+      "position": 422.89,
+      "playing": 0,
+      "pitch": 73,
+      "rate": 48000,
+      "channels": 2,
+      "period": 480,
+      "callbacks": 42300,
+      "drops": 0,
+      "nonfinite": 0,
+      "peak": 0.596504,
+      "overruns": 0,
+      "gaps": 0,
+      "empty": 0,
+      "limited": 0,
+      "mean": 0.0795977,
+      "max": 0.23884
+    },
+    "v06": {
+      "roll": 6532,
+      "shortest": 0.04305,
+      "duration": 426.505,
+      "ms": 430594,
+      "position": 430.51,
+      "playing": 0,
+      "pitch": 73,
+      "rate": 48000,
+      "channels": 2,
+      "period": 480,
+      "callbacks": 43061,
+      "drops": 0,
+      "nonfinite": 0,
+      "peak": 0.614337,
+      "overruns": 0,
+      "gaps": 0,
+      "empty": 0,
+      "limited": 0,
+      "mean": 0.0789416,
+      "max": 0.25326
+    }
+  },
+  "replay_test": [
+    {
+      "events_in_score": 38630,
+      "position_s": 430.51,
+      "last_pitch": 73
+    },
+    {
+      "keys": 0,
+      "rate": 48000,
+      "channels": 2,
+      "fast": 1,
+      "period": 480,
+      "buffer": 1056,
+      "reported_ms": 0,
+      "mmcss": 1,
+      "callbacks": 43055,
+      "mean_load": 0.0754246,
+      "max_load": 0.29369,
+      "over_budget": 0,
+      "wake_gaps": 0,
+      "avg_queue_ms": 8,
+      "empty": 0,
+      "nonfinite": 0,
+      "limited_ratio": 0,
+      "drops": 0,
+      "event_ms": 0,
+      "max_event_ms": 0,
+      "peak": 0.616681,
+      "cpu_one_core": 0.0771562,
+      "working_set_mib": 16.1445
+    }
+  ],
+  "transport_48k": {
+    "v05": {
+      "frames": 20298502,
+      "error_dbfs": -144.46549635,
+      "error_db_relative": -115.80760091,
+      "max_pcm24": 2.05339231,
+      "peak_dbfs": -4.38482221,
+      "stereo_rms_dbfs": -28.65789547,
+      "level_change_100ms_over_minus60_dbfs_p50_p95_max": [
+        1.4e-07,
+        6.2e-07,
+        8.71e-06
+      ]
+    },
+    "v06": {
+      "frames": 20664219,
+      "error_dbfs": -144.46871619,
+      "error_db_relative": -115.10580002,
+      "max_pcm24": 1.91247371,
+      "peak_dbfs": -4.11626998,
+      "stereo_rms_dbfs": -29.36291621,
+      "level_change_100ms_over_minus60_dbfs_p50_p95_max": [
+        1.5e-07,
+        6.6e-07,
+        5.84e-06
+      ]
+    },
+    "v06_delay_10ms": {
+      "frames": 20664219,
+      "error_dbfs": -70.49936318,
+      "error_db_relative": -41.13644701,
+      "max_pcm24": 103204.82628144,
+      "peak_dbfs": -4.1987908,
+      "stereo_rms_dbfs": -29.36283594,
+      "level_change_100ms_over_minus60_dbfs_p50_p95_max": [
+        0.00220749,
+        0.01068726,
+        0.05173913
+      ]
+    },
+    "v06_delay_1000ms": {
+      "frames": 20664219,
+      "error_dbfs": -70.50248961,
+      "error_db_relative": -41.13957344,
+      "max_pcm24": 142868.04007997,
+      "peak_dbfs": -4.20149197,
+      "stereo_rms_dbfs": -29.36286365,
+      "level_change_100ms_over_minus60_dbfs_p50_p95_max": [
+        0.00233062,
+        0.01104971,
+        0.15136055
+      ]
+    },
+    "v06_delay_1000ms_mechanics_reset": {
+      "frames": 20664219,
+      "error_dbfs": -144.46871619,
+      "error_db_relative": -115.10580002,
+      "max_pcm24": 1.91247371,
+      "peak_dbfs": -4.11626998,
+      "stereo_rms_dbfs": -29.36291621,
+      "level_change_100ms_over_minus60_dbfs_p50_p95_max": [
+        1.5e-07,
+        6.6e-07,
+        5.84e-06
+      ]
+    }
+  },
+  "listening": {
+    "note": "Single AI reviewer. Exploratory, order hidden until vote. v05 = old build and score, engine = E2 with old score, a-e = E2 with experimental scores. null means no preference.",
+    "drafts": {
+      "a": {
+        "sha256": "f1e059c7e2a3aec16f8dbf33988612ac10e43c5620a90b35188e949f7a5dcd6e",
+        "seconds": 421.01431,
+        "peak_dbfs": -3.19657,
+        "rms_dbfs": -29.0456,
+        "above_knee_frames": 4
+      },
+      "b": {
+        "sha256": "962e51bc8796480a73523c928fd2780762e2887adef90f53a5621d30057459a8",
+        "seconds": 421.39763,
+        "peak_dbfs": -4.19167,
+        "rms_dbfs": -29.2254,
+        "above_knee_frames": 0
+      },
+      "c": {
+        "sha256": "a11a3e0e48de380152b245b4a20c932c23455bd5f42200da88776e7ad227ffe7",
+        "seconds": 426.73377,
+        "peak_dbfs": -4.15542,
+        "rms_dbfs": -29.4045,
+        "above_knee_frames": 0
+      },
+      "d": {
+        "sha256": "3e604970d8e3ae819576de8391dbbc62a72bb250d391beca1985322ae5e133c6",
+        "seconds": 426.73377,
+        "peak_dbfs": -4.15542,
+        "rms_dbfs": -29.4595,
+        "above_knee_frames": 0
+      },
+      "e": {
+        "sha256": "7dc3740c30fa3c390bca85ce04cc2760aa67dce6c0a20abf054b6a4e570247b5",
+        "seconds": 426.50455,
+        "peak_dbfs": -4.10112,
+        "rms_dbfs": -29.4264,
+        "above_knee_frames": 0
+      }
+    },
+    "round_1": [
+      {
+        "pair": 1,
+        "measures": [
+          1,
+          4
+        ],
+        "passage": 1,
+        "order": [
+          "v05",
+          "d"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "音型を一息で上り、最初の低音が拍を支える"
+      },
+      {
+        "pair": 2,
+        "measures": [
+          9,
+          13
+        ],
+        "passage": 1,
+        "order": [
+          "d",
+          "v05"
+        ],
+        "preferred": "v05",
+        "listening_note_ja": "折り返しでも左手の進行が切れず、右手のアクセントが刺さりにくい"
+      },
+      {
+        "pair": 3,
+        "measures": [
+          21,
+          24
+        ],
+        "passage": 1,
+        "order": [
+          "v05",
+          "d"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "歌の最初の長い音が伴奏から浮いて、装飾の着地が柔らかい"
+      },
+      {
+        "pair": 4,
+        "measures": [
+          29,
+          32
+        ],
+        "passage": 1,
+        "order": [
+          "v05",
+          "d"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "オクターヴ上声の飛び出しが少なくトリル下に支えがある"
+      },
+      {
+        "pair": 5,
+        "measures": [
+          33,
+          36
+        ],
+        "passage": 1,
+        "order": [
+          "v05",
+          "d"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "ff直後の余韻にpの細い音型が浮かぶ"
+      },
+      {
+        "pair": 6,
+        "measures": [
+          49,
+          52
+        ],
+        "passage": 1,
+        "order": [
+          "d",
+          "v05"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "最初の山に比べて二度目に熱が残る。後者は音が揃いすぎる"
+      },
+      {
+        "pair": 7,
+        "measures": [
+          57,
+          62
+        ],
+        "passage": 1,
+        "order": [
+          "v05",
+          "d"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "後半3和音の硬さが抑えられ、分散和音の低音線を追える"
+      },
+      {
+        "pair": 8,
+        "measures": [
+          76,
+          79
+        ],
+        "passage": 1,
+        "order": [
+          "d",
+          "v05"
+        ],
+        "preferred": "v05",
+        "listening_note_ja": "左手の音の間に右手が返答しているように聞こえる"
+      },
+      {
+        "pair": 9,
+        "measures": [
+          95,
+          100
+        ],
+        "passage": 1,
+        "order": [
+          "d",
+          "v05"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "装飾の山から最後の沈黙に向かう減衰が自然。第2音源の低音の存在感もよい"
+      },
+      {
+        "pair": 10,
+        "measures": [
+          117,
+          120
+        ],
+        "passage": 1,
+        "order": [
+          "d",
+          "v05"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "低い音域でも歌がよく通る"
+      },
+      {
+        "pair": 11,
+        "measures": [
+          164,
+          167
+        ],
+        "passage": 1,
+        "order": [
+          "d",
+          "v05"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "二つのフェルマータの違いが明確。二度目の余韻が深い"
+      },
+      {
+        "pair": 12,
+        "measures": [
+          172,
+          175
+        ],
+        "passage": 1,
+        "order": [
+          "v05",
+          "d"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "高音がきつすぎず長い旋律が静かに浮いている"
+      },
+      {
+        "pair": 13,
+        "measures": [
+          182,
+          185
+        ],
+        "passage": 1,
+        "order": [
+          "d",
+          "v05"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "分散和音をひとまとまりで聴け、持ち直して二度目の頂点に到達する"
+      },
+      {
+        "pair": 14,
+        "measures": [
+          188,
+          188
+        ],
+        "passage": 1,
+        "order": [
+          "v05",
+          "d"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "うねりが大きく歌う。最後の三音が置き去りにならない"
+      },
+      {
+        "pair": 15,
+        "measures": [
+          189,
+          190
+        ],
+        "passage": 1,
+        "order": [
+          "d",
+          "v05"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "第一音の内側に色の変化がある。二つの低音の響きを受け取れる"
+      },
+      {
+        "pair": 16,
+        "measures": [
+          197,
+          201
+        ],
+        "passage": 1,
+        "order": [
+          "d",
+          "v05"
+        ],
+        "preferred": null,
+        "listening_note_ja": "一方は休符の深さ、もう一方は最後の低音が残る重さがよい。両方が欲しい"
+      },
+      {
+        "pair": 17,
+        "measures": [
+          84,
+          87
+        ],
+        "passage": 1,
+        "order": [
+          "d",
+          "c"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "速い右手が低音の内側から見える。終わりの濁り少ない"
+      },
+      {
+        "pair": 18,
+        "measures": [
+          148,
+          151
+        ],
+        "passage": 1,
+        "order": [
+          "c",
+          "d"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "和声が移る時に上の声が伸びている"
+      },
+      {
+        "pair": 19,
+        "measures": [
+          43,
+          46
+        ],
+        "passage": 2,
+        "order": [
+          "c",
+          "d"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "冒頭の余白に内声から入るので上声につながっていく"
+      },
+      {
+        "pair": 20,
+        "measures": [
+          49,
+          52
+        ],
+        "passage": 2,
+        "order": [
+          "c",
+          "d"
+        ],
+        "preferred": null,
+        "listening_note_ja": "上声の刺さりも速度も大差ない"
+      },
+      {
+        "pair": 21,
+        "measures": [
+          43,
+          46
+        ],
+        "passage": 1,
+        "order": [
+          "b",
+          "d"
+        ],
+        "preferred": "b",
+        "listening_note_ja": "和音の中身があって、繰り返す小さな波もやや明確"
+      },
+      {
+        "pair": 22,
+        "measures": [
+          168,
+          171
+        ],
+        "passage": 1,
+        "order": [
+          "d",
+          "b"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "旋律の歌い出しに息がつける"
+      },
+      {
+        "pair": 23,
+        "measures": [
+          191,
+          195
+        ],
+        "passage": 1,
+        "order": [
+          "d",
+          "b"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "低音の刻みが一定の脈に乗るのが早く、途中の息もある"
+      },
+      {
+        "pair": 24,
+        "measures": [
+          178,
+          181
+        ],
+        "passage": 1,
+        "order": [
+          "d",
+          "engine"
+        ],
+        "preferred": "engine",
+        "listening_note_ja": "トリプレットの強さに余力があり低音もよく聴ける"
+      },
+      {
+        "pair": 25,
+        "measures": [
+          186,
+          188
+        ],
+        "passage": 1,
+        "order": [
+          "d",
+          "engine"
+        ],
+        "preferred": "d",
+        "listening_note_ja": "半音階からトリルに抜けきり、沈むまでの一体感が高い"
+      }
+    ],
+    "round_2": [
+      {
+        "pair": 1,
+        "measures": [
+          9,
+          13
+        ],
+        "passage": 1,
+        "order": [
+          "e",
+          "v05"
+        ],
+        "preferred": "e"
+      },
+      {
+        "pair": 2,
+        "measures": [
+          76,
+          79
+        ],
+        "passage": 1,
+        "order": [
+          "e",
+          "v05"
+        ],
+        "preferred": "e"
+      },
+      {
+        "pair": 3,
+        "measures": [
+          9,
+          13
+        ],
+        "passage": 1,
+        "order": [
+          "d",
+          "e"
+        ],
+        "preferred": "e"
+      },
+      {
+        "pair": 4,
+        "measures": [
+          76,
+          79
+        ],
+        "passage": 1,
+        "order": [
+          "e",
+          "d"
+        ],
+        "preferred": "e"
+      },
+      {
+        "pair": 5,
+        "measures": [
+          200,
+          201
+        ],
+        "passage": 1,
+        "order": [
+          "d",
+          "e"
+        ],
+        "preferred": "e"
+      },
+      {
+        "pair": 6,
+        "measures": [
+          43,
+          46
+        ],
+        "passage": 1,
+        "order": [
+          "b",
+          "e"
+        ],
+        "preferred": null
+      },
+      {
+        "pair": 7,
+        "measures": [
+          178,
+          181
+        ],
+        "passage": 1,
+        "order": [
+          "e",
+          "engine"
+        ],
+        "preferred": "e"
+      }
+    ]
+  },
+  "dynamics": [
+    {
+      "rate": 48000,
+      "soft": 0,
+      "dynamics": 100,
+      "room": 100,
+      "strikes": 11176,
+      "v05": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.15030016,
+        "maximum_adjacent_jump_db": 5.52198032,
+        "mean_span_1_127_db": 47.94010683
+      },
+      "v06": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.15092182,
+        "maximum_adjacent_jump_db": 5.52198032,
+        "mean_span_1_127_db": 47.95075676
+      }
+    },
+    {
+      "rate": 44100,
+      "soft": 0,
+      "dynamics": 100,
+      "room": 100,
+      "strikes": 11176,
+      "v05": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.15032856,
+        "maximum_adjacent_jump_db": 5.52418462,
+        "mean_span_1_127_db": 47.93063742
+      },
+      "v06": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.15093664,
+        "maximum_adjacent_jump_db": 5.52418462,
+        "mean_span_1_127_db": 47.94151966
+      }
+    },
+    {
+      "rate": 96000,
+      "soft": 0,
+      "dynamics": 100,
+      "room": 100,
+      "strikes": 11176,
+      "v05": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.1502827,
+        "maximum_adjacent_jump_db": 5.51287344,
+        "mean_span_1_127_db": 47.97402932
+      },
+      "v06": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.15087374,
+        "maximum_adjacent_jump_db": 5.51287344,
+        "mean_span_1_127_db": 47.98332491
+      }
+    },
+    {
+      "rate": 48000,
+      "soft": 60,
+      "dynamics": 100,
+      "room": 100,
+      "strikes": 11176,
+      "v05": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.14570231,
+        "maximum_adjacent_jump_db": 5.49754301,
+        "mean_span_1_127_db": 47.706562
+      },
+      "v06": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.14623443,
+        "maximum_adjacent_jump_db": 5.49754301,
+        "mean_span_1_127_db": 47.72626868
+      }
+    },
+    {
+      "rate": 48000,
+      "soft": 127,
+      "dynamics": 100,
+      "room": 100,
+      "strikes": 11176,
+      "v05": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.13926959,
+        "maximum_adjacent_jump_db": 5.74074002,
+        "mean_span_1_127_db": 46.52822889
+      },
+      "v06": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.13926959,
+        "maximum_adjacent_jump_db": 5.6919524,
+        "mean_span_1_127_db": 46.53922382
+      }
+    },
+    {
+      "rate": 48000,
+      "soft": 0,
+      "dynamics": 60,
+      "room": 0,
+      "strikes": 11176,
+      "v05": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.12802967,
+        "maximum_adjacent_jump_db": 5.12472009,
+        "mean_span_1_127_db": 47.92139014
+      },
+      "v06": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.12828476,
+        "maximum_adjacent_jump_db": 5.12472009,
+        "mean_span_1_127_db": 47.93431055
+      }
+    },
+    {
+      "rate": 48000,
+      "soft": 0,
+      "dynamics": 140,
+      "room": 200,
+      "strikes": 11176,
+      "v05": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.05301625,
+        "maximum_adjacent_jump_db": 5.30532232,
+        "mean_span_1_127_db": 47.99532475
+      },
+      "v06": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.05321541,
+        "maximum_adjacent_jump_db": 5.29621822,
+        "mean_span_1_127_db": 48.00298268
+      }
+    },
+    {
+      "rate": 96000,
+      "soft": 72,
+      "dynamics": 140,
+      "room": 0,
+      "strikes": 11176,
+      "v05": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.05402668,
+        "maximum_adjacent_jump_db": 4.90653238,
+        "mean_span_1_127_db": 47.81148626
+      },
+      "v06": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.05452768,
+        "maximum_adjacent_jump_db": 4.90653238,
+        "mean_span_1_127_db": 47.8349489
+      }
+    },
+    {
+      "rate": 44100,
+      "soft": 104,
+      "dynamics": 60,
+      "room": 200,
+      "strikes": 11176,
+      "v05": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.13001723,
+        "maximum_adjacent_jump_db": 5.45282119,
+        "mean_span_1_127_db": 47.31724204
+      },
+      "v06": {
+        "pass": true,
+        "attack_inversions": 0,
+        "inversions": 0,
+        "jumps_above_6_db": 0,
+        "minimum_step_db": 0.13021194,
+        "maximum_adjacent_jump_db": 5.44235186,
+        "mean_span_1_127_db": 47.3295453
+      }
+    }
+  ],
+  "isolated_band_tests": {
+    "v05": [
+      {
+        "rate": 44100,
+        "velocity": 62,
+        "high_3_48_db": -22.1215,
+        "high_45_105_db": -22.394,
+        "body_1820_1980_dbfs": -76.3705,
+        "k29": -19.2488,
+        "k31": -23.0267,
+        "k32": -22.9284,
+        "k36": -10.6475,
+        "k38": -10.0936,
+        "wound_850_1050_db": -17.189,
+        "low_850_1050_db": -4.91872
+      },
+      {
+        "rate": 44100,
+        "velocity": 112,
+        "high_3_48_db": -13.5906,
+        "high_45_105_db": -13.5243,
+        "body_1820_1980_dbfs": -63.7519,
+        "k29": -12.0392,
+        "k31": -13.9449,
+        "k32": -14.9619,
+        "k36": -8.1936,
+        "k38": -7.64583,
+        "wound_850_1050_db": -11.3571,
+        "low_850_1050_db": -5.3004
+      },
+      {
+        "rate": 48000,
+        "velocity": 62,
+        "high_3_48_db": -22.0785,
+        "high_45_105_db": -22.3721,
+        "body_1820_1980_dbfs": -76.3496,
+        "k29": -19.2189,
+        "k31": -23.0185,
+        "k32": -22.8915,
+        "k36": -10.6221,
+        "k38": -10.0514,
+        "wound_850_1050_db": -17.1605,
+        "low_850_1050_db": -4.91647
+      },
+      {
+        "rate": 48000,
+        "velocity": 112,
+        "high_3_48_db": -13.5683,
+        "high_45_105_db": -13.5145,
+        "body_1820_1980_dbfs": -63.7249,
+        "k29": -12.024,
+        "k31": -13.9479,
+        "k32": -14.9487,
+        "k36": -8.20003,
+        "k38": -7.62899,
+        "wound_850_1050_db": -11.3499,
+        "low_850_1050_db": -5.29835
+      },
+      {
+        "rate": 96000,
+        "velocity": 62,
+        "high_3_48_db": -21.9535,
+        "high_45_105_db": -22.2298,
+        "body_1820_1980_dbfs": -76.3323,
+        "k29": -19.0642,
+        "k31": -22.8677,
+        "k32": -22.6806,
+        "k36": -10.4501,
+        "k38": -9.89734,
+        "wound_850_1050_db": -16.992,
+        "low_850_1050_db": -4.94481
+      },
+      {
+        "rate": 96000,
+        "velocity": 112,
+        "high_3_48_db": -13.4715,
+        "high_45_105_db": -13.4141,
+        "body_1820_1980_dbfs": -63.682,
+        "k29": -11.931,
+        "k31": -13.9115,
+        "k32": -14.8976,
+        "k36": -8.16162,
+        "k38": -7.59993,
+        "wound_850_1050_db": -11.3003,
+        "low_850_1050_db": -5.3251
+      }
+    ],
+    "v06": [
+      {
+        "rate": 44100,
+        "velocity": 62,
+        "high_3_48_db": -22.0318,
+        "high_45_105_db": -22.4845,
+        "body_1820_1980_dbfs": -72.1006,
+        "k29": -14.1055,
+        "k31": -15.91,
+        "k32": -18.0512,
+        "k36": -9.46848,
+        "k38": -10.5908,
+        "wound_850_1050_db": -13.6252,
+        "low_850_1050_db": -6.2521
+      },
+      {
+        "rate": 44100,
+        "velocity": 112,
+        "high_3_48_db": -16.1363,
+        "high_45_105_db": -16.3284,
+        "body_1820_1980_dbfs": -59.8823,
+        "k29": -6.49641,
+        "k31": -8.63914,
+        "k32": -11.4245,
+        "k36": -8.19922,
+        "k38": -7.82869,
+        "wound_850_1050_db": -8.51759,
+        "low_850_1050_db": -7.18061
+      },
+      {
+        "rate": 48000,
+        "velocity": 62,
+        "high_3_48_db": -21.9887,
+        "high_45_105_db": -22.4623,
+        "body_1820_1980_dbfs": -72.0963,
+        "k29": -14.0841,
+        "k31": -15.8873,
+        "k32": -18.012,
+        "k36": -9.44207,
+        "k38": -10.567,
+        "wound_850_1050_db": -13.5985,
+        "low_850_1050_db": -6.2493
+      },
+      {
+        "rate": 48000,
+        "velocity": 112,
+        "high_3_48_db": -16.1112,
+        "high_45_105_db": -16.3171,
+        "body_1820_1980_dbfs": -59.871,
+        "k29": -6.48561,
+        "k31": -8.63782,
+        "k32": -11.4212,
+        "k36": -8.19747,
+        "k38": -7.83149,
+        "wound_850_1050_db": -8.51471,
+        "low_850_1050_db": -7.17805
+      },
+      {
+        "rate": 96000,
+        "velocity": 62,
+        "high_3_48_db": -21.8636,
+        "high_45_105_db": -22.319,
+        "body_1820_1980_dbfs": -72.0813,
+        "k29": -13.9379,
+        "k31": -15.6959,
+        "k32": -17.7731,
+        "k36": -9.30844,
+        "k38": -10.395,
+        "wound_850_1050_db": -13.4221,
+        "low_850_1050_db": -6.28859
+      },
+      {
+        "rate": 96000,
+        "velocity": 112,
+        "high_3_48_db": -16.0104,
+        "high_45_105_db": -16.2121,
+        "body_1820_1980_dbfs": -59.8161,
+        "k29": -6.38902,
+        "k31": -8.55522,
+        "k32": -11.3501,
+        "k36": -8.18208,
+        "k38": -7.79261,
+        "wound_850_1050_db": -8.45381,
+        "low_850_1050_db": -7.22309
+      }
+    ]
+  },
+  "stiffness_v76_v102": {
+    "v05": {
+      "mae_pct": 1.07007,
+      "errors_by_key_pct": {
+        "21": [
+          -0.4489,
+          -0.4571
+        ],
+        "22": [
+          -0.4841,
+          -0.5369
+        ],
+        "23": [
+          0.0571,
+          0.0237
+        ],
+        "24": [
+          0.7337,
+          0.7342
+        ],
+        "25": [
+          -1.6271,
+          -1.6404
+        ],
+        "26": [
+          0.574,
+          0.578
+        ],
+        "27": [
+          -1.275,
+          -1.301
+        ],
+        "28": [
+          -0.474,
+          -0.4333
+        ],
+        "29": [
+          2.3486,
+          2.3298
+        ],
+        "30": [
+          -1.2451,
+          -1.2624
+        ],
+        "31": [
+          -1.3234,
+          -1.3179
+        ],
+        "32": [
+          -0.2314,
+          -0.2122
+        ],
+        "33": [
+          1.0157,
+          1.0654
+        ],
+        "34": [
+          -1.6605,
+          -1.7413
+        ],
+        "35": [
+          -3.5177,
+          -3.4617
+        ],
+        "36": [
+          0.1339,
+          0.1639
+        ],
+        "37": [
+          -1.1903,
+          -1.1154
+        ],
+        "38": [
+          -0.7099,
+          -0.6625
+        ],
+        "39": [
+          -0.975,
+          -0.9365
+        ],
+        "40": [
+          0.4564,
+          0.4
+        ],
+        "41": [
+          -0.9301,
+          -0.8967
+        ],
+        "42": [
+          -1.5013,
+          -1.2832
+        ],
+        "43": [
+          -1.3924,
+          -1.348
+        ],
+        "44": [
+          0.2062,
+          0.7173
+        ],
+        "45": [
+          2.0896,
+          2.283
+        ]
+      }
+    },
+    "E2": {
+      "mae_pct": 5.29551,
+      "errors_by_key_pct": {
+        "21": [
+          -0.847,
+          -0.8626
+        ],
+        "22": [
+          -0.8883,
+          -0.9481
+        ],
+        "23": [
+          -0.5323,
+          -0.5575
+        ],
+        "24": [
+          0.3044,
+          0.3188
+        ],
+        "25": [
+          -2.158,
+          -2.1835
+        ],
+        "26": [
+          0.2817,
+          0.2868
+        ],
+        "27": [
+          -1.7886,
+          -1.8634
+        ],
+        "28": [
+          -0.9837,
+          -0.9111
+        ],
+        "29": [
+          2.4674,
+          2.4503
+        ],
+        "30": [
+          5.1563,
+          5.8571
+        ],
+        "31": [
+          1.5887,
+          2.0521
+        ],
+        "32": [
+          10.5196,
+          9.9521
+        ],
+        "33": [
+          9.2877,
+          9.9443
+        ],
+        "34": [
+          5.6303,
+          5.5767
+        ],
+        "35": [
+          8.2822,
+          8.6021
+        ],
+        "36": [
+          6.2423,
+          6.1757
+        ],
+        "37": [
+          11.0812,
+          10.9238
+        ],
+        "38": [
+          14.2041,
+          14.6692
+        ],
+        "39": [
+          10.3669,
+          9.7536
+        ],
+        "40": [
+          22.1913,
+          22.8856
+        ],
+        "41": [
+          9.8394,
+          10.4656
+        ],
+        "42": [
+          1.7954,
+          2.7202
+        ],
+        "43": [
+          1.7049,
+          1.486
+        ],
+        "44": [
+          0.1388,
+          0.6597
+        ],
+        "45": [
+          2.0986,
+          2.2908
+        ]
+      }
+    },
+    "v06": {
+      "mae_pct": 0.95241,
+      "errors_by_key_pct": {
+        "21": [
+          -0.3798,
+          -0.3805
+        ],
+        "22": [
+          -0.454,
+          -0.498
+        ],
+        "23": [
+          0.1732,
+          0.1429
+        ],
+        "24": [
+          0.6789,
+          0.6756
+        ],
+        "25": [
+          -1.6131,
+          -1.6168
+        ],
+        "26": [
+          0.6409,
+          0.6324
+        ],
+        "27": [
+          -1.361,
+          -1.3494
+        ],
+        "28": [
+          -0.4426,
+          -0.4363
+        ],
+        "29": [
+          2.1191,
+          2.138
+        ],
+        "30": [
+          -0.7459,
+          -0.7546
+        ],
+        "31": [
+          0.1034,
+          0.0861
+        ],
+        "32": [
+          0.1864,
+          0.1939
+        ],
+        "33": [
+          1.4003,
+          1.492
+        ],
+        "34": [
+          -0.6506,
+          -0.7332
+        ],
+        "35": [
+          -3.2348,
+          -3.1641
+        ],
+        "36": [
+          -0.2031,
+          -0.155
+        ],
+        "37": [
+          -1.7062,
+          -1.6768
+        ],
+        "38": [
+          0.6126,
+          0.6363
+        ],
+        "39": [
+          -1.1058,
+          -1.0829
+        ],
+        "40": [
+          0.336,
+          0.4811
+        ],
+        "41": [
+          -0.0961,
+          -0.0762
+        ],
+        "42": [
+          -1.5804,
+          -1.3868
+        ],
+        "43": [
+          -0.7641,
+          -0.8016
+        ],
+        "44": [
+          0.0312,
+          0.22
+        ],
+        "45": [
+          3.0919,
+          3.0984
+        ]
+      }
+    }
+  },
+  "plath_windows": {
+    "v05": {
+      "wound_800_1500_850_1050_mae_db": 6.31141,
+      "high_1800_2100_rel_20_200_mae_db": 8.64638
+    },
+    "v06": {
+      "wound_800_1500_850_1050_mae_db": 3.58128,
+      "high_1800_2100_rel_20_200_mae_db": 5.66915
+    }
+  },
+  "grand_v42_v76_v112_and_plath_f": {
+    "v05": {
+      "KTH_mae_pct": 1.65127,
+      "KTH_by_key_pct": {
+        "21": [
+          -0.434,
+          -0.449,
+          -0.459
+        ],
+        "28": [
+          4.29,
+          4.216,
+          4.272
+        ],
+        "33": [
+          1.027,
+          1.016,
+          1.046
+        ],
+        "40": [
+          -0.402,
+          -0.43,
+          -0.468
+        ],
+        "45": [
+          1.863,
+          2.091,
+          2.306
+        ]
+      },
+      "Plath": {
+        "bass": {
+          "pitch": {
+            "n": 24,
+            "mae": 8.6976,
+            "bias": -8.6976
+          },
+          "B_oct": {
+            "n": 24,
+            "mae": 0.1886,
+            "bias": 0.0296
+          },
+          "centroid": {
+            "n": 24,
+            "mae": 0.3499,
+            "bias": -0.1431
+          },
+          "high": {
+            "n": 24,
+            "mae": 2.3028,
+            "bias": -0.2452
+          },
+          "attack": {
+            "n": 24,
+            "mae": 1.1324,
+            "bias": -0.3215
+          },
+          "fall": {
+            "n": 24,
+            "mae": 0.8278,
+            "bias": 0.1509
+          },
+          "late": {
+            "n": 24,
+            "mae": 1.2097,
+            "bias": 0.2987
+          },
+          "side": {
+            "n": 24,
+            "mae": 1.5099,
+            "bias": -0.5127
+          },
+          "late_side": {
+            "n": 24,
+            "mae": 1.7114,
+            "bias": -0.999
+          },
+          "balance": {
+            "n": 24,
+            "mae": 2.9297,
+            "bias": -2.9297
+          },
+          "partial": {
+            "n": 191,
+            "mae": 4.4115,
+            "bias": 1.4581
+          },
+          "relative_level": {
+            "n": 24,
+            "mae": 1.8823,
+            "bias": 0.5066
+          }
+        },
+        "middle": {
+          "pitch": {
+            "n": 31,
+            "mae": 8.5786,
+            "bias": -8.5786
+          },
+          "B_oct": {
+            "n": 31,
+            "mae": 0.1115,
+            "bias": 0.0455
+          },
+          "centroid": {
+            "n": 31,
+            "mae": 0.3374,
+            "bias": -0.0461
+          },
+          "high": {
+            "n": 31,
+            "mae": 2.5056,
+            "bias": -1.5132
+          },
+          "attack": {
+            "n": 31,
+            "mae": 1.049,
+            "bias": -0.2015
+          },
+          "fall": {
+            "n": 31,
+            "mae": 1.1092,
+            "bias": -0.3067
+          },
+          "late": {
+            "n": 31,
+            "mae": 2.5774,
+            "bias": -0.4632
+          },
+          "side": {
+            "n": 31,
+            "mae": 2.133,
+            "bias": 0.0558
+          },
+          "late_side": {
+            "n": 31,
+            "mae": 2.6894,
+            "bias": 1.314
+          },
+          "balance": {
+            "n": 31,
+            "mae": 2.3583,
+            "bias": -0.5597
+          },
+          "partial": {
+            "n": 248,
+            "mae": 4.1935,
+            "bias": 0.1671
+          },
+          "relative_level": {
+            "n": 31,
+            "mae": 2.0035,
+            "bias": 0.839
+          }
+        },
+        "top": {
+          "pitch": {
+            "n": 33,
+            "mae": 7.4773,
+            "bias": -7.4773
+          },
+          "centroid": {
+            "n": 33,
+            "mae": 0.0478,
+            "bias": -0.0034
+          },
+          "high": {
+            "n": 33,
+            "mae": 2.7589,
+            "bias": 0.5662
+          },
+          "attack": {
+            "n": 33,
+            "mae": 1.8106,
+            "bias": 0.2206
+          },
+          "fall": {
+            "n": 33,
+            "mae": 3.8801,
+            "bias": 0.7158
+          },
+          "late": {
+            "n": 33,
+            "mae": 3.9311,
+            "bias": 0.3588
+          },
+          "side": {
+            "n": 33,
+            "mae": 3.0299,
+            "bias": -1.6315
+          },
+          "late_side": {
+            "n": 33,
+            "mae": 2.4881,
+            "bias": 0.1433
+          },
+          "balance": {
+            "n": 33,
+            "mae": 6.2169,
+            "bias": -1.165
+          },
+          "partial": {
+            "n": 95,
+            "mae": 3.4724,
+            "bias": 0.2694
+          },
+          "B_oct": {
+            "n": 18,
+            "mae": 0.1749,
+            "bias": -0.1749
+          },
+          "relative_level": {
+            "n": 33,
+            "mae": 3.1108,
+            "bias": -2.1666
+          }
+        },
+        "all": {
+          "pitch": {
+            "n": 88,
+            "mae": 8.1981,
+            "bias": -8.1981
+          },
+          "centroid": {
+            "n": 88,
+            "mae": 0.2322,
+            "bias": -0.0565
+          },
+          "high": {
+            "n": 88,
+            "mae": 2.5453,
+            "bias": -0.3876
+          },
+          "attack": {
+            "n": 88,
+            "mae": 1.3573,
+            "bias": -0.0759
+          },
+          "fall": {
+            "n": 88,
+            "mae": 2.0716,
+            "bias": 0.2016
+          },
+          "late": {
+            "n": 88,
+            "mae": 2.712,
+            "bias": 0.0528
+          },
+          "side": {
+            "n": 88,
+            "mae": 2.2994,
+            "bias": -0.732
+          },
+          "late_side": {
+            "n": 88,
+            "mae": 2.3472,
+            "bias": 0.2442
+          },
+          "balance": {
+            "n": 88,
+            "mae": 3.9611,
+            "bias": -1.4331
+          },
+          "partial": {
+            "n": 534,
+            "mae": 4.1432,
+            "bias": 0.647
+          },
+          "B_oct": {
+            "n": 73,
+            "mae": 0.1525,
+            "bias": -0.0141
+          },
+          "relative_level": {
+            "n": 88,
+            "mae": 2.3857,
+            "bias": -0.3787
+          }
+        }
+      }
+    },
+    "E2": {
+      "KTH_mae_pct": 7.442,
+      "KTH_by_key_pct": {
+        "21": [
+          -0.83,
+          -0.847,
+          -0.865
+        ],
+        "28": [
+          3.755,
+          3.682,
+          3.784
+        ],
+        "33": [
+          8.338,
+          9.288,
+          10.064
+        ],
+        "40": [
+          20.977,
+          21.113,
+          21.8
+        ],
+        "45": [
+          1.874,
+          2.1,
+          2.313
+        ]
+      },
+      "Plath": {
+        "bass": {
+          "pitch": {
+            "n": 24,
+            "mae": 8.7703,
+            "bias": -8.7703
+          },
+          "B_oct": {
+            "n": 24,
+            "mae": 0.205,
+            "bias": 0.1038
+          },
+          "centroid": {
+            "n": 24,
+            "mae": 0.3498,
+            "bias": -0.1555
+          },
+          "high": {
+            "n": 24,
+            "mae": 2.2615,
+            "bias": -0.2675
+          },
+          "attack": {
+            "n": 24,
+            "mae": 1.1045,
+            "bias": -0.2573
+          },
+          "fall": {
+            "n": 24,
+            "mae": 1.0253,
+            "bias": -0.2749
+          },
+          "late": {
+            "n": 24,
+            "mae": 1.3269,
+            "bias": 0.0533
+          },
+          "side": {
+            "n": 24,
+            "mae": 1.5138,
+            "bias": -0.4016
+          },
+          "late_side": {
+            "n": 24,
+            "mae": 1.4702,
+            "bias": -0.514
+          },
+          "balance": {
+            "n": 24,
+            "mae": 3.2219,
+            "bias": -3.2219
+          },
+          "partial": {
+            "n": 191,
+            "mae": 4.4286,
+            "bias": 1.5346
+          },
+          "relative_level": {
+            "n": 24,
+            "mae": 1.8665,
+            "bias": 0.4113
+          }
+        },
+        "middle": {
+          "pitch": {
+            "n": 31,
+            "mae": 8.5798,
+            "bias": -8.5798
+          },
+          "B_oct": {
+            "n": 31,
+            "mae": 0.1114,
+            "bias": 0.0456
+          },
+          "centroid": {
+            "n": 31,
+            "mae": 0.3395,
+            "bias": -0.0485
+          },
+          "high": {
+            "n": 31,
+            "mae": 2.5659,
+            "bias": -1.5736
+          },
+          "attack": {
+            "n": 31,
+            "mae": 1.0604,
+            "bias": -0.2129
+          },
+          "fall": {
+            "n": 31,
+            "mae": 1.0913,
+            "bias": -0.2912
+          },
+          "late": {
+            "n": 31,
+            "mae": 2.5866,
+            "bias": -0.4473
+          },
+          "side": {
+            "n": 31,
+            "mae": 2.1318,
+            "bias": 0.0561
+          },
+          "late_side": {
+            "n": 31,
+            "mae": 2.6812,
+            "bias": 1.3098
+          },
+          "balance": {
+            "n": 31,
+            "mae": 2.366,
+            "bias": -0.553
+          },
+          "partial": {
+            "n": 248,
+            "mae": 4.2261,
+            "bias": 0.1184
+          },
+          "relative_level": {
+            "n": 31,
+            "mae": 2.0022,
+            "bias": 0.837
+          }
+        },
+        "top": {
+          "pitch": {
+            "n": 33,
+            "mae": 7.4905,
+            "bias": -7.4905
+          },
+          "centroid": {
+            "n": 33,
+            "mae": 0.0513,
+            "bias": -0.0148
+          },
+          "high": {
+            "n": 33,
+            "mae": 2.8023,
+            "bias": -0.0885
+          },
+          "attack": {
+            "n": 33,
+            "mae": 1.7836,
+            "bias": 0.1051
+          },
+          "fall": {
+            "n": 33,
+            "mae": 3.7846,
+            "bias": 0.6729
+          },
+          "late": {
+            "n": 33,
+            "mae": 3.9183,
+            "bias": 0.5924
+          },
+          "side": {
+            "n": 33,
+            "mae": 3.0566,
+            "bias": -1.6765
+          },
+          "late_side": {
+            "n": 33,
+            "mae": 2.3219,
+            "bias": 0.1158
+          },
+          "balance": {
+            "n": 33,
+            "mae": 6.2323,
+            "bias": -1.1161
+          },
+          "partial": {
+            "n": 95,
+            "mae": 3.5651,
+            "bias": -0.5655
+          },
+          "B_oct": {
+            "n": 18,
+            "mae": 0.174,
+            "bias": -0.174
+          },
+          "relative_level": {
+            "n": 33,
+            "mae": 3.1111,
+            "bias": -2.1702
+          }
+        },
+        "all": {
+          "pitch": {
+            "n": 88,
+            "mae": 8.2232,
+            "bias": -8.2232
+          },
+          "centroid": {
+            "n": 88,
+            "mae": 0.2342,
+            "bias": -0.0651
+          },
+          "high": {
+            "n": 88,
+            "mae": 2.5716,
+            "bias": -0.6605
+          },
+          "attack": {
+            "n": 88,
+            "mae": 1.3436,
+            "bias": -0.1058
+          },
+          "fall": {
+            "n": 88,
+            "mae": 2.0833,
+            "bias": 0.0748
+          },
+          "late": {
+            "n": 88,
+            "mae": 2.7424,
+            "bias": 0.0791
+          },
+          "side": {
+            "n": 88,
+            "mae": 2.3101,
+            "bias": -0.7184
+          },
+          "late_side": {
+            "n": 88,
+            "mae": 2.2162,
+            "bias": 0.3646
+          },
+          "balance": {
+            "n": 88,
+            "mae": 4.0493,
+            "bias": -1.4921
+          },
+          "partial": {
+            "n": 534,
+            "mae": 4.1809,
+            "bias": 0.5033
+          },
+          "B_oct": {
+            "n": 73,
+            "mae": 0.1576,
+            "bias": 0.0106
+          },
+          "relative_level": {
+            "n": 88,
+            "mae": 2.381,
+            "bias": -0.4068
+          }
+        }
+      }
+    },
+    "v06": {
+      "KTH_mae_pct": 1.95007,
+      "KTH_by_key_pct": {
+        "21": [
+          -0.368,
+          -0.379,
+          -0.381
+        ],
+        "28": [
+          4.311,
+          4.249,
+          4.258
+        ],
+        "33": [
+          1.365,
+          1.4,
+          1.464
+        ],
+        "40": [
+          -0.505,
+          -0.55,
+          -0.388
+        ],
+        "45": [
+          3.364,
+          3.093,
+          3.176
+        ]
+      },
+      "Plath": {
+        "bass": {
+          "pitch": {
+            "n": 24,
+            "mae": 8.5479,
+            "bias": -8.5479
+          },
+          "B_oct": {
+            "n": 24,
+            "mae": 0.187,
+            "bias": 0.0327
+          },
+          "centroid": {
+            "n": 24,
+            "mae": 0.3437,
+            "bias": -0.11
+          },
+          "high": {
+            "n": 24,
+            "mae": 2.306,
+            "bias": -0.491
+          },
+          "attack": {
+            "n": 24,
+            "mae": 1.1519,
+            "bias": -0.4927
+          },
+          "fall": {
+            "n": 24,
+            "mae": 0.8691,
+            "bias": 0.6916
+          },
+          "late": {
+            "n": 24,
+            "mae": 1.2219,
+            "bias": 0.3641
+          },
+          "side": {
+            "n": 24,
+            "mae": 1.6061,
+            "bias": -0.7136
+          },
+          "late_side": {
+            "n": 24,
+            "mae": 1.7256,
+            "bias": -0.6093
+          },
+          "balance": {
+            "n": 24,
+            "mae": 2.759,
+            "bias": -2.759
+          },
+          "partial": {
+            "n": 191,
+            "mae": 4.41,
+            "bias": 1.4158
+          },
+          "relative_level": {
+            "n": 24,
+            "mae": 1.9016,
+            "bias": 0.6447
+          }
+        },
+        "middle": {
+          "pitch": {
+            "n": 31,
+            "mae": 8.5808,
+            "bias": -8.5808
+          },
+          "B_oct": {
+            "n": 31,
+            "mae": 0.1117,
+            "bias": 0.0458
+          },
+          "centroid": {
+            "n": 31,
+            "mae": 0.337,
+            "bias": -0.045
+          },
+          "high": {
+            "n": 31,
+            "mae": 2.5772,
+            "bias": -1.5894
+          },
+          "attack": {
+            "n": 31,
+            "mae": 1.0717,
+            "bias": -0.2288
+          },
+          "fall": {
+            "n": 31,
+            "mae": 1.0967,
+            "bias": -0.3251
+          },
+          "late": {
+            "n": 31,
+            "mae": 2.5684,
+            "bias": -0.4745
+          },
+          "side": {
+            "n": 31,
+            "mae": 2.1283,
+            "bias": 0.0632
+          },
+          "late_side": {
+            "n": 31,
+            "mae": 2.685,
+            "bias": 1.3004
+          },
+          "balance": {
+            "n": 31,
+            "mae": 2.3531,
+            "bias": -0.5401
+          },
+          "partial": {
+            "n": 248,
+            "mae": 4.2261,
+            "bias": 0.1223
+          },
+          "relative_level": {
+            "n": 31,
+            "mae": 2.0162,
+            "bias": 0.8496
+          }
+        },
+        "top": {
+          "pitch": {
+            "n": 33,
+            "mae": 7.4905,
+            "bias": -7.4905
+          },
+          "centroid": {
+            "n": 33,
+            "mae": 0.0513,
+            "bias": -0.0148
+          },
+          "high": {
+            "n": 33,
+            "mae": 2.8023,
+            "bias": -0.0885
+          },
+          "attack": {
+            "n": 33,
+            "mae": 1.7836,
+            "bias": 0.1051
+          },
+          "fall": {
+            "n": 33,
+            "mae": 3.7846,
+            "bias": 0.6729
+          },
+          "late": {
+            "n": 33,
+            "mae": 3.9183,
+            "bias": 0.5924
+          },
+          "side": {
+            "n": 33,
+            "mae": 3.0566,
+            "bias": -1.6765
+          },
+          "late_side": {
+            "n": 33,
+            "mae": 2.3219,
+            "bias": 0.1158
+          },
+          "balance": {
+            "n": 33,
+            "mae": 6.2323,
+            "bias": -1.1161
+          },
+          "partial": {
+            "n": 95,
+            "mae": 3.5651,
+            "bias": -0.5655
+          },
+          "B_oct": {
+            "n": 18,
+            "mae": 0.174,
+            "bias": -0.174
+          },
+          "relative_level": {
+            "n": 33,
+            "mae": 3.1128,
+            "bias": -2.1736
+          }
+        },
+        "all": {
+          "pitch": {
+            "n": 88,
+            "mae": 8.163,
+            "bias": -8.163
+          },
+          "centroid": {
+            "n": 88,
+            "mae": 0.2317,
+            "bias": -0.0514
+          },
+          "high": {
+            "n": 88,
+            "mae": 2.5877,
+            "bias": -0.727
+          },
+          "attack": {
+            "n": 88,
+            "mae": 1.3605,
+            "bias": -0.1755
+          },
+          "fall": {
+            "n": 88,
+            "mae": 2.0426,
+            "bias": 0.3264
+          },
+          "late": {
+            "n": 88,
+            "mae": 2.7074,
+            "bias": 0.1543
+          },
+          "side": {
+            "n": 88,
+            "mae": 2.334,
+            "bias": -0.801
+          },
+          "late_side": {
+            "n": 88,
+            "mae": 2.2872,
+            "bias": 0.3354
+          },
+          "balance": {
+            "n": 88,
+            "mae": 3.9185,
+            "bias": -1.3613
+          },
+          "partial": {
+            "n": 534,
+            "mae": 4.1743,
+            "bias": 0.4626
+          },
+          "B_oct": {
+            "n": 73,
+            "mae": 0.1518,
+            "bias": -0.0127
+          },
+          "relative_level": {
+            "n": 88,
+            "mae": 2.3962,
+            "bias": -0.34
+          }
+        }
+      }
+    }
+  },
+  "single_tones": {
+    "v05": {
+      "tones": 214,
+      "Iowa": {
+        "pitch_cents": {
+          "count": 182,
+          "mae": 3.9642
+        },
+        "centroid_pct": {
+          "count": 182,
+          "mae": 24.4616
+        },
+        "high_db": {
+          "count": 182,
+          "mae": 9.3306
+        },
+        "change_1s_db": {
+          "count": 182,
+          "mae": 4.4205
+        },
+        "change_2s_db": {
+          "count": 182,
+          "mae": 8.4336
+        },
+        "B_pct": {
+          "count": 146,
+          "mae": 22.1756
+        },
+        "partial_db": {
+          "count": 919,
+          "mae": 4.7038
+        },
+        "ff_pp_span_db": {
+          "count": 60,
+          "mae": 3.826
+        },
+        "mf_pp_span_db": {
+          "count": 59,
+          "mae": 3.2061
+        },
+        "ff_mf_span_db": {
+          "count": 59,
+          "mae": 2.079
+        }
+      },
+      "C5": {
+        "pitch_cents": {
+          "count": 24,
+          "mae": 1.8626
+        },
+        "centroid_pct": {
+          "count": 24,
+          "mae": 40.3681
+        },
+        "high_db": {
+          "count": 24,
+          "mae": 6.3621
+        },
+        "change_1s_db": {
+          "count": 24,
+          "mae": 4.482
+        },
+        "change_2s_db": {
+          "count": 24,
+          "mae": 5.9607
+        },
+        "B_pct": {
+          "count": 24,
+          "mae": 15.4224
+        },
+        "partial_db": {
+          "count": 148,
+          "mae": 4.6535
+        },
+        "ff_pp_span_db": {
+          "count": 8,
+          "mae": 10.3381
+        },
+        "mf_pp_span_db": {
+          "count": 8,
+          "mae": 3.7442
+        },
+        "ff_mf_span_db": {
+          "count": 8,
+          "mae": 6.5939
+        }
+      }
+    },
+    "v06": {
+      "tones": 214,
+      "Iowa": {
+        "pitch_cents": {
+          "count": 182,
+          "mae": 3.9565
+        },
+        "centroid_pct": {
+          "count": 182,
+          "mae": 24.5021
+        },
+        "high_db": {
+          "count": 182,
+          "mae": 9.0696
+        },
+        "change_1s_db": {
+          "count": 182,
+          "mae": 4.2844
+        },
+        "change_2s_db": {
+          "count": 182,
+          "mae": 7.6269
+        },
+        "B_pct": {
+          "count": 146,
+          "mae": 22.1376
+        },
+        "partial_db": {
+          "count": 919,
+          "mae": 4.6423
+        },
+        "ff_pp_span_db": {
+          "count": 60,
+          "mae": 3.8365
+        },
+        "mf_pp_span_db": {
+          "count": 59,
+          "mae": 3.2022
+        },
+        "ff_mf_span_db": {
+          "count": 59,
+          "mae": 2.0992
+        }
+      },
+      "C5": {
+        "pitch_cents": {
+          "count": 24,
+          "mae": 1.8609
+        },
+        "centroid_pct": {
+          "count": 24,
+          "mae": 40.5922
+        },
+        "high_db": {
+          "count": 24,
+          "mae": 6.5058
+        },
+        "change_1s_db": {
+          "count": 24,
+          "mae": 4.3622
+        },
+        "change_2s_db": {
+          "count": 24,
+          "mae": 5.1489
+        },
+        "B_pct": {
+          "count": 24,
+          "mae": 15.4214
+        },
+        "partial_db": {
+          "count": 148,
+          "mae": 4.7376
+        },
+        "ff_pp_span_db": {
+          "count": 8,
+          "mae": 10.3231
+        },
+        "mf_pp_span_db": {
+          "count": 8,
+          "mae": 3.7479
+        },
+        "ff_mf_span_db": {
+          "count": 8,
+          "mae": 6.5752
+        }
+      }
+    }
+  },
+  "pcd_previously_evaluated": {
+    "dev": {
+      "ids": [
+        5,
+        18,
+        27,
+        32,
+        73
+      ],
+      "seconds_each": 12,
+      "metrics": {
+        "centroid_hz_mae": {
+          "baseline": 63.93367616,
+          "candidate": 59.70049374,
+          "candidate_minus_baseline": -4.23318242,
+          "candidate_lower": 3,
+          "ties": 0
+        },
+        "high_db_mae": {
+          "baseline": 2.99297624,
+          "candidate": 2.65528638,
+          "candidate_minus_baseline": -0.33768986,
+          "candidate_lower": 2,
+          "ties": 0
+        },
+        "side_db_mae": {
+          "baseline": 0.90145007,
+          "candidate": 0.89119361,
+          "candidate_minus_baseline": -0.01025647,
+          "candidate_lower": 2,
+          "ties": 0
+        },
+        "dynamic_range_db_mae": {
+          "baseline": 4.84744207,
+          "candidate": 4.89257464,
+          "candidate_minus_baseline": 0.04513257,
+          "candidate_lower": 3,
+          "ties": 0
+        },
+        "spectral_db": {
+          "baseline": 7.251535,
+          "candidate": 7.24608507,
+          "candidate_minus_baseline": -0.00544993,
+          "candidate_lower": 2,
+          "ties": 0
+        },
+        "integrated_spectral_db": {
+          "baseline": 3.82855643,
+          "candidate": 3.79890286,
+          "candidate_minus_baseline": -0.02965357,
+          "candidate_lower": 3,
+          "ties": 0
+        },
+        "envelope_db": {
+          "baseline": 5.04427977,
+          "candidate": 5.05746313,
+          "candidate_minus_baseline": 0.01318336,
+          "candidate_lower": 1,
+          "ties": 0
+        }
+      }
+    },
+    "holdout": {
+      "ids": [
+        7,
+        22,
+        45,
+        66,
+        78
+      ],
+      "seconds_each": 12,
+      "metrics": {
+        "centroid_hz_mae": {
+          "baseline": 120.51520885,
+          "candidate": 121.50365035,
+          "candidate_minus_baseline": 0.9884415,
+          "candidate_lower": 3,
+          "ties": 0
+        },
+        "high_db_mae": {
+          "baseline": 3.64654979,
+          "candidate": 3.7392618,
+          "candidate_minus_baseline": 0.09271202,
+          "candidate_lower": 0,
+          "ties": 0
+        },
+        "side_db_mae": {
+          "baseline": 1.40909001,
+          "candidate": 1.41214695,
+          "candidate_minus_baseline": 0.00305695,
+          "candidate_lower": 3,
+          "ties": 0
+        },
+        "dynamic_range_db_mae": {
+          "baseline": 6.78406667,
+          "candidate": 6.8180748,
+          "candidate_minus_baseline": 0.03400813,
+          "candidate_lower": 1,
+          "ties": 0
+        },
+        "spectral_db": {
+          "baseline": 8.06955174,
+          "candidate": 8.07168105,
+          "candidate_minus_baseline": 0.00212931,
+          "candidate_lower": 3,
+          "ties": 0
+        },
+        "integrated_spectral_db": {
+          "baseline": 4.46983209,
+          "candidate": 4.46463503,
+          "candidate_minus_baseline": -0.00519705,
+          "candidate_lower": 4,
+          "ties": 0
+        },
+        "envelope_db": {
+          "baseline": 6.30733067,
+          "candidate": 6.29184277,
+          "candidate_minus_baseline": -0.0154879,
+          "candidate_lower": 3,
+          "ties": 0
+        }
+      }
+    }
+  },
+  "distribution": {
+    "moonlight-iii": {
+      "notes": 6532,
+      "warnings": 0,
+      "events": 38630,
+      "midi_worst_ms": 0.111675,
+      "peak_dbfs": -4.11627,
+      "rms_dbfs": -29.3629,
+      "frames": 20664219,
+      "sha256": {
+        "moonlight-iii.piano": "7dc3740c30fa3c390bca85ce04cc2760aa67dce6c0a20abf054b6a4e570247b5",
+        "moonlight-iii.wav": "b0a47cefcbacb3482c3e2644948c795dc290934808a3e0b8cdb595c023d5b806",
+        "moonlight-iii.mid": "af65564ba64a31bba8d241285d173234fb9994c843a74f20c3f52a1f049cad29"
+      }
+    },
+    "platform": {
+      "notes": 177,
+      "warnings": 0,
+      "events": 627,
+      "midi_worst_ms": 0.0659799,
+      "peak_dbfs": -15.2038,
+      "rms_dbfs": -40.5677,
+      "frames": 3164603,
+      "sha256": {
+        "platform.wav": "4fad72905f9e0a66c58ed82a6755f0b84936935160bdc74e1a75121c37555bb0",
+        "platform.mid": "8bceea98543a7b4ae3a820b28b4d7a1c4ad0e40284790d3d807d8312613d4186"
+      }
+    },
+    "prism": {
+      "notes": 266,
+      "warnings": 0,
+      "events": 1812,
+      "midi_worst_ms": 0.0704482,
+      "peak_dbfs": -6.36494,
+      "rms_dbfs": -34.6814,
+      "frames": 2429689,
+      "sha256": {
+        "prism.wav": "10aafc604553613b77763b2dcd3b6560957a518a125bc720907aa849ce7f7113",
+        "prism.mid": "20dfec491d7ededecfa2517e7afc2469116f39c5a02239cbe5f99759ddaa7302"
+      }
+    },
+    "spindle": {
+      "notes": 233,
+      "warnings": 0,
+      "events": 529,
+      "midi_worst_ms": 0.0559167,
+      "peak_dbfs": -13.9406,
+      "rms_dbfs": -33.6749,
+      "frames": 1571100,
+      "sha256": {
+        "spindle.wav": "d1b60412c0f60c54f51a0d3cc64774f986155bbcb14e6d0c24d9f0690036a83c",
+        "spindle.mid": "08922613103d22b348f5d823fce85cf7d124b2e0dbaa2824f0122a28565377af"
+      }
+    },
+    "steps": {
+      "notes": 66,
+      "warnings": 0,
+      "events": 655,
+      "midi_worst_ms": 0.0589149,
+      "peak_dbfs": -9.42991,
+      "rms_dbfs": -38.9731,
+      "frames": 991579,
+      "sha256": {
+        "steps.wav": "3668fd21321fe03c1dd18403783c825d4ccfb18607ff81bc9fa171610b36f984",
+        "steps.mid": "0d3fc8a99b85b42eddc7899a29da5b8dd1fdfbab13e4a4b86e7a0fa4bb698c9b"
+      }
+    },
+    "tide": {
+      "notes": 239,
+      "warnings": 0,
+      "events": 881,
+      "midi_worst_ms": 0.0985879,
+      "peak_dbfs": -14.8617,
+      "rms_dbfs": -38.1055,
+      "frames": 3330718,
+      "sha256": {
+        "tide.wav": "ec48b61cbb95b2889a587816cc1ecd06814a9ae3f2a3d7943c45f5e0b3f36b4a",
+        "tide.mid": "c985f41f1fb87a4aaedbb64e6e074470f8a0eae94d11af04ba58122da562a84f"
+      }
+    },
+    "touch": {
+      "notes": 22,
+      "warnings": 0,
+      "events": 44,
+      "midi_worst_ms": 0.0520833,
+      "peak_dbfs": -10.2563,
+      "rms_dbfs": -34.1627,
+      "frames": 758400,
+      "sha256": {
+        "touch.wav": "a4f302aa2e2d81c8dcc626b7e44fb8be6a7a03d43257db8e17133f7a50e71aac",
+        "touch.mid": "3e0a12f1e69f5573d8ce66b5e3c5e7dc383b45d6f90d114742ce6be7aafca69d"
+      }
+    },
+    "tram": {
+      "notes": 260,
+      "warnings": 0,
+      "events": 659,
+      "midi_worst_ms": 0.067833,
+      "peak_dbfs": -10.3813,
+      "rms_dbfs": -32.1268,
+      "frames": 2358134,
+      "sha256": {
+        "tram.wav": "f4d467f6856b56397744786e535561238601296ba3974b9c03c1069d626cb256",
+        "tram.mid": "a7ea2ce953f9c833272c373a0835e716bbdf3fe92ddc0d41bd2dd3903386ddc5"
+      }
+    }
+  }
+}

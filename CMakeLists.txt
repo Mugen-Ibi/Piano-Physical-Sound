@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Atelier VERSION 0.5.0 LANGUAGES CXX)
+project(Atelier VERSION 0.6.0 LANGUAGES CXX)
 if(NOT WIN32 OR NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
   message(FATAL_ERROR "Build for Windows x64 with MSVC")
 endif()
@@ -67,9 +67,9 @@ install(TARGETS Piano atelier RUNTIME DESTINATION .)
 install(DIRECTORY examples docs measurements src tests DESTINATION . PATTERN "__pycache__" EXCLUDE)
 install(FILES tools/acoustics.py tools/attack.py tools/evolution.py tools/onset.py tools/fit_board.py tools/second_piano.py tools/partial_motion.py tools/compare_listening.py
               tools/paired.py tools/instruments.py tools/treble.py tools/masked.py tools/longitudinal.py
-              tools/velocity.py tools/audition.py tools/audition.html tools/moonlight.py tools/moonlight_audit.py
+              tools/velocity.py tools/audition.py tools/audition.html tools/moonlight.py tools/moonlight_audit.py tools/moonlight_review.py
               tools/build_plate.ps1 tools/bake_board.py tools/grand.py tools/reference_d.py
               tools/ensemble.py tools/grand_listen.py tools/dampers.py tools/aftersound.py tools/impact.py tools/voicing.py
               tools/wound.py tools/strain.py tools/keybed.py tools/spatial.py tools/carry.py tools/halo.py tools/room.py
-              tools/return_modes.py DESTINATION tools)
+              tools/return_modes.py tools/decay_grid.py DESTINATION tools)
 install(FILES README.md CMakeLists.txt DESTINATION .)

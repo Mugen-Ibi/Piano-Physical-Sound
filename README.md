@@ -2,9 +2,13 @@
 
 Windows 11 x64 用の物理モデリングピアノ。88 鍵の手弾きと、GPT が書いた演奏の両方を同じ音源で鳴らせます。DAW、サンプルライブラリ、API キーは不要です。
 
-**[Atelier 0.5.0 をダウンロード](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.5.0)**　Windows x64 用の `Atelier-0.5.0-Windows-x64.zip` を展開し、`Atelier/Piano.exe` を起動してください。演奏例を先に聴くときは `Atelier/Recordings` にある8曲のステレオ WAV と MIDI を使えます。GitHub のソースアーカイブには実行ファイルと録音は入りません。
+**[Atelier 0.6.0 をダウンロード](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.6.0)**　Windows x64 用の `Atelier-0.6.0-Windows-x64.zip` を展開し、`Atelier/Piano.exe` を起動してください。8曲のステレオ WAV と MIDI は `Atelier/Recordings` にあります。GitHub のソースアーカイブには実行ファイルと録音は入りません。
 
-新しい[コンサートグランドの音響モデル](docs/grand.md)では、響板の振動と左右の位置に届く音を GPU であらかじめ計算し、手弾きでも書き出しでも同じ応答を使います。通常のビルドと演奏に CUDA や専用 GPU は不要です。音の出力はステレオで、WAV は 48 kHz・24 bit・2 チャンネルです。[Steinway D の実演との比較と実機試験](docs/validation-0.5.md)では高域や左右の響きが録音に近づき、演奏中の強弱幅や高音の余韻に差が残りました。
+**ベートーヴェン《月光》第3楽章**　[全曲を聴く（WAV・7分10秒）](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii.wav) ・ [11か所を聴き比べる](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii-comparison.wav) ・ [聴きどころと再生方法](docs/moonlight.md)
+
+0.6.0 では強く弾いた中高音の立ち上がりと低音の余韻を調整し、《月光》の演奏を全曲にわたって改訂しました。第76小節で左手に移る旋律、コーダのトリルから二つの低音へ移る間合いを聴いてみてください。[音源と演奏の効果を分けた検証](docs/validation-0.6.md)には、実際のピアノの録音から遠ざかった点も記しています。
+
+[コンサートグランドの音響モデル](docs/grand.md)では、響板の振動と左右の位置に届く音を GPU であらかじめ計算し、手弾きでも書き出しでも同じ応答を使います。通常のビルドと演奏に CUDA や専用 GPU は不要です。音の出力はステレオで、WAV は 48 kHz・24 bit・2 チャンネルです。
 
 ## すぐに弾く
 
@@ -61,6 +65,7 @@ cmake --install build --config Release --prefix dist/Atelier
 
 ## 文書
 
+- [0.6.0 の弦の改良、《月光》の改訂、全曲比較と再生試験](docs/validation-0.6.md)
 - [0.5.0 の実録音との比較、聴き比べ、GPU・演奏負荷、8曲の検査](docs/validation-0.5.md)
 - [0.5.0 の音響モデル、ステレオ、試験手順](docs/grand.md)
 - [響板の物理計算と GPU 測定](docs/plate.md)と[リアルタイム畳み込み](docs/radiation.md)

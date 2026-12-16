@@ -1,4 +1,5 @@
 """End-to-end score/render/roundtrip test using only the local CLI and Python stdlib."""
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -6,6 +7,38 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import wave
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from moonlight_audit import read_piano, tempo_map
+
+
+def check_finale(path, events, check):
+    # Freeze only the pitch, nominal beat and duration of the audited edition.
+    # Sorting allows any order of sounding the voices in a chord.
+    notes = sorted((n.pos, n.pitch, n.length) for n in read_piano(path))
+    written = "".join(f"{q} {k} {d}\n" for q, k, d in notes)
+    check(hashlib.sha256(written.encode("ascii")).hexdigest() ==
+          "37ba63ef5d0e2ab7280615d5ee718797a84ea3764e0b4862c9812965ccfcae69",
+          "written finale changed (check against the independent MusicXML before updating)")
+
+    at = tempo_map(path)
+    keys = {}
+    strokes = []
+    for t, kind, key, value in events:
+        if kind == 1:
+            check(key not in keys, "restrike before key release")
+            keys[key] = t
+        elif kind == 0:
+            strokes.append((keys.pop(key), key, t))
+    check(len(strokes) == len(notes) and not keys, "incomplete key releases")
+    # Roll bars for mm.30/32, their repeat, and mm.126/128. The upper
+    # neighbour of the trill must not cut off the held lower octave.
+    for bar, key in [(30, 70), (32, 67), (94, 70), (96, 67), (189, 63), (191, 60)]:
+        q = (bar-1)*4
+        check(any(k == key and abs(t-at(q)) < .03 and end > at(q+.7)
+                  for t, k, end in strokes), f"truncated lower note under trill in bar {bar}")
+    trill = [k for t, k, _ in sorted(strokes) if at(1000)-.03 <= t < at(1004) and k >= 81]
+    check(trill == [81, 83]*17+[81], "cadenza trill order or length")
 
 
 def stereo_energy(stream):
@@ -82,6 +115,7 @@ def main():
                 check(abs(pedal["intermediateSeconds"] - partial) < .0001, "partial pedal time")
             if name == "moonlight-iii":
                 check(score["notes"] == 6532 and score["warningCount"] == 0, "incomplete finale")
+                check_finale(path, before, check)
                 # Exposition repeat, development, return, coda, cadenza, Adagio, Tempo I.
                 beats = {s["beat"] for s in score["sections"]}
                 check({256, 512, 660, 888, 1000, 1016, 1024} <= beats, "finale form")

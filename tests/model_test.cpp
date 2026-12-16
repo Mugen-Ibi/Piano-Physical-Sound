@@ -210,6 +210,48 @@ int main() try {
                   << ",\"eb5_body_db\":" << body << ",\"eb5_decay_db\":" << decay << "}\n";
         require(eb > -16 && eb < -6 && upperA < -12 && upperA > -24, "second partial transition");
         require(body > -14 && body < -5 && decay < body - 7, "early unison cancellation");
+        // Check a range of damped treble keys, including those between
+        // the melody notes. The hard stroke should gain brilliance without
+        // masking the decay. Bounds are regression margins for this model.
+        auto edge = [&](int velocity) {
+            double sum = 0;
+            for (int key : {76, 79, 80, 81, 83, 85, 88}) {
+                q.reset();
+                q.noteOn(key, velocity);
+                sum += bandShare(take(q, rate / 20), rate, 3, 48, 1600, 3600);
+            }
+            return sum / 7;
+        };
+        const double light = edge(62), hard = edge(112);
+        require(light > -24 && light < -20 && hard > -18 && hard < -14.5 && hard > light + 4,
+                "treble attack spectrum across velocities");
+
+        // The upper partials of the wound strings remain audible as the
+        // initial low modes die away. Include notes outside the Adagio.
+        double color = 0;
+        for (int key : {29, 31, 32, 36, 38}) {
+            q.reset();
+            q.noteOn(key, 62);
+            color += bandShare(take(q, rate * 11 / 10), rate, 850, 1050, 800, 1500) / 5;
+        }
+        require(color > -15 && color < -10, "held bass partials");
+        // A slowly decaying lateral mode used to overtake several
+        // wound-string partials. Check that the energy stays centered
+        // on the predicted bending curve as the sound opens up.
+        for (int k : {31, 32, 35, 38, 40}) {
+            using namespace piano::physics;
+            q.reset();
+            q.noteOn(k, 76);
+            const auto held = take(q, rate * 6 / 5);
+            for (int n : {10, 12, 14}) {
+                const double hz = partial(fundamental(k), stiffness(k), n);
+                const double core = bandShare(held, rate, 0, 1200, hz - 1, hz + 1);
+                const double above = bandShare(held, rate, 0, 1200, hz + 1, hz + 3.5);
+                require(core > above, "displaced bass partial");
+            }
+        }
+        std::cout << "{\"rate\":" << rate << ",\"treble_light_db\":" << light << ",\"treble_hard_db\":" << hard
+                  << ",\"wound_tail_db\":" << color << "}\n";
         // Capture the case response below D4. A partial rail catches the
         // falling damper sooner, a latched one never hits the strings.
         auto landing = [&](int depth, bool latched) {

@@ -22,31 +22,31 @@
     "peak_velocity_on_marked_attack": {
       "f": {
         "n": 26,
-        "minimum": 87,
-        "median": 100.0,
-        "mean": 99.7308,
-        "maximum": 110
+        "minimum": 86,
+        "median": 95.5,
+        "mean": 96,
+        "maximum": 106
       },
       "ff": {
         "n": 7,
-        "minimum": 101,
-        "median": 104,
-        "mean": 105,
+        "minimum": 98,
+        "median": 100,
+        "mean": 101.2857,
         "maximum": 109
       },
       "fp": {
         "n": 6,
-        "minimum": 46,
-        "median": 86.5,
-        "mean": 81.8333,
-        "maximum": 99
+        "minimum": 41,
+        "median": 90.0,
+        "mean": 83,
+        "maximum": 96
       },
       "p": {
         "n": 36,
-        "minimum": 52,
-        "median": 60.5,
-        "mean": 61.1944,
-        "maximum": 84
+        "minimum": 40,
+        "median": 59.5,
+        "mean": 58.75,
+        "maximum": 77
       },
       "pp": {
         "n": 1,
@@ -57,28 +57,28 @@
       },
       "sf": {
         "n": 54,
-        "minimum": 92,
-        "median": 102.5,
-        "mean": 102.7963,
-        "maximum": 115
+        "minimum": 90,
+        "median": 100.0,
+        "mean": 100.2963,
+        "maximum": 110
       }
     },
-    "all_attack_seconds_max_error": 4.997104952053633e-10,
+    "all_attack_seconds_max_error": 4.998241820430849e-10,
     "engine_attacks_matched": 6532,
     "eighth_key_down_fraction": {
       "staccato": {
         "n": 1056,
-        "minimum": 0.3,
-        "median": 0.46,
-        "mean": 0.4635,
-        "maximum": 0.8859
+        "minimum": 0.29,
+        "median": 0.45,
+        "mean": 0.461,
+        "maximum": 0.88
       },
       "other": {
         "n": 1275,
-        "minimum": 0.3,
-        "median": 0.67,
-        "mean": 0.693,
-        "maximum": 1.03719
+        "minimum": 0.32,
+        "median": 0.56,
+        "mean": 0.6786,
+        "maximum": 1.04167
       }
     },
     "printed_sf_pedal_pair": {
@@ -91,24 +91,24 @@
       },
       "sf_peak": {
         "n": 25,
-        "minimum": 97,
-        "median": 97,
-        "mean": 99.52,
-        "maximum": 106
+        "minimum": 94,
+        "median": 98,
+        "mean": 99,
+        "maximum": 105
       },
       "peak_velocity": {
         "n": 25,
-        "minimum": 97,
-        "median": 104,
-        "mean": 103.72,
-        "maximum": 115
+        "minimum": 90,
+        "median": 102,
+        "mean": 100.6,
+        "maximum": 110
       },
       "response_peak_velocity": {
         "n": 25,
-        "minimum": 82,
+        "minimum": 74,
         "median": 89,
-        "mean": 88.72,
-        "maximum": 100
+        "mean": 86.24,
+        "maximum": 97
       }
     },
     "sf_pedal_pairs": [
@@ -116,201 +116,201 @@
         "m": 2,
         "bar": 2,
         "prior_peak": 0,
-        "sf_peak": 97,
-        "peak_velocity": 97,
-        "response_peak_velocity": 82
+        "sf_peak": 98,
+        "peak_velocity": 95,
+        "response_peak_velocity": 76
       },
       {
         "m": 4,
         "bar": 4,
         "prior_peak": 0,
-        "sf_peak": 97,
-        "peak_velocity": 97,
-        "response_peak_velocity": 82
+        "sf_peak": 98,
+        "peak_velocity": 93,
+        "response_peak_velocity": 74
       },
       {
         "m": 6,
         "bar": 6,
         "prior_peak": 0,
-        "sf_peak": 97,
-        "peak_velocity": 101,
-        "response_peak_velocity": 86
+        "sf_peak": 98,
+        "peak_velocity": 102,
+        "response_peak_velocity": 90
       },
       {
         "m": 7,
         "bar": 7,
         "prior_peak": 0,
-        "sf_peak": 97,
-        "peak_velocity": 99,
-        "response_peak_velocity": 84
+        "sf_peak": 94,
+        "peak_velocity": 102,
+        "response_peak_velocity": 90
       },
       {
         "m": 8,
         "bar": 8,
         "prior_peak": 0,
-        "sf_peak": 106,
-        "peak_velocity": 105,
-        "response_peak_velocity": 90
+        "sf_peak": 105,
+        "peak_velocity": 104,
+        "response_peak_velocity": 86
       },
       {
         "m": 16,
         "bar": 16,
         "prior_peak": 0,
-        "sf_peak": 97,
-        "peak_velocity": 99,
-        "response_peak_velocity": 84
+        "sf_peak": 98,
+        "peak_velocity": 94,
+        "response_peak_velocity": 83
       },
       {
         "m": 18,
         "bar": 18,
         "prior_peak": 0,
-        "sf_peak": 106,
-        "peak_velocity": 102,
-        "response_peak_velocity": 87
+        "sf_peak": 105,
+        "peak_velocity": 98,
+        "response_peak_velocity": 81
       },
       {
         "m": 2,
         "bar": 66,
         "prior_peak": 0,
-        "sf_peak": 97,
-        "peak_velocity": 100,
-        "response_peak_velocity": 85
+        "sf_peak": 98,
+        "peak_velocity": 98,
+        "response_peak_velocity": 74
       },
       {
         "m": 4,
         "bar": 68,
         "prior_peak": 0,
-        "sf_peak": 97,
-        "peak_velocity": 100,
-        "response_peak_velocity": 85
+        "sf_peak": 98,
+        "peak_velocity": 90,
+        "response_peak_velocity": 79
       },
       {
         "m": 6,
         "bar": 70,
         "prior_peak": 0,
-        "sf_peak": 97,
-        "peak_velocity": 104,
-        "response_peak_velocity": 89
+        "sf_peak": 98,
+        "peak_velocity": 99,
+        "response_peak_velocity": 90
       },
       {
         "m": 7,
         "bar": 71,
         "prior_peak": 0,
-        "sf_peak": 97,
-        "peak_velocity": 104,
-        "response_peak_velocity": 89
+        "sf_peak": 94,
+        "peak_velocity": 100,
+        "response_peak_velocity": 97
       },
       {
         "m": 8,
         "bar": 72,
         "prior_peak": 0,
-        "sf_peak": 106,
-        "peak_velocity": 110,
-        "response_peak_velocity": 95
+        "sf_peak": 105,
+        "peak_velocity": 102,
+        "response_peak_velocity": 93
       },
       {
         "m": 16,
         "bar": 80,
         "prior_peak": 0,
-        "sf_peak": 97,
-        "peak_velocity": 100,
+        "sf_peak": 98,
+        "peak_velocity": 94,
         "response_peak_velocity": 85
       },
       {
         "m": 18,
         "bar": 82,
         "prior_peak": 0,
-        "sf_peak": 106,
-        "peak_velocity": 103,
-        "response_peak_velocity": 88
+        "sf_peak": 105,
+        "peak_velocity": 93,
+        "response_peak_velocity": 83
       },
       {
         "m": 67,
         "bar": 130,
         "prior_peak": 0,
-        "sf_peak": 97,
-        "peak_velocity": 104,
-        "response_peak_velocity": 89
+        "sf_peak": 94,
+        "peak_velocity": 103,
+        "response_peak_velocity": 85
       },
       {
         "m": 69,
         "bar": 132,
         "prior_peak": 0,
-        "sf_peak": 97,
-        "peak_velocity": 106,
-        "response_peak_velocity": 91
+        "sf_peak": 94,
+        "peak_velocity": 105,
+        "response_peak_velocity": 92
       },
       {
         "m": 70,
         "bar": 133,
         "prior_peak": 0,
-        "sf_peak": 97,
-        "peak_velocity": 105,
+        "sf_peak": 98,
+        "peak_velocity": 103,
         "response_peak_velocity": 90
       },
       {
         "m": 71,
         "bar": 134,
         "prior_peak": 0,
-        "sf_peak": 106,
-        "peak_velocity": 108,
-        "response_peak_velocity": 93
+        "sf_peak": 105,
+        "peak_velocity": 107,
+        "response_peak_velocity": 89
       },
       {
         "m": 104,
         "bar": 167,
         "prior_peak": 0,
-        "sf_peak": 97,
+        "sf_peak": 98,
         "peak_velocity": 100,
-        "response_peak_velocity": 85
+        "response_peak_velocity": 81
       },
       {
         "m": 106,
         "bar": 169,
         "prior_peak": 0,
-        "sf_peak": 97,
+        "sf_peak": 98,
         "peak_velocity": 101,
-        "response_peak_velocity": 86
+        "response_peak_velocity": 82
       },
       {
         "m": 108,
         "bar": 171,
         "prior_peak": 0,
-        "sf_peak": 97,
-        "peak_velocity": 107,
+        "sf_peak": 98,
+        "peak_velocity": 105,
         "response_peak_velocity": 92
       },
       {
         "m": 109,
         "bar": 172,
         "prior_peak": 0,
-        "sf_peak": 97,
-        "peak_velocity": 105,
+        "sf_peak": 94,
+        "peak_velocity": 102,
         "response_peak_velocity": 90
       },
       {
         "m": 110,
         "bar": 173,
         "prior_peak": 0,
-        "sf_peak": 106,
-        "peak_velocity": 112,
-        "response_peak_velocity": 97
+        "sf_peak": 105,
+        "peak_velocity": 109,
+        "response_peak_velocity": 90
       },
       {
         "m": 161,
         "bar": 224,
         "prior_peak": 0,
-        "sf_peak": 97,
-        "peak_velocity": 109,
-        "response_peak_velocity": 94
+        "sf_peak": 94,
+        "peak_velocity": 106,
+        "response_peak_velocity": 93
       },
       {
         "m": 163,
         "bar": 226,
         "prior_peak": 0,
-        "sf_peak": 106,
-        "peak_velocity": 115,
-        "response_peak_velocity": 100
+        "sf_peak": 105,
+        "peak_velocity": 110,
+        "response_peak_velocity": 91
       }
     ],
     "mark_onsets": [
@@ -319,182 +319,182 @@
         "bar": 1,
         "beat": 1.0,
         "mark": "p",
-        "peak": 55
+        "peak": 61
       },
       {
         "m": 2,
         "bar": 2,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 97
+        "peak": 95
       },
       {
         "m": 4,
         "bar": 4,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 97
+        "peak": 93
       },
       {
         "m": 6,
         "bar": 6,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 101
+        "peak": 102
       },
       {
         "m": 7,
         "bar": 7,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 99
+        "peak": 102
       },
       {
         "m": 8,
         "bar": 8,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 105
+        "peak": 104
       },
       {
         "m": 9,
         "bar": 9,
         "beat": 1.0,
         "mark": "f",
-        "peak": 95
+        "peak": 90
       },
       {
         "m": 14,
         "bar": 14,
         "beat": 2.0,
         "mark": "sf",
-        "peak": 92
+        "peak": 101
       },
       {
         "m": 15,
         "bar": 15,
         "beat": 1.0,
         "mark": "p",
-        "peak": 52
+        "peak": 58
       },
       {
         "m": 16,
         "bar": 16,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 99
+        "peak": 94
       },
       {
         "m": 18,
         "bar": 18,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 102
+        "peak": 98
       },
       {
         "m": 21,
         "bar": 21,
         "beat": 1.0,
         "mark": "p",
-        "peak": 68
+        "peak": 65
       },
       {
         "m": 29,
         "bar": 29,
         "beat": 1.0,
         "mark": "sf",
-        "peak": 100
+        "peak": 93
       },
       {
         "m": 29,
         "bar": 29,
         "beat": 3.0,
         "mark": "sf",
-        "peak": 101
+        "peak": 104
       },
       {
         "m": 30,
         "bar": 30,
         "beat": 2.0,
         "mark": "sf",
-        "peak": 96
+        "peak": 93
       },
       {
         "m": 31,
         "bar": 31,
         "beat": 1.0,
         "mark": "sf",
-        "peak": 106
+        "peak": 102
       },
       {
         "m": 31,
         "bar": 31,
         "beat": 3.0,
         "mark": "sf",
-        "peak": 106
+        "peak": 98
       },
       {
         "m": 32,
         "bar": 32,
         "beat": 2.0,
         "mark": "sf",
-        "peak": 108
+        "peak": 106
       },
       {
         "m": 33,
         "bar": 33,
         "beat": 1.0,
         "mark": "ff",
-        "peak": 109
+        "peak": 100
       },
       {
         "m": 33,
         "bar": 33,
         "beat": 3.25,
         "mark": "p",
-        "peak": 54
+        "peak": 42
       },
       {
         "m": 36,
         "bar": 36,
         "beat": 1.0,
         "mark": "p",
-        "peak": 71
+        "peak": 66
       },
       {
         "m": 37,
         "bar": 37,
         "beat": 2.0,
         "mark": "ff",
-        "peak": 101
+        "peak": 98
       },
       {
         "m": 37,
         "bar": 37,
         "beat": 3.25,
         "mark": "p",
-        "peak": 52
+        "peak": 40
       },
       {
         "m": 41,
         "bar": 41,
         "beat": 1.0,
         "mark": "f",
-        "peak": 100
+        "peak": 93
       },
       {
         "m": 41,
         "bar": 41,
         "beat": 3.0,
         "mark": "f",
-        "peak": 107
+        "peak": 104
       },
       {
         "m": 42,
         "bar": 42,
         "beat": 1.0,
         "mark": "f",
-        "peak": 98
+        "peak": 95
       },
       {
         "m": 42,
@@ -515,189 +515,189 @@
         "bar": 49,
         "beat": 1.5,
         "mark": "p",
-        "peak": 59
+        "peak": 63
       },
       {
         "m": 50,
         "bar": 50,
         "beat": 1.5,
         "mark": "f",
-        "peak": 97
+        "peak": 93
       },
       {
         "m": 51,
         "bar": 51,
         "beat": 1.5,
         "mark": "p",
-        "peak": 56
+        "peak": 53
       },
       {
         "m": 52,
         "bar": 52,
         "beat": 1.5,
         "mark": "f",
-        "peak": 100
+        "peak": 97
       },
       {
         "m": 53,
         "bar": 53,
         "beat": 1.5,
         "mark": "p",
-        "peak": 61
+        "peak": 59
       },
       {
         "m": 57,
         "bar": 57,
         "beat": 1.0,
         "mark": "p",
-        "peak": 72
+        "peak": 75
       },
       {
         "m": 65,
         "bar": 65,
         "beat": 1.0,
         "mark": "fp",
-        "peak": 86
+        "peak": 87
       },
       {
         "m": 2,
         "bar": 66,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 100
+        "peak": 98
       },
       {
         "m": 4,
         "bar": 68,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 100
+        "peak": 90
       },
       {
         "m": 6,
         "bar": 70,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 104
+        "peak": 99
       },
       {
         "m": 7,
         "bar": 71,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 104
+        "peak": 100
       },
       {
         "m": 8,
         "bar": 72,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 110
+        "peak": 102
       },
       {
         "m": 9,
         "bar": 73,
         "beat": 1.0,
         "mark": "f",
-        "peak": 97
+        "peak": 93
       },
       {
         "m": 14,
         "bar": 78,
         "beat": 2.0,
         "mark": "sf",
-        "peak": 95
+        "peak": 102
       },
       {
         "m": 15,
         "bar": 79,
         "beat": 1.0,
         "mark": "p",
-        "peak": 56
+        "peak": 57
       },
       {
         "m": 16,
         "bar": 80,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 100
+        "peak": 94
       },
       {
         "m": 18,
         "bar": 82,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 103
+        "peak": 93
       },
       {
         "m": 21,
         "bar": 85,
         "beat": 1.0,
         "mark": "p",
-        "peak": 65
+        "peak": 64
       },
       {
         "m": 29,
         "bar": 93,
         "beat": 1.0,
         "mark": "sf",
-        "peak": 102
+        "peak": 99
       },
       {
         "m": 29,
         "bar": 93,
         "beat": 3.0,
         "mark": "sf",
-        "peak": 103
+        "peak": 110
       },
       {
         "m": 30,
         "bar": 94,
         "beat": 2.0,
         "mark": "sf",
-        "peak": 98
+        "peak": 95
       },
       {
         "m": 31,
         "bar": 95,
         "beat": 1.0,
         "mark": "sf",
-        "peak": 108
+        "peak": 100
       },
       {
         "m": 31,
         "bar": 95,
         "beat": 3.0,
         "mark": "sf",
-        "peak": 108
+        "peak": 96
       },
       {
         "m": 32,
         "bar": 96,
         "beat": 2.0,
         "mark": "sf",
-        "peak": 110
+        "peak": 108
       },
       {
         "m": 33,
         "bar": 97,
         "beat": 1.0,
         "mark": "ff",
-        "peak": 109
+        "peak": 99
       },
       {
         "m": 33,
         "bar": 97,
         "beat": 3.25,
         "mark": "p",
-        "peak": 56
+        "peak": 44
       },
       {
         "m": 36,
         "bar": 100,
         "beat": 1.0,
         "mark": "p",
-        "peak": 69
+        "peak": 64
       },
       {
         "m": 37,
@@ -711,42 +711,42 @@
         "bar": 101,
         "beat": 3.25,
         "mark": "p",
-        "peak": 54
+        "peak": 42
       },
       {
         "m": 41,
         "bar": 105,
         "beat": 1.0,
         "mark": "f",
-        "peak": 103
+        "peak": 95
       },
       {
         "m": 41,
         "bar": 105,
         "beat": 3.0,
         "mark": "f",
-        "peak": 110
+        "peak": 106
       },
       {
         "m": 42,
         "bar": 106,
         "beat": 1.0,
         "mark": "f",
-        "peak": 101
+        "peak": 97
       },
       {
         "m": 42,
         "bar": 106,
         "beat": 3.0,
         "mark": "f",
-        "peak": 90
+        "peak": 89
       },
       {
         "m": 43,
         "bar": 107,
         "beat": 1.5,
         "mark": "p",
-        "peak": 60
+        "peak": 56
       },
       {
         "m": 49,
@@ -760,147 +760,147 @@
         "bar": 114,
         "beat": 1.5,
         "mark": "f",
-        "peak": 99
+        "peak": 94
       },
       {
         "m": 51,
         "bar": 115,
         "beat": 1.5,
         "mark": "p",
-        "peak": 58
+        "peak": 59
       },
       {
         "m": 52,
         "bar": 116,
         "beat": 1.5,
         "mark": "f",
-        "peak": 102
+        "peak": 100
       },
       {
         "m": 53,
         "bar": 117,
         "beat": 1.5,
         "mark": "p",
-        "peak": 63
+        "peak": 60
       },
       {
         "m": 57,
         "bar": 121,
         "beat": 1.0,
         "mark": "p",
-        "peak": 68
+        "peak": 71
       },
       {
         "m": 66,
         "bar": 129,
         "beat": 1.0,
         "mark": "fp",
-        "peak": 86
+        "peak": 91
       },
       {
         "m": 67,
         "bar": 130,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 104
+        "peak": 103
       },
       {
         "m": 69,
         "bar": 132,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 106
+        "peak": 105
       },
       {
         "m": 70,
         "bar": 133,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 105
+        "peak": 103
       },
       {
         "m": 71,
         "bar": 134,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 108
+        "peak": 107
       },
       {
         "m": 72,
         "bar": 135,
         "beat": 2.0,
         "mark": "p",
-        "peak": 73
+        "peak": 77
       },
       {
         "m": 80,
         "bar": 143,
         "beat": 1.0,
         "mark": "fp",
-        "peak": 87
+        "peak": 89
       },
       {
         "m": 84,
         "bar": 147,
         "beat": 1.0,
         "mark": "f",
-        "peak": 89
+        "peak": 87
       },
       {
         "m": 84,
         "bar": 147,
         "beat": 3.0,
         "mark": "sf",
-        "peak": 94
+        "peak": 93
       },
       {
         "m": 86,
         "bar": 149,
         "beat": 1.0,
         "mark": "sf",
-        "peak": 98
+        "peak": 97
       },
       {
         "m": 86,
         "bar": 149,
         "beat": 3.0,
         "mark": "sf",
-        "peak": 98
+        "peak": 96
       },
       {
         "m": 87,
         "bar": 150,
         "beat": 1.0,
         "mark": "sf",
-        "peak": 102
+        "peak": 99
       },
       {
         "m": 87,
         "bar": 150,
         "beat": 3.0,
         "mark": "sf",
-        "peak": 101
+        "peak": 100
       },
       {
         "m": 88,
         "bar": 151,
         "beat": 1.0,
         "mark": "fp",
-        "peak": 99
+        "peak": 94
       },
       {
         "m": 95,
         "bar": 158,
         "beat": 1.0,
         "mark": "p",
-        "peak": 62
+        "peak": 66
       },
       {
         "m": 101,
         "bar": 164,
         "beat": 1.0,
         "mark": "p",
-        "peak": 57
+        "peak": 58
       },
       {
         "m": 102,
@@ -914,7 +914,7 @@
         "bar": 166,
         "beat": 1.25,
         "mark": "fp",
-        "peak": 46
+        "peak": 41
       },
       {
         "m": 104,
@@ -935,296 +935,296 @@
         "bar": 171,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 107
+        "peak": 105
       },
       {
         "m": 109,
         "bar": 172,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 105
+        "peak": 102
       },
       {
         "m": 110,
         "bar": 173,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 112
+        "peak": 109
       },
       {
         "m": 111,
         "bar": 174,
         "beat": 1.0,
         "mark": "f",
-        "peak": 99
+        "peak": 92
       },
       {
         "m": 116,
         "bar": 179,
         "beat": 2.0,
         "mark": "sf",
-        "peak": 95
+        "peak": 107
       },
       {
         "m": 117,
         "bar": 180,
         "beat": 1.0,
         "mark": "p",
-        "peak": 53
+        "peak": 56
       },
       {
         "m": 125,
         "bar": 188,
         "beat": 1.0,
         "mark": "sf",
-        "peak": 101
+        "peak": 98
       },
       {
         "m": 125,
         "bar": 188,
         "beat": 3.0,
         "mark": "sf",
-        "peak": 102
+        "peak": 105
       },
       {
         "m": 126,
         "bar": 189,
         "beat": 2.0,
         "mark": "sf",
-        "peak": 98
+        "peak": 94
       },
       {
         "m": 127,
         "bar": 190,
         "beat": 1.0,
         "mark": "sf",
-        "peak": 103
+        "peak": 99
       },
       {
         "m": 127,
         "bar": 190,
         "beat": 3.0,
         "mark": "sf",
-        "peak": 103
+        "peak": 100
       },
       {
         "m": 128,
         "bar": 191,
         "beat": 2.0,
         "mark": "sf",
-        "peak": 105
+        "peak": 101
       },
       {
         "m": 129,
         "bar": 192,
         "beat": 1.0,
         "mark": "ff",
-        "peak": 104
+        "peak": 100
       },
       {
         "m": 129,
         "bar": 192,
         "beat": 3.25,
         "mark": "p",
-        "peak": 52
+        "peak": 42
       },
       {
         "m": 132,
         "bar": 195,
         "beat": 1.0,
         "mark": "p",
-        "peak": 64
+        "peak": 61
       },
       {
         "m": 133,
         "bar": 196,
         "beat": 2.0,
         "mark": "ff",
-        "peak": 103
+        "peak": 102
       },
       {
         "m": 133,
         "bar": 196,
         "beat": 3.25,
         "mark": "p",
-        "peak": 52
+        "peak": 40
       },
       {
         "m": 136,
         "bar": 199,
         "beat": 1.0,
         "mark": "f",
-        "peak": 104
+        "peak": 96
       },
       {
         "m": 136,
         "bar": 199,
         "beat": 3.0,
         "mark": "f",
-        "peak": 102
+        "peak": 100
       },
       {
         "m": 137,
         "bar": 200,
         "beat": 1.0,
-        "mark": "f",
-        "peak": 101
-      },
-      {
-        "m": 137,
-        "bar": 200,
-        "beat": 3.0,
         "mark": "f",
         "peak": 99
+      },
+      {
+        "m": 137,
+        "bar": 200,
+        "beat": 3.0,
+        "mark": "f",
+        "peak": 100
       },
       {
         "m": 138,
         "bar": 201,
         "beat": 1.5,
         "mark": "p",
-        "peak": 62
+        "peak": 64
       },
       {
         "m": 144,
         "bar": 207,
         "beat": 1.5,
         "mark": "p",
-        "peak": 63
+        "peak": 59
       },
       {
         "m": 145,
         "bar": 208,
         "beat": 1.5,
         "mark": "f",
-        "peak": 100
+        "peak": 94
       },
       {
         "m": 146,
         "bar": 209,
         "beat": 1.5,
         "mark": "p",
-        "peak": 59
+        "peak": 54
       },
       {
         "m": 147,
         "bar": 210,
         "beat": 1.5,
         "mark": "f",
-        "peak": 104
+        "peak": 100
       },
       {
         "m": 148,
         "bar": 211,
         "beat": 1.5,
         "mark": "p",
-        "peak": 67
+        "peak": 63
       },
       {
         "m": 152,
         "bar": 215,
         "beat": 1.0,
         "mark": "p",
-        "peak": 65
+        "peak": 67
       },
       {
         "m": 160,
         "bar": 223,
         "beat": 1.0,
         "mark": "fp",
-        "peak": 87
+        "peak": 96
       },
       {
         "m": 161,
         "bar": 224,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 109
+        "peak": 106
       },
       {
         "m": 163,
         "bar": 226,
         "beat": 4.0,
         "mark": "sf",
-        "peak": 115
+        "peak": 110
       },
       {
         "m": 165,
         "bar": 228,
         "beat": 2.0,
         "mark": "sf",
-        "peak": 109
+        "peak": 103
       },
       {
         "m": 167,
         "bar": 230,
         "beat": 2.0,
         "mark": "sf",
-        "peak": 111
+        "peak": 102
       },
       {
         "m": 168,
         "bar": 231,
         "beat": 1.0,
         "mark": "p",
-        "peak": 58
+        "peak": 57
       },
       {
         "m": 172,
         "bar": 235,
         "beat": 2.0,
         "mark": "p",
-        "peak": 84
+        "peak": 75
       },
       {
         "m": 178,
         "bar": 241,
         "beat": 1.0,
         "mark": "f",
-        "peak": 103
+        "peak": 101
       },
       {
         "m": 180,
         "bar": 243,
         "beat": 1.0,
         "mark": "f",
-        "peak": 105
+        "peak": 104
       },
       {
         "m": 182,
         "bar": 245,
         "beat": 1.0,
         "mark": "f",
-        "peak": 109
+        "peak": 104
       },
       {
         "m": 191,
         "bar": 257,
         "beat": 1.0,
         "mark": "p",
-        "peak": 60
+        "peak": 54
       },
       {
         "m": 197,
         "bar": 263,
         "beat": 1.0,
         "mark": "f",
-        "peak": 92
+        "peak": 86
       },
       {
         "m": 198,
         "bar": 264,
         "beat": 1.0,
         "mark": "sf",
-        "peak": 105
+        "peak": 100
       },
       {
         "m": 200,
         "bar": 266,
         "beat": 3.0,
         "mark": "ff",
-        "peak": 108
+        "peak": 109
       }
     ]
   },
-  "score_sha256": "cc38d309a69550d0d62bbbcffbaa7be61d5055054f888f42f823d22731bcb08f"
+  "score_sha256": "7dc3740c30fa3c390bca85ce04cc2760aa67dce6c0a20abf054b6a4e570247b5"
 }

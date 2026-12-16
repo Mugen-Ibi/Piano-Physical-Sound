@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <iostream>
 #include <chrono>
+#include <memory>
 #include <thread>
 #include <string>
 #include <cmath>
@@ -44,9 +45,40 @@ void report(piano::Host& host, int voices, double cpu) {
     expect(s.callbacks > 20 && s.drops == 0 && s.peak > 0 && s.peak < 1 && s.nonFinite == 0,
            "Invalid output statistics");
 }
+
+// Exercise the same transport as Piano.exe, at actual wall-clock speed.
+// Opt in manually: the test needs a WASAPI endpoint and can take minutes.
+void replay(const std::filesystem::path& path) {
+    auto score = std::make_shared<piano::Score>(piano::loadScore(path));
+    auto last = std::find_if(score->events.rbegin(), score->events.rend(),
+                             [](const piano::Event& e) { return e.type == 1; });
+    expect(last != score->events.rend(), "No notes to replay");
+    piano::Host host;
+    host.start({}, true, true);
+    auto start = std::chrono::steady_clock::now();
+    auto elapsed = [&] { return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count(); };
+    const auto cpu = processTime();
+    host.playSnapshot(score);
+    while (host.playing()) {
+        expect(elapsed() < score->duration + 15, "Transport timeout");
+        std::this_thread::sleep_for(50ms);
+    }
+    const auto stats = host.stats();
+    std::cout << "{\"events_in_score\":" << score->events.size() << ",\"position_s\":" << host.position()
+              << ",\"last_pitch\":" << stats.lastPitch << "}" << std::endl;
+    report(host, 0, (processTime() - cpu) / elapsed());
+    expect(host.position() >= score->duration + 4 && stats.lastPitch == last->a, "Playback ended prematurely");
+    expect(!stats.overruns && !stats.gaps && !stats.empty, "Real-time playback interruption");
+    host.stop();
+}
 } // namespace
 
 int main(int argc, char** argv) try {
+    if (argc > 1 && std::string(argv[1]) == "--replay") {
+        expect(argc == 3, "Usage: host_test --replay score.piano");
+        replay(argv[2]);
+        return 0;
+    }
     bool standard = argc > 1 && std::string(argv[1]) == "--standard";
     bool soak = argc > 1 && std::string(argv[1]) == "--soak";
     bool hall = argc > 1 && std::string(argv[1]) == "--hall";
