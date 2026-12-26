@@ -1,0 +1,104 @@
+{
+  "stage": "Windows host and desktop repair",
+  "date_utc": "2026-12-26",
+  "source": "9fe6d1367892accdaf8111b150e4c741aba7ec9d",
+  "build": "Windows x64 Release MSVC 19.52.37032, Windows SDK 10.0.26100.0",
+  "old_reproducer": {
+    "path": "artifacts/architecture/apps/review/build/Release/before.exe",
+    "sha256": "304be75f4bc52b1abe18c4cca7a002dd3d6022faf85d1c9c0d17af267ac5b739",
+    "initial": 32,
+    "refills": 64,
+    "old_latest_generation": 96,
+    "stale_controls": [
+      "NoteSlider",
+      "NoteValue",
+      "Preview",
+      "PlaySelection"
+    ]
+  },
+  "ctest": {
+    "passes": {
+      "host_queue": 100,
+      "layout": 100
+    },
+    "expected_latest_generations": [
+      32,
+      64,
+      96
+    ],
+    "concurrent_commands_per_run": 8192,
+    "concurrent_panic_interval": 17,
+    "edit_controls": 11
+  },
+  "auxiliary_input": {
+    "hidden_window": [
+      1180,
+      710
+    ],
+    "synthetic_running": true,
+    "transitions": [
+      "close",
+      "replace and immediately enter edit mode",
+      "exit edit mode"
+    ],
+    "ignored_delayed_mouse_down": 12,
+    "preserved_edit_after_save_completion": true
+  },
+  "auxiliary_apply_inputs": {
+    "host_h_access_override": "Expose State in local copy for instrumentation only",
+    "rate": 48000,
+    "held_keys": [
+      48,
+      52,
+      55
+    ],
+    "warmup_per_case": 128,
+    "runs_per_case": 4096,
+    "cpp_allocations": 0,
+    "cpp_releases": 0,
+    "p99": "nearest rank",
+    "clock": "steady_clock",
+    "scope": "Serial calls to State::applyInputs only; no rendering, driver, scheduler or deadline test. One exploratory run, not CPU isolated.",
+    "results": [
+      {
+        "count": 1,
+        "panic": 0,
+        "median_us": 1.1,
+        "p99_us": 1.9,
+        "max_us": 17.6
+      },
+      {
+        "count": 32,
+        "panic": 0,
+        "median_us": 1.5,
+        "p99_us": 2.6,
+        "max_us": 10.5
+      },
+      {
+        "count": 32,
+        "panic": 1,
+        "median_us": 8.4,
+        "p99_us": 23.0,
+        "max_us": 160.6
+      }
+    ]
+  },
+  "device_opened": false,
+  "artifact_root": "artifacts/architecture/apps/fix",
+  "local_only_sha256": {
+    "Release/Piano.exe": "c300ddce9c22523f99167e21ead93bb4012ce39e0eb492f391b235a9e86ac654",
+    "Release/layout_test.exe": "0844e63cea0cac2070ad455633b78e30c7a8ee0c2427101528a1b8bb33deb31d",
+    "Release/host_test.exe": "0a95224d6d04828270f9ef03e4020633f7ca0b380bea68b2c41a44098787a861",
+    "app-build.log": "9e3fcad7b1d276e9a6dea8a41cb875c25085c67f01939ddbd0d0e0566a75c15e",
+    "repeat.log": "8d291ca256dad74013f3a2157a85f7cab94f70086d5469b8090b47a48812bd09",
+    "probe/probe.cpp": "3ccb7c2e214ca80dc6bf12d28b5348928a15291455703023f0525c4d448f6ef9",
+    "probe/windows/host.h": "4ceee2b2c339e6c342f9b93d951fc29f54e39749b9f40c87e2b4cbd4b976f061",
+    "probe/counter.inc": "70757e6c584f3ad29f5afed6c32638e31f3f32bc85b37f906e37cf4ee3c2d456",
+    "probe/input.cpp": "7ff6ca1dc4d2aac6a42730794cb62831f39a1900025311800116c07a999ae7e7",
+    "probe/CMakeLists.txt": "37a7216862fcf4f4b31feda953e497d3d019536ad7e3aeb7f5b59e99fa3b410d",
+    "probe/bin/Release/probe.exe": "386d007f237e78b97739f10337022f44be0989c95a8c1850b46e6d9a08854061",
+    "probe/bin/Release/input.exe": "6ff3aee6b29b0a1d9b58a75ea0e4d998ac1d07ff2410a6df3e5f069b22e487de",
+    "probe/input.log": "150986d83ac8d2d082d88009950f42dc2b7c9726dd6c013a345484198f1a008e",
+    "probe/results.jsonl": "a30f264eae64a106459259bb233575a8e3daafd9ea00f9f5fd6949d435dbccdf"
+  }
+}
