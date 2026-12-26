@@ -14,10 +14,7 @@ namespace {
 // No per-sample dispatch. Key owns the full contact and modal state
 // of one course. Only damper commands and bridge output cross courses.
 struct Key {
-    Axial axial;
     float pendingAxial{};
-    std::array<float, 128> speeds{};
-    std::array<Group, 96 / lanes> g{};
     int count{}, strings{}, midi{};
     HammerDesign felt{};
     float dt{}, dtInvMass{}, pan{}, dampRate{}, contactGain{};
@@ -38,6 +35,11 @@ struct Key {
     Damper *damperState{};
     float targetTransmission{};
     bool tracking{};
+    // Scalar recurrence state precedes the modal bank. Keep the launch
+    // table, read only at strike time, after the streaming data.
+    Axial axial;
+    std::array<Group, 96 / lanes> g{};
+    std::array<float, 128> speeds{};
 
     void init(int k, float rate) {
         const auto scale = scaleAt(k);
@@ -255,7 +257,13 @@ struct Key {
         }
         return force;
     }
-    template <int S, bool impact, bool open = false> ATELIER_FORCE_INLINE float step(float damper, float &load, float &upper) {
+    // Extra amplitude loss from the hammer can outlast the contact even
+    // with full damper clearance. It still affects both polarizations.
+    enum class Loss { general, blowOnly, none };
+    template <int S, bool impact, Loss loss = Loss::general>
+    ATELIER_FORCE_INLINE float step(float damper, float &load, float &upper) {
+        constexpr bool open = loss == Loss::none;
+        constexpr bool lifted = loss != Loss::general;
         const float push = impact ? hammer<S>() : 0.f;
         if constexpr (impact) {
             load += push * contactGain;
@@ -306,7 +314,7 @@ struct Key {
                 tv = j == 0 ? nv[j] : add(tv, nv[j]);
             }
             V leakX = mul(tx, z.commonLoss), leakV = mul(tv, z.commonLoss);
-            V damp = open ? freeDecay : sub(freeDecay, mul(splat(pedalLoss), z.felt));
+            V damp = lifted ? freeDecay : sub(freeDecay, mul(splat(pedalLoss), z.felt));
             for (int j = 0; j < S; ++j) {
                 z.x[j] = open ? sub(nx[j], leakX) : mul(damp, sub(nx[j], leakX));
                 z.v[j] = open ? sub(nv[j], leakV) : mul(damp, sub(nv[j], leakV));
@@ -316,7 +324,7 @@ struct Key {
                 v = add(v, impulse);
             V h = add(mul(z.hc, z.hx), mul(z.hs, v));
             V hv = sub(mul(z.hc, v), mul(z.hs, z.hx));
-            V slide = open ? freeDecay : sub(freeDecay, mul(splat(slideLoss), z.felt));
+            V slide = lifted ? freeDecay : sub(freeDecay, mul(splat(slideLoss), z.felt));
             z.hv = open ? hv : mul(slide, hv);
             z.hx = open ? h : mul(slide, h);
             if constexpr (impact) {
@@ -372,35 +380,64 @@ struct Key {
         bridgeDrive = sum(drive) + separate;
         return sum(out) + separate;
     }
-    template <int S> void run(float *l, float *r, int frames, const float *lift, float *bass, float *longBridge,
-                             BridgeField &field) {
-        const bool supported = damperState->raised();
+    ATELIER_FORCE_INLINE void mixOne(float *l, float *r, float *bass, float *longBridge, BridgeField &field,
+                              int i, float a, float stereo, float drive) const {
         const float position = 2 * bassShare - 1;
-        for (int i = 0; i < frames; ++i) {
-            // Key and rail independently support the damper. On release it
-            // falls onto whichever support is higher. No reset on repedal.
-            float gap = std::max(damperHeight(liftFromKey, fallStep, supported), lift[i]);
-            updateFoot(gap, dampRate, motion, excursionScale, dt, pedalLoss, slideLoss);
-            float loss = pedalLoss + extraLoss;
-            extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;
-            float a = contact ? step<S, true>(loss, field.contact[i], field.upper[i])
-                              : (loss == 0 ? step<S, false, true>(0, field.contact[i], field.upper[i])
-                                           : step<S, false>(loss, field.contact[i], field.upper[i]));
-            float travel = std::abs(simd::get(g[0].x[S-1], 0)) + .5f * std::abs(simd::get(g[0].x[S-1], 1));
-            motion += (travel - motion) * (90 * dt);
-            l[i] += a * (1 - pan) + across;
-            r[i] += a * (1 + pan) - across;
-            bass[i] += bridgeDrive * bassShare;
-            longBridge[i] += bridgeDrive * (1 - bassShare);
-            // Project the motion at the source, before dispersion on the
-            // path to the listener. No room or passive signal feeds back.
-            const float load = .70f * a + .30f * bridgeDrive;
-            field.common[i] += load;
-            field.contrast[i] += position * load;
-            field.local[midi - 21][i] = load;
-            quiet = std::abs(a) + std::abs(across) < .0000005f ? quiet + dt : 0;
-            if (--life <= 0 || quiet > .12f)
-                break;
+        l[i] += a * (1 - pan) + stereo;
+        r[i] += a * (1 + pan) - stereo;
+        bass[i] += drive * bassShare;
+        longBridge[i] += drive * (1 - bassShare);
+        // Project the motion at the source, before dispersion on the
+        // path to the listener. No room or passive signal feeds back.
+        const float load = .70f * a + .30f * drive;
+        field.common[i] += load;
+        field.contrast[i] += position * load;
+        field.local[midi - 21][i] = load;
+    }
+#ifdef ATELIER_WIDE
+    // Keep the key order of all sums. Within this key only, eight independent
+    // sample positions can be projected together after the recurrence.
+    struct Output {
+        alignas(32) float tone[BridgeField::frames], stereo[BridgeField::frames], drive[BridgeField::frames];
+    };
+    void mixBlock(float *l, float *r, float *bass, float *longBridge, BridgeField &field,
+                  const Output &z, int n) const {
+        const float position = 2 * bassShare - 1;
+        int i = 0;
+        for (; i + lanes <= n; i += lanes) {
+            auto accumulate = [i](float *dst, V value) {
+                _mm256_storeu_ps(dst + i, add(_mm256_loadu_ps(dst + i), value));
+            };
+            V a = _mm256_load_ps(z.tone + i);
+            V stereo = _mm256_load_ps(z.stereo + i);
+            V drive = _mm256_load_ps(z.drive + i);
+            accumulate(l, add(mul(a, splat(1 - pan)), stereo));
+            accumulate(r, sub(mul(a, splat(1 + pan)), stereo));
+            accumulate(bass, mul(drive, splat(bassShare)));
+            accumulate(longBridge, mul(drive, splat(1 - bassShare)));
+            V load = add(mul(splat(.70f), a), mul(splat(.30f), drive));
+            accumulate(field.common.data(), load);
+            accumulate(field.contrast.data(), mul(splat(position), load));
+            _mm256_storeu_ps(field.local[midi - 21].data() + i, load);
+        }
+        for (; i < n; ++i)
+            mixOne(l, r, bass, longBridge, field, i, z.tone[i], z.stereo[i], z.drive[i]);
+    }
+#endif
+    enum class Rail { full, partial, other };
+    template <int S>
+    void run(float *l, float *r, int frames, const float *lift, float *bass, float *longBridge,
+             BridgeField &field, Rail rail = Rail::other) {
+        // With continuous full clearance both target losses are zero.
+        // Wait until the smoothed losses have actually reached zero.
+        const bool clear = rail == Rail::full || (rail == Rail::partial && damperState->raised());
+        if (lanes == 8 && clear && !contact && pedalLoss == 0 && slideLoss == 0) {
+            if (extraLoss == 0)
+                render<S, Loss::none>(l, r, frames, lift, bass, longBridge, field);
+            else
+                render<S, Loss::blowOnly>(l, r, frames, lift, bass, longBridge, field);
+        } else {
+            render<S, Loss::general>(l, r, frames, lift, bass, longBridge, field);
         }
         if (life <= 0 || quiet > .12f) {
             axial.clear();
@@ -413,6 +450,53 @@ struct Key {
             }
             life = 0;
         }
+    }
+
+    template <int S, Loss phase>
+    void render(float *l, float *r, int frames, const float *lift, float *bass, float *longBridge,
+                BridgeField &field) {
+        const bool supported = damperState->raised();
+#ifdef ATELIER_WIDE
+        Output z;
+        int end = 0;
+#endif
+        for (int i = 0; i < frames; ++i) {
+            float a;
+            if constexpr (phase == Loss::general) {
+                // Key and rail independently support the damper. On release it
+                // falls onto whichever support is higher. No reset on repedal.
+                float gap = std::max(damperHeight(liftFromKey, fallStep, supported), lift[i]);
+                updateFoot(gap, dampRate, motion, excursionScale, dt, pedalLoss, slideLoss);
+                float loss = pedalLoss + extraLoss;
+                extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;
+                a = contact ? step<S, true>(loss, field.contact[i], field.upper[i])
+                            : (loss == 0 ? step<S, false, Loss::none>(0, field.contact[i], field.upper[i])
+                                         : step<S, false>(loss, field.contact[i], field.upper[i]));
+            } else {
+                // The key can still be falling towards the raised rail.
+                damperHeight(liftFromKey, fallStep, supported);
+                const float loss = extraLoss;
+                if constexpr (phase == Loss::blowOnly)
+                    extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;
+                a = step<S, false, phase>(loss, field.contact[i], field.upper[i]);
+            }
+            float travel = std::abs(simd::get(g[0].x[S - 1], 0)) + .5f * std::abs(simd::get(g[0].x[S - 1], 1));
+            motion += (travel - motion) * (90 * dt);
+#ifdef ATELIER_WIDE
+            z.tone[i] = a;
+            z.stereo[i] = across;
+            z.drive[i] = bridgeDrive;
+            end = i + 1;
+#else
+            mixOne(l, r, bass, longBridge, field, i, a, across, bridgeDrive);
+#endif
+            quiet = std::abs(a) + std::abs(across) < .0000005f ? quiet + dt : 0;
+            if (--life <= 0 || quiet > .12f)
+                break;
+        }
+#ifdef ATELIER_WIDE
+        mixBlock(l, r, bass, longBridge, field, z, end);
+#endif
     }
 };
 
@@ -456,6 +540,20 @@ struct Bank final : Strings {
     }
     void block(float *l, float *r, int n, const float *lift, float *bass, float *longBridge) override {
         bridge.reset(n);
+        auto rail = Key::Rail::other;
+#ifdef ATELIER_WIDE
+        // Check full clearance once per block. For out-of-range heights
+        // retain the ordinary per-sample maximum even on supported keys.
+        rail = Key::Rail::full;
+        for (int i = 0; i < n; ++i) {
+            if (!(lift[i] >= 0 && lift[i] <= 1)) {
+                rail = Key::Rail::other;
+                break;
+            }
+            if (lift[i] != 1)
+                rail = Key::Rail::partial;
+        }
+#endif
         for (auto &key : keys) {
             // At this point only single and double courses have accumulated.
             // Process the tail even when every bass key has gone quiet.
@@ -464,13 +562,13 @@ struct Bank final : Strings {
             if (key.life > 0) {
                 switch (key.strings) {
                 case 1:
-                    key.run<1>(l, r, n, lift, bass, longBridge, bridge);
+                    key.run<1>(l, r, n, lift, bass, longBridge, bridge, rail);
                     break;
                 case 2:
-                    key.run<2>(l, r, n, lift, bass, longBridge, bridge);
+                    key.run<2>(l, r, n, lift, bass, longBridge, bridge, rail);
                     break;
                 default:
-                    key.run<3>(l, r, n, lift, bass, longBridge, bridge);
+                    key.run<3>(l, r, n, lift, bass, longBridge, bridge, rail);
                     break;
                 }
             }

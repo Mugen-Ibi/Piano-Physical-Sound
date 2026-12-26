@@ -7,9 +7,9 @@ namespace {
 struct Group {
     V x[3], v[3], hx, hv;
     V c[3], s[3], hc, hs;
-    V commonLoss, pickup, hPickup, side, felt;
+    V commonLoss, pickup, hPickup, side, felt, bridgeRatio;
     V impulse, shape, hProjection;
-    V contactBand, basePickup, baseSide, baseHPickup, bridgeRatio;
+    V contactBand, basePickup, baseSide, baseHPickup;
     V tint, startTint, residual;
     V pulseX, pulseV;
 };
