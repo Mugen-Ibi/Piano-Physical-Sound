@@ -75,6 +75,24 @@ inline float sum(V v) {
     return _mm_cvtss_f32(_mm_add_ss(x, _mm_shuffle_ps(x, x, 1)));
 }
 #endif
+// The hammer feeds its result back to the strings. Accumulate its
+// projections in eight fixed partial groups even on the four-lane path,
+// to keep the contact calculation consistent across repeated strikes.
+struct ContactSum {
+    V low{}, high{};
+    void accumulate(int group, V first, V second) {
+        if (lanes == 4 && (group & 1))
+            high = add(add(high, first), second);
+        else
+            low = add(add(low, first), second);
+    }
+};
+inline float sum(const ContactSum &x) {
+    if constexpr (lanes == 4)
+        return sum(add(x.low, x.high));
+    else
+        return sum(x.low);
+}
 // Smooth residual board mobility on a 1/6 octave grid starting at C1.
 // The same curve applies to every partial of every string.
 float mobility(float hz) {
@@ -708,7 +726,7 @@ struct Key {
             projectionNorm += weight * weight;
             compliance += (weight * weight - 1) * normalCompliance[j];
         }
-        V y = zero();
+        ContactSum y;
         // Approximate velocity-dependent upper-partial transmission without
         // changing the hammer's effective mass. Smooth changes on restrikes.
         float pp = curve(midi, {-.05f, .09f, -.33f, -1.14f, -1.68f, -.57f, .35f, 0.f, 0.f});
@@ -754,8 +772,7 @@ struct Key {
             V q = mul(g[i].x[0], splat(contactWeight[0]));
             for (int j = 1; j < strings; ++j)
                 q = add(q, mul(g[i].x[j], splat(contactWeight[j])));
-            y = add(y, mul(q, g[i].shape));
-            y = add(y, mul(g[i].hx, g[i].hProjection));
+            y.accumulate(i, mul(q, g[i].shape), mul(g[i].hx, g[i].hProjection));
         }
         xh = sum(y) + bShape * bx;
         retreat = 0;
@@ -790,7 +807,8 @@ struct Key {
     // bridge loss cannot increase the modal two-norm. Cauchy-Schwarz gives
     // a conservative upper bound on every future contact-point excursion.
     template <int S> float reach() const {
-        V total = zero(), sign = splat(-0.f);
+        ContactSum total;
+        V sign = splat(-0.f);
         auto square = [](V x) { return mul(x, x); };
         for (int i = 0; i < count; ++i) {
             const auto &z = g[i];
@@ -799,23 +817,21 @@ struct Key {
                 e = add(e, add(square(z.x[j]), square(z.v[j])));
             V a = root(mul(e, splat(projectionNorm)));
             V h = root(add(square(z.hx), square(z.hv)));
-            total = add(total, mul(a, clearMask(sign, z.shape)));
-            total = add(total, mul(h, clearMask(sign, z.hProjection)));
+            total.accumulate(i, mul(a, clearMask(sign, z.shape)), mul(h, clearMask(sign, z.hProjection)));
         }
         return 1.e-7f + 1.001f * (sum(total) + std::abs(bShape) * std::sqrt(bx * bx + bv * bv));
     }
     // Eliminate the linear string modes before solving the unilateral contact.
     // For an impulse F*dt, next compression is freeCompression - compliance*F.
     template <int S> float hammer() {
-        V projection = zero();
+        ContactSum projection;
         for (int i = 0; i < count; ++i) {
             const auto &z = g[i];
             V q = zero();
             for (int j = 0; j < S; ++j)
                 q = add(q, mul(splat(contactWeight[j]), add(mul(z.c[j], z.x[j]), mul(z.s[j], z.v[j]))));
-            projection = add(projection, mul(q, z.shape));
             V h = add(mul(z.hc, z.hx), mul(z.hs, z.hv));
-            projection = add(projection, mul(h, z.hProjection));
+            projection.accumulate(i, mul(q, z.shape), mul(h, z.hProjection));
         }
         float freeCompression = xh + dt * vh - sum(projection) - (bc * bx + bs * bv) * bShape;
         float midpoint = .5f * (freeCompression + compression);
@@ -872,7 +888,8 @@ struct Key {
             }
         }
         V force = splat(push);
-        V out = zero(), y = out, lateral = out, drive = out;
+        V out = zero(), lateral = out, drive = out;
+        ContactSum y;
         V freeDecay = splat(1 - (damper - pedalLoss));
         for (int i = 0; i < count; ++i) {
             Group &z = g[i];
@@ -926,8 +943,7 @@ struct Key {
                 V projected = mul(nx[0], splat(contactWeight[0]));
                 for (int j = 1; j < S; ++j)
                     projected = add(projected, mul(nx[j], splat(contactWeight[j])));
-                y = add(y, mul(projected, z.shape));
-                y = add(y, mul(h, z.hProjection));
+                y.accumulate(i, mul(projected, z.shape), mul(h, z.hProjection));
             }
             if (i < axial.groups)
                 axial.capture<S>(i, tx, tv, h, hv);

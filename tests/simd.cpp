@@ -37,6 +37,13 @@ int main() {
                 // exactly when excluded from the common drive.
                 if (x.common != x.local[key] || y.common != y.local[key])
                     return 1;
+                // A small discrepancy in this feedback path can turn
+                // into a different sequence of contacts on a restrike.
+                if (x.contact != y.contact) {
+                    std::cerr << "contact projection mismatch, MIDI " << key + 21
+                              << ", rate " << rate << ", frame " << j << '\n';
+                    return 1;
+                }
                 const float *u[] = {x.common.data(), x.contrast.data(), x.contact.data()};
                 const float *v[] = {y.common.data(), y.contrast.data(), y.contact.data()};
                 for (int k = 0; k < 3; ++k)
