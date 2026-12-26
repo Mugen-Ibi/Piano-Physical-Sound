@@ -114,3 +114,13 @@ $mem = 'artifacts/experiments/P1-mem-dev/output/ensemble.json'
 & $py artifacts/recovery/f32ccf6/source/tools/ensemble.py $cli $cli --split dev --out artifacts/old-dev.json
 & $py -m research.verify artifacts/old-dev.json $mem --old-ensemble candidate
 ~~~
+
+## 2件の記録を対照する
+
+`python -m research.compare <control-id> <trial-id> <new-json>` は測定時の台帳と結果のハッシュを確認してから比較する。例えば同じ dev で room のみを変えた演奏の指標差を調べられる。旧版と異なる指標・測定方法・分割、異なる演算幅、異なるエンコーディングはこの比較器では混在させない。処置によるパラメーター差やバージョン差は採否を判断する人が両方の記録で確認する。
+
+- field と maps は従来の比較処理をそのまま呼び出し、再標本化単位と乱数シードを保持する。
+- paired は速度ごとの全鍵、録音の一致、開放条件の組、窓と背景マスクを確認する。各指標の3数値は順に対照、処置、処置から対照を引いた差。
+- ensemble の summary は旧比較器の出力を使い、by_id は区間ごとの対照値と処置値の組を返す。10区間から未知の演奏や楽器への等価性を推論しない。
+
+本体内の異なる計測経路で**同一の信号が出るか**を調べる場合は research.verify を使う。比較器の一致を評価基準そのものの妥当性の根拠にはしない。
