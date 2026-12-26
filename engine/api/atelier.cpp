@@ -1,11 +1,11 @@
 #include "atelier/atelier.h"
 #include "atelier/piano.h"
 #include "parameters/controls.h"
-#include <cmath>
 #include <cstddef>
 #include <new>
 
 using piano::Backend;
+using piano::parameters::encoding;
 using piano::parameters::lookup;
 static_assert(sizeof(atelier_event) == 16 && sizeof(atelier_config) == 16);
 static_assert(sizeof(atelier_state) == 56 && offsetof(atelier_state, frames) == 40);
@@ -27,7 +27,8 @@ bool controller(uint32_t id) noexcept {
     return id == 64 || id == 66 || id == 67 || id == 120 || id == 121 || id == 123;
 }
 bool midiValue(float v) noexcept {
-    return std::isfinite(v) && v >= 0 && v <= 127 && float(int(v)) == v;
+    const auto bits = encoding(v);
+    return !bits || (bits >= encoding(1.f) && bits <= encoding(127.f) && float(int(v)) == v);
 }
 
 atelier_status validate(const atelier_event &event) noexcept {
@@ -39,7 +40,7 @@ atelier_status validate(const atelier_event &event) noexcept {
             return ATELIER_OK;
         break;
     case ATELIER_NOTE_OFF:
-        if (id >= 21 && id <= 108 && v == 0)
+        if (id >= 21 && id <= 108 && encoding(v) == 0)
             return ATELIER_OK;
         break;
     case ATELIER_CONTROL:
