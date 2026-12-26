@@ -1,0 +1,5248 @@
+{
+  "baseline": "c7eb5dbc2567f8a825f6bf316921d5b784af3ec7",
+  "date_utc": "2026-12-26",
+  "platform": "Windows x64, Ryzen 7 260, MSVC 19.52.37032, Release, Windows SDK 10.0.26100.0, Python 3.13.14",
+  "patch_from_c7eb5db": "--- a/src/piano.cpp\n+++ b/src/piano.cpp\n@@ -313,6 +313,39 @@\n         return _mm_sub_ps(ring.next(), rise.next());\n     }\n };\n+// Key position is fixed throughout a performance. Keep the projections\n+// separate from velocity and accumulated motion to preserve rounding.\n+struct ImpactDirection {\n+    V x, v;\n+    void init(int first, int k) {\n+        for (int i = 0; i < 4; ++i) {\n+            int j = first + i + 1;\n+            float at = .087f * j * (k - 74) + 1.31f * j * j;\n+            x.m128_f32[i] = std::sin(at);\n+            v.m128_f32[i] = std::cos(at);\n+        }\n+    }\n+};\n+struct KeyProjection {\n+    V action[3], frame[8];\n+    float kick, kickExponent, flex, flexExponent, tail, tailExponent, actionGain, frameGain;\n+    void init(int k) {\n+        for (int i = 0; i < 12; ++i)\n+            action[i / 4].m128_f32[i % 4] = std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1));\n+        const float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;\n+        for (int j = 0; j < 32; ++j)\n+            frame[j / 4].m128_f32[j % 4] = std::sin(at * (j + 1) + .97f * j * j);\n+        kick = curve(k, {.0002f, .00028f, .00053f, .00158f, .0021f, .0041f, .0062f, .0115f, .015f});\n+        kickExponent = .82f - .085f * unit((k - 94.f) / 14.f);\n+        flex = curve(k, {.00013f, .00027f, .00038f, .00047f, .0006f, .00088f, .00138f, .00261f, .00284f});\n+        flexExponent = .8f - .30f * unit((k - 93.f) / 10.f);\n+        tail = curve(k, {.00024f, .00039f, .000255f, .00021f, .00020f, .00041f, .00255f, .00392f, .00408f});\n+        tailExponent = 1.13f - .35f * unit((k - 78.f) / 15.f);\n+        const float highWire = ease((k - 85.f) / 16.f);\n+        actionGain = 1 - .79f * highWire;\n+        frameGain = 1 - .85f * highWire;\n+    }\n+};\n // Short treble impact radiated by the action and adjacent board.\n // Two rotations in opposition let each band build up over several ms.\n struct Impact {\n@@ -323,16 +356,13 @@\n         ring.tune(i, f, dt, loss, weight, side);\n         rise.tune(i, f, dt, loss * 4.f, weight, side);\n     }\n-    void excite(int first, int k, float kick) {\n-        for (int i = 0; i < 4; ++i) {\n-            int j = first + i + 1;\n-            float at = .087f * j * (k - 74) + 1.31f * j * j;\n-            float x = kick * std::sin(at), v = kick * std::cos(at);\n-            ring.x.m128_f32[i] += x;\n-            rise.x.m128_f32[i] += x;\n-            ring.v.m128_f32[i] += v;\n-            rise.v.m128_f32[i] += v;\n-        }\n+    void excite(const ImpactDirection &direction, float kick) {\n+        const V x = _mm_mul_ps(_mm_set1_ps(kick), direction.x);\n+        const V v = _mm_mul_ps(_mm_set1_ps(kick), direction.v);\n+        ring.x = _mm_add_ps(ring.x, x);\n+        rise.x = _mm_add_ps(rise.x, x);\n+        ring.v = _mm_add_ps(ring.v, v);\n+        rise.v = _mm_add_ps(rise.v, v);\n     }\n };\n // A common long-wavelength pressure and a more directional upper field.\n@@ -416,9 +446,20 @@\n     float returnKick{}, returnThump{};\n     unsigned rng = 12345;\n     Params params;\n+    KeyProjection projection[88];\n+    static constexpr int firstImpact = 77;\n+    ImpactDirection direction[109 - firstImpact][4];\n+    V landingBand[5];\n     explicit Model(int rate)\n         : strings(IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) ? makeAVX(rate) : makeSSE(rate)),\n           pickup(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000), dt(1.f / rate) {\n+        for (int k = 21; k <= 108; ++k)\n+            projection[k - 21].init(k);\n+        for (int k = firstImpact; k <= 108; ++k)\n+            for (int group = 0; group < 4; ++group)\n+                direction[k - firstImpact][group].init(4 * group, k);\n+        for (int j = 4; j < 24; ++j)\n+            landingBand[j / 4 - 1].m128_f32[j % 4] = .62f / (1 + .034f * (j - 7) * (j - 7));\n         diffuse[0].tune(138, rate);\n         diffuse[1].tune(228, rate);\n         diffuse[2].tune(297, rate);\n@@ -534,11 +575,10 @@\n         if (back != 0) {\n             // Finite contact with the back-rail felt excites low frame\n             // modes. Use the same key-position projection as at key-down.\n-            const float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;\n-            for (int j = 4; j < 24; ++j) {\n-                const float direction = std::sin(at * (j + 1) + .97f * j * j);\n-                const float band = .62f / (1 + .034f * (j - 7) * (j - 7));\n-                frame[j / 4].x.m128_f32[j % 4] += back * direction * band;\n+            const auto &key = projection[k - 21];\n+            for (int i = 1; i < 6; ++i) {\n+                const V x = _mm_mul_ps(_mm_set1_ps(back), key.frame[i]);\n+                frame[i].x = _mm_add_ps(frame[i].x, _mm_mul_ps(x, landingBand[i - 1]));\n             }\n         }\n     }\n@@ -760,36 +800,36 @@\n     // No key-return sensor in the score. Estimate the released action's\n     // energy from this key's attack, independent of subsequent chord tones.\n     m->releaseStrength[k - 21] = Keybed::pulseFloor + .00172f * std::sqrt(unit(speed / 4.2f));\n-    const float kick = curve(k, {.0002f, .00028f, .00053f, .00158f, .0021f, .0041f, .0062f, .0115f, .015f}) *\n-                       std::pow(speed, .82f - .085f * unit((k - 94.f) / 14.f));\n-    const float highWire = ease((k - 85.f) / 16.f);\n-    if (k > 80) {\n-        const float impulse = .2f * std::pow(speed * .25f, 1.36f) * ease((k - 80.f) / 13.f) *\n-                              (1 - .45f * ease((k - 98.f) / 9.f));\n-        m->impact[0].excite(0, k, impulse);\n-        m->impact[1].excite(4, k, impulse);\n-        if (k > 87)\n-            m->impact[2].excite(8, k, .0045f * speed * ease((k - 87.f) / 16.f));\n-    }\n-    if (k > 76) {\n+    const auto &key = m->projection[k - 21];\n+    const float kick = key.kick * std::pow(speed, key.kickExponent);\n+    if (k >= Model::firstImpact) {\n+        const auto &direction = m->direction[k - Model::firstImpact];\n+        if (k > 80) {\n+            const float impulse = .2f * std::pow(speed * .25f, 1.36f) * ease((k - 80.f) / 13.f) *\n+                                  (1 - .45f * ease((k - 98.f) / 9.f));\n+            m->impact[0].excite(direction[0], impulse);\n+            m->impact[1].excite(direction[1], impulse);\n+            if (k > 87)\n+                m->impact[2].excite(direction[2], .0045f * speed * ease((k - 87.f) / 16.f));\n+        }\n         const float drive = std::pow(speed * .25f, 1.18f) * (.085f * ease((k - 76.f) / 18.f));\n-        m->impact[3].excite(12, k, drive);\n+        m->impact[3].excite(direction[3], drive);\n         // More than 30 time constants of the slowest mode.\n         m->impactFrames = int(2.f / m->dt);\n     }\n-    for (int i = 0; i < 12; ++i) {\n-        float direction = std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1));\n-        m->actionModes[i / 4].v.m128_f32[i % 4] += kick * direction * (1 - .79f * highWire);\n-    }\n-    float flex = curve(k, {.00013f, .00027f, .00038f, .00047f, .0006f, .00088f, .00138f, .00261f, .00284f}) *\n-                 std::pow(speed, .8f - .30f * unit((k - 93.f) / 10.f));\n-    float tail =\n-        curve(k, {.00024f, .00039f, .000255f, .00021f, .00020f, .00041f, .00255f, .00392f, .00408f}) *\n-        std::pow(speed, 1.13f - .35f * unit((k - 78.f) / 15.f));\n-    for (int j = 0; j < 32; ++j) {\n-        float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;\n-        float direction = std::sin(at * (j + 1) + .97f * j * j);\n-        m->frame[j / 4].x.m128_f32[j % 4] += direction * (j < 24 ? flex : tail) * (1 - .85f * highWire);\n+    const V railGain = _mm_set1_ps(key.actionGain);\n+    for (int i = 0; i < 3; ++i) {\n+        const V impulse = _mm_mul_ps(_mm_set1_ps(kick), key.action[i]);\n+        auto &railVelocity = m->actionModes[i].v;\n+        railVelocity = _mm_add_ps(railVelocity, _mm_mul_ps(impulse, railGain));\n+    }\n+    const float flex = key.flex * std::pow(speed, key.flexExponent);\n+    const float tail = key.tail * std::pow(speed, key.tailExponent);\n+    const V frameGain = _mm_set1_ps(key.frameGain);\n+    for (int i = 0; i < 8; ++i) {\n+        const V impulse = _mm_mul_ps(key.frame[i], _mm_set1_ps(i < 6 ? flex : tail));\n+        auto &xFrame = m->frame[i].x;\n+        xFrame = _mm_add_ps(xFrame, _mm_mul_ps(impulse, frameGain));\n     }\n     m->noise = std::min(.08f, m->noise + .0032f * speed * (1.f + 1.25f * unit((speed - 2.f) / 2.5f)));\n     m->knock = std::min(.08f, m->knock + .0039f * speed);\n",
+  "sha256": {
+    "candidate.patch": "a24f6b4ca822202981573d88a2a5ca6059b6d308bbf61a2d8f6b50c6bfc05795",
+    "tests/fastaction.cpp": "2fd4d058118d3d13f7a0b656cb907e22be8dc9cdd64909dbca02b44f9f1dbbd8",
+    "tools/fastaction.py": "bf3061c31bb48e7f7756da9734efda33ec377a6950fd57d6754c06da48395c4f",
+    "src/piano.cpp (base)": "14dbb87c894e5efa4337a634cb4d52acca9bb314ca7b4c35611beebd87912e60",
+    "src/piano.cpp (candidate)": "752abf964882ebc332ae0981f334d67d847af658305693f61e89be46d7a2acf2",
+    "tests/performance.cpp": "b9f11c00839c02071b06183ce59500a7e26d911e1bd44fb09e62e3a2810f1a53",
+    "tools/performance.py": "b76ac0f278ea1be0462e6a51f0a0c1cddb5c1c518240756373eaae70111ae06d"
+  },
+  "r12_followup": {
+    "seed": 1203,
+    "repeats": 24,
+    "profiles": [
+      {
+        "case": [
+          "chord",
+          48000,
+          64,
+          8,
+          1536
+        ],
+        "sha256": "84db3316768b86ebe1cec5176fe9f5f9f9b64b54dd87fc9a23580bd36390f366",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 78.125,
+          "first_cycles": 469004.0,
+          "first_us": 124.8,
+          "thread_pct": 3.815,
+          "over_budget": 0.0,
+          "all_mean_cycles": 179387.295,
+          "all_max_us": 140.9,
+          "all_max_cycles": 499538.5,
+          "mean_cycles": 178550.332,
+          "p50_cycles": 166892.0,
+          "p95_cycles": 281061.5,
+          "p99_cycles": 328283.5,
+          "mean_us": 47.824,
+          "p50_us": 44.35,
+          "p95_us": 75.65,
+          "p99_us": 90.65,
+          "total_over_budget": 0,
+          "worst_us": 638.8,
+          "worst_cycles": 980490,
+          "pooled_thread_pct": 3.751
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 78.125,
+          "first_cycles": 454211.5,
+          "first_us": 120.65,
+          "thread_pct": 3.815,
+          "over_budget": 0.0,
+          "all_mean_cycles": 178454.354,
+          "all_max_us": 155.5,
+          "all_max_cycles": 492900.0,
+          "mean_cycles": 178899.402,
+          "p50_cycles": 166892.0,
+          "p95_cycles": 280872.0,
+          "p99_cycles": 322025.5,
+          "mean_us": 47.744,
+          "p50_us": 44.3,
+          "p95_us": 75.5,
+          "p99_us": 88.2,
+          "total_over_budget": 0,
+          "worst_us": 724.0,
+          "worst_cycles": 693740,
+          "pooled_thread_pct": 3.688
+        },
+        "mean_cycles_delta_pct": [
+          -2.57,
+          0.23,
+          4.55
+        ],
+        "p99_cycles_delta_pct": [
+          -6.24,
+          -1.21,
+          5.98
+        ],
+        "first_cycles_delta_pct": [
+          -7.4,
+          -2.66,
+          1.55
+        ]
+      },
+      {
+        "case": [
+          "moving",
+          48000,
+          64,
+          8,
+          1536
+        ],
+        "sha256": "9fcf1a0fad4b424a071ed3a2a4bc5aba563bd4077539d9288497a3d438baa3c5",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 109.375,
+          "first_cycles": 186805.0,
+          "first_us": 50.65,
+          "thread_pct": 5.341,
+          "over_budget": 0.0,
+          "all_mean_cycles": 264682.888,
+          "all_max_us": 239.15,
+          "all_max_cycles": 767703.0,
+          "mean_cycles": 271590.086,
+          "p50_cycles": 252044.5,
+          "p95_cycles": 377973.0,
+          "p99_cycles": 475642.0,
+          "mean_us": 72.298,
+          "p50_us": 66.8,
+          "p95_us": 100.7,
+          "p99_us": 133.35,
+          "total_over_budget": 0,
+          "worst_us": 710.1,
+          "worst_cycles": 2190457,
+          "pooled_thread_pct": 5.531
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 109.375,
+          "first_cycles": 186995.0,
+          "first_us": 50.4,
+          "thread_pct": 5.341,
+          "over_budget": 0.0,
+          "all_mean_cycles": 265667.552,
+          "all_max_us": 224.8,
+          "all_max_cycles": 795013.0,
+          "mean_cycles": 273156.327,
+          "p50_cycles": 252614.0,
+          "p95_cycles": 389351.5,
+          "p99_cycles": 468245.0,
+          "mean_us": 72.678,
+          "p50_us": 67.0,
+          "p95_us": 103.55,
+          "p99_us": 126.7,
+          "total_over_budget": 0,
+          "worst_us": 879.6,
+          "worst_cycles": 2213595,
+          "pooled_thread_pct": 5.245
+        },
+        "mean_cycles_delta_pct": [
+          -3.51,
+          1.53,
+          5.13
+        ],
+        "p99_cycles_delta_pct": [
+          -8.21,
+          1.43,
+          11.54
+        ],
+        "first_cycles_delta_pct": [
+          -9.39,
+          -0.56,
+          9.6
+        ]
+      },
+      {
+        "case": [
+          "chord",
+          48000,
+          64,
+          88,
+          1536
+        ],
+        "sha256": "8f191db0f5d29636a817d32fbca30540d8a5e63ed65b34b141b8515243ad0981",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 453.125,
+          "first_cycles": 3496767.0,
+          "first_us": 930.95,
+          "thread_pct": 22.125,
+          "over_budget": 0.0,
+          "all_mean_cycles": 1135478.864,
+          "all_max_us": 1053.2,
+          "all_max_cycles": 3858618.5,
+          "mean_cycles": 1132681.5,
+          "p50_cycles": 1090297.5,
+          "p95_cycles": 1349170.0,
+          "p99_cycles": 1623973.5,
+          "mean_us": 300.74,
+          "p50_us": 288.2,
+          "p95_us": 357.85,
+          "p99_us": 436.05,
+          "total_over_budget": 13,
+          "worst_us": 1817.9,
+          "worst_cycles": 6843330,
+          "pooled_thread_pct": 22.697
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 453.125,
+          "first_cycles": 3352254.0,
+          "first_us": 886.3,
+          "thread_pct": 22.125,
+          "over_budget": 0.0,
+          "all_mean_cycles": 1127209.09,
+          "all_max_us": 1192.25,
+          "all_max_cycles": 4218006.0,
+          "mean_cycles": 1121893.298,
+          "p50_cycles": 1089539.0,
+          "p95_cycles": 1313516.0,
+          "p99_cycles": 1545838.0,
+          "mean_us": 296.861,
+          "p50_us": 288.0,
+          "p95_us": 352.45,
+          "p99_us": 414.0,
+          "total_over_budget": 13,
+          "worst_us": 1839.2,
+          "worst_cycles": 6904019,
+          "pooled_thread_pct": 22.507
+        },
+        "mean_cycles_delta_pct": [
+          -3.03,
+          -1.07,
+          0.46
+        ],
+        "p99_cycles_delta_pct": [
+          -10.25,
+          -0.78,
+          4.04
+        ],
+        "first_cycles_delta_pct": [
+          -7.41,
+          -2.77,
+          -0.87
+        ]
+      }
+    ],
+    "exe_sha256": {
+      "base": "efd819b3fd284eaf6f7339ecfa1285f17701f139ef56145d7159175cda777967",
+      "candidate": "a60388fdeafa23ed9532223ea0a70bd964903d86acc823f8afdacc64f79918d7"
+    }
+  },
+  "action": {
+    "seed": 1202,
+    "repeats": 12,
+    "trials": 13,
+    "exe_sha256": {
+      "base": "1a1b9ba113a9e17618b9c6554ffe5811663b51cc845c6964c78d998738d80519",
+      "candidate": "6a105ad8817026ba33587b4c8f8e5580929f3f6b5599ffaee7314ccfbcda42b2"
+    },
+    "summary": "paired inclusive quartiles, process medians after first trial, totals include first",
+    "profiles": [
+      {
+        "rate": 48000,
+        "block": 1,
+        "keys": 88,
+        "frames": 30277,
+        "sha256": "8c52f20bcff8565a91f5968b435b8cb90771991edb481a3924cfb3885b300599",
+        "press_first_cycles": {
+          "base": 290733.5,
+          "candidate": 93308.5,
+          "delta_pct": [
+            -71.64,
+            -65.54,
+            -38.76
+          ]
+        },
+        "press_cycles": {
+          "base": 203115.25,
+          "candidate": 108479.5,
+          "delta_pct": [
+            -50.99,
+            -41.46,
+            -32.49
+          ]
+        },
+        "press_us": {
+          "base": 53.975,
+          "candidate": 29.1,
+          "delta_pct": [
+            -50.52,
+            -41.06,
+            -32.34
+          ]
+        },
+        "release_first_cycles": {
+          "base": 3603.5,
+          "candidate": 3034.5,
+          "delta_pct": [
+            -22.51,
+            0.0,
+            5.56
+          ]
+        },
+        "release_cycles": {
+          "base": 3034.25,
+          "candidate": 2844.75,
+          "delta_pct": [
+            -9.1,
+            2.95,
+            7.69
+          ]
+        },
+        "release_us": {
+          "base": 1.95,
+          "candidate": 2.15,
+          "delta_pct": [
+            -5.38,
+            3.95,
+            33.33
+          ]
+        },
+        "landing_first_cycles": {
+          "base": 76808.5,
+          "candidate": 42292.0,
+          "delta_pct": [
+            -51.84,
+            -44.12,
+            -34.36
+          ]
+        },
+        "landing_cycles": {
+          "base": 63058.5,
+          "candidate": 51395.25,
+          "delta_pct": [
+            -29.44,
+            -20.98,
+            -4.54
+          ]
+        },
+        "landing_us": {
+          "base": 17.9,
+          "candidate": 15.225,
+          "delta_pct": [
+            -28.74,
+            -17.8,
+            -1.01
+          ]
+        }
+      },
+      {
+        "rate": 48000,
+        "block": 64,
+        "keys": 88,
+        "frames": 31616,
+        "sha256": "5768ab1bb5c2e8e18f630d98a96041c8bc56842b45ebe6896828235f3ad7eeec",
+        "press_first_cycles": {
+          "base": 3564661.5,
+          "candidate": 3351873.5,
+          "delta_pct": [
+            -7.64,
+            -5.27,
+            -2.01
+          ]
+        },
+        "press_cycles": {
+          "base": 3380321.5,
+          "candidate": 3275065.75,
+          "delta_pct": [
+            -4.35,
+            -3.07,
+            -2.01
+          ]
+        },
+        "press_us": {
+          "base": 894.75,
+          "candidate": 866.95,
+          "delta_pct": [
+            -4.46,
+            -2.61,
+            -1.53
+          ]
+        },
+        "release_first_cycles": {
+          "base": 1127659.0,
+          "candidate": 1139986.0,
+          "delta_pct": [
+            -0.7,
+            0.99,
+            2.24
+          ]
+        },
+        "release_cycles": {
+          "base": 1167960.0,
+          "candidate": 1172226.5,
+          "delta_pct": [
+            -1.41,
+            0.09,
+            3.04
+          ]
+        },
+        "release_us": {
+          "base": 309.825,
+          "candidate": 310.075,
+          "delta_pct": [
+            -1.53,
+            0.49,
+            3.23
+          ]
+        },
+        "landing_first_cycles": {
+          "base": 1200484.5,
+          "candidate": 1212622.0,
+          "delta_pct": [
+            -4.38,
+            -0.97,
+            2.26
+          ]
+        },
+        "landing_cycles": {
+          "base": 1194131.5,
+          "candidate": 1175830.25,
+          "delta_pct": [
+            -3.4,
+            -0.37,
+            0.69
+          ]
+        },
+        "landing_us": {
+          "base": 317.025,
+          "candidate": 312.3,
+          "delta_pct": [
+            -3.54,
+            -0.11,
+            0.59
+          ]
+        },
+        "total_over_budget": {
+          "base": {
+            "press": 0,
+            "release": 0,
+            "landing": 0
+          },
+          "candidate": {
+            "press": 0,
+            "release": 0,
+            "landing": 0
+          }
+        }
+      },
+      {
+        "rate": 48000,
+        "block": 1,
+        "keys": 8,
+        "frames": 30277,
+        "sha256": "e0016a23a44109c131fada94f05ecd6e71a190817922b2b6bbcb7261c09670ef",
+        "press_first_cycles": {
+          "base": 39636.5,
+          "candidate": 24844.5,
+          "delta_pct": [
+            -53.37,
+            -36.45,
+            -18.79
+          ]
+        },
+        "press_cycles": {
+          "base": 16404.75,
+          "candidate": 9387.75,
+          "delta_pct": [
+            -52.5,
+            -46.78,
+            -41.15
+          ]
+        },
+        "press_us": {
+          "base": 4.7,
+          "candidate": 2.775,
+          "delta_pct": [
+            -48.95,
+            -43.32,
+            -38.94
+          ]
+        },
+        "release_first_cycles": {
+          "base": 1517.0,
+          "candidate": 1707.0,
+          "delta_pct": [
+            -6.26,
+            25.02,
+            37.64
+          ]
+        },
+        "release_cycles": {
+          "base": 1138.0,
+          "candidate": 1138.0,
+          "delta_pct": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "release_us": {
+          "base": 0.875,
+          "candidate": 0.9,
+          "delta_pct": [
+            -13.98,
+            -2.78,
+            14.38
+          ]
+        },
+        "landing_first_cycles": {
+          "base": 12138.0,
+          "candidate": 9672.5,
+          "delta_pct": [
+            -25.89,
+            -20.28,
+            -13.22
+          ]
+        },
+        "landing_cycles": {
+          "base": 9388.0,
+          "candidate": 8060.25,
+          "delta_pct": [
+            -24.9,
+            -18.8,
+            -8.9
+          ]
+        },
+        "landing_us": {
+          "base": 3.225,
+          "candidate": 2.875,
+          "delta_pct": [
+            -18.73,
+            -14.24,
+            -5.47
+          ]
+        }
+      },
+      {
+        "rate": 48000,
+        "block": 64,
+        "keys": 8,
+        "frames": 31616,
+        "sha256": "1fd48f9b9e5292f70a1bccea08b347b85be6c9e6e9fad3e5c588f3afaf6972ba",
+        "press_first_cycles": {
+          "base": 464831.5,
+          "candidate": 460660.0,
+          "delta_pct": [
+            -6.82,
+            0.34,
+            4.79
+          ]
+        },
+        "press_cycles": {
+          "base": 363369.5,
+          "candidate": 357585.25,
+          "delta_pct": [
+            -3.52,
+            -1.92,
+            -1.28
+          ]
+        },
+        "press_us": {
+          "base": 96.2,
+          "candidate": 94.625,
+          "delta_pct": [
+            -3.5,
+            -2.04,
+            -1.35
+          ]
+        },
+        "release_first_cycles": {
+          "base": 170874.5,
+          "candidate": 175426.0,
+          "delta_pct": [
+            -0.28,
+            1.23,
+            5.92
+          ]
+        },
+        "release_cycles": {
+          "base": 170021.25,
+          "candidate": 169926.25,
+          "delta_pct": [
+            -0.78,
+            -0.11,
+            0.64
+          ]
+        },
+        "release_us": {
+          "base": 45.325,
+          "candidate": 45.475,
+          "delta_pct": [
+            -0.98,
+            -0.27,
+            0.8
+          ]
+        },
+        "landing_first_cycles": {
+          "base": 175236.5,
+          "candidate": 172392.0,
+          "delta_pct": [
+            -2.28,
+            -1.83,
+            -0.65
+          ]
+        },
+        "landing_cycles": {
+          "base": 173908.75,
+          "candidate": 171349.0,
+          "delta_pct": [
+            -2.5,
+            -1.64,
+            -0.85
+          ]
+        },
+        "landing_us": {
+          "base": 46.8,
+          "candidate": 46.1,
+          "delta_pct": [
+            -2.82,
+            -1.97,
+            -0.43
+          ]
+        },
+        "total_over_budget": {
+          "base": {
+            "press": 0,
+            "release": 0,
+            "landing": 0
+          },
+          "candidate": {
+            "press": 0,
+            "release": 0,
+            "landing": 0
+          }
+        }
+      },
+      {
+        "rate": 48000,
+        "block": 1,
+        "keys": 32,
+        "frames": 30277,
+        "sha256": "67453cb4149da79b34f80a6910b34c65c85e736ccf32904dc84eab5f8bf9f065",
+        "press_first_cycles": {
+          "base": 114359.5,
+          "candidate": 60119.0,
+          "delta_pct": [
+            -64.97,
+            -58.08,
+            -41.08
+          ]
+        },
+        "press_cycles": {
+          "base": 74911.75,
+          "candidate": 49024.25,
+          "delta_pct": [
+            -42.25,
+            -39.48,
+            -24.31
+          ]
+        },
+        "press_us": {
+          "base": 20.125,
+          "candidate": 13.225,
+          "delta_pct": [
+            -41.44,
+            -39.01,
+            -23.89
+          ]
+        },
+        "release_first_cycles": {
+          "base": 2465.5,
+          "candidate": 2086.5,
+          "delta_pct": [
+            -28.94,
+            -8.35,
+            4.16
+          ]
+        },
+        "release_cycles": {
+          "base": 1896.0,
+          "candidate": 1801.5,
+          "delta_pct": [
+            -10.29,
+            0.0,
+            14.33
+          ]
+        },
+        "release_us": {
+          "base": 1.425,
+          "candidate": 1.45,
+          "delta_pct": [
+            -9.04,
+            5.73,
+            18.35
+          ]
+        },
+        "landing_first_cycles": {
+          "base": 30913.5,
+          "candidate": 21241.0,
+          "delta_pct": [
+            -35.48,
+            -29.71,
+            -18.67
+          ]
+        },
+        "landing_cycles": {
+          "base": 29111.25,
+          "candidate": 21905.0,
+          "delta_pct": [
+            -32.03,
+            -20.18,
+            -13.89
+          ]
+        },
+        "landing_us": {
+          "base": 8.625,
+          "candidate": 7.125,
+          "delta_pct": [
+            -26.59,
+            -15.88,
+            -11.75
+          ]
+        }
+      },
+      {
+        "rate": 48000,
+        "block": 64,
+        "keys": 32,
+        "frames": 31616,
+        "sha256": "7293019353344436a040e7ab93adf60f7fdab71b07d7cb14e8fee3bce7681ea9",
+        "press_first_cycles": {
+          "base": 1367566.5,
+          "candidate": 1349550.0,
+          "delta_pct": [
+            -6.25,
+            -1.93,
+            1.11
+          ]
+        },
+        "press_cycles": {
+          "base": 1271034.25,
+          "candidate": 1232725.25,
+          "delta_pct": [
+            -3.5,
+            -2.49,
+            -1.24
+          ]
+        },
+        "press_us": {
+          "base": 337.5,
+          "candidate": 326.1,
+          "delta_pct": [
+            -4.09,
+            -2.39,
+            -1.33
+          ]
+        },
+        "release_first_cycles": {
+          "base": 461987.0,
+          "candidate": 463694.0,
+          "delta_pct": [
+            -1.44,
+            -0.21,
+            2.07
+          ]
+        },
+        "release_cycles": {
+          "base": 466064.75,
+          "candidate": 468056.0,
+          "delta_pct": [
+            -0.48,
+            0.02,
+            2.07
+          ]
+        },
+        "release_us": {
+          "base": 123.725,
+          "candidate": 124.425,
+          "delta_pct": [
+            -0.69,
+            0.0,
+            2.31
+          ]
+        },
+        "landing_first_cycles": {
+          "base": 474125.0,
+          "candidate": 474125.5,
+          "delta_pct": [
+            -2.68,
+            -1.24,
+            0.98
+          ]
+        },
+        "landing_cycles": {
+          "base": 476400.75,
+          "candidate": 471185.25,
+          "delta_pct": [
+            -1.62,
+            -1.13,
+            -0.25
+          ]
+        },
+        "landing_us": {
+          "base": 126.75,
+          "candidate": 125.3,
+          "delta_pct": [
+            -1.53,
+            -1.06,
+            0.27
+          ]
+        },
+        "total_over_budget": {
+          "base": {
+            "press": 0,
+            "release": 0,
+            "landing": 0
+          },
+          "candidate": {
+            "press": 0,
+            "release": 0,
+            "landing": 0
+          }
+        }
+      },
+      {
+        "rate": 44100,
+        "block": 1,
+        "keys": 88,
+        "frames": 27820,
+        "sha256": "c44f77856db4501f6575895a9b15a265d0b4e5c5f7bb34e2d9157b9880728035",
+        "press_first_cycles": {
+          "base": 302492.0,
+          "candidate": 121376.0,
+          "delta_pct": [
+            -66.17,
+            -59.26,
+            -46.28
+          ]
+        },
+        "press_cycles": {
+          "base": 233838.5,
+          "candidate": 102885.25,
+          "delta_pct": [
+            -60.27,
+            -54.71,
+            -49.35
+          ]
+        },
+        "press_us": {
+          "base": 62.075,
+          "candidate": 27.525,
+          "delta_pct": [
+            -59.28,
+            -54.32,
+            -48.9
+          ]
+        },
+        "release_first_cycles": {
+          "base": 2845.0,
+          "candidate": 3413.5,
+          "delta_pct": [
+            -4.54,
+            14.31,
+            28.55
+          ]
+        },
+        "release_cycles": {
+          "base": 3129.25,
+          "candidate": 3223.5,
+          "delta_pct": [
+            -15.0,
+            0.01,
+            5.41
+          ]
+        },
+        "release_us": {
+          "base": 2.2,
+          "candidate": 2.225,
+          "delta_pct": [
+            -8.01,
+            2.27,
+            14.29
+          ]
+        },
+        "landing_first_cycles": {
+          "base": 79084.5,
+          "candidate": 45895.0,
+          "delta_pct": [
+            -51.1,
+            -44.26,
+            -35.33
+          ]
+        },
+        "landing_cycles": {
+          "base": 79273.75,
+          "candidate": 50920.75,
+          "delta_pct": [
+            -45.73,
+            -33.31,
+            -22.88
+          ]
+        },
+        "landing_us": {
+          "base": 22.375,
+          "candidate": 15.125,
+          "delta_pct": [
+            -42.15,
+            -32.53,
+            -19.08
+          ]
+        }
+      },
+      {
+        "rate": 44100,
+        "block": 64,
+        "keys": 88,
+        "frames": 28288,
+        "sha256": "759746737186125f25a19af4461c67e3eb549a46faacd580661a1e0f435bc209",
+        "press_first_cycles": {
+          "base": 3518198.0,
+          "candidate": 3430199.5,
+          "delta_pct": [
+            -4.36,
+            -3.16,
+            -0.2
+          ]
+        },
+        "press_cycles": {
+          "base": 3398718.0,
+          "candidate": 3314418.25,
+          "delta_pct": [
+            -2.7,
+            -2.29,
+            -1.28
+          ]
+        },
+        "press_us": {
+          "base": 897.475,
+          "candidate": 879.975,
+          "delta_pct": [
+            -2.78,
+            -1.73,
+            -1.16
+          ]
+        },
+        "release_first_cycles": {
+          "base": 1136951.5,
+          "candidate": 1130124.5,
+          "delta_pct": [
+            -1.76,
+            -0.57,
+            0.78
+          ]
+        },
+        "release_cycles": {
+          "base": 1177252.0,
+          "candidate": 1181235.0,
+          "delta_pct": [
+            -0.89,
+            -0.49,
+            2.83
+          ]
+        },
+        "release_us": {
+          "base": 312.325,
+          "candidate": 313.275,
+          "delta_pct": [
+            -0.96,
+            -0.26,
+            2.85
+          ]
+        },
+        "landing_first_cycles": {
+          "base": 1193088.0,
+          "candidate": 1166348.0,
+          "delta_pct": [
+            -3.7,
+            -1.57,
+            -0.12
+          ]
+        },
+        "landing_cycles": {
+          "base": 1199725.75,
+          "candidate": 1181424.25,
+          "delta_pct": [
+            -2.91,
+            -1.18,
+            0.01
+          ]
+        },
+        "landing_us": {
+          "base": 318.175,
+          "candidate": 313.875,
+          "delta_pct": [
+            -2.97,
+            -1.33,
+            0.22
+          ]
+        },
+        "total_over_budget": {
+          "base": {
+            "press": 0,
+            "release": 0,
+            "landing": 0
+          },
+          "candidate": {
+            "press": 0,
+            "release": 0,
+            "landing": 0
+          }
+        }
+      },
+      {
+        "rate": 96000,
+        "block": 1,
+        "keys": 88,
+        "frames": 60541,
+        "sha256": "af84b2a715b7e8bbd181e558fa3f7a413ef5b7b2a769f6b556801aeaeae1bda0",
+        "press_first_cycles": {
+          "base": 322215.5,
+          "candidate": 159685.0,
+          "delta_pct": [
+            -60.46,
+            -50.38,
+            -37.15
+          ]
+        },
+        "press_cycles": {
+          "base": 244174.25,
+          "candidate": 113979.5,
+          "delta_pct": [
+            -56.73,
+            -51.81,
+            -43.48
+          ]
+        },
+        "press_us": {
+          "base": 65.1,
+          "candidate": 30.45,
+          "delta_pct": [
+            -56.63,
+            -51.5,
+            -43.21
+          ]
+        },
+        "release_first_cycles": {
+          "base": 3793.0,
+          "candidate": 3793.0,
+          "delta_pct": [
+            -10.0,
+            4.54,
+            14.37
+          ]
+        },
+        "release_cycles": {
+          "base": 3603.5,
+          "candidate": 3224.25,
+          "delta_pct": [
+            -14.38,
+            -5.57,
+            1.31
+          ]
+        },
+        "release_us": {
+          "base": 2.525,
+          "candidate": 2.45,
+          "delta_pct": [
+            -14.76,
+            -3.92,
+            10.65
+          ]
+        },
+        "landing_first_cycles": {
+          "base": 81739.5,
+          "candidate": 51585.0,
+          "delta_pct": [
+            -47.46,
+            -35.66,
+            -27.69
+          ]
+        },
+        "landing_cycles": {
+          "base": 72446.5,
+          "candidate": 56136.25,
+          "delta_pct": [
+            -33.92,
+            -30.9,
+            -13.35
+          ]
+        },
+        "landing_us": {
+          "base": 20.65,
+          "candidate": 17.175,
+          "delta_pct": [
+            -30.36,
+            -25.45,
+            -11.34
+          ]
+        }
+      },
+      {
+        "rate": 96000,
+        "block": 64,
+        "keys": 88,
+        "frames": 61568,
+        "sha256": "5da97532c63bd4e0ab01c5a70046aa3252d0dbb6863682e665cf3519d6b95306",
+        "press_first_cycles": {
+          "base": 3590454.0,
+          "candidate": 3394166.5,
+          "delta_pct": [
+            -6.98,
+            -5.02,
+            -2.6
+          ]
+        },
+        "press_cycles": {
+          "base": 3421285.75,
+          "candidate": 3324279.75,
+          "delta_pct": [
+            -4.03,
+            -2.86,
+            -2.25
+          ]
+        },
+        "press_us": {
+          "base": 903.8,
+          "candidate": 878.575,
+          "delta_pct": [
+            -3.73,
+            -3.25,
+            -1.89
+          ]
+        },
+        "release_first_cycles": {
+          "base": 1120832.0,
+          "candidate": 1136193.5,
+          "delta_pct": [
+            -0.16,
+            0.74,
+            4.5
+          ]
+        },
+        "release_cycles": {
+          "base": 1165209.5,
+          "candidate": 1163598.0,
+          "delta_pct": [
+            -1.05,
+            0.03,
+            1.34
+          ]
+        },
+        "release_us": {
+          "base": 309.625,
+          "candidate": 308.1,
+          "delta_pct": [
+            -1.2,
+            -0.33,
+            1.29
+          ]
+        },
+        "landing_first_cycles": {
+          "base": 1174313.0,
+          "candidate": 1162744.5,
+          "delta_pct": [
+            -3.93,
+            -2.51,
+            -0.77
+          ]
+        },
+        "landing_cycles": {
+          "base": 1183036.75,
+          "candidate": 1158856.25,
+          "delta_pct": [
+            -3.14,
+            -2.39,
+            -1.19
+          ]
+        },
+        "landing_us": {
+          "base": 313.8,
+          "candidate": 307.225,
+          "delta_pct": [
+            -3.35,
+            -2.33,
+            -1.2
+          ]
+        },
+        "total_over_budget": {
+          "base": {
+            "press": 156,
+            "release": 0,
+            "landing": 0
+          },
+          "candidate": {
+            "press": 156,
+            "release": 0,
+            "landing": 1
+          }
+        }
+      },
+      {
+        "rate": 48000,
+        "block": 32,
+        "keys": 88,
+        "frames": 30784,
+        "sha256": "79038a102fa31dae2b9c0ca3b1e8ee57311d6db999d2ec8e2a91f98d194ad292",
+        "press_first_cycles": {
+          "base": 2104546.5,
+          "candidate": 1929878.5,
+          "delta_pct": [
+            -11.12,
+            -7.6,
+            -3.73
+          ]
+        },
+        "press_cycles": {
+          "base": 1934145.25,
+          "candidate": 1855819.75,
+          "delta_pct": [
+            -5.56,
+            -4.7,
+            -3.04
+          ]
+        },
+        "press_us": {
+          "base": 511.625,
+          "candidate": 489.8,
+          "delta_pct": [
+            -5.5,
+            -4.8,
+            -2.77
+          ]
+        },
+        "release_first_cycles": {
+          "base": 581467.5,
+          "candidate": 581277.0,
+          "delta_pct": [
+            -2.37,
+            -0.75,
+            2.75
+          ]
+        },
+        "release_cycles": {
+          "base": 601569.75,
+          "candidate": 607448.75,
+          "delta_pct": [
+            -0.55,
+            1.19,
+            1.81
+          ]
+        },
+        "release_us": {
+          "base": 159.975,
+          "candidate": 161.7,
+          "delta_pct": [
+            -0.59,
+            1.01,
+            1.81
+          ]
+        },
+        "landing_first_cycles": {
+          "base": 636086.5,
+          "candidate": 594742.5,
+          "delta_pct": [
+            -6.4,
+            -4.64,
+            -3.62
+          ]
+        },
+        "landing_cycles": {
+          "base": 616552.0,
+          "candidate": 601096.0,
+          "delta_pct": [
+            -4.56,
+            -1.99,
+            -0.73
+          ]
+        },
+        "landing_us": {
+          "base": 164.075,
+          "candidate": 161.1,
+          "delta_pct": [
+            -4.0,
+            -1.51,
+            -0.57
+          ]
+        },
+        "total_over_budget": {
+          "base": {
+            "press": 2,
+            "release": 0,
+            "landing": 0
+          },
+          "candidate": {
+            "press": 5,
+            "release": 0,
+            "landing": 0
+          }
+        }
+      },
+      {
+        "rate": 48000,
+        "block": 192,
+        "keys": 88,
+        "frames": 34944,
+        "sha256": "08a9ea06ea373efc14f38c96736dbc200778ec46904d2bab6269662d1dfbd09e",
+        "press_first_cycles": {
+          "base": 8018023.0,
+          "candidate": 7755926.5,
+          "delta_pct": [
+            -3.34,
+            -1.71,
+            0.32
+          ]
+        },
+        "press_cycles": {
+          "base": 7619378.0,
+          "candidate": 7526924.5,
+          "delta_pct": [
+            -2.85,
+            -2.17,
+            -1.07
+          ]
+        },
+        "press_us": {
+          "base": 2016.875,
+          "candidate": 1986.825,
+          "delta_pct": [
+            -2.89,
+            -2.26,
+            -0.98
+          ]
+        },
+        "release_first_cycles": {
+          "base": 3374062.0,
+          "candidate": 3386390.5,
+          "delta_pct": [
+            -0.9,
+            0.6,
+            3.73
+          ]
+        },
+        "release_cycles": {
+          "base": 3443190.5,
+          "candidate": 3400045.25,
+          "delta_pct": [
+            -2.04,
+            -0.92,
+            0.31
+          ]
+        },
+        "release_us": {
+          "base": 910.175,
+          "candidate": 898.35,
+          "delta_pct": [
+            -2.04,
+            -1.39,
+            0.31
+          ]
+        },
+        "landing_first_cycles": {
+          "base": 3524266.0,
+          "candidate": 3486336.0,
+          "delta_pct": [
+            -2.37,
+            -0.72,
+            -0.46
+          ]
+        },
+        "landing_cycles": {
+          "base": 3595384.75,
+          "candidate": 3533559.25,
+          "delta_pct": [
+            -4.01,
+            -1.58,
+            -0.88
+          ]
+        },
+        "landing_us": {
+          "base": 950.025,
+          "candidate": 935.475,
+          "delta_pct": [
+            -4.02,
+            -1.9,
+            -1.01
+          ]
+        },
+        "total_over_budget": {
+          "base": {
+            "press": 0,
+            "release": 0,
+            "landing": 0
+          },
+          "candidate": {
+            "press": 0,
+            "release": 0,
+            "landing": 0
+          }
+        }
+      },
+      {
+        "rate": 96000,
+        "block": 32,
+        "keys": 88,
+        "frames": 61152,
+        "sha256": "5fc0bf6f5690fd3cba282640b597c7a6532b197239559af14ee9740c30a0b830",
+        "press_first_cycles": {
+          "base": 2041771.5,
+          "candidate": 1935757.5,
+          "delta_pct": [
+            -15.48,
+            -5.85,
+            3.71
+          ]
+        },
+        "press_cycles": {
+          "base": 1889293.0,
+          "candidate": 1785080.5,
+          "delta_pct": [
+            -6.69,
+            -5.45,
+            -1.65
+          ]
+        },
+        "press_us": {
+          "base": 500.4,
+          "candidate": 472.3,
+          "delta_pct": [
+            -6.74,
+            -4.64,
+            -1.45
+          ]
+        },
+        "release_first_cycles": {
+          "base": 564967.0,
+          "candidate": 565915.5,
+          "delta_pct": [
+            -1.36,
+            -0.06,
+            0.84
+          ]
+        },
+        "release_cycles": {
+          "base": 603182.0,
+          "candidate": 606311.25,
+          "delta_pct": [
+            -0.36,
+            0.86,
+            1.28
+          ]
+        },
+        "release_us": {
+          "base": 160.25,
+          "candidate": 161.025,
+          "delta_pct": [
+            -0.73,
+            0.64,
+            1.55
+          ]
+        },
+        "landing_first_cycles": {
+          "base": 606121.0,
+          "candidate": 581656.5,
+          "delta_pct": [
+            -5.13,
+            -3.81,
+            -3.48
+          ]
+        },
+        "landing_cycles": {
+          "base": 608966.25,
+          "candidate": 591897.75,
+          "delta_pct": [
+            -4.21,
+            -2.41,
+            -2.07
+          ]
+        },
+        "landing_us": {
+          "base": 161.85,
+          "candidate": 158.375,
+          "delta_pct": [
+            -4.29,
+            -2.21,
+            -1.33
+          ]
+        },
+        "total_over_budget": {
+          "base": {
+            "press": 156,
+            "release": 0,
+            "landing": 0
+          },
+          "candidate": {
+            "press": 156,
+            "release": 0,
+            "landing": 0
+          }
+        }
+      },
+      {
+        "rate": 96000,
+        "block": 192,
+        "keys": 88,
+        "frames": 64896,
+        "sha256": "806fcb13cf3175952a43bacada973c828934d062a81c0eaf84cc50157c44360b",
+        "press_first_cycles": {
+          "base": 8930049.0,
+          "candidate": 8684453.5,
+          "delta_pct": [
+            -4.81,
+            -2.06,
+            -0.79
+          ]
+        },
+        "press_cycles": {
+          "base": 8754718.0,
+          "candidate": 8597971.75,
+          "delta_pct": [
+            -2.14,
+            -1.22,
+            0.13
+          ]
+        },
+        "press_us": {
+          "base": 2311.175,
+          "candidate": 2272.35,
+          "delta_pct": [
+            -2.13,
+            -1.21,
+            0.36
+          ]
+        },
+        "release_first_cycles": {
+          "base": 3412941.5,
+          "candidate": 3376339.5,
+          "delta_pct": [
+            -2.11,
+            -0.9,
+            1.53
+          ]
+        },
+        "release_cycles": {
+          "base": 3547972.25,
+          "candidate": 3507766.25,
+          "delta_pct": [
+            -2.24,
+            -1.41,
+            1.9
+          ]
+        },
+        "release_us": {
+          "base": 947.775,
+          "candidate": 927.85,
+          "delta_pct": [
+            -2.71,
+            -1.51,
+            1.0
+          ]
+        },
+        "landing_first_cycles": {
+          "base": 3577937.0,
+          "candidate": 3496765.5,
+          "delta_pct": [
+            -3.47,
+            -2.14,
+            1.92
+          ]
+        },
+        "landing_cycles": {
+          "base": 3554325.75,
+          "candidate": 3504637.25,
+          "delta_pct": [
+            -2.21,
+            -1.93,
+            -0.02
+          ]
+        },
+        "landing_us": {
+          "base": 942.675,
+          "candidate": 926.925,
+          "delta_pct": [
+            -2.91,
+            -1.84,
+            0.38
+          ]
+        },
+        "total_over_budget": {
+          "base": {
+            "press": 156,
+            "release": 0,
+            "landing": 0
+          },
+          "candidate": {
+            "press": 156,
+            "release": 0,
+            "landing": 0
+          }
+        }
+      }
+    ],
+    "equivalence": [
+      {
+        "rate": 44100,
+        "frames": 147542,
+        "blocks": [
+          31,
+          64,
+          192
+        ],
+        "sha256": "281558aa5501d7e59c73b7fedc5983267f3ce613d3fa6c1df8e08dcbfa7a9b68",
+        "construction_new": {
+          "base": {
+            "calls": 39,
+            "requested_bytes": 2568712,
+            "first_request_bytes": 23616
+          },
+          "candidate": {
+            "calls": 39,
+            "requested_bytes": 2591192,
+            "first_request_bytes": 46096
+          }
+        }
+      },
+      {
+        "rate": 48000,
+        "frames": 160738,
+        "blocks": [
+          31,
+          64,
+          192
+        ],
+        "sha256": "0d0b755d3234e77a2b0bb659dc498bf32aa549643b0c8bb4603030fc1f1bb937",
+        "construction_new": {
+          "base": {
+            "calls": 37,
+            "requested_bytes": 2402804,
+            "first_request_bytes": 23616
+          },
+          "candidate": {
+            "calls": 37,
+            "requested_bytes": 2425284,
+            "first_request_bytes": 46096
+          }
+        }
+      },
+      {
+        "rate": 50003,
+        "frames": 167434,
+        "blocks": [
+          31,
+          64,
+          192
+        ],
+        "sha256": "e29a84f6cc004be8a8f3f5d926fa41ced555b930c7d997856b3b41d0b60778f9",
+        "construction_new": {
+          "base": {
+            "calls": 39,
+            "requested_bytes": 2664975,
+            "first_request_bytes": 23616
+          },
+          "candidate": {
+            "calls": 39,
+            "requested_bytes": 2687455,
+            "first_request_bytes": 46096
+          }
+        }
+      },
+      {
+        "rate": 96000,
+        "frames": 321442,
+        "blocks": [
+          31,
+          64,
+          192
+        ],
+        "sha256": "87cff885b3330b811c1bfb326892cabeab9f8d19026cd6726b42c2a41cc36940",
+        "construction_new": {
+          "base": {
+            "calls": 39,
+            "requested_bytes": 3573222,
+            "first_request_bytes": 23616
+          },
+          "candidate": {
+            "calls": 39,
+            "requested_bytes": 3595702,
+            "first_request_bytes": 46096
+          }
+        }
+      }
+    ]
+  },
+  "r12": {
+    "seed": 701,
+    "repeats": 12,
+    "exe_sha256": {
+      "base": "efd819b3fd284eaf6f7339ecfa1285f17701f139ef56145d7159175cda777967",
+      "candidate": "a60388fdeafa23ed9532223ea0a70bd964903d86acc823f8afdacc64f79918d7"
+    },
+    "case_fields": [
+      "mode",
+      "rate",
+      "frames_per_call",
+      "keys",
+      "calls"
+    ],
+    "summary": "medians across runs except totals, worst, pooled and paired delta [p25,p50,p75]",
+    "profiles": [
+      {
+        "case": [
+          "init",
+          44100,
+          1,
+          0,
+          32
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "base": {
+          "new_calls": 1249.0,
+          "thread_ms": 109.375,
+          "first_cycles": 12786771.5,
+          "first_us": 3379.7,
+          "mean_cycles": 12095748.419,
+          "p50_cycles": 12212700.5,
+          "p95_cycles": 12782029.0,
+          "p99_cycles": 13750953.0,
+          "mean_us": 3210.694,
+          "p50_us": 3224.6,
+          "p95_us": 3404.9,
+          "p99_us": 3681.4
+        },
+        "candidate": {
+          "new_calls": 1249.0,
+          "thread_ms": 109.375,
+          "first_cycles": 13071438.0,
+          "first_us": 3454.5,
+          "mean_cycles": 12313943.903,
+          "p50_cycles": 12368972.5,
+          "p95_cycles": 13360083.5,
+          "p99_cycles": 14393867.0,
+          "mean_us": 3264.976,
+          "p50_us": 3273.6,
+          "p95_us": 3541.65,
+          "p99_us": 3816.85
+        },
+        "mean_cycles_delta_pct": [
+          0.04,
+          1.9,
+          2.2
+        ],
+        "p99_cycles_delta_pct": [
+          -2.05,
+          2.18,
+          6.26
+        ],
+        "first_cycles_delta_pct": [
+          -4.53,
+          -0.11,
+          4.2
+        ]
+      },
+      {
+        "case": [
+          "init",
+          48000,
+          1,
+          0,
+          32
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "base": {
+          "new_calls": 1185.0,
+          "thread_ms": 78.125,
+          "first_cycles": 10320562.0,
+          "first_us": 2747.05,
+          "mean_cycles": 9080313.726,
+          "p50_cycles": 9135251.0,
+          "p95_cycles": 9818369.5,
+          "p99_cycles": 10511919.0,
+          "mean_us": 2406.752,
+          "p50_us": 2410.7,
+          "p95_us": 2595.65,
+          "p99_us": 2873.55
+        },
+        "candidate": {
+          "new_calls": 1185.0,
+          "thread_ms": 78.125,
+          "first_cycles": 9996830.5,
+          "first_us": 2650.2,
+          "mean_cycles": 9222037.0,
+          "p50_cycles": 9250557.0,
+          "p95_cycles": 10435111.0,
+          "p99_cycles": 10602761.5,
+          "mean_us": 2457.345,
+          "p50_us": 2443.2,
+          "p95_us": 2790.55,
+          "p99_us": 2889.25
+        },
+        "mean_cycles_delta_pct": [
+          -0.17,
+          1.43,
+          5.14
+        ],
+        "p99_cycles_delta_pct": [
+          -3.97,
+          1.53,
+          8.46
+        ],
+        "first_cycles_delta_pct": [
+          -11.52,
+          -0.18,
+          9.37
+        ]
+      },
+      {
+        "case": [
+          "init",
+          96000,
+          1,
+          0,
+          32
+        ],
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "base": {
+          "new_calls": 1249.0,
+          "thread_ms": 140.625,
+          "first_cycles": 17956631.0,
+          "first_us": 4836.5,
+          "mean_cycles": 15691628.645,
+          "p50_cycles": 15737346.0,
+          "p95_cycles": 16946556.0,
+          "p99_cycles": 17193859.5,
+          "mean_us": 4148.49,
+          "p50_us": 4154.15,
+          "p95_us": 4483.8,
+          "p99_us": 4563.0
+        },
+        "candidate": {
+          "new_calls": 1249.0,
+          "thread_ms": 140.625,
+          "first_cycles": 16785352.5,
+          "first_us": 4454.6,
+          "mean_cycles": 16144121.613,
+          "p50_cycles": 16149078.0,
+          "p95_cycles": 17586624.0,
+          "p99_cycles": 18495807.0,
+          "mean_us": 4269.048,
+          "p50_us": 4262.9,
+          "p95_us": 4651.25,
+          "p99_us": 4897.15
+        },
+        "mean_cycles_delta_pct": [
+          0.74,
+          1.86,
+          3.43
+        ],
+        "p99_cycles_delta_pct": [
+          -1.42,
+          6.01,
+          8.81
+        ],
+        "first_cycles_delta_pct": [
+          -12.75,
+          -4.28,
+          -0.38
+        ]
+      },
+      {
+        "case": [
+          "chord",
+          48000,
+          64,
+          0,
+          1536
+        ],
+        "sha256": "599c1bb5ffd4b87229a81958f33f1060821cd01cd7aa7ccafa0d862f4522f3f6",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 31.25,
+          "first_cycles": 92549.5,
+          "first_us": 26.0,
+          "thread_pct": 1.526,
+          "over_budget": 0.0,
+          "all_mean_cycles": 60267.832,
+          "all_max_us": 68.6,
+          "all_max_cycles": 109049.0,
+          "mean_cycles": 60221.752,
+          "p50_cycles": 59929.0,
+          "p95_cycles": 60688.0,
+          "p99_cycles": 69601.0,
+          "mean_us": 16.238,
+          "p50_us": 16.1,
+          "p95_us": 16.35,
+          "p99_us": 19.85,
+          "total_over_budget": 0,
+          "worst_us": 131.2,
+          "worst_cycles": 154755,
+          "pooled_thread_pct": 1.399
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 31.25,
+          "first_cycles": 90274.0,
+          "first_us": 24.75,
+          "thread_pct": 1.526,
+          "over_budget": 0.0,
+          "all_mean_cycles": 60412.171,
+          "all_max_us": 79.75,
+          "all_max_cycles": 117772.5,
+          "mean_cycles": 60370.325,
+          "p50_cycles": 59930.0,
+          "p95_cycles": 61447.0,
+          "p99_cycles": 73774.0,
+          "mean_us": 16.347,
+          "p50_us": 16.1,
+          "p95_us": 16.55,
+          "p99_us": 20.5,
+          "total_over_budget": 0,
+          "worst_us": 131.7,
+          "worst_cycles": 158927,
+          "pooled_thread_pct": 1.335
+        },
+        "mean_cycles_delta_pct": [
+          -0.06,
+          0.29,
+          0.5
+        ],
+        "p99_cycles_delta_pct": [
+          -1.64,
+          3.69,
+          13.29
+        ],
+        "first_cycles_delta_pct": [
+          -15.53,
+          1.15,
+          9.96
+        ]
+      },
+      {
+        "case": [
+          "chord",
+          48000,
+          64,
+          1,
+          1536
+        ],
+        "sha256": "f6d5c577baa36781041d5889e1c084dd08baa51388c2a9b5caf137906abc84d8",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 46.875,
+          "first_cycles": 181495.0,
+          "first_us": 48.7,
+          "thread_pct": 2.289,
+          "over_budget": 0.0,
+          "all_mean_cycles": 98098.302,
+          "all_max_us": 129.55,
+          "all_max_cycles": 315577.5,
+          "mean_cycles": 97600.456,
+          "p50_cycles": 88946.0,
+          "p95_cycles": 181116.0,
+          "p99_cycles": 204253.0,
+          "mean_us": 26.333,
+          "p50_us": 23.75,
+          "p95_us": 48.15,
+          "p99_us": 55.65,
+          "total_over_budget": 0,
+          "worst_us": 171.9,
+          "worst_cycles": 649362,
+          "pooled_thread_pct": 1.907
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 46.875,
+          "first_cycles": 191356.5,
+          "first_us": 52.55,
+          "thread_pct": 2.289,
+          "over_budget": 0.0,
+          "all_mean_cycles": 96324.786,
+          "all_max_us": 118.6,
+          "all_max_cycles": 359387.0,
+          "mean_cycles": 96441.574,
+          "p50_cycles": 88187.0,
+          "p95_cycles": 180926.5,
+          "p99_cycles": 199891.5,
+          "mean_us": 25.931,
+          "p50_us": 23.6,
+          "p95_us": 48.3,
+          "p99_us": 55.3,
+          "total_over_budget": 0,
+          "worst_us": 334.6,
+          "worst_cycles": 547330,
+          "pooled_thread_pct": 2.035
+        },
+        "mean_cycles_delta_pct": [
+          -2.36,
+          0.7,
+          3.61
+        ],
+        "p99_cycles_delta_pct": [
+          -7.61,
+          5.94,
+          22.64
+        ],
+        "first_cycles_delta_pct": [
+          -9.49,
+          5.74,
+          13.36
+        ]
+      },
+      {
+        "case": [
+          "chord",
+          48000,
+          64,
+          8,
+          1536
+        ],
+        "sha256": "84db3316768b86ebe1cec5176fe9f5f9f9b64b54dd87fc9a23580bd36390f366",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 78.125,
+          "first_cycles": 472228.5,
+          "first_us": 125.7,
+          "thread_pct": 3.815,
+          "over_budget": 0.0,
+          "all_mean_cycles": 182690.98,
+          "all_max_us": 157.95,
+          "all_max_cycles": 588863.0,
+          "mean_cycles": 183005.6,
+          "p50_cycles": 167460.5,
+          "p95_cycles": 282958.0,
+          "p99_cycles": 350852.0,
+          "mean_us": 48.921,
+          "p50_us": 44.45,
+          "p95_us": 75.55,
+          "p99_us": 95.7,
+          "total_over_budget": 0,
+          "worst_us": 196.3,
+          "worst_cycles": 741910,
+          "pooled_thread_pct": 3.497
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 78.125,
+          "first_cycles": 478866.0,
+          "first_us": 127.75,
+          "thread_pct": 3.815,
+          "over_budget": 0.0,
+          "all_mean_cycles": 187316.663,
+          "all_max_us": 173.3,
+          "all_max_cycles": 611242.0,
+          "mean_cycles": 187813.824,
+          "p50_cycles": 168789.0,
+          "p95_cycles": 310836.0,
+          "p99_cycles": 397127.0,
+          "mean_us": 50.439,
+          "p50_us": 44.9,
+          "p95_us": 82.85,
+          "p99_us": 108.3,
+          "total_over_budget": 0,
+          "worst_us": 291.4,
+          "worst_cycles": 782116,
+          "pooled_thread_pct": 3.815
+        },
+        "mean_cycles_delta_pct": [
+          0.1,
+          2.77,
+          5.99
+        ],
+        "p99_cycles_delta_pct": [
+          2.61,
+          10.1,
+          16.15
+        ],
+        "first_cycles_delta_pct": [
+          -8.39,
+          -1.12,
+          3.03
+        ]
+      },
+      {
+        "case": [
+          "chord",
+          48000,
+          64,
+          32,
+          1536
+        ],
+        "sha256": "d34289a794a505af4e4514df980d4de9ced1abd29aec1b20222f4225a5ac7d66",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 187.5,
+          "first_cycles": 1409099.5,
+          "first_us": 372.9,
+          "thread_pct": 9.155,
+          "over_budget": 0.0,
+          "all_mean_cycles": 465395.663,
+          "all_max_us": 377.0,
+          "all_max_cycles": 1409099.5,
+          "mean_cycles": 463649.684,
+          "p50_cycles": 446815.5,
+          "p95_cycles": 597966.5,
+          "p99_cycles": 685963.5,
+          "mean_us": 123.015,
+          "p50_us": 118.2,
+          "p95_us": 159.45,
+          "p99_us": 184.5,
+          "total_over_budget": 0,
+          "worst_us": 781.7,
+          "worst_cycles": 2154045,
+          "pooled_thread_pct": 9.155
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 187.5,
+          "first_cycles": 1315602.0,
+          "first_us": 349.55,
+          "thread_pct": 9.155,
+          "over_budget": 0.0,
+          "all_mean_cycles": 459253.273,
+          "all_max_us": 349.55,
+          "all_max_cycles": 1315602.0,
+          "mean_cycles": 457364.037,
+          "p50_cycles": 441884.5,
+          "p95_cycles": 568570.5,
+          "p99_cycles": 671361.0,
+          "mean_us": 121.383,
+          "p50_us": 116.9,
+          "p95_us": 152.95,
+          "p99_us": 181.4,
+          "total_over_budget": 0,
+          "worst_us": 509.4,
+          "worst_cycles": 1927982,
+          "pooled_thread_pct": 8.965
+        },
+        "mean_cycles_delta_pct": [
+          -2.84,
+          -2.14,
+          -0.33
+        ],
+        "p99_cycles_delta_pct": [
+          -10.6,
+          -4.94,
+          1.99
+        ],
+        "first_cycles_delta_pct": [
+          -12.72,
+          -6.0,
+          -4.53
+        ]
+      },
+      {
+        "case": [
+          "chord",
+          48000,
+          64,
+          88,
+          1536
+        ],
+        "sha256": "8f191db0f5d29636a817d32fbca30540d8a5e63ed65b34b141b8515243ad0981",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 453.125,
+          "first_cycles": 3617574.0,
+          "first_us": 958.85,
+          "thread_pct": 22.125,
+          "over_budget": 0.0,
+          "all_mean_cycles": 1119786.811,
+          "all_max_us": 958.85,
+          "all_max_cycles": 3617574.0,
+          "mean_cycles": 1112172.687,
+          "p50_cycles": 1087642.5,
+          "p95_cycles": 1286017.0,
+          "p99_cycles": 1468649.5,
+          "mean_us": 294.367,
+          "p50_us": 287.45,
+          "p95_us": 341.7,
+          "p99_us": 392.55,
+          "total_over_budget": 1,
+          "worst_us": 1395.2,
+          "worst_cycles": 5232065,
+          "pooled_thread_pct": 22.062
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 453.125,
+          "first_cycles": 3351873.5,
+          "first_us": 886.15,
+          "thread_pct": 22.125,
+          "over_budget": 0.0,
+          "all_mean_cycles": 1107384.134,
+          "all_max_us": 891.65,
+          "all_max_cycles": 3351873.5,
+          "mean_cycles": 1104457.375,
+          "p50_cycles": 1075125.5,
+          "p95_cycles": 1253018.0,
+          "p99_cycles": 1476236.5,
+          "mean_us": 292.546,
+          "p50_us": 284.4,
+          "p95_us": 331.65,
+          "p99_us": 398.25,
+          "total_over_budget": 0,
+          "worst_us": 978.9,
+          "worst_cycles": 3488422,
+          "pooled_thread_pct": 21.871
+        },
+        "mean_cycles_delta_pct": [
+          -2.08,
+          -0.24,
+          1.34
+        ],
+        "p99_cycles_delta_pct": [
+          -4.14,
+          1.26,
+          3.97
+        ],
+        "first_cycles_delta_pct": [
+          -9.65,
+          -7.23,
+          -6.6
+        ]
+      },
+      {
+        "case": [
+          "moving",
+          48000,
+          64,
+          8,
+          1536
+        ],
+        "sha256": "9fcf1a0fad4b424a071ed3a2a4bc5aba563bd4077539d9288497a3d438baa3c5",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 109.375,
+          "first_cycles": 179598.5,
+          "first_us": 48.3,
+          "thread_pct": 5.341,
+          "over_budget": 0.0,
+          "all_mean_cycles": 253131.64,
+          "all_max_us": 202.1,
+          "all_max_cycles": 539743.5,
+          "mean_cycles": 261116.814,
+          "p50_cycles": 247872.5,
+          "p95_cycles": 351801.0,
+          "p99_cycles": 412299.0,
+          "mean_us": 69.604,
+          "p50_us": 65.7,
+          "p95_us": 96.1,
+          "p99_us": 114.5,
+          "total_over_budget": 0,
+          "worst_us": 669.0,
+          "worst_cycles": 689947,
+          "pooled_thread_pct": 5.086
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 109.375,
+          "first_cycles": 184339.5,
+          "first_us": 49.75,
+          "thread_pct": 5.341,
+          "over_budget": 0.0,
+          "all_mean_cycles": 252214.744,
+          "all_max_us": 156.75,
+          "all_max_cycles": 563640.0,
+          "mean_cycles": 258974.234,
+          "p50_cycles": 247493.0,
+          "p95_cycles": 346111.5,
+          "p99_cycles": 406989.0,
+          "mean_us": 68.825,
+          "p50_us": 65.6,
+          "p95_us": 92.4,
+          "p99_us": 110.8,
+          "total_over_budget": 0,
+          "worst_us": 264.6,
+          "worst_cycles": 687292,
+          "pooled_thread_pct": 5.15
+        },
+        "mean_cycles_delta_pct": [
+          -1.79,
+          -0.18,
+          0.06
+        ],
+        "p99_cycles_delta_pct": [
+          -5.73,
+          -2.16,
+          5.41
+        ],
+        "first_cycles_delta_pct": [
+          -7.03,
+          0.03,
+          9.13
+        ]
+      },
+      {
+        "case": [
+          "wet",
+          48000,
+          64,
+          8,
+          1536
+        ],
+        "sha256": "d8425344a7e91f6d1192ffacbf4c7cfb7d385381910150a49c209a17412af99a",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 93.75,
+          "first_cycles": 474884.0,
+          "first_us": 126.25,
+          "thread_pct": 4.578,
+          "over_budget": 0.0,
+          "all_mean_cycles": 248108.986,
+          "all_max_us": 158.5,
+          "all_max_cycles": 500865.5,
+          "mean_cycles": 247420.042,
+          "p50_cycles": 237442.0,
+          "p95_cycles": 331887.5,
+          "p99_cycles": 374559.0,
+          "mean_us": 65.906,
+          "p50_us": 62.95,
+          "p95_us": 88.5,
+          "p99_us": 101.85,
+          "total_over_budget": 0,
+          "worst_us": 220.4,
+          "worst_cycles": 630396,
+          "pooled_thread_pct": 4.896
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 109.375,
+          "first_cycles": 439229.0,
+          "first_us": 116.75,
+          "thread_pct": 5.341,
+          "over_budget": 0.0,
+          "all_mean_cycles": 247873.293,
+          "all_max_us": 176.8,
+          "all_max_cycles": 542209.0,
+          "mean_cycles": 248089.979,
+          "p50_cycles": 237821.5,
+          "p95_cycles": 341560.0,
+          "p99_cycles": 386316.5,
+          "mean_us": 66.113,
+          "p50_us": 63.05,
+          "p95_us": 91.95,
+          "p99_us": 103.7,
+          "total_over_budget": 0,
+          "worst_us": 224.3,
+          "worst_cycles": 700188,
+          "pooled_thread_pct": 5.15
+        },
+        "mean_cycles_delta_pct": [
+          -0.52,
+          0.1,
+          2.01
+        ],
+        "p99_cycles_delta_pct": [
+          -3.93,
+          3.27,
+          7.47
+        ],
+        "first_cycles_delta_pct": [
+          -9.06,
+          -5.57,
+          -1.68
+        ]
+      },
+      {
+        "case": [
+          "moving",
+          48000,
+          32,
+          8,
+          3072
+        ],
+        "sha256": "9fcf1a0fad4b424a071ed3a2a4bc5aba563bd4077539d9288497a3d438baa3c5",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 109.375,
+          "first_cycles": 126306.5,
+          "first_us": 34.35,
+          "thread_pct": 5.341,
+          "over_budget": 0.0,
+          "all_mean_cycles": 128131.048,
+          "all_max_us": 117.4,
+          "all_max_cycles": 352179.5,
+          "mean_cycles": 132061.568,
+          "p50_cycles": 127824.0,
+          "p95_cycles": 153616.0,
+          "p99_cycles": 237632.0,
+          "mean_us": 35.24,
+          "p50_us": 34.0,
+          "p95_us": 41.85,
+          "p99_us": 63.6,
+          "total_over_budget": 0,
+          "worst_us": 366.7,
+          "worst_cycles": 493849,
+          "pooled_thread_pct": 5.023
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 109.375,
+          "first_cycles": 121755.0,
+          "first_us": 33.2,
+          "thread_pct": 5.341,
+          "over_budget": 0.0,
+          "all_mean_cycles": 128696.61,
+          "all_max_us": 114.05,
+          "all_max_cycles": 370007.5,
+          "mean_cycles": 131995.601,
+          "p50_cycles": 127445.0,
+          "p95_cycles": 150772.0,
+          "p99_cycles": 230804.0,
+          "mean_us": 35.307,
+          "p50_us": 34.0,
+          "p95_us": 40.8,
+          "p99_us": 62.3,
+          "total_over_budget": 0,
+          "worst_us": 154.7,
+          "worst_cycles": 422920,
+          "pooled_thread_pct": 5.15
+        },
+        "mean_cycles_delta_pct": [
+          -1.42,
+          -0.26,
+          0.23
+        ],
+        "p99_cycles_delta_pct": [
+          -7.11,
+          -1.64,
+          0.34
+        ],
+        "first_cycles_delta_pct": [
+          -18.77,
+          1.14,
+          8.53
+        ]
+      },
+      {
+        "case": [
+          "moving",
+          48000,
+          192,
+          8,
+          512
+        ],
+        "sha256": "9fcf1a0fad4b424a071ed3a2a4bc5aba563bd4077539d9288497a3d438baa3c5",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 109.375,
+          "first_cycles": 483607.5,
+          "first_us": 131.15,
+          "thread_pct": 5.341,
+          "over_budget": 0.0,
+          "all_mean_cycles": 768046.562,
+          "all_max_us": 352.75,
+          "all_max_cycles": 1305550.5,
+          "mean_cycles": 790324.502,
+          "p50_cycles": 755566.0,
+          "p95_cycles": 945215.5,
+          "p99_cycles": 1061471.0,
+          "mean_us": 209.38,
+          "p50_us": 199.85,
+          "p95_us": 250.75,
+          "p99_us": 296.05,
+          "total_over_budget": 0,
+          "worst_us": 436.7,
+          "worst_cycles": 1542234,
+          "pooled_thread_pct": 5.213
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 109.375,
+          "first_cycles": 483608.0,
+          "first_us": 128.7,
+          "thread_pct": 5.341,
+          "over_budget": 0.0,
+          "all_mean_cycles": 770307.559,
+          "all_max_us": 380.25,
+          "all_max_cycles": 1356566.0,
+          "mean_cycles": 796497.017,
+          "p50_cycles": 752341.0,
+          "p95_cycles": 969490.5,
+          "p99_cycles": 1167296.0,
+          "mean_us": 212.087,
+          "p50_us": 199.1,
+          "p95_us": 257.1,
+          "p99_us": 324.9,
+          "total_over_budget": 0,
+          "worst_us": 964.9,
+          "worst_cycles": 1513407,
+          "pooled_thread_pct": 5.15
+        },
+        "mean_cycles_delta_pct": [
+          -1.59,
+          0.76,
+          1.12
+        ],
+        "p99_cycles_delta_pct": [
+          -4.14,
+          7.47,
+          11.89
+        ],
+        "first_cycles_delta_pct": [
+          -5.55,
+          -1.25,
+          2.46
+        ]
+      },
+      {
+        "case": [
+          "moving",
+          44100,
+          64,
+          8,
+          1536
+        ],
+        "sha256": "a5f960efe9fe6e0c7081472d801df2f6eec22c9b97b434c206200bced3bd737a",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 109.375,
+          "first_cycles": 192495.0,
+          "first_us": 51.65,
+          "thread_pct": 4.907,
+          "over_budget": 0.0,
+          "all_mean_cycles": 260913.087,
+          "all_max_us": 158.05,
+          "all_max_cycles": 595121.5,
+          "mean_cycles": 266960.693,
+          "p50_cycles": 252045.0,
+          "p95_cycles": 373610.5,
+          "p99_cycles": 436574.5,
+          "mean_us": 70.959,
+          "p50_us": 66.85,
+          "p95_us": 100.65,
+          "p99_us": 118.4,
+          "total_over_budget": 0,
+          "worst_us": 239.6,
+          "worst_cycles": 839770,
+          "pooled_thread_pct": 4.731
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 101.562,
+          "first_cycles": 182253.5,
+          "first_us": 49.6,
+          "thread_pct": 4.556,
+          "over_budget": 0.0,
+          "all_mean_cycles": 258947.192,
+          "all_max_us": 181.5,
+          "all_max_cycles": 624327.5,
+          "mean_cycles": 266424.422,
+          "p50_cycles": 250527.5,
+          "p95_cycles": 379679.5,
+          "p99_cycles": 439419.5,
+          "mean_us": 70.878,
+          "p50_us": 66.35,
+          "p95_us": 101.3,
+          "p99_us": 118.8,
+          "total_over_budget": 0,
+          "worst_us": 246.5,
+          "worst_cycles": 840150,
+          "pooled_thread_pct": 4.556
+        },
+        "mean_cycles_delta_pct": [
+          -2.84,
+          -1.4,
+          0.74
+        ],
+        "p99_cycles_delta_pct": [
+          -6.39,
+          -0.03,
+          10.06
+        ],
+        "first_cycles_delta_pct": [
+          -25.39,
+          -1.63,
+          1.99
+        ]
+      },
+      {
+        "case": [
+          "chord",
+          44100,
+          64,
+          88,
+          1024
+        ],
+        "sha256": "6f6cdd56fd9d0c4137f3ad07df4601cb273f0c34e87f9fd61b72d93d6148527e",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 296.875,
+          "first_cycles": 3470785.0,
+          "first_us": 921.4,
+          "thread_pct": 19.977,
+          "over_budget": 0.0,
+          "all_mean_cycles": 1097856.633,
+          "all_max_us": 921.4,
+          "all_max_cycles": 3470785.0,
+          "mean_cycles": 1094143.535,
+          "p50_cycles": 1068867.0,
+          "p95_cycles": 1226466.5,
+          "p99_cycles": 1400375.5,
+          "mean_us": 289.469,
+          "p50_us": 282.55,
+          "p95_us": 328.05,
+          "p99_us": 373.8,
+          "total_over_budget": 0,
+          "worst_us": 1132.5,
+          "worst_cycles": 4246263,
+          "pooled_thread_pct": 20.152
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 296.875,
+          "first_cycles": 3312237.0,
+          "first_us": 880.8,
+          "thread_pct": 19.977,
+          "over_budget": 0.0,
+          "all_mean_cycles": 1101124.748,
+          "all_max_us": 880.8,
+          "all_max_cycles": 3312237.0,
+          "mean_cycles": 1095534.461,
+          "p50_cycles": 1072281.0,
+          "p95_cycles": 1237656.5,
+          "p99_cycles": 1406444.5,
+          "mean_us": 290.149,
+          "p50_us": 283.5,
+          "p95_us": 329.05,
+          "p99_us": 373.7,
+          "total_over_budget": 0,
+          "worst_us": 1003.7,
+          "worst_cycles": 3533180,
+          "pooled_thread_pct": 20.065
+        },
+        "mean_cycles_delta_pct": [
+          -1.06,
+          -0.13,
+          0.53
+        ],
+        "p99_cycles_delta_pct": [
+          -4.56,
+          -0.85,
+          1.25
+        ],
+        "first_cycles_delta_pct": [
+          -13.6,
+          -5.11,
+          -3.13
+        ]
+      },
+      {
+        "case": [
+          "moving",
+          96000,
+          64,
+          8,
+          1536
+        ],
+        "sha256": "5b72b0e84db665da4ccafdae24ccc14a6fbbf798746b873e2bea3a6b9268ec7c",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 93.75,
+          "first_cycles": 191736.5,
+          "first_us": 51.7,
+          "thread_pct": 9.155,
+          "over_budget": 0.0,
+          "all_mean_cycles": 247338.053,
+          "all_max_us": 171.25,
+          "all_max_cycles": 640827.5,
+          "mean_cycles": 263598.32,
+          "p50_cycles": 248441.5,
+          "p95_cycles": 384231.0,
+          "p99_cycles": 471090.5,
+          "mean_us": 70.036,
+          "p50_us": 65.8,
+          "p95_us": 101.95,
+          "p99_us": 125.0,
+          "total_over_budget": 0,
+          "worst_us": 209.0,
+          "worst_cycles": 786668,
+          "pooled_thread_pct": 9.791
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 109.375,
+          "first_cycles": 180926.0,
+          "first_us": 49.55,
+          "thread_pct": 10.681,
+          "over_budget": 0.0,
+          "all_mean_cycles": 247021.224,
+          "all_max_us": 177.65,
+          "all_max_cycles": 601380.0,
+          "mean_cycles": 262661.055,
+          "p50_cycles": 248251.5,
+          "p95_cycles": 384989.5,
+          "p99_cycles": 444729.0,
+          "mean_us": 69.803,
+          "p50_us": 65.8,
+          "p95_us": 102.15,
+          "p99_us": 118.1,
+          "total_over_budget": 0,
+          "worst_us": 272.5,
+          "worst_cycles": 1031317,
+          "pooled_thread_pct": 10.681
+        },
+        "mean_cycles_delta_pct": [
+          -1.42,
+          0.87,
+          1.35
+        ],
+        "p99_cycles_delta_pct": [
+          -12.35,
+          0.71,
+          4.56
+        ],
+        "first_cycles_delta_pct": [
+          -22.28,
+          -5.0,
+          2.43
+        ]
+      },
+      {
+        "case": [
+          "chord",
+          96000,
+          64,
+          88,
+          1024
+        ],
+        "sha256": "cc5a8a4962265cc4fea79eac4f8a812cb945012d033ad659b66d7970bab5b379",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 312.5,
+          "first_cycles": 3605247.0,
+          "first_us": 954.1,
+          "thread_pct": 45.776,
+          "over_budget": 3.0,
+          "all_mean_cycles": 1147350.281,
+          "all_max_us": 990.65,
+          "all_max_cycles": 3634642.5,
+          "mean_cycles": 1139792.548,
+          "p50_cycles": 1099685.5,
+          "p95_cycles": 1421047.0,
+          "p99_cycles": 1666454.0,
+          "mean_us": 301.62,
+          "p50_us": 290.6,
+          "p95_us": 376.2,
+          "p99_us": 442.45,
+          "total_over_budget": 43,
+          "worst_us": 1408.1,
+          "worst_cycles": 5186547,
+          "pooled_thread_pct": 46.73
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 312.5,
+          "first_cycles": 3457130.0,
+          "first_us": 914.9,
+          "thread_pct": 45.776,
+          "over_budget": 3.0,
+          "all_mean_cycles": 1148829.518,
+          "all_max_us": 914.9,
+          "all_max_cycles": 3457130.0,
+          "mean_cycles": 1141851.605,
+          "p50_cycles": 1098547.75,
+          "p95_cycles": 1419719.5,
+          "p99_cycles": 1649196.5,
+          "mean_us": 302.194,
+          "p50_us": 290.55,
+          "p95_us": 375.8,
+          "p99_us": 442.45,
+          "total_over_budget": 36,
+          "worst_us": 940.3,
+          "worst_cycles": 3545696,
+          "pooled_thread_pct": 45.395
+        },
+        "mean_cycles_delta_pct": [
+          -4.71,
+          -1.38,
+          1.85
+        ],
+        "p99_cycles_delta_pct": [
+          -9.26,
+          -2.06,
+          3.93
+        ],
+        "first_cycles_delta_pct": [
+          -9.21,
+          -5.11,
+          -3.02
+        ]
+      },
+      {
+        "case": [
+          "chord",
+          96000,
+          32,
+          88,
+          3072
+        ],
+        "sha256": "04723ca28ee4b7dbbf2af60489f170bbc798771d1107a3ddb85f9b06bbaa007a",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 484.375,
+          "first_cycles": 2109287.5,
+          "first_us": 557.95,
+          "thread_pct": 47.302,
+          "over_budget": 7.0,
+          "all_mean_cycles": 587710.596,
+          "all_max_us": 562.45,
+          "all_max_cycles": 2109287.5,
+          "mean_cycles": 582839.858,
+          "p50_cycles": 560795.0,
+          "p95_cycles": 749876.5,
+          "p99_cycles": 933078.0,
+          "mean_us": 154.406,
+          "p50_us": 148.35,
+          "p95_us": 202.45,
+          "p99_us": 247.4,
+          "total_over_budget": 102,
+          "worst_us": 683.5,
+          "worst_cycles": 2548896,
+          "pooled_thread_pct": 46.921
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 484.375,
+          "first_cycles": 1941067.5,
+          "first_us": 519.25,
+          "thread_pct": 47.302,
+          "over_budget": 9.5,
+          "all_mean_cycles": 586483.248,
+          "all_max_us": 519.25,
+          "all_max_cycles": 1941067.5,
+          "mean_cycles": 586810.724,
+          "p50_cycles": 559562.5,
+          "p95_cycles": 786099.5,
+          "p99_cycles": 934216.0,
+          "mean_us": 155.68,
+          "p50_us": 148.1,
+          "p95_us": 211.25,
+          "p99_us": 250.65,
+          "total_over_budget": 148,
+          "worst_us": 3584.9,
+          "worst_cycles": 2514380,
+          "pooled_thread_pct": 47.811
+        },
+        "mean_cycles_delta_pct": [
+          -0.76,
+          1.12,
+          1.98
+        ],
+        "p99_cycles_delta_pct": [
+          -3.37,
+          2.21,
+          4.35
+        ],
+        "first_cycles_delta_pct": [
+          -10.28,
+          -6.97,
+          -1.77
+        ]
+      },
+      {
+        "case": [
+          "chord",
+          96000,
+          192,
+          88,
+          512
+        ],
+        "sha256": "04723ca28ee4b7dbbf2af60489f170bbc798771d1107a3ddb85f9b06bbaa007a",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 468.75,
+          "first_cycles": 8942755.5,
+          "first_us": 2361.2,
+          "thread_pct": 45.776,
+          "over_budget": 1.0,
+          "all_mean_cycles": 3441291.485,
+          "all_max_us": 2361.2,
+          "all_max_cycles": 8942755.5,
+          "mean_cycles": 3423716.88,
+          "p50_cycles": 3303324.0,
+          "p95_cycles": 3953443.5,
+          "p99_cycles": 4636943.0,
+          "mean_us": 905.294,
+          "p50_us": 873.55,
+          "p95_us": 1046.0,
+          "p99_us": 1228.7,
+          "total_over_budget": 13,
+          "worst_us": 2583.2,
+          "worst_cycles": 9746114,
+          "pooled_thread_pct": 45.141
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 468.75,
+          "first_cycles": 8695263.5,
+          "first_us": 2295.2,
+          "thread_pct": 45.776,
+          "over_budget": 1.0,
+          "all_mean_cycles": 3395783.251,
+          "all_max_us": 2295.2,
+          "all_max_cycles": 8695263.5,
+          "mean_cycles": 3369864.662,
+          "p50_cycles": 3281039.75,
+          "p95_cycles": 3798499.5,
+          "p99_cycles": 4474033.0,
+          "mean_us": 891.16,
+          "p50_us": 867.175,
+          "p95_us": 1005.2,
+          "p99_us": 1222.05,
+          "total_over_budget": 14,
+          "worst_us": 2758.4,
+          "worst_cycles": 10358684,
+          "pooled_thread_pct": 45.776
+        },
+        "mean_cycles_delta_pct": [
+          -2.38,
+          -0.7,
+          4.26
+        ],
+        "p99_cycles_delta_pct": [
+          -11.86,
+          -0.17,
+          15.16
+        ],
+        "first_cycles_delta_pct": [
+          -4.24,
+          -2.36,
+          -0.07
+        ]
+      },
+      {
+        "case": [
+          "sse",
+          48000,
+          64,
+          8,
+          1024
+        ],
+        "sha256": "c56c9fc2cf9b15b15a7765dc6d03f18fe3e9265378c8516890ac9f6b77044476",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 31.25,
+          "first_cycles": 424815.5,
+          "first_us": 112.95,
+          "thread_pct": 2.289,
+          "over_budget": 0.0,
+          "all_mean_cycles": 130264.177,
+          "all_max_us": 112.95,
+          "all_max_cycles": 424815.5,
+          "mean_cycles": 128990.242,
+          "p50_cycles": 125927.5,
+          "p95_cycles": 141479.0,
+          "p99_cycles": 189081.0,
+          "mean_us": 34.41,
+          "p50_us": 33.5,
+          "p95_us": 38.55,
+          "p99_us": 50.4,
+          "total_over_budget": 0,
+          "worst_us": 413.8,
+          "worst_cycles": 485883,
+          "pooled_thread_pct": 2.48
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 31.25,
+          "first_cycles": 422729.5,
+          "first_us": 112.45,
+          "thread_pct": 2.289,
+          "over_budget": 0.0,
+          "all_mean_cycles": 130506.058,
+          "all_max_us": 112.45,
+          "all_max_cycles": 422729.5,
+          "mean_cycles": 130411.322,
+          "p50_cycles": 126686.0,
+          "p95_cycles": 166323.0,
+          "p99_cycles": 191926.0,
+          "mean_us": 34.773,
+          "p50_us": 33.7,
+          "p95_us": 44.15,
+          "p99_us": 51.3,
+          "total_over_budget": 0,
+          "worst_us": 123.2,
+          "worst_cycles": 463505,
+          "pooled_thread_pct": 2.575
+        },
+        "mean_cycles_delta_pct": [
+          -4.77,
+          -0.18,
+          1.65
+        ],
+        "p99_cycles_delta_pct": [
+          -4.39,
+          1.24,
+          15.55
+        ],
+        "first_cycles_delta_pct": [
+          -2.07,
+          -0.56,
+          0.27
+        ]
+      },
+      {
+        "case": [
+          "sse",
+          48000,
+          64,
+          88,
+          1024
+        ],
+        "sha256": "1e26e05060c62efa3e53f3d50f4e518fc6e967f0e95eed0fc7b012396e895416",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 390.625,
+          "first_cycles": 4091888.5,
+          "first_us": 1081.3,
+          "thread_pct": 28.61,
+          "over_budget": 0.0,
+          "all_mean_cycles": 1439987.073,
+          "all_max_us": 1081.3,
+          "all_max_cycles": 4091888.5,
+          "mean_cycles": 1435850.59,
+          "p50_cycles": 1392789.5,
+          "p95_cycles": 1755021.5,
+          "p99_cycles": 2165044.5,
+          "mean_us": 379.844,
+          "p50_us": 368.15,
+          "p95_us": 464.65,
+          "p99_us": 571.95,
+          "total_over_budget": 1,
+          "worst_us": 1440.5,
+          "worst_cycles": 5430818,
+          "pooled_thread_pct": 28.61
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 382.812,
+          "first_cycles": 4037648.5,
+          "first_us": 1067.3,
+          "thread_pct": 28.038,
+          "over_budget": 0.0,
+          "all_mean_cycles": 1421384.701,
+          "all_max_us": 1076.75,
+          "all_max_cycles": 4037648.5,
+          "mean_cycles": 1413770.255,
+          "p50_cycles": 1391461.5,
+          "p95_cycles": 1557975.0,
+          "p99_cycles": 1967808.0,
+          "mean_us": 374.066,
+          "p50_us": 367.8,
+          "p95_us": 415.95,
+          "p99_us": 524.0,
+          "total_over_budget": 2,
+          "worst_us": 4553.3,
+          "worst_cycles": 5012450,
+          "pooled_thread_pct": 28.896
+        },
+        "mean_cycles_delta_pct": [
+          -2.75,
+          -0.19,
+          0.36
+        ],
+        "p99_cycles_delta_pct": [
+          -16.78,
+          2.93,
+          4.9
+        ],
+        "first_cycles_delta_pct": [
+          -2.64,
+          -0.87,
+          0.79
+        ]
+      },
+      {
+        "case": [
+          "avx",
+          48000,
+          64,
+          8,
+          1024
+        ],
+        "sha256": "b35de14300b1b9ad87ae0ccae2cbd0e6cfe02888f7ba69aaa067131581e24799",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 31.25,
+          "first_cycles": 331318.5,
+          "first_us": 88.25,
+          "thread_pct": 2.289,
+          "over_budget": 0.0,
+          "all_mean_cycles": 87580.706,
+          "all_max_us": 88.25,
+          "all_max_cycles": 331318.5,
+          "mean_cycles": 87395.422,
+          "p50_cycles": 86290.5,
+          "p95_cycles": 93118.5,
+          "p99_cycles": 107531.5,
+          "mean_us": 23.439,
+          "p50_us": 23.05,
+          "p95_us": 25.15,
+          "p99_us": 29.5,
+          "total_over_budget": 0,
+          "worst_us": 112.9,
+          "worst_cycles": 408885,
+          "pooled_thread_pct": 2.098
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 31.25,
+          "first_cycles": 328663.5,
+          "first_us": 87.45,
+          "thread_pct": 2.289,
+          "over_budget": 0.0,
+          "all_mean_cycles": 87875.56,
+          "all_max_us": 87.45,
+          "all_max_cycles": 328663.5,
+          "mean_cycles": 87805.116,
+          "p50_cycles": 86101.5,
+          "p95_cycles": 91411.5,
+          "p99_cycles": 109238.0,
+          "mean_us": 23.532,
+          "p50_us": 23.1,
+          "p95_us": 24.5,
+          "p99_us": 30.25,
+          "total_over_budget": 0,
+          "worst_us": 126.4,
+          "worst_cycles": 474883,
+          "pooled_thread_pct": 2.003
+        },
+        "mean_cycles_delta_pct": [
+          -2.86,
+          -0.79,
+          1.98
+        ],
+        "p99_cycles_delta_pct": [
+          -11.15,
+          -0.0,
+          13.81
+        ],
+        "first_cycles_delta_pct": [
+          -3.6,
+          -1.48,
+          3.54
+        ]
+      },
+      {
+        "case": [
+          "avx",
+          48000,
+          64,
+          88,
+          1024
+        ],
+        "sha256": "aaf252c625dff7eb3782214f8fa3dfce448f20bfc5d22b14251d11c193e366d0",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 250.0,
+          "first_cycles": 3038194.0,
+          "first_us": 803.0,
+          "thread_pct": 18.311,
+          "over_budget": 0.0,
+          "all_mean_cycles": 938316.879,
+          "all_max_us": 804.4,
+          "all_max_cycles": 3038194.0,
+          "mean_cycles": 933053.535,
+          "p50_cycles": 921320.0,
+          "p95_cycles": 985611.5,
+          "p99_cycles": 1295689.0,
+          "mean_us": 247.628,
+          "p50_us": 243.7,
+          "p95_us": 266.3,
+          "p99_us": 348.7,
+          "total_over_budget": 0,
+          "worst_us": 896.3,
+          "worst_cycles": 3389425,
+          "pooled_thread_pct": 18.406
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 250.0,
+          "first_cycles": 3022262.5,
+          "first_us": 799.9,
+          "thread_pct": 18.311,
+          "over_budget": 0.0,
+          "all_mean_cycles": 933640.11,
+          "all_max_us": 801.3,
+          "all_max_cycles": 3022262.5,
+          "mean_cycles": 927575.049,
+          "p50_cycles": 915250.5,
+          "p95_cycles": 983525.0,
+          "p99_cycles": 1199346.5,
+          "mean_us": 246.477,
+          "p50_us": 242.0,
+          "p95_us": 266.35,
+          "p99_us": 337.7,
+          "total_over_budget": 0,
+          "worst_us": 862.3,
+          "worst_cycles": 3232015,
+          "pooled_thread_pct": 18.787
+        },
+        "mean_cycles_delta_pct": [
+          -2.36,
+          0.19,
+          0.86
+        ],
+        "p99_cycles_delta_pct": [
+          -23.63,
+          -6.57,
+          13.23
+        ],
+        "first_cycles_delta_pct": [
+          -2.36,
+          -0.75,
+          0.96
+        ]
+      },
+      {
+        "case": [
+          "plate",
+          48000,
+          64,
+          0,
+          8192
+        ],
+        "sha256": "7c2b860031fea5506135fa98a3bfb8ac3a4ad4d3a58a60404708de9074295e69",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 46.875,
+          "first_cycles": 29016.0,
+          "first_us": 8.55,
+          "thread_pct": 0.429,
+          "over_budget": 0.0,
+          "all_mean_cycles": 20176.792,
+          "all_max_us": 93.45,
+          "all_max_cycles": 222459.5,
+          "mean_cycles": 20203.445,
+          "p50_cycles": 14034.0,
+          "p95_cycles": 103359.0,
+          "p99_cycles": 111135.5,
+          "mean_us": 5.681,
+          "p50_us": 4.0,
+          "p95_us": 27.55,
+          "p99_us": 29.75,
+          "tail_mean_cycles": 107968.741,
+          "other_mean_cycles": 14286.086,
+          "total_over_budget": 0,
+          "worst_us": 157.4,
+          "worst_cycles": 364507,
+          "pooled_thread_pct": 0.453
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 46.875,
+          "first_cycles": 27689.0,
+          "first_us": 8.35,
+          "thread_pct": 0.429,
+          "over_budget": 0.0,
+          "all_mean_cycles": 19985.876,
+          "all_max_us": 79.7,
+          "all_max_cycles": 191167.5,
+          "mean_cycles": 20011.418,
+          "p50_cycles": 14034.0,
+          "p95_cycles": 103738.0,
+          "p99_cycles": 109048.5,
+          "mean_us": 5.635,
+          "p50_us": 4.0,
+          "p95_us": 27.65,
+          "p99_us": 29.15,
+          "tail_mean_cycles": 107119.499,
+          "other_mean_cycles": 14222.508,
+          "total_over_budget": 0,
+          "worst_us": 134.7,
+          "worst_cycles": 325060,
+          "pooled_thread_pct": 0.429
+        },
+        "mean_cycles_delta_pct": [
+          -1.48,
+          -0.14,
+          1.5
+        ],
+        "p99_cycles_delta_pct": [
+          -4.51,
+          -0.33,
+          1.46
+        ],
+        "first_cycles_delta_pct": [
+          -18.42,
+          -2.16,
+          9.09
+        ]
+      },
+      {
+        "case": [
+          "plate",
+          96000,
+          64,
+          0,
+          8192
+        ],
+        "sha256": "28bb0a635d7044f23d4bcdac338a4b23b9daa77e1e876feb67f30d3db2dcad99",
+        "base": {
+          "new_calls": 0.0,
+          "thread_ms": 46.875,
+          "first_cycles": 24275.0,
+          "first_us": 7.4,
+          "thread_pct": 0.858,
+          "over_budget": 0.0,
+          "all_mean_cycles": 23431.73,
+          "all_max_us": 99.9,
+          "all_max_cycles": 353317.5,
+          "mean_cycles": 23590.504,
+          "p50_cycles": 14034.0,
+          "p95_cycles": 144702.5,
+          "p99_cycles": 174098.5,
+          "mean_us": 6.563,
+          "p50_us": 4.0,
+          "p95_us": 38.45,
+          "p99_us": 46.6,
+          "tail_mean_cycles": 160638.268,
+          "other_mean_cycles": 14427.403,
+          "total_over_budget": 0,
+          "worst_us": 183.4,
+          "worst_cycles": 457815,
+          "pooled_thread_pct": 0.978
+        },
+        "candidate": {
+          "new_calls": 0.0,
+          "thread_ms": 62.5,
+          "first_cycles": 27689.0,
+          "first_us": 8.45,
+          "thread_pct": 1.144,
+          "over_budget": 0.0,
+          "all_mean_cycles": 23443.265,
+          "all_max_us": 99.25,
+          "all_max_cycles": 335301.5,
+          "mean_cycles": 23596.063,
+          "p50_cycles": 14034.0,
+          "p95_cycles": 146030.5,
+          "p99_cycles": 176943.0,
+          "mean_us": 6.559,
+          "p50_us": 4.0,
+          "p95_us": 38.85,
+          "p99_us": 47.4,
+          "tail_mean_cycles": 162758.907,
+          "other_mean_cycles": 14305.794,
+          "total_over_budget": 0,
+          "worst_us": 247.0,
+          "worst_cycles": 528743,
+          "pooled_thread_pct": 1.025
+        },
+        "mean_cycles_delta_pct": [
+          -1.45,
+          0.63,
+          2.85
+        ],
+        "p99_cycles_delta_pct": [
+          -2.12,
+          1.63,
+          11.98
+        ],
+        "first_cycles_delta_pct": [
+          -1.41,
+          15.63,
+          26.78
+        ]
+      }
+    ],
+    "equivalence": [
+      {
+        "mode": "moving",
+        "voices": 8,
+        "rate": 44100,
+        "sha256": "97fc59d8d15b47c656e61f7dc8630cbf563d159385e92a177c1b7b65932309f2"
+      },
+      {
+        "mode": "moving",
+        "voices": 8,
+        "rate": 48000,
+        "sha256": "df440b81c24ef5e37ae631b36405ac46e297e7ae844290f06c84259873912857"
+      },
+      {
+        "mode": "moving",
+        "voices": 8,
+        "rate": 96000,
+        "sha256": "e6940c041e00eea9cb5cea843f936857ac2f98c541fe6295aff067fc7ffedfd7"
+      },
+      {
+        "mode": "chord",
+        "voices": 88,
+        "rate": 44100,
+        "sha256": "057dfb6603013bade4329a1d4221366bbdf4e8a40b91e520607266ed95efba05"
+      },
+      {
+        "mode": "chord",
+        "voices": 88,
+        "rate": 48000,
+        "sha256": "b19c45fe64c17a9b2af8993929cea6c4378240bb57e61e14a0f0f8f5864502ea"
+      },
+      {
+        "mode": "chord",
+        "voices": 88,
+        "rate": 96000,
+        "sha256": "ddb1c706336fa95794114feb6b6bb706fc7e1125f06453cd238138938b2a1df5"
+      },
+      {
+        "mode": "wet",
+        "voices": 8,
+        "rate": 44100,
+        "sha256": "fd181f9d8addb20992649c2f18f9fdcb12360ebfde1eae1c623cd0a2e568c186"
+      },
+      {
+        "mode": "wet",
+        "voices": 8,
+        "rate": 48000,
+        "sha256": "bf0c58b00d5af0d0396f29bf22273feed19f02863339a66e15f25d842797d25b"
+      },
+      {
+        "mode": "wet",
+        "voices": 8,
+        "rate": 96000,
+        "sha256": "e556cd68bc15c28c1f28a9771b67d254813e89dbff896c9a7a5c81195502957c"
+      }
+    ]
+  },
+  "action_sse": {
+    "seed": 1202,
+    "repeats": 0,
+    "trials": 13,
+    "exe_sha256": {
+      "base": "c141e479703d2474dba513a982c50d541281e3c0a67242daed8fe009cdbd31b0",
+      "candidate": "6e19aa402af2d8e56f4960321749ee4f39f667fdb5a7fdfd3dd661dbb292d9c9"
+    },
+    "summary": "paired inclusive quartiles, process medians after first trial, totals include first",
+    "profiles": [],
+    "equivalence": [
+      {
+        "rate": 44100,
+        "frames": 147542,
+        "blocks": [
+          31,
+          64,
+          192
+        ],
+        "sha256": "ef8e683bbc4ed8ef539f225860b7c0e4be69a3e2537078dd8083b5800dcc1e7f",
+        "construction_new": {
+          "base": {
+            "calls": 39,
+            "requested_bytes": 2565896,
+            "first_request_bytes": 23616
+          },
+          "candidate": {
+            "calls": 39,
+            "requested_bytes": 2588376,
+            "first_request_bytes": 46096
+          }
+        }
+      },
+      {
+        "rate": 48000,
+        "frames": 160738,
+        "blocks": [
+          31,
+          64,
+          192
+        ],
+        "sha256": "4e7959de75351917d1d51aff38e3a4eded2ecd32f22d08b56a927f21a37b0673",
+        "construction_new": {
+          "base": {
+            "calls": 37,
+            "requested_bytes": 2399988,
+            "first_request_bytes": 23616
+          },
+          "candidate": {
+            "calls": 37,
+            "requested_bytes": 2422468,
+            "first_request_bytes": 46096
+          }
+        }
+      },
+      {
+        "rate": 50003,
+        "frames": 167434,
+        "blocks": [
+          31,
+          64,
+          192
+        ],
+        "sha256": "91644b9211ee534587addb35779d1c461f93dbd2cfe97e66c3d95ea437ff4a1a",
+        "construction_new": {
+          "base": {
+            "calls": 39,
+            "requested_bytes": 2662159,
+            "first_request_bytes": 23616
+          },
+          "candidate": {
+            "calls": 39,
+            "requested_bytes": 2684639,
+            "first_request_bytes": 46096
+          }
+        }
+      },
+      {
+        "rate": 96000,
+        "frames": 321442,
+        "blocks": [
+          31,
+          64,
+          192
+        ],
+        "sha256": "2cf0635374381cd8931cec3c2f520a52a26855b8cea6730266af788e51f30eda",
+        "construction_new": {
+          "base": {
+            "calls": 39,
+            "requested_bytes": 3570406,
+            "first_request_bytes": 23616
+          },
+          "candidate": {
+            "calls": 39,
+            "requested_bytes": 3592886,
+            "first_request_bytes": 46096
+          }
+        }
+      }
+    ]
+  },
+  "r12_sse": {
+    "seed": 701,
+    "repeats": 0,
+    "exe_sha256": {
+      "base": "2e9b41fd6a63f96ca875816ff8c1882ac823c2d19f2731c2ad05dedc0db0bc50",
+      "candidate": "4e625fee6b748ca27b52a4893dffa4b0d2b7d2dd10b008c20119ddea72c53dfa"
+    },
+    "case_fields": [
+      "mode",
+      "rate",
+      "frames_per_call",
+      "keys",
+      "calls"
+    ],
+    "summary": "medians across runs except totals, worst, pooled and paired delta [p25,p50,p75]",
+    "profiles": [],
+    "equivalence": [
+      {
+        "mode": "moving",
+        "voices": 8,
+        "rate": 44100,
+        "sha256": "9c70ff66bc6d1dd6076fb9f49e865700802534c66c9bf377b95bd8ef3ac5d84a"
+      },
+      {
+        "mode": "moving",
+        "voices": 8,
+        "rate": 48000,
+        "sha256": "c1d06fe5040570fc3953f151272ff27cc8351f57ab8fb3363ffa94b115468df2"
+      },
+      {
+        "mode": "moving",
+        "voices": 8,
+        "rate": 96000,
+        "sha256": "cc7e271564a2230771221706baab9a26fdc58b8450e83394e83f552ea7d73a6f"
+      },
+      {
+        "mode": "chord",
+        "voices": 88,
+        "rate": 44100,
+        "sha256": "fd3b331361d3d957840c394efa1055f1a4ed8aa8997c6944637e57af52bb3a95"
+      },
+      {
+        "mode": "chord",
+        "voices": 88,
+        "rate": 48000,
+        "sha256": "c4e5d677e83fae251d4e674e60dc0a3e532ded0ce55ef36be75dffbcbd360a78"
+      },
+      {
+        "mode": "chord",
+        "voices": 88,
+        "rate": 96000,
+        "sha256": "ca648c6d9451fa82a3e1437447a4350fba9370455a5481897a9766d343a34f81"
+      },
+      {
+        "mode": "wet",
+        "voices": 8,
+        "rate": 44100,
+        "sha256": "a2c1f00aa9fde41bd275f7a9cfd81a636d6f0a4e346e2ad4d54d78c3709e791b"
+      },
+      {
+        "mode": "wet",
+        "voices": 8,
+        "rate": 48000,
+        "sha256": "655d326b73dc13859af3676ea8ae8d3ea5ffbdd34c2df5e83c9729df0e61fd48"
+      },
+      {
+        "mode": "wet",
+        "voices": 8,
+        "rate": 96000,
+        "sha256": "3b6c0d9a0cd43870b4cf0a2d0839961671a7e1dbcad15dc8c9036093c72fd527"
+      }
+    ]
+  },
+  "pilot": {
+    "seed": 1201,
+    "order": [
+      "coeff",
+      "scalar",
+      "damper",
+      "simd"
+    ],
+    "pairs_action": 6,
+    "trials": 7,
+    "pairs_r12": 4,
+    "variants": {
+      "coeff": {
+        "equiv48": {
+          "rate": 48000,
+          "frames": 160738,
+          "blocks": [
+            31,
+            64,
+            192
+          ],
+          "sha256": "0d0b755d3234e77a2b0bb659dc498bf32aa549643b0c8bb4603030fc1f1bb937",
+          "construction_new": {
+            "base": {
+              "calls": 37,
+              "requested_bytes": 2402804,
+              "first_request_bytes": 23616
+            },
+            "candidate": {
+              "calls": 37,
+              "requested_bytes": 2425284,
+              "first_request_bytes": 46096
+            }
+          }
+        },
+        "events": [
+          {
+            "rate": 48000,
+            "block": 1,
+            "keys": 88,
+            "frames": 16303,
+            "sha256": "3b64b49d64d45137e7b95d278f3eb05df06c5afe8ccf7f9ad7e9b4478f90997a",
+            "press_first_cycles": {
+              "base": 263992.5,
+              "candidate": 82877.0,
+              "delta_pct": [
+                -71.04,
+                -70.17,
+                -66.81
+              ]
+            },
+            "press_cycles": {
+              "base": 178555.5,
+              "candidate": 109618.0,
+              "delta_pct": [
+                -51.03,
+                -44.96,
+                -25.65
+              ]
+            },
+            "press_us": {
+              "base": 47.425,
+              "candidate": 29.3,
+              "delta_pct": [
+                -50.56,
+                -44.68,
+                -25.34
+              ]
+            },
+            "release_first_cycles": {
+              "base": 2655.0,
+              "candidate": 2655.0,
+              "delta_pct": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "release_cycles": {
+              "base": 2465.5,
+              "candidate": 2844.75,
+              "delta_pct": [
+                -6.92,
+                8.43,
+                24.51
+              ]
+            },
+            "release_us": {
+              "base": 1.5,
+              "candidate": 1.725,
+              "delta_pct": [
+                7.47,
+                22.86,
+                36.78
+              ]
+            },
+            "landing_first_cycles": {
+              "base": 64102.0,
+              "candidate": 39637.0,
+              "delta_pct": [
+                -42.31,
+                -41.24,
+                -38.21
+              ]
+            },
+            "landing_cycles": {
+              "base": 55472.5,
+              "candidate": 45137.0,
+              "delta_pct": [
+                -21.01,
+                -17.64,
+                -16.37
+              ]
+            },
+            "landing_us": {
+              "base": 16.0,
+              "candidate": 13.525,
+              "delta_pct": [
+                -18.73,
+                -13.26,
+                -11.1
+              ]
+            }
+          },
+          {
+            "rate": 48000,
+            "block": 64,
+            "keys": 88,
+            "frames": 17024,
+            "sha256": "3698f0707fc72c9ff8d7c5138a53ce8989ac525c3d80362070a3b265334d770c",
+            "press_first_cycles": {
+              "base": 3255911.0,
+              "candidate": 3068536.5,
+              "delta_pct": [
+                -11.57,
+                -5.96,
+                -5.01
+              ]
+            },
+            "press_cycles": {
+              "base": 3115285.5,
+              "candidate": 3024443.5,
+              "delta_pct": [
+                -6.34,
+                -3.48,
+                -2.74
+              ]
+            },
+            "press_us": {
+              "base": 822.0,
+              "candidate": 800.15,
+              "delta_pct": [
+                -6.16,
+                -3.23,
+                -2.53
+              ]
+            },
+            "release_first_cycles": {
+              "base": 1060902.5,
+              "candidate": 1054644.0,
+              "delta_pct": [
+                -3.07,
+                -0.64,
+                0.12
+              ]
+            },
+            "release_cycles": {
+              "base": 1086220.0,
+              "candidate": 1081952.75,
+              "delta_pct": [
+                -3.18,
+                -1.08,
+                0.14
+              ]
+            },
+            "release_us": {
+              "base": 287.2,
+              "candidate": 286.025,
+              "delta_pct": [
+                -3.63,
+                -1.08,
+                0.09
+              ]
+            },
+            "landing_first_cycles": {
+              "base": 1110400.5,
+              "candidate": 1079677.5,
+              "delta_pct": [
+                -5.35,
+                -2.89,
+                -2.58
+              ]
+            },
+            "landing_cycles": {
+              "base": 1119788.25,
+              "candidate": 1088211.5,
+              "delta_pct": [
+                -5.29,
+                -3.17,
+                -1.92
+              ]
+            },
+            "landing_us": {
+              "base": 296.775,
+              "candidate": 287.75,
+              "delta_pct": [
+                -5.42,
+                -3.36,
+                -1.94
+              ]
+            },
+            "total_over_budget": {
+              "base": {
+                "press": 0,
+                "release": 0,
+                "landing": 0
+              },
+              "candidate": {
+                "press": 0,
+                "release": 0,
+                "landing": 0
+              }
+            }
+          }
+        ],
+        "r12": [
+          {
+            "case": [
+              "chord",
+              48000,
+              64,
+              88,
+              1024
+            ],
+            "sha256": "017c0e87df720f5674faf7d3950a988a331fa62d7f1a8c353cc03aee065e82f7",
+            "base": {
+              "new_calls": 0.0,
+              "thread_ms": 281.25,
+              "first_cycles": 3260463.0,
+              "first_us": 864.25,
+              "thread_pct": 20.599,
+              "over_budget": 0.0,
+              "all_mean_cycles": 1036056.114,
+              "all_max_us": 870.95,
+              "all_max_cycles": 3264256.0,
+              "mean_cycles": 1032751.789,
+              "p50_cycles": 1018800.0,
+              "p95_cycles": 1142452.0,
+              "p99_cycles": 1247138.5,
+              "mean_us": 273.187,
+              "p50_us": 269.25,
+              "p95_us": 304.75,
+              "p99_us": 332.7,
+              "total_over_budget": 2,
+              "worst_us": 1927.2,
+              "worst_cycles": 7239700,
+              "pooled_thread_pct": 20.885
+            },
+            "candidate": {
+              "new_calls": 0.0,
+              "thread_ms": 281.25,
+              "first_cycles": 3073847.0,
+              "first_us": 811.5,
+              "thread_pct": 20.599,
+              "over_budget": 0.0,
+              "all_mean_cycles": 1024718.383,
+              "all_max_us": 811.5,
+              "all_max_cycles": 3073847.0,
+              "mean_cycles": 1018448.012,
+              "p50_cycles": 1001541.5,
+              "p95_cycles": 1110401.0,
+              "p99_cycles": 1219070.5,
+              "mean_us": 269.548,
+              "p50_us": 264.65,
+              "p95_us": 294.4,
+              "p99_us": 324.35,
+              "total_over_budget": 0,
+              "worst_us": 854.0,
+              "worst_cycles": 3224809,
+              "pooled_thread_pct": 20.313
+            },
+            "mean_cycles_delta_pct": [
+              -5.9,
+              -1.38,
+              -1.37
+            ],
+            "p99_cycles_delta_pct": [
+              -9.04,
+              -3.21,
+              0.03
+            ],
+            "first_cycles_delta_pct": [
+              -6.69,
+              -5.6,
+              -5.43
+            ]
+          },
+          {
+            "case": [
+              "moving",
+              48000,
+              64,
+              8,
+              1024
+            ],
+            "sha256": "8add45b14b741fe682c71fca8f5ee544426eaeeeff8ee692c31af7d36192d784",
+            "base": {
+              "new_calls": 0.0,
+              "thread_ms": 62.5,
+              "first_cycles": 162530.0,
+              "first_us": 43.65,
+              "thread_pct": 4.578,
+              "over_budget": 0.0,
+              "all_mean_cycles": 232084.567,
+              "all_max_us": 145.7,
+              "all_max_cycles": 516037.0,
+              "mean_cycles": 242233.615,
+              "p50_cycles": 232511.0,
+              "p95_cycles": 319371.0,
+              "p99_cycles": 352939.0,
+              "mean_us": 64.448,
+              "p50_us": 61.6,
+              "p95_us": 84.95,
+              "p99_us": 95.75,
+              "total_over_budget": 0,
+              "worst_us": 161.4,
+              "worst_cycles": 591329,
+              "pooled_thread_pct": 4.864
+            },
+            "candidate": {
+              "new_calls": 0.0,
+              "thread_ms": 62.5,
+              "first_cycles": 161013.0,
+              "first_us": 43.3,
+              "thread_pct": 4.578,
+              "over_budget": 0.0,
+              "all_mean_cycles": 229702.809,
+              "all_max_us": 110.45,
+              "all_max_cycles": 392764.5,
+              "mean_cycles": 240190.887,
+              "p50_cycles": 231562.5,
+              "p95_cycles": 315956.5,
+              "p99_cycles": 351231.0,
+              "mean_us": 64.034,
+              "p50_us": 61.4,
+              "p95_us": 83.8,
+              "p99_us": 94.6,
+              "total_over_budget": 0,
+              "worst_us": 357.5,
+              "worst_cycles": 418747,
+              "pooled_thread_pct": 4.578
+            },
+            "mean_cycles_delta_pct": [
+              -1.24,
+              -0.81,
+              -0.74
+            ],
+            "p99_cycles_delta_pct": [
+              -14.95,
+              -0.46,
+              1.85
+            ],
+            "first_cycles_delta_pct": [
+              -2.33,
+              -0.83,
+              0.47
+            ]
+          },
+          {
+            "case": [
+              "init",
+              48000,
+              1,
+              0,
+              16
+            ],
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "base": {
+              "new_calls": 593.0,
+              "thread_ms": 31.25,
+              "first_cycles": 8353704.5,
+              "first_us": 2283.7,
+              "mean_cycles": 7389004.167,
+              "p50_cycles": 7390280.5,
+              "p95_cycles": 7910301.0,
+              "p99_cycles": 7910301.0,
+              "mean_us": 1959.323,
+              "p50_us": 1958.1,
+              "p95_us": 2124.2,
+              "p99_us": 2124.2
+            },
+            "candidate": {
+              "new_calls": 593.0,
+              "thread_ms": 31.25,
+              "first_cycles": 8496320.0,
+              "first_us": 2257.85,
+              "mean_cycles": 7473765.2,
+              "p50_cycles": 7458365.5,
+              "p95_cycles": 7686325.0,
+              "p99_cycles": 7686325.0,
+              "mean_us": 1982.66,
+              "p50_us": 1974.15,
+              "p95_us": 2074.0,
+              "p99_us": 2074.0
+            },
+            "mean_cycles_delta_pct": [
+              -2.68,
+              1.06,
+              1.59
+            ],
+            "p99_cycles_delta_pct": [
+              -21.53,
+              -3.11,
+              1.15
+            ],
+            "first_cycles_delta_pct": [
+              -16.3,
+              -0.71,
+              2.75
+            ]
+          }
+        ],
+        "patch_from_c7eb5db": "--- a/src/piano.cpp\n+++ b/src/piano.cpp\n@@ -313,6 +313,39 @@\n         return _mm_sub_ps(ring.next(), rise.next());\n     }\n };\n+// Key position is fixed throughout a performance. Keep the projections\n+// separate from velocity and accumulated motion to preserve rounding.\n+struct ImpactDirection {\n+    V x, v;\n+    void init(int first, int k) {\n+        for (int i = 0; i < 4; ++i) {\n+            int j = first + i + 1;\n+            float at = .087f * j * (k - 74) + 1.31f * j * j;\n+            x.m128_f32[i] = std::sin(at);\n+            v.m128_f32[i] = std::cos(at);\n+        }\n+    }\n+};\n+struct KeyProjection {\n+    V action[3], frame[8];\n+    float kick, kickExponent, flex, flexExponent, tail, tailExponent, actionGain, frameGain;\n+    void init(int k) {\n+        for (int i = 0; i < 12; ++i)\n+            action[i / 4].m128_f32[i % 4] = std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1));\n+        const float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;\n+        for (int j = 0; j < 32; ++j)\n+            frame[j / 4].m128_f32[j % 4] = std::sin(at * (j + 1) + .97f * j * j);\n+        kick = curve(k, {.0002f, .00028f, .00053f, .00158f, .0021f, .0041f, .0062f, .0115f, .015f});\n+        kickExponent = .82f - .085f * unit((k - 94.f) / 14.f);\n+        flex = curve(k, {.00013f, .00027f, .00038f, .00047f, .0006f, .00088f, .00138f, .00261f, .00284f});\n+        flexExponent = .8f - .30f * unit((k - 93.f) / 10.f);\n+        tail = curve(k, {.00024f, .00039f, .000255f, .00021f, .00020f, .00041f, .00255f, .00392f, .00408f});\n+        tailExponent = 1.13f - .35f * unit((k - 78.f) / 15.f);\n+        const float highWire = ease((k - 85.f) / 16.f);\n+        actionGain = 1 - .79f * highWire;\n+        frameGain = 1 - .85f * highWire;\n+    }\n+};\n // Short treble impact radiated by the action and adjacent board.\n // Two rotations in opposition let each band build up over several ms.\n struct Impact {\n@@ -323,16 +356,13 @@\n         ring.tune(i, f, dt, loss, weight, side);\n         rise.tune(i, f, dt, loss * 4.f, weight, side);\n     }\n-    void excite(int first, int k, float kick) {\n-        for (int i = 0; i < 4; ++i) {\n-            int j = first + i + 1;\n-            float at = .087f * j * (k - 74) + 1.31f * j * j;\n-            float x = kick * std::sin(at), v = kick * std::cos(at);\n-            ring.x.m128_f32[i] += x;\n-            rise.x.m128_f32[i] += x;\n-            ring.v.m128_f32[i] += v;\n-            rise.v.m128_f32[i] += v;\n-        }\n+    void excite(const ImpactDirection &direction, float kick) {\n+        const V x = _mm_mul_ps(_mm_set1_ps(kick), direction.x);\n+        const V v = _mm_mul_ps(_mm_set1_ps(kick), direction.v);\n+        ring.x = _mm_add_ps(ring.x, x);\n+        rise.x = _mm_add_ps(rise.x, x);\n+        ring.v = _mm_add_ps(ring.v, v);\n+        rise.v = _mm_add_ps(rise.v, v);\n     }\n };\n // A common long-wavelength pressure and a more directional upper field.\n@@ -416,9 +446,20 @@\n     float returnKick{}, returnThump{};\n     unsigned rng = 12345;\n     Params params;\n+    KeyProjection projection[88];\n+    static constexpr int firstImpact = 77;\n+    ImpactDirection direction[109 - firstImpact][4];\n+    V landingBand[5];\n     explicit Model(int rate)\n         : strings(IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) ? makeAVX(rate) : makeSSE(rate)),\n           pickup(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000), dt(1.f / rate) {\n+        for (int k = 21; k <= 108; ++k)\n+            projection[k - 21].init(k);\n+        for (int k = firstImpact; k <= 108; ++k)\n+            for (int group = 0; group < 4; ++group)\n+                direction[k - firstImpact][group].init(4 * group, k);\n+        for (int j = 4; j < 24; ++j)\n+            landingBand[j / 4 - 1].m128_f32[j % 4] = .62f / (1 + .034f * (j - 7) * (j - 7));\n         diffuse[0].tune(138, rate);\n         diffuse[1].tune(228, rate);\n         diffuse[2].tune(297, rate);\n@@ -534,11 +575,10 @@\n         if (back != 0) {\n             // Finite contact with the back-rail felt excites low frame\n             // modes. Use the same key-position projection as at key-down.\n-            const float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;\n-            for (int j = 4; j < 24; ++j) {\n-                const float direction = std::sin(at * (j + 1) + .97f * j * j);\n-                const float band = .62f / (1 + .034f * (j - 7) * (j - 7));\n-                frame[j / 4].x.m128_f32[j % 4] += back * direction * band;\n+            const auto &key = projection[k - 21];\n+            for (int i = 1; i < 6; ++i) {\n+                const V x = _mm_mul_ps(_mm_set1_ps(back), key.frame[i]);\n+                frame[i].x = _mm_add_ps(frame[i].x, _mm_mul_ps(x, landingBand[i - 1]));\n             }\n         }\n     }\n@@ -760,36 +800,35 @@\n     // No key-return sensor in the score. Estimate the released action's\n     // energy from this key's attack, independent of subsequent chord tones.\n     m->releaseStrength[k - 21] = Keybed::pulseFloor + .00172f * std::sqrt(unit(speed / 4.2f));\n-    const float kick = curve(k, {.0002f, .00028f, .00053f, .00158f, .0021f, .0041f, .0062f, .0115f, .015f}) *\n-                       std::pow(speed, .82f - .085f * unit((k - 94.f) / 14.f));\n-    const float highWire = ease((k - 85.f) / 16.f);\n+    const auto &key = m->projection[k - 21];\n+    const float kick = key.kick * std::pow(speed, key.kickExponent);\n     if (k > 80) {\n         const float impulse = .2f * std::pow(speed * .25f, 1.36f) * ease((k - 80.f) / 13.f) *\n                               (1 - .45f * ease((k - 98.f) / 9.f));\n-        m->impact[0].excite(0, k, impulse);\n-        m->impact[1].excite(4, k, impulse);\n+        m->impact[0].excite(m->direction[k - Model::firstImpact][0], impulse);\n+        m->impact[1].excite(m->direction[k - Model::firstImpact][1], impulse);\n         if (k > 87)\n-            m->impact[2].excite(8, k, .0045f * speed * ease((k - 87.f) / 16.f));\n-    }\n-    if (k > 76) {\n+            m->impact[2].excite(m->direction[k - Model::firstImpact][2], .0045f * speed * ease((k - 87.f) / 16.f));\n+    }\n+    if (k >= Model::firstImpact) {\n         const float drive = std::pow(speed * .25f, 1.18f) * (.085f * ease((k - 76.f) / 18.f));\n-        m->impact[3].excite(12, k, drive);\n+        m->impact[3].excite(m->direction[k - Model::firstImpact][3], drive);\n         // More than 30 time constants of the slowest mode.\n         m->impactFrames = int(2.f / m->dt);\n     }\n-    for (int i = 0; i < 12; ++i) {\n-        float direction = std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1));\n-        m->actionModes[i / 4].v.m128_f32[i % 4] += kick * direction * (1 - .79f * highWire);\n-    }\n-    float flex = curve(k, {.00013f, .00027f, .00038f, .00047f, .0006f, .00088f, .00138f, .00261f, .00284f}) *\n-                 std::pow(speed, .8f - .30f * unit((k - 93.f) / 10.f));\n-    float tail =\n-        curve(k, {.00024f, .00039f, .000255f, .00021f, .00020f, .00041f, .00255f, .00392f, .00408f}) *\n-        std::pow(speed, 1.13f - .35f * unit((k - 78.f) / 15.f));\n-    for (int j = 0; j < 32; ++j) {\n-        float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;\n-        float direction = std::sin(at * (j + 1) + .97f * j * j);\n-        m->frame[j / 4].x.m128_f32[j % 4] += direction * (j < 24 ? flex : tail) * (1 - .85f * highWire);\n+    const V railGain = _mm_set1_ps(key.actionGain);\n+    for (int i = 0; i < 3; ++i) {\n+        const V impulse = _mm_mul_ps(_mm_set1_ps(kick), key.action[i]);\n+        auto &v = m->actionModes[i].v;\n+        v = _mm_add_ps(v, _mm_mul_ps(impulse, railGain));\n+    }\n+    const float flex = key.flex * std::pow(speed, key.flexExponent);\n+    const float tail = key.tail * std::pow(speed, key.tailExponent);\n+    const V frameGain = _mm_set1_ps(key.frameGain);\n+    for (int i = 0; i < 8; ++i) {\n+        const V impulse = _mm_mul_ps(key.frame[i], _mm_set1_ps(i < 6 ? flex : tail));\n+        auto &xFrame = m->frame[i].x;\n+        xFrame = _mm_add_ps(xFrame, _mm_mul_ps(impulse, frameGain));\n     }\n     m->noise = std::min(.08f, m->noise + .0032f * speed * (1.f + 1.25f * unit((speed - 2.f) / 2.5f)));\n     m->knock = std::min(.08f, m->knock + .0039f * speed);\n"
+      },
+      "scalar": {
+        "equiv48": {
+          "rate": 48000,
+          "frames": 160738,
+          "blocks": [
+            31,
+            64,
+            192
+          ],
+          "sha256": "0d0b755d3234e77a2b0bb659dc498bf32aa549643b0c8bb4603030fc1f1bb937",
+          "construction_new": {
+            "base": {
+              "calls": 37,
+              "requested_bytes": 2402804,
+              "first_request_bytes": 23616
+            },
+            "candidate": {
+              "calls": 37,
+              "requested_bytes": 2422468,
+              "first_request_bytes": 43280
+            }
+          }
+        },
+        "events": [
+          {
+            "rate": 48000,
+            "block": 1,
+            "keys": 88,
+            "frames": 16303,
+            "sha256": "3b64b49d64d45137e7b95d278f3eb05df06c5afe8ccf7f9ad7e9b4478f90997a",
+            "press_first_cycles": {
+              "base": 238579.5,
+              "candidate": 109618.0,
+              "delta_pct": [
+                -59.81,
+                -53.83,
+                -42.13
+              ]
+            },
+            "press_cycles": {
+              "base": 209847.5,
+              "candidate": 139013.5,
+              "delta_pct": [
+                -38.89,
+                -32.45,
+                -21.87
+              ]
+            },
+            "press_us": {
+              "base": 55.675,
+              "candidate": 38.175,
+              "delta_pct": [
+                -38.22,
+                -33.42,
+                -21.7
+              ]
+            },
+            "release_first_cycles": {
+              "base": 3035.0,
+              "candidate": 3413.5,
+              "delta_pct": [
+                -0.02,
+                14.27,
+                35.23
+              ]
+            },
+            "release_cycles": {
+              "base": 2844.75,
+              "candidate": 2655.0,
+              "delta_pct": [
+                -15.01,
+                -0.23,
+                11.66
+              ]
+            },
+            "release_us": {
+              "base": 1.775,
+              "candidate": 1.675,
+              "delta_pct": [
+                -5.24,
+                16.39,
+                21.08
+              ]
+            },
+            "landing_first_cycles": {
+              "base": 69981.0,
+              "candidate": 47981.5,
+              "delta_pct": [
+                -38.35,
+                -28.65,
+                -18.82
+              ]
+            },
+            "landing_cycles": {
+              "base": 60214.0,
+              "candidate": 56800.0,
+              "delta_pct": [
+                -13.89,
+                -4.77,
+                0.46
+              ]
+            },
+            "landing_us": {
+              "base": 17.175,
+              "candidate": 16.775,
+              "delta_pct": [
+                -11.58,
+                -3.42,
+                1.85
+              ]
+            }
+          },
+          {
+            "rate": 48000,
+            "block": 64,
+            "keys": 88,
+            "frames": 17024,
+            "sha256": "3698f0707fc72c9ff8d7c5138a53ce8989ac525c3d80362070a3b265334d770c",
+            "press_first_cycles": {
+              "base": 3444992.0,
+              "candidate": 3261411.0,
+              "delta_pct": [
+                -6.86,
+                -5.04,
+                -4.06
+              ]
+            },
+            "press_cycles": {
+              "base": 3347417.0,
+              "candidate": 3201197.5,
+              "delta_pct": [
+                -4.37,
+                -3.91,
+                -2.62
+              ]
+            },
+            "press_us": {
+              "base": 886.65,
+              "candidate": 845.175,
+              "delta_pct": [
+                -4.79,
+                -3.72,
+                -2.76
+              ]
+            },
+            "release_first_cycles": {
+              "base": 1124814.0,
+              "candidate": 1101297.5,
+              "delta_pct": [
+                -3.97,
+                -1.37,
+                0.35
+              ]
+            },
+            "release_cycles": {
+              "base": 1157054.5,
+              "candidate": 1130788.0,
+              "delta_pct": [
+                -2.24,
+                -1.74,
+                -0.31
+              ]
+            },
+            "release_us": {
+              "base": 306.175,
+              "candidate": 299.425,
+              "delta_pct": [
+                -2.39,
+                -1.92,
+                -1.22
+              ]
+            },
+            "landing_first_cycles": {
+              "base": 1186829.5,
+              "candidate": 1123866.0,
+              "delta_pct": [
+                -6.44,
+                -6.06,
+                -5.33
+              ]
+            },
+            "landing_cycles": {
+              "base": 1189295.0,
+              "candidate": 1141408.5,
+              "delta_pct": [
+                -4.35,
+                -2.55,
+                -0.69
+              ]
+            },
+            "landing_us": {
+              "base": 316.275,
+              "candidate": 302.35,
+              "delta_pct": [
+                -4.55,
+                -3.15,
+                -0.78
+              ]
+            },
+            "total_over_budget": {
+              "base": {
+                "press": 0,
+                "release": 1,
+                "landing": 0
+              },
+              "candidate": {
+                "press": 1,
+                "release": 0,
+                "landing": 0
+              }
+            }
+          }
+        ],
+        "r12": [
+          {
+            "case": [
+              "chord",
+              48000,
+              64,
+              88,
+              1024
+            ],
+            "sha256": "017c0e87df720f5674faf7d3950a988a331fa62d7f1a8c353cc03aee065e82f7",
+            "base": {
+              "new_calls": 0.0,
+              "thread_ms": 273.438,
+              "first_cycles": 3309013.5,
+              "first_us": 873.4,
+              "thread_pct": 20.027,
+              "over_budget": 0.0,
+              "all_mean_cycles": 1030686.239,
+              "all_max_us": 873.4,
+              "all_max_cycles": 3309013.5,
+              "mean_cycles": 1022703.867,
+              "p50_cycles": 1008938.0,
+              "p95_cycles": 1104331.5,
+              "p99_cycles": 1221914.5,
+              "mean_us": 270.829,
+              "p50_us": 266.55,
+              "p95_us": 294.05,
+              "p99_us": 336.4,
+              "total_over_budget": 0,
+              "worst_us": 885.7,
+              "worst_cycles": 3348461,
+              "pooled_thread_pct": 20.027
+            },
+            "candidate": {
+              "new_calls": 0.0,
+              "thread_ms": 281.25,
+              "first_cycles": 3144776.0,
+              "first_us": 833.35,
+              "thread_pct": 20.599,
+              "over_budget": 0.0,
+              "all_mean_cycles": 1044405.69,
+              "all_max_us": 841.25,
+              "all_max_cycles": 3178534.5,
+              "mean_cycles": 1035244.272,
+              "p50_cycles": 1018231.0,
+              "p95_cycles": 1155537.0,
+              "p99_cycles": 1325843.0,
+              "mean_us": 274.496,
+              "p50_us": 269.25,
+              "p95_us": 307.7,
+              "p99_us": 358.35,
+              "total_over_budget": 0,
+              "worst_us": 1248.2,
+              "worst_cycles": 4726078,
+              "pooled_thread_pct": 20.885
+            },
+            "mean_cycles_delta_pct": [
+              -0.02,
+              1.2,
+              1.53
+            ],
+            "p99_cycles_delta_pct": [
+              -2.87,
+              5.59,
+              11.85
+            ],
+            "first_cycles_delta_pct": [
+              -7.63,
+              -5.21,
+              -4.77
+            ]
+          },
+          {
+            "case": [
+              "moving",
+              48000,
+              64,
+              8,
+              1024
+            ],
+            "sha256": "8add45b14b741fe682c71fca8f5ee544426eaeeeff8ee692c31af7d36192d784",
+            "base": {
+              "new_calls": 0.0,
+              "thread_ms": 62.5,
+              "first_cycles": 166133.5,
+              "first_us": 44.75,
+              "thread_pct": 4.578,
+              "over_budget": 0.0,
+              "all_mean_cycles": 233925.683,
+              "all_max_us": 148.1,
+              "all_max_cycles": 460091.0,
+              "mean_cycles": 243802.32,
+              "p50_cycles": 233838.5,
+              "p95_cycles": 324681.0,
+              "p99_cycles": 366973.0,
+              "mean_us": 65.08,
+              "p50_us": 62.0,
+              "p95_us": 87.25,
+              "p99_us": 101.8,
+              "total_over_budget": 0,
+              "worst_us": 178.0,
+              "worst_cycles": 601570,
+              "pooled_thread_pct": 4.578
+            },
+            "candidate": {
+              "new_calls": 0.0,
+              "thread_ms": 62.5,
+              "first_cycles": 161391.5,
+              "first_us": 43.4,
+              "thread_pct": 4.578,
+              "over_budget": 0.0,
+              "all_mean_cycles": 232099.739,
+              "all_max_us": 125.8,
+              "all_max_cycles": 466538.0,
+              "mean_cycles": 242432.987,
+              "p50_cycles": 233079.5,
+              "p95_cycles": 318612.0,
+              "p99_cycles": 351611.5,
+              "mean_us": 64.359,
+              "p50_us": 61.8,
+              "p95_us": 84.5,
+              "p99_us": 93.8,
+              "total_over_budget": 0,
+              "worst_us": 127.0,
+              "worst_cycles": 476780,
+              "pooled_thread_pct": 4.864
+            },
+            "mean_cycles_delta_pct": [
+              -2.4,
+              -0.66,
+              -0.21
+            ],
+            "p99_cycles_delta_pct": [
+              -12.07,
+              -4.81,
+              -4.65
+            ],
+            "first_cycles_delta_pct": [
+              -11.46,
+              -0.69,
+              0.24
+            ]
+          },
+          {
+            "case": [
+              "init",
+              48000,
+              1,
+              0,
+              16
+            ],
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "base": {
+              "new_calls": 593.0,
+              "thread_ms": 31.25,
+              "first_cycles": 8346306.0,
+              "first_us": 2230.95,
+              "mean_cycles": 7887480.333,
+              "p50_cycles": 7851889.5,
+              "p95_cycles": 8662263.0,
+              "p99_cycles": 8662263.0,
+              "mean_us": 2092.91,
+              "p50_us": 2085.2,
+              "p95_us": 2287.9,
+              "p99_us": 2287.9
+            },
+            "candidate": {
+              "new_calls": 593.0,
+              "thread_ms": 39.062,
+              "first_cycles": 9292091.5,
+              "first_us": 2456.1,
+              "mean_cycles": 8075474.133,
+              "p50_cycles": 8040021.5,
+              "p95_cycles": 8605557.5,
+              "p99_cycles": 8605557.5,
+              "mean_us": 2143.04,
+              "p50_us": 2122.15,
+              "p95_us": 2316.05,
+              "p99_us": 2316.05
+            },
+            "mean_cycles_delta_pct": [
+              0.53,
+              1.68,
+              2.41
+            ],
+            "p99_cycles_delta_pct": [
+              -17.1,
+              0.29,
+              0.36
+            ],
+            "first_cycles_delta_pct": [
+              -3.47,
+              10.68,
+              18.88
+            ]
+          }
+        ],
+        "patch_from_c7eb5db": "--- a/src/piano.cpp\n+++ b/src/piano.cpp\n@@ -313,6 +313,29 @@\n         return _mm_sub_ps(ring.next(), rise.next());\n     }\n };\n+// Key position is fixed throughout a performance. Keep the projections\n+// separate from velocity and accumulated motion to preserve rounding.\n+struct ImpactDirection {\n+    V x, v;\n+    void init(int first, int k) {\n+        for (int i = 0; i < 4; ++i) {\n+            int j = first + i + 1;\n+            float at = .087f * j * (k - 74) + 1.31f * j * j;\n+            x.m128_f32[i] = std::sin(at);\n+            v.m128_f32[i] = std::cos(at);\n+        }\n+    }\n+};\n+struct KeyProjection {\n+    V action[3], frame[8];\n+    void init(int k) {\n+        for (int i = 0; i < 12; ++i)\n+            action[i / 4].m128_f32[i % 4] = std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1));\n+        const float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;\n+        for (int j = 0; j < 32; ++j)\n+            frame[j / 4].m128_f32[j % 4] = std::sin(at * (j + 1) + .97f * j * j);\n+    }\n+};\n // Short treble impact radiated by the action and adjacent board.\n // Two rotations in opposition let each band build up over several ms.\n struct Impact {\n@@ -323,11 +346,9 @@\n         ring.tune(i, f, dt, loss, weight, side);\n         rise.tune(i, f, dt, loss * 4.f, weight, side);\n     }\n-    void excite(int first, int k, float kick) {\n+    void excite(const ImpactDirection &direction, float kick) {\n         for (int i = 0; i < 4; ++i) {\n-            int j = first + i + 1;\n-            float at = .087f * j * (k - 74) + 1.31f * j * j;\n-            float x = kick * std::sin(at), v = kick * std::cos(at);\n+            float x = kick * direction.x.m128_f32[i], v = kick * direction.v.m128_f32[i];\n             ring.x.m128_f32[i] += x;\n             rise.x.m128_f32[i] += x;\n             ring.v.m128_f32[i] += v;\n@@ -416,9 +437,20 @@\n     float returnKick{}, returnThump{};\n     unsigned rng = 12345;\n     Params params;\n+    KeyProjection projection[88];\n+    static constexpr int firstImpact = 77;\n+    ImpactDirection direction[109 - firstImpact][4];\n+    V landingBand[5];\n     explicit Model(int rate)\n         : strings(IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) ? makeAVX(rate) : makeSSE(rate)),\n           pickup(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000), dt(1.f / rate) {\n+        for (int k = 21; k <= 108; ++k)\n+            projection[k - 21].init(k);\n+        for (int k = firstImpact; k <= 108; ++k)\n+            for (int group = 0; group < 4; ++group)\n+                direction[k - firstImpact][group].init(4 * group, k);\n+        for (int j = 4; j < 24; ++j)\n+            landingBand[j / 4 - 1].m128_f32[j % 4] = .62f / (1 + .034f * (j - 7) * (j - 7));\n         diffuse[0].tune(138, rate);\n         diffuse[1].tune(228, rate);\n         diffuse[2].tune(297, rate);\n@@ -534,12 +566,10 @@\n         if (back != 0) {\n             // Finite contact with the back-rail felt excites low frame\n             // modes. Use the same key-position projection as at key-down.\n-            const float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;\n-            for (int j = 4; j < 24; ++j) {\n-                const float direction = std::sin(at * (j + 1) + .97f * j * j);\n-                const float band = .62f / (1 + .034f * (j - 7) * (j - 7));\n-                frame[j / 4].x.m128_f32[j % 4] += back * direction * band;\n-            }\n+            const auto &key = projection[k - 21];\n+            for (int j = 4; j < 24; ++j)\n+                frame[j / 4].x.m128_f32[j % 4] += back * key.frame[j / 4].m128_f32[j % 4] *\n+                                                  landingBand[j / 4 - 1].m128_f32[j % 4];\n         }\n     }\n     void block(float *out, int n) {\n@@ -760,37 +790,33 @@\n     // No key-return sensor in the score. Estimate the released action's\n     // energy from this key's attack, independent of subsequent chord tones.\n     m->releaseStrength[k - 21] = Keybed::pulseFloor + .00172f * std::sqrt(unit(speed / 4.2f));\n+    const auto &key = m->projection[k - 21];\n     const float kick = curve(k, {.0002f, .00028f, .00053f, .00158f, .0021f, .0041f, .0062f, .0115f, .015f}) *\n                        std::pow(speed, .82f - .085f * unit((k - 94.f) / 14.f));\n     const float highWire = ease((k - 85.f) / 16.f);\n     if (k > 80) {\n         const float impulse = .2f * std::pow(speed * .25f, 1.36f) * ease((k - 80.f) / 13.f) *\n                               (1 - .45f * ease((k - 98.f) / 9.f));\n-        m->impact[0].excite(0, k, impulse);\n-        m->impact[1].excite(4, k, impulse);\n+        m->impact[0].excite(m->direction[k - Model::firstImpact][0], impulse);\n+        m->impact[1].excite(m->direction[k - Model::firstImpact][1], impulse);\n         if (k > 87)\n-            m->impact[2].excite(8, k, .0045f * speed * ease((k - 87.f) / 16.f));\n-    }\n-    if (k > 76) {\n+            m->impact[2].excite(m->direction[k - Model::firstImpact][2], .0045f * speed * ease((k - 87.f) / 16.f));\n+    }\n+    if (k >= Model::firstImpact) {\n         const float drive = std::pow(speed * .25f, 1.18f) * (.085f * ease((k - 76.f) / 18.f));\n-        m->impact[3].excite(12, k, drive);\n+        m->impact[3].excite(m->direction[k - Model::firstImpact][3], drive);\n         // More than 30 time constants of the slowest mode.\n         m->impactFrames = int(2.f / m->dt);\n     }\n-    for (int i = 0; i < 12; ++i) {\n-        float direction = std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1));\n-        m->actionModes[i / 4].v.m128_f32[i % 4] += kick * direction * (1 - .79f * highWire);\n-    }\n+    for (int i = 0; i < 12; ++i)\n+        m->actionModes[i / 4].v.m128_f32[i % 4] += kick * key.action[i / 4].m128_f32[i % 4] * (1 - .79f * highWire);\n     float flex = curve(k, {.00013f, .00027f, .00038f, .00047f, .0006f, .00088f, .00138f, .00261f, .00284f}) *\n                  std::pow(speed, .8f - .30f * unit((k - 93.f) / 10.f));\n     float tail =\n         curve(k, {.00024f, .00039f, .000255f, .00021f, .00020f, .00041f, .00255f, .00392f, .00408f}) *\n         std::pow(speed, 1.13f - .35f * unit((k - 78.f) / 15.f));\n-    for (int j = 0; j < 32; ++j) {\n-        float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;\n-        float direction = std::sin(at * (j + 1) + .97f * j * j);\n-        m->frame[j / 4].x.m128_f32[j % 4] += direction * (j < 24 ? flex : tail) * (1 - .85f * highWire);\n-    }\n+    for (int j = 0; j < 32; ++j)\n+        m->frame[j / 4].x.m128_f32[j % 4] += key.frame[j / 4].m128_f32[j % 4] * (j < 24 ? flex : tail) * (1 - .85f * highWire);\n     m->noise = std::min(.08f, m->noise + .0032f * speed * (1.f + 1.25f * unit((speed - 2.f) / 2.5f)));\n     m->knock = std::min(.08f, m->knock + .0039f * speed);\n }\n"
+      },
+      "damper": {
+        "equiv48": {
+          "rate": 48000,
+          "frames": 160738,
+          "blocks": [
+            31,
+            64,
+            192
+          ],
+          "sha256": "0d0b755d3234e77a2b0bb659dc498bf32aa549643b0c8bb4603030fc1f1bb937",
+          "construction_new": {
+            "base": {
+              "calls": 37,
+              "requested_bytes": 2402804,
+              "first_request_bytes": 23616
+            },
+            "candidate": {
+              "calls": 37,
+              "requested_bytes": 2426644,
+              "first_request_bytes": 47456
+            }
+          }
+        },
+        "events": [
+          {
+            "rate": 48000,
+            "block": 1,
+            "keys": 88,
+            "frames": 16303,
+            "sha256": "3b64b49d64d45137e7b95d278f3eb05df06c5afe8ccf7f9ad7e9b4478f90997a",
+            "press_first_cycles": {
+              "base": 245217.5,
+              "candidate": 93877.0,
+              "delta_pct": [
+                -68.6,
+                -62.27,
+                -56.24
+              ]
+            },
+            "press_cycles": {
+              "base": 203494.25,
+              "candidate": 110091.5,
+              "delta_pct": [
+                -48.99,
+                -47.43,
+                -40.98
+              ]
+            },
+            "press_us": {
+              "base": 54.05,
+              "candidate": 29.425,
+              "delta_pct": [
+                -48.7,
+                -47.01,
+                -40.66
+              ]
+            },
+            "release_first_cycles": {
+              "base": 2844.5,
+              "candidate": 3603.5,
+              "delta_pct": [
+                12.93,
+                21.43,
+                35.3
+              ]
+            },
+            "release_cycles": {
+              "base": 2749.75,
+              "candidate": 3224.5,
+              "delta_pct": [
+                8.33,
+                9.73,
+                24.22
+              ]
+            },
+            "release_us": {
+              "base": 1.9,
+              "candidate": 2.0,
+              "delta_pct": [
+                -4.32,
+                10.43,
+                13.83
+              ]
+            },
+            "landing_first_cycles": {
+              "base": 68653.5,
+              "candidate": 72067.0,
+              "delta_pct": [
+                -33.63,
+                -2.02,
+                14.51
+              ]
+            },
+            "landing_cycles": {
+              "base": 60687.75,
+              "candidate": 42576.5,
+              "delta_pct": [
+                -30.7,
+                -26.17,
+                -16.31
+              ]
+            },
+            "landing_us": {
+              "base": 17.85,
+              "candidate": 12.95,
+              "delta_pct": [
+                -30.18,
+                -22.86,
+                -8.95
+              ]
+            }
+          },
+          {
+            "rate": 48000,
+            "block": 64,
+            "keys": 88,
+            "frames": 17024,
+            "sha256": "3698f0707fc72c9ff8d7c5138a53ce8989ac525c3d80362070a3b265334d770c",
+            "press_first_cycles": {
+              "base": 3550438.0,
+              "candidate": 3505301.5,
+              "delta_pct": [
+                -8.44,
+                -5.62,
+                0.41
+              ]
+            },
+            "press_cycles": {
+              "base": 3420242.5,
+              "candidate": 3245764.5,
+              "delta_pct": [
+                -6.49,
+                -4.53,
+                -3.65
+              ]
+            },
+            "press_us": {
+              "base": 903.7,
+              "candidate": 856.6,
+              "delta_pct": [
+                -6.55,
+                -4.67,
+                -3.78
+              ]
+            },
+            "release_first_cycles": {
+              "base": 1146623.5,
+              "candidate": 1128796.5,
+              "delta_pct": [
+                -2.53,
+                0.23,
+                1.48
+              ]
+            },
+            "release_cycles": {
+              "base": 1196597.0,
+              "candidate": 1173175.0,
+              "delta_pct": [
+                -1.83,
+                0.51,
+                1.93
+              ]
+            },
+            "release_us": {
+              "base": 317.45,
+              "candidate": 310.55,
+              "delta_pct": [
+                -2.04,
+                0.28,
+                1.65
+              ]
+            },
+            "landing_first_cycles": {
+              "base": 1236897.5,
+              "candidate": 1164830.5,
+              "delta_pct": [
+                -12.35,
+                -4.05,
+                -2.37
+              ]
+            },
+            "landing_cycles": {
+              "base": 1206932.5,
+              "candidate": 1187493.25,
+              "delta_pct": [
+                -4.33,
+                -2.92,
+                -1.19
+              ]
+            },
+            "landing_us": {
+              "base": 320.15,
+              "candidate": 314.975,
+              "delta_pct": [
+                -4.32,
+                -2.93,
+                -0.7
+              ]
+            },
+            "total_over_budget": {
+              "base": {
+                "press": 0,
+                "release": 0,
+                "landing": 0
+              },
+              "candidate": {
+                "press": 0,
+                "release": 0,
+                "landing": 0
+              }
+            }
+          }
+        ],
+        "r12": [
+          {
+            "case": [
+              "chord",
+              48000,
+              64,
+              88,
+              1024
+            ],
+            "sha256": "017c0e87df720f5674faf7d3950a988a331fa62d7f1a8c353cc03aee065e82f7",
+            "base": {
+              "new_calls": 0.0,
+              "thread_ms": 304.688,
+              "first_cycles": 3559920.0,
+              "first_us": 941.25,
+              "thread_pct": 22.316,
+              "over_budget": 0.0,
+              "all_mean_cycles": 1126455.073,
+              "all_max_us": 941.25,
+              "all_max_cycles": 3559920.0,
+              "mean_cycles": 1117959.927,
+              "p50_cycles": 1081574.0,
+              "p95_cycles": 1340825.5,
+              "p99_cycles": 1621128.0,
+              "mean_us": 297.599,
+              "p50_us": 286.15,
+              "p95_us": 370.6,
+              "p99_us": 435.6,
+              "total_over_budget": 0,
+              "worst_us": 997.1,
+              "worst_cycles": 3770241,
+              "pooled_thread_pct": 22.316
+            },
+            "candidate": {
+              "new_calls": 0.0,
+              "thread_ms": 312.5,
+              "first_cycles": 3427924.0,
+              "first_us": 926.25,
+              "thread_pct": 22.888,
+              "over_budget": 0.0,
+              "all_mean_cycles": 1131598.757,
+              "all_max_us": 926.25,
+              "all_max_cycles": 3427924.0,
+              "mean_cycles": 1125829.088,
+              "p50_cycles": 1095228.5,
+              "p95_cycles": 1316170.5,
+              "p99_cycles": 1557215.5,
+              "mean_us": 298.442,
+              "p50_us": 289.5,
+              "p95_us": 352.1,
+              "p99_us": 422.85,
+              "total_over_budget": 0,
+              "worst_us": 1085.3,
+              "worst_cycles": 4112370,
+              "pooled_thread_pct": 22.602
+            },
+            "mean_cycles_delta_pct": [
+              -2.07,
+              0.43,
+              1.69
+            ],
+            "p99_cycles_delta_pct": [
+              -12.13,
+              0.88,
+              1.16
+            ],
+            "first_cycles_delta_pct": [
+              -9.5,
+              -5.27,
+              -3.88
+            ]
+          },
+          {
+            "case": [
+              "moving",
+              48000,
+              64,
+              8,
+              1024
+            ],
+            "sha256": "8add45b14b741fe682c71fca8f5ee544426eaeeeff8ee692c31af7d36192d784",
+            "base": {
+              "new_calls": 0.0,
+              "thread_ms": 78.125,
+              "first_cycles": 181116.0,
+              "first_us": 48.9,
+              "thread_pct": 5.722,
+              "over_budget": 0.0,
+              "all_mean_cycles": 251181.054,
+              "all_max_us": 165.0,
+              "all_max_cycles": 583932.5,
+              "mean_cycles": 262833.778,
+              "p50_cycles": 249389.5,
+              "p95_cycles": 367731.0,
+              "p99_cycles": 411541.0,
+              "mean_us": 70.057,
+              "p50_us": 66.05,
+              "p95_us": 97.65,
+              "p99_us": 112.6,
+              "total_over_budget": 0,
+              "worst_us": 193.5,
+              "worst_cycles": 644810,
+              "pooled_thread_pct": 5.436
+            },
+            "candidate": {
+              "new_calls": 0.0,
+              "thread_ms": 78.125,
+              "first_cycles": 179788.5,
+              "first_us": 48.45,
+              "thread_pct": 5.722,
+              "over_budget": 0.0,
+              "all_mean_cycles": 252838.271,
+              "all_max_us": 189.25,
+              "all_max_cycles": 614845.5,
+              "mean_cycles": 263178.681,
+              "p50_cycles": 249200.0,
+              "p95_cycles": 358059.5,
+              "p99_cycles": 430316.0,
+              "mean_us": 70.128,
+              "p50_us": 66.0,
+              "p95_us": 95.5,
+              "p99_us": 116.45,
+              "total_over_budget": 0,
+              "worst_us": 206.4,
+              "worst_cycles": 662638,
+              "pooled_thread_pct": 5.722
+            },
+            "mean_cycles_delta_pct": [
+              -0.66,
+              -0.08,
+              -0.03
+            ],
+            "p99_cycles_delta_pct": [
+              1.14,
+              1.95,
+              2.38
+            ],
+            "first_cycles_delta_pct": [
+              -5.43,
+              -1.53,
+              0.84
+            ]
+          },
+          {
+            "case": [
+              "init",
+              48000,
+              1,
+              0,
+              16
+            ],
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "base": {
+              "new_calls": 593.0,
+              "thread_ms": 31.25,
+              "first_cycles": 9202765.5,
+              "first_us": 2447.05,
+              "mean_cycles": 8191565.033,
+              "p50_cycles": 8102796.5,
+              "p95_cycles": 8984858.5,
+              "p99_cycles": 8984858.5,
+              "mean_us": 2167.73,
+              "p50_us": 2141.45,
+              "p95_us": 2378.35,
+              "p99_us": 2378.35
+            },
+            "candidate": {
+              "new_calls": 593.0,
+              "thread_ms": 46.875,
+              "first_cycles": 9051235.5,
+              "first_us": 2393.3,
+              "mean_cycles": 8324345.433,
+              "p50_cycles": 8186432.0,
+              "p95_cycles": 9933867.0,
+              "p99_cycles": 9933867.0,
+              "mean_us": 2212.647,
+              "p50_us": 2167.8,
+              "p95_us": 2634.45,
+              "p99_us": 2634.45
+            },
+            "mean_cycles_delta_pct": [
+              0.28,
+              1.55,
+              1.96
+            ],
+            "p99_cycles_delta_pct": [
+              0.29,
+              4.07,
+              7.66
+            ],
+            "first_cycles_delta_pct": [
+              -16.35,
+              -1.91,
+              4.07
+            ]
+          }
+        ],
+        "patch_from_c7eb5db": "--- a/src/piano.cpp\n+++ b/src/piano.cpp\n@@ -136,6 +136,8 @@\n         float remaining{}, step{}, cushion{};\n     };\n     std::array<Flight, firstUndamped - 21> flights{};\n+    V shape[firstUndamped - 21];\n+    float position[firstUndamped - 21];\n     Frame ring, transfer, rise;\n     V recent{}, energy[quantum]{};\n     float memory{};\n@@ -153,6 +155,13 @@\n             auto &key = flights[k - 21];\n             key.step = damperStep(k, dt);\n             key.cushion = .14f + .4f * ease((k - 57.f) / 14.f);\n+            position[k - 21] = (.74f + .26f * ease((k - 43.f) / 12.f)) * (1 - trebleReturn(k));\n+            position[k - 21] *= 1 - .32f * ease((k - 62.f) / 8.f);\n+            const float low = 1 - ease((k - 43.f) / 14.f), high = ease((k - 54.f) / 10.f);\n+            const float middle = ease((k - 41.f) / 14.f);\n+            const float tip = .36f + .64f * ease((k - 48.f) / 15.f);\n+            shape[k - 21] = _mm_setr_ps(.62f + .38f * low, (1.08f - .60f * high) * middle,\n+                                  (.56f + .30f * high) * middle, (.43f + .67f * high) * tip);\n         }\n         memory = std::exp(-dt / .004f);\n     }\n@@ -168,15 +177,8 @@\n         // A restrike catches a falling damper. Only strike speed is\n         // available, so cap the estimated return impulse at forte.\n         key.remaining = damperLift(speed);\n-        float position = (.74f + .26f * ease((k - 43.f) / 12.f)) * (1 - trebleReturn(k));\n-        position *= 1 - .32f * ease((k - 62.f) / 8.f);\n-        float amount = .0064f * std::min(1.6f, std::pow(speed / 1.54f, .9f)) * position;\n-        const float low = 1 - ease((k - 43.f) / 14.f), high = ease((k - 54.f) / 10.f);\n-        const float middle = ease((k - 41.f) / 14.f);\n-        const float tip = .36f + .64f * ease((k - 48.f) / 15.f);\n-        V shape = _mm_setr_ps(.62f + .38f * low, (1.08f - .60f * high) * middle,\n-                              (.56f + .30f * high) * middle, (.43f + .67f * high) * tip);\n-        key.impulse = _mm_mul_ps(shape, _mm_set1_ps(amount));\n+        float amount = .0064f * std::min(1.6f, std::pow(speed / 1.54f, .9f)) * position[k - 21];\n+        key.impulse = _mm_mul_ps(shape[k - 21], _mm_set1_ps(amount));\n     }\n     void cancel(int k) {\n         if (k < firstUndamped)\n@@ -313,6 +315,39 @@\n         return _mm_sub_ps(ring.next(), rise.next());\n     }\n };\n+// Key position is fixed throughout a performance. Keep the projections\n+// separate from velocity and accumulated motion to preserve rounding.\n+struct ImpactDirection {\n+    V x, v;\n+    void init(int first, int k) {\n+        for (int i = 0; i < 4; ++i) {\n+            int j = first + i + 1;\n+            float at = .087f * j * (k - 74) + 1.31f * j * j;\n+            x.m128_f32[i] = std::sin(at);\n+            v.m128_f32[i] = std::cos(at);\n+        }\n+    }\n+};\n+struct KeyProjection {\n+    V action[3], frame[8];\n+    float kick, kickExponent, flex, flexExponent, tail, tailExponent, actionGain, frameGain;\n+    void init(int k) {\n+        for (int i = 0; i < 12; ++i)\n+            action[i / 4].m128_f32[i % 4] = std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1));\n+        const float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;\n+        for (int j = 0; j < 32; ++j)\n+            frame[j / 4].m128_f32[j % 4] = std::sin(at * (j + 1) + .97f * j * j);\n+        kick = curve(k, {.0002f, .00028f, .00053f, .00158f, .0021f, .0041f, .0062f, .0115f, .015f});\n+        kickExponent = .82f - .085f * unit((k - 94.f) / 14.f);\n+        flex = curve(k, {.00013f, .00027f, .00038f, .00047f, .0006f, .00088f, .00138f, .00261f, .00284f});\n+        flexExponent = .8f - .30f * unit((k - 93.f) / 10.f);\n+        tail = curve(k, {.00024f, .00039f, .000255f, .00021f, .00020f, .00041f, .00255f, .00392f, .00408f});\n+        tailExponent = 1.13f - .35f * unit((k - 78.f) / 15.f);\n+        const float highWire = ease((k - 85.f) / 16.f);\n+        actionGain = 1 - .79f * highWire;\n+        frameGain = 1 - .85f * highWire;\n+    }\n+};\n // Short treble impact radiated by the action and adjacent board.\n // Two rotations in opposition let each band build up over several ms.\n struct Impact {\n@@ -323,16 +358,13 @@\n         ring.tune(i, f, dt, loss, weight, side);\n         rise.tune(i, f, dt, loss * 4.f, weight, side);\n     }\n-    void excite(int first, int k, float kick) {\n-        for (int i = 0; i < 4; ++i) {\n-            int j = first + i + 1;\n-            float at = .087f * j * (k - 74) + 1.31f * j * j;\n-            float x = kick * std::sin(at), v = kick * std::cos(at);\n-            ring.x.m128_f32[i] += x;\n-            rise.x.m128_f32[i] += x;\n-            ring.v.m128_f32[i] += v;\n-            rise.v.m128_f32[i] += v;\n-        }\n+    void excite(const ImpactDirection &direction, float kick) {\n+        const V x = _mm_mul_ps(_mm_set1_ps(kick), direction.x);\n+        const V v = _mm_mul_ps(_mm_set1_ps(kick), direction.v);\n+        ring.x = _mm_add_ps(ring.x, x);\n+        rise.x = _mm_add_ps(rise.x, x);\n+        ring.v = _mm_add_ps(ring.v, v);\n+        rise.v = _mm_add_ps(rise.v, v);\n     }\n };\n // A common long-wavelength pressure and a more directional upper field.\n@@ -416,9 +448,20 @@\n     float returnKick{}, returnThump{};\n     unsigned rng = 12345;\n     Params params;\n+    KeyProjection projection[88];\n+    static constexpr int firstImpact = 77;\n+    ImpactDirection direction[109 - firstImpact][4];\n+    V landingBand[5];\n     explicit Model(int rate)\n         : strings(IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) ? makeAVX(rate) : makeSSE(rate)),\n           pickup(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000), dt(1.f / rate) {\n+        for (int k = 21; k <= 108; ++k)\n+            projection[k - 21].init(k);\n+        for (int k = firstImpact; k <= 108; ++k)\n+            for (int group = 0; group < 4; ++group)\n+                direction[k - firstImpact][group].init(4 * group, k);\n+        for (int j = 4; j < 24; ++j)\n+            landingBand[j / 4 - 1].m128_f32[j % 4] = .62f / (1 + .034f * (j - 7) * (j - 7));\n         diffuse[0].tune(138, rate);\n         diffuse[1].tune(228, rate);\n         diffuse[2].tune(297, rate);\n@@ -534,11 +577,10 @@\n         if (back != 0) {\n             // Finite contact with the back-rail felt excites low frame\n             // modes. Use the same key-position projection as at key-down.\n-            const float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;\n-            for (int j = 4; j < 24; ++j) {\n-                const float direction = std::sin(at * (j + 1) + .97f * j * j);\n-                const float band = .62f / (1 + .034f * (j - 7) * (j - 7));\n-                frame[j / 4].x.m128_f32[j % 4] += back * direction * band;\n+            const auto &key = projection[k - 21];\n+            for (int i = 1; i < 6; ++i) {\n+                const V x = _mm_mul_ps(_mm_set1_ps(back), key.frame[i]);\n+                frame[i].x = _mm_add_ps(frame[i].x, _mm_mul_ps(x, landingBand[i - 1]));\n             }\n         }\n     }\n@@ -760,36 +802,35 @@\n     // No key-return sensor in the score. Estimate the released action's\n     // energy from this key's attack, independent of subsequent chord tones.\n     m->releaseStrength[k - 21] = Keybed::pulseFloor + .00172f * std::sqrt(unit(speed / 4.2f));\n-    const float kick = curve(k, {.0002f, .00028f, .00053f, .00158f, .0021f, .0041f, .0062f, .0115f, .015f}) *\n-                       std::pow(speed, .82f - .085f * unit((k - 94.f) / 14.f));\n-    const float highWire = ease((k - 85.f) / 16.f);\n+    const auto &key = m->projection[k - 21];\n+    const float kick = key.kick * std::pow(speed, key.kickExponent);\n     if (k > 80) {\n         const float impulse = .2f * std::pow(speed * .25f, 1.36f) * ease((k - 80.f) / 13.f) *\n                               (1 - .45f * ease((k - 98.f) / 9.f));\n-        m->impact[0].excite(0, k, impulse);\n-        m->impact[1].excite(4, k, impulse);\n+        m->impact[0].excite(m->direction[k - Model::firstImpact][0], impulse);\n+        m->impact[1].excite(m->direction[k - Model::firstImpact][1], impulse);\n         if (k > 87)\n-            m->impact[2].excite(8, k, .0045f * speed * ease((k - 87.f) / 16.f));\n-    }\n-    if (k > 76) {\n+            m->impact[2].excite(m->direction[k - Model::firstImpact][2], .0045f * speed * ease((k - 87.f) / 16.f));\n+    }\n+    if (k >= Model::firstImpact) {\n         const float drive = std::pow(speed * .25f, 1.18f) * (.085f * ease((k - 76.f) / 18.f));\n-        m->impact[3].excite(12, k, drive);\n+        m->impact[3].excite(m->direction[k - Model::firstImpact][3], drive);\n         // More than 30 time constants of the slowest mode.\n         m->impactFrames = int(2.f / m->dt);\n     }\n-    for (int i = 0; i < 12; ++i) {\n-        float direction = std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1));\n-        m->actionModes[i / 4].v.m128_f32[i % 4] += kick * direction * (1 - .79f * highWire);\n-    }\n-    float flex = curve(k, {.00013f, .00027f, .00038f, .00047f, .0006f, .00088f, .00138f, .00261f, .00284f}) *\n-                 std::pow(speed, .8f - .30f * unit((k - 93.f) / 10.f));\n-    float tail =\n-        curve(k, {.00024f, .00039f, .000255f, .00021f, .00020f, .00041f, .00255f, .00392f, .00408f}) *\n-        std::pow(speed, 1.13f - .35f * unit((k - 78.f) / 15.f));\n-    for (int j = 0; j < 32; ++j) {\n-        float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;\n-        float direction = std::sin(at * (j + 1) + .97f * j * j);\n-        m->frame[j / 4].x.m128_f32[j % 4] += direction * (j < 24 ? flex : tail) * (1 - .85f * highWire);\n+    const V railGain = _mm_set1_ps(key.actionGain);\n+    for (int i = 0; i < 3; ++i) {\n+        const V impulse = _mm_mul_ps(_mm_set1_ps(kick), key.action[i]);\n+        auto &v = m->actionModes[i].v;\n+        v = _mm_add_ps(v, _mm_mul_ps(impulse, railGain));\n+    }\n+    const float flex = key.flex * std::pow(speed, key.flexExponent);\n+    const float tail = key.tail * std::pow(speed, key.tailExponent);\n+    const V frameGain = _mm_set1_ps(key.frameGain);\n+    for (int i = 0; i < 8; ++i) {\n+        const V impulse = _mm_mul_ps(key.frame[i], _mm_set1_ps(i < 6 ? flex : tail));\n+        auto &xFrame = m->frame[i].x;\n+        xFrame = _mm_add_ps(xFrame, _mm_mul_ps(impulse, frameGain));\n     }\n     m->noise = std::min(.08f, m->noise + .0032f * speed * (1.f + 1.25f * unit((speed - 2.f) / 2.5f)));\n     m->knock = std::min(.08f, m->knock + .0039f * speed);\n"
+      },
+      "simd": {
+        "equiv48": {
+          "rate": 48000,
+          "frames": 160738,
+          "blocks": [
+            31,
+            64,
+            192
+          ],
+          "sha256": "0d0b755d3234e77a2b0bb659dc498bf32aa549643b0c8bb4603030fc1f1bb937",
+          "construction_new": {
+            "base": {
+              "calls": 37,
+              "requested_bytes": 2402804,
+              "first_request_bytes": 23616
+            },
+            "candidate": {
+              "calls": 37,
+              "requested_bytes": 2422468,
+              "first_request_bytes": 43280
+            }
+          }
+        },
+        "events": [
+          {
+            "rate": 48000,
+            "block": 1,
+            "keys": 88,
+            "frames": 16303,
+            "sha256": "3b64b49d64d45137e7b95d278f3eb05df06c5afe8ccf7f9ad7e9b4478f90997a",
+            "press_first_cycles": {
+              "base": 285233.5,
+              "candidate": 129910.5,
+              "delta_pct": [
+                -59.17,
+                -52.18,
+                -49.32
+              ]
+            },
+            "press_cycles": {
+              "base": 228528.0,
+              "candidate": 155039.0,
+              "delta_pct": [
+                -48.65,
+                -35.96,
+                -15.15
+              ]
+            },
+            "press_us": {
+              "base": 60.75,
+              "candidate": 41.225,
+              "delta_pct": [
+                -48.37,
+                -35.35,
+                -15.17
+              ]
+            },
+            "release_first_cycles": {
+              "base": 3223.5,
+              "candidate": 3414.0,
+              "delta_pct": [
+                -13.88,
+                18.06,
+                27.69
+              ]
+            },
+            "release_cycles": {
+              "base": 2750.0,
+              "candidate": 3129.25,
+              "delta_pct": [
+                1.47,
+                6.79,
+                34.05
+              ]
+            },
+            "release_us": {
+              "base": 1.875,
+              "candidate": 2.375,
+              "delta_pct": [
+                1.55,
+                18.03,
+                55.68
+              ]
+            },
+            "landing_first_cycles": {
+              "base": 82687.5,
+              "candidate": 47033.5,
+              "delta_pct": [
+                -56.2,
+                -37.25,
+                -33.25
+              ]
+            },
+            "landing_cycles": {
+              "base": 70739.5,
+              "candidate": 52438.5,
+              "delta_pct": [
+                -35.75,
+                -22.37,
+                -18.67
+              ]
+            },
+            "landing_us": {
+              "base": 20.425,
+              "candidate": 15.45,
+              "delta_pct": [
+                -34.71,
+                -18.22,
+                -10.79
+              ]
+            }
+          },
+          {
+            "rate": 48000,
+            "block": 64,
+            "keys": 88,
+            "frames": 17024,
+            "sha256": "3698f0707fc72c9ff8d7c5138a53ce8989ac525c3d80362070a3b265334d770c",
+            "press_first_cycles": {
+              "base": 4093405.5,
+              "candidate": 3523317.0,
+              "delta_pct": [
+                -16.62,
+                -9.24,
+                -4.42
+              ]
+            },
+            "press_cycles": {
+              "base": 3566842.75,
+              "candidate": 3466138.5,
+              "delta_pct": [
+                -5.98,
+                -2.99,
+                -1.31
+              ]
+            },
+            "press_us": {
+              "base": 944.775,
+              "candidate": 916.525,
+              "delta_pct": [
+                -6.12,
+                -2.68,
+                -1.25
+              ]
+            },
+            "release_first_cycles": {
+              "base": 1214518.5,
+              "candidate": 1174692.0,
+              "delta_pct": [
+                -23.89,
+                -4.04,
+                2.48
+              ]
+            },
+            "release_cycles": {
+              "base": 1299671.5,
+              "candidate": 1213949.25,
+              "delta_pct": [
+                -6.94,
+                -3.64,
+                1.05
+              ]
+            },
+            "release_us": {
+              "base": 346.2,
+              "candidate": 323.4,
+              "delta_pct": [
+                -5.97,
+                -1.91,
+                0.89
+              ]
+            },
+            "landing_first_cycles": {
+              "base": 1255103.5,
+              "candidate": 1264586.0,
+              "delta_pct": [
+                -6.34,
+                -5.58,
+                8.41
+              ]
+            },
+            "landing_cycles": {
+              "base": 1245336.75,
+              "candidate": 1205984.5,
+              "delta_pct": [
+                -4.48,
+                -1.87,
+                -0.38
+              ]
+            },
+            "landing_us": {
+              "base": 331.275,
+              "candidate": 320.025,
+              "delta_pct": [
+                -4.44,
+                -2.07,
+                -1.0
+              ]
+            },
+            "total_over_budget": {
+              "base": {
+                "press": 0,
+                "release": 0,
+                "landing": 0
+              },
+              "candidate": {
+                "press": 0,
+                "release": 0,
+                "landing": 0
+              }
+            }
+          }
+        ],
+        "r12": [
+          {
+            "case": [
+              "chord",
+              48000,
+              64,
+              88,
+              1024
+            ],
+            "sha256": "017c0e87df720f5674faf7d3950a988a331fa62d7f1a8c353cc03aee065e82f7",
+            "base": {
+              "new_calls": 0.0,
+              "thread_ms": 320.312,
+              "first_cycles": 3646210.5,
+              "first_us": 970.3,
+              "thread_pct": 23.46,
+              "over_budget": 0.0,
+              "all_mean_cycles": 1175341.419,
+              "all_max_us": 970.3,
+              "all_max_cycles": 3646210.5,
+              "mean_cycles": 1177338.885,
+              "p50_cycles": 1132021.0,
+              "p95_cycles": 1476804.5,
+              "p99_cycles": 1657161.5,
+              "mean_us": 312.352,
+              "p50_us": 299.5,
+              "p95_us": 390.9,
+              "p99_us": 444.0,
+              "total_over_budget": 0,
+              "worst_us": 989.3,
+              "worst_cycles": 3688313,
+              "pooled_thread_pct": 23.46
+            },
+            "candidate": {
+              "new_calls": 0.0,
+              "thread_ms": 312.5,
+              "first_cycles": 3425837.5,
+              "first_us": 905.35,
+              "thread_pct": 22.888,
+              "over_budget": 0.0,
+              "all_mean_cycles": 1159860.13,
+              "all_max_us": 905.35,
+              "all_max_cycles": 3425837.5,
+              "mean_cycles": 1155760.091,
+              "p50_cycles": 1107746.0,
+              "p95_cycles": 1449495.0,
+              "p99_cycles": 1656972.0,
+              "mean_us": 307.101,
+              "p50_us": 293.25,
+              "p95_us": 387.4,
+              "p99_us": 441.8,
+              "total_over_budget": 0,
+              "worst_us": 1208.8,
+              "worst_cycles": 4182161,
+              "pooled_thread_pct": 22.602
+            },
+            "mean_cycles_delta_pct": [
+              -4.38,
+              -2.7,
+              -2.01
+            ],
+            "p99_cycles_delta_pct": [
+              -10.9,
+              0.97,
+              3.67
+            ],
+            "first_cycles_delta_pct": [
+              -8.52,
+              -3.1,
+              0.8
+            ]
+          },
+          {
+            "case": [
+              "moving",
+              48000,
+              64,
+              8,
+              1024
+            ],
+            "sha256": "8add45b14b741fe682c71fca8f5ee544426eaeeeff8ee692c31af7d36192d784",
+            "base": {
+              "new_calls": 0.0,
+              "thread_ms": 78.125,
+              "first_cycles": 184719.5,
+              "first_us": 49.9,
+              "thread_pct": 5.722,
+              "over_budget": 0.0,
+              "all_mean_cycles": 269604.313,
+              "all_max_us": 177.35,
+              "all_max_cycles": 627362.5,
+              "mean_cycles": 283959.437,
+              "p50_cycles": 255837.5,
+              "p95_cycles": 408316.0,
+              "p99_cycles": 517744.5,
+              "mean_us": 75.576,
+              "p50_us": 67.8,
+              "p95_us": 109.25,
+              "p99_us": 140.35,
+              "total_over_budget": 0,
+              "worst_us": 245.6,
+              "worst_cycles": 870115,
+              "pooled_thread_pct": 5.436
+            },
+            "candidate": {
+              "new_calls": 0.0,
+              "thread_ms": 78.125,
+              "first_cycles": 181684.5,
+              "first_us": 49.05,
+              "thread_pct": 5.722,
+              "over_budget": 0.0,
+              "all_mean_cycles": 261945.363,
+              "all_max_us": 199.65,
+              "all_max_cycles": 622052.0,
+              "mean_cycles": 274652.846,
+              "p50_cycles": 256027.5,
+              "p95_cycles": 392386.0,
+              "p99_cycles": 491383.5,
+              "mean_us": 72.924,
+              "p50_us": 67.95,
+              "p95_us": 104.55,
+              "p99_us": 132.65,
+              "total_over_budget": 0,
+              "worst_us": 220.3,
+              "worst_cycles": 683119,
+              "pooled_thread_pct": 5.436
+            },
+            "mean_cycles_delta_pct": [
+              -10.18,
+              -1.78,
+              -0.76
+            ],
+            "p99_cycles_delta_pct": [
+              -14.57,
+              -11.2,
+              -10.31
+            ],
+            "first_cycles_delta_pct": [
+              -12.06,
+              -0.84,
+              2.53
+            ]
+          },
+          {
+            "case": [
+              "init",
+              48000,
+              1,
+              0,
+              16
+            ],
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "base": {
+              "new_calls": 593.0,
+              "thread_ms": 39.062,
+              "first_cycles": 9864835.0,
+              "first_us": 2609.8,
+              "mean_cycles": 8296656.567,
+              "p50_cycles": 8181691.0,
+              "p95_cycles": 9238989.5,
+              "p99_cycles": 9238989.5,
+              "mean_us": 2202.877,
+              "p50_us": 2179.2,
+              "p95_us": 2455.15,
+              "p99_us": 2455.15
+            },
+            "candidate": {
+              "new_calls": 593.0,
+              "thread_ms": 39.062,
+              "first_cycles": 8836362.0,
+              "first_us": 2334.15,
+              "mean_cycles": 8210201.4,
+              "p50_cycles": 8133520.0,
+              "p95_cycles": 8903119.0,
+              "p99_cycles": 8903119.0,
+              "mean_us": 2170.68,
+              "p50_us": 2147.75,
+              "p95_us": 2368.5,
+              "p99_us": 2368.5
+            },
+            "mean_cycles_delta_pct": [
+              -1.54,
+              -0.83,
+              -0.21
+            ],
+            "p99_cycles_delta_pct": [
+              -15.6,
+              -2.11,
+              -1.37
+            ],
+            "first_cycles_delta_pct": [
+              -14.19,
+              -10.43,
+              -9.73
+            ]
+          }
+        ],
+        "patch_from_c7eb5db": "--- a/src/piano.cpp\n+++ b/src/piano.cpp\n@@ -313,6 +313,29 @@\n         return _mm_sub_ps(ring.next(), rise.next());\n     }\n };\n+// Key position is fixed throughout a performance. Keep the projections\n+// separate from velocity and accumulated motion to preserve rounding.\n+struct ImpactDirection {\n+    V x, v;\n+    void init(int first, int k) {\n+        for (int i = 0; i < 4; ++i) {\n+            int j = first + i + 1;\n+            float at = .087f * j * (k - 74) + 1.31f * j * j;\n+            x.m128_f32[i] = std::sin(at);\n+            v.m128_f32[i] = std::cos(at);\n+        }\n+    }\n+};\n+struct KeyProjection {\n+    V action[3], frame[8];\n+    void init(int k) {\n+        for (int i = 0; i < 12; ++i)\n+            action[i / 4].m128_f32[i % 4] = std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1));\n+        const float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;\n+        for (int j = 0; j < 32; ++j)\n+            frame[j / 4].m128_f32[j % 4] = std::sin(at * (j + 1) + .97f * j * j);\n+    }\n+};\n // Short treble impact radiated by the action and adjacent board.\n // Two rotations in opposition let each band build up over several ms.\n struct Impact {\n@@ -323,16 +346,13 @@\n         ring.tune(i, f, dt, loss, weight, side);\n         rise.tune(i, f, dt, loss * 4.f, weight, side);\n     }\n-    void excite(int first, int k, float kick) {\n-        for (int i = 0; i < 4; ++i) {\n-            int j = first + i + 1;\n-            float at = .087f * j * (k - 74) + 1.31f * j * j;\n-            float x = kick * std::sin(at), v = kick * std::cos(at);\n-            ring.x.m128_f32[i] += x;\n-            rise.x.m128_f32[i] += x;\n-            ring.v.m128_f32[i] += v;\n-            rise.v.m128_f32[i] += v;\n-        }\n+    void excite(const ImpactDirection &direction, float kick) {\n+        const V x = _mm_mul_ps(_mm_set1_ps(kick), direction.x);\n+        const V v = _mm_mul_ps(_mm_set1_ps(kick), direction.v);\n+        ring.x = _mm_add_ps(ring.x, x);\n+        rise.x = _mm_add_ps(rise.x, x);\n+        ring.v = _mm_add_ps(ring.v, v);\n+        rise.v = _mm_add_ps(rise.v, v);\n     }\n };\n // A common long-wavelength pressure and a more directional upper field.\n@@ -416,9 +436,20 @@\n     float returnKick{}, returnThump{};\n     unsigned rng = 12345;\n     Params params;\n+    KeyProjection projection[88];\n+    static constexpr int firstImpact = 77;\n+    ImpactDirection direction[109 - firstImpact][4];\n+    V landingBand[5];\n     explicit Model(int rate)\n         : strings(IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) ? makeAVX(rate) : makeSSE(rate)),\n           pickup(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000), dt(1.f / rate) {\n+        for (int k = 21; k <= 108; ++k)\n+            projection[k - 21].init(k);\n+        for (int k = firstImpact; k <= 108; ++k)\n+            for (int group = 0; group < 4; ++group)\n+                direction[k - firstImpact][group].init(4 * group, k);\n+        for (int j = 4; j < 24; ++j)\n+            landingBand[j / 4 - 1].m128_f32[j % 4] = .62f / (1 + .034f * (j - 7) * (j - 7));\n         diffuse[0].tune(138, rate);\n         diffuse[1].tune(228, rate);\n         diffuse[2].tune(297, rate);\n@@ -534,11 +565,10 @@\n         if (back != 0) {\n             // Finite contact with the back-rail felt excites low frame\n             // modes. Use the same key-position projection as at key-down.\n-            const float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;\n-            for (int j = 4; j < 24; ++j) {\n-                const float direction = std::sin(at * (j + 1) + .97f * j * j);\n-                const float band = .62f / (1 + .034f * (j - 7) * (j - 7));\n-                frame[j / 4].x.m128_f32[j % 4] += back * direction * band;\n+            const auto &key = projection[k - 21];\n+            for (int i = 1; i < 6; ++i) {\n+                const V x = _mm_mul_ps(_mm_set1_ps(back), key.frame[i]);\n+                frame[i].x = _mm_add_ps(frame[i].x, _mm_mul_ps(x, landingBand[i - 1]));\n             }\n         }\n     }\n@@ -760,36 +790,40 @@\n     // No key-return sensor in the score. Estimate the released action's\n     // energy from this key's attack, independent of subsequent chord tones.\n     m->releaseStrength[k - 21] = Keybed::pulseFloor + .00172f * std::sqrt(unit(speed / 4.2f));\n+    const auto &key = m->projection[k - 21];\n     const float kick = curve(k, {.0002f, .00028f, .00053f, .00158f, .0021f, .0041f, .0062f, .0115f, .015f}) *\n                        std::pow(speed, .82f - .085f * unit((k - 94.f) / 14.f));\n     const float highWire = ease((k - 85.f) / 16.f);\n     if (k > 80) {\n         const float impulse = .2f * std::pow(speed * .25f, 1.36f) * ease((k - 80.f) / 13.f) *\n                               (1 - .45f * ease((k - 98.f) / 9.f));\n-        m->impact[0].excite(0, k, impulse);\n-        m->impact[1].excite(4, k, impulse);\n+        m->impact[0].excite(m->direction[k - Model::firstImpact][0], impulse);\n+        m->impact[1].excite(m->direction[k - Model::firstImpact][1], impulse);\n         if (k > 87)\n-            m->impact[2].excite(8, k, .0045f * speed * ease((k - 87.f) / 16.f));\n-    }\n-    if (k > 76) {\n+            m->impact[2].excite(m->direction[k - Model::firstImpact][2], .0045f * speed * ease((k - 87.f) / 16.f));\n+    }\n+    if (k >= Model::firstImpact) {\n         const float drive = std::pow(speed * .25f, 1.18f) * (.085f * ease((k - 76.f) / 18.f));\n-        m->impact[3].excite(12, k, drive);\n+        m->impact[3].excite(m->direction[k - Model::firstImpact][3], drive);\n         // More than 30 time constants of the slowest mode.\n         m->impactFrames = int(2.f / m->dt);\n     }\n-    for (int i = 0; i < 12; ++i) {\n-        float direction = std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1));\n-        m->actionModes[i / 4].v.m128_f32[i % 4] += kick * direction * (1 - .79f * highWire);\n+    const V railGain = _mm_set1_ps(1 - .79f * highWire);\n+    for (int i = 0; i < 3; ++i) {\n+        const V impulse = _mm_mul_ps(_mm_set1_ps(kick), key.action[i]);\n+        auto &v = m->actionModes[i].v;\n+        v = _mm_add_ps(v, _mm_mul_ps(impulse, railGain));\n     }\n     float flex = curve(k, {.00013f, .00027f, .00038f, .00047f, .0006f, .00088f, .00138f, .00261f, .00284f}) *\n                  std::pow(speed, .8f - .30f * unit((k - 93.f) / 10.f));\n     float tail =\n         curve(k, {.00024f, .00039f, .000255f, .00021f, .00020f, .00041f, .00255f, .00392f, .00408f}) *\n         std::pow(speed, 1.13f - .35f * unit((k - 78.f) / 15.f));\n-    for (int j = 0; j < 32; ++j) {\n-        float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;\n-        float direction = std::sin(at * (j + 1) + .97f * j * j);\n-        m->frame[j / 4].x.m128_f32[j % 4] += direction * (j < 24 ? flex : tail) * (1 - .85f * highWire);\n+    const V frameGain = _mm_set1_ps(1 - .85f * highWire);\n+    for (int i = 0; i < 8; ++i) {\n+        const V impulse = _mm_mul_ps(key.frame[i], _mm_set1_ps(i < 6 ? flex : tail));\n+        auto &xFrame = m->frame[i].x;\n+        xFrame = _mm_add_ps(xFrame, _mm_mul_ps(impulse, frameGain));\n     }\n     m->noise = std::min(.08f, m->noise + .0032f * speed * (1.f + 1.25f * unit((speed - 2.f) / 2.5f)));\n     m->knock = std::min(.08f, m->knock + .0039f * speed);\n"
+      }
+    }
+  }
+}

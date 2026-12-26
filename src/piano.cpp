@@ -313,6 +313,39 @@ struct Keybed {
         return _mm_sub_ps(ring.next(), rise.next());
     }
 };
+// Key position is fixed throughout a performance. Keep the projections
+// separate from velocity and accumulated motion to preserve rounding.
+struct ImpactDirection {
+    V x, v;
+    void init(int first, int k) {
+        for (int i = 0; i < 4; ++i) {
+            int j = first + i + 1;
+            float at = .087f * j * (k - 74) + 1.31f * j * j;
+            x.m128_f32[i] = std::sin(at);
+            v.m128_f32[i] = std::cos(at);
+        }
+    }
+};
+struct KeyProjection {
+    V action[3], frame[8];
+    float kick, kickExponent, flex, flexExponent, tail, tailExponent, actionGain, frameGain;
+    void init(int k) {
+        for (int i = 0; i < 12; ++i)
+            action[i / 4].m128_f32[i % 4] = std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1));
+        const float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;
+        for (int j = 0; j < 32; ++j)
+            frame[j / 4].m128_f32[j % 4] = std::sin(at * (j + 1) + .97f * j * j);
+        kick = curve(k, {.0002f, .00028f, .00053f, .00158f, .0021f, .0041f, .0062f, .0115f, .015f});
+        kickExponent = .82f - .085f * unit((k - 94.f) / 14.f);
+        flex = curve(k, {.00013f, .00027f, .00038f, .00047f, .0006f, .00088f, .00138f, .00261f, .00284f});
+        flexExponent = .8f - .30f * unit((k - 93.f) / 10.f);
+        tail = curve(k, {.00024f, .00039f, .000255f, .00021f, .00020f, .00041f, .00255f, .00392f, .00408f});
+        tailExponent = 1.13f - .35f * unit((k - 78.f) / 15.f);
+        const float highWire = ease((k - 85.f) / 16.f);
+        actionGain = 1 - .79f * highWire;
+        frameGain = 1 - .85f * highWire;
+    }
+};
 // Short treble impact radiated by the action and adjacent board.
 // Two rotations in opposition let each band build up over several ms.
 struct Impact {
@@ -323,16 +356,13 @@ struct Impact {
         ring.tune(i, f, dt, loss, weight, side);
         rise.tune(i, f, dt, loss * 4.f, weight, side);
     }
-    void excite(int first, int k, float kick) {
-        for (int i = 0; i < 4; ++i) {
-            int j = first + i + 1;
-            float at = .087f * j * (k - 74) + 1.31f * j * j;
-            float x = kick * std::sin(at), v = kick * std::cos(at);
-            ring.x.m128_f32[i] += x;
-            rise.x.m128_f32[i] += x;
-            ring.v.m128_f32[i] += v;
-            rise.v.m128_f32[i] += v;
-        }
+    void excite(const ImpactDirection &direction, float kick) {
+        const V x = _mm_mul_ps(_mm_set1_ps(kick), direction.x);
+        const V v = _mm_mul_ps(_mm_set1_ps(kick), direction.v);
+        ring.x = _mm_add_ps(ring.x, x);
+        rise.x = _mm_add_ps(rise.x, x);
+        ring.v = _mm_add_ps(ring.v, v);
+        rise.v = _mm_add_ps(rise.v, v);
     }
 };
 // A common long-wavelength pressure and a more directional upper field.
@@ -416,9 +446,20 @@ struct Piano::Model {
     float returnKick{}, returnThump{};
     unsigned rng = 12345;
     Params params;
+    KeyProjection projection[88];
+    static constexpr int firstImpact = 77;
+    ImpactDirection direction[109 - firstImpact][4];
+    V landingBand[5];
     explicit Model(int rate)
         : strings(IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) ? makeAVX(rate) : makeSSE(rate)),
           pickup(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000), dt(1.f / rate) {
+        for (int k = 21; k <= 108; ++k)
+            projection[k - 21].init(k);
+        for (int k = firstImpact; k <= 108; ++k)
+            for (int group = 0; group < 4; ++group)
+                direction[k - firstImpact][group].init(4 * group, k);
+        for (int j = 4; j < 24; ++j)
+            landingBand[j / 4 - 1].m128_f32[j % 4] = .62f / (1 + .034f * (j - 7) * (j - 7));
         diffuse[0].tune(138, rate);
         diffuse[1].tune(228, rate);
         diffuse[2].tune(297, rate);
@@ -534,11 +575,10 @@ struct Piano::Model {
         if (back != 0) {
             // Finite contact with the back-rail felt excites low frame
             // modes. Use the same key-position projection as at key-down.
-            const float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;
-            for (int j = 4; j < 24; ++j) {
-                const float direction = std::sin(at * (j + 1) + .97f * j * j);
-                const float band = .62f / (1 + .034f * (j - 7) * (j - 7));
-                frame[j / 4].x.m128_f32[j % 4] += back * direction * band;
+            const auto &key = projection[k - 21];
+            for (int i = 1; i < 6; ++i) {
+                const V x = _mm_mul_ps(_mm_set1_ps(back), key.frame[i]);
+                frame[i].x = _mm_add_ps(frame[i].x, _mm_mul_ps(x, landingBand[i - 1]));
             }
         }
     }
@@ -760,36 +800,36 @@ void Piano::noteOn(int k, int v) {
     // No key-return sensor in the score. Estimate the released action's
     // energy from this key's attack, independent of subsequent chord tones.
     m->releaseStrength[k - 21] = Keybed::pulseFloor + .00172f * std::sqrt(unit(speed / 4.2f));
-    const float kick = curve(k, {.0002f, .00028f, .00053f, .00158f, .0021f, .0041f, .0062f, .0115f, .015f}) *
-                       std::pow(speed, .82f - .085f * unit((k - 94.f) / 14.f));
-    const float highWire = ease((k - 85.f) / 16.f);
-    if (k > 80) {
-        const float impulse = .2f * std::pow(speed * .25f, 1.36f) * ease((k - 80.f) / 13.f) *
-                              (1 - .45f * ease((k - 98.f) / 9.f));
-        m->impact[0].excite(0, k, impulse);
-        m->impact[1].excite(4, k, impulse);
-        if (k > 87)
-            m->impact[2].excite(8, k, .0045f * speed * ease((k - 87.f) / 16.f));
-    }
-    if (k > 76) {
+    const auto &key = m->projection[k - 21];
+    const float kick = key.kick * std::pow(speed, key.kickExponent);
+    if (k >= Model::firstImpact) {
+        const auto &direction = m->direction[k - Model::firstImpact];
+        if (k > 80) {
+            const float impulse = .2f * std::pow(speed * .25f, 1.36f) * ease((k - 80.f) / 13.f) *
+                                  (1 - .45f * ease((k - 98.f) / 9.f));
+            m->impact[0].excite(direction[0], impulse);
+            m->impact[1].excite(direction[1], impulse);
+            if (k > 87)
+                m->impact[2].excite(direction[2], .0045f * speed * ease((k - 87.f) / 16.f));
+        }
         const float drive = std::pow(speed * .25f, 1.18f) * (.085f * ease((k - 76.f) / 18.f));
-        m->impact[3].excite(12, k, drive);
+        m->impact[3].excite(direction[3], drive);
         // More than 30 time constants of the slowest mode.
         m->impactFrames = int(2.f / m->dt);
     }
-    for (int i = 0; i < 12; ++i) {
-        float direction = std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1));
-        m->actionModes[i / 4].v.m128_f32[i % 4] += kick * direction * (1 - .79f * highWire);
+    const V railGain = _mm_set1_ps(key.actionGain);
+    for (int i = 0; i < 3; ++i) {
+        const V impulse = _mm_mul_ps(_mm_set1_ps(kick), key.action[i]);
+        auto &railVelocity = m->actionModes[i].v;
+        railVelocity = _mm_add_ps(railVelocity, _mm_mul_ps(impulse, railGain));
     }
-    float flex = curve(k, {.00013f, .00027f, .00038f, .00047f, .0006f, .00088f, .00138f, .00261f, .00284f}) *
-                 std::pow(speed, .8f - .30f * unit((k - 93.f) / 10.f));
-    float tail =
-        curve(k, {.00024f, .00039f, .000255f, .00021f, .00020f, .00041f, .00255f, .00392f, .00408f}) *
-        std::pow(speed, 1.13f - .35f * unit((k - 78.f) / 15.f));
-    for (int j = 0; j < 32; ++j) {
-        float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;
-        float direction = std::sin(at * (j + 1) + .97f * j * j);
-        m->frame[j / 4].x.m128_f32[j % 4] += direction * (j < 24 ? flex : tail) * (1 - .85f * highWire);
+    const float flex = key.flex * std::pow(speed, key.flexExponent);
+    const float tail = key.tail * std::pow(speed, key.tailExponent);
+    const V frameGain = _mm_set1_ps(key.frameGain);
+    for (int i = 0; i < 8; ++i) {
+        const V impulse = _mm_mul_ps(key.frame[i], _mm_set1_ps(i < 6 ? flex : tail));
+        auto &xFrame = m->frame[i].x;
+        xFrame = _mm_add_ps(xFrame, _mm_mul_ps(impulse, frameGain));
     }
     m->noise = std::min(.08f, m->noise + .0032f * speed * (1.f + 1.25f * unit((speed - 2.f) / 2.5f)));
     m->knock = std::min(.08f, m->knock + .0039f * speed);
