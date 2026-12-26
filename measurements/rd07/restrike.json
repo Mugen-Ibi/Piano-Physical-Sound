@@ -1,0 +1,3665 @@
+{
+  "study": "Atelier RD07 R10",
+  "date_utc": "2026-12-26",
+  "revision": "1a18877e51de01fedaf2be5989d7f708deb8ab25",
+  "compiler": "MSVC 19.52.37032 x64 Release, AVX2 /fp:precise for probes",
+  "inputs": "Generated test strokes only. No external recordings. No acoustic equivalence or listener claim.",
+  "quantiles": [
+    "min",
+    "p05",
+    "median",
+    "p95",
+    "max"
+  ],
+  "local_candidates": {
+    "flight": {
+      "source_sha256": "06ef23572f73ae71153a8e25d3d5fc21ec7a67bdb8e131e862efe7f86888b7ff",
+      "patch_sha256": "673349d5e46bdcefd38f9642fd8cd6a8b182ef4918ff1ffbf86f21c29a7218b7",
+      "patch_from_1a18877": "--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -737,7 +737,11 @@\n         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);\n         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;\n         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;\n+        // A bass string can outrun a slow hammer for most of a cycle.\n+        // Allow a return and compression, retaining the free-flight exit.\n         contact = int(.025f / dt);\n+        if (life)\n+            contact = std::max(contact, int((1.f / fundamental(midi) + .008f) / dt));\n         // Empirical extra loss at large hammer speeds, relaxing after the blow.\n         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n         extraLoss *= lossScale;\n"
+    },
+    "trigger": {
+      "source_sha256": "6e21d1e8d6280cfc443bccc7827a680409a6c826cfe7fed9b7745880ecae5f72",
+      "patch_sha256": "769ecea3f5b01d13f25db1e3ef09797d2d9375218e5c7eab21026702d2019c0f",
+      "patch_from_1a18877": "--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -268,6 +268,7 @@\n     // Second tangential unison component, resolved only on the fundamental.\n     float bx{}, bv{}, bc{}, bs{}, bShape{}, bPickup{}, retreat{};\n     int contact{}, life{};\n+    float pendingStrike{};\n     Damper *damperState{};\n     void init(int k, float rate) {\n         midi = k;\n@@ -660,7 +661,11 @@\n         const int slot = int(velocity);\n         float speed = mix(speeds[slot], speeds[std::min(slot + 1, 127)], velocity - slot);\n         vh = speed * (1 - mix(.12f, .24f, pressure) * soft);\n-        axial.strike(midi, vh);\n+        // A receding string can postpone the impact. Preserve the launch\n+        // speed but wait for actual compression before exciting the wire.\n+        pendingStrike = life ? vh : 0.f;\n+        if (!life)\n+            axial.strike(midi, vh);\n         damperState->held = true;\n         liftFromKey = 1;\n         // A grand's action shifts across the unison. Apply the same weights\n@@ -737,7 +742,11 @@\n         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);\n         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;\n         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;\n+        // A bass string can outrun a slow hammer for most of a cycle.\n+        // Allow a return and compression, retaining the free-flight exit.\n         contact = int(.025f / dt);\n+        if (life)\n+            contact = std::max(contact, int((1.f / fundamental(midi) + .008f) / dt));\n         // Empirical extra loss at large hammer speeds, relaxing after the blow.\n         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n         extraLoss *= lossScale;\n@@ -801,6 +810,10 @@\n                 force = candidate > lo && candidate < hi ? candidate : .5f * (lo + hi);\n             }\n         }\n+        if (pendingStrike && force > 0) {\n+            axial.strike(midi, pendingStrike);\n+            pendingStrike = 0;\n+        }\n         vh -= dt * force / mass;\n         xh += vh * dt;\n         if (force > 0)\n@@ -929,7 +942,7 @@\n             slideLoss += (tangential - slideLoss) * (320 * dt);\n             if (target == 0 && pedalLoss < 2.e-8f)\n                 pedalLoss = slideLoss = 0;\n-            if (blend > 0) {\n+            if (blend > 0 && !pendingStrike) {\n                 transmission = --blend ? transmission + ramp : targetTransmission;\n                 updateTransmission();\n             }\n"
+    },
+    "memory": {
+      "source_sha256": "cc67054e8ac82cc2bd28ef2ea33bd410effa52646c1153cdab53b7668a0a82c3",
+      "patch_sha256": "52dd73edb8f6d1fd449cbac3b97519a4972bf02d1f4c6ca62b18d02466574002",
+      "patch_from_1a18877": "--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -737,10 +737,15 @@\n         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);\n         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;\n         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;\n+        // A bass string can outrun a slow hammer for most of a cycle.\n+        // Allow a return and compression, retaining the free-flight exit.\n         contact = int(.025f / dt);\n+        if (life)\n+            contact = std::max(contact, int((1.f / fundamental(midi) + .008f) / dt));\n         // Empirical extra loss at large hammer speeds, relaxing after the blow.\n-        extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n-        extraLoss *= lossScale;\n+        const float loss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n+        // A quiet restrike must not erase losses from the preceding blow.\n+        extraLoss = std::max(life ? extraLoss : 0.f, loss * lossScale);\n         life = int(25.f / dt);\n         quiet = pedalLoss = slideLoss = 0;\n         // The first non-zero force follows from the free-flight prediction.\n"
+    },
+    "guard": {
+      "source_sha256": "8d0f3514b30436866fe9ed9275bdd7142e2dff49364133dafb56cdfaca758249",
+      "patch_sha256": "18d38251dd98d6fccfee08ca622ca012d8d309916bbd1f9cf80c2ba2a0f72891",
+      "patch_from_1a18877": "--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -268,6 +268,7 @@\n     // Second tangential unison component, resolved only on the fundamental.\n     float bx{}, bv{}, bc{}, bs{}, bShape{}, bPickup{}, retreat{};\n     int contact{}, life{};\n+    float pendingStrike{};\n     Damper *damperState{};\n     void init(int k, float rate) {\n         midi = k;\n@@ -660,7 +661,11 @@\n         const int slot = int(velocity);\n         float speed = mix(speeds[slot], speeds[std::min(slot + 1, 127)], velocity - slot);\n         vh = speed * (1 - mix(.12f, .24f, pressure) * soft);\n-        axial.strike(midi, vh);\n+        // A receding string can postpone the impact. Preserve the launch\n+        // speed but wait for actual compression before exciting the wire.\n+        pendingStrike = life ? vh : 0.f;\n+        if (!life)\n+            axial.strike(midi, vh);\n         damperState->held = true;\n         liftFromKey = 1;\n         // A grand's action shifts across the unison. Apply the same weights\n@@ -737,10 +742,15 @@\n         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);\n         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;\n         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;\n+        // A bass string can outrun a slow hammer for most of a cycle.\n+        // Allow a return and compression, retaining the free-flight exit.\n         contact = int(.025f / dt);\n+        if (life)\n+            contact = std::max(contact, int((1.f / fundamental(midi) + .008f) / dt));\n         // Empirical extra loss at large hammer speeds, relaxing after the blow.\n-        extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n-        extraLoss *= lossScale;\n+        const float loss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n+        // A quiet restrike must not erase losses from the preceding blow.\n+        extraLoss = std::max(life ? extraLoss : 0.f, loss * lossScale);\n         life = int(25.f / dt);\n         quiet = pedalLoss = slideLoss = 0;\n         // The first non-zero force follows from the free-flight prediction.\n@@ -801,6 +811,10 @@\n                 force = candidate > lo && candidate < hi ? candidate : .5f * (lo + hi);\n             }\n         }\n+        if (pendingStrike && force > 0) {\n+            axial.strike(midi, pendingStrike);\n+            pendingStrike = 0;\n+        }\n         vh -= dt * force / mass;\n         xh += vh * dt;\n         if (force > 0)\n@@ -929,7 +943,7 @@\n             slideLoss += (tangential - slideLoss) * (320 * dt);\n             if (target == 0 && pedalLoss < 2.e-8f)\n                 pedalLoss = slideLoss = 0;\n-            if (blend > 0) {\n+            if (blend > 0 && !pendingStrike) {\n                 transmission = --blend ? transmission + ramp : targetTransmission;\n                 updateTransmission();\n             }\n"
+    },
+    "reciprocal": {
+      "source_sha256": "485e2fcfd9ee9405ae39e017301537a08ae6a3fe8d3a5bf31ae88667f954566d",
+      "patch_sha256": "6745fa2238c36acf2c09bf04972cf66123fd57e897b83fa32a6c1e4ae051dc07",
+      "patch_from_1a18877": "--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -86,7 +86,7 @@\n     V c[3], s[3], hc, hs;\n     V commonLoss, pickup, hPickup, side, felt;\n     V impulse, shape, hProjection;\n-    V contactBand, basePickup, baseSide, baseHPickup, bridgeRatio;\n+    V contactBand, baseShape, baseImpulse, baseProjection, bridgeRatio;\n };\n \n // One-way axial response. Retain the sum frequencies of the geometric\n@@ -622,62 +622,17 @@\n                 lane(z.side, i) *= 1 - .35f * ease((k - 74.f) / 13.f) * (1 - ease((k - 95.f) / 11.f));\n             lane(z.side, i) *= 1 + .21f * ease((fn - 330.f) / 300.f) * (1 - ease((fn - 1390.f) / 650.f)) *\n                                        (1 - ease((k - 67.f) / 14.f));\n-            lane(z.basePickup, i) = lane(z.pickup, i);\n-            lane(z.baseHPickup, i) = lane(z.hPickup, i);\n-            lane(z.baseSide, i) = lane(z.side, i);\n+            float gain = 1 + colour(102.f, 0) * lane(z.contactBand, i);\n+            lane(z.pickup, i) *= gain;\n+            lane(z.hPickup, i) *= gain;\n+            lane(z.side, i) *= gain;\n+            lane(z.baseShape, i) = lane(z.shape, i) / gain;\n+            lane(z.baseImpulse, i) = lane(z.impulse, i) / gain;\n+            lane(z.baseProjection, i) = lane(z.hProjection, i) / gain;\n         }\n         fullCompliance = compliance;\n     }\n-    float transmission{}, targetTransmission{}, ramp{};\n-    int blend{};\n-    void updateTransmission() {\n-        V scale = splat(transmission);\n-        for (int i = 0; i < count; ++i) {\n-            Group &z = g[i];\n-            V gain = add(splat(1), mul(scale, z.contactBand));\n-            z.pickup = mul(z.basePickup, gain);\n-            z.hPickup = mul(z.baseHPickup, gain);\n-            z.side = mul(z.baseSide, gain);\n-        }\n-    }\n-    void reset() {\n-        for (auto &z : g) {\n-            z.hx = z.hv = zero();\n-            for (int j = 0; j < 3; ++j)\n-                z.x[j] = z.v[j] = zero();\n-        }\n-        axial.clear();\n-        contact = life = 0;\n-        ax = av = bx = bv = 0;\n-        quiet = pedalLoss = slideLoss = liftFromKey = motion = 0;\n-        damperState->held = damperState->latched = false;\n-    }\n-    float strike(float velocity, float soft, float brightness) {\n-        float u = velocity / 127.f;\n-        // At very low compression, keep some launch speed and reduce the\n-        // felt contrast between the worn groove and the adjacent surface.\n-        const float pressure = ease((velocity - 1.f) / 36.f);\n-        const int slot = int(velocity);\n-        float speed = mix(speeds[slot], speeds[std::min(slot + 1, 127)], velocity - slot);\n-        vh = speed * (1 - mix(.12f, .24f, pressure) * soft);\n-        axial.strike(midi, vh);\n-        damperState->held = true;\n-        liftFromKey = 1;\n-        // A grand's action shifts across the unison. Apply the same weights\n-        // in the impulse and the collocated displacement measurement.\n-        float shift = strings == 1 ? 0.f : ease((soft - .15f) / .85f);\n-        float norm = strings / (strings - shift);\n-        compliance = fullCompliance;\n-        projectionNorm = 0;\n-        for (int j = 0; j < strings; ++j) {\n-            float weight = norm * (j == 0 ? 1.f - shift : 1.f);\n-            contactWeight[j] = weight;\n-            projectionNorm += weight * weight;\n-            compliance += (weight * weight - 1) * normalCompliance[j];\n-        }\n-        V y = zero();\n-        // Approximate velocity-dependent upper-partial transmission without\n-        // changing the hammer's effective mass. Smooth changes on restrikes.\n+    float colour(float velocity, float soft) const {\n         float pp = curve(midi, {-.05f, .09f, -.33f, -1.14f, -1.68f, -.57f, .35f, 0.f, 0.f});\n         float mf = curve(midi, {-1.19f, -1.3f, -1.5f, -1.52f, -.96f, -.4f, -.24f, 0.f, 0.f});\n         float ff = curve(midi, {1.25f, .46f, -.77f, -.65f, .66f, 1.17f, .93f, .6f, .45f});\n@@ -701,18 +656,63 @@\n         // damped treble courses. Leave soft transmission and F1 alone.\n         exponent -= .65f * ease((midi - 71.f) / 7.f) * (1 - ease((midi - 88.f) / 5.f)) *\n                     ease((velocity - 89.f) / 31.f);\n-        targetTransmission = std::exp2(exponent - .65f * soft) - 1;\n-        if (life) {\n-            // A soft restrike cannot recolour all of a still-ringing forte.\n-            float retained = unit(motion / (motion + vh * .15f));\n-            targetTransmission = mix(targetTransmission, transmission, retained * retained);\n-            blend = int((.003f + .009f * retained) / dt);\n-            ramp = (targetTransmission - transmission) / blend;\n-        } else {\n-            blend = 0;\n-            transmission = targetTransmission;\n-            updateTransmission();\n-        }\n+        return std::exp2(exponent - .65f * soft) - 1;\n+    }\n+    void setTransmission(float velocity, float soft) {\n+        // The same frequency-dependent filter acts in the observation\n+        // and impulse maps. The bridge remains fixed for all dynamics.\n+        V scale = splat(colour(velocity, soft));\n+        V inc = zero();\n+        for (int i = 0; i < count; ++i) {\n+            Group &z = g[i];\n+            V gain = add(splat(1), mul(scale, z.contactBand));\n+            z.shape = mul(z.baseShape, gain);\n+            z.impulse = mul(z.baseImpulse, gain);\n+            z.hProjection = mul(z.baseProjection, gain);\n+            V projection = mul(z.hs, z.hProjection);\n+            for (int j = 0; j < strings; ++j)\n+                projection = add(projection, mul(splat(contactWeight[j]*contactWeight[j]), mul(z.s[j], z.shape)));\n+            inc = add(inc, mul(z.impulse, projection));\n+        }\n+        compliance = dt * dt / mass + bs * lane(g[0].impulse,0) * bShape + sum(inc);\n+    }\n+    void reset() {\n+        for (auto &z : g) {\n+            z.hx = z.hv = zero();\n+            for (int j = 0; j < 3; ++j)\n+                z.x[j] = z.v[j] = zero();\n+        }\n+        axial.clear();\n+        contact = life = 0;\n+        ax = av = bx = bv = 0;\n+        quiet = pedalLoss = slideLoss = liftFromKey = motion = 0;\n+        damperState->held = damperState->latched = false;\n+    }\n+    float strike(float velocity, float soft, float brightness) {\n+        float u = velocity / 127.f;\n+        // At very low compression, keep some launch speed and reduce the\n+        // felt contrast between the worn groove and the adjacent surface.\n+        const float pressure = ease((velocity - 1.f) / 36.f);\n+        const int slot = int(velocity);\n+        float speed = mix(speeds[slot], speeds[std::min(slot + 1, 127)], velocity - slot);\n+        vh = speed * (1 - mix(.12f, .24f, pressure) * soft);\n+        axial.strike(midi, vh);\n+        damperState->held = true;\n+        liftFromKey = 1;\n+        // A grand's action shifts across the unison. Apply the same weights\n+        // in the impulse and the collocated displacement measurement.\n+        float shift = strings == 1 ? 0.f : ease((soft - .15f) / .85f);\n+        float norm = strings / (strings - shift);\n+        compliance = fullCompliance;\n+        projectionNorm = 0;\n+        for (int j = 0; j < strings; ++j) {\n+            float weight = norm * (j == 0 ? 1.f - shift : 1.f);\n+            contactWeight[j] = weight;\n+            projectionNorm += weight * weight;\n+            compliance += (weight * weight - 1) * normalCompliance[j];\n+        }\n+        V y = zero();\n+        setTransmission(velocity, soft);\n         for (int i = 0; i < count; ++i) {\n             V q = mul(g[i].x[0], splat(contactWeight[0]));\n             for (int j = 1; j < strings; ++j)\n@@ -737,7 +737,11 @@\n         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);\n         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;\n         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;\n+        // A bass string can outrun a slow hammer for most of a cycle.\n+        // Allow a return and compression, retaining the free-flight exit.\n         contact = int(.025f / dt);\n+        if (life)\n+            contact = std::max(contact, int((1.f / fundamental(midi) + .008f) / dt));\n         // Empirical extra loss at large hammer speeds, relaxing after the blow.\n         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n         extraLoss *= lossScale;\n@@ -929,10 +933,6 @@\n             slideLoss += (tangential - slideLoss) * (320 * dt);\n             if (target == 0 && pedalLoss < 2.e-8f)\n                 pedalLoss = slideLoss = 0;\n-            if (blend > 0) {\n-                transmission = --blend ? transmission + ramp : targetTransmission;\n-                updateTransmission();\n-            }\n             float loss = pedalLoss + extraLoss;\n             extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;\n             float a = contact ? step<S, true>(loss, field.contact[i])\n"
+    },
+    "reciprocalff": {
+      "source_sha256": "fcfd60a7c3cf82701a27edf9e7a9d66d23cf64992176b88c63264e0bef7ded32",
+      "patch_sha256": "1a0b7d0074a14a83a490bc62be7de9aa5c72a907afd4184a596d5d0bca4a1b6f",
+      "patch_from_1a18877": "--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -86,7 +86,7 @@\n     V c[3], s[3], hc, hs;\n     V commonLoss, pickup, hPickup, side, felt;\n     V impulse, shape, hProjection;\n-    V contactBand, basePickup, baseSide, baseHPickup, bridgeRatio;\n+    V contactBand, baseShape, baseImpulse, baseProjection, bridgeRatio;\n };\n \n // One-way axial response. Retain the sum frequencies of the geometric\n@@ -622,62 +622,17 @@\n                 lane(z.side, i) *= 1 - .35f * ease((k - 74.f) / 13.f) * (1 - ease((k - 95.f) / 11.f));\n             lane(z.side, i) *= 1 + .21f * ease((fn - 330.f) / 300.f) * (1 - ease((fn - 1390.f) / 650.f)) *\n                                        (1 - ease((k - 67.f) / 14.f));\n-            lane(z.basePickup, i) = lane(z.pickup, i);\n-            lane(z.baseHPickup, i) = lane(z.hPickup, i);\n-            lane(z.baseSide, i) = lane(z.side, i);\n+            float gain = 1 + colour(127.f, 0) * lane(z.contactBand, i);\n+            lane(z.pickup, i) *= gain;\n+            lane(z.hPickup, i) *= gain;\n+            lane(z.side, i) *= gain;\n+            lane(z.baseShape, i) = lane(z.shape, i) / gain;\n+            lane(z.baseImpulse, i) = lane(z.impulse, i) / gain;\n+            lane(z.baseProjection, i) = lane(z.hProjection, i) / gain;\n         }\n         fullCompliance = compliance;\n     }\n-    float transmission{}, targetTransmission{}, ramp{};\n-    int blend{};\n-    void updateTransmission() {\n-        V scale = splat(transmission);\n-        for (int i = 0; i < count; ++i) {\n-            Group &z = g[i];\n-            V gain = add(splat(1), mul(scale, z.contactBand));\n-            z.pickup = mul(z.basePickup, gain);\n-            z.hPickup = mul(z.baseHPickup, gain);\n-            z.side = mul(z.baseSide, gain);\n-        }\n-    }\n-    void reset() {\n-        for (auto &z : g) {\n-            z.hx = z.hv = zero();\n-            for (int j = 0; j < 3; ++j)\n-                z.x[j] = z.v[j] = zero();\n-        }\n-        axial.clear();\n-        contact = life = 0;\n-        ax = av = bx = bv = 0;\n-        quiet = pedalLoss = slideLoss = liftFromKey = motion = 0;\n-        damperState->held = damperState->latched = false;\n-    }\n-    float strike(float velocity, float soft, float brightness) {\n-        float u = velocity / 127.f;\n-        // At very low compression, keep some launch speed and reduce the\n-        // felt contrast between the worn groove and the adjacent surface.\n-        const float pressure = ease((velocity - 1.f) / 36.f);\n-        const int slot = int(velocity);\n-        float speed = mix(speeds[slot], speeds[std::min(slot + 1, 127)], velocity - slot);\n-        vh = speed * (1 - mix(.12f, .24f, pressure) * soft);\n-        axial.strike(midi, vh);\n-        damperState->held = true;\n-        liftFromKey = 1;\n-        // A grand's action shifts across the unison. Apply the same weights\n-        // in the impulse and the collocated displacement measurement.\n-        float shift = strings == 1 ? 0.f : ease((soft - .15f) / .85f);\n-        float norm = strings / (strings - shift);\n-        compliance = fullCompliance;\n-        projectionNorm = 0;\n-        for (int j = 0; j < strings; ++j) {\n-            float weight = norm * (j == 0 ? 1.f - shift : 1.f);\n-            contactWeight[j] = weight;\n-            projectionNorm += weight * weight;\n-            compliance += (weight * weight - 1) * normalCompliance[j];\n-        }\n-        V y = zero();\n-        // Approximate velocity-dependent upper-partial transmission without\n-        // changing the hammer's effective mass. Smooth changes on restrikes.\n+    float colour(float velocity, float soft) const {\n         float pp = curve(midi, {-.05f, .09f, -.33f, -1.14f, -1.68f, -.57f, .35f, 0.f, 0.f});\n         float mf = curve(midi, {-1.19f, -1.3f, -1.5f, -1.52f, -.96f, -.4f, -.24f, 0.f, 0.f});\n         float ff = curve(midi, {1.25f, .46f, -.77f, -.65f, .66f, 1.17f, .93f, .6f, .45f});\n@@ -701,18 +656,63 @@\n         // damped treble courses. Leave soft transmission and F1 alone.\n         exponent -= .65f * ease((midi - 71.f) / 7.f) * (1 - ease((midi - 88.f) / 5.f)) *\n                     ease((velocity - 89.f) / 31.f);\n-        targetTransmission = std::exp2(exponent - .65f * soft) - 1;\n-        if (life) {\n-            // A soft restrike cannot recolour all of a still-ringing forte.\n-            float retained = unit(motion / (motion + vh * .15f));\n-            targetTransmission = mix(targetTransmission, transmission, retained * retained);\n-            blend = int((.003f + .009f * retained) / dt);\n-            ramp = (targetTransmission - transmission) / blend;\n-        } else {\n-            blend = 0;\n-            transmission = targetTransmission;\n-            updateTransmission();\n-        }\n+        return std::exp2(exponent - .65f * soft) - 1;\n+    }\n+    void setTransmission(float velocity, float soft) {\n+        // The same frequency-dependent filter acts in the observation\n+        // and impulse maps. The bridge remains fixed for all dynamics.\n+        V scale = splat(colour(velocity, soft));\n+        V inc = zero();\n+        for (int i = 0; i < count; ++i) {\n+            Group &z = g[i];\n+            V gain = add(splat(1), mul(scale, z.contactBand));\n+            z.shape = mul(z.baseShape, gain);\n+            z.impulse = mul(z.baseImpulse, gain);\n+            z.hProjection = mul(z.baseProjection, gain);\n+            V projection = mul(z.hs, z.hProjection);\n+            for (int j = 0; j < strings; ++j)\n+                projection = add(projection, mul(splat(contactWeight[j]*contactWeight[j]), mul(z.s[j], z.shape)));\n+            inc = add(inc, mul(z.impulse, projection));\n+        }\n+        compliance = dt * dt / mass + bs * lane(g[0].impulse,0) * bShape + sum(inc);\n+    }\n+    void reset() {\n+        for (auto &z : g) {\n+            z.hx = z.hv = zero();\n+            for (int j = 0; j < 3; ++j)\n+                z.x[j] = z.v[j] = zero();\n+        }\n+        axial.clear();\n+        contact = life = 0;\n+        ax = av = bx = bv = 0;\n+        quiet = pedalLoss = slideLoss = liftFromKey = motion = 0;\n+        damperState->held = damperState->latched = false;\n+    }\n+    float strike(float velocity, float soft, float brightness) {\n+        float u = velocity / 127.f;\n+        // At very low compression, keep some launch speed and reduce the\n+        // felt contrast between the worn groove and the adjacent surface.\n+        const float pressure = ease((velocity - 1.f) / 36.f);\n+        const int slot = int(velocity);\n+        float speed = mix(speeds[slot], speeds[std::min(slot + 1, 127)], velocity - slot);\n+        vh = speed * (1 - mix(.12f, .24f, pressure) * soft);\n+        axial.strike(midi, vh);\n+        damperState->held = true;\n+        liftFromKey = 1;\n+        // A grand's action shifts across the unison. Apply the same weights\n+        // in the impulse and the collocated displacement measurement.\n+        float shift = strings == 1 ? 0.f : ease((soft - .15f) / .85f);\n+        float norm = strings / (strings - shift);\n+        compliance = fullCompliance;\n+        projectionNorm = 0;\n+        for (int j = 0; j < strings; ++j) {\n+            float weight = norm * (j == 0 ? 1.f - shift : 1.f);\n+            contactWeight[j] = weight;\n+            projectionNorm += weight * weight;\n+            compliance += (weight * weight - 1) * normalCompliance[j];\n+        }\n+        V y = zero();\n+        setTransmission(velocity, soft);\n         for (int i = 0; i < count; ++i) {\n             V q = mul(g[i].x[0], splat(contactWeight[0]));\n             for (int j = 1; j < strings; ++j)\n@@ -737,7 +737,11 @@\n         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);\n         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;\n         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;\n+        // A bass string can outrun a slow hammer for most of a cycle.\n+        // Allow a return and compression, retaining the free-flight exit.\n         contact = int(.025f / dt);\n+        if (life)\n+            contact = std::max(contact, int((1.f / fundamental(midi) + .008f) / dt));\n         // Empirical extra loss at large hammer speeds, relaxing after the blow.\n         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n         extraLoss *= lossScale;\n@@ -929,10 +933,6 @@\n             slideLoss += (tangential - slideLoss) * (320 * dt);\n             if (target == 0 && pedalLoss < 2.e-8f)\n                 pedalLoss = slideLoss = 0;\n-            if (blend > 0) {\n-                transmission = --blend ? transmission + ramp : targetTransmission;\n-                updateTransmission();\n-            }\n             float loss = pedalLoss + extraLoss;\n             extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;\n             float a = contact ? step<S, true>(loss, field.contact[i])\n"
+    },
+    "shadow": {
+      "source_sha256": "9c8c2ed7407a4eae06e41f19c8c4b41b83c940f956811008cd5971291161da89",
+      "patch_sha256": "7d6ea1fb2bfb6d2ac82aba60f906fc2255371d3562002b57fd49398a05136ad1",
+      "exe_sha256": "332dd4fe29d269e09ed5fc1d33e59a31eea391d1a7193ad91be96a70b0001435",
+      "patch_from_1a18877": "--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -16,6 +16,9 @@\n inline V mul(V x, V y) {\n     return _mm256_mul_ps(x, y);\n }\n+inline V divide(V x, V y) {\n+    return _mm256_div_ps(x, y);\n+}\n inline V clearMask(V x, V y) {\n     return _mm256_andnot_ps(x, y);\n }\n@@ -47,6 +50,9 @@\n }\n inline V mul(V x, V y) {\n     return _mm_mul_ps(x, y);\n+}\n+inline V divide(V x, V y) {\n+    return _mm_div_ps(x, y);\n }\n inline V clearMask(V x, V y) {\n     return _mm_andnot_ps(x, y);\n@@ -81,12 +87,15 @@\n     return std::pow(10.f, .05f * mix(gain[i], gain[i + 1], slot - i));\n }\n // Adjacent partials per lane group. Coordinates are [omega*q, q'] (m/s).\n-struct Group {\n+struct Motion {\n     V x[3], v[3], hx, hv;\n+};\n+struct Group : Motion {\n     V c[3], s[3], hc, hs;\n     V commonLoss, pickup, hPickup, side, felt;\n     V impulse, shape, hProjection;\n     V contactBand, basePickup, baseSide, baseHPickup, bridgeRatio;\n+    V responseImpulse;\n };\n \n // One-way axial response. Retain the sum frequencies of the geometric\n@@ -628,56 +637,7 @@\n         }\n         fullCompliance = compliance;\n     }\n-    float transmission{}, targetTransmission{}, ramp{};\n-    int blend{};\n-    void updateTransmission() {\n-        V scale = splat(transmission);\n-        for (int i = 0; i < count; ++i) {\n-            Group &z = g[i];\n-            V gain = add(splat(1), mul(scale, z.contactBand));\n-            z.pickup = mul(z.basePickup, gain);\n-            z.hPickup = mul(z.baseHPickup, gain);\n-            z.side = mul(z.baseSide, gain);\n-        }\n-    }\n-    void reset() {\n-        for (auto &z : g) {\n-            z.hx = z.hv = zero();\n-            for (int j = 0; j < 3; ++j)\n-                z.x[j] = z.v[j] = zero();\n-        }\n-        axial.clear();\n-        contact = life = 0;\n-        ax = av = bx = bv = 0;\n-        quiet = pedalLoss = slideLoss = liftFromKey = motion = 0;\n-        damperState->held = damperState->latched = false;\n-    }\n-    float strike(float velocity, float soft, float brightness) {\n-        float u = velocity / 127.f;\n-        // At very low compression, keep some launch speed and reduce the\n-        // felt contrast between the worn groove and the adjacent surface.\n-        const float pressure = ease((velocity - 1.f) / 36.f);\n-        const int slot = int(velocity);\n-        float speed = mix(speeds[slot], speeds[std::min(slot + 1, 127)], velocity - slot);\n-        vh = speed * (1 - mix(.12f, .24f, pressure) * soft);\n-        axial.strike(midi, vh);\n-        damperState->held = true;\n-        liftFromKey = 1;\n-        // A grand's action shifts across the unison. Apply the same weights\n-        // in the impulse and the collocated displacement measurement.\n-        float shift = strings == 1 ? 0.f : ease((soft - .15f) / .85f);\n-        float norm = strings / (strings - shift);\n-        compliance = fullCompliance;\n-        projectionNorm = 0;\n-        for (int j = 0; j < strings; ++j) {\n-            float weight = norm * (j == 0 ? 1.f - shift : 1.f);\n-            contactWeight[j] = weight;\n-            projectionNorm += weight * weight;\n-            compliance += (weight * weight - 1) * normalCompliance[j];\n-        }\n-        V y = zero();\n-        // Approximate velocity-dependent upper-partial transmission without\n-        // changing the hammer's effective mass. Smooth changes on restrikes.\n+    float colour(float velocity, float soft) const {\n         float pp = curve(midi, {-.05f, .09f, -.33f, -1.14f, -1.68f, -.57f, .35f, 0.f, 0.f});\n         float mf = curve(midi, {-1.19f, -1.3f, -1.5f, -1.52f, -.96f, -.4f, -.24f, 0.f, 0.f});\n         float ff = curve(midi, {1.25f, .46f, -.77f, -.65f, .66f, 1.17f, .93f, .6f, .45f});\n@@ -701,18 +661,75 @@\n         // damped treble courses. Leave soft transmission and F1 alone.\n         exponent -= .65f * ease((midi - 71.f) / 7.f) * (1 - ease((midi - 88.f) / 5.f)) *\n                     ease((velocity - 89.f) / 31.f);\n-        targetTransmission = std::exp2(exponent - .65f * soft) - 1;\n-        if (life) {\n-            // A soft restrike cannot recolour all of a still-ringing forte.\n-            float retained = unit(motion / (motion + vh * .15f));\n-            targetTransmission = mix(targetTransmission, transmission, retained * retained);\n-            blend = int((.003f + .009f * retained) / dt);\n-            ramp = (targetTransmission - transmission) / blend;\n-        } else {\n-            blend = 0;\n-            transmission = targetTransmission;\n-            updateTransmission();\n-        }\n+        return std::exp2(exponent - .65f * soft) - 1;\n+    }\n+    // Separate only the outgoing linear field. It follows the same\n+    // rotations and losses as the physical modes, driven by the contact\n+    // force filtered at the velocity of each blow. No acoustic feedback.\n+    std::array<Motion, 96 / lanes> response{};\n+    float initialTransmission{};\n+    bool split{};\n+    void setTransmission(float velocity, float soft) {\n+        float value = colour(velocity, soft);\n+        if (!life) {\n+            initialTransmission = value;\n+            split = false;\n+            for (int i = 0; i < count; ++i) {\n+                Group &z = g[i];\n+                V gain = add(splat(1), mul(splat(value), z.contactBand));\n+                z.pickup = mul(z.basePickup, gain);\n+                z.hPickup = mul(z.baseHPickup, gain);\n+                z.side = mul(z.baseSide, gain);\n+            }\n+        } else if (split || initialTransmission != value) {\n+            for (int i = 0; i < count; ++i) {\n+                Group &z = g[i];\n+                if (!split)\n+                    response[i] = z;\n+                V gain = add(splat(1), mul(splat(value), z.contactBand));\n+                V ref = add(splat(1), mul(splat(initialTransmission), z.contactBand));\n+                z.responseImpulse = mul(z.impulse, divide(gain, ref));\n+            }\n+            split = true;\n+        }\n+    }\n+    void reset() {\n+        for (auto &z : g) {\n+            z.hx = z.hv = zero();\n+            for (int j = 0; j < 3; ++j)\n+                z.x[j] = z.v[j] = zero();\n+        }\n+        axial.clear();\n+        contact = life = 0;\n+        ax = av = bx = bv = 0;\n+        quiet = pedalLoss = slideLoss = liftFromKey = motion = 0;\n+        damperState->held = damperState->latched = false;\n+    }\n+    float strike(float velocity, float soft, float brightness) {\n+        float u = velocity / 127.f;\n+        // At very low compression, keep some launch speed and reduce the\n+        // felt contrast between the worn groove and the adjacent surface.\n+        const float pressure = ease((velocity - 1.f) / 36.f);\n+        const int slot = int(velocity);\n+        float speed = mix(speeds[slot], speeds[std::min(slot + 1, 127)], velocity - slot);\n+        vh = speed * (1 - mix(.12f, .24f, pressure) * soft);\n+        axial.strike(midi, vh);\n+        damperState->held = true;\n+        liftFromKey = 1;\n+        // A grand's action shifts across the unison. Apply the same weights\n+        // in the impulse and the collocated displacement measurement.\n+        float shift = strings == 1 ? 0.f : ease((soft - .15f) / .85f);\n+        float norm = strings / (strings - shift);\n+        compliance = fullCompliance;\n+        projectionNorm = 0;\n+        for (int j = 0; j < strings; ++j) {\n+            float weight = norm * (j == 0 ? 1.f - shift : 1.f);\n+            contactWeight[j] = weight;\n+            projectionNorm += weight * weight;\n+            compliance += (weight * weight - 1) * normalCompliance[j];\n+        }\n+        V y = zero();\n+        setTransmission(velocity, soft);\n         for (int i = 0; i < count; ++i) {\n             V q = mul(g[i].x[0], splat(contactWeight[0]));\n             for (int j = 1; j < strings; ++j)\n@@ -737,7 +754,11 @@\n         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);\n         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;\n         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;\n+        // A bass string can outrun a slow hammer for most of a cycle.\n+        // Allow a return and compression, retaining the free-flight exit.\n         contact = int(.025f / dt);\n+        if (life)\n+            contact = std::max(contact, int((1.f / fundamental(midi) + .008f) / dt));\n         // Empirical extra loss at large hammer speeds, relaxing after the blow.\n         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n         extraLoss *= lossScale;\n@@ -822,43 +843,48 @@\n         V freeDecay = splat(1 - (damper - pedalLoss));\n         for (int i = 0; i < count; ++i) {\n             Group &z = g[i];\n-            V tx = zero(), tv = tx;\n-            V nx[S], nv[S];\n-            V impulse = zero();\n-            if constexpr (impact)\n-                impulse = mul(force, z.impulse);\n-            for (int j = 0; j < S; ++j) {\n-                V x = z.x[j], v = z.v[j];\n+            V tx = zero(), tv = tx, h = tx, hv = tx;\n+            auto advance = [&]<bool physical>(Motion &state, V factor) {\n+                V nx[S], nv[S];\n+                V impulse = zero();\n                 if constexpr (impact)\n-                    v = add(v, mul(impulse, splat(contactWeight[j])));\n-                nx[j] = add(mul(z.c[j], x), mul(z.s[j], v));\n-                nv[j] = sub(mul(z.c[j], v), mul(z.s[j], x));\n-                tx = j == 0 ? nx[j] : add(tx, nx[j]);\n-                tv = j == 0 ? nv[j] : add(tv, nv[j]);\n-            }\n-            V leakX = mul(tx, z.commonLoss), leakV = mul(tv, z.commonLoss);\n-            V damp = open ? freeDecay : sub(freeDecay, mul(splat(pedalLoss), z.felt));\n-            for (int j = 0; j < S; ++j) {\n-                z.x[j] = open ? sub(nx[j], leakX) : mul(damp, sub(nx[j], leakX));\n-                z.v[j] = open ? sub(nv[j], leakV) : mul(damp, sub(nv[j], leakV));\n-            }\n-            V v = z.hv;\n-            if constexpr (impact)\n-                v = add(v, impulse);\n-            V h = add(mul(z.hc, z.hx), mul(z.hs, v));\n-            V hv = sub(mul(z.hc, v), mul(z.hs, z.hx));\n-            V slide = open ? freeDecay : sub(freeDecay, mul(splat(slideLoss), z.felt));\n-            z.hv = open ? hv : mul(slide, hv);\n-            z.hx = open ? h : mul(slide, h);\n-            if constexpr (impact) {\n-                V projected = mul(nx[0], splat(contactWeight[0]));\n-                for (int j = 1; j < S; ++j)\n-                    projected = add(projected, mul(nx[j], splat(contactWeight[j])));\n-                y = add(y, mul(projected, z.shape));\n-                y = add(y, mul(h, z.hProjection));\n-            }\n+                    impulse = mul(force, factor);\n+                for (int j = 0; j < S; ++j) {\n+                    V x = state.x[j], v = state.v[j];\n+                    if constexpr (impact)\n+                        v = add(v, mul(impulse, splat(contactWeight[j])));\n+                    nx[j] = add(mul(z.c[j], x), mul(z.s[j], v));\n+                    nv[j] = sub(mul(z.c[j], v), mul(z.s[j], x));\n+                    tx = j == 0 ? nx[j] : add(tx, nx[j]);\n+                    tv = j == 0 ? nv[j] : add(tv, nv[j]);\n+                }\n+                V leakX = mul(tx, z.commonLoss), leakV = mul(tv, z.commonLoss);\n+                V damp = open ? freeDecay : sub(freeDecay, mul(splat(pedalLoss), z.felt));\n+                for (int j = 0; j < S; ++j) {\n+                    state.x[j] = open ? sub(nx[j], leakX) : mul(damp, sub(nx[j], leakX));\n+                    state.v[j] = open ? sub(nv[j], leakV) : mul(damp, sub(nv[j], leakV));\n+                }\n+                V v = state.hv;\n+                if constexpr (impact)\n+                    v = add(v, impulse);\n+                h = add(mul(z.hc, state.hx), mul(z.hs, v));\n+                hv = sub(mul(z.hc, v), mul(z.hs, state.hx));\n+                V slide = open ? freeDecay : sub(freeDecay, mul(splat(slideLoss), z.felt));\n+                state.hv = open ? hv : mul(slide, hv);\n+                state.hx = open ? h : mul(slide, h);\n+                if constexpr (impact && physical) {\n+                    V projected = mul(nx[0], splat(contactWeight[0]));\n+                    for (int j = 1; j < S; ++j)\n+                        projected = add(projected, mul(nx[j], splat(contactWeight[j])));\n+                    y = add(y, mul(projected, z.shape));\n+                    y = add(y, mul(h, z.hProjection));\n+                }\n+            };\n+            advance.template operator()<true>(z, z.impulse);\n             if (i < axial.groups)\n                 axial.capture<S>(i, tx, tv, h, hv);\n+            if (split)\n+                advance.template operator()<false>(response[i], z.responseImpulse);\n             V forceAtBridge = add(mul(tx, z.pickup), mul(h, z.hPickup));\n             out = add(out, forceAtBridge);\n             drive = add(drive, mul(forceAtBridge, z.bridgeRatio));\n@@ -929,10 +955,6 @@\n             slideLoss += (tangential - slideLoss) * (320 * dt);\n             if (target == 0 && pedalLoss < 2.e-8f)\n                 pedalLoss = slideLoss = 0;\n-            if (blend > 0) {\n-                transmission = --blend ? transmission + ramp : targetTransmission;\n-                updateTransmission();\n-            }\n             float loss = pedalLoss + extraLoss;\n             extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;\n             float a = contact ? step<S, true>(loss, field.contact[i])\n"
+    },
+    "colour": {
+      "source_sha256": "efa3bd893ab58ff39315f2b1b02da6f75b00de17726375081c9c457dc85cf19c",
+      "patch_sha256": "e7cbf99a33b1778cb4b14bc68047f3d810f6f0502a286a0b02316e4b1ce91585",
+      "patch_from_1a18877": "--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -16,6 +16,9 @@\n inline V mul(V x, V y) {\n     return _mm256_mul_ps(x, y);\n }\n+inline V divide(V x, V y) {\n+    return _mm256_div_ps(x, y);\n+}\n inline V clearMask(V x, V y) {\n     return _mm256_andnot_ps(x, y);\n }\n@@ -47,6 +50,9 @@\n }\n inline V mul(V x, V y) {\n     return _mm_mul_ps(x, y);\n+}\n+inline V divide(V x, V y) {\n+    return _mm_div_ps(x, y);\n }\n inline V clearMask(V x, V y) {\n     return _mm_andnot_ps(x, y);\n@@ -81,12 +87,15 @@\n     return std::pow(10.f, .05f * mix(gain[i], gain[i + 1], slot - i));\n }\n // Adjacent partials per lane group. Coordinates are [omega*q, q'] (m/s).\n-struct Group {\n+struct Motion {\n     V x[3], v[3], hx, hv;\n+};\n+struct Group : Motion {\n     V c[3], s[3], hc, hs;\n     V commonLoss, pickup, hPickup, side, felt;\n     V impulse, shape, hProjection;\n     V contactBand, basePickup, baseSide, baseHPickup, bridgeRatio;\n+    V responseImpulse;\n };\n \n // One-way axial response. Retain the sum frequencies of the geometric\n@@ -628,56 +637,7 @@\n         }\n         fullCompliance = compliance;\n     }\n-    float transmission{}, targetTransmission{}, ramp{};\n-    int blend{};\n-    void updateTransmission() {\n-        V scale = splat(transmission);\n-        for (int i = 0; i < count; ++i) {\n-            Group &z = g[i];\n-            V gain = add(splat(1), mul(scale, z.contactBand));\n-            z.pickup = mul(z.basePickup, gain);\n-            z.hPickup = mul(z.baseHPickup, gain);\n-            z.side = mul(z.baseSide, gain);\n-        }\n-    }\n-    void reset() {\n-        for (auto &z : g) {\n-            z.hx = z.hv = zero();\n-            for (int j = 0; j < 3; ++j)\n-                z.x[j] = z.v[j] = zero();\n-        }\n-        axial.clear();\n-        contact = life = 0;\n-        ax = av = bx = bv = 0;\n-        quiet = pedalLoss = slideLoss = liftFromKey = motion = 0;\n-        damperState->held = damperState->latched = false;\n-    }\n-    float strike(float velocity, float soft, float brightness) {\n-        float u = velocity / 127.f;\n-        // At very low compression, keep some launch speed and reduce the\n-        // felt contrast between the worn groove and the adjacent surface.\n-        const float pressure = ease((velocity - 1.f) / 36.f);\n-        const int slot = int(velocity);\n-        float speed = mix(speeds[slot], speeds[std::min(slot + 1, 127)], velocity - slot);\n-        vh = speed * (1 - mix(.12f, .24f, pressure) * soft);\n-        axial.strike(midi, vh);\n-        damperState->held = true;\n-        liftFromKey = 1;\n-        // A grand's action shifts across the unison. Apply the same weights\n-        // in the impulse and the collocated displacement measurement.\n-        float shift = strings == 1 ? 0.f : ease((soft - .15f) / .85f);\n-        float norm = strings / (strings - shift);\n-        compliance = fullCompliance;\n-        projectionNorm = 0;\n-        for (int j = 0; j < strings; ++j) {\n-            float weight = norm * (j == 0 ? 1.f - shift : 1.f);\n-            contactWeight[j] = weight;\n-            projectionNorm += weight * weight;\n-            compliance += (weight * weight - 1) * normalCompliance[j];\n-        }\n-        V y = zero();\n-        // Approximate velocity-dependent upper-partial transmission without\n-        // changing the hammer's effective mass. Smooth changes on restrikes.\n+    float colour(float velocity, float soft) const {\n         float pp = curve(midi, {-.05f, .09f, -.33f, -1.14f, -1.68f, -.57f, .35f, 0.f, 0.f});\n         float mf = curve(midi, {-1.19f, -1.3f, -1.5f, -1.52f, -.96f, -.4f, -.24f, 0.f, 0.f});\n         float ff = curve(midi, {1.25f, .46f, -.77f, -.65f, .66f, 1.17f, .93f, .6f, .45f});\n@@ -701,18 +661,75 @@\n         // damped treble courses. Leave soft transmission and F1 alone.\n         exponent -= .65f * ease((midi - 71.f) / 7.f) * (1 - ease((midi - 88.f) / 5.f)) *\n                     ease((velocity - 89.f) / 31.f);\n-        targetTransmission = std::exp2(exponent - .65f * soft) - 1;\n-        if (life) {\n-            // A soft restrike cannot recolour all of a still-ringing forte.\n-            float retained = unit(motion / (motion + vh * .15f));\n-            targetTransmission = mix(targetTransmission, transmission, retained * retained);\n-            blend = int((.003f + .009f * retained) / dt);\n-            ramp = (targetTransmission - transmission) / blend;\n-        } else {\n-            blend = 0;\n-            transmission = targetTransmission;\n-            updateTransmission();\n-        }\n+        return std::exp2(exponent - .65f * soft) - 1;\n+    }\n+    // Separate only the outgoing linear field. It follows the same\n+    // rotations and losses as the physical modes, driven by the contact\n+    // force filtered at the velocity of each blow. No acoustic feedback.\n+    std::array<Motion, 96 / lanes> response{};\n+    float initialTransmission{};\n+    bool split{};\n+    void setTransmission(float velocity, float soft) {\n+        float value = colour(velocity, soft);\n+        if (!life) {\n+            initialTransmission = value;\n+            split = false;\n+            for (int i = 0; i < count; ++i) {\n+                Group &z = g[i];\n+                V gain = add(splat(1), mul(splat(value), z.contactBand));\n+                z.pickup = mul(z.basePickup, gain);\n+                z.hPickup = mul(z.baseHPickup, gain);\n+                z.side = mul(z.baseSide, gain);\n+            }\n+        } else if (split || initialTransmission != value) {\n+            for (int i = 0; i < count; ++i) {\n+                Group &z = g[i];\n+                if (!split)\n+                    response[i] = z;\n+                V gain = add(splat(1), mul(splat(value), z.contactBand));\n+                V ref = add(splat(1), mul(splat(initialTransmission), z.contactBand));\n+                z.responseImpulse = mul(z.impulse, divide(gain, ref));\n+            }\n+            split = true;\n+        }\n+    }\n+    void reset() {\n+        for (auto &z : g) {\n+            z.hx = z.hv = zero();\n+            for (int j = 0; j < 3; ++j)\n+                z.x[j] = z.v[j] = zero();\n+        }\n+        axial.clear();\n+        contact = life = 0;\n+        ax = av = bx = bv = 0;\n+        quiet = pedalLoss = slideLoss = liftFromKey = motion = 0;\n+        damperState->held = damperState->latched = false;\n+    }\n+    float strike(float velocity, float soft, float brightness) {\n+        float u = velocity / 127.f;\n+        // At very low compression, keep some launch speed and reduce the\n+        // felt contrast between the worn groove and the adjacent surface.\n+        const float pressure = ease((velocity - 1.f) / 36.f);\n+        const int slot = int(velocity);\n+        float speed = mix(speeds[slot], speeds[std::min(slot + 1, 127)], velocity - slot);\n+        vh = speed * (1 - mix(.12f, .24f, pressure) * soft);\n+        axial.strike(midi, vh);\n+        damperState->held = true;\n+        liftFromKey = 1;\n+        // A grand's action shifts across the unison. Apply the same weights\n+        // in the impulse and the collocated displacement measurement.\n+        float shift = strings == 1 ? 0.f : ease((soft - .15f) / .85f);\n+        float norm = strings / (strings - shift);\n+        compliance = fullCompliance;\n+        projectionNorm = 0;\n+        for (int j = 0; j < strings; ++j) {\n+            float weight = norm * (j == 0 ? 1.f - shift : 1.f);\n+            contactWeight[j] = weight;\n+            projectionNorm += weight * weight;\n+            compliance += (weight * weight - 1) * normalCompliance[j];\n+        }\n+        V y = zero();\n+        setTransmission(velocity, soft);\n         for (int i = 0; i < count; ++i) {\n             V q = mul(g[i].x[0], splat(contactWeight[0]));\n             for (int j = 1; j < strings; ++j)\n@@ -737,10 +754,15 @@\n         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);\n         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;\n         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;\n+        // A bass string can outrun a slow hammer for most of a cycle.\n+        // Allow a return and compression, retaining the free-flight exit.\n         contact = int(.025f / dt);\n+        if (life)\n+            contact = std::max(contact, int((1.f / fundamental(midi) + .008f) / dt));\n         // Empirical extra loss at large hammer speeds, relaxing after the blow.\n-        extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n-        extraLoss *= lossScale;\n+        const float loss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n+        // A quiet restrike must not erase losses from the preceding blow.\n+        extraLoss = std::max(life ? extraLoss : 0.f, loss * lossScale);\n         life = int(25.f / dt);\n         quiet = pedalLoss = slideLoss = 0;\n         // The first non-zero force follows from the free-flight prediction.\n@@ -822,43 +844,48 @@\n         V freeDecay = splat(1 - (damper - pedalLoss));\n         for (int i = 0; i < count; ++i) {\n             Group &z = g[i];\n-            V tx = zero(), tv = tx;\n-            V nx[S], nv[S];\n-            V impulse = zero();\n-            if constexpr (impact)\n-                impulse = mul(force, z.impulse);\n-            for (int j = 0; j < S; ++j) {\n-                V x = z.x[j], v = z.v[j];\n+            V tx = zero(), tv = tx, h = tx, hv = tx;\n+            auto advance = [&]<bool physical>(Motion &state, V factor) {\n+                V nx[S], nv[S];\n+                V impulse = zero();\n                 if constexpr (impact)\n-                    v = add(v, mul(impulse, splat(contactWeight[j])));\n-                nx[j] = add(mul(z.c[j], x), mul(z.s[j], v));\n-                nv[j] = sub(mul(z.c[j], v), mul(z.s[j], x));\n-                tx = j == 0 ? nx[j] : add(tx, nx[j]);\n-                tv = j == 0 ? nv[j] : add(tv, nv[j]);\n-            }\n-            V leakX = mul(tx, z.commonLoss), leakV = mul(tv, z.commonLoss);\n-            V damp = open ? freeDecay : sub(freeDecay, mul(splat(pedalLoss), z.felt));\n-            for (int j = 0; j < S; ++j) {\n-                z.x[j] = open ? sub(nx[j], leakX) : mul(damp, sub(nx[j], leakX));\n-                z.v[j] = open ? sub(nv[j], leakV) : mul(damp, sub(nv[j], leakV));\n-            }\n-            V v = z.hv;\n-            if constexpr (impact)\n-                v = add(v, impulse);\n-            V h = add(mul(z.hc, z.hx), mul(z.hs, v));\n-            V hv = sub(mul(z.hc, v), mul(z.hs, z.hx));\n-            V slide = open ? freeDecay : sub(freeDecay, mul(splat(slideLoss), z.felt));\n-            z.hv = open ? hv : mul(slide, hv);\n-            z.hx = open ? h : mul(slide, h);\n-            if constexpr (impact) {\n-                V projected = mul(nx[0], splat(contactWeight[0]));\n-                for (int j = 1; j < S; ++j)\n-                    projected = add(projected, mul(nx[j], splat(contactWeight[j])));\n-                y = add(y, mul(projected, z.shape));\n-                y = add(y, mul(h, z.hProjection));\n-            }\n+                    impulse = mul(force, factor);\n+                for (int j = 0; j < S; ++j) {\n+                    V x = state.x[j], v = state.v[j];\n+                    if constexpr (impact)\n+                        v = add(v, mul(impulse, splat(contactWeight[j])));\n+                    nx[j] = add(mul(z.c[j], x), mul(z.s[j], v));\n+                    nv[j] = sub(mul(z.c[j], v), mul(z.s[j], x));\n+                    tx = j == 0 ? nx[j] : add(tx, nx[j]);\n+                    tv = j == 0 ? nv[j] : add(tv, nv[j]);\n+                }\n+                V leakX = mul(tx, z.commonLoss), leakV = mul(tv, z.commonLoss);\n+                V damp = open ? freeDecay : sub(freeDecay, mul(splat(pedalLoss), z.felt));\n+                for (int j = 0; j < S; ++j) {\n+                    state.x[j] = open ? sub(nx[j], leakX) : mul(damp, sub(nx[j], leakX));\n+                    state.v[j] = open ? sub(nv[j], leakV) : mul(damp, sub(nv[j], leakV));\n+                }\n+                V v = state.hv;\n+                if constexpr (impact)\n+                    v = add(v, impulse);\n+                h = add(mul(z.hc, state.hx), mul(z.hs, v));\n+                hv = sub(mul(z.hc, v), mul(z.hs, state.hx));\n+                V slide = open ? freeDecay : sub(freeDecay, mul(splat(slideLoss), z.felt));\n+                state.hv = open ? hv : mul(slide, hv);\n+                state.hx = open ? h : mul(slide, h);\n+                if constexpr (impact && physical) {\n+                    V projected = mul(nx[0], splat(contactWeight[0]));\n+                    for (int j = 1; j < S; ++j)\n+                        projected = add(projected, mul(nx[j], splat(contactWeight[j])));\n+                    y = add(y, mul(projected, z.shape));\n+                    y = add(y, mul(h, z.hProjection));\n+                }\n+            };\n+            advance.template operator()<true>(z, z.impulse);\n             if (i < axial.groups)\n                 axial.capture<S>(i, tx, tv, h, hv);\n+            if (split)\n+                advance.template operator()<false>(response[i], z.responseImpulse);\n             V forceAtBridge = add(mul(tx, z.pickup), mul(h, z.hPickup));\n             out = add(out, forceAtBridge);\n             drive = add(drive, mul(forceAtBridge, z.bridgeRatio));\n@@ -929,10 +956,6 @@\n             slideLoss += (tangential - slideLoss) * (320 * dt);\n             if (target == 0 && pedalLoss < 2.e-8f)\n                 pedalLoss = slideLoss = 0;\n-            if (blend > 0) {\n-                transmission = --blend ? transmission + ramp : targetTransmission;\n-                updateTransmission();\n-            }\n             float loss = pedalLoss + extraLoss;\n             extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;\n             float a = contact ? step<S, true>(loss, field.contact[i])\n"
+    },
+    "work": {
+      "source_sha256": "042cd828bb56f74d96b725f8a070ecea59549755b486813a0135868c41d42ee3",
+      "patch_sha256": "4a0f36f0f9daee51d3d1f43b3b1c3c153ccfd4b334d38865253f4fdca51e9042",
+      "exe_sha256": "93e2fd07386cf439b42b9a7e236810c7988b7133b275b9a002b20b5ba88a1d05",
+      "patch_from_1a18877": "--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -16,6 +16,9 @@\n inline V mul(V x, V y) {\n     return _mm256_mul_ps(x, y);\n }\n+inline V divide(V x, V y) {\n+    return _mm256_div_ps(x, y);\n+}\n inline V clearMask(V x, V y) {\n     return _mm256_andnot_ps(x, y);\n }\n@@ -47,6 +50,9 @@\n }\n inline V mul(V x, V y) {\n     return _mm_mul_ps(x, y);\n+}\n+inline V divide(V x, V y) {\n+    return _mm_div_ps(x, y);\n }\n inline V clearMask(V x, V y) {\n     return _mm_andnot_ps(x, y);\n@@ -87,6 +93,7 @@\n     V commonLoss, pickup, hPickup, side, felt;\n     V impulse, shape, hProjection;\n     V contactBand, basePickup, baseSide, baseHPickup, bridgeRatio;\n+    V tint, startTint, endTint, residual;\n };\n \n // One-way axial response. Retain the sum frequencies of the geometric\n@@ -628,13 +635,40 @@\n         }\n         fullCompliance = compliance;\n     }\n-    float transmission{}, targetTransmission{}, ramp{};\n+    float targetTransmission{};\n+    bool tracking{}, pushing{};\n     int blend{};\n-    void updateTransmission() {\n-        V scale = splat(transmission);\n+    static V norm(V x, V v) {\n+        return add(mul(x, x), mul(v, v));\n+    }\n+    // The unknown common factor |phi| / omega cancels per partial.\n+    // The fundamental never changes colour, so omit the secondary F1.\n+    V energy(const Group &z) const {\n+        V n = norm(z.x[0], z.v[0]);\n+        for (int j = 1; j < strings; ++j)\n+            n = add(n, norm(z.x[j], z.v[j]));\n+        V normal = mul(clearMask(splat(-0.f), z.shape), n);\n+        V tangential = mul(clearMask(splat(-0.f), z.hProjection), norm(z.hx, z.hv));\n+        return add(normal, tangential);\n+    }\n+    // At each separation, distribute the new colour over the energy\n+    // added to each partial. No work, no change to the ringing field.\n+    void separate() {\n         for (int i = 0; i < count; ++i) {\n             Group &z = g[i];\n-            V gain = add(splat(1), mul(scale, z.contactBand));\n+            V delta = sub(energy(z), z.residual);\n+            V deposited = mul(splat(.5f), add(delta, clearMask(splat(-0.f), delta)));\n+            V weight = divide(deposited, add(splat(1.e-28f), add(deposited, z.residual)));\n+            z.endTint = add(z.startTint, mul(weight, sub(splat(targetTransmission), z.startTint)));\n+        }\n+        blend = int(.003f / dt);\n+    }\n+    void updateTransmission() {\n+        V weight = splat(blend ? 1.f / blend : 0.f);\n+        for (int i = 0; i < count; ++i) {\n+            Group &z = g[i];\n+            z.tint = blend > 1 ? add(z.tint, mul(weight, sub(z.endTint, z.tint))) : z.endTint;\n+            V gain = add(splat(1), mul(z.tint, z.contactBand));\n             z.pickup = mul(z.basePickup, gain);\n             z.hPickup = mul(z.baseHPickup, gain);\n             z.side = mul(z.baseSide, gain);\n@@ -702,17 +736,20 @@\n         exponent -= .65f * ease((midi - 71.f) / 7.f) * (1 - ease((midi - 88.f) / 5.f)) *\n                     ease((velocity - 89.f) / 31.f);\n         targetTransmission = std::exp2(exponent - .65f * soft) - 1;\n-        if (life) {\n-            // A soft restrike cannot recolour all of a still-ringing forte.\n-            float retained = unit(motion / (motion + vh * .15f));\n-            targetTransmission = mix(targetTransmission, transmission, retained * retained);\n-            blend = int((.003f + .009f * retained) / dt);\n-            ramp = (targetTransmission - transmission) / blend;\n-        } else {\n-            blend = 0;\n-            transmission = targetTransmission;\n+        blend = 0;\n+        tracking = life != 0;\n+        pushing = false;\n+        for (int i = 0; i < count; ++i) {\n+            Group &z = g[i];\n+            if (tracking) {\n+                z.startTint = z.tint;\n+                z.residual = energy(z);\n+            } else {\n+                z.endTint = splat(targetTransmission);\n+            }\n+        }\n+        if (!tracking)\n             updateTransmission();\n-        }\n         for (int i = 0; i < count; ++i) {\n             V q = mul(g[i].x[0], splat(contactWeight[0]));\n             for (int j = 1; j < strings; ++j)\n@@ -737,7 +774,11 @@\n         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);\n         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;\n         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;\n+        // A bass string can outrun a slow hammer for most of a cycle.\n+        // Allow a return and compression, retaining the free-flight exit.\n         contact = int(.025f / dt);\n+        if (life)\n+            contact = std::max(contact, int((1.f / fundamental(midi) + .008f) / dt));\n         // Empirical extra loss at large hammer speeds, relaxing after the blow.\n         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n         extraLoss *= lossScale;\n@@ -801,6 +842,11 @@\n                 force = candidate > lo && candidate < hi ? candidate : .5f * (lo + hi);\n             }\n         }\n+        if (tracking) {\n+            if (pushing && force == 0)\n+                separate();\n+            pushing = force > 0;\n+        }\n         vh -= dt * force / mass;\n         xh += vh * dt;\n         if (force > 0)\n@@ -930,8 +976,8 @@\n             if (target == 0 && pedalLoss < 2.e-8f)\n                 pedalLoss = slideLoss = 0;\n             if (blend > 0) {\n-                transmission = --blend ? transmission + ramp : targetTransmission;\n                 updateTransmission();\n+                --blend;\n             }\n             float loss = pedalLoss + extraLoss;\n             extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;\n"
+    },
+    "pulse": {
+      "source_sha256": "3fa38268ac65b552b28193d198f67e8df2a6b83d837a59392476ee42ead75fbd",
+      "patch_sha256": "b5f406a7db75296a02e81d3a2baa6dc424791668c3fdec8eda59f1ed0c98bd34",
+      "exe_sha256": "d7330213b572513a8bd99ecfaa2f64da3083c1a2ea9588711d9f387f3b54ad7b",
+      "patch_from_1a18877": "--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -16,6 +16,9 @@\n inline V mul(V x, V y) {\n     return _mm256_mul_ps(x, y);\n }\n+inline V divide(V x, V y) {\n+    return _mm256_div_ps(x, y);\n+}\n inline V clearMask(V x, V y) {\n     return _mm256_andnot_ps(x, y);\n }\n@@ -47,6 +50,9 @@\n }\n inline V mul(V x, V y) {\n     return _mm_mul_ps(x, y);\n+}\n+inline V divide(V x, V y) {\n+    return _mm_div_ps(x, y);\n }\n inline V clearMask(V x, V y) {\n     return _mm_andnot_ps(x, y);\n@@ -87,6 +93,8 @@\n     V commonLoss, pickup, hPickup, side, felt;\n     V impulse, shape, hProjection;\n     V contactBand, basePickup, baseSide, baseHPickup, bridgeRatio;\n+    V tint, startTint, endTint, residual;\n+    V pulseX, pulseV;\n };\n \n // One-way axial response. Retain the sum frequencies of the geometric\n@@ -628,13 +636,40 @@\n         }\n         fullCompliance = compliance;\n     }\n-    float transmission{}, targetTransmission{}, ramp{};\n+    float targetTransmission{};\n+    bool tracking{}, pushing{};\n     int blend{};\n-    void updateTransmission() {\n-        V scale = splat(transmission);\n+    static V norm(V x, V v) {\n+        return add(mul(x, x), mul(v, v));\n+    }\n+    // The unknown common factor |phi| / omega cancels per partial.\n+    // The fundamental never changes colour, so omit the secondary F1.\n+    V energy(const Group &z) const {\n+        V n = norm(z.x[0], z.v[0]);\n+        for (int j = 1; j < strings; ++j)\n+            n = add(n, norm(z.x[j], z.v[j]));\n+        V normal = mul(clearMask(splat(-0.f), z.shape), n);\n+        V tangential = mul(clearMask(splat(-0.f), z.hProjection), norm(z.hx, z.hv));\n+        return add(normal, tangential);\n+    }\n+    // At each separation, distribute the new colour over the energy\n+    // added to each partial. No work, no change to the ringing field.\n+    void separate() {\n         for (int i = 0; i < count; ++i) {\n             Group &z = g[i];\n-            V gain = add(splat(1), mul(scale, z.contactBand));\n+            V basis = add(mul(splat(float(strings)), z.shape), z.hProjection);\n+            V deposited = mul(clearMask(splat(-0.f), basis), norm(z.pulseX, z.pulseV));\n+            V weight = divide(deposited, add(splat(1.e-28f), add(deposited, z.residual)));\n+            z.endTint = add(z.startTint, mul(weight, sub(splat(targetTransmission), z.startTint)));\n+        }\n+        blend = int(.003f / dt);\n+    }\n+    void updateTransmission() {\n+        V weight = splat(blend ? 1.f / blend : 0.f);\n+        for (int i = 0; i < count; ++i) {\n+            Group &z = g[i];\n+            z.tint = blend > 1 ? add(z.tint, mul(weight, sub(z.endTint, z.tint))) : z.endTint;\n+            V gain = add(splat(1), mul(z.tint, z.contactBand));\n             z.pickup = mul(z.basePickup, gain);\n             z.hPickup = mul(z.baseHPickup, gain);\n             z.side = mul(z.baseSide, gain);\n@@ -702,17 +737,21 @@\n         exponent -= .65f * ease((midi - 71.f) / 7.f) * (1 - ease((midi - 88.f) / 5.f)) *\n                     ease((velocity - 89.f) / 31.f);\n         targetTransmission = std::exp2(exponent - .65f * soft) - 1;\n-        if (life) {\n-            // A soft restrike cannot recolour all of a still-ringing forte.\n-            float retained = unit(motion / (motion + vh * .15f));\n-            targetTransmission = mix(targetTransmission, transmission, retained * retained);\n-            blend = int((.003f + .009f * retained) / dt);\n-            ramp = (targetTransmission - transmission) / blend;\n-        } else {\n-            blend = 0;\n-            transmission = targetTransmission;\n+        blend = 0;\n+        tracking = life != 0;\n+        pushing = false;\n+        for (int i = 0; i < count; ++i) {\n+            Group &z = g[i];\n+            if (tracking) {\n+                z.startTint = z.tint;\n+                z.residual = energy(z);\n+                z.pulseX = z.pulseV = zero();\n+            } else {\n+                z.endTint = splat(targetTransmission);\n+            }\n+        }\n+        if (!tracking)\n             updateTransmission();\n-        }\n         for (int i = 0; i < count; ++i) {\n             V q = mul(g[i].x[0], splat(contactWeight[0]));\n             for (int j = 1; j < strings; ++j)\n@@ -737,7 +776,11 @@\n         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);\n         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;\n         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;\n+        // A bass string can outrun a slow hammer for most of a cycle.\n+        // Allow a return and compression, retaining the free-flight exit.\n         contact = int(.025f / dt);\n+        if (life)\n+            contact = std::max(contact, int((1.f / fundamental(midi) + .008f) / dt));\n         // Empirical extra loss at large hammer speeds, relaxing after the blow.\n         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n         extraLoss *= lossScale;\n@@ -801,6 +844,11 @@\n                 force = candidate > lo && candidate < hi ? candidate : .5f * (lo + hi);\n             }\n         }\n+        if (tracking) {\n+            if (pushing && force == 0)\n+                separate();\n+            pushing = force > 0;\n+        }\n         vh -= dt * force / mass;\n         xh += vh * dt;\n         if (force > 0)\n@@ -827,6 +875,16 @@\n             V impulse = zero();\n             if constexpr (impact)\n                 impulse = mul(force, z.impulse);\n+            if constexpr (impact) {\n+                // A single collocated response per partial suffices over\n+                // the short contact interval. Ignore unison detuning here.\n+                if (tracking) {\n+                    V v = add(z.pulseV, impulse);\n+                    V x = add(mul(z.hc, z.pulseX), mul(z.hs, v));\n+                    z.pulseV = sub(mul(z.hc, v), mul(z.hs, z.pulseX));\n+                    z.pulseX = x;\n+                }\n+            }\n             for (int j = 0; j < S; ++j) {\n                 V x = z.x[j], v = z.v[j];\n                 if constexpr (impact)\n@@ -930,8 +988,8 @@\n             if (target == 0 && pedalLoss < 2.e-8f)\n                 pedalLoss = slideLoss = 0;\n             if (blend > 0) {\n-                transmission = --blend ? transmission + ramp : targetTransmission;\n                 updateTransmission();\n+                --blend;\n             }\n             float loss = pedalLoss + extraLoss;\n             extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;\n"
+    },
+    "live": {
+      "source_sha256": "b59ca8cbe80ccda76122d2610afb8ce654fe534a16568b50cd97a760ff642f8d",
+      "patch_sha256": "bb9b7d53d5125fb77db79a3d8a3e9f27c46f86a3a961e3e2d30bb67c3a3267b1",
+      "exe_sha256": "d8b8ca2f9896bdf0ae1bd40b074156792d4eec359011a93c5b37e87435baee6c",
+      "patch_from_1a18877": "--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -16,6 +16,9 @@\n inline V mul(V x, V y) {\n     return _mm256_mul_ps(x, y);\n }\n+inline V divide(V x, V y) {\n+    return _mm256_div_ps(x, y);\n+}\n inline V clearMask(V x, V y) {\n     return _mm256_andnot_ps(x, y);\n }\n@@ -47,6 +50,9 @@\n }\n inline V mul(V x, V y) {\n     return _mm_mul_ps(x, y);\n+}\n+inline V divide(V x, V y) {\n+    return _mm_div_ps(x, y);\n }\n inline V clearMask(V x, V y) {\n     return _mm_andnot_ps(x, y);\n@@ -87,6 +93,8 @@\n     V commonLoss, pickup, hPickup, side, felt;\n     V impulse, shape, hProjection;\n     V contactBand, basePickup, baseSide, baseHPickup, bridgeRatio;\n+    V tint, startTint, residual;\n+    V pulseX, pulseV;\n };\n \n // One-way axial response. Retain the sum frequencies of the geometric\n@@ -628,17 +636,27 @@\n         }\n         fullCompliance = compliance;\n     }\n-    float transmission{}, targetTransmission{}, ramp{};\n-    int blend{};\n-    void updateTransmission() {\n-        V scale = splat(transmission);\n-        for (int i = 0; i < count; ++i) {\n-            Group &z = g[i];\n-            V gain = add(splat(1), mul(scale, z.contactBand));\n-            z.pickup = mul(z.basePickup, gain);\n-            z.hPickup = mul(z.baseHPickup, gain);\n-            z.side = mul(z.baseSide, gain);\n-        }\n+    float targetTransmission{};\n+    bool tracking{};\n+    static V norm(V x, V v) {\n+        return add(mul(x, x), mul(v, v));\n+    }\n+    // The unknown common factor |phi| / omega cancels per partial.\n+    // The fundamental never changes colour, so omit the secondary F1.\n+    V energy(const Group &z) const {\n+        V n = norm(z.x[0], z.v[0]);\n+        for (int j = 1; j < strings; ++j)\n+            n = add(n, norm(z.x[j], z.v[j]));\n+        V normal = mul(clearMask(splat(-0.f), z.shape), n);\n+        V tangential = mul(clearMask(splat(-0.f), z.hProjection), norm(z.hx, z.hv));\n+        return add(normal, tangential);\n+    }\n+    static void transmit(Group &z, V tint) {\n+        z.tint = tint;\n+        V gain = add(splat(1), mul(z.tint, z.contactBand));\n+        z.pickup = mul(z.basePickup, gain);\n+        z.hPickup = mul(z.baseHPickup, gain);\n+        z.side = mul(z.baseSide, gain);\n     }\n     void reset() {\n         for (auto &z : g) {\n@@ -701,17 +719,18 @@\n         // damped treble courses. Leave soft transmission and F1 alone.\n         exponent -= .65f * ease((midi - 71.f) / 7.f) * (1 - ease((midi - 88.f) / 5.f)) *\n                     ease((velocity - 89.f) / 31.f);\n-        targetTransmission = std::exp2(exponent - .65f * soft) - 1;\n-        if (life) {\n-            // A soft restrike cannot recolour all of a still-ringing forte.\n-            float retained = unit(motion / (motion + vh * .15f));\n-            targetTransmission = mix(targetTransmission, transmission, retained * retained);\n-            blend = int((.003f + .009f * retained) / dt);\n-            ramp = (targetTransmission - transmission) / blend;\n-        } else {\n-            blend = 0;\n-            transmission = targetTransmission;\n-            updateTransmission();\n+        float next = std::exp2(exponent - .65f * soft) - 1;\n+        tracking = life && (tracking || targetTransmission != next);\n+        targetTransmission = next;\n+        for (int i = 0; i < count; ++i) {\n+            Group &z = g[i];\n+            if (tracking) {\n+                z.startTint = z.tint;\n+                z.residual = energy(z);\n+                z.pulseX = z.pulseV = zero();\n+            } else {\n+                transmit(z, splat(targetTransmission));\n+            }\n         }\n         for (int i = 0; i < count; ++i) {\n             V q = mul(g[i].x[0], splat(contactWeight[0]));\n@@ -737,7 +756,11 @@\n         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);\n         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;\n         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;\n+        // A bass string can outrun a slow hammer for most of a cycle.\n+        // Allow a return and compression, retaining the free-flight exit.\n         contact = int(.025f / dt);\n+        if (life)\n+            contact = std::max(contact, int((1.f / fundamental(midi) + .008f) / dt));\n         // Empirical extra loss at large hammer speeds, relaxing after the blow.\n         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n         extraLoss *= lossScale;\n@@ -827,6 +850,22 @@\n             V impulse = zero();\n             if constexpr (impact)\n                 impulse = mul(force, z.impulse);\n+            if constexpr (impact) {\n+                // A single collocated response per partial suffices over\n+                // the short contact interval. Ignore unison detuning here.\n+                if (tracking) {\n+                    V v = add(z.pulseV, impulse);\n+                    V x = add(mul(z.hc, z.pulseX), mul(z.hs, v));\n+                    z.pulseV = sub(mul(z.hc, v), mul(z.hs, z.pulseX));\n+                    z.pulseX = x;\n+                    if (push > 0) {\n+                        V basis = add(mul(splat(float(S)), z.shape), z.hProjection);\n+                        V e = mul(clearMask(splat(-0.f), basis), norm(x, z.pulseV));\n+                        V weight = divide(e, add(splat(1.e-28f), add(e, z.residual)));\n+                        transmit(z, add(z.startTint, mul(weight, sub(splat(targetTransmission), z.startTint))));\n+                    }\n+                }\n+            }\n             for (int j = 0; j < S; ++j) {\n                 V x = z.x[j], v = z.v[j];\n                 if constexpr (impact)\n@@ -929,10 +968,6 @@\n             slideLoss += (tangential - slideLoss) * (320 * dt);\n             if (target == 0 && pedalLoss < 2.e-8f)\n                 pedalLoss = slideLoss = 0;\n-            if (blend > 0) {\n-                transmission = --blend ? transmission + ramp : targetTransmission;\n-                updateTransmission();\n-            }\n             float loss = pedalLoss + extraLoss;\n             extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;\n             float a = contact ? step<S, true>(loss, field.contact[i])\n"
+    },
+    "flight50": {
+      "source_sha256": "3ba9f0e5732f363091cda00916c404e89a99436464d1c8757cd866aa8ed4901e",
+      "patch_sha256": "5887302a57489e3246f17f894d4fd092f6aff1b506e459c1c27edc7dcd5ae989",
+      "patch_from_1a18877": "--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -737,7 +737,10 @@\n         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);\n         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;\n         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;\n-        contact = int(.025f / dt);\n+        // A receding bass string may outrun the hammer for nearly a cycle.\n+        // Allow delayed contacts. The excursion bound still retires a\n+        // retreating hammer as soon as no further impact is possible.\n+        contact = int((life ? .050f : .025f) / dt);\n         // Empirical extra loss at large hammer speeds, relaxing after the blow.\n         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n         extraLoss *= lossScale;\n"
+    },
+    "live50": {
+      "source_sha256": "38db4129105126527659af25e832b487b0f082f96274c4d2dc00adab3eb777de",
+      "patch_sha256": "e6e14d1754204a8f0add0d8dcb63ac4a0ba636d1f5cdba8b315fd844d9b9cf9a",
+      "patch_from_1a18877": "--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -16,6 +16,9 @@\n inline V mul(V x, V y) {\n     return _mm256_mul_ps(x, y);\n }\n+inline V divide(V x, V y) {\n+    return _mm256_div_ps(x, y);\n+}\n inline V clearMask(V x, V y) {\n     return _mm256_andnot_ps(x, y);\n }\n@@ -47,6 +50,9 @@\n }\n inline V mul(V x, V y) {\n     return _mm_mul_ps(x, y);\n+}\n+inline V divide(V x, V y) {\n+    return _mm_div_ps(x, y);\n }\n inline V clearMask(V x, V y) {\n     return _mm_andnot_ps(x, y);\n@@ -87,6 +93,8 @@\n     V commonLoss, pickup, hPickup, side, felt;\n     V impulse, shape, hProjection;\n     V contactBand, basePickup, baseSide, baseHPickup, bridgeRatio;\n+    V tint, startTint, residual;\n+    V pulseX, pulseV;\n };\n \n // One-way axial response. Retain the sum frequencies of the geometric\n@@ -628,17 +636,27 @@\n         }\n         fullCompliance = compliance;\n     }\n-    float transmission{}, targetTransmission{}, ramp{};\n-    int blend{};\n-    void updateTransmission() {\n-        V scale = splat(transmission);\n-        for (int i = 0; i < count; ++i) {\n-            Group &z = g[i];\n-            V gain = add(splat(1), mul(scale, z.contactBand));\n-            z.pickup = mul(z.basePickup, gain);\n-            z.hPickup = mul(z.baseHPickup, gain);\n-            z.side = mul(z.baseSide, gain);\n-        }\n+    float targetTransmission{};\n+    bool tracking{};\n+    static V norm(V x, V v) {\n+        return add(mul(x, x), mul(v, v));\n+    }\n+    // The unknown common factor |phi| / omega cancels per partial.\n+    // The fundamental never changes colour, so omit the secondary F1.\n+    V energy(const Group &z) const {\n+        V n = norm(z.x[0], z.v[0]);\n+        for (int j = 1; j < strings; ++j)\n+            n = add(n, norm(z.x[j], z.v[j]));\n+        V normal = mul(clearMask(splat(-0.f), z.shape), n);\n+        V tangential = mul(clearMask(splat(-0.f), z.hProjection), norm(z.hx, z.hv));\n+        return add(normal, tangential);\n+    }\n+    static void transmit(Group &z, V tint) {\n+        z.tint = tint;\n+        V gain = add(splat(1), mul(z.tint, z.contactBand));\n+        z.pickup = mul(z.basePickup, gain);\n+        z.hPickup = mul(z.baseHPickup, gain);\n+        z.side = mul(z.baseSide, gain);\n     }\n     void reset() {\n         for (auto &z : g) {\n@@ -701,17 +719,18 @@\n         // damped treble courses. Leave soft transmission and F1 alone.\n         exponent -= .65f * ease((midi - 71.f) / 7.f) * (1 - ease((midi - 88.f) / 5.f)) *\n                     ease((velocity - 89.f) / 31.f);\n-        targetTransmission = std::exp2(exponent - .65f * soft) - 1;\n-        if (life) {\n-            // A soft restrike cannot recolour all of a still-ringing forte.\n-            float retained = unit(motion / (motion + vh * .15f));\n-            targetTransmission = mix(targetTransmission, transmission, retained * retained);\n-            blend = int((.003f + .009f * retained) / dt);\n-            ramp = (targetTransmission - transmission) / blend;\n-        } else {\n-            blend = 0;\n-            transmission = targetTransmission;\n-            updateTransmission();\n+        float next = std::exp2(exponent - .65f * soft) - 1;\n+        tracking = life && (tracking || targetTransmission != next);\n+        targetTransmission = next;\n+        for (int i = 0; i < count; ++i) {\n+            Group &z = g[i];\n+            if (tracking) {\n+                z.startTint = z.tint;\n+                z.residual = energy(z);\n+                z.pulseX = z.pulseV = zero();\n+            } else {\n+                transmit(z, splat(targetTransmission));\n+            }\n         }\n         for (int i = 0; i < count; ++i) {\n             V q = mul(g[i].x[0], splat(contactWeight[0]));\n@@ -737,7 +756,10 @@\n         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);\n         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;\n         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;\n-        contact = int(.025f / dt);\n+        // A receding bass string may outrun the hammer for nearly a cycle.\n+        // Allow delayed contacts. The excursion bound still retires a\n+        // retreating hammer as soon as no further impact is possible.\n+        contact = int((life ? .050f : .025f) / dt);\n         // Empirical extra loss at large hammer speeds, relaxing after the blow.\n         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n         extraLoss *= lossScale;\n@@ -827,6 +849,22 @@\n             V impulse = zero();\n             if constexpr (impact)\n                 impulse = mul(force, z.impulse);\n+            if constexpr (impact) {\n+                // A single collocated response per partial suffices over\n+                // the short contact interval. Ignore unison detuning here.\n+                if (tracking) {\n+                    V v = add(z.pulseV, impulse);\n+                    V x = add(mul(z.hc, z.pulseX), mul(z.hs, v));\n+                    z.pulseV = sub(mul(z.hc, v), mul(z.hs, z.pulseX));\n+                    z.pulseX = x;\n+                    if (push > 0) {\n+                        V basis = add(mul(splat(float(S)), z.shape), z.hProjection);\n+                        V e = mul(clearMask(splat(-0.f), basis), norm(x, z.pulseV));\n+                        V weight = divide(e, add(splat(1.e-28f), add(e, z.residual)));\n+                        transmit(z, add(z.startTint, mul(weight, sub(splat(targetTransmission), z.startTint))));\n+                    }\n+                }\n+            }\n             for (int j = 0; j < S; ++j) {\n                 V x = z.x[j], v = z.v[j];\n                 if constexpr (impact)\n@@ -929,10 +967,6 @@\n             slideLoss += (tangential - slideLoss) * (320 * dt);\n             if (target == 0 && pedalLoss < 2.e-8f)\n                 pedalLoss = slideLoss = 0;\n-            if (blend > 0) {\n-                transmission = --blend ? transmission + ramp : targetTransmission;\n-                updateTransmission();\n-            }\n             float loss = pedalLoss + extraLoss;\n             extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;\n             float a = contact ? step<S, true>(loss, field.contact[i])\n"
+    },
+    "project": {
+      "source_sha256": "b3df1668f4ed65e06236780694317d45f60e86280606f53999ab6fb8e373bb96",
+      "patch_sha256": "054a0dcb19d3e08406f7fd6fa095bf5d9b40907d41d7bc36d5aae4823e5a29ef",
+      "exe_sha256": "83aaafc961bd58fa1b774f695b73315b1acd8353499f7c825171b49fa5a5f1fb",
+      "delta_from_live50_sha256": "5ab2502e423665c88c9dcc259d7790a50d7c56c3e91d4e7d496e3d3d8694299a",
+      "patch_from_1a18877": "--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -16,6 +16,9 @@\n inline V mul(V x, V y) {\n     return _mm256_mul_ps(x, y);\n }\n+inline V divide(V x, V y) {\n+    return _mm256_div_ps(x, y);\n+}\n inline V clearMask(V x, V y) {\n     return _mm256_andnot_ps(x, y);\n }\n@@ -47,6 +50,9 @@\n }\n inline V mul(V x, V y) {\n     return _mm_mul_ps(x, y);\n+}\n+inline V divide(V x, V y) {\n+    return _mm_div_ps(x, y);\n }\n inline V clearMask(V x, V y) {\n     return _mm_andnot_ps(x, y);\n@@ -87,6 +93,8 @@\n     V commonLoss, pickup, hPickup, side, felt;\n     V impulse, shape, hProjection;\n     V contactBand, basePickup, baseSide, baseHPickup, bridgeRatio;\n+    V tint, startTint, residual;\n+    V pulseX, pulseV;\n };\n \n // One-way axial response. Retain the sum frequencies of the geometric\n@@ -628,17 +636,27 @@\n         }\n         fullCompliance = compliance;\n     }\n-    float transmission{}, targetTransmission{}, ramp{};\n-    int blend{};\n-    void updateTransmission() {\n-        V scale = splat(transmission);\n-        for (int i = 0; i < count; ++i) {\n-            Group &z = g[i];\n-            V gain = add(splat(1), mul(scale, z.contactBand));\n-            z.pickup = mul(z.basePickup, gain);\n-            z.hPickup = mul(z.baseHPickup, gain);\n-            z.side = mul(z.baseSide, gain);\n-        }\n+    float targetTransmission{};\n+    bool tracking{};\n+    static V norm(V x, V v) {\n+        return add(mul(x, x), mul(v, v));\n+    }\n+    // The unknown common factor |phi| / omega cancels per partial.\n+    // The fundamental never changes colour, so omit the secondary F1.\n+    V energy(const Group &z) const {\n+        V n = norm(z.x[0], z.v[0]);\n+        for (int j = 1; j < strings; ++j)\n+            n = add(n, norm(z.x[j], z.v[j]));\n+        V normal = mul(clearMask(splat(-0.f), z.shape), n);\n+        V tangential = mul(clearMask(splat(-0.f), z.hProjection), norm(z.hx, z.hv));\n+        return add(normal, tangential);\n+    }\n+    static void transmit(Group &z, V tint) {\n+        z.tint = tint;\n+        V gain = add(splat(1), mul(z.tint, z.contactBand));\n+        z.pickup = mul(z.basePickup, gain);\n+        z.hPickup = mul(z.baseHPickup, gain);\n+        z.side = mul(z.baseSide, gain);\n     }\n     void reset() {\n         for (auto &z : g) {\n@@ -701,17 +719,18 @@\n         // damped treble courses. Leave soft transmission and F1 alone.\n         exponent -= .65f * ease((midi - 71.f) / 7.f) * (1 - ease((midi - 88.f) / 5.f)) *\n                     ease((velocity - 89.f) / 31.f);\n-        targetTransmission = std::exp2(exponent - .65f * soft) - 1;\n-        if (life) {\n-            // A soft restrike cannot recolour all of a still-ringing forte.\n-            float retained = unit(motion / (motion + vh * .15f));\n-            targetTransmission = mix(targetTransmission, transmission, retained * retained);\n-            blend = int((.003f + .009f * retained) / dt);\n-            ramp = (targetTransmission - transmission) / blend;\n-        } else {\n-            blend = 0;\n-            transmission = targetTransmission;\n-            updateTransmission();\n+        float next = std::exp2(exponent - .65f * soft) - 1;\n+        tracking = life && (tracking || targetTransmission != next);\n+        targetTransmission = next;\n+        for (int i = 0; i < count; ++i) {\n+            Group &z = g[i];\n+            if (tracking) {\n+                z.startTint = z.tint;\n+                z.residual = energy(z);\n+                z.pulseX = z.pulseV = zero();\n+            } else {\n+                transmit(z, splat(targetTransmission));\n+            }\n         }\n         for (int i = 0; i < count; ++i) {\n             V q = mul(g[i].x[0], splat(contactWeight[0]));\n@@ -737,7 +756,10 @@\n         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);\n         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;\n         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;\n-        contact = int(.025f / dt);\n+        // A receding bass string may outrun the hammer for nearly a cycle.\n+        // Allow delayed contacts. The excursion bound still retires a\n+        // retreating hammer as soon as no further impact is possible.\n+        contact = int((life ? .050f : .025f) / dt);\n         // Empirical extra loss at large hammer speeds, relaxing after the blow.\n         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n         extraLoss *= lossScale;\n@@ -827,6 +849,22 @@\n             V impulse = zero();\n             if constexpr (impact)\n                 impulse = mul(force, z.impulse);\n+            if constexpr (impact) {\n+                // A single collocated response per partial suffices over\n+                // the short contact interval. Ignore unison detuning here.\n+                if (tracking) {\n+                    V v = add(z.pulseV, impulse);\n+                    V x = add(mul(z.hc, z.pulseX), mul(z.hs, v));\n+                    z.pulseV = sub(mul(z.hc, v), mul(z.hs, z.pulseX));\n+                    z.pulseX = x;\n+                    if (push > 0) {\n+                        V basis = add(mul(splat(projectionNorm), z.shape), z.hProjection);\n+                        V e = mul(clearMask(splat(-0.f), basis), norm(x, z.pulseV));\n+                        V weight = divide(e, add(splat(1.e-28f), add(e, z.residual)));\n+                        transmit(z, add(z.startTint, mul(weight, sub(splat(targetTransmission), z.startTint))));\n+                    }\n+                }\n+            }\n             for (int j = 0; j < S; ++j) {\n                 V x = z.x[j], v = z.v[j];\n                 if constexpr (impact)\n@@ -929,10 +967,6 @@\n             slideLoss += (tangential - slideLoss) * (320 * dt);\n             if (target == 0 && pedalLoss < 2.e-8f)\n                 pedalLoss = slideLoss = 0;\n-            if (blend > 0) {\n-                transmission = --blend ? transmission + ramp : targetTransmission;\n-                updateTransmission();\n-            }\n             float loss = pedalLoss + extraLoss;\n             extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;\n             float a = contact ? step<S, true>(loss, field.contact[i])\n"
+    },
+    "shadow50": {
+      "source_sha256": "68d14618e61d7574f1df2010c95035d32cbf5adba150ff7138647b6c80175e7c",
+      "patch_sha256": "06e40c1beddca96f6542a661ba4fdd1dabe91dbcdaa5dc905880d510fe7708de",
+      "patch_from_1a18877": "--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -16,6 +16,9 @@\n inline V mul(V x, V y) {\n     return _mm256_mul_ps(x, y);\n }\n+inline V divide(V x, V y) {\n+    return _mm256_div_ps(x, y);\n+}\n inline V clearMask(V x, V y) {\n     return _mm256_andnot_ps(x, y);\n }\n@@ -47,6 +50,9 @@\n }\n inline V mul(V x, V y) {\n     return _mm_mul_ps(x, y);\n+}\n+inline V divide(V x, V y) {\n+    return _mm_div_ps(x, y);\n }\n inline V clearMask(V x, V y) {\n     return _mm_andnot_ps(x, y);\n@@ -81,12 +87,15 @@\n     return std::pow(10.f, .05f * mix(gain[i], gain[i + 1], slot - i));\n }\n // Adjacent partials per lane group. Coordinates are [omega*q, q'] (m/s).\n-struct Group {\n+struct Motion {\n     V x[3], v[3], hx, hv;\n+};\n+struct Group : Motion {\n     V c[3], s[3], hc, hs;\n     V commonLoss, pickup, hPickup, side, felt;\n     V impulse, shape, hProjection;\n     V contactBand, basePickup, baseSide, baseHPickup, bridgeRatio;\n+    V responseImpulse;\n };\n \n // One-way axial response. Retain the sum frequencies of the geometric\n@@ -628,56 +637,7 @@\n         }\n         fullCompliance = compliance;\n     }\n-    float transmission{}, targetTransmission{}, ramp{};\n-    int blend{};\n-    void updateTransmission() {\n-        V scale = splat(transmission);\n-        for (int i = 0; i < count; ++i) {\n-            Group &z = g[i];\n-            V gain = add(splat(1), mul(scale, z.contactBand));\n-            z.pickup = mul(z.basePickup, gain);\n-            z.hPickup = mul(z.baseHPickup, gain);\n-            z.side = mul(z.baseSide, gain);\n-        }\n-    }\n-    void reset() {\n-        for (auto &z : g) {\n-            z.hx = z.hv = zero();\n-            for (int j = 0; j < 3; ++j)\n-                z.x[j] = z.v[j] = zero();\n-        }\n-        axial.clear();\n-        contact = life = 0;\n-        ax = av = bx = bv = 0;\n-        quiet = pedalLoss = slideLoss = liftFromKey = motion = 0;\n-        damperState->held = damperState->latched = false;\n-    }\n-    float strike(float velocity, float soft, float brightness) {\n-        float u = velocity / 127.f;\n-        // At very low compression, keep some launch speed and reduce the\n-        // felt contrast between the worn groove and the adjacent surface.\n-        const float pressure = ease((velocity - 1.f) / 36.f);\n-        const int slot = int(velocity);\n-        float speed = mix(speeds[slot], speeds[std::min(slot + 1, 127)], velocity - slot);\n-        vh = speed * (1 - mix(.12f, .24f, pressure) * soft);\n-        axial.strike(midi, vh);\n-        damperState->held = true;\n-        liftFromKey = 1;\n-        // A grand's action shifts across the unison. Apply the same weights\n-        // in the impulse and the collocated displacement measurement.\n-        float shift = strings == 1 ? 0.f : ease((soft - .15f) / .85f);\n-        float norm = strings / (strings - shift);\n-        compliance = fullCompliance;\n-        projectionNorm = 0;\n-        for (int j = 0; j < strings; ++j) {\n-            float weight = norm * (j == 0 ? 1.f - shift : 1.f);\n-            contactWeight[j] = weight;\n-            projectionNorm += weight * weight;\n-            compliance += (weight * weight - 1) * normalCompliance[j];\n-        }\n-        V y = zero();\n-        // Approximate velocity-dependent upper-partial transmission without\n-        // changing the hammer's effective mass. Smooth changes on restrikes.\n+    float colour(float velocity, float soft) const {\n         float pp = curve(midi, {-.05f, .09f, -.33f, -1.14f, -1.68f, -.57f, .35f, 0.f, 0.f});\n         float mf = curve(midi, {-1.19f, -1.3f, -1.5f, -1.52f, -.96f, -.4f, -.24f, 0.f, 0.f});\n         float ff = curve(midi, {1.25f, .46f, -.77f, -.65f, .66f, 1.17f, .93f, .6f, .45f});\n@@ -701,18 +661,75 @@\n         // damped treble courses. Leave soft transmission and F1 alone.\n         exponent -= .65f * ease((midi - 71.f) / 7.f) * (1 - ease((midi - 88.f) / 5.f)) *\n                     ease((velocity - 89.f) / 31.f);\n-        targetTransmission = std::exp2(exponent - .65f * soft) - 1;\n-        if (life) {\n-            // A soft restrike cannot recolour all of a still-ringing forte.\n-            float retained = unit(motion / (motion + vh * .15f));\n-            targetTransmission = mix(targetTransmission, transmission, retained * retained);\n-            blend = int((.003f + .009f * retained) / dt);\n-            ramp = (targetTransmission - transmission) / blend;\n-        } else {\n-            blend = 0;\n-            transmission = targetTransmission;\n-            updateTransmission();\n-        }\n+        return std::exp2(exponent - .65f * soft) - 1;\n+    }\n+    // Separate only the outgoing linear field. It follows the same\n+    // rotations and losses as the physical modes, driven by the contact\n+    // force filtered at the velocity of each blow. No acoustic feedback.\n+    std::array<Motion, 96 / lanes> response{};\n+    float initialTransmission{};\n+    bool split{};\n+    void setTransmission(float velocity, float soft) {\n+        float value = colour(velocity, soft);\n+        if (!life) {\n+            initialTransmission = value;\n+            split = false;\n+            for (int i = 0; i < count; ++i) {\n+                Group &z = g[i];\n+                V gain = add(splat(1), mul(splat(value), z.contactBand));\n+                z.pickup = mul(z.basePickup, gain);\n+                z.hPickup = mul(z.baseHPickup, gain);\n+                z.side = mul(z.baseSide, gain);\n+            }\n+        } else if (split || initialTransmission != value) {\n+            for (int i = 0; i < count; ++i) {\n+                Group &z = g[i];\n+                if (!split)\n+                    response[i] = z;\n+                V gain = add(splat(1), mul(splat(value), z.contactBand));\n+                V ref = add(splat(1), mul(splat(initialTransmission), z.contactBand));\n+                z.responseImpulse = mul(z.impulse, divide(gain, ref));\n+            }\n+            split = true;\n+        }\n+    }\n+    void reset() {\n+        for (auto &z : g) {\n+            z.hx = z.hv = zero();\n+            for (int j = 0; j < 3; ++j)\n+                z.x[j] = z.v[j] = zero();\n+        }\n+        axial.clear();\n+        contact = life = 0;\n+        ax = av = bx = bv = 0;\n+        quiet = pedalLoss = slideLoss = liftFromKey = motion = 0;\n+        damperState->held = damperState->latched = false;\n+    }\n+    float strike(float velocity, float soft, float brightness) {\n+        float u = velocity / 127.f;\n+        // At very low compression, keep some launch speed and reduce the\n+        // felt contrast between the worn groove and the adjacent surface.\n+        const float pressure = ease((velocity - 1.f) / 36.f);\n+        const int slot = int(velocity);\n+        float speed = mix(speeds[slot], speeds[std::min(slot + 1, 127)], velocity - slot);\n+        vh = speed * (1 - mix(.12f, .24f, pressure) * soft);\n+        axial.strike(midi, vh);\n+        damperState->held = true;\n+        liftFromKey = 1;\n+        // A grand's action shifts across the unison. Apply the same weights\n+        // in the impulse and the collocated displacement measurement.\n+        float shift = strings == 1 ? 0.f : ease((soft - .15f) / .85f);\n+        float norm = strings / (strings - shift);\n+        compliance = fullCompliance;\n+        projectionNorm = 0;\n+        for (int j = 0; j < strings; ++j) {\n+            float weight = norm * (j == 0 ? 1.f - shift : 1.f);\n+            contactWeight[j] = weight;\n+            projectionNorm += weight * weight;\n+            compliance += (weight * weight - 1) * normalCompliance[j];\n+        }\n+        V y = zero();\n+        setTransmission(velocity, soft);\n         for (int i = 0; i < count; ++i) {\n             V q = mul(g[i].x[0], splat(contactWeight[0]));\n             for (int j = 1; j < strings; ++j)\n@@ -737,7 +754,10 @@\n         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);\n         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;\n         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;\n-        contact = int(.025f / dt);\n+        // A receding bass string may outrun the hammer for nearly a cycle.\n+        // Allow delayed contacts. The excursion bound still retires a\n+        // retreating hammer as soon as no further impact is possible.\n+        contact = int((life ? .050f : .025f) / dt);\n         // Empirical extra loss at large hammer speeds, relaxing after the blow.\n         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));\n         extraLoss *= lossScale;\n@@ -822,43 +842,48 @@\n         V freeDecay = splat(1 - (damper - pedalLoss));\n         for (int i = 0; i < count; ++i) {\n             Group &z = g[i];\n-            V tx = zero(), tv = tx;\n-            V nx[S], nv[S];\n-            V impulse = zero();\n-            if constexpr (impact)\n-                impulse = mul(force, z.impulse);\n-            for (int j = 0; j < S; ++j) {\n-                V x = z.x[j], v = z.v[j];\n+            V tx = zero(), tv = tx, h = tx, hv = tx;\n+            auto advance = [&]<bool physical>(Motion &state, V factor) {\n+                V nx[S], nv[S];\n+                V impulse = zero();\n                 if constexpr (impact)\n-                    v = add(v, mul(impulse, splat(contactWeight[j])));\n-                nx[j] = add(mul(z.c[j], x), mul(z.s[j], v));\n-                nv[j] = sub(mul(z.c[j], v), mul(z.s[j], x));\n-                tx = j == 0 ? nx[j] : add(tx, nx[j]);\n-                tv = j == 0 ? nv[j] : add(tv, nv[j]);\n-            }\n-            V leakX = mul(tx, z.commonLoss), leakV = mul(tv, z.commonLoss);\n-            V damp = open ? freeDecay : sub(freeDecay, mul(splat(pedalLoss), z.felt));\n-            for (int j = 0; j < S; ++j) {\n-                z.x[j] = open ? sub(nx[j], leakX) : mul(damp, sub(nx[j], leakX));\n-                z.v[j] = open ? sub(nv[j], leakV) : mul(damp, sub(nv[j], leakV));\n-            }\n-            V v = z.hv;\n-            if constexpr (impact)\n-                v = add(v, impulse);\n-            V h = add(mul(z.hc, z.hx), mul(z.hs, v));\n-            V hv = sub(mul(z.hc, v), mul(z.hs, z.hx));\n-            V slide = open ? freeDecay : sub(freeDecay, mul(splat(slideLoss), z.felt));\n-            z.hv = open ? hv : mul(slide, hv);\n-            z.hx = open ? h : mul(slide, h);\n-            if constexpr (impact) {\n-                V projected = mul(nx[0], splat(contactWeight[0]));\n-                for (int j = 1; j < S; ++j)\n-                    projected = add(projected, mul(nx[j], splat(contactWeight[j])));\n-                y = add(y, mul(projected, z.shape));\n-                y = add(y, mul(h, z.hProjection));\n-            }\n+                    impulse = mul(force, factor);\n+                for (int j = 0; j < S; ++j) {\n+                    V x = state.x[j], v = state.v[j];\n+                    if constexpr (impact)\n+                        v = add(v, mul(impulse, splat(contactWeight[j])));\n+                    nx[j] = add(mul(z.c[j], x), mul(z.s[j], v));\n+                    nv[j] = sub(mul(z.c[j], v), mul(z.s[j], x));\n+                    tx = j == 0 ? nx[j] : add(tx, nx[j]);\n+                    tv = j == 0 ? nv[j] : add(tv, nv[j]);\n+                }\n+                V leakX = mul(tx, z.commonLoss), leakV = mul(tv, z.commonLoss);\n+                V damp = open ? freeDecay : sub(freeDecay, mul(splat(pedalLoss), z.felt));\n+                for (int j = 0; j < S; ++j) {\n+                    state.x[j] = open ? sub(nx[j], leakX) : mul(damp, sub(nx[j], leakX));\n+                    state.v[j] = open ? sub(nv[j], leakV) : mul(damp, sub(nv[j], leakV));\n+                }\n+                V v = state.hv;\n+                if constexpr (impact)\n+                    v = add(v, impulse);\n+                h = add(mul(z.hc, state.hx), mul(z.hs, v));\n+                hv = sub(mul(z.hc, v), mul(z.hs, state.hx));\n+                V slide = open ? freeDecay : sub(freeDecay, mul(splat(slideLoss), z.felt));\n+                state.hv = open ? hv : mul(slide, hv);\n+                state.hx = open ? h : mul(slide, h);\n+                if constexpr (impact && physical) {\n+                    V projected = mul(nx[0], splat(contactWeight[0]));\n+                    for (int j = 1; j < S; ++j)\n+                        projected = add(projected, mul(nx[j], splat(contactWeight[j])));\n+                    y = add(y, mul(projected, z.shape));\n+                    y = add(y, mul(h, z.hProjection));\n+                }\n+            };\n+            advance.template operator()<true>(z, z.impulse);\n             if (i < axial.groups)\n                 axial.capture<S>(i, tx, tv, h, hv);\n+            if (split)\n+                advance.template operator()<false>(response[i], z.responseImpulse);\n             V forceAtBridge = add(mul(tx, z.pickup), mul(h, z.hPickup));\n             out = add(out, forceAtBridge);\n             drive = add(drive, mul(forceAtBridge, z.bridgeRatio));\n@@ -929,10 +954,6 @@\n             slideLoss += (tangential - slideLoss) * (320 * dt);\n             if (target == 0 && pedalLoss < 2.e-8f)\n                 pedalLoss = slideLoss = 0;\n-            if (blend > 0) {\n-                transmission = --blend ? transmission + ramp : targetTransmission;\n-                updateTransmission();\n-            }\n             float loss = pedalLoss + extraLoss;\n             extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;\n             float a = contact ? step<S, true>(loss, field.contact[i])\n"
+    }
+  },
+  "grid": {
+    "baseline": {
+      "rate": 48000,
+      "count": 46592,
+      "miss": 36,
+      "first_after_frame0": 7763,
+      "first_max_ms": 24.9375,
+      "last_max_ms": 24.97917,
+      "late_impulse": 0,
+      "positive_final_vh": 44,
+      "positive_compression": 21,
+      "peak_N": 185.928207,
+      "peak_impulse_Ns": 0.139449886,
+      "changed_force_vs_70_ms": 102,
+      "forced_no_contact_changed": 39360
+    },
+    "extended": {
+      "rate": 48000,
+      "count": 46592,
+      "miss": 0,
+      "first_after_frame0": 7799,
+      "first_max_ms": 34.27083,
+      "last_max_ms": 35.72917,
+      "late_impulse": 102,
+      "positive_final_vh": 0,
+      "positive_compression": 0,
+      "peak_N": 185.928207,
+      "peak_impulse_Ns": 0.139449886,
+      "changed_force_vs_70_ms": 0,
+      "forced_no_contact_changed": null
+    },
+    "flight44": {
+      "rate": 44100,
+      "count": 46592,
+      "miss": 0,
+      "first_after_frame0": 7728,
+      "first_max_ms": 34.26304,
+      "last_max_ms": 35.89569,
+      "late_impulse": 105,
+      "positive_final_vh": 0,
+      "positive_compression": 0,
+      "peak_N": 184.518845,
+      "peak_impulse_Ns": 0.139440508,
+      "changed_force_vs_70_ms": null,
+      "forced_no_contact_changed": 39360
+    },
+    "flight": {
+      "rate": 48000,
+      "count": 46592,
+      "miss": 0,
+      "first_after_frame0": 7799,
+      "first_max_ms": 34.27083,
+      "last_max_ms": 35.72917,
+      "late_impulse": 102,
+      "positive_final_vh": 0,
+      "positive_compression": 0,
+      "peak_N": 185.928207,
+      "peak_impulse_Ns": 0.139449886,
+      "changed_force_vs_70_ms": 0,
+      "forced_no_contact_changed": 39360
+    },
+    "flight96": {
+      "rate": 96000,
+      "count": 46592,
+      "miss": 0,
+      "first_after_frame0": 8496,
+      "first_max_ms": 34.26042,
+      "last_max_ms": 35.73958,
+      "late_impulse": 102,
+      "positive_final_vh": 0,
+      "positive_compression": 0,
+      "peak_N": 196.035614,
+      "peak_impulse_Ns": 0.139599087,
+      "changed_force_vs_70_ms": null,
+      "forced_no_contact_changed": 39360
+    },
+    "shadow": {
+      "rate": 48000,
+      "count": 46592,
+      "miss": 0,
+      "first_after_frame0": 7799,
+      "first_max_ms": 34.27083,
+      "last_max_ms": 35.72917,
+      "late_impulse": 102,
+      "positive_final_vh": 0,
+      "positive_compression": 0,
+      "peak_N": 185.928207,
+      "peak_impulse_Ns": 0.139449886,
+      "changed_force_vs_70_ms": 0,
+      "forced_no_contact_changed": 0
+    },
+    "live": {
+      "rate": 48000,
+      "count": 46592,
+      "miss": 0,
+      "first_after_frame0": 7799,
+      "first_max_ms": 34.27083,
+      "last_max_ms": 35.72917,
+      "late_impulse": 102,
+      "positive_final_vh": 0,
+      "positive_compression": 0,
+      "peak_N": 185.928207,
+      "peak_impulse_Ns": 0.139449886,
+      "changed_force_vs_70_ms": 0,
+      "forced_no_contact_changed": 0
+    },
+    "work": {
+      "rate": 48000,
+      "count": 46592,
+      "miss": 0,
+      "first_after_frame0": 7799,
+      "first_max_ms": 34.27083,
+      "last_max_ms": 35.72917,
+      "late_impulse": 102,
+      "positive_final_vh": 0,
+      "positive_compression": 0,
+      "peak_N": 185.928207,
+      "peak_impulse_Ns": 0.139449886,
+      "changed_force_vs_70_ms": 0,
+      "forced_no_contact_changed": 0
+    },
+    "pulse": {
+      "rate": 48000,
+      "count": 46592,
+      "miss": 0,
+      "first_after_frame0": 7799,
+      "first_max_ms": 34.27083,
+      "last_max_ms": 35.72917,
+      "late_impulse": 102,
+      "positive_final_vh": 0,
+      "positive_compression": 0,
+      "peak_N": 185.928207,
+      "peak_impulse_Ns": 0.139449886,
+      "changed_force_vs_70_ms": 0,
+      "forced_no_contact_changed": 0
+    },
+    "live50": {
+      "rate": 48000,
+      "count": 46592,
+      "miss": 0,
+      "first_after_frame0": 7799,
+      "first_max_ms": 34.27083,
+      "last_max_ms": 35.72917,
+      "late_impulse": 102,
+      "positive_final_vh": 0,
+      "positive_compression": 0,
+      "peak_N": 185.928207,
+      "peak_impulse_Ns": 0.139449886,
+      "changed_force_vs_70_ms": 0,
+      "forced_no_contact_changed": 0
+    },
+    "project": {
+      "rate": 48000,
+      "count": 46592,
+      "miss": 0,
+      "first_after_frame0": 7799,
+      "first_max_ms": 34.27083,
+      "last_max_ms": 35.72917,
+      "late_impulse": 102,
+      "positive_final_vh": 0,
+      "positive_compression": 0,
+      "peak_N": 185.928207,
+      "peak_impulse_Ns": 0.139449886,
+      "changed_force_vs_70_ms": 0,
+      "forced_no_contact_changed": 0
+    }
+  },
+  "baseline_breakdown": {
+    "miss": {
+      "keys": {
+        "21": 6,
+        "22": 6,
+        "23": 6,
+        "24": 6,
+        "25": 6,
+        "26": 6
+      },
+      "v2": {
+        "1": 36
+      },
+      "rail_fraction": {
+        "0": 12,
+        "0.5": 12,
+        "1": 12
+      }
+    },
+    "cut_compressed": {
+      "keys": {
+        "23": 2,
+        "26": 4,
+        "27": 15
+      },
+      "v2": {
+        "1": 6,
+        "24": 6,
+        "48": 3,
+        "80": 5,
+        "127": 1
+      },
+      "rail_fraction": {
+        "0": 5,
+        "0.5": 7,
+        "1": 9
+      }
+    },
+    "any_late": {
+      "keys": {
+        "21": 12,
+        "22": 11,
+        "23": 17,
+        "24": 17,
+        "25": 14,
+        "26": 16,
+        "27": 15
+      },
+      "v2": {
+        "1": 48,
+        "24": 21,
+        "48": 17,
+        "80": 12,
+        "127": 4
+      },
+      "rail_fraction": {
+        "0": 31,
+        "0.5": 34,
+        "1": 37
+      }
+    },
+    "max_late_impulse_Ns": 0.0395563919,
+    "max_abs_start_displacement_mm": 7.17003737,
+    "max_extra_loss_drop_per_second": 2.1148944
+  },
+  "no_contact_counterfactual": {
+    "127/1": {
+      "count": 1408,
+      "rms_change_db": [
+        -0.0567243,
+        -0.0310983,
+        -0.0035197,
+        -3e-07,
+        -1e-07
+      ],
+      "first_difference_db": [
+        -0.0784837,
+        -0.0559518,
+        -0.0105348,
+        -2.1e-06,
+        -7e-07
+      ],
+      "max_relative_residual": 0.008809459328027947
+    },
+    "127/24": {
+      "count": 1408,
+      "rms_change_db": [
+        -0.2683834,
+        -0.1375082,
+        -0.0106909,
+        -7e-07,
+        0.0012566
+      ],
+      "first_difference_db": [
+        -0.3707456,
+        -0.256875,
+        -0.0348516,
+        -4.1e-06,
+        0.0030714
+      ],
+      "max_relative_residual": 0.04145473309753315
+    },
+    "127/48": {
+      "count": 1408,
+      "rms_change_db": [
+        -0.5769515,
+        -0.310613,
+        -0.0329944,
+        -1.9e-06,
+        -4e-07
+      ],
+      "first_difference_db": [
+        -0.8010492,
+        -0.5860565,
+        -0.0965302,
+        -1.23e-05,
+        -4.3e-06
+      ],
+      "max_relative_residual": 0.08842237437711942
+    },
+    "127/80": {
+      "count": 1408,
+      "rms_change_db": [
+        -1.2325522,
+        -0.7577163,
+        -0.0997787,
+        -5.5e-06,
+        -1.2e-06
+      ],
+      "first_difference_db": [
+        -2.0406559,
+        -1.4602669,
+        -0.2939812,
+        -3.77e-05,
+        -1.23e-05
+      ],
+      "max_relative_residual": 0.18585237388594072
+    },
+    "40/127": {
+      "count": 1408,
+      "rms_change_db": [
+        0.0001504,
+        0.0003778,
+        0.1636455,
+        0.7721941,
+        1.4525049
+      ],
+      "first_difference_db": [
+        0.0006817,
+        0.0016405,
+        0.8388959,
+        3.2061243,
+        3.6691964
+      ],
+      "max_relative_residual": 0.33983155707169166
+    },
+    "80/127": {
+      "count": 1408,
+      "rms_change_db": [
+        2.61e-05,
+        9.25e-05,
+        0.5030638,
+        1.339912,
+        3.0513181
+      ],
+      "first_difference_db": [
+        0.0001345,
+        0.0005044,
+        2.1938143,
+        4.198472,
+        5.3145997
+      ],
+      "max_relative_residual": 0.534620521631352
+    },
+    "80/80": {
+      "count": 1408,
+      "rms_change_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "first_difference_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_relative_residual": 0.0
+    }
+  },
+  "randomized": {
+    "count": 19296,
+    "no_hit_at_100ms": 0,
+    "first_outside_25ms": 26,
+    "force_outside_25ms": 194,
+    "force_outside_flight": 0,
+    "max_first_ms": 34.875,
+    "max_last_ms": 37.73242630385488,
+    "calculated_energy_ratio_25ms": [
+      0.6066133,
+      0.8767193,
+      0.961812,
+      0.9756967,
+      0.988038
+    ],
+    "calculated_energy_ratio_flight": [
+      0.6066133,
+      0.8766961,
+      0.9566119,
+      0.9726984,
+      0.9868224
+    ],
+    "energy_growth_at_flight": 0
+  },
+  "baseline_single_count": 880,
+  "singles": {
+    "flight": {
+      "identical": 880,
+      "rms_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hf_share_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "centroid_delta_oct": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "memory": {
+      "identical": 880,
+      "rms_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hf_share_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "centroid_delta_oct": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "shadow": {
+      "identical": 880,
+      "rms_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hf_share_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "centroid_delta_oct": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "colour": {
+      "identical": 880,
+      "rms_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hf_share_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "centroid_delta_oct": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "reciprocal": {
+      "identical": 6,
+      "rms_delta_db": [
+        -5.9550178,
+        -1.8869644,
+        0.4321917,
+        4.2410507,
+        9.7851265
+      ],
+      "hf_share_delta_db": [
+        -16.2434351,
+        -5.1024053,
+        -4.1e-06,
+        5.8944474,
+        11.709068
+      ],
+      "centroid_delta_oct": [
+        -1.3745496,
+        -0.4155539,
+        0.028882,
+        0.404678,
+        1.6656317
+      ]
+    },
+    "reciprocalff": {
+      "identical": 4,
+      "rms_delta_db": [
+        -2.8382057,
+        -4e-07,
+        1.3185958,
+        4.9053673,
+        10.4969593
+      ],
+      "hf_share_delta_db": [
+        -21.782266,
+        -3.8703466,
+        0.2808358,
+        6.4530774,
+        15.0166942
+      ],
+      "centroid_delta_oct": [
+        -1.4419841,
+        -9e-07,
+        0.1221754,
+        0.6221778,
+        1.7326759
+      ]
+    },
+    "work": {
+      "identical": 880,
+      "rms_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hf_share_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "centroid_delta_oct": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "pulse": {
+      "identical": 880,
+      "rms_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hf_share_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "centroid_delta_oct": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "live": {
+      "identical": 880,
+      "rms_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hf_share_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "centroid_delta_oct": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "live50": {
+      "identical": 880,
+      "rms_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hf_share_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "centroid_delta_oct": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "project": {
+      "identical": 880,
+      "rms_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hf_share_delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "centroid_delta_oct": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "dynamics": {
+    "reciprocal": {
+      "strikes": 11176,
+      "inversions": 12,
+      "min_velocity_step": {
+        "db": -0.03291184026,
+        "key": 95,
+        "velocity": 123
+      },
+      "pass": false
+    },
+    "reciprocalff": {
+      "strikes": 11176,
+      "inversions": 0,
+      "min_velocity_step": {
+        "db": 0.01246274645,
+        "key": 70,
+        "velocity": 109
+      },
+      "pass": false
+    }
+  },
+  "pairs_100ms_count": 567,
+  "pairs_100ms": {
+    "flight": {
+      "identical": 567,
+      "0": {
+        "rms_db_range": [
+          0.0,
+          0.0
+        ],
+        "identical": 567,
+        "max_relative_residual": 0.0
+      },
+      "25": {
+        "rms_db_range": [
+          0.0,
+          0.0
+        ],
+        "identical": 567,
+        "max_relative_residual": 0.0
+      },
+      "80": {
+        "rms_db_range": [
+          0.0,
+          0.0
+        ],
+        "identical": 567,
+        "max_relative_residual": 0.0
+      },
+      "280": {
+        "rms_db_range": [
+          0.0,
+          0.0
+        ],
+        "identical": 567,
+        "max_relative_residual": 0.0
+      }
+    },
+    "memory": {
+      "identical": 435,
+      "0": {
+        "rms_db_range": [
+          -0.12349,
+          0.01806
+        ],
+        "identical": 435,
+        "max_relative_residual": 0.021722
+      },
+      "25": {
+        "rms_db_range": [
+          -0.57475,
+          0.02476
+        ],
+        "identical": 435,
+        "max_relative_residual": 0.07522
+      },
+      "80": {
+        "rms_db_range": [
+          -1.56741,
+          0.04545
+        ],
+        "identical": 435,
+        "max_relative_residual": 0.188976
+      },
+      "280": {
+        "rms_db_range": [
+          -4.16161,
+          0.12641
+        ],
+        "identical": 435,
+        "max_relative_residual": 0.506468
+      }
+    },
+    "shadow": {
+      "identical": 81,
+      "0": {
+        "rms_db_range": [
+          -1.52476,
+          0.82696
+        ],
+        "identical": 81,
+        "max_relative_residual": 0.400653
+      },
+      "25": {
+        "rms_db_range": [
+          -2.19193,
+          1.23792
+        ],
+        "identical": 81,
+        "max_relative_residual": 0.472899
+      },
+      "80": {
+        "rms_db_range": [
+          -3.10117,
+          1.34112
+        ],
+        "identical": 81,
+        "max_relative_residual": 0.533013
+      },
+      "280": {
+        "rms_db_range": [
+          -2.66233,
+          1.24864
+        ],
+        "identical": 81,
+        "max_relative_residual": 0.494137
+      }
+    },
+    "colour": {
+      "identical": 81,
+      "0": {
+        "rms_db_range": [
+          -1.52748,
+          0.82696
+        ],
+        "identical": 81,
+        "max_relative_residual": 0.400659
+      },
+      "25": {
+        "rms_db_range": [
+          -2.21374,
+          1.23792
+        ],
+        "identical": 81,
+        "max_relative_residual": 0.473252
+      },
+      "80": {
+        "rms_db_range": [
+          -3.19157,
+          1.34112
+        ],
+        "identical": 81,
+        "max_relative_residual": 0.535396
+      },
+      "280": {
+        "rms_db_range": [
+          -4.16756,
+          1.24864
+        ],
+        "identical": 81,
+        "max_relative_residual": 0.511801
+      }
+    },
+    "live50": {
+      "identical": 81,
+      "0": {
+        "rms_db_range": [
+          -1.41343,
+          0.70812
+        ],
+        "identical": 81,
+        "max_relative_residual": 0.278096
+      },
+      "25": {
+        "rms_db_range": [
+          -1.65216,
+          0.92433
+        ],
+        "identical": 81,
+        "max_relative_residual": 0.299885
+      },
+      "80": {
+        "rms_db_range": [
+          -2.38558,
+          0.93638
+        ],
+        "identical": 81,
+        "max_relative_residual": 0.306449
+      },
+      "280": {
+        "rms_db_range": [
+          -2.41131,
+          0.89989
+        ],
+        "identical": 81,
+        "max_relative_residual": 0.335222
+      }
+    }
+  },
+  "bass_phase_count": 896,
+  "bass_phase": {
+    "flight": {
+      "identical": 865,
+      "0": {
+        "rms_db_range": [
+          0.0,
+          0.0
+        ],
+        "identical": 896,
+        "max_relative_residual": 0.0
+      },
+      "25": {
+        "rms_db_range": [
+          -1.02464,
+          0.52263
+        ],
+        "identical": 865,
+        "max_relative_residual": 0.508363
+      },
+      "80": {
+        "rms_db_range": [
+          -1.49465,
+          0.69173
+        ],
+        "identical": 865,
+        "max_relative_residual": 0.660901
+      },
+      "280": {
+        "rms_db_range": [
+          -1.71329,
+          1.02683
+        ],
+        "identical": 865,
+        "max_relative_residual": 0.668443
+      }
+    },
+    "trigger": {
+      "identical": 126,
+      "0": {
+        "rms_db_range": [
+          -0.16921,
+          0.25186
+        ],
+        "identical": 128,
+        "max_relative_residual": 0.124107
+      },
+      "25": {
+        "rms_db_range": [
+          -1.02464,
+          0.53507
+        ],
+        "identical": 126,
+        "max_relative_residual": 0.509271
+      },
+      "80": {
+        "rms_db_range": [
+          -1.49464,
+          0.69204
+        ],
+        "identical": 126,
+        "max_relative_residual": 0.660902
+      },
+      "280": {
+        "rms_db_range": [
+          -1.71329,
+          1.02686
+        ],
+        "identical": 126,
+        "max_relative_residual": 0.668443
+      }
+    },
+    "shadow": {
+      "identical": 126,
+      "0": {
+        "rms_db_range": [
+          -0.52453,
+          0.83186
+        ],
+        "identical": 128,
+        "max_relative_residual": 0.261478
+      },
+      "25": {
+        "rms_db_range": [
+          -1.02464,
+          1.35572
+        ],
+        "identical": 126,
+        "max_relative_residual": 0.498128
+      },
+      "80": {
+        "rms_db_range": [
+          -1.4029,
+          1.33456
+        ],
+        "identical": 126,
+        "max_relative_residual": 0.637591
+      },
+      "280": {
+        "rms_db_range": [
+          -1.71329,
+          1.2654
+        ],
+        "identical": 126,
+        "max_relative_residual": 0.652993
+      }
+    }
+  },
+  "approximation_pair_count": 486,
+  "approximation_against_shadow": {
+    "original": {
+      "0": {
+        "abs_hf_share_db": [
+          2.14e-05,
+          0.0003931,
+          0.1090658,
+          3.1175937,
+          4.9030628
+        ],
+        "relative_waveform_error": [
+          0.0001142,
+          0.0008149,
+          0.0244608,
+          0.22295,
+          0.3907727
+        ],
+        "smaller_waveform_error_count": 0,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          65,
+          40,
+          116,
+          64,
+          0
+        ]
+      },
+      "5": {
+        "abs_hf_share_db": [
+          4.2e-06,
+          7.06e-05,
+          0.3033033,
+          3.182065,
+          6.4752853
+        ],
+        "relative_waveform_error": [
+          0.0002794,
+          0.0028192,
+          0.0768858,
+          0.2749366,
+          0.5260456
+        ],
+        "smaller_waveform_error_count": 0,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          90,
+          127,
+          1,
+          0,
+          0
+        ]
+      },
+      "25": {
+        "abs_hf_share_db": [
+          7e-07,
+          0.0001289,
+          0.320978,
+          2.5609686,
+          6.619753
+        ],
+        "relative_waveform_error": [
+          0.0001829,
+          0.0022801,
+          0.0738419,
+          0.296859,
+          0.6045276
+        ],
+        "smaller_waveform_error_count": 0,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          89,
+          127,
+          32,
+          127,
+          0
+        ]
+      },
+      "80": {
+        "abs_hf_share_db": [
+          9e-07,
+          0.0001807,
+          0.3398353,
+          2.3043409,
+          5.8065244
+        ],
+        "relative_waveform_error": [
+          0.0002371,
+          0.0026169,
+          0.0578252,
+          0.2860348,
+          0.7617224
+        ],
+        "smaller_waveform_error_count": 0,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          90,
+          127,
+          1,
+          0,
+          0
+        ]
+      },
+      "280": {
+        "abs_hf_share_db": [
+          2e-06,
+          7.64e-05,
+          0.3138535,
+          2.3502238,
+          4.7506201
+        ],
+        "relative_waveform_error": [
+          0.0003502,
+          0.0021547,
+          0.0553227,
+          0.2519003,
+          0.6713727
+        ],
+        "smaller_waveform_error_count": 0,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          65,
+          127,
+          32,
+          127,
+          0
+        ]
+      }
+    },
+    "work": {
+      "0": {
+        "abs_hf_share_db": [
+          0.0,
+          9.13e-05,
+          0.0508111,
+          4.3171886,
+          7.8284502
+        ],
+        "relative_waveform_error": [
+          0.0,
+          0.0004454,
+          0.0192891,
+          0.2635877,
+          0.458068
+        ],
+        "smaller_waveform_error_count": 305,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          65,
+          40,
+          116,
+          0,
+          0
+        ]
+      },
+      "5": {
+        "abs_hf_share_db": [
+          1.4e-06,
+          7.05e-05,
+          0.1293296,
+          2.097436,
+          5.5080453
+        ],
+        "relative_waveform_error": [
+          0.0002853,
+          0.001078,
+          0.0718096,
+          0.2122035,
+          0.4281079
+        ],
+        "smaller_waveform_error_count": 363,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          90,
+          127,
+          1,
+          0,
+          0
+        ]
+      },
+      "25": {
+        "abs_hf_share_db": [
+          1.3e-06,
+          0.0001071,
+          0.087321,
+          2.0480595,
+          6.4911467
+        ],
+        "relative_waveform_error": [
+          0.0001892,
+          0.0018201,
+          0.0525501,
+          0.217049,
+          0.4320307
+        ],
+        "smaller_waveform_error_count": 403,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          89,
+          127,
+          32,
+          127,
+          0
+        ]
+      },
+      "80": {
+        "abs_hf_share_db": [
+          4.4e-06,
+          0.0001208,
+          0.1055417,
+          1.4709689,
+          4.7095793
+        ],
+        "relative_waveform_error": [
+          0.0002455,
+          0.0013072,
+          0.0509877,
+          0.2105412,
+          0.5073495
+        ],
+        "smaller_waveform_error_count": 401,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          90,
+          127,
+          1,
+          0,
+          0
+        ]
+      },
+      "280": {
+        "abs_hf_share_db": [
+          6.8e-06,
+          7.05e-05,
+          0.093959,
+          1.2793457,
+          4.4603234
+        ],
+        "relative_waveform_error": [
+          0.0003631,
+          0.0011984,
+          0.0486527,
+          0.2022068,
+          0.43935
+        ],
+        "smaller_waveform_error_count": 371,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          65,
+          127,
+          76,
+          127,
+          0
+        ]
+      }
+    },
+    "pulse": {
+      "0": {
+        "abs_hf_share_db": [
+          0.0,
+          7.39e-05,
+          0.050824,
+          4.3171904,
+          7.8284512
+        ],
+        "relative_waveform_error": [
+          0.0,
+          0.0002126,
+          0.0183644,
+          0.2602885,
+          0.4580655
+        ],
+        "smaller_waveform_error_count": 329,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          65,
+          40,
+          116,
+          0,
+          0
+        ]
+      },
+      "5": {
+        "abs_hf_share_db": [
+          1e-07,
+          7.08e-05,
+          0.1581176,
+          2.025462,
+          4.241528
+        ],
+        "relative_waveform_error": [
+          0.0002853,
+          0.0010574,
+          0.0751618,
+          0.2074735,
+          0.3703955
+        ],
+        "smaller_waveform_error_count": 372,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          89,
+          127,
+          32,
+          127,
+          0
+        ]
+      },
+      "25": {
+        "abs_hf_share_db": [
+          2.4e-06,
+          0.0001033,
+          0.0958403,
+          2.1089431,
+          5.2126215
+        ],
+        "relative_waveform_error": [
+          0.0001892,
+          0.001805,
+          0.0504803,
+          0.2079956,
+          0.3570978
+        ],
+        "smaller_waveform_error_count": 419,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          89,
+          127,
+          32,
+          127,
+          0
+        ]
+      },
+      "80": {
+        "abs_hf_share_db": [
+          8.5e-06,
+          0.0001223,
+          0.1094277,
+          1.4986321,
+          4.0694307
+        ],
+        "relative_waveform_error": [
+          0.0002455,
+          0.0014122,
+          0.0470142,
+          0.2042706,
+          0.414081
+        ],
+        "smaller_waveform_error_count": 418,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          90,
+          127,
+          76,
+          0,
+          127
+        ]
+      },
+      "280": {
+        "abs_hf_share_db": [
+          3.2e-06,
+          7.56e-05,
+          0.1249319,
+          1.9525544,
+          4.1608898
+        ],
+        "relative_waveform_error": [
+          0.0003631,
+          0.0012986,
+          0.0484096,
+          0.1937262,
+          0.3931006
+        ],
+        "smaller_waveform_error_count": 379,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          70,
+          127,
+          32,
+          127,
+          0
+        ]
+      }
+    },
+    "live": {
+      "0": {
+        "abs_hf_share_db": [
+          0.0,
+          6.1e-06,
+          0.0515549,
+          1.1646044,
+          5.7300914
+        ],
+        "relative_waveform_error": [
+          0.0,
+          0.0001295,
+          0.0151576,
+          0.0950627,
+          0.2247778
+        ],
+        "smaller_waveform_error_count": 326,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          23,
+          76,
+          127,
+          64,
+          0
+        ]
+      },
+      "5": {
+        "abs_hf_share_db": [
+          0.0,
+          1e-06,
+          0.1154004,
+          2.0407751,
+          4.2254651
+        ],
+        "relative_waveform_error": [
+          9.9e-06,
+          0.0003408,
+          0.0522772,
+          0.2059153,
+          0.3517482
+        ],
+        "smaller_waveform_error_count": 449,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          89,
+          127,
+          32,
+          127,
+          0
+        ]
+      },
+      "25": {
+        "abs_hf_share_db": [
+          0.0,
+          4.6e-06,
+          0.0867053,
+          2.0807467,
+          5.2037839
+        ],
+        "relative_waveform_error": [
+          1.41e-05,
+          0.0004321,
+          0.0498924,
+          0.2078066,
+          0.3558951
+        ],
+        "smaller_waveform_error_count": 477,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          89,
+          127,
+          32,
+          127,
+          0
+        ]
+      },
+      "80": {
+        "abs_hf_share_db": [
+          0.0,
+          5.9e-06,
+          0.1064404,
+          1.4928798,
+          4.0690059
+        ],
+        "relative_waveform_error": [
+          2.18e-05,
+          0.000483,
+          0.0470016,
+          0.2037388,
+          0.4132622
+        ],
+        "smaller_waveform_error_count": 471,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          90,
+          127,
+          76,
+          0,
+          127
+        ]
+      },
+      "280": {
+        "abs_hf_share_db": [
+          1e-07,
+          1e-06,
+          0.1155023,
+          1.90565,
+          4.1472497
+        ],
+        "relative_waveform_error": [
+          2.69e-05,
+          0.0007967,
+          0.0464769,
+          0.1937287,
+          0.3928689
+        ],
+        "smaller_waveform_error_count": 440,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          70,
+          127,
+          32,
+          127,
+          0
+        ]
+      }
+    },
+    "project": {
+      "0": {
+        "abs_hf_share_db": [
+          0.0,
+          6.2e-06,
+          0.0523764,
+          1.2108164,
+          5.7300914
+        ],
+        "relative_waveform_error": [
+          0.0,
+          0.0001295,
+          0.0151576,
+          0.0949263,
+          0.2247778
+        ],
+        "smaller_waveform_error_count": 325,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          23,
+          76,
+          127,
+          64,
+          0
+        ]
+      },
+      "5": {
+        "abs_hf_share_db": [
+          0.0,
+          1e-06,
+          0.1147066,
+          2.0784474,
+          4.2254651
+        ],
+        "relative_waveform_error": [
+          9.9e-06,
+          0.0003408,
+          0.0522772,
+          0.2059153,
+          0.3517482
+        ],
+        "smaller_waveform_error_count": 449,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          89,
+          127,
+          32,
+          127,
+          0
+        ]
+      },
+      "25": {
+        "abs_hf_share_db": [
+          0.0,
+          4.6e-06,
+          0.0950376,
+          2.1207061,
+          5.2037839
+        ],
+        "relative_waveform_error": [
+          1.41e-05,
+          0.0004321,
+          0.0499964,
+          0.2078066,
+          0.3558951
+        ],
+        "smaller_waveform_error_count": 474,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          89,
+          127,
+          32,
+          127,
+          0
+        ]
+      },
+      "80": {
+        "abs_hf_share_db": [
+          0.0,
+          5.9e-06,
+          0.1082827,
+          1.5153105,
+          4.6158797
+        ],
+        "relative_waveform_error": [
+          2.18e-05,
+          0.000483,
+          0.0472527,
+          0.2037388,
+          0.4132622
+        ],
+        "smaller_waveform_error_count": 467,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          90,
+          127,
+          76,
+          0,
+          127
+        ]
+      },
+      "280": {
+        "abs_hf_share_db": [
+          1e-07,
+          1e-06,
+          0.1155023,
+          2.1364178,
+          4.1472497
+        ],
+        "relative_waveform_error": [
+          2.69e-05,
+          0.0007967,
+          0.0464769,
+          0.1926637,
+          0.3918315
+        ],
+        "smaller_waveform_error_count": 438,
+        "max_hf_case_k_v1_v2_cc64_cc67": [
+          70,
+          127,
+          32,
+          127,
+          0
+        ]
+      }
+    }
+  },
+  "stress_count": 1232,
+  "stress": {
+    "original": {
+      "nonfinite": 0,
+      "peak": 0.9808054,
+      "peak_step": 1.8923436,
+      "samples_above_0.68": 1263548,
+      "sequences_above_0.68": 952
+    },
+    "flight": {
+      "nonfinite": 0,
+      "peak": 0.9808054,
+      "peak_step": 1.8923436,
+      "samples_above_0.68": 1263701,
+      "sequences_above_0.68": 952
+    },
+    "memory": {
+      "nonfinite": 0,
+      "peak": 0.9808054,
+      "peak_step": 1.8923436,
+      "samples_above_0.68": 1260280,
+      "sequences_above_0.68": 952
+    },
+    "shadow": {
+      "nonfinite": 0,
+      "peak": 0.9808054,
+      "peak_step": 1.8923436,
+      "samples_above_0.68": 1381737,
+      "sequences_above_0.68": 964
+    },
+    "colour": {
+      "nonfinite": 0,
+      "peak": 0.9808054,
+      "peak_step": 1.8923436,
+      "samples_above_0.68": 1377558,
+      "sequences_above_0.68": 964
+    },
+    "live": {
+      "nonfinite": 0,
+      "peak": 0.9808054,
+      "peak_step": 1.8923436,
+      "samples_above_0.68": 1223560,
+      "sequences_above_0.68": 937
+    },
+    "live50": {
+      "nonfinite": 0,
+      "peak": 0.9808054,
+      "peak_step": 1.8923436,
+      "samples_above_0.68": 1223560,
+      "sequences_above_0.68": 937
+    },
+    "project": {
+      "nonfinite": 0,
+      "peak": 0.9808054,
+      "peak_step": 1.8923436,
+      "samples_above_0.68": 1223560,
+      "sequences_above_0.68": 937
+    }
+  },
+  "ctest": {
+    "base": {
+      "passed": 13,
+      "total": 13,
+      "simd_db": [
+        -91.0849,
+        -99.1502,
+        -94.3493
+      ],
+      "bridge_db": [
+        -91.2505,
+        -99.5172,
+        -94.4634
+      ],
+      "exe_sha256": "751e3a4c0fe770ecf8ea7ecb4dce42bc263b83626979b275d50f067195023df1"
+    },
+    "flight": {
+      "passed": 13,
+      "total": 13,
+      "simd_db": [
+        -91.0849,
+        -99.1502,
+        -94.3493
+      ],
+      "bridge_db": [
+        -91.2505,
+        -99.5172,
+        -94.4634
+      ],
+      "exe_sha256": "3ac2860f3a7d6756f93a41518f7f62cd3fa1f9d3b3ee858cdf00bef992d9f9ac"
+    },
+    "memory": {
+      "passed": 13,
+      "total": 13,
+      "simd_db": [
+        -91.0849,
+        -99.1502,
+        -94.3493
+      ],
+      "bridge_db": [
+        -91.2505,
+        -99.5172,
+        -94.4634
+      ],
+      "exe_sha256": "829e0d065906ef7d74515398e12a6d8745a91178e8f68a5af878e83e0d74d30f"
+    },
+    "colour": {
+      "passed": 13,
+      "total": 13,
+      "simd_db": [
+        -94.133,
+        -102.294,
+        -97.0434
+      ],
+      "bridge_db": [
+        -94.0052,
+        -102.586,
+        -97.0247
+      ],
+      "exe_sha256": "3751eb9447db83b6e72374ddd884af4b1a5998e6250796a9f2c04832623b8a55"
+    },
+    "live": {
+      "passed": 13,
+      "total": 13,
+      "simd_db": [
+        -90.8903,
+        -99.7053,
+        -94.0904
+      ],
+      "bridge_db": [
+        -91.0796,
+        -100.04,
+        -94.2381
+      ],
+      "exe_sha256": "c36151ef7e3d7e0b9333c72ca9a3b7585853bafe5312c13241d614d85eb75057"
+    },
+    "live50": {
+      "passed": 13,
+      "total": 13,
+      "simd_db": [
+        -90.8903,
+        -99.7053,
+        -94.0904
+      ],
+      "bridge_db": [
+        -91.0796,
+        -100.04,
+        -94.2381
+      ],
+      "exe_sha256": "004a9b8da8a5672bd37a12c68f139f8441b7dad3a5181ae7e60aa0146b8321dd"
+    },
+    "project": {
+      "passed": 13,
+      "total": 13,
+      "simd_db": [
+        -90.8903,
+        -99.7053,
+        -94.0904
+      ],
+      "bridge_db": [
+        -91.0796,
+        -100.04,
+        -94.2381
+      ],
+      "exe_sha256": "13ad96cdc417e8b7b515c3358c41c4141fd4e8c757581a30dba8454e7bc61f3d"
+    }
+  },
+  "cpu_columns": [
+    "median_Mcycles_per_audio_second",
+    "median_wall_percent",
+    "median_trial_ratio_to_original_Mcycles"
+  ],
+  "cpu_key": "rate/keys/activity (0 hold, 1 one restrike per key in 1 s, 2 ten restrikes per key in 1 s)",
+  "cpu": {
+    "48000/8/0": {
+      "flight": [
+        235.253,
+        6.226,
+        0.9935
+      ],
+      "live": [
+        219.039,
+        5.8,
+        0.9179
+      ],
+      "original": [
+        243.652,
+        6.451,
+        1.0
+      ],
+      "pulse": [
+        219.208,
+        5.848,
+        0.9855
+      ],
+      "shadow": [
+        229.79,
+        6.089,
+        0.9863
+      ],
+      "work": [
+        229.811,
+        6.081,
+        1.0191
+      ]
+    },
+    "48000/8/1": {
+      "flight": [
+        241.704,
+        6.404,
+        0.9975
+      ],
+      "live": [
+        222.475,
+        5.897,
+        0.9947
+      ],
+      "original": [
+        230.534,
+        6.099,
+        1.0
+      ],
+      "pulse": [
+        239.105,
+        6.328,
+        1.0026
+      ],
+      "shadow": [
+        243.086,
+        6.44,
+        1.0544
+      ],
+      "work": [
+        242.066,
+        6.46,
+        0.9879
+      ]
+    },
+    "48000/8/2": {
+      "flight": [
+        251.382,
+        6.711,
+        1.0761
+      ],
+      "live": [
+        259.763,
+        6.936,
+        1.0319
+      ],
+      "original": [
+        245.875,
+        6.512,
+        1.0
+      ],
+      "pulse": [
+        213.155,
+        5.639,
+        1.0198
+      ],
+      "shadow": [
+        269.643,
+        7.151,
+        1.188
+      ],
+      "work": [
+        219.56,
+        5.81,
+        1.0832
+      ]
+    },
+    "48000/32/0": {
+      "flight": [
+        454.773,
+        12.049,
+        0.9785
+      ],
+      "live": [
+        448.605,
+        11.872,
+        0.9775
+      ],
+      "original": [
+        472.963,
+        12.721,
+        1.0
+      ],
+      "pulse": [
+        494.666,
+        13.224,
+        0.9519
+      ],
+      "shadow": [
+        420.372,
+        11.145,
+        0.9458
+      ],
+      "work": [
+        445.879,
+        11.807,
+        0.924
+      ]
+    },
+    "48000/32/1": {
+      "flight": [
+        438.286,
+        11.586,
+        1.0149
+      ],
+      "live": [
+        405.872,
+        10.739,
+        1.0131
+      ],
+      "original": [
+        466.018,
+        12.466,
+        1.0
+      ],
+      "pulse": [
+        430.857,
+        11.431,
+        0.9921
+      ],
+      "shadow": [
+        519.394,
+        13.75,
+        1.0905
+      ],
+      "work": [
+        449.35,
+        11.983,
+        0.9607
+      ]
+    },
+    "48000/32/2": {
+      "flight": [
+        484.748,
+        13.035,
+        1.0685
+      ],
+      "live": [
+        436.594,
+        11.552,
+        1.014
+      ],
+      "original": [
+        430.567,
+        11.393,
+        1.0
+      ],
+      "pulse": [
+        439.764,
+        11.623,
+        1.0229
+      ],
+      "shadow": [
+        540.369,
+        14.304,
+        1.2311
+      ],
+      "work": [
+        449.235,
+        11.958,
+        1.0434
+      ]
+    },
+    "48000/88/0": {
+      "flight": [
+        908.438,
+        24.199,
+        0.9991
+      ],
+      "live": [
+        843.146,
+        22.288,
+        0.9401
+      ],
+      "original": [
+        884.79,
+        23.429,
+        1.0
+      ],
+      "pulse": [
+        962.871,
+        25.482,
+        1.0311
+      ],
+      "shadow": [
+        866.682,
+        22.925,
+        0.995
+      ],
+      "work": [
+        897.861,
+        25.294,
+        0.9859
+      ]
+    },
+    "48000/88/1": {
+      "flight": [
+        895.891,
+        23.789,
+        1.0113
+      ],
+      "live": [
+        892.892,
+        23.781,
+        0.9888
+      ],
+      "original": [
+        902.362,
+        23.877,
+        1.0
+      ],
+      "pulse": [
+        884.664,
+        23.388,
+        1.0059
+      ],
+      "shadow": [
+        1033.022,
+        27.33,
+        1.1695
+      ],
+      "work": [
+        870.786,
+        23.078,
+        0.9847
+      ]
+    },
+    "48000/88/2": {
+      "flight": [
+        931.976,
+        24.649,
+        0.9999
+      ],
+      "live": [
+        923.677,
+        24.434,
+        1.0057
+      ],
+      "original": [
+        931.658,
+        24.641,
+        1.0
+      ],
+      "pulse": [
+        925.076,
+        24.453,
+        0.9954
+      ],
+      "shadow": [
+        1198.423,
+        31.746,
+        1.2898
+      ],
+      "work": [
+        922.798,
+        24.412,
+        1.0002
+      ]
+    },
+    "96000/8/0": {
+      "flight": [
+        417.791,
+        11.057,
+        0.9919
+      ],
+      "live": [
+        406.375,
+        10.74,
+        1.001
+      ],
+      "original": [
+        422.174,
+        11.248,
+        1.0
+      ],
+      "pulse": [
+        421.359,
+        11.164,
+        1.053
+      ],
+      "shadow": [
+        412.242,
+        10.972,
+        0.9847
+      ],
+      "work": [
+        420.85,
+        11.198,
+        1.002
+      ]
+    },
+    "96000/8/1": {
+      "flight": [
+        486.648,
+        12.865,
+        1.0853
+      ],
+      "live": [
+        422.177,
+        11.181,
+        1.0018
+      ],
+      "original": [
+        418.297,
+        11.132,
+        1.0
+      ],
+      "pulse": [
+        420.011,
+        11.155,
+        0.9927
+      ],
+      "shadow": [
+        487.009,
+        12.871,
+        1.1387
+      ],
+      "work": [
+        409.352,
+        10.835,
+        0.9798
+      ]
+    },
+    "96000/8/2": {
+      "flight": [
+        458.062,
+        12.271,
+        1.0227
+      ],
+      "live": [
+        434.081,
+        11.473,
+        0.9846
+      ],
+      "original": [
+        461.609,
+        12.202,
+        1.0
+      ],
+      "pulse": [
+        488.593,
+        12.945,
+        1.0585
+      ],
+      "shadow": [
+        488.296,
+        12.945,
+        1.0559
+      ],
+      "work": [
+        451.186,
+        11.924,
+        0.9917
+      ]
+    },
+    "96000/32/0": {
+      "flight": [
+        816.251,
+        21.67,
+        1.0133
+      ],
+      "live": [
+        808.33,
+        21.375,
+        0.9777
+      ],
+      "original": [
+        807.042,
+        21.371,
+        1.0
+      ],
+      "pulse": [
+        809.634,
+        21.401,
+        1.0251
+      ],
+      "shadow": [
+        895.25,
+        23.691,
+        1.1063
+      ],
+      "work": [
+        818.546,
+        21.643,
+        1.0353
+      ]
+    },
+    "96000/32/1": {
+      "flight": [
+        823.922,
+        21.777,
+        0.9727
+      ],
+      "live": [
+        850.695,
+        22.569,
+        0.975
+      ],
+      "original": [
+        881.532,
+        23.349,
+        1.0
+      ],
+      "pulse": [
+        838.337,
+        22.175,
+        0.9628
+      ],
+      "shadow": [
+        936.364,
+        24.752,
+        1.0876
+      ],
+      "work": [
+        852.32,
+        22.639,
+        0.9936
+      ]
+    },
+    "96000/32/2": {
+      "flight": [
+        904.805,
+        23.948,
+        0.9568
+      ],
+      "live": [
+        897.793,
+        23.764,
+        0.8897
+      ],
+      "original": [
+        959.456,
+        25.407,
+        1.0
+      ],
+      "pulse": [
+        878.257,
+        24.319,
+        0.8908
+      ],
+      "shadow": [
+        1211.487,
+        32.163,
+        1.1706
+      ],
+      "work": [
+        952.05,
+        25.229,
+        0.9591
+      ]
+    },
+    "96000/88/0": {
+      "flight": [
+        1808.96,
+        47.86,
+        1.0106
+      ],
+      "live": [
+        1756.212,
+        46.48,
+        1.0278
+      ],
+      "original": [
+        1810.96,
+        47.901,
+        1.0
+      ],
+      "pulse": [
+        1853.143,
+        49.124,
+        1.0148
+      ],
+      "shadow": [
+        1824.042,
+        48.309,
+        1.0072
+      ],
+      "work": [
+        1814.126,
+        48.1,
+        1.0082
+      ]
+    },
+    "96000/88/1": {
+      "flight": [
+        1955.926,
+        52.434,
+        1.0242
+      ],
+      "live": [
+        1776.582,
+        47.013,
+        1.032
+      ],
+      "original": [
+        1845.108,
+        49.794,
+        1.0
+      ],
+      "pulse": [
+        1980.928,
+        53.372,
+        1.0638
+      ],
+      "shadow": [
+        2248.236,
+        59.784,
+        1.2185
+      ],
+      "work": [
+        2096.937,
+        55.554,
+        1.0562
+      ]
+    },
+    "96000/88/2": {
+      "flight": [
+        1880.948,
+        49.747,
+        0.9765
+      ],
+      "live": [
+        1984.864,
+        52.714,
+        0.9906
+      ],
+      "original": [
+        1914.081,
+        50.803,
+        1.0
+      ],
+      "pulse": [
+        2049.216,
+        54.573,
+        0.9817
+      ],
+      "shadow": [
+        2331.693,
+        61.666,
+        1.2276
+      ],
+      "work": [
+        1936.774,
+        51.432,
+        0.981
+      ]
+    }
+  },
+  "live_randomized": {
+    "energy_ratio_above_one": 0,
+    "max_energy_ratio": 0.9868224422031553,
+    "n": 19296,
+    "no_impulse": 0,
+    "first_max_ms": 34.875,
+    "beyond_25ms": 194,
+    "beyond_candidate": 0,
+    "last_max_ms": 37.73242630385487
+  },
+  "phase_buckets": {
+    "prior_dominant": {
+      "samples": 794638,
+      "power_reference": 25.19053115,
+      "relative_rms_error": 0.1597800601413676,
+      "shadow_power_ratio": 0.95573882331576,
+      "live_power_ratio": 0.9091294571611286,
+      "worst_energy_case_k_v1_v2_rail_soft_phase_partial": [
+        68.0,
+        127.0,
+        1.0,
+        1.0,
+        1.0,
+        10.0,
+        3.0
+      ]
+    },
+    "new_dominant": {
+      "samples": 469567,
+      "power_reference": 54.73544609,
+      "relative_rms_error": 0.10135208310304064,
+      "shadow_power_ratio": 0.9686365148613699,
+      "live_power_ratio": 0.970060558430355,
+      "worst_energy_case_k_v1_v2_rail_soft_phase_partial": [
+        70.0,
+        127.0,
+        48.0,
+        1.0,
+        0.0,
+        11.0,
+        4.0
+      ]
+    },
+    "opposed": {
+      "samples": 40032,
+      "power_reference": 4.648891283,
+      "relative_rms_error": 0.5150633477716664,
+      "shadow_power_ratio": 0.31252871288106654,
+      "live_power_ratio": 0.08532180204997923,
+      "worst_energy_case_k_v1_v2_rail_soft_phase_partial": [
+        67.0,
+        127.0,
+        1.0,
+        1.0,
+        0.0,
+        2.0,
+        5.0
+      ]
+    },
+    "aligned": {
+      "samples": 15643,
+      "power_reference": 1.056528796,
+      "relative_rms_error": 0.1455131813124048,
+      "shadow_power_ratio": 1.662707853918257,
+      "live_power_ratio": 1.9455254393274481,
+      "worst_energy_case_k_v1_v2_rail_soft_phase_partial": [
+        69.0,
+        127.0,
+        1.0,
+        1.0,
+        0.0,
+        14.0,
+        3.0
+      ]
+    },
+    "otherwise": {
+      "samples": 200024,
+      "power_reference": 21.73969523,
+      "relative_rms_error": 0.4085388174680286,
+      "shadow_power_ratio": 0.8216579984686383,
+      "live_power_ratio": 0.7575332485468335,
+      "worst_energy_case_k_v1_v2_rail_soft_phase_partial": [
+        67.0,
+        127.0,
+        1.0,
+        1.0,
+        0.0,
+        11.0,
+        5.0
+      ]
+    }
+  },
+  "adjacent_velocity_sweep": {
+    "original": {
+      "adjacent_rms_db": [
+        -0.761,
+        -0.059,
+        0.181,
+        0.404,
+        1.337
+      ],
+      "adjacent_first_difference_share_db": [
+        -0.87,
+        -0.069,
+        0.013,
+        0.139,
+        0.745
+      ],
+      "max_rms_step_key_v1_rail_v2": [
+        60.0,
+        40.0,
+        0.0,
+        16.0
+      ],
+      "max_share_step_key_v1_rail_v2": [
+        60.0,
+        40.0,
+        0.0,
+        15.0
+      ],
+      "relative_rms_change": [
+        0.001,
+        0.006,
+        0.034,
+        0.068,
+        0.686
+      ],
+      "decreasing_steps": 12576
+    },
+    "live": {
+      "adjacent_rms_db": [
+        -0.773,
+        -0.06,
+        0.184,
+        0.406,
+        1.351
+      ],
+      "adjacent_first_difference_share_db": [
+        -0.878,
+        -0.059,
+        0.013,
+        0.143,
+        0.741
+      ],
+      "max_rms_step_key_v1_rail_v2": [
+        60.0,
+        40.0,
+        0.0,
+        16.0
+      ],
+      "max_share_step_key_v1_rail_v2": [
+        60.0,
+        40.0,
+        0.0,
+        15.0
+      ],
+      "relative_rms_change": [
+        0.0,
+        0.006,
+        0.034,
+        0.067,
+        0.684
+      ],
+      "decreasing_steps": 11438
+    }
+  },
+  "single_contact": {
+    "count": 201168,
+    "miss": 0,
+    "after_25ms": 0,
+    "max_first_ms": 0.125,
+    "max_last_ms": 17.07482993197279
+  },
+  "boundary": {
+    "count": 122880,
+    "miss_at_100ms": 0,
+    "first_outside_flight": 0,
+    "last_outside_25ms": 1869,
+    "last_outside_flight": 11,
+    "last_outside_50ms": 0,
+    "max_last_ms": 39.375,
+    "max_first_ms": 35.333333333333336,
+    "max_remaining_impulse_Ns": 0.000420116,
+    "late_keys": {
+      "36": 1,
+      "37": 1,
+      "38": 3,
+      "39": 4,
+      "40": 2
+    },
+    "late_v2": {
+      "1": 11
+    }
+  },
+  "slow": {
+    "count": 135168,
+    "miss_at_100ms": 0,
+    "first_outside_flight": 0,
+    "last_outside_25ms": 1379,
+    "last_outside_flight": 80,
+    "last_outside_50ms": 0,
+    "max_last_ms": 39.25,
+    "max_first_ms": 35.333333333333336,
+    "max_remaining_impulse_Ns": 0.000420116,
+    "late_keys": {
+      "36": 3,
+      "37": 3,
+      "38": 9,
+      "39": 12,
+      "40": 6,
+      "41": 6,
+      "42": 6,
+      "43": 6,
+      "44": 3,
+      "45": 12,
+      "46": 14
+    },
+    "late_v2": {
+      "1": 80
+    }
+  },
+  "cpu_second_run": {
+    "48000/32/1": {
+      "flight": [
+        508.779,
+        14.58,
+        1.0298
+      ],
+      "flight50": [
+        459.391,
+        12.604,
+        0.9879
+      ],
+      "live": [
+        486.254,
+        13.411,
+        0.9673
+      ],
+      "live50": [
+        474.883,
+        12.615,
+        0.9406
+      ],
+      "original": [
+        492.184,
+        13.805,
+        1.0
+      ],
+      "shadow": [
+        571.524,
+        15.285,
+        1.2158
+      ]
+    },
+    "48000/32/2": {
+      "flight": [
+        515.744,
+        14.019,
+        0.9733
+      ],
+      "flight50": [
+        557.321,
+        17.328,
+        1.0055
+      ],
+      "live": [
+        518.555,
+        14.146,
+        1.0032
+      ],
+      "live50": [
+        540.971,
+        14.738,
+        1.0022
+      ],
+      "original": [
+        536.925,
+        15.58,
+        1.0
+      ],
+      "shadow": [
+        688.678,
+        19.044,
+        1.2117
+      ]
+    },
+    "48000/88/1": {
+      "flight": [
+        1092.992,
+        29.234,
+        1.018
+      ],
+      "flight50": [
+        1174.116,
+        34.438,
+        0.9964
+      ],
+      "live": [
+        1020.158,
+        27.627,
+        1.0055
+      ],
+      "live50": [
+        1180.428,
+        34.019,
+        1.0785
+      ],
+      "original": [
+        1084.555,
+        29.543,
+        1.0
+      ],
+      "shadow": [
+        1158.309,
+        30.966,
+        1.1324
+      ]
+    },
+    "48000/88/2": {
+      "flight": [
+        1374.892,
+        42.257,
+        0.995
+      ],
+      "flight50": [
+        1416.452,
+        46.115,
+        1.0178
+      ],
+      "live": [
+        1317.833,
+        36.705,
+        1.0139
+      ],
+      "live50": [
+        1337.919,
+        41.03,
+        1.0106
+      ],
+      "original": [
+        1280.742,
+        35.471,
+        1.0
+      ],
+      "shadow": [
+        1608.599,
+        43.76,
+        1.256
+      ]
+    },
+    "96000/32/1": {
+      "flight": [
+        934.508,
+        25.082,
+        0.9736
+      ],
+      "flight50": [
+        1081.089,
+        32.517,
+        0.9819
+      ],
+      "live": [
+        1070.6,
+        30.271,
+        1.0049
+      ],
+      "live50": [
+        1269.282,
+        40.63,
+        1.0442
+      ],
+      "original": [
+        1089.325,
+        30.916,
+        1.0
+      ],
+      "shadow": [
+        1147.361,
+        31.513,
+        1.1014
+      ]
+    },
+    "96000/32/2": {
+      "flight": [
+        1307.664,
+        37.87,
+        0.9464
+      ],
+      "flight50": [
+        1100.082,
+        31.29,
+        0.9383
+      ],
+      "live": [
+        1294.683,
+        42.792,
+        0.9305
+      ],
+      "live50": [
+        1217.371,
+        44.441,
+        0.9393
+      ],
+      "original": [
+        1144.873,
+        34.532,
+        1.0
+      ],
+      "shadow": [
+        1456.46,
+        40.364,
+        1.22
+      ]
+    },
+    "96000/88/1": {
+      "flight": [
+        2351.287,
+        70.403,
+        1.0889
+      ],
+      "flight50": [
+        2200.037,
+        62.896,
+        0.9872
+      ],
+      "live": [
+        2346.184,
+        67.581,
+        1.021
+      ],
+      "live50": [
+        2517.405,
+        69.928,
+        1.0421
+      ],
+      "original": [
+        2159.3,
+        58.035,
+        1.0
+      ],
+      "shadow": [
+        3090.035,
+        92.42,
+        1.2011
+      ]
+    },
+    "96000/88/2": {
+      "flight": [
+        2103.403,
+        58.537,
+        1.0128
+      ],
+      "flight50": [
+        2171.975,
+        59.311,
+        1.0321
+      ],
+      "live": [
+        2091.569,
+        57.443,
+        1.006
+      ],
+      "live50": [
+        2020.175,
+        54.263,
+        1.0011
+      ],
+      "original": [
+        2216.155,
+        59.905,
+        1.0
+      ],
+      "shadow": [
+        2680.533,
+        74.118,
+        1.3071
+      ]
+    }
+  },
+  "live50_randomized": {
+    "energy_ratio_above_one": 0,
+    "max_energy_ratio": 0.9834493579160057,
+    "n": 19296,
+    "no_impulse": 0,
+    "first_max_ms": 34.875,
+    "beyond_25ms": 194,
+    "beyond_candidate": 0,
+    "last_max_ms": 37.73242630385487
+  },
+  "edges50": {
+    "source_sha256": "38db4129105126527659af25e832b487b0f082f96274c4d2dc00adab3eb777de",
+    "header_sha256": "3a9d10034d4ed50f40896cf82f44283a25a7c44e0d83fb3d59d94337894945c0",
+    "phases": 2,
+    "rates": {
+      "48000": {
+        "normal": {
+          "n": 5824,
+          "miss": 0,
+          "first_positive_after_initial_frame": 1111,
+          "first_max_ms": 28.25,
+          "last_max_ms": 31.229166666666668,
+          "late_impulse_cases": 21,
+          "still_compressed": 0,
+          "still_ascending": 0,
+          "peak_force_N": 156.818558
+        },
+        "extended": {
+          "n": 5824,
+          "miss": 0,
+          "first_positive_after_initial_frame": 1111,
+          "first_max_ms": 28.25,
+          "last_max_ms": 31.229166666666668,
+          "late_impulse_cases": 21,
+          "still_compressed": 0,
+          "still_ascending": 0,
+          "peak_force_N": 156.818558
+        },
+        "comparison": {
+          "different_impulses": 0,
+          "maximum_absolute_delta_Ns": 0.0
+        }
+      }
+    },
+    "bass": {
+      "n": 122880,
+      "no_impulse": 0,
+      "first_beyond_limit": 0,
+      "any_beyond_limit": 0,
+      "max_last_ms": 39.375
+    },
+    "soft_limit": {
+      "n": 135168,
+      "no_impulse": 0,
+      "first_beyond_limit": 0,
+      "any_beyond_limit": 0,
+      "max_last_ms": 39.25
+    }
+  },
+  "tracking_cost": {
+    "baseline_steps": 10638136,
+    "live50_steps": 10745136,
+    "cases_with_more_steps": 316,
+    "equal_live_live50_audio_cases_100ms": 567
+  },
+  "projection_energy": {
+    "2/0": {
+      "modes": 60256,
+      "live50_abs_error_over_sum": 0.0020084539042289607,
+      "project_abs_error_over_sum": 0.0020084539042289607,
+      "live50_weight_mae": 0.000806786882,
+      "project_weight_mae": 0.000806786882
+    },
+    "2/64": {
+      "modes": 68864,
+      "live50_abs_error_over_sum": 0.03853872427907678,
+      "project_abs_error_over_sum": 0.0016552783091290596,
+      "live50_weight_mae": 0.00279505731,
+      "project_weight_mae": 0.000846985503
+    },
+    "2/96": {
+      "modes": 68864,
+      "live50_abs_error_over_sum": 0.2535678710103167,
+      "project_abs_error_over_sum": 0.0015053342534165908,
+      "live50_weight_mae": 0.0200313566,
+      "project_weight_mae": 0.000749416598
+    },
+    "2/127": {
+      "modes": 68864,
+      "live50_abs_error_over_sum": 0.4334932233288728,
+      "project_abs_error_over_sum": 0.0017064570464218243,
+      "live50_weight_mae": 0.0351611346,
+      "project_weight_mae": 0.000711950888
+    },
+    "3/0": {
+      "modes": 121840,
+      "live50_abs_error_over_sum": 0.005203841121085701,
+      "project_abs_error_over_sum": 0.005203841121085701,
+      "live50_weight_mae": 0.00171451223,
+      "project_weight_mae": 0.00171451223
+    },
+    "3/64": {
+      "modes": 139328,
+      "live50_abs_error_over_sum": 0.03263374862317266,
+      "project_abs_error_over_sum": 0.00617023026652549,
+      "live50_weight_mae": 0.0025869769,
+      "project_weight_mae": 0.00196498611
+    },
+    "3/96": {
+      "modes": 139328,
+      "live50_abs_error_over_sum": 0.17405709190461296,
+      "project_abs_error_over_sum": 0.0062641302550196214,
+      "live50_weight_mae": 0.0148992231,
+      "project_weight_mae": 0.00190263964
+    },
+    "3/127": {
+      "modes": 139328,
+      "live50_abs_error_over_sum": 0.284747627090109,
+      "project_abs_error_over_sum": 0.006450943995180625,
+      "live50_weight_mae": 0.0259624489,
+      "project_weight_mae": 0.00184020816
+    }
+  },
+  "soft_acoustics": {
+    "by_cc": {
+      "0": {
+        "windows": 1440,
+        "relative_delta": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "waveform_improved": 0,
+        "live50_waveform_error": [
+          0.0,
+          0.0001842,
+          0.0282924,
+          0.1875886,
+          0.4084794
+        ],
+        "project_waveform_error": [
+          0.0,
+          0.0001842,
+          0.0282924,
+          0.1875886,
+          0.4084794
+        ],
+        "live50_abs_hf_share_db": [
+          0.0,
+          1.6e-06,
+          0.053323,
+          1.5207169,
+          5.2037839
+        ],
+        "project_abs_hf_share_db": [
+          0.0,
+          1.6e-06,
+          0.053323,
+          1.5207169,
+          5.2037839
+        ],
+        "live50_abs_rms_db": [
+          0.0,
+          8.3e-06,
+          0.013084,
+          0.2551707,
+          0.7607651
+        ],
+        "project_abs_rms_db": [
+          0.0,
+          8.3e-06,
+          0.013084,
+          0.2551707,
+          0.7607651
+        ]
+      },
+      "64": {
+        "windows": 1440,
+        "relative_delta": [
+          0.0,
+          3e-07,
+          0.0002473,
+          0.0018987,
+          0.0036176
+        ],
+        "waveform_improved": 774,
+        "live50_waveform_error": [
+          0.0,
+          0.0001479,
+          0.0302014,
+          0.2055311,
+          0.4213342
+        ],
+        "project_waveform_error": [
+          0.0,
+          0.0001478,
+          0.0303528,
+          0.2053054,
+          0.4199276
+        ],
+        "live50_abs_hf_share_db": [
+          0.0,
+          1.1e-06,
+          0.0597181,
+          1.5924211,
+          6.2471102
+        ],
+        "project_abs_hf_share_db": [
+          0.0,
+          1.1e-06,
+          0.0596366,
+          1.6119957,
+          6.2313559
+        ],
+        "live50_abs_rms_db": [
+          0.0,
+          3.5e-06,
+          0.0144686,
+          0.2472856,
+          0.6281714
+        ],
+        "project_abs_rms_db": [
+          0.0,
+          3e-06,
+          0.0144011,
+          0.2562059,
+          0.6175622
+        ]
+      },
+      "96": {
+        "windows": 1440,
+        "relative_delta": [
+          0.0,
+          5e-07,
+          0.0016775,
+          0.0118175,
+          0.0234984
+        ],
+        "waveform_improved": 679,
+        "live50_waveform_error": [
+          0.0,
+          6.47e-05,
+          0.030498,
+          0.1995337,
+          0.4199287
+        ],
+        "project_waveform_error": [
+          0.0,
+          6.45e-05,
+          0.0301783,
+          0.2003809,
+          0.4126851
+        ],
+        "live50_abs_hf_share_db": [
+          0.0,
+          1.4e-06,
+          0.0690149,
+          1.5026403,
+          4.108583
+        ],
+        "project_abs_hf_share_db": [
+          0.0,
+          1.5e-06,
+          0.0690506,
+          1.558203,
+          4.1050828
+        ],
+        "live50_abs_rms_db": [
+          0.0,
+          2.5e-06,
+          0.012453,
+          0.2561278,
+          0.6574595
+        ],
+        "project_abs_rms_db": [
+          0.0,
+          3.2e-06,
+          0.0127559,
+          0.2709084,
+          0.7616508
+        ]
+      },
+      "127": {
+        "windows": 1440,
+        "relative_delta": [
+          0.0,
+          5e-07,
+          0.0030668,
+          0.0206581,
+          0.0372623
+        ],
+        "waveform_improved": 537,
+        "live50_waveform_error": [
+          0.0,
+          4.44e-05,
+          0.0278965,
+          0.1936139,
+          0.4056495
+        ],
+        "project_waveform_error": [
+          0.0,
+          4.43e-05,
+          0.0285306,
+          0.1948625,
+          0.3953595
+        ],
+        "live50_abs_hf_share_db": [
+          0.0,
+          2.1e-06,
+          0.0653597,
+          1.5082701,
+          4.0947845
+        ],
+        "project_abs_hf_share_db": [
+          0.0,
+          2.2e-06,
+          0.0736219,
+          1.5953488,
+          4.2567109
+        ],
+        "live50_abs_rms_db": [
+          0.0,
+          5.7e-06,
+          0.0115084,
+          0.2380822,
+          0.6787981
+        ],
+        "project_abs_rms_db": [
+          0.0,
+          6.4e-06,
+          0.0119521,
+          0.2932329,
+          0.8525322
+        ]
+      }
+    },
+    "by_window_start_with_soft": {
+      "0": {
+        "windows": 1080,
+        "relative_delta": [
+          0.0,
+          2e-07,
+          0.0004075,
+          0.0083307,
+          0.0173696
+        ],
+        "waveform_improved": 440,
+        "live50_waveform_error": [
+          0.0,
+          1.68e-05,
+          0.0143702,
+          0.0933107,
+          0.2272978
+        ],
+        "project_waveform_error": [
+          0.0,
+          1.69e-05,
+          0.0150397,
+          0.0924289,
+          0.227401
+        ],
+        "live50_abs_hf_share_db": [
+          0.0,
+          1.6e-06,
+          0.0480411,
+          0.8047817,
+          1.7157702
+        ],
+        "project_abs_hf_share_db": [
+          0.0,
+          1.9e-06,
+          0.0534546,
+          0.8637585,
+          1.884884
+        ],
+        "live50_abs_rms_db": [
+          0.0,
+          1.3e-06,
+          0.0079418,
+          0.158497,
+          0.4013383
+        ],
+        "project_abs_rms_db": [
+          0.0,
+          1.3e-06,
+          0.0078719,
+          0.1787427,
+          0.3963618
+        ]
+      },
+      "5": {
+        "windows": 1080,
+        "relative_delta": [
+          1e-07,
+          5e-07,
+          0.0009219,
+          0.0157126,
+          0.0324851
+        ],
+        "waveform_improved": 519,
+        "live50_waveform_error": [
+          2e-07,
+          7.48e-05,
+          0.0355016,
+          0.2131343,
+          0.3559532
+        ],
+        "project_waveform_error": [
+          2e-07,
+          7.52e-05,
+          0.0355415,
+          0.2157133,
+          0.3555441
+        ],
+        "live50_abs_hf_share_db": [
+          0.0,
+          1.2e-06,
+          0.0707373,
+          1.500292,
+          5.510801
+        ],
+        "project_abs_hf_share_db": [
+          0.0,
+          1e-06,
+          0.0684529,
+          1.5393115,
+          5.5014102
+        ],
+        "live50_abs_rms_db": [
+          0.0,
+          2.5e-06,
+          0.0165116,
+          0.2452698,
+          0.6415357
+        ],
+        "project_abs_rms_db": [
+          0.0,
+          2.1e-06,
+          0.018287,
+          0.2863432,
+          0.7847374
+        ]
+      },
+      "25": {
+        "windows": 1080,
+        "relative_delta": [
+          1e-07,
+          5e-07,
+          0.0011129,
+          0.0176302,
+          0.0371634
+        ],
+        "waveform_improved": 503,
+        "live50_waveform_error": [
+          2e-07,
+          0.0001059,
+          0.0356264,
+          0.2295005,
+          0.3643345
+        ],
+        "project_waveform_error": [
+          2e-07,
+          0.0001063,
+          0.0355999,
+          0.2306938,
+          0.3634764
+        ],
+        "live50_abs_hf_share_db": [
+          0.0,
+          1.1e-06,
+          0.0679301,
+          2.0499991,
+          6.2471102
+        ],
+        "project_abs_hf_share_db": [
+          0.0,
+          1.1e-06,
+          0.0664088,
+          2.1351975,
+          6.2313559
+        ],
+        "live50_abs_rms_db": [
+          0.0,
+          5.6e-06,
+          0.0170245,
+          0.2912784,
+          0.6473643
+        ],
+        "project_abs_rms_db": [
+          0.0,
+          6.4e-06,
+          0.0164606,
+          0.3357099,
+          0.8172769
+        ]
+      },
+      "80": {
+        "windows": 1080,
+        "relative_delta": [
+          1e-07,
+          5e-07,
+          0.0010407,
+          0.017538,
+          0.0372623
+        ],
+        "waveform_improved": 528,
+        "live50_waveform_error": [
+          3e-07,
+          0.0001077,
+          0.0331412,
+          0.2156722,
+          0.4213342
+        ],
+        "project_waveform_error": [
+          3e-07,
+          0.0001077,
+          0.0328389,
+          0.2185523,
+          0.4199276
+        ],
+        "live50_abs_hf_share_db": [
+          0.0,
+          2.6e-06,
+          0.0749848,
+          1.5981328,
+          4.0413978
+        ],
+        "project_abs_hf_share_db": [
+          0.0,
+          2.5e-06,
+          0.0801628,
+          1.6840177,
+          4.2567109
+        ],
+        "live50_abs_rms_db": [
+          0.0,
+          6.3e-06,
+          0.0121503,
+          0.2846549,
+          0.6787981
+        ],
+        "project_abs_rms_db": [
+          0.0,
+          7.2e-06,
+          0.0126636,
+          0.3339225,
+          0.8525322
+        ]
+      }
+    },
+    "keys": [
+      29,
+      31,
+      33,
+      35,
+      37,
+      39,
+      40,
+      41,
+      45,
+      50,
+      55,
+      60,
+      65,
+      70,
+      75,
+      80,
+      85,
+      88,
+      89,
+      90,
+      95,
+      100,
+      105,
+      108
+    ]
+  },
+  "soft_phase_error_power": {
+    "buckets": [
+      "prior_dominant",
+      "new_dominant",
+      "opposed",
+      "aligned",
+      "otherwise"
+    ],
+    "live50": [
+      0.2591982752,
+      0.1169961209,
+      0.5031793921,
+      0.008833227269,
+      1.28193191
+    ],
+    "project": [
+      0.2684747746,
+      0.1067876564,
+      0.4991256886,
+      0.00497424216,
+      1.253082896
+    ],
+    "notes": "S=2 or 3, full shift, 8 phases. Sum-squared residual to independent field at 50 ms, power varies across buckets."
+  },
+  "cpu_soft_pedal": {
+    "48000/32/2": {
+      "live50": [
+        711.932,
+        29.22,
+        1.0037
+      ],
+      "original": [
+        709.285,
+        39.014,
+        1.0
+      ],
+      "project": [
+        713.875,
+        31.162,
+        1.0292
+      ],
+      "shadow50": [
+        859.316,
+        49.902,
+        1.2525
+      ]
+    },
+    "48000/88/2": {
+      "live50": [
+        1640.985,
+        81.748,
+        1.0414
+      ],
+      "original": [
+        1540.666,
+        64.309,
+        1.0
+      ],
+      "project": [
+        1595.058,
+        78.234,
+        1.0381
+      ],
+      "shadow50": [
+        2037.585,
+        91.561,
+        1.316
+      ]
+    },
+    "96000/32/2": {
+      "live50": [
+        1392.987,
+        61.952,
+        0.9988
+      ],
+      "original": [
+        1392.033,
+        54.194,
+        1.0
+      ],
+      "project": [
+        1386.953,
+        55.788,
+        0.9975
+      ],
+      "shadow50": [
+        1747.108,
+        76.767,
+        1.2273
+      ]
+    },
+    "96000/88/2": {
+      "live50": [
+        3020.201,
+        96.221,
+        0.9775
+      ],
+      "original": [
+        3089.688,
+        164.475,
+        1.0
+      ],
+      "project": [
+        3119.486,
+        148.82,
+        1.0106
+      ],
+      "shadow50": [
+        4132.559,
+        194.274,
+        1.3362
+      ]
+    }
+  },
+  "project_probe": {
+    "source_sha256": "b3df1668f4ed65e06236780694317d45f60e86280606f53999ab6fb8e373bb96",
+    "header_sha256": "3a9d10034d4ed50f40896cf82f44283a25a7c44e0d83fb3d59d94337894945c0",
+    "phases": 16,
+    "rates": {
+      "48000": {
+        "normal": {
+          "n": 46592,
+          "miss": 0,
+          "first_positive_after_initial_frame": 7799,
+          "first_max_ms": 34.270833333333336,
+          "last_max_ms": 35.729166666666664,
+          "late_impulse_cases": 102,
+          "still_compressed": 0,
+          "still_ascending": 0,
+          "peak_force_N": 185.928207
+        },
+        "extended": {
+          "n": 46592,
+          "miss": 0,
+          "first_positive_after_initial_frame": 7799,
+          "first_max_ms": 34.270833333333336,
+          "last_max_ms": 35.729166666666664,
+          "late_impulse_cases": 102,
+          "still_compressed": 0,
+          "still_ascending": 0,
+          "peak_force_N": 185.928207
+        },
+        "comparison": {
+          "different_impulses": 0,
+          "maximum_absolute_delta_Ns": 0.0
+        }
+      }
+    },
+    "dense": {
+      "energy_ratio_above_one": 0,
+      "max_energy_ratio": 0.9834493579160057,
+      "n": 19296,
+      "no_impulse": 0,
+      "first_max_ms": 34.875,
+      "beyond_25ms": 194,
+      "beyond_candidate": 0,
+      "last_max_ms": 37.73242630385487
+    },
+    "bass": {
+      "n": 122880,
+      "no_impulse": 0,
+      "first_beyond_limit": 0,
+      "any_beyond_limit": 0,
+      "max_last_ms": 39.375
+    },
+    "soft_limit": {
+      "n": 135168,
+      "no_impulse": 0,
+      "first_beyond_limit": 0,
+      "any_beyond_limit": 0,
+      "max_last_ms": 39.25
+    }
+  },
+  "physics_probe": {
+    "source_sha256": "abcce8ec1fe39a5545edfbd0135ab699c1374bcdac67cfe6794d15ac5979f5c5",
+    "header_sha256": "3a9d10034d4ed50f40896cf82f44283a25a7c44e0d83fb3d59d94337894945c0",
+    "driver_sha256": "e2e17763e56df5cbfa277b31811f3cea45606d36e2ce548ad81e2262223343eb",
+    "force_precision_significant_digits": 9,
+    "reference_time_ms": 70,
+    "max_stress_time_ms": 100
+  },
+  "cpu_initial_unpinned": {
+    "colour": 111.7113,
+    "shadow": 112.9111,
+    "flight": 77.5747,
+    "memory": 89.3926,
+    "original": 85.5609
+  }
+}
