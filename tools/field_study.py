@@ -11,7 +11,6 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
-import sys
 
 import numpy as np
 from scipy.signal import butter, sosfiltfilt
@@ -169,10 +168,9 @@ def compare(ref, test):
     for j, name in enumerate(('attack', 'body', 'early', 'fall', 'late', 'tail', 'end')):
         if name != 'body':
             out[name] = test['envelope'][j]-ref['envelope'][j]
-        for key, x, y in [('erb', ref['fine'][j], test['fine'][j])]:
-            # Symmetric log spectral distance with common relative floor.
-            diff = np.maximum(-55., db(y))-np.maximum(-55., db(x))
-            out[name+'_'+key+'_mae'] = np.mean(abs(diff))
+        # Symmetric log spectral distance with common relative floor.
+        diff = np.maximum(-55., db(test['fine'][j]))-np.maximum(-55., db(ref['fine'][j]))
+        out[name+'_erb_mae'] = np.mean(abs(diff))
         if j in (0, 1, 4):
             out[name+'_centroid_oct'] = np.log2(max(test['center'][j], 1)/max(ref['center'][j], 1))
             out[name+'_mono'] = test['mono_loss'][j]-ref['mono_loss'][j]
