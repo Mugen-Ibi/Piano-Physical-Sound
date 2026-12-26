@@ -321,7 +321,7 @@ struct Piano::Model {
     Keybed bed;
     DamperReturn returns;
     std::array<Frame, 8> frame{};
-    std::array<Impact, 2> impact{};
+    std::array<Impact, 3> impact{};
     int impactFrames{};
     std::array<float, 88> releaseStrength{};
     std::array<Delay, 3> diffuse{};
@@ -377,6 +377,17 @@ struct Piano::Model {
         constexpr float weights[] = {.83f, .71f, .36f, .30f, .27f, .60f, .48f, .54f};
         for (int i = 0; i < 8; ++i)
             impact[i / 4].tune(i % 4, attackHz[i], weights[i], dt);
+        // Slow case response to the upper action. Paired rotations start
+        // in opposition so a blow adds no instantaneous pressure step.
+        auto caseMode = [&](int i, float f, float loss, float weight) {
+            const float side = -.47f * std::sin(.014f * f);
+            impact[2].ring.tune(i, f, dt, loss, weight, side);
+            impact[2].rise.tune(i, f, dt, 3 * loss, weight, side);
+        };
+        caseMode(0, 88, 16, 1);
+        caseMode(1, 146, 20, .84f);
+        caseMode(2, 340, 32, 1.5f);
+        caseMode(3, 565, 38, 1.35f);
     }
     void reset() {
         strings->reset();
@@ -593,8 +604,10 @@ void Piano::noteOn(int k, int v) {
                               (1 - .45f * ease((k - 98.f) / 9.f));
         m->impact[0].excite(0, k, impulse);
         m->impact[1].excite(4, k, impulse);
-        // More than 30 time constants after the most recent strike.
-        m->impactFrames = int(.36f / m->dt);
+        if (k > 87)
+            m->impact[2].excite(8, k, .0045f * speed * ease((k - 87.f) / 16.f));
+        // More than 30 time constants of the slowest mode.
+        m->impactFrames = int(2.f / m->dt);
     }
     int i = 0;
     for (auto &p : m->actionModes) {

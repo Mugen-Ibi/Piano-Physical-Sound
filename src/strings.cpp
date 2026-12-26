@@ -730,6 +730,11 @@ struct Key {
         float compaction = 1 + (.19f + .55f * (1 - treble)) * std::max(0.f, (u - .6f) * 2.5f);
         float middle = ease((midi - 31.f) / 9) * ease((63.f - midi) / 9);
         compaction *= 1 + .42f * middle * ease((u - .27f) / .35f);
+        // At low impact speeds the felt's softer outer layer carries more
+        // of the load. Freeze the effective stiffness during each collision.
+        // Taper across the heavy wound strings and the short treble felt.
+        const float surface = ease((midi - 26.f) / 16.f) * (1 - ease((midi - 65.f) / 19.f));
+        compaction *= 1 - .28f * surface * (1 - ease((vh - .75f) / 2.75f));
         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;
         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;
         contact = int(.025f / dt);
