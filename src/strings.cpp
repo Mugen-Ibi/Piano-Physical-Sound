@@ -16,6 +16,9 @@ inline V sub(V x, V y) {
 inline V mul(V x, V y) {
     return _mm256_mul_ps(x, y);
 }
+inline V divide(V x, V y) {
+    return _mm256_div_ps(x, y);
+}
 inline V clearMask(V x, V y) {
     return _mm256_andnot_ps(x, y);
 }
@@ -47,6 +50,9 @@ inline V sub(V x, V y) {
 }
 inline V mul(V x, V y) {
     return _mm_mul_ps(x, y);
+}
+inline V divide(V x, V y) {
+    return _mm_div_ps(x, y);
 }
 inline V clearMask(V x, V y) {
     return _mm_andnot_ps(x, y);
@@ -87,6 +93,8 @@ struct Group {
     V commonLoss, pickup, hPickup, side, felt;
     V impulse, shape, hProjection;
     V contactBand, basePickup, baseSide, baseHPickup, bridgeRatio;
+    V tint, startTint, residual;
+    V pulseX, pulseV;
 };
 
 // One-way axial response. Retain the sum frequencies of the geometric
@@ -252,6 +260,7 @@ std::array<float, 128> hammerSpeeds(int key) {
 
 struct Key {
     Axial axial;
+    float pendingAxial{};
     std::array<float, 128> speeds{};
     std::array<Group, 96 / lanes> g{};
     int count{}, strings{}, midi{};
@@ -628,17 +637,27 @@ struct Key {
         }
         fullCompliance = compliance;
     }
-    float transmission{}, targetTransmission{}, ramp{};
-    int blend{};
-    void updateTransmission() {
-        V scale = splat(transmission);
-        for (int i = 0; i < count; ++i) {
-            Group &z = g[i];
-            V gain = add(splat(1), mul(scale, z.contactBand));
-            z.pickup = mul(z.basePickup, gain);
-            z.hPickup = mul(z.baseHPickup, gain);
-            z.side = mul(z.baseSide, gain);
-        }
+    float targetTransmission{};
+    bool tracking{};
+    static V squaredAmplitude(V x, V v) {
+        return add(mul(x, x), mul(v, v));
+    }
+    // The unknown common factor |phi| / omega cancels per partial.
+    // The fundamental never changes colour, so omit the secondary F1.
+    V energy(const Group &z) const {
+        V n = squaredAmplitude(z.x[0], z.v[0]);
+        for (int j = 1; j < strings; ++j)
+            n = add(n, squaredAmplitude(z.x[j], z.v[j]));
+        V normal = mul(clearMask(splat(-0.f), z.shape), n);
+        V tangential = mul(clearMask(splat(-0.f), z.hProjection), squaredAmplitude(z.hx, z.hv));
+        return add(normal, tangential);
+    }
+    static void transmit(Group &z, V tint) {
+        z.tint = tint;
+        V gain = add(splat(1), mul(z.tint, z.contactBand));
+        z.pickup = mul(z.basePickup, gain);
+        z.hPickup = mul(z.baseHPickup, gain);
+        z.side = mul(z.baseSide, gain);
     }
     void reset() {
         for (auto &z : g) {
@@ -648,6 +667,8 @@ struct Key {
         }
         axial.clear();
         contact = life = 0;
+        pendingAxial = 0;
+        tracking = false;
         ax = av = bx = bv = 0;
         quiet = pedalLoss = slideLoss = liftFromKey = motion = 0;
         damperState->held = damperState->latched = false;
@@ -660,7 +681,7 @@ struct Key {
         const int slot = int(velocity);
         float speed = mix(speeds[slot], speeds[std::min(slot + 1, 127)], velocity - slot);
         vh = speed * (1 - mix(.12f, .24f, pressure) * soft);
-        axial.strike(midi, vh);
+        pendingAxial = midi < 44 ? vh : 0;
         damperState->held = true;
         liftFromKey = 1;
         // A grand's action shifts across the unison. Apply the same weights
@@ -701,17 +722,21 @@ struct Key {
         // damped treble courses. Leave soft transmission and F1 alone.
         exponent -= .65f * ease((midi - 71.f) / 7.f) * (1 - ease((midi - 88.f) / 5.f)) *
                     ease((velocity - 89.f) / 31.f);
-        targetTransmission = std::exp2(exponent - .65f * soft) - 1;
-        if (life) {
-            // A soft restrike cannot recolour all of a still-ringing forte.
-            float retained = unit(motion / (motion + vh * .15f));
-            targetTransmission = mix(targetTransmission, transmission, retained * retained);
-            blend = int((.003f + .009f * retained) / dt);
-            ramp = (targetTransmission - transmission) / blend;
-        } else {
-            blend = 0;
-            transmission = targetTransmission;
-            updateTransmission();
+        const float next = std::exp2(exponent - .65f * soft) - 1;
+        // A hammer still in flight cannot recolour a ringing wire.
+        // Once a mixed state exists, keep resolving it for later blows
+        // even if the nominal touch happens to repeat.
+        tracking = life && (tracking || targetTransmission != next);
+        targetTransmission = next;
+        for (int i = 0; i < count; ++i) {
+            Group &z = g[i];
+            if (tracking) {
+                z.startTint = z.tint;
+                z.residual = energy(z);
+                z.pulseX = z.pulseV = zero();
+            } else {
+                transmit(z, splat(targetTransmission));
+            }
         }
         for (int i = 0; i < count; ++i) {
             V q = mul(g[i].x[0], splat(contactWeight[0]));
@@ -737,11 +762,10 @@ struct Key {
         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);
         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;
         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;
-        // A bass string can outrun a slow hammer for most of a cycle.
-        // Allow a return and compression, retaining the free-flight exit.
-        contact = int(.025f / dt);
-        if (life)
-            contact = std::max(contact, int((1.f / fundamental(midi) + .008f) / dt));
+        // A receding bass string may outrun the hammer for nearly a cycle.
+        // Allow delayed contacts. The excursion bound still retires a
+        // retreating hammer as soon as no further impact is possible.
+        contact = int((life ? .050f : .025f) / dt);
         // Empirical extra loss at large hammer speeds, relaxing after the blow.
         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));
         extraLoss *= lossScale;
@@ -819,8 +843,15 @@ struct Key {
     }
     template <int S, bool impact, bool open = false> __forceinline float step(float damper, float &load) {
         const float push = impact ? hammer<S>() : 0.f;
-        if constexpr (impact)
+        if constexpr (impact) {
             load += push * contactGain;
+            // This extra strain belongs to the impact. A weak bass hammer
+            // may still be in flight while the previous note is ringing.
+            if (push > 0 && pendingAxial > 0) {
+                axial.strike(midi, pendingAxial);
+                pendingAxial = 0;
+            }
+        }
         V force = splat(push);
         V out = zero(), y = out, lateral = out, drive = out;
         V freeDecay = splat(1 - (damper - pedalLoss));
@@ -831,6 +862,24 @@ struct Key {
             V impulse = zero();
             if constexpr (impact)
                 impulse = mul(force, z.impulse);
+            if constexpr (impact) {
+                // A single collocated response per partial suffices over
+                // the short contact interval. Ignore unison detuning here.
+                if (tracking) {
+                    V v = add(z.pulseV, impulse);
+                    V x = add(mul(z.hc, z.pulseX), mul(z.hs, v));
+                    z.pulseV = sub(mul(z.hc, v), mul(z.hs, z.pulseX));
+                    z.pulseX = x;
+                    if (push > 0) {
+                        // Sum the squared contact weights. Una corda
+                        // redistributes the impulse unevenly across wires.
+                        V basis = add(mul(splat(projectionNorm), z.shape), z.hProjection);
+                        V e = mul(clearMask(splat(-0.f), basis), squaredAmplitude(x, z.pulseV));
+                        V weight = divide(e, add(splat(1.e-28f), add(e, z.residual)));
+                        transmit(z, add(z.startTint, mul(weight, sub(splat(targetTransmission), z.startTint))));
+                    }
+                }
+            }
             for (int j = 0; j < S; ++j) {
                 V x = z.x[j], v = z.v[j];
                 if constexpr (impact)
@@ -933,10 +982,6 @@ struct Key {
             slideLoss += (tangential - slideLoss) * (320 * dt);
             if (target == 0 && pedalLoss < 2.e-8f)
                 pedalLoss = slideLoss = 0;
-            if (blend > 0) {
-                transmission = --blend ? transmission + ramp : targetTransmission;
-                updateTransmission();
-            }
             float loss = pedalLoss + extraLoss;
             extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;
             float a = contact ? step<S, true>(loss, field.contact[i])
