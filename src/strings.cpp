@@ -258,6 +258,9 @@ struct Key {
     float dt{}, mass{}, hardness{}, power{}, dtInvMass{}, pan{}, dampRate{}, treble{}, hysteresis{}, contactGain{};
     // Broad, short-lived response near the first transverse mode.
     float ax{}, av{}, ac{}, as{}, attackPickup{}, extraLoss{}, stretchGain{};
+    // Inverse duration scale of the blow-dependent loss. Keep its
+    // integrated small-signal decrement while changing the time scale.
+    float lossScale{}, lossRetention{};
     float xh{}, vh{}, stiffnessN{}, compression{}, compliance{}, pedalLoss{}, quiet{}, across{};
     float bassShare{}, bridgeDrive{}, excursionScale{}, slideLoss{};
     float liftFromKey{}, fallStep{}, motion{}, normalCompliance[3]{}, contactWeight[3]{};
@@ -456,8 +459,17 @@ struct Key {
                 split -= (.43f + .26f * ease((k - 63.f) / 9.f)) * middleRegister;
             }
             float slowRate = curve(k, {.23f, .21f, .29f, .402f, .76f, .96f, 1.23f, 1.05f, 1.03f});
-            slowRate += .115f * midrange + .43f * highMode;
-            slowRate += .64f * shortWire + .47f * ease((k - 68.f) / 10.f) * (1 - ease((k - 80.f) / 6.f));
+            // Use a saturating frequency response for the extra tangential
+            // loading of short wires. Lower partials retain a weakly damped
+            // component, with the original loading recovered far above fc.
+            const float ratio = fn / 3000.f;
+            const float relief = shortWire / (1 + ratio * ratio);
+            if (n == 1) {
+                lossScale = 1 + 2.5f * relief;
+                lossRetention = 1 - .78f * dt * lossScale;
+            }
+            slowRate += .115f * midrange + .43f * highMode * (1 - relief);
+            slowRate += .64f * (shortWire - relief) + .47f * ease((k - 68.f) / 10.f) * (1 - ease((k - 80.f) / 6.f));
             if (n >= 3)
                 slowRate += .49f * middleRegister;
             if (n == 1) {
@@ -723,6 +735,7 @@ struct Key {
         contact = int(.025f / dt);
         // Empirical extra loss at large hammer speeds, relaxing after the blow.
         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));
+        extraLoss *= lossScale;
         life = int(25.f / dt);
         quiet = pedalLoss = slideLoss = 0;
         // The first non-zero force follows from the free-flight prediction.
@@ -916,7 +929,7 @@ struct Key {
                 updateTransmission();
             }
             float loss = pedalLoss + extraLoss;
-            extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * (1 - .78f * dt);
+            extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;
             float a = contact ? step<S, true>(loss, field.contact[i])
                               : (loss == 0 ? step<S, false, true>(0, field.contact[i])
                                            : step<S, false>(loss, field.contact[i]));
