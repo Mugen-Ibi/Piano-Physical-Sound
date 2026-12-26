@@ -1,0 +1,665 @@
+{
+ "archive": "285a34e6a75b5626d0748ad24558bd4bc350fd23b934180dc845088332f8b3aa",
+ "comparison": {
+  "positive": {
+   "both_right": 2
+  },
+  "target": {
+   "both_right": 11,
+   "same_position_A": 1
+  }
+ },
+ "sessions": [
+  {
+   "listener": "listener09",
+   "model": "gpt-6.3-astra",
+   "screen": {
+    "commitment": {
+     "design": "43783c283756909c6d8c10c6dca1945cfba706369e44703e9ed50313d8be6539",
+     "key": "2791434d7d54708e593bf1564a28a63995c408fe32f913d917dd7c4d94da4dab",
+     "mode": "screen",
+     "n": 4,
+     "questions": "0c4d3e404e55bd969682a9ace5a2d58c5993ecaa391efc0e6c74d2f29522daa9",
+     "run": "4d6a49cae1cca37e27c7d119e5d0d035",
+     "tool": "817e1299c10f9176eb216b282d1cff445e3638ed6534df20e88049b8f3959a3d"
+    },
+    "scores": {
+     "A_choices": 0,
+     "commitment_sha256": "14cf37306ad4542c2e0df87658575640c1a9bc28f84aaa9297133ec44c6f9f2f",
+     "decision": "screen_only",
+     "mode": "screen",
+     "observed": {
+      "accuracy": 1.0,
+      "hits": 4,
+      "n": 4
+     },
+     "responses_sha256": "c482c332faa545d55656eb3c68f71ff4b0c967563fd79498433172a72dc34a4c",
+     "run": "4d6a49cae1cca37e27c7d119e5d0d035",
+     "sessions": 1,
+     "strata": {
+      "count": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "modulation": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "noise": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "sweep": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      }
+     }
+    },
+    "trials": [
+     {
+      "audio_sha256": "e50bbfd35e74b393187527a82862e3d4252430ee21e030f390e0beec95d94de8",
+      "choice": "B",
+      "comment": "Aは2回、Bは4回の短い音が聞こえた。",
+      "correct": "B",
+      "kind": "screen",
+      "stratum": "count",
+      "trial": "001"
+     },
+     {
+      "audio_sha256": "c56530e5f66a21be3a219131b8fa6463255f4f9fa61905cebead9a9b9f6bec5b",
+      "choice": "B",
+      "comment": "Bでは伸びる音の強弱が規則的に波打った。",
+      "correct": "B",
+      "kind": "screen",
+      "stratum": "modulation",
+      "trial": "002"
+     },
+     {
+      "audio_sha256": "aa475544c58bc186c3889c0227f657bd4d510ee4c6509e294a4b63273bb38e8c",
+      "choice": "B",
+      "comment": "Bは低い音から滑らかに高い笛の音へ上がった。",
+      "correct": "B",
+      "kind": "screen",
+      "stratum": "sweep",
+      "trial": "003"
+     },
+     {
+      "audio_sha256": "63b7c5c3c8c719a3caa1fc3af8e055cd89b233a95745dd754c575e8d645e5c63",
+      "choice": "B",
+      "comment": "Bは音程の定まらないザーッという音だった。",
+      "correct": "B",
+      "kind": "screen",
+      "stratum": "noise",
+      "trial": "004"
+     }
+    ]
+   },
+   "task": {
+    "commitment": {
+     "design": "43783c283756909c6d8c10c6dca1945cfba706369e44703e9ed50313d8be6539",
+     "key": "26b52e55ce25d6c407f583cc0595036123ac63d378b92c1142501d2632212203",
+     "mode": "pilot",
+     "n": 14,
+     "run": "003e8cdfca566574fdbc833ebdf25549",
+     "tool": "817e1299c10f9176eb216b282d1cff445e3638ed6534df20e88049b8f3959a3d"
+    },
+    "scores": {
+     "A_choices": 5,
+     "commitment_sha256": "bfeea5e5f9d4611e2b1fefe7b95df773d73b848a9f6309a8c6f6dc04d922efe1",
+     "decision": "pilot_only",
+     "mode": "pilot",
+     "observed": {
+      "accuracy": 0.9166666666666666,
+      "hits": 11,
+      "n": 12
+     },
+     "positive": {
+      "accuracy": 1.0,
+      "hits": 2,
+      "n": 2
+     },
+     "responses_sha256": "9e140842faffb642e1ccecf1621f173d97cdc5463209d2e18e67b0a6c9454f25",
+     "run": "003e8cdfca566574fdbc833ebdf25549",
+     "sessions": 1,
+     "strata": {
+      "NO-high-up": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "NO-low-down": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "NO-mid-up": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "P-high-down": {
+       "accuracy": 0.0,
+       "hits": 0,
+       "n": 1
+      },
+      "P-low-down": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "P-mid-up": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "RE-high-down": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "RE-low-up": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "RE-mid-down": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "ST-high-up": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "ST-low-up": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "ST-mid-up": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      }
+     }
+    },
+    "trials": [
+     {
+      "audio_sha256": "46364f8a00e6c60faa8a9dc7f27c215f723feddfb8ea6538fb332afec2ccd1ee",
+      "choice": "A",
+      "comment": "Aの余韻は連続して揺らぎ、Bは細かく途切れた。",
+      "correct": "A",
+      "kind": "positive",
+      "stratum": "NO-mid-down",
+      "trial": "001",
+      "unit": "MAPS_ISOL_NO_F_S1_M69_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "0086425216098766f7d4506df82e5dc390382ee3b60ed9de59fa926a21649edd",
+      "choice": "A",
+      "comment": "Aは短く止まった後にも奥で響きが残った。",
+      "correct": "A",
+      "kind": "target",
+      "stratum": "ST-mid-up",
+      "trial": "002",
+      "unit": "MAPS_ISOL_ST_P_S0_M66_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "f095e2890ae4b2615fecea8f2dc1ba154ff1315034f94c5011d3de3d1858bcc9",
+      "choice": "B",
+      "comment": "Bは打音に硬い高音が混ざり、その後に丸い響きが残った。",
+      "correct": "B",
+      "kind": "target",
+      "stratum": "NO-mid-up",
+      "trial": "003",
+      "unit": "MAPS_ISOL_NO_M_S0_M63_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "f85a55225fa46731cd8bee3dfdf17e63201824447be4f3993bde946c3d7134b0",
+      "choice": "B",
+      "comment": "Bでは重い打鍵音の背後で高い金属音が重なって響いた。",
+      "correct": "B",
+      "kind": "target",
+      "stratum": "RE-high-down",
+      "trial": "004",
+      "unit": "MAPS_ISOL_RE_F_S1_M105_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "ce8c3ca69d67305e71f79221aca6901299f7d0e46c7db5b44e38e6be64cb69dc",
+      "choice": "B",
+      "comment": "Bは低音にざらつく弦の響きがあり、止まる際に小さな物音がした。",
+      "correct": "B",
+      "kind": "target",
+      "stratum": "P-low-down",
+      "trial": "005",
+      "unit": "MAPS_RAND_P2_M21-108_I60-68_S1_n40_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "906ddb7857a6e59895cd43ff8847771c330ac0cd5d24dbb8f22754690e92ab28",
+      "choice": "A",
+      "comment": "Aは和音が止んだ後も高い響きが滑らかに薄れた。",
+      "correct": "A",
+      "kind": "positive",
+      "stratum": "P-mid-up",
+      "trial": "006",
+      "unit": "MAPS_RAND_P5_M21-108_I60-68_S0_n33_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "b82106baa814c87b605bcc39264c411af06696ed2fd99f25881188a545fb4d1b",
+      "choice": "A",
+      "comment": "Aは和音の下に低い響きが広がり、高音だけが薄く残った。",
+      "correct": "B",
+      "kind": "target",
+      "stratum": "P-high-down",
+      "trial": "007",
+      "unit": "MAPS_RAND_P7_M36-95_I60-68_S1_n45_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "d455d3cf09dd2f6e428635aaeb3efff56e5862c4b901a8ca91dbce71b60dcb0f",
+      "choice": "B",
+      "comment": "Bは反復の合間に小さなコツッという音と響きの揺れが聞こえた。",
+      "correct": "B",
+      "kind": "target",
+      "stratum": "RE-mid-down",
+      "trial": "008",
+      "unit": "MAPS_ISOL_RE_P_S1_M57_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "16b80a06b597cacd41557a58700e6fcc8ed50216a988b2c101e0b922dcaba072",
+      "choice": "B",
+      "comment": "Bは太い低音の上で複数の倍音が細かくうなった。",
+      "correct": "B",
+      "kind": "target",
+      "stratum": "NO-low-down",
+      "trial": "009",
+      "unit": "MAPS_ISOL_NO_P_S1_M30_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "1673179aa9ca332c238e163232beade2b2b88771b00db436a9df9417baf89cae",
+      "choice": "B",
+      "comment": "Bは連打ごとに弦の明るい響きが少しずつ違って聞こえた。",
+      "correct": "B",
+      "kind": "target",
+      "stratum": "RE-low-up",
+      "trial": "010",
+      "unit": "MAPS_ISOL_RE_M_S0_M24_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "6b67b2e3dc3aec8e8906d016fa5d5dac3099b2007ff33376ed8a7a149b66dec8",
+      "choice": "B",
+      "comment": "Bは止音の際に鈍い音が混じり、細い高音が残った。",
+      "correct": "B",
+      "kind": "target",
+      "stratum": "ST-low-up",
+      "trial": "011",
+      "unit": "MAPS_ISOL_ST_F_S0_M33_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "b414326762db8ad568468a5606fb607c429ed3860a3ea2594368d508c32d627a",
+      "choice": "A",
+      "comment": "Aは和音が止んだ後に低くこもった反響が長く聞こえた。",
+      "correct": "A",
+      "kind": "target",
+      "stratum": "P-mid-up",
+      "trial": "012",
+      "unit": "MAPS_RAND_P7_M21-108_I32-96_S0_n18_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "83b9bd5f685d90725f252b8a199f40f3d45e60d9af58445aa6bd84a37ea87ffe",
+      "choice": "A",
+      "comment": "Aは高い音の余韻に細かな揺れと遠い反響があった。",
+      "correct": "A",
+      "kind": "target",
+      "stratum": "NO-high-up",
+      "trial": "013",
+      "unit": "MAPS_ISOL_NO_F_S0_M93_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "fcdb47aa3054a7b6fd03e8d07cca85bd4931e3bd70df83ca9b431b150bc2b71d",
+      "choice": "A",
+      "comment": "Aは打音の下に木のような鈍い音が重なり、高い音が伸びた。",
+      "correct": "A",
+      "kind": "target",
+      "stratum": "ST-high-up",
+      "trial": "014",
+      "unit": "MAPS_ISOL_ST_F_S0_M96_ENSTDkCl"
+     }
+    ]
+   }
+  },
+  {
+   "listener": "listener10",
+   "model": "gpt-6.3-astra",
+   "screen": {
+    "commitment": {
+     "design": "43783c283756909c6d8c10c6dca1945cfba706369e44703e9ed50313d8be6539",
+     "key": "35fba5e9cdaafe17b13165d33a3bd13cb4c0a5f8980abc1dd3530d946679fae7",
+     "mode": "screen",
+     "n": 4,
+     "questions": "dce1579da080861d27e9bfd3d93c56baa765f9372d09892f80d8b90961e54c17",
+     "run": "d2f9aba26980efe87f1cea1a1750d73b",
+     "tool": "817e1299c10f9176eb216b282d1cff445e3638ed6534df20e88049b8f3959a3d"
+    },
+    "scores": {
+     "A_choices": 3,
+     "commitment_sha256": "564af6abf7905fd11be7616746118735c8f8b5715a652aa53873646d16e73298",
+     "decision": "screen_only",
+     "mode": "screen",
+     "observed": {
+      "accuracy": 1.0,
+      "hits": 4,
+      "n": 4
+     },
+     "responses_sha256": "d172d000954757709efadd84441a4cde99fd413f5b18c9fcb8cfa604cded5d7e",
+     "run": "d2f9aba26980efe87f1cea1a1750d73b",
+     "sessions": 1,
+     "strata": {
+      "count": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "modulation": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "noise": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "sweep": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      }
+     }
+    },
+    "trials": [
+     {
+      "audio_sha256": "893b644b6351ea6c9f6556a4080750dc0143a9eba2c0033080c8e1643e4092e5",
+      "choice": "A",
+      "comment": "低い音から笛のような高音へ滑らかに上がった",
+      "correct": "A",
+      "kind": "screen",
+      "stratum": "sweep",
+      "trial": "001"
+     },
+     {
+      "audio_sha256": "05fe4ccc3ec2f8b1e556d8cd8c40274d7ab4822c0a3d15a972011f2e25b2a4be",
+      "choice": "A",
+      "comment": "同じ高さのまま音量に規則的な波があった",
+      "correct": "A",
+      "kind": "screen",
+      "stratum": "modulation",
+      "trial": "002"
+     },
+     {
+      "audio_sha256": "5d00bbb829286e413a5f4bd59dcb8dde4bb9698c298ae71e456c9f8840f275e1",
+      "choice": "A",
+      "comment": "音程の定まらないザーッという音が続いた",
+      "correct": "A",
+      "kind": "screen",
+      "stratum": "noise",
+      "trial": "003"
+     },
+     {
+      "audio_sha256": "5c6a5ff8926ea96c19e78b44c7575ab90a96efdd14d9a6e8bba02fa356b4497b",
+      "choice": "B",
+      "comment": "短い音が四つに分かれ、先の二つより多かった",
+      "correct": "B",
+      "kind": "screen",
+      "stratum": "count",
+      "trial": "004"
+     }
+    ]
+   },
+   "task": {
+    "commitment": {
+     "design": "43783c283756909c6d8c10c6dca1945cfba706369e44703e9ed50313d8be6539",
+     "key": "19a0d3c1b6592187c2d28829963b3d471e305181609bd3d97d0b64842f79586f",
+     "mode": "pilot",
+     "n": 14,
+     "run": "fe9f074c31ba8ebc6d25498b20531d9b",
+     "tool": "a6321f1af610d835c8e0b32551f07ef2abd8a75429aad8ea8ca2773f0a85f1c7"
+    },
+    "scores": {
+     "A_choices": 8,
+     "commitment_sha256": "4516c3ff9fe8f7a91ea91970fa8da304263cdde440bb454ccf74c259547e5a56",
+     "decision": "pilot_only",
+     "mode": "pilot",
+     "observed": {
+      "accuracy": 1.0,
+      "hits": 12,
+      "n": 12
+     },
+     "positive": {
+      "accuracy": 1.0,
+      "hits": 2,
+      "n": 2
+     },
+     "responses_sha256": "fbe696158da5d7d9f6671cec7bf456ca89d979b7dc39bd15607350efd93bbae9",
+     "run": "fe9f074c31ba8ebc6d25498b20531d9b",
+     "sessions": 1,
+     "strata": {
+      "NO-high-up": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "NO-low-down": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "NO-mid-up": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "P-high-down": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "P-low-down": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "P-mid-up": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "RE-high-down": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "RE-low-up": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "RE-mid-down": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "ST-high-up": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "ST-low-up": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      },
+      "ST-mid-up": {
+       "accuracy": 1.0,
+       "hits": 1,
+       "n": 1
+      }
+     }
+    },
+    "trials": [
+     {
+      "audio_sha256": "877e52c25267e56560900de64006fcd7be80cf51a5915fd2a9afb506100b9dd1",
+      "choice": "A",
+      "comment": "低い和音の打鍵ごとに硬い打音と弦の唸りが重なった",
+      "correct": "A",
+      "kind": "target",
+      "stratum": "RE-low-up",
+      "trial": "001",
+      "unit": "MAPS_ISOL_RE_M_S0_M24_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "fe893ed7b3e6387f9de9e80d11407033127497df67f4a17932be9437bfb64081",
+      "choice": "A",
+      "comment": "和音が止まった後にも細い金属的な響きが残った",
+      "correct": "A",
+      "kind": "target",
+      "stratum": "ST-low-up",
+      "trial": "002",
+      "unit": "MAPS_ISOL_ST_F_S0_M33_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "27b0521dca1add2a18dbf8b835c26e77e230d501b6641df8e484d7a613748e24",
+      "choice": "A",
+      "comment": "反復する音の隙間にかすかなコトッという音が混じった",
+      "correct": "A",
+      "kind": "target",
+      "stratum": "RE-mid-down",
+      "trial": "003",
+      "unit": "MAPS_ISOL_RE_P_S1_M57_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "49965eee6a9f968a8efb4477904640aad2cb74fcc0732294e4bba45fbf8d78b0",
+      "choice": "B",
+      "comment": "低音と高音が一緒に膨らんでから滑らかに引いた",
+      "correct": "B",
+      "kind": "positive",
+      "stratum": "P-mid-up",
+      "trial": "004",
+      "unit": "MAPS_RAND_P5_M21-108_I60-68_S0_n33_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "b855fb213c4a7327c57ef49676b86bc3e14030772c78928d20a8f15599cfeaca",
+      "choice": "A",
+      "comment": "低音の余韻の中で弦のざらついた唸りが揺れていた",
+      "correct": "A",
+      "kind": "target",
+      "stratum": "NO-low-down",
+      "trial": "005",
+      "unit": "MAPS_ISOL_NO_P_S1_M30_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "8081e6456686c75c6fdce21f863815ebd72ec7dbdc19dfffd900a3ad2c2403e5",
+      "choice": "A",
+      "comment": "高い打音の奥にシャーンという響きが重なり続けた",
+      "correct": "A",
+      "kind": "target",
+      "stratum": "RE-high-down",
+      "trial": "006",
+      "unit": "MAPS_ISOL_RE_F_S1_M105_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "f75b6b4e91ec6e24994006c2a68f2d6b960da758669d077017e8e191c41eee05",
+      "choice": "B",
+      "comment": "丸い打鍵の後に細く揺れる音が途切れず伸びた",
+      "correct": "B",
+      "kind": "positive",
+      "stratum": "NO-mid-down",
+      "trial": "007",
+      "unit": "MAPS_ISOL_NO_F_S1_M69_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "c1212a6ad39794b29c130c6d4b8e4b4cde5256f2dd8fb7f32b363ab458d75d3d",
+      "choice": "A",
+      "comment": "和音が止まる際に低い響きが先に消え、高い響きが薄く残った",
+      "correct": "A",
+      "kind": "target",
+      "stratum": "P-high-down",
+      "trial": "008",
+      "unit": "MAPS_RAND_P7_M36-95_I60-68_S1_n45_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "0044107bb2431f6e9da3bd164de03f5d561e783d636c386447e7801b349b4dea",
+      "choice": "A",
+      "comment": "伸びる音の上にかすかな金属音が揺れながら残った",
+      "correct": "A",
+      "kind": "target",
+      "stratum": "NO-mid-up",
+      "trial": "009",
+      "unit": "MAPS_ISOL_NO_M_S0_M63_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "68fda3d6f1cd739ce1c1178aeea7692bc97dfae50cc63cd800b0f0674cae7af8",
+      "choice": "B",
+      "comment": "硬い打音から高い弦の響きが少し揺れて長く伸びた",
+      "correct": "B",
+      "kind": "target",
+      "stratum": "ST-high-up",
+      "trial": "010",
+      "unit": "MAPS_ISOL_ST_F_S0_M96_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "2a2a362d973ba733cad57b965a1c9a20969323096fbe212538710a72971636a1",
+      "choice": "B",
+      "comment": "音の止まり際に小さな接触音と低い共鳴が聞こえた",
+      "correct": "B",
+      "kind": "target",
+      "stratum": "ST-mid-up",
+      "trial": "011",
+      "unit": "MAPS_ISOL_ST_P_S0_M66_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "295198ac6eb6cbf099419e0f911da490c0add133bbb9538be45dd78752973554",
+      "choice": "B",
+      "comment": "高音の立ち上がりに木のような打音が重なり、余韻が揺れた",
+      "correct": "B",
+      "kind": "target",
+      "stratum": "NO-high-up",
+      "trial": "012",
+      "unit": "MAPS_ISOL_NO_F_S0_M93_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "d10ef62c1bf3fdf7d91eea6a26c5fc259c8280168c338ef1bb3bf70a98bc3b59",
+      "choice": "A",
+      "comment": "低い和音に金属的な震えが混じり、止音後にも残響があった",
+      "correct": "A",
+      "kind": "target",
+      "stratum": "P-low-down",
+      "trial": "013",
+      "unit": "MAPS_RAND_P2_M21-108_I60-68_S1_n40_ENSTDkCl"
+     },
+     {
+      "audio_sha256": "f9fd432c3f20bbd105f26ac5f54fc8828d74c6381dceb2f95f9443f33ef02084",
+      "choice": "B",
+      "comment": "和音が短く止まる時に弦のびりつきが聞こえた",
+      "correct": "B",
+      "kind": "target",
+      "stratum": "P-mid-up",
+      "trial": "014",
+      "unit": "MAPS_RAND_P7_M21-108_I32-96_S0_n18_ENSTDkCl"
+     }
+    ]
+   }
+  }
+ ],
+ "stimulus": {
+  "analysis": "cf568f53d65885535f1386ad11e78b94c8ddc0fb2db78cb8f28a55c69a530485",
+  "baseline": "446427bb08ce2331e5382e39bee3c92b6ce3a25d50c6ca6bf040c9008e0f727a",
+  "engine": "e7d8255618e47df4720af1567c380bfbd62203829767905bb00651c8a861a236",
+  "generator": "a6321f1af610d835c8e0b32551f07ef2abd8a75429aad8ea8ca2773f0a85f1c7"
+ },
+ "type": "unregistered development pilot, shared filesystem, one session per batch"
+}

@@ -100,3 +100,5 @@ foreach ($s in 'dev','check') {
 `research.study run` と `research.compare`、`trim_metrics` は `--root "$r/runs"` を付けると原本の台帳から分けて同名で実行できる。試聴に用いた打鍵、2種類の強さ、同時打鍵とペダルを [trim_listen](../../research/experiments/trim_listen.py) に保存。再生成は `python -m research.experiments.trim_listen $v "$r/gesture"`。元の24 bit変換とディザーを適用し、冒頭4.8秒の48 kHzステレオを float の WAV に保存する。検算値には試聴時の再生音量を掛けない。
 
 Windows の同一経路で [25試行](../../measurements/rd07/r32-runs.json) を照合する場合は `python -m research.reproduce confirm measurements/rd07/r32-runs.json "$r/replica.json" --root "$r/runs"`。原本は5,685件分の WAV ハッシュを対象とする。同一打鍵を処置ごとに再利用しており、独立した試料数とは異なる。上記の [試聴区間](../../measurements/rd07/r32-gesture.json) は再実装後に再生成し、base と log の両ファイルを元の WAV とバイト照合済み。
+
+別の出力先に再生成した[再現記録](../../measurements/rd07/r32-replica.json)でも、25試行の5,685件すべてで各 WAV の SHA-256 が一致した。既に開発に使用した入力の再現であり、新しい楽器への汎化は未検証。[MAPS での予備聴取](listen-maps.md)では、R32 も実録との違いを聴き分けられる条件が多い。
