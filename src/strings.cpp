@@ -354,6 +354,7 @@ struct Key {
         const float upperTreble = transition * (1 - ease((k - 82.f) / 7.f));
         const float shoulderKeys = ease((k - 72.f) / 7.f) * (1 - ease((k - 86.f) / 7.f));
         const float winding = 1 - ease((k - 38.f) / 9.f);
+        const float longString = 1 - ease((k - 42.f) / 23.f);
         for (int n = 1; n <= 96; ++n) {
             float fn = partial(f, b, n);
             if (fn > std::min(.38f * rate, 16000.f))
@@ -429,6 +430,14 @@ struct Key {
             }
             if (n >= 3)
                 loss += .49f * middleRegister;
+            // A local high-frequency board mode loads less of the long
+            // bridge. Reduce the normal load and the frequency-dependent
+            // part of the tangential loss together. No change to F1.
+            const float ratioHi = fn / 2000.f;
+            const float local = ratioHi * ratioHi / (1 + ratioHi * ratioHi);
+            const float share = longString * local * ease((fn - 1350.f) / 1600.f);
+            const float transfer = 1 - .63f * share;
+            bridge *= transfer;
             if (strings == 1) {
                 loss += .55f * bridge;
                 bridge *= .45f;
@@ -493,7 +502,7 @@ struct Key {
             }
             float hr = std::exp(-dt * ((slowRate + .115f * waistLoss + .142f * centerLoss) *
                                            (1 - .12f * uppers - .20f * ring) +
-                                       .00029f * (fn - f)));
+                                       .00029f * (fn - f) * transfer));
             float hw = 2 * pi * (fn + split) * dt;
             lane(z.hc, i) = hr * std::cos(hw);
             lane(z.hs, i) = hr * std::sin(hw);
@@ -592,6 +601,9 @@ struct Key {
                 float color = 3.8f * bell(102.f, .266f) - 2.4f * bell(320.f, .59f);
                 lane(z.pickup, i) *= std::exp2(wound * color / 6.0206f);
             }
+            // Mix transferred and residual power before converting back
+            // to pressure. The power fraction is an empirical estimate.
+            lane(z.pickup, i) *= std::sqrt(1 + .77f * (transfer - 1));
             float pickup = lane(z.pickup, i);
             // The distributed plate replaces part of the local pickup. Undo
             // its smooth coloration and part of the upper-frequency rolloff
