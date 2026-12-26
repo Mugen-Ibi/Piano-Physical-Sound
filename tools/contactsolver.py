@@ -82,7 +82,7 @@ void record(Key &k, float push) {
     double f = push, d = k.compression, d0 = book.d0;
     if (!(f >= 0 && f <= 950 && std::isfinite(d)))
         std::abort();
-    double df = predicted - k.compliance * f;
+    double df = recordedPrediction - k.compliance * f;
     book.dxerr = std::max(book.dxerr, std::abs(df - d));
     if (push > 0 || std::max(d0, df) > 0) {
         double c = .5 * (df + d0);
@@ -139,7 +139,7 @@ void record(Key &k, float push) {
         if (book.trace)
             std::printf("%d,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%d,%d,%.17g,%.17g,%.17g,%."
                         "17g,%.17g,%.17g\n",
-                        book.n, d0, d, predicted, f, book.residual, book.w, u, energy, k.vh, iters, stalls,
+                        book.n, d0, d, recordedPrediction, f, book.residual, book.w, u, energy, k.vh, iters, stalls,
                         k.compliance, k.dt, k.stiffnessN, k.power, k.hysteresis, dragScale(k));
         book.prev = energy;
     }
@@ -571,11 +571,11 @@ def instrument(src, gradient=False):
 struct Key;
 void record(Key&, float);
 constexpr bool usingGradient = """ + ("true" if gradient else "false") + """;
-double predicted;
+double recordedPrediction;
 int iters, stalls;
 struct Key {""")
     prediction = "float freeCompression = xh + dt * vh - sum(projection) - (bc * bx + bs * bv) * bShape;"
-    insert(prediction, prediction + "\n        iters=stalls=0;\n        predicted=freeCompression;")
+    insert(prediction, prediction + "\n        iters=stalls=0;\n        recordedPrediction=freeCompression;")
     if '#include "numerics/contact.h"' in src:
         if gradient:
             raise ValueError("The discrete-gradient experiment requires its original R16 source")

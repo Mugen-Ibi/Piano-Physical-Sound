@@ -12,6 +12,9 @@ from integration import extra
 
 SEED = 3141
 N = 20
+# Archived 5ef0dfe. Its run writer and fields are identical. The original
+# reducer looked for "r31p" even when the right-hand group was named "copy".
+FIRST_CAPTURE = "c7bd8e9f59a1f1d78ed5daa3bd551d4bf557aa66c2d3aebf86a4ca12aa77918f"
 TESTS = (("sse2", "daily", "chord", 96000, 32, 88),
          ("sse2", "daily", "chord", 48000, 64, 64),
          ("avx2", "grid", "moving", 88200, 128, 8),
@@ -101,15 +104,18 @@ def summary(case, rows, names):
         counts = [trial[stats.RUN.index("misses")] for trial in groups[n]["trials"]]
         results[n] = dict(**report.compact(groups[n]), near_strike=near,
                           remaining=[t - x for t, x in zip(counts, near, strict=True)])
-    return dict(case=list(case), delta=flags, results=results, **extra({"results": groups}))
+    ordered = dict(zip(c.REVISIONS, (groups[n] for n in names), strict=True))
+    return dict(case=list(case), delta=flags, results=results, **extra({"results": ordered}))
 
 
 def replay(src, out):
     plan = json.loads((src / "plan.json").read_bytes())
     end = json.loads((src / "done.json").read_bytes())
+    current = sources()
+    previous = {**current, "guard.py": FIRST_CAPTURE}
     require(end["files"] == c.checksums(src) and plan["seed"] == SEED and plan["pairs"] == N and
             plan["jobs"] == list(schedule()) and plan["input"] == [sha(v) for v in inputs()] and
-            plan["scripts"] == sources() and plan["alias"] == {c.ALIAS: c.CONTROL} and
+            plan["scripts"] in (current, previous) and plan["alias"] == {c.ALIAS: c.CONTROL} and
             {n: v["revision"] for n, v in plan["builds"].items()} == c.REVISIONS, "Batch changed")
     tests = list(workload())
     groups = defaultdict(lambda: defaultdict(list))
@@ -133,7 +139,7 @@ def replay(src, out):
                     **summary(tests[i][1], rows, (c.CONTROL, b))) for (i, b), rows in sorted(groups.items())]
     hz, compiler = clocks.pop()
     plan.pop("jobs")
-    save(out, dict(plan=plan, capture=end, hz=hz, msvc=compiler, records=records, **header()))
+    save(out, dict(plan=plan, capture=end, reducer=current, hz=hz, msvc=compiler, records=records, **header()))
 
 
 if __name__ == "__main__":
