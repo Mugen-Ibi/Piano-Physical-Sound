@@ -27,3 +27,15 @@ python tools/field_compare.py out/rd07/b2-before out/rd07/b2-f1 --out out/rd07/b
 ~~~
 
 同じ手順で新候補の実行ファイルと保存先を指定し、3本すべてを比較する。初回のダウンロード時に gateway timeout が出た場合、範囲を分割して個別に長さと HTTP Content-Range を確認し、元の領域を復元する。別のアーカイブと同じキャッシュを共有しない。
+
+## 不安定な回線での再開
+
+32 MiB 区間の途中で切れた場合に限らず、[ブロック取得器](../../research/datasets/bivib_blocks.py)を利用できる。固定した資料の未取得範囲だけを列挙し、8 MiB 以下の応答について HTTP の範囲・長さとファイルサイズを確かめる。部分ファイルは位置・長さ・SHA-256 つきで保存し、再開時に照合する。断片を連結した区間だけを従来のキャッシュ名に移す。短い応答、異なる範囲、手元のキャッシュ破損は正常完了に数えない。ローカルのハッシュは配布元の同一性を保証しない。
+
+~~~powershell
+$bp = 'build-rd-ref/env/Scripts/python.exe'
+& $bp -B -m research.datasets.bivib_blocks --instrument upright
+& $bp -B -u -m research.datasets.bivib_blocks --instrument upright --fetch --seconds 10800 --pause out/rd07/fill-new.pause
+~~~
+
+停止用ファイルがあれば次の区間取得前に戻る。過去のログや停止ファイルは消さず、再開時には新しい名前を使う。完了後は従来の取得器で一覧・CRCを確認する。ここまでは転送と検証のみで音響評価は開始しない。
