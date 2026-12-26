@@ -53,7 +53,11 @@ struct Room {
     std::array<Delay, 8> paths, hall;
     std::array<Delay, 4> scatter;
     std::array<float, 8> wall{};
-    float lowMid{}, lowSide{}, corner{};
+    float lowMid{}, lowSide{}, corner{}, edge{};
+    struct Reflection {
+        float first{}, second{}, nearLow{};
+    };
+    Reflection left{}, right{};
 
     explicit Room(int rate) {
         // Keep the short paths' low-frequency group delays in seconds.
@@ -81,6 +85,8 @@ struct Room {
             scatter[i++].tune(n, rate);
         const float t = std::tan(std::numbers::pi_v<float> * 460.f / rate);
         corner = t / (1 + t);
+        const float u = std::tan(std::numbers::pi_v<float> * 1200.f / rate);
+        edge = u / (1 + u);
     }
     void reset() {
         for (auto &d : paths)
@@ -90,19 +96,20 @@ struct Room {
         for (auto &d : scatter)
             d.reset();
         lowMid = lowSide = 0;
+        left = right = {};
     }
     static void butterfly(float &a, float &b) {
         const float x = a;
         a = x + b;
         b = x - b;
     }
-    float bass(float x, float &state) const {
-        const float v = (x - state) * corner;
+    static float lowpass(float x, float coefficient, float &state) {
+        const float v = (x - state) * coefficient;
         const float y = v + state;
         state = v + y;
         return y;
     }
-    void late(float &l, float &r, float amount, const float *input) {
+    void late(float &l, float &r, const float *input) {
         float b[8];
         for (int i = 0; i < 8; ++i)
             b[i] = hall[i].read() * wall[i];
@@ -124,12 +131,25 @@ struct Room {
             hall[i].write(input[i] + norm * b[(i + 5) % 8]);
 
         // Colour and diffuse only the readout, outside the feedback loop.
-        m = .89f * m + .14f * bass(m, lowMid);
-        s = .91f * s + .18f * bass(s, lowSide);
+        m = .89f * m + .14f * lowpass(m, corner, lowMid);
+        s = .91f * s + .18f * lowpass(s, corner, lowSide);
         m = scatter[1].scatter(scatter[0].scatter(m, .58f), -.63f);
         s = scatter[3].scatter(scatter[2].scatter(s, -.57f), .66f);
-        l += .085f * amount * (m + s);
-        r += .085f * amount * (m - s);
+        l = .085f * (m + s);
+        r = .085f * (m - s);
+    }
+    void reflect(float &out, Reflection &state, float early, float diffuse, float amount) const {
+        // At the instrument a little scattered treble persists after the
+        // short paths decay. Reduce the same band in the early reflections.
+        // At the hall position retain the full, unfiltered late field.
+        const float depth = std::max(0.f, amount - 1);
+        const float close = 1 - depth;
+        const float wet = std::min(1.f, amount);
+        float high = diffuse - lowpass(diffuse, edge, state.first);
+        high -= lowpass(high, edge, state.second);
+        out += depth * diffuse + .20f * (wet * close) * high;
+        const float low = lowpass(early, edge, state.nearLow);
+        out += (wet + .08f * depth) * (early + close * ((.90f - 1) * early + .10f * low));
     }
     void process(float &l, float &r, float amount) {
         float a[8], sumAll = 0;
@@ -140,14 +160,13 @@ struct Room {
         for (int i = 0; i < 8; ++i)
             paths[i].write(((i & 1) ? r : l) * ((i & 2) ? 1.f : -1.f) + .753f * (.25f * sumAll - a[i]));
 
-        // Retain the calibrated close sound up to 100%. Above that the
-        // control mainly increases the long, diffuse return. Keep its
-        // history running so a live change also affects already held notes.
-        const float depth = std::max(0.f, amount - 1);
-        late(l, r, depth, a);
-        const float send = 1.30f * (std::min(1.f, amount) + .08f * depth);
-        l += send * .086f * (a[0] + a[3] - a[5] + a[6]);
-        r += send * .086f * (a[1] - a[2] + a[4] + a[7]);
+        // The control is entirely downstream of the filters. Its setting
+        // never alters their history, even while the room is bypassed.
+        float dl, dr;
+        late(dl, dr, a);
+        constexpr float send = 1.30f * .086f;
+        reflect(l, left, send * (a[0] + a[3] - a[5] + a[6]), dl, amount);
+        reflect(r, right, send * (a[1] - a[2] + a[4] + a[7]), dr, amount);
     }
 };
 } // namespace piano::physics

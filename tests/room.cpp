@@ -25,6 +25,21 @@ std::vector<Stereo> impulse(Room &room, int rate, int percent) {
 
 void check(int rate) {
     Room room(rate);
+    // Toggling the control must never change the room's hidden state.
+    // Check the live value against a second room with different history.
+    Room other(rate);
+    for (int i = 0; i < rate; ++i) {
+        const float dryL = i % 113 == 0 ? 1.f : 0.f;
+        const float dryR = i % 79 == 0 ? -.4f : 0.f;
+        float l = dryL, r = dryR, refL = l, refR = r;
+        const float wet = (i % 201) * .01f;
+        room.process(l, r, wet);
+        other.process(refL, refR, i % 7 == 0 ? wet : 2.f - wet);
+        if (i % 7 == 0 && (l != refL || r != refR))
+            throw std::runtime_error("room control changes signal history");
+        if (wet == 0 && (l != dryL || r != dryR))
+            throw std::runtime_error("bypass leaks the filter tail");
+    }
     for (int percent : {0, 100, 150, 200}) {
         auto x = impulse(room, rate, percent);
         if (x != impulse(room, rate, percent))

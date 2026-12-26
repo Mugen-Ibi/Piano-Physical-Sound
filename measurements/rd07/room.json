@@ -1,0 +1,6297 @@
+{
+  "base": "1a18877",
+  "selected": "a14",
+  "summary": "MAE. floor and outside in 40-4800 Hz: [count, pooled MAE dB, bias dB] where real >= preroll+10dB. Test pairs are [exit code, max jump (stereo) or 0].",
+  "windows_ms": [
+    [
+      0,
+      40
+    ],
+    [
+      40,
+      140
+    ],
+    [
+      160,
+      360
+    ],
+    [
+      400,
+      700
+    ],
+    [
+      800,
+      1200
+    ],
+    [
+      1400,
+      1800
+    ],
+    [
+      2000,
+      2400
+    ]
+  ],
+  "patch": {
+    "broad": "--- a/src/room.h\n+++ b/src/room.h\n@@ -55,13 +55,39 @@\n     std::array<float, 8> wall{};\n     float lowMid{}, lowSide{}, corner{};\n \n+    float wallNear[8]{}, strength{}, tail{}, scatterMix{}, tilt{}, aperture{};\n+    float parameter(const char *key, float fallback) {\n+        char a[48]{};\n+        size_t used=0;\n+        getenv_s(&used,a,48,key);\n+        return used ? std::strtof(a,nullptr) : fallback;\n+    }\n     explicit Room(int rate) {\n+        const float rt = parameter(\"C_RT\",0);\n+        const float ratio = parameter(\"C_RATIO\",.8f);\n+        strength=parameter(\"C_GAIN\",1);\n+        tail=parameter(\"C_TAIL\",0);\n+        scatterMix=parameter(\"C_MIX\",0);\n+        tilt=parameter(\"C_TILT\",0);\n+        aperture=parameter(\"C_SIDE\",1);\n+        int idx=0;\n+        for(int n : {821, 1026, 1282, 1537, 1794, 2004, 2286, 2549}) {\n+            const double t=n/48000.;\n+            wallNear[idx++] = rt>0 ? float(std::exp(-std::log(1000.)*t/rt)) : .753f;\n+        }\n         // Keep the short paths' low-frequency group delays in seconds.\n         int i = 0;\n         for (auto &d : paths)\n             d.alpha = .58f / (.58f + .42f * rate / 48000.f);\n         for (int n : {821, 1026, 1282, 1537, 1794, 2004, 2286, 2549})\n-            paths[i++].tune(n, rate);\n+        {\n+            if(rt>0) {\n+                double arg=2*std::log(1000.)*n/48000.*(1/ratio-1)/rt;\n+                double omega4=2*std::numbers::pi*4000/rate;\n+                paths[i].alpha=float(2/(1+std::sqrt(1+2*std::expm1(arg)/(1-std::cos(omega4)))));\n+            }\n+            paths[i++].tune(n,rate);\n+        }\n \n         // Frequency-dependent wall absorption. Match the loop loss per\n         // second at DC and 4 kHz, even for unequal delays and device rates.\n@@ -124,8 +150,8 @@\n             hall[i].write(input[i] + norm * b[(i + 5) % 8]);\n \n         // Colour and diffuse only the readout, outside the feedback loop.\n-        m = .89f * m + .14f * bass(m, lowMid);\n-        s = .91f * s + .18f * bass(s, lowSide);\n+        m = .89f * m + (.14f - tilt) * bass(m, lowMid);\n+        s = .91f * s + (.18f - tilt) * bass(s, lowSide);\n         m = scatter[1].scatter(scatter[0].scatter(m, .58f), -.63f);\n         s = scatter[3].scatter(scatter[2].scatter(s, -.57f), .66f);\n         l += .085f * amount * (m + s);\n@@ -138,16 +164,18 @@\n             sumAll += a[i];\n         }\n         for (int i = 0; i < 8; ++i)\n-            paths[i].write(((i & 1) ? r : l) * ((i & 2) ? 1.f : -1.f) + .753f * (.25f * sumAll - a[i]));\n+            paths[i].write(((i & 1) ? r : l) * ((i & 2) ? 1.f : -1.f) + wallNear[i] * (.25f * sumAll - a[(i+int(scatterMix))%8]));\n \n         // Retain the calibrated close sound up to 100%. Above that the\n         // control mainly increases the long, diffuse return. Keep its\n         // history running so a live change also affects already held notes.\n         const float depth = std::max(0.f, amount - 1);\n-        late(l, r, depth, a);\n-        const float send = 1.30f * (std::min(1.f, amount) + .08f * depth);\n-        l += send * .086f * (a[0] + a[3] - a[5] + a[6]);\n-        r += send * .086f * (a[1] - a[2] + a[4] + a[7]);\n+        late(l, r, depth + tail * std::min(1.f, amount) * std::max(0.f, 1-2*depth), a);\n+        const float send = 1.30f * (strength * std::min(1.f, amount) + (1.08f-strength) * depth);\n+        const float p=send * .086f * (a[0] + a[3] - a[5] + a[6]);\n+        const float q=send * .086f * (a[1] - a[2] + a[4] + a[7]);\n+        l += p + (.5f*aperture-.5f)*(p-q);\n+        r += q - (.5f*aperture-.5f)*(p-q);\n     }\n };\n } // namespace piano::physics\n",
+    "filtered": "--- a/src/room.h\n+++ b/src/room.h\n@@ -55,7 +55,24 @@\n     std::array<float, 8> wall{};\n     float lowMid{}, lowSide{}, corner{};\n \n+    float eq{}, tilt{}, strength{}, aperture{}, amount{}, early{};\n+    float bassA{}, bassB{}, midA{}, midB{}, eqL{}, eqR{}, filter{}, shelf{};\n+    float parameter(const char *key, float fallback) {\n+        char a[48]{};\n+        size_t used=0;\n+        getenv_s(&used,a,48,key);\n+        return used ? std::strtof(a,nullptr) : fallback;\n+    }\n     explicit Room(int rate) {\n+        float fc = parameter(\"C_RT\",850);\n+        const float tFreq = std::tan(std::numbers::pi_v<float> * fc / rate);\n+        filter=tFreq/(1+tFreq);\n+        tilt=parameter(\"C_RATIO\",1);\n+        strength=parameter(\"C_GAIN\",1);\n+        amount=parameter(\"C_TAIL\",0);\n+        early=parameter(\"C_MIX\",0);\n+        aperture=parameter(\"C_SIDE\",1);\n+        shelf=parameter(\"C_TILT\",0);\n         // Keep the short paths' low-frequency group delays in seconds.\n         int i = 0;\n         for (auto &d : paths)\n@@ -90,6 +107,7 @@\n         for (auto &d : scatter)\n             d.reset();\n         lowMid = lowSide = 0;\n+        bassA=bassB=midA=midB=eqL=eqR=0;\n     }\n     static void butterfly(float &a, float &b) {\n         const float x = a;\n@@ -144,10 +162,29 @@\n         // control mainly increases the long, diffuse return. Keep its\n         // history running so a live change also affects already held notes.\n         const float depth = std::max(0.f, amount - 1);\n-        late(l, r, depth, a);\n+        float m=0,s=0;\n+        late(m,s,1,a);\n+        auto low=[this](float x,float& y) {\n+            float v=(x-y)*filter;\n+            float w=y+v;\n+            y=w+v;\n+            return w;\n+        };\n+        const float local=std::max(0.f,1-depth);\n+        const float nearWet = std::min(1.f,amount)*local;\n+        const float diff = this->amount * nearWet;\n+        auto hp2=[&](float y,float& u,float& v) {\n+            y-=tilt*low(y,u);\n+            return y-tilt*low(y,v);\n+        };\n+        l+=depth*m+diff*hp2(m,bassA,bassB);\n+        r+=depth*s+diff*hp2(s,midA,midB);\n         const float send = 1.30f * (std::min(1.f, amount) + .08f * depth);\n-        l += send * .086f * (a[0] + a[3] - a[5] + a[6]);\n-        r += send * .086f * (a[1] - a[2] + a[4] + a[7]);\n+        const float p=send * .086f * (a[0] + a[3] - a[5] + a[6]);\n+        const float q=send * .086f * (a[1] - a[2] + a[4] + a[7]);\n+        const float width=(p-q)*.5f*(aperture-1);\n+        l+=p+local*((strength-1)*p+shelf*low(p,eqL)+width);\n+        r+=q+local*((strength-1)*q+shelf*low(q,eqR)-width);\n     }\n };\n } // namespace piano::physics\n"
+  },
+  "baseline": {
+    "dev": {
+      "engine": "2d95eb9dfd23265b8546d4d783289ef4dd73e39d26d62aacb3db175963eed544",
+      "wav_digest": "5ec6d3d78a5dcf54915dab7c15972e684ab3bf71ec3e3419048f7926bd064bed",
+      "errors": {
+        "Iowa": {
+          "beat": 0.70195,
+          "balance_motion": 1.13539,
+          "mono_motion": 0.61784,
+          "attack": 1.60361,
+          "early": 2.40809,
+          "late": 2.63331,
+          "end": 5.81245,
+          "body_high": 8.52474,
+          "mean_erb_mae": 5.96304,
+          "band_mae": 5.53463,
+          "width_mae": 5.75553,
+          "balance_mae": 6.34828,
+          "floor": [
+            [
+              141,
+              6.19881,
+              0.41597
+            ],
+            [
+              119,
+              5.16769,
+              0.63826
+            ],
+            [
+              64,
+              5.1265,
+              1.87218
+            ],
+            [
+              21,
+              14.36057,
+              -14.29896
+            ],
+            [
+              13,
+              42.77536,
+              -42.77536
+            ],
+            [
+              8,
+              50.26534,
+              -50.26534
+            ],
+            [
+              3,
+              47.17617,
+              -47.17617
+            ]
+          ],
+          "outside": [
+            [
+              81,
+              5.69045,
+              -1.08642
+            ],
+            [
+              92,
+              5.2608,
+              -0.22797
+            ],
+            [
+              73,
+              6.66528,
+              3.98384
+            ],
+            [
+              44,
+              8.95063,
+              -5.16008
+            ],
+            [
+              32,
+              18.8969,
+              -17.8021
+            ],
+            [
+              21,
+              27.10707,
+              -25.56238
+            ],
+            [
+              14,
+              25.69731,
+              -23.01206
+            ]
+          ]
+        },
+        "Plath": {
+          "beat": 0.60323,
+          "balance_motion": 1.03846,
+          "mono_motion": 0.53763,
+          "attack": 1.37448,
+          "early": 1.51682,
+          "late": 2.51217,
+          "end": 5.50334,
+          "body_high": 2.50211,
+          "mean_erb_mae": 4.79113,
+          "band_mae": 5.01542,
+          "width_mae": 3.10962,
+          "balance_mae": 4.42585,
+          "floor": [
+            [
+              236,
+              4.94206,
+              -3.64098
+            ],
+            [
+              236,
+              5.42759,
+              3.02768
+            ],
+            [
+              111,
+              9.82594,
+              4.91317
+            ],
+            [
+              18,
+              8.68298,
+              -8.52569
+            ],
+            [
+              13,
+              29.15888,
+              -29.15888
+            ],
+            [
+              7,
+              33.88559,
+              -33.88559
+            ],
+            [
+              4,
+              28.18246,
+              -28.18246
+            ]
+          ],
+          "outside": [
+            [
+              129,
+              5.04169,
+              -2.61766
+            ],
+            [
+              165,
+              5.54294,
+              4.01769
+            ],
+            [
+              178,
+              7.94591,
+              4.41949
+            ],
+            [
+              98,
+              6.76696,
+              -0.61185
+            ],
+            [
+              39,
+              15.74723,
+              -14.58683
+            ],
+            [
+              19,
+              18.654,
+              -18.654
+            ],
+            [
+              12,
+              15.4302,
+              -14.30009
+            ]
+          ]
+        }
+      }
+    },
+    "check": {
+      "engine": "2d95eb9dfd23265b8546d4d783289ef4dd73e39d26d62aacb3db175963eed544",
+      "wav_digest": "8cd9e89dfea0a250f40137b8b89ea4cc4e41eb4151f6b9cd41f9785fce2ce664",
+      "errors": {
+        "C5": {
+          "beat": 0.6822,
+          "balance_motion": 0.79262,
+          "mono_motion": 0.54111,
+          "attack": 1.23578,
+          "early": 1.20516,
+          "late": 4.18798,
+          "end": 4.00929,
+          "body_high": 5.71225,
+          "mean_erb_mae": 4.47503,
+          "band_mae": 5.65575,
+          "width_mae": 4.87424,
+          "balance_mae": 4.79333,
+          "floor": [
+            [
+              0,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null
+            ]
+          ],
+          "outside": [
+            [
+              0,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null
+            ],
+            [
+              0,
+              null,
+              null
+            ]
+          ]
+        },
+        "Iowa": {
+          "beat": 0.80089,
+          "balance_motion": 1.05606,
+          "mono_motion": 0.91896,
+          "attack": 1.93797,
+          "early": 2.76874,
+          "late": 4.05754,
+          "end": 6.56479,
+          "body_high": 8.03293,
+          "mean_erb_mae": 6.3086,
+          "band_mae": 6.56918,
+          "width_mae": 4.89822,
+          "balance_mae": 5.80336,
+          "floor": [
+            [
+              465,
+              5.93685,
+              0.51093
+            ],
+            [
+              396,
+              5.51461,
+              1.39444
+            ],
+            [
+              185,
+              6.14085,
+              4.02835
+            ],
+            [
+              41,
+              11.96762,
+              -11.83215
+            ],
+            [
+              29,
+              40.49948,
+              -40.49948
+            ],
+            [
+              15,
+              53.25143,
+              -53.25143
+            ],
+            [
+              6,
+              49.97768,
+              -49.97768
+            ]
+          ],
+          "outside": [
+            [
+              319,
+              5.45074,
+              -0.93836
+            ],
+            [
+              366,
+              5.36051,
+              0.54029
+            ],
+            [
+              276,
+              7.69853,
+              4.74787
+            ],
+            [
+              157,
+              7.8648,
+              -1.82624
+            ],
+            [
+              104,
+              16.0443,
+              -13.6789
+            ],
+            [
+              69,
+              24.0385,
+              -23.18767
+            ],
+            [
+              33,
+              24.55019,
+              -24.14015
+            ]
+          ]
+        },
+        "Plath": {
+          "beat": 0.58762,
+          "balance_motion": 0.6708,
+          "mono_motion": 0.65681,
+          "attack": 1.46232,
+          "early": 1.70834,
+          "late": 3.83969,
+          "end": 5.89101,
+          "body_high": 2.59597,
+          "mean_erb_mae": 4.961,
+          "band_mae": 5.26348,
+          "width_mae": 3.00646,
+          "balance_mae": 4.16505,
+          "floor": [
+            [
+              116,
+              5.27747,
+              -3.65203
+            ],
+            [
+              114,
+              5.42755,
+              2.87127
+            ],
+            [
+              48,
+              9.87746,
+              5.1575
+            ],
+            [
+              11,
+              7.25552,
+              -7.00248
+            ],
+            [
+              7,
+              30.4587,
+              -30.4587
+            ],
+            [
+              3,
+              32.38229,
+              -32.38229
+            ],
+            [
+              2,
+              41.64456,
+              -41.64456
+            ]
+          ],
+          "outside": [
+            [
+              62,
+              5.08857,
+              -3.08482
+            ],
+            [
+              80,
+              5.33296,
+              3.81056
+            ],
+            [
+              88,
+              7.63966,
+              4.6848
+            ],
+            [
+              48,
+              7.26965,
+              -0.56334
+            ],
+            [
+              17,
+              13.84747,
+              -11.58255
+            ],
+            [
+              7,
+              17.90801,
+              -17.90801
+            ],
+            [
+              6,
+              28.64728,
+              -28.64728
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "trials": {
+    "match": {
+      "mode": "broad",
+      "env": {},
+      "dev": {
+        "engine": "8a3368b1c1713b44b32243adc1f532a9183a37608460c4c0a1a59fd12430abae",
+        "wav_digest": "5ec6d3d78a5dcf54915dab7c15972e684ab3bf71ec3e3419048f7926bd064bed",
+        "errors": {
+          "Iowa": {
+            "beat": 0.70195,
+            "balance_motion": 1.13539,
+            "mono_motion": 0.61784,
+            "attack": 1.60361,
+            "early": 2.40809,
+            "late": 2.63331,
+            "end": 5.81245,
+            "body_high": 8.52474,
+            "mean_erb_mae": 5.96304,
+            "band_mae": 5.53463,
+            "width_mae": 5.75553,
+            "balance_mae": 6.34828,
+            "floor": [
+              [
+                141,
+                6.19881,
+                0.41597
+              ],
+              [
+                119,
+                5.16769,
+                0.63826
+              ],
+              [
+                64,
+                5.1265,
+                1.87218
+              ],
+              [
+                21,
+                14.36057,
+                -14.29896
+              ],
+              [
+                13,
+                42.77536,
+                -42.77536
+              ],
+              [
+                8,
+                50.26534,
+                -50.26534
+              ],
+              [
+                3,
+                47.17617,
+                -47.17617
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.69045,
+                -1.08642
+              ],
+              [
+                92,
+                5.2608,
+                -0.22797
+              ],
+              [
+                73,
+                6.66528,
+                3.98384
+              ],
+              [
+                44,
+                8.95063,
+                -5.16008
+              ],
+              [
+                32,
+                18.8969,
+                -17.8021
+              ],
+              [
+                21,
+                27.10707,
+                -25.56238
+              ],
+              [
+                14,
+                25.69731,
+                -23.01206
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.60323,
+            "balance_motion": 1.03846,
+            "mono_motion": 0.53763,
+            "attack": 1.37448,
+            "early": 1.51682,
+            "late": 2.51217,
+            "end": 5.50334,
+            "body_high": 2.50211,
+            "mean_erb_mae": 4.79113,
+            "band_mae": 5.01542,
+            "width_mae": 3.10962,
+            "balance_mae": 4.42585,
+            "floor": [
+              [
+                236,
+                4.94206,
+                -3.64098
+              ],
+              [
+                236,
+                5.42759,
+                3.02768
+              ],
+              [
+                111,
+                9.82594,
+                4.91317
+              ],
+              [
+                18,
+                8.68298,
+                -8.52569
+              ],
+              [
+                13,
+                29.15888,
+                -29.15888
+              ],
+              [
+                7,
+                33.88559,
+                -33.88559
+              ],
+              [
+                4,
+                28.18246,
+                -28.18246
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.04169,
+                -2.61766
+              ],
+              [
+                165,
+                5.54294,
+                4.01769
+              ],
+              [
+                178,
+                7.94591,
+                4.41949
+              ],
+              [
+                98,
+                6.76696,
+                -0.61185
+              ],
+              [
+                39,
+                15.74723,
+                -14.58683
+              ],
+              [
+                19,
+                18.654,
+                -18.654
+              ],
+              [
+                12,
+                15.4302,
+                -14.30009
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 1.873,
+        "part": 2.306,
+        "full": 1.635
+      },
+      "halo": {
+        "dry_110_610_ms": 3.8178,
+        "full_110_610_ms": 1.8216,
+        "full_907_1407_ms": 3.4559,
+        "full_1620_2120_ms": 3.5035,
+        "full_minus_dry_110_610_ms": 5.2848
+      }
+    },
+    "soft": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0,
+        "C_RATIO": 0.8,
+        "C_GAIN": 0.6,
+        "C_TAIL": 0.072
+      },
+      "dev": {
+        "engine": "8a3368b1c1713b44b32243adc1f532a9183a37608460c4c0a1a59fd12430abae",
+        "wav_digest": "f2930769ad12135c8c9dd6736cdfb30847de50241b1f766e4d17f2f9809d30c4",
+        "errors": {
+          "Iowa": {
+            "beat": 0.73742,
+            "balance_motion": 0.94213,
+            "mono_motion": 0.54413,
+            "attack": 1.58476,
+            "early": 2.43032,
+            "late": 2.52665,
+            "end": 5.80617,
+            "body_high": 8.46991,
+            "mean_erb_mae": 5.82604,
+            "band_mae": 5.27332,
+            "width_mae": 6.01811,
+            "balance_mae": 6.31321,
+            "floor": [
+              [
+                141,
+                6.11362,
+                0.2606
+              ],
+              [
+                119,
+                5.44289,
+                -1.99057
+              ],
+              [
+                64,
+                4.81828,
+                -0.4491
+              ],
+              [
+                21,
+                11.43392,
+                -11.19734
+              ],
+              [
+                13,
+                26.05029,
+                -26.05029
+              ],
+              [
+                8,
+                39.68866,
+                -39.68866
+              ],
+              [
+                3,
+                46.15125,
+                -46.15125
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.57649,
+                -1.07363
+              ],
+              [
+                92,
+                6.01363,
+                -2.53199
+              ],
+              [
+                73,
+                5.92007,
+                2.12878
+              ],
+              [
+                44,
+                8.65395,
+                -4.41737
+              ],
+              [
+                32,
+                15.74134,
+                -14.64497
+              ],
+              [
+                21,
+                22.78716,
+                -21.2138
+              ],
+              [
+                14,
+                25.04176,
+                -22.3228
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.54056,
+            "balance_motion": 0.8981,
+            "mono_motion": 0.52814,
+            "attack": 1.32686,
+            "early": 1.45754,
+            "late": 2.64572,
+            "end": 5.44383,
+            "body_high": 2.4829,
+            "mean_erb_mae": 4.56332,
+            "band_mae": 4.87188,
+            "width_mae": 3.23422,
+            "balance_mae": 4.32945,
+            "floor": [
+              [
+                236,
+                5.12719,
+                -3.81683
+              ],
+              [
+                236,
+                4.47332,
+                0.23195
+              ],
+              [
+                111,
+                8.50862,
+                2.58203
+              ],
+              [
+                18,
+                7.96845,
+                -7.58011
+              ],
+              [
+                13,
+                19.42572,
+                -19.42572
+              ],
+              [
+                7,
+                28.58442,
+                -28.58442
+              ],
+              [
+                4,
+                28.1407,
+                -28.1407
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.16854,
+                -2.61705
+              ],
+              [
+                165,
+                4.26789,
+                1.66672
+              ],
+              [
+                178,
+                7.2696,
+                2.6253
+              ],
+              [
+                98,
+                6.46837,
+                0.07264
+              ],
+              [
+                39,
+                14.55113,
+                -13.24169
+              ],
+              [
+                19,
+                18.297,
+                -18.297
+              ],
+              [
+                12,
+                15.55784,
+                -14.36507
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 2.938,
+        "part": 2.189,
+        "full": 1.667
+      },
+      "halo": {
+        "dry_110_610_ms": 3.8951,
+        "full_110_610_ms": 2.1496,
+        "full_907_1407_ms": 3.3775,
+        "full_1620_2120_ms": 3.4686,
+        "full_minus_dry_110_610_ms": 5.2905
+      },
+      "tests": [
+        "soft stereo [1, 10.5996] [0, 9.848]"
+      ]
+    },
+    "low": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0.5,
+        "C_RATIO": 0.8,
+        "C_GAIN": 0.76,
+        "C_TAIL": 0.072
+      },
+      "dev": {
+        "engine": "8a3368b1c1713b44b32243adc1f532a9183a37608460c4c0a1a59fd12430abae",
+        "wav_digest": "ae4df87720da707224d7912273bafb9b81e67b7e5971a5ba9eea62d5f2ea72da",
+        "errors": {
+          "Iowa": {
+            "beat": 0.76039,
+            "balance_motion": 0.99199,
+            "mono_motion": 0.55725,
+            "attack": 1.60418,
+            "early": 2.49552,
+            "late": 2.55503,
+            "end": 5.80224,
+            "body_high": 8.45494,
+            "mean_erb_mae": 5.90779,
+            "band_mae": 5.5571,
+            "width_mae": 5.94934,
+            "balance_mae": 6.3968,
+            "floor": [
+              [
+                141,
+                6.14768,
+                0.37056
+              ],
+              [
+                119,
+                5.45298,
+                -2.02926
+              ],
+              [
+                64,
+                6.16347,
+                -4.90356
+              ],
+              [
+                21,
+                13.11688,
+                -13.09534
+              ],
+              [
+                13,
+                27.9634,
+                -27.9634
+              ],
+              [
+                8,
+                41.14827,
+                -41.14827
+              ],
+              [
+                3,
+                46.39979,
+                -46.39979
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.5902,
+                -1.02428
+              ],
+              [
+                92,
+                5.94193,
+                -2.50122
+              ],
+              [
+                73,
+                5.84113,
+                -1.05557
+              ],
+              [
+                44,
+                9.63818,
+                -5.95702
+              ],
+              [
+                32,
+                16.70393,
+                -15.61661
+              ],
+              [
+                21,
+                23.29258,
+                -21.78615
+              ],
+              [
+                14,
+                25.19966,
+                -22.6676
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.53999,
+            "balance_motion": 0.90128,
+            "mono_motion": 0.50645,
+            "attack": 1.33017,
+            "early": 1.43986,
+            "late": 2.65687,
+            "end": 5.45841,
+            "body_high": 2.50854,
+            "mean_erb_mae": 4.51787,
+            "band_mae": 5.10275,
+            "width_mae": 3.18092,
+            "balance_mae": 4.28865,
+            "floor": [
+              [
+                236,
+                5.00434,
+                -3.6809
+              ],
+              [
+                236,
+                4.43777,
+                0.27646
+              ],
+              [
+                111,
+                6.92217,
+                -1.81182
+              ],
+              [
+                18,
+                9.07169,
+                -8.97985
+              ],
+              [
+                13,
+                21.11203,
+                -21.11203
+              ],
+              [
+                7,
+                29.59889,
+                -29.59889
+              ],
+              [
+                4,
+                28.2498,
+                -28.2498
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.08335,
+                -2.53715
+              ],
+              [
+                165,
+                4.25376,
+                1.7356
+              ],
+              [
+                178,
+                6.24255,
+                -0.23668
+              ],
+              [
+                98,
+                6.48611,
+                -1.29715
+              ],
+              [
+                39,
+                14.91325,
+                -13.68293
+              ],
+              [
+                19,
+                18.34338,
+                -18.34338
+              ],
+              [
+                12,
+                15.45389,
+                -14.41366
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 3.076,
+        "part": 2.232,
+        "full": 1.631
+      },
+      "halo": {
+        "dry_110_610_ms": 5.413,
+        "full_110_610_ms": 2.3212,
+        "full_907_1407_ms": 3.4333,
+        "full_1620_2120_ms": 3.3579,
+        "full_minus_dry_110_610_ms": 4.6604
+      },
+      "tests": [
+        "low stereo [1, 11.2564] [0, 9.4108]"
+      ]
+    },
+    "both": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0.47,
+        "C_RATIO": 0.86,
+        "C_GAIN": 0.72,
+        "C_TAIL": 0.082,
+        "C_MIX": 0,
+        "C_TILT": 0.72
+      },
+      "dev": {
+        "engine": "8a3368b1c1713b44b32243adc1f532a9183a37608460c4c0a1a59fd12430abae",
+        "wav_digest": "4c022e3748efb0eff9302a0bdaf6522140eb7de5ec006279d404ddd990a95419",
+        "errors": {
+          "Iowa": {
+            "beat": 0.74225,
+            "balance_motion": 0.96396,
+            "mono_motion": 0.56365,
+            "attack": 1.60404,
+            "early": 2.48316,
+            "late": 2.58753,
+            "end": 5.8091,
+            "body_high": 8.44845,
+            "mean_erb_mae": 5.99165,
+            "band_mae": 5.77774,
+            "width_mae": 6.01776,
+            "balance_mae": 6.36911,
+            "floor": [
+              [
+                141,
+                6.13147,
+                0.36144
+              ],
+              [
+                119,
+                5.66837,
+                -2.38267
+              ],
+              [
+                64,
+                6.6388,
+                -5.54436
+              ],
+              [
+                21,
+                13.12148,
+                -13.03638
+              ],
+              [
+                13,
+                27.63693,
+                -27.63693
+              ],
+              [
+                8,
+                40.96584,
+                -40.96584
+              ],
+              [
+                3,
+                46.46363,
+                -46.46363
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.56607,
+                -1.01444
+              ],
+              [
+                92,
+                6.12491,
+                -2.78843
+              ],
+              [
+                73,
+                6.1044,
+                -1.65297
+              ],
+              [
+                44,
+                10.01552,
+                -6.40094
+              ],
+              [
+                32,
+                16.92123,
+                -15.83027
+              ],
+              [
+                21,
+                23.56489,
+                -22.03602
+              ],
+              [
+                14,
+                25.33637,
+                -22.78297
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.52845,
+            "balance_motion": 0.8943,
+            "mono_motion": 0.49455,
+            "attack": 1.32848,
+            "early": 1.43617,
+            "late": 2.66477,
+            "end": 5.45297,
+            "body_high": 2.51566,
+            "mean_erb_mae": 4.55496,
+            "band_mae": 5.35737,
+            "width_mae": 3.16087,
+            "balance_mae": 4.33964,
+            "floor": [
+              [
+                236,
+                5.02165,
+                -3.69711
+              ],
+              [
+                236,
+                4.30244,
+                -0.03503
+              ],
+              [
+                111,
+                6.60722,
+                -2.15396
+              ],
+              [
+                18,
+                9.03212,
+                -8.86173
+              ],
+              [
+                13,
+                21.14766,
+                -21.14766
+              ],
+              [
+                7,
+                29.74587,
+                -29.74587
+              ],
+              [
+                4,
+                28.40153,
+                -28.40153
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.09719,
+                -2.54215
+              ],
+              [
+                165,
+                4.06397,
+                1.42519
+              ],
+              [
+                178,
+                6.10311,
+                -0.71856
+              ],
+              [
+                98,
+                6.44524,
+                -1.36581
+              ],
+              [
+                39,
+                14.92516,
+                -13.67093
+              ],
+              [
+                19,
+                18.37165,
+                -18.37165
+              ],
+              [
+                12,
+                15.47497,
+                -14.43073
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 2.972,
+        "part": 2.297,
+        "full": 1.619
+      },
+      "halo": {
+        "dry_110_610_ms": 6.2144,
+        "full_110_610_ms": 2.3429,
+        "full_907_1407_ms": 3.4362,
+        "full_1620_2120_ms": 3.3934,
+        "full_minus_dry_110_610_ms": 4.8994
+      }
+    },
+    "swirl": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0.41,
+        "C_RATIO": 0.8,
+        "C_GAIN": 0.72,
+        "C_TAIL": 0.068,
+        "C_MIX": 3,
+        "C_TILT": 0.72
+      },
+      "dev": {
+        "engine": "8a3368b1c1713b44b32243adc1f532a9183a37608460c4c0a1a59fd12430abae",
+        "wav_digest": "afb344a2c9292a15c00935adac385c68fb0ce40f6b5639134d8724da76f22d4f",
+        "errors": {
+          "Iowa": {
+            "beat": 0.68057,
+            "balance_motion": 0.90683,
+            "mono_motion": 0.58358,
+            "attack": 1.60459,
+            "early": 2.57412,
+            "late": 2.67181,
+            "end": 5.94511,
+            "body_high": 8.60612,
+            "mean_erb_mae": 6.01232,
+            "band_mae": 5.72096,
+            "width_mae": 6.02633,
+            "balance_mae": 6.41825,
+            "floor": [
+              [
+                141,
+                6.0841,
+                0.46675
+              ],
+              [
+                119,
+                5.72057,
+                -2.52644
+              ],
+              [
+                64,
+                8.03885,
+                -7.23587
+              ],
+              [
+                21,
+                14.86733,
+                -14.86733
+              ],
+              [
+                13,
+                28.97332,
+                -28.97332
+              ],
+              [
+                8,
+                42.12394,
+                -42.12394
+              ],
+              [
+                3,
+                46.61946,
+                -46.61946
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.54129,
+                -0.81404
+              ],
+              [
+                92,
+                6.28297,
+                -2.79725
+              ],
+              [
+                73,
+                6.87635,
+                -2.95466
+              ],
+              [
+                44,
+                10.92855,
+                -7.48813
+              ],
+              [
+                32,
+                17.47429,
+                -16.29516
+              ],
+              [
+                21,
+                24.14994,
+                -22.48414
+              ],
+              [
+                14,
+                25.58787,
+                -22.97257
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.51823,
+            "balance_motion": 0.9298,
+            "mono_motion": 0.53448,
+            "attack": 1.41777,
+            "early": 1.50609,
+            "late": 2.79079,
+            "end": 5.54799,
+            "body_high": 2.60239,
+            "mean_erb_mae": 4.58026,
+            "band_mae": 5.38006,
+            "width_mae": 3.22034,
+            "balance_mae": 4.21604,
+            "floor": [
+              [
+                236,
+                5.0248,
+                -3.691
+              ],
+              [
+                236,
+                4.47986,
+                -0.3311
+              ],
+              [
+                111,
+                7.04125,
+                -4.12485
+              ],
+              [
+                18,
+                10.40484,
+                -10.40484
+              ],
+              [
+                13,
+                22.55476,
+                -22.55476
+              ],
+              [
+                7,
+                30.67786,
+                -30.67786
+              ],
+              [
+                4,
+                28.19127,
+                -28.19127
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.12179,
+                -2.51306
+              ],
+              [
+                165,
+                4.11944,
+                1.34348
+              ],
+              [
+                178,
+                6.08488,
+                -2.0616
+              ],
+              [
+                98,
+                6.58958,
+                -2.22807
+              ],
+              [
+                39,
+                15.41047,
+                -14.17949
+              ],
+              [
+                19,
+                18.37569,
+                -18.37569
+              ],
+              [
+                12,
+                15.53135,
+                -14.61335
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 2.746,
+        "part": 2.277,
+        "full": 1.634
+      },
+      "halo": {
+        "dry_110_610_ms": 6.2727,
+        "full_110_610_ms": 2.5051,
+        "full_907_1407_ms": 3.376,
+        "full_1620_2120_ms": 3.2575,
+        "full_minus_dry_110_610_ms": 4.4166
+      }
+    },
+    "fast": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0.38,
+        "C_RATIO": 0.72,
+        "C_GAIN": 0.72,
+        "C_TAIL": 0.07
+      },
+      "dev": {
+        "engine": "8a3368b1c1713b44b32243adc1f532a9183a37608460c4c0a1a59fd12430abae",
+        "wav_digest": "fb85fa8454ede190ea351fa5198030abc2d5cfd12577832773af04d05e04ffdd",
+        "errors": {
+          "Iowa": {
+            "beat": 0.75803,
+            "balance_motion": 1.09063,
+            "mono_motion": 0.58295,
+            "attack": 1.57287,
+            "early": 2.53828,
+            "late": 2.59797,
+            "end": 5.85103,
+            "body_high": 8.46274,
+            "mean_erb_mae": 5.97975,
+            "band_mae": 5.67121,
+            "width_mae": 6.00891,
+            "balance_mae": 6.39737,
+            "floor": [
+              [
+                141,
+                6.14151,
+                0.32779
+              ],
+              [
+                119,
+                6.27019,
+                -3.73661
+              ],
+              [
+                64,
+                8.00473,
+                -7.30452
+              ],
+              [
+                21,
+                14.3362,
+                -14.3362
+              ],
+              [
+                13,
+                29.19241,
+                -29.19241
+              ],
+              [
+                8,
+                42.01021,
+                -42.01021
+              ],
+              [
+                3,
+                46.57922,
+                -46.57922
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.5941,
+                -1.0554
+              ],
+              [
+                92,
+                6.6391,
+                -3.75245
+              ],
+              [
+                73,
+                6.69776,
+                -2.60136
+              ],
+              [
+                44,
+                10.07557,
+                -6.58869
+              ],
+              [
+                32,
+                17.12581,
+                -16.03188
+              ],
+              [
+                21,
+                23.6413,
+                -22.09133
+              ],
+              [
+                14,
+                25.39319,
+                -22.78588
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.52337,
+            "balance_motion": 0.95371,
+            "mono_motion": 0.53017,
+            "attack": 1.33597,
+            "early": 1.4715,
+            "late": 2.69561,
+            "end": 5.44346,
+            "body_high": 2.49063,
+            "mean_erb_mae": 4.53486,
+            "band_mae": 5.19115,
+            "width_mae": 3.21958,
+            "balance_mae": 4.27597,
+            "floor": [
+              [
+                236,
+                5.03566,
+                -3.70299
+              ],
+              [
+                236,
+                4.57838,
+                -1.68548
+              ],
+              [
+                111,
+                7.15548,
+                -4.22027
+              ],
+              [
+                18,
+                9.88722,
+                -9.88722
+              ],
+              [
+                13,
+                22.23725,
+                -22.23725
+              ],
+              [
+                7,
+                30.29149,
+                -30.29149
+              ],
+              [
+                4,
+                28.21827,
+                -28.21827
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.09313,
+                -2.51447
+              ],
+              [
+                165,
+                3.9698,
+                0.39503
+              ],
+              [
+                178,
+                5.99069,
+                -1.6069
+              ],
+              [
+                98,
+                6.65056,
+                -1.84419
+              ],
+              [
+                39,
+                15.19361,
+                -13.99309
+              ],
+              [
+                19,
+                18.39303,
+                -18.39303
+              ],
+              [
+                12,
+                15.55651,
+                -14.49
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 2.934,
+        "part": 2.258,
+        "full": 1.601
+      },
+      "halo": {
+        "dry_110_610_ms": 5.8758,
+        "full_110_610_ms": 2.3622,
+        "full_907_1407_ms": 3.4336,
+        "full_1620_2120_ms": 3.2515,
+        "full_minus_dry_110_610_ms": 4.6598
+      }
+    },
+    "light": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0.38,
+        "C_RATIO": 0.84,
+        "C_GAIN": 0.6,
+        "C_TAIL": 0.06,
+        "C_MIX": 0,
+        "C_TILT": 0.76,
+        "C_SIDE": 1.25
+      },
+      "dev": {
+        "engine": "8a3368b1c1713b44b32243adc1f532a9183a37608460c4c0a1a59fd12430abae",
+        "wav_digest": "253945845c08efaf405a0a69c6d53c9944a9683658e728f2a8e0e8a27322627e",
+        "errors": {
+          "Iowa": {
+            "beat": 0.73941,
+            "balance_motion": 1.05107,
+            "mono_motion": 0.58743,
+            "attack": 1.58536,
+            "early": 2.56472,
+            "late": 2.61135,
+            "end": 5.8354,
+            "body_high": 8.46998,
+            "mean_erb_mae": 6.10162,
+            "band_mae": 5.95725,
+            "width_mae": 6.03542,
+            "balance_mae": 6.35353,
+            "floor": [
+              [
+                141,
+                6.13312,
+                0.33161
+              ],
+              [
+                119,
+                6.24999,
+                -3.53738
+              ],
+              [
+                64,
+                9.26291,
+                -8.65024
+              ],
+              [
+                21,
+                15.78799,
+                -15.78799
+              ],
+              [
+                13,
+                30.71635,
+                -30.71635
+              ],
+              [
+                8,
+                43.25129,
+                -43.25129
+              ],
+              [
+                3,
+                46.60651,
+                -46.60651
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.57209,
+                -1.01437
+              ],
+              [
+                92,
+                6.65906,
+                -3.6802
+              ],
+              [
+                73,
+                7.26036,
+                -3.52296
+              ],
+              [
+                44,
+                11.02476,
+                -7.70145
+              ],
+              [
+                32,
+                17.93853,
+                -16.84655
+              ],
+              [
+                21,
+                24.33338,
+                -22.7649
+              ],
+              [
+                14,
+                25.58671,
+                -22.96394
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.52399,
+            "balance_motion": 0.93355,
+            "mono_motion": 0.52393,
+            "attack": 1.32646,
+            "early": 1.45476,
+            "late": 2.69629,
+            "end": 5.46768,
+            "body_high": 2.51033,
+            "mean_erb_mae": 4.58792,
+            "band_mae": 5.46011,
+            "width_mae": 3.15556,
+            "balance_mae": 4.3453,
+            "floor": [
+              [
+                236,
+                5.06313,
+                -3.72853
+              ],
+              [
+                236,
+                4.37804,
+                -1.34146
+              ],
+              [
+                111,
+                7.30787,
+                -5.31351
+              ],
+              [
+                18,
+                10.82636,
+                -10.82636
+              ],
+              [
+                13,
+                23.72541,
+                -23.72541
+              ],
+              [
+                7,
+                31.01286,
+                -31.01286
+              ],
+              [
+                4,
+                28.29286,
+                -28.29286
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.12065,
+                -2.53831
+              ],
+              [
+                165,
+                3.89171,
+                0.4739
+              ],
+              [
+                178,
+                6.001,
+                -2.35319
+              ],
+              [
+                98,
+                6.85192,
+                -2.60505
+              ],
+              [
+                39,
+                15.47991,
+                -14.27914
+              ],
+              [
+                19,
+                18.49266,
+                -18.49266
+              ],
+              [
+                12,
+                15.54079,
+                -14.46772
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 2.771,
+        "part": 2.313,
+        "full": 1.595
+      },
+      "halo": {
+        "dry_110_610_ms": 6.921,
+        "full_110_610_ms": 2.4245,
+        "full_907_1407_ms": 3.408,
+        "full_1620_2120_ms": 3.3297,
+        "full_minus_dry_110_610_ms": 5.2367
+      }
+    },
+    "late": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0.52,
+        "C_RATIO": 0.76,
+        "C_GAIN": 0.63,
+        "C_TAIL": 0.105,
+        "C_MIX": 0,
+        "C_TILT": 0.62,
+        "C_SIDE": 1.3
+      },
+      "dev": {
+        "engine": "8a3368b1c1713b44b32243adc1f532a9183a37608460c4c0a1a59fd12430abae",
+        "wav_digest": "cdd4288f959bfeb2a0ff3e428ae981272ca7424b9de3ed1fae37da47f382699a",
+        "errors": {
+          "Iowa": {
+            "beat": 0.76699,
+            "balance_motion": 0.92449,
+            "mono_motion": 0.54549,
+            "attack": 1.58368,
+            "early": 2.51666,
+            "late": 2.53734,
+            "end": 5.7903,
+            "body_high": 8.47441,
+            "mean_erb_mae": 5.92349,
+            "band_mae": 5.6166,
+            "width_mae": 5.87257,
+            "balance_mae": 6.34014,
+            "floor": [
+              [
+                141,
+                6.15868,
+                0.33399
+              ],
+              [
+                119,
+                5.52168,
+                -2.16362
+              ],
+              [
+                64,
+                5.6959,
+                -3.87208
+              ],
+              [
+                21,
+                11.46669,
+                -11.18393
+              ],
+              [
+                13,
+                25.53369,
+                -25.53369
+              ],
+              [
+                8,
+                39.34117,
+                -39.34117
+              ],
+              [
+                3,
+                45.9618,
+                -45.9618
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.60403,
+                -1.0404
+              ],
+              [
+                92,
+                5.99022,
+                -2.58515
+              ],
+              [
+                73,
+                5.67571,
+                -0.47649
+              ],
+              [
+                44,
+                9.36273,
+                -5.3385
+              ],
+              [
+                32,
+                16.04688,
+                -14.9606
+              ],
+              [
+                21,
+                22.88801,
+                -21.39493
+              ],
+              [
+                14,
+                25.02974,
+                -22.49568
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.52579,
+            "balance_motion": 0.88606,
+            "mono_motion": 0.50608,
+            "attack": 1.32758,
+            "early": 1.45861,
+            "late": 2.64786,
+            "end": 5.48264,
+            "body_high": 2.50479,
+            "mean_erb_mae": 4.56376,
+            "band_mae": 5.25102,
+            "width_mae": 3.15703,
+            "balance_mae": 4.32515,
+            "floor": [
+              [
+                236,
+                5.06162,
+                -3.73433
+              ],
+              [
+                236,
+                4.4818,
+                0.09314
+              ],
+              [
+                111,
+                7.0542,
+                -0.51531
+              ],
+              [
+                18,
+                7.83443,
+                -7.43279
+              ],
+              [
+                13,
+                19.18406,
+                -19.18406
+              ],
+              [
+                7,
+                28.5437,
+                -28.5437
+              ],
+              [
+                4,
+                28.20799,
+                -28.20799
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.10997,
+                -2.56186
+              ],
+              [
+                165,
+                4.28708,
+                1.67615
+              ],
+              [
+                178,
+                6.47764,
+                0.27567
+              ],
+              [
+                98,
+                6.40242,
+                -0.46483
+              ],
+              [
+                39,
+                14.55561,
+                -13.20562
+              ],
+              [
+                19,
+                18.23401,
+                -18.23401
+              ],
+              [
+                12,
+                15.47479,
+                -14.43336
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 3.209,
+        "part": 2.252,
+        "full": 1.645
+      },
+      "halo": {
+        "dry_110_610_ms": 5.8905,
+        "full_110_610_ms": 2.3108,
+        "full_907_1407_ms": 3.4454,
+        "full_1620_2120_ms": 3.3844,
+        "full_minus_dry_110_610_ms": 4.8881
+      },
+      "tests": [
+        "late stereo [1, 12.0474] [0, 9.6593]"
+      ]
+    },
+    "only": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0,
+        "C_RATIO": 0.8,
+        "C_GAIN": 1,
+        "C_TAIL": 0.07
+      },
+      "dev": {
+        "engine": "8a3368b1c1713b44b32243adc1f532a9183a37608460c4c0a1a59fd12430abae",
+        "wav_digest": "f9023eadf07f121dfc9d829b035c5301b29924901178e113cd7a89cd2a12c527",
+        "errors": {
+          "Iowa": {
+            "beat": 0.73967,
+            "balance_motion": 1.03426,
+            "mono_motion": 0.57814,
+            "attack": 1.59596,
+            "early": 2.37451,
+            "late": 2.51491,
+            "end": 5.8003,
+            "body_high": 8.523,
+            "mean_erb_mae": 5.84169,
+            "band_mae": 5.21305,
+            "width_mae": 5.70673,
+            "balance_mae": 6.33427,
+            "floor": [
+              [
+                141,
+                6.19961,
+                0.40932
+              ],
+              [
+                119,
+                5.16459,
+                0.58604
+              ],
+              [
+                64,
+                5.25691,
+                2.25609
+              ],
+              [
+                21,
+                10.77388,
+                -10.42005
+              ],
+              [
+                13,
+                26.3087,
+                -26.3087
+              ],
+              [
+                8,
+                39.99555,
+                -39.99555
+              ],
+              [
+                3,
+                46.24267,
+                -46.24267
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.6957,
+                -1.09269
+              ],
+              [
+                92,
+                5.2585,
+                -0.25973
+              ],
+              [
+                73,
+                6.92914,
+                4.41107
+              ],
+              [
+                44,
+                8.23603,
+                -3.79789
+              ],
+              [
+                32,
+                15.5499,
+                -14.44489
+              ],
+              [
+                21,
+                22.79876,
+                -21.32226
+              ],
+              [
+                14,
+                24.86811,
+                -22.28267
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.57411,
+            "balance_motion": 0.94702,
+            "mono_motion": 0.52662,
+            "attack": 1.37436,
+            "early": 1.5141,
+            "late": 2.50523,
+            "end": 5.5167,
+            "body_high": 2.49733,
+            "mean_erb_mae": 4.67262,
+            "band_mae": 4.84708,
+            "width_mae": 3.17102,
+            "balance_mae": 4.42862,
+            "floor": [
+              [
+                236,
+                4.93941,
+                -3.63777
+              ],
+              [
+                236,
+                5.40393,
+                2.96423
+              ],
+              [
+                111,
+                10.03582,
+                5.32226
+              ],
+              [
+                18,
+                7.41366,
+                -6.80184
+              ],
+              [
+                13,
+                19.62056,
+                -19.62056
+              ],
+              [
+                7,
+                28.69645,
+                -28.69645
+              ],
+              [
+                4,
+                27.97297,
+                -27.97297
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.04105,
+                -2.61722
+              ],
+              [
+                165,
+                5.54127,
+                4.00992
+              ],
+              [
+                178,
+                8.05691,
+                4.81473
+              ],
+              [
+                98,
+                6.58436,
+                0.5702
+              ],
+              [
+                39,
+                14.39112,
+                -13.09479
+              ],
+              [
+                19,
+                18.30796,
+                -18.30796
+              ],
+              [
+                12,
+                15.35718,
+                -14.2621
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 2.353,
+        "part": 2.127,
+        "full": 1.703
+      },
+      "halo": {
+        "dry_110_610_ms": 4.4074,
+        "full_110_610_ms": 1.6986,
+        "full_907_1407_ms": 3.3747,
+        "full_1620_2120_ms": 3.4274,
+        "full_minus_dry_110_610_ms": 5.7207
+      },
+      "tests": [
+        "only stereo [0, 9.6174] [0, 9.848]"
+      ]
+    },
+    "inner": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0.53,
+        "C_RATIO": 0.84,
+        "C_GAIN": 1,
+        "C_TAIL": 0
+      },
+      "dev": {
+        "engine": "8a3368b1c1713b44b32243adc1f532a9183a37608460c4c0a1a59fd12430abae",
+        "wav_digest": "31aaace96739b6e9eae5b05a68f573e0bf1fa2922aa0051e922929e4ad49d5d7",
+        "errors": {
+          "Iowa": {
+            "beat": 0.7274,
+            "balance_motion": 1.08027,
+            "mono_motion": 0.58995,
+            "attack": 1.63254,
+            "early": 2.49904,
+            "late": 2.65499,
+            "end": 5.7964,
+            "body_high": 8.46999,
+            "mean_erb_mae": 6.17442,
+            "band_mae": 6.53272,
+            "width_mae": 5.86881,
+            "balance_mae": 6.44663,
+            "floor": [
+              [
+                141,
+                6.18851,
+                0.48903
+              ],
+              [
+                119,
+                5.10378,
+                -0.29687
+              ],
+              [
+                64,
+                6.14185,
+                -4.79317
+              ],
+              [
+                21,
+                30.46922,
+                -30.46922
+              ],
+              [
+                13,
+                54.60023,
+                -54.60023
+              ],
+              [
+                8,
+                50.28298,
+                -50.28298
+              ],
+              [
+                3,
+                47.15027,
+                -47.15027
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.65193,
+                -0.99372
+              ],
+              [
+                92,
+                5.34415,
+                -1.04932
+              ],
+              [
+                73,
+                5.83598,
+                -1.12899
+              ],
+              [
+                44,
+                14.72364,
+                -11.49554
+              ],
+              [
+                32,
+                24.04048,
+                -22.9685
+              ],
+              [
+                21,
+                27.3457,
+                -25.85109
+              ],
+              [
+                14,
+                25.69854,
+                -23.20953
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.59306,
+            "balance_motion": 1.02447,
+            "mono_motion": 0.51309,
+            "attack": 1.36795,
+            "early": 1.42653,
+            "late": 2.60199,
+            "end": 5.49029,
+            "body_high": 2.53379,
+            "mean_erb_mae": 4.71602,
+            "band_mae": 5.57589,
+            "width_mae": 3.13526,
+            "balance_mae": 4.45463,
+            "floor": [
+              [
+                236,
+                4.87578,
+                -3.54776
+              ],
+              [
+                236,
+                4.93453,
+                2.14052
+              ],
+              [
+                111,
+                6.92759,
+                -1.7396
+              ],
+              [
+                18,
+                17.80036,
+                -17.80036
+              ],
+              [
+                13,
+                37.39569,
+                -37.39569
+              ],
+              [
+                7,
+                33.96025,
+                -33.96025
+              ],
+              [
+                4,
+                28.29187,
+                -28.29187
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                4.99967,
+                -2.52432
+              ],
+              [
+                165,
+                4.94062,
+                3.21884
+              ],
+              [
+                178,
+                6.2031,
+                -0.19911
+              ],
+              [
+                98,
+                9.75608,
+                -6.63054
+              ],
+              [
+                39,
+                16.91841,
+                -15.79174
+              ],
+              [
+                19,
+                18.62222,
+                -18.62222
+              ],
+              [
+                12,
+                15.34337,
+                -14.35874
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "west": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0,
+        "C_RATIO": 0.8,
+        "C_GAIN": 0.82,
+        "C_TAIL": 0.075,
+        "C_MIX": 0,
+        "C_TILT": 0.21,
+        "C_SIDE": 1.23
+      },
+      "dampers": {
+        "dry": 2.608,
+        "part": 2.169,
+        "full": 1.684
+      },
+      "halo": {
+        "dry_110_610_ms": 4.027,
+        "full_110_610_ms": 1.9184,
+        "full_907_1407_ms": 3.3793,
+        "full_1620_2120_ms": 3.4784,
+        "full_minus_dry_110_610_ms": 5.5367
+      },
+      "tests": [
+        "west stereo [0, 10.3148] [0, 9.9478]"
+      ]
+    },
+    "east": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0,
+        "C_RATIO": 0.8,
+        "C_GAIN": 0.73,
+        "C_TAIL": 0.055,
+        "C_MIX": 0,
+        "C_TILT": 0,
+        "C_SIDE": 1.2
+      },
+      "dampers": {
+        "dry": 2.647,
+        "part": 2.21,
+        "full": 1.66
+      },
+      "halo": {
+        "dry_110_610_ms": 3.7126,
+        "full_110_610_ms": 2.0659,
+        "full_907_1407_ms": 3.3738,
+        "full_1620_2120_ms": 3.4902,
+        "full_minus_dry_110_610_ms": 5.3312
+      },
+      "tests": [
+        "east stereo [0, 10.4631] [0, 9.9207]"
+      ]
+    },
+    "west2": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0,
+        "C_RATIO": 0.8,
+        "C_GAIN": 0.85,
+        "C_TAIL": 0.055,
+        "C_MIX": 0,
+        "C_TILT": 0.67,
+        "C_SIDE": 1.12
+      },
+      "dampers": {
+        "dry": 2.328,
+        "part": 2.244,
+        "full": 1.663
+      },
+      "halo": {
+        "dry_110_610_ms": 3.6824,
+        "full_110_610_ms": 1.9387,
+        "full_907_1407_ms": 3.4005,
+        "full_1620_2120_ms": 3.5185,
+        "full_minus_dry_110_610_ms": 5.2372
+      },
+      "tests": [
+        "west2 stereo [0, 10.0606] [0, 9.9598]"
+      ]
+    },
+    "top": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0,
+        "C_RATIO": 0.8,
+        "C_GAIN": 0.78,
+        "C_TAIL": 0.082,
+        "C_MIX": 0,
+        "C_TILT": 0.86,
+        "C_SIDE": 1.15
+      },
+      "dampers": {
+        "dry": 2.563,
+        "part": 2.237,
+        "full": 1.675
+      },
+      "halo": {
+        "dry_110_610_ms": 3.7924,
+        "full_110_610_ms": 1.964,
+        "full_907_1407_ms": 3.4001,
+        "full_1620_2120_ms": 3.5348,
+        "full_minus_dry_110_610_ms": 5.3656
+      },
+      "tests": [
+        "top stereo [0, 10.4213] [0, 9.961]"
+      ]
+    },
+    "clear": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0,
+        "C_RATIO": 0.8,
+        "C_GAIN": 0.84,
+        "C_TAIL": 0.045
+      },
+      "dampers": {
+        "dry": 2.41,
+        "part": 2.216,
+        "full": 1.66
+      },
+      "halo": {
+        "dry_110_610_ms": 3.8474,
+        "full_110_610_ms": 1.963,
+        "full_907_1407_ms": 3.3753,
+        "full_1620_2120_ms": 3.491,
+        "full_minus_dry_110_610_ms": 5.4099
+      },
+      "tests": [
+        "clear stereo [0, 9.9449] [0, 9.848]"
+      ]
+    },
+    "half": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0,
+        "C_RATIO": 0.8,
+        "C_GAIN": 0.88,
+        "C_TAIL": 0.05,
+        "C_MIX": 0,
+        "C_TILT": 0,
+        "C_SIDE": 1.12
+      },
+      "dampers": {
+        "dry": 2.391,
+        "part": 2.197,
+        "full": 1.67
+      },
+      "halo": {
+        "dry_110_610_ms": 3.9848,
+        "full_110_610_ms": 1.9025,
+        "full_907_1407_ms": 3.3763,
+        "full_1620_2120_ms": 3.479,
+        "full_minus_dry_110_610_ms": 5.4916
+      },
+      "tests": [
+        "half stereo [0, 9.9619] [0, 9.9071]"
+      ]
+    },
+    "lowtail": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0,
+        "C_RATIO": 0.8,
+        "C_GAIN": 0.85,
+        "C_TAIL": 0.08
+      },
+      "dampers": {
+        "dry": 2.627,
+        "part": 2.129,
+        "full": 1.696
+      },
+      "halo": {
+        "dry_110_610_ms": 4.2137,
+        "full_110_610_ms": 1.8497,
+        "full_907_1407_ms": 3.3741,
+        "full_1620_2120_ms": 3.4507,
+        "full_minus_dry_110_610_ms": 5.6501
+      },
+      "tests": [
+        "lowtail stereo [0, 10.0881] [0, 9.848]"
+      ]
+    },
+    "just": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0,
+        "C_RATIO": 0.8,
+        "C_GAIN": 0.8,
+        "C_TAIL": 0
+      },
+      "dampers": {
+        "dry": 1.978,
+        "part": 2.33,
+        "full": 1.613
+      },
+      "halo": {
+        "dry_110_610_ms": 3.2881,
+        "full_110_610_ms": 2.0715,
+        "full_907_1407_ms": 3.3849,
+        "full_1620_2120_ms": 3.5416,
+        "full_minus_dry_110_610_ms": 4.9711
+      },
+      "tests": [
+        "just stereo [0, 9.8533] [0, 9.848]"
+      ]
+    },
+    "subtle": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0,
+        "C_RATIO": 0.8,
+        "C_GAIN": 0.92,
+        "C_TAIL": 0.045
+      },
+      "dampers": {
+        "dry": 2.278,
+        "part": 2.204,
+        "full": 1.669
+      },
+      "halo": {
+        "dry_110_610_ms": 3.8904,
+        "full_110_610_ms": 1.8645,
+        "full_907_1407_ms": 3.3777,
+        "full_1620_2120_ms": 3.4764,
+        "full_minus_dry_110_610_ms": 5.3681
+      },
+      "tests": [
+        "subtle stereo [0, 9.7326] [0, 9.848]"
+      ]
+    },
+    "base": {
+      "mode": "broad",
+      "env": {
+        "C_RT": 0,
+        "C_RATIO": 0.8,
+        "C_GAIN": 0.97,
+        "C_TAIL": 0.055
+      },
+      "dampers": {
+        "dry": 2.286,
+        "part": 2.17,
+        "full": 1.685
+      },
+      "halo": {
+        "dry_110_610_ms": 4.2195,
+        "full_110_610_ms": 1.7777,
+        "full_907_1407_ms": 3.3775,
+        "full_1620_2120_ms": 3.453,
+        "full_minus_dry_110_610_ms": 5.6139
+      },
+      "tests": [
+        "base stereo [0, 9.641] [0, 9.848]"
+      ]
+    },
+    "a01": {
+      "mode": "filtered",
+      "env": {
+        "C_RT": 740,
+        "C_RATIO": 1,
+        "C_GAIN": 0.82,
+        "C_TAIL": 0.15,
+        "C_MIX": 0,
+        "C_TILT": 0.14,
+        "C_SIDE": 1.08
+      },
+      "dev": {
+        "engine": "8d92fb1660f85f86ea58c2ef3804a3598cba2f3639ca8548ede20377afb6df67",
+        "wav_digest": "ee3f559888852380d90207ba70f8c422e9e5eae0f7157e3768320dbebb5f8fb8",
+        "errors": {
+          "Iowa": {
+            "beat": 0.70498,
+            "balance_motion": 0.97134,
+            "mono_motion": 0.61674,
+            "attack": 1.57724,
+            "early": 2.43901,
+            "late": 2.57737,
+            "end": 5.81119,
+            "body_high": 8.45914,
+            "mean_erb_mae": 5.92769,
+            "band_mae": 5.45955,
+            "width_mae": 5.6745,
+            "balance_mae": 6.32836,
+            "floor": [
+              [
+                141,
+                6.17714,
+                0.33776
+              ],
+              [
+                119,
+                5.07664,
+                0.14101
+              ],
+              [
+                64,
+                5.07638,
+                2.12865
+              ],
+              [
+                21,
+                8.69167,
+                -8.00749
+              ],
+              [
+                13,
+                22.92156,
+                -22.92156
+              ],
+              [
+                8,
+                36.90686,
+                -36.90686
+              ],
+              [
+                3,
+                44.63968,
+                -44.63968
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.66641,
+                -1.14244
+              ],
+              [
+                92,
+                5.26491,
+                -0.64987
+              ],
+              [
+                73,
+                6.70934,
+                3.95875
+              ],
+              [
+                44,
+                8.26366,
+                -3.17713
+              ],
+              [
+                32,
+                15.17985,
+                -14.07214
+              ],
+              [
+                21,
+                22.85947,
+                -21.34
+              ],
+              [
+                14,
+                24.99325,
+                -22.37895
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.54019,
+            "balance_motion": 0.86571,
+            "mono_motion": 0.50951,
+            "attack": 1.36656,
+            "early": 1.48535,
+            "late": 2.48209,
+            "end": 5.53185,
+            "body_high": 2.5025,
+            "mean_erb_mae": 4.69023,
+            "band_mae": 4.98702,
+            "width_mae": 3.04966,
+            "balance_mae": 4.41858,
+            "floor": [
+              [
+                236,
+                5.03904,
+                -3.73131
+              ],
+              [
+                236,
+                5.20632,
+                2.47772
+              ],
+              [
+                111,
+                9.80725,
+                5.36832
+              ],
+              [
+                18,
+                6.17917,
+                -5.03611
+              ],
+              [
+                13,
+                17.56456,
+                -17.56456
+              ],
+              [
+                7,
+                27.45313,
+                -27.45313
+              ],
+              [
+                4,
+                27.97802,
+                -27.97802
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.08884,
+                -2.6378
+              ],
+              [
+                165,
+                5.2994,
+                3.57143
+              ],
+              [
+                178,
+                7.96178,
+                4.54553
+              ],
+              [
+                98,
+                6.67738,
+                1.58721
+              ],
+              [
+                39,
+                13.91608,
+                -12.29147
+              ],
+              [
+                19,
+                18.12269,
+                -18.12269
+              ],
+              [
+                12,
+                15.40327,
+                -14.33466
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 1.947,
+        "part": 2.338,
+        "full": 1.641
+      },
+      "halo": {
+        "dry_110_610_ms": 3.7789,
+        "full_110_610_ms": 1.8142,
+        "full_907_1407_ms": 3.4864,
+        "full_1620_2120_ms": 3.487,
+        "full_minus_dry_110_610_ms": 5.2344
+      }
+    },
+    "a02": {
+      "mode": "filtered",
+      "env": {
+        "C_RT": 920,
+        "C_RATIO": 1,
+        "C_GAIN": 0.83,
+        "C_TAIL": 0.18,
+        "C_MIX": 0,
+        "C_TILT": 0.15,
+        "C_SIDE": 1.08
+      },
+      "dev": {
+        "engine": "8d92fb1660f85f86ea58c2ef3804a3598cba2f3639ca8548ede20377afb6df67",
+        "wav_digest": "8f5d434b8fb95d4f700a1c355676e3ceac372a39723325a4f1d258ea5f79a148",
+        "errors": {
+          "Iowa": {
+            "beat": 0.69178,
+            "balance_motion": 0.94923,
+            "mono_motion": 0.63513,
+            "attack": 1.57432,
+            "early": 2.44366,
+            "late": 2.57041,
+            "end": 5.81905,
+            "body_high": 8.46635,
+            "mean_erb_mae": 5.93874,
+            "band_mae": 5.47251,
+            "width_mae": 5.65282,
+            "balance_mae": 6.32928,
+            "floor": [
+              [
+                141,
+                6.18162,
+                0.33673
+              ],
+              [
+                119,
+                5.08466,
+                0.27858
+              ],
+              [
+                64,
+                5.10344,
+                2.36266
+              ],
+              [
+                21,
+                8.16879,
+                -7.41197
+              ],
+              [
+                13,
+                22.49315,
+                -22.49315
+              ],
+              [
+                8,
+                36.37107,
+                -36.37107
+              ],
+              [
+                3,
+                44.34418,
+                -44.34418
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.67721,
+                -1.15611
+              ],
+              [
+                92,
+                5.26251,
+                -0.52384
+              ],
+              [
+                73,
+                6.81428,
+                4.12879
+              ],
+              [
+                44,
+                8.2408,
+                -2.92459
+              ],
+              [
+                32,
+                15.09465,
+                -13.98075
+              ],
+              [
+                21,
+                22.94853,
+                -21.42006
+              ],
+              [
+                14,
+                25.03976,
+                -22.41439
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.5302,
+            "balance_motion": 0.86767,
+            "mono_motion": 0.50671,
+            "attack": 1.36865,
+            "early": 1.49479,
+            "late": 2.45633,
+            "end": 5.5403,
+            "body_high": 2.50425,
+            "mean_erb_mae": 4.68846,
+            "band_mae": 4.98546,
+            "width_mae": 3.03864,
+            "balance_mae": 4.42046,
+            "floor": [
+              [
+                236,
+                5.02926,
+                -3.72212
+              ],
+              [
+                236,
+                5.27976,
+                2.62179
+              ],
+              [
+                111,
+                9.89783,
+                5.63243
+              ],
+              [
+                18,
+                5.92207,
+                -4.64253
+              ],
+              [
+                13,
+                17.32724,
+                -17.32724
+              ],
+              [
+                7,
+                27.26238,
+                -27.26238
+              ],
+              [
+                4,
+                27.97311,
+                -27.97311
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.08281,
+                -2.64434
+              ],
+              [
+                165,
+                5.39259,
+                3.69896
+              ],
+              [
+                178,
+                8.03654,
+                4.74932
+              ],
+              [
+                98,
+                6.7111,
+                1.87298
+              ],
+              [
+                39,
+                13.78986,
+                -12.07082
+              ],
+              [
+                19,
+                18.0941,
+                -18.0941
+              ],
+              [
+                12,
+                15.38197,
+                -14.32464
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 1.891,
+        "part": 2.337,
+        "full": 1.638
+      },
+      "halo": {
+        "dry_110_610_ms": 3.7958,
+        "full_110_610_ms": 1.807,
+        "full_907_1407_ms": 3.4842,
+        "full_1620_2120_ms": 3.4823,
+        "full_minus_dry_110_610_ms": 5.2484
+      }
+    },
+    "a03": {
+      "mode": "filtered",
+      "env": {
+        "C_RT": 1300,
+        "C_RATIO": 1,
+        "C_GAIN": 0.8,
+        "C_TAIL": 0.24,
+        "C_MIX": 0,
+        "C_TILT": 0.2,
+        "C_SIDE": 1.15
+      },
+      "dev": {
+        "engine": "8d92fb1660f85f86ea58c2ef3804a3598cba2f3639ca8548ede20377afb6df67",
+        "wav_digest": "f53391d6e62bd0197b1ddcf1474c73bac7580abeff70bcc14a586a961434c464",
+        "errors": {
+          "Iowa": {
+            "beat": 0.66565,
+            "balance_motion": 0.92201,
+            "mono_motion": 0.66858,
+            "attack": 1.56575,
+            "early": 2.45673,
+            "late": 2.56145,
+            "end": 5.83791,
+            "body_high": 8.48478,
+            "mean_erb_mae": 5.96262,
+            "band_mae": 5.49669,
+            "width_mae": 5.55613,
+            "balance_mae": 6.3107,
+            "floor": [
+              [
+                141,
+                6.18821,
+                0.33497
+              ],
+              [
+                119,
+                5.13862,
+                0.53923
+              ],
+              [
+                64,
+                5.26043,
+                2.80409
+              ],
+              [
+                21,
+                7.62518,
+                -6.75501
+              ],
+              [
+                13,
+                22.34414,
+                -22.34414
+              ],
+              [
+                8,
+                36.08135,
+                -36.08135
+              ],
+              [
+                3,
+                44.00975,
+                -44.00975
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.70526,
+                -1.18529
+              ],
+              [
+                92,
+                5.25188,
+                -0.27115
+              ],
+              [
+                73,
+                7.04052,
+                4.46988
+              ],
+              [
+                44,
+                8.31587,
+                -2.63377
+              ],
+              [
+                32,
+                15.2634,
+                -14.14206
+              ],
+              [
+                21,
+                23.25335,
+                -21.69876
+              ],
+              [
+                14,
+                25.13795,
+                -22.46932
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.51386,
+            "balance_motion": 0.85451,
+            "mono_motion": 0.49203,
+            "attack": 1.37267,
+            "early": 1.52035,
+            "late": 2.40313,
+            "end": 5.56198,
+            "body_high": 2.50681,
+            "mean_erb_mae": 4.69712,
+            "band_mae": 4.98642,
+            "width_mae": 3.02088,
+            "balance_mae": 4.44838,
+            "floor": [
+              [
+                236,
+                5.01918,
+                -3.71589
+              ],
+              [
+                236,
+                5.44011,
+                2.88327
+              ],
+              [
+                111,
+                10.07436,
+                6.0996
+              ],
+              [
+                18,
+                5.64014,
+                -4.24921
+              ],
+              [
+                13,
+                17.49553,
+                -17.49553
+              ],
+              [
+                7,
+                27.3264,
+                -27.3264
+              ],
+              [
+                4,
+                27.99284,
+                -27.99284
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.07812,
+                -2.66578
+              ],
+              [
+                165,
+                5.60267,
+                3.95736
+              ],
+              [
+                178,
+                8.22847,
+                5.10118
+              ],
+              [
+                98,
+                6.79866,
+                2.18706
+              ],
+              [
+                39,
+                13.72013,
+                -11.89973
+              ],
+              [
+                19,
+                18.08565,
+                -18.08565
+              ],
+              [
+                12,
+                15.35322,
+                -14.30148
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 1.846,
+        "part": 2.33,
+        "full": 1.635
+      },
+      "halo": {
+        "dry_110_610_ms": 3.7934,
+        "full_110_610_ms": 1.8025,
+        "full_907_1407_ms": 3.4689,
+        "full_1620_2120_ms": 3.4649,
+        "full_minus_dry_110_610_ms": 5.2445
+      }
+    },
+    "a04": {
+      "mode": "filtered",
+      "env": {
+        "C_RT": 600,
+        "C_RATIO": 1,
+        "C_GAIN": 0.88,
+        "C_TAIL": 0.1,
+        "C_MIX": 0,
+        "C_TILT": 0.09,
+        "C_SIDE": 1.0
+      },
+      "dampers": {
+        "dry": 1.972,
+        "part": 2.326,
+        "full": 1.645
+      },
+      "halo": {
+        "dry_110_610_ms": 3.7986,
+        "full_110_610_ms": 1.8071,
+        "full_907_1407_ms": 3.4901,
+        "full_1620_2120_ms": 3.4975,
+        "full_minus_dry_110_610_ms": 5.2471
+      }
+    },
+    "a05": {
+      "mode": "filtered",
+      "env": {
+        "C_RT": 900,
+        "C_RATIO": 0.8,
+        "C_GAIN": 0.68,
+        "C_TAIL": 0.18,
+        "C_MIX": 0,
+        "C_TILT": 0.27,
+        "C_SIDE": 1.16
+      },
+      "dampers": {
+        "dry": 2.085,
+        "part": 2.281,
+        "full": 1.663
+      },
+      "halo": {
+        "dry_110_610_ms": 3.7869,
+        "full_110_610_ms": 1.7936,
+        "full_907_1407_ms": 3.4495,
+        "full_1620_2120_ms": 3.4205,
+        "full_minus_dry_110_610_ms": 5.2182
+      }
+    },
+    "a06": {
+      "mode": "filtered",
+      "env": {
+        "C_RT": 1300,
+        "C_RATIO": 1,
+        "C_GAIN": 0.95,
+        "C_TAIL": 0.16,
+        "C_MIX": 0,
+        "C_TILT": 0.03,
+        "C_SIDE": 1.0
+      },
+      "dev": {
+        "engine": "8d92fb1660f85f86ea58c2ef3804a3598cba2f3639ca8548ede20377afb6df67",
+        "wav_digest": "a3b1720b3380367fa477f280a9b3f64bca10af0cea9c30900140a21040a558c1",
+        "errors": {
+          "Iowa": {
+            "beat": 0.68751,
+            "balance_motion": 0.95323,
+            "mono_motion": 0.64518,
+            "attack": 1.58719,
+            "early": 2.41666,
+            "late": 2.59016,
+            "end": 5.82529,
+            "body_high": 8.50181,
+            "mean_erb_mae": 5.95621,
+            "band_mae": 5.52127,
+            "width_mae": 5.7519,
+            "balance_mae": 6.34575,
+            "floor": [
+              [
+                141,
+                6.19512,
+                0.37994
+              ],
+              [
+                119,
+                5.15692,
+                0.45007
+              ],
+              [
+                64,
+                5.03297,
+                2.12204
+              ],
+              [
+                21,
+                9.45716,
+                -8.87365
+              ],
+              [
+                13,
+                25.34642,
+                -25.34642
+              ],
+              [
+                8,
+                38.78744,
+                -38.78744
+              ],
+              [
+                3,
+                45.44199,
+                -45.44199
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.68706,
+                -1.12005
+              ],
+              [
+                92,
+                5.27062,
+                -0.39695
+              ],
+              [
+                73,
+                6.70487,
+                3.96862
+              ],
+              [
+                44,
+                8.41015,
+                -3.75317
+              ],
+              [
+                32,
+                16.54438,
+                -15.4263
+              ],
+              [
+                21,
+                24.08766,
+                -22.53036
+              ],
+              [
+                14,
+                25.41377,
+                -22.74188
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.54568,
+            "balance_motion": 0.86205,
+            "mono_motion": 0.49938,
+            "attack": 1.37129,
+            "early": 1.50167,
+            "late": 2.46275,
+            "end": 5.52617,
+            "body_high": 2.50122,
+            "mean_erb_mae": 4.69898,
+            "band_mae": 4.97994,
+            "width_mae": 3.06766,
+            "balance_mae": 4.40243,
+            "floor": [
+              [
+                236,
+                4.97327,
+                -3.67146
+              ],
+              [
+                236,
+                5.35832,
+                2.83305
+              ],
+              [
+                111,
+                9.76055,
+                5.34837
+              ],
+              [
+                18,
+                6.63906,
+                -5.84092
+              ],
+              [
+                13,
+                20.05493,
+                -20.05493
+              ],
+              [
+                7,
+                28.84371,
+                -28.84371
+              ],
+              [
+                4,
+                28.13192,
+                -28.13192
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.05705,
+                -2.63017
+              ],
+              [
+                165,
+                5.43973,
+                3.84568
+              ],
+              [
+                178,
+                7.92134,
+                4.57183
+              ],
+              [
+                98,
+                6.37479,
+                1.01718
+              ],
+              [
+                39,
+                14.3979,
+                -12.91923
+              ],
+              [
+                19,
+                18.36604,
+                -18.36604
+              ],
+              [
+                12,
+                15.3735,
+                -14.28882
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 1.863,
+        "part": 2.327,
+        "full": 1.634
+      },
+      "halo": {
+        "dry_110_610_ms": 3.7696,
+        "full_110_610_ms": 1.8426,
+        "full_907_1407_ms": 3.4783,
+        "full_1620_2120_ms": 3.5179,
+        "full_minus_dry_110_610_ms": 5.2577
+      }
+    },
+    "a07": {
+      "mode": "filtered",
+      "env": {
+        "C_RT": 1250,
+        "C_RATIO": 1,
+        "C_GAIN": 1,
+        "C_TAIL": 0.24,
+        "C_MIX": 0,
+        "C_TILT": 0,
+        "C_SIDE": 1
+      },
+      "dev": {
+        "engine": "8d92fb1660f85f86ea58c2ef3804a3598cba2f3639ca8548ede20377afb6df67",
+        "wav_digest": "bb9e6d9e4c76f766574d972194ceb39616acc6b986d43679005760451dd28562",
+        "errors": {
+          "Iowa": {
+            "beat": 0.66729,
+            "balance_motion": 0.90975,
+            "mono_motion": 0.66286,
+            "attack": 1.57722,
+            "early": 2.40777,
+            "late": 2.53911,
+            "end": 5.82361,
+            "body_high": 8.51477,
+            "mean_erb_mae": 5.96836,
+            "band_mae": 5.52077,
+            "width_mae": 5.72563,
+            "balance_mae": 6.35141,
+            "floor": [
+              [
+                141,
+                6.20651,
+                0.38599
+              ],
+              [
+                119,
+                5.20211,
+                0.65141
+              ],
+              [
+                64,
+                5.20289,
+                2.77655
+              ],
+              [
+                21,
+                7.64847,
+                -6.71582
+              ],
+              [
+                13,
+                22.11258,
+                -22.11258
+              ],
+              [
+                8,
+                35.83681,
+                -35.83681
+              ],
+              [
+                3,
+                43.96778,
+                -43.96778
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.70579,
+                -1.13369
+              ],
+              [
+                92,
+                5.28455,
+                -0.22993
+              ],
+              [
+                73,
+                7.00899,
+                4.42726
+              ],
+              [
+                44,
+                8.35956,
+                -2.59485
+              ],
+              [
+                32,
+                15.10141,
+                -13.95739
+              ],
+              [
+                21,
+                23.12436,
+                -21.57453
+              ],
+              [
+                14,
+                25.10212,
+                -22.45989
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.51992,
+            "balance_motion": 0.87759,
+            "mono_motion": 0.5005,
+            "attack": 1.37834,
+            "early": 1.55461,
+            "late": 2.42882,
+            "end": 5.54784,
+            "body_high": 2.49991,
+            "mean_erb_mae": 4.67655,
+            "band_mae": 4.98755,
+            "width_mae": 3.0428,
+            "balance_mae": 4.40297,
+            "floor": [
+              [
+                236,
+                4.95447,
+                -3.65665
+              ],
+              [
+                236,
+                5.45511,
+                3.06431
+              ],
+              [
+                111,
+                10.02581,
+                6.12781
+              ],
+              [
+                18,
+                5.57034,
+                -4.15285
+              ],
+              [
+                13,
+                17.3111,
+                -17.3111
+              ],
+              [
+                7,
+                27.14431,
+                -27.14431
+              ],
+              [
+                4,
+                28.04299,
+                -28.04299
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.04982,
+                -2.64181
+              ],
+              [
+                165,
+                5.56024,
+                4.03461
+              ],
+              [
+                178,
+                8.1905,
+                5.09846
+              ],
+              [
+                98,
+                6.8305,
+                2.26713
+              ],
+              [
+                39,
+                13.62342,
+                -11.7534
+              ],
+              [
+                19,
+                18.03686,
+                -18.03686
+              ],
+              [
+                12,
+                15.30249,
+                -14.25538
+              ]
+            ]
+          }
+        }
+      },
+      "check": {
+        "engine": "8d92fb1660f85f86ea58c2ef3804a3598cba2f3639ca8548ede20377afb6df67",
+        "wav_digest": "fcb092b785c2dce5d03cb00755c96f84a46f0106780e79117ab6d7a23cd3d914",
+        "errors": {
+          "C5": {
+            "beat": 0.74527,
+            "balance_motion": 0.79693,
+            "mono_motion": 0.45446,
+            "attack": 1.2327,
+            "early": 1.20064,
+            "late": 4.29152,
+            "end": 4.07558,
+            "body_high": 5.69448,
+            "mean_erb_mae": 4.51012,
+            "band_mae": 5.63452,
+            "width_mae": 4.83645,
+            "balance_mae": 4.82368,
+            "floor": [
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ]
+            ],
+            "outside": [
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ]
+            ]
+          },
+          "Iowa": {
+            "beat": 0.75285,
+            "balance_motion": 1.06262,
+            "mono_motion": 0.90563,
+            "attack": 1.93176,
+            "early": 2.81846,
+            "late": 3.97841,
+            "end": 6.56379,
+            "body_high": 8.0214,
+            "mean_erb_mae": 6.24523,
+            "band_mae": 6.50923,
+            "width_mae": 4.87368,
+            "balance_mae": 5.82859,
+            "floor": [
+              [
+                465,
+                5.93651,
+                0.49996
+              ],
+              [
+                396,
+                5.5106,
+                1.41903
+              ],
+              [
+                185,
+                6.50015,
+                5.054
+              ],
+              [
+                41,
+                6.19691,
+                -4.19105
+              ],
+              [
+                29,
+                19.99009,
+                -19.99009
+              ],
+              [
+                15,
+                35.23443,
+                -35.23443
+              ],
+              [
+                6,
+                45.09816,
+                -45.09816
+              ]
+            ],
+            "outside": [
+              [
+                319,
+                5.448,
+                -0.9524
+              ],
+              [
+                366,
+                5.38491,
+                0.56549
+              ],
+              [
+                276,
+                7.96362,
+                5.38997
+              ],
+              [
+                157,
+                7.79838,
+                0.49916
+              ],
+              [
+                104,
+                12.58866,
+                -10.00897
+              ],
+              [
+                69,
+                21.24959,
+                -20.38692
+              ],
+              [
+                33,
+                23.30735,
+                -22.88183
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.58579,
+            "balance_motion": 0.64469,
+            "mono_motion": 0.66966,
+            "attack": 1.46978,
+            "early": 1.64221,
+            "late": 3.81874,
+            "end": 5.83706,
+            "body_high": 2.58427,
+            "mean_erb_mae": 4.86822,
+            "band_mae": 5.26755,
+            "width_mae": 2.98768,
+            "balance_mae": 4.16549,
+            "floor": [
+              [
+                116,
+                5.27904,
+                -3.65629
+              ],
+              [
+                114,
+                5.43412,
+                2.91358
+              ],
+              [
+                48,
+                9.70934,
+                6.21732
+              ],
+              [
+                11,
+                5.73843,
+                -2.35621
+              ],
+              [
+                7,
+                17.61939,
+                -17.61939
+              ],
+              [
+                3,
+                25.69248,
+                -25.69248
+              ],
+              [
+                2,
+                41.17875,
+                -41.17875
+              ]
+            ],
+            "outside": [
+              [
+                62,
+                5.08334,
+                -3.09148
+              ],
+              [
+                80,
+                5.35712,
+                3.85951
+              ],
+              [
+                88,
+                7.86281,
+                5.30674
+              ],
+              [
+                48,
+                7.44539,
+                1.94397
+              ],
+              [
+                17,
+                12.15673,
+                -9.3273
+              ],
+              [
+                7,
+                17.65189,
+                -17.65189
+              ],
+              [
+                6,
+                28.5139,
+                -28.5139
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 1.867,
+        "part": 2.334,
+        "full": 1.639
+      },
+      "halo": {
+        "dry_110_610_ms": 3.8832,
+        "full_110_610_ms": 1.8022,
+        "full_907_1407_ms": 3.5115,
+        "full_1620_2120_ms": 3.5339,
+        "full_minus_dry_110_610_ms": 5.336
+      },
+      "tests": [
+        "a07 room_test [0, 0]",
+        "a07 coupling_test [0, 0]",
+        "a07 sustain_test [0, 0]",
+        "a07 expression_test [0, 0]",
+        "a07 model_test [0, 0]",
+        "a07 dynamics [0, 0]"
+      ]
+    },
+    "a08": {
+      "mode": "filtered",
+      "env": {
+        "C_RT": 1060,
+        "C_RATIO": 1,
+        "C_GAIN": 0.92,
+        "C_TAIL": 0.14,
+        "C_MIX": 0,
+        "C_TILT": 0.1,
+        "C_SIDE": 1
+      },
+      "dev": {
+        "engine": "8d92fb1660f85f86ea58c2ef3804a3598cba2f3639ca8548ede20377afb6df67",
+        "wav_digest": "5c9b12e0d4b6f4011fc3392a8fc8b184e1e6de01508b5bfdea0b77db331928b8",
+        "errors": {
+          "Iowa": {
+            "beat": 0.69649,
+            "balance_motion": 0.98226,
+            "mono_motion": 0.63386,
+            "attack": 1.58584,
+            "early": 2.42985,
+            "late": 2.60105,
+            "end": 5.82489,
+            "body_high": 8.4921,
+            "mean_erb_mae": 5.94288,
+            "band_mae": 5.48671,
+            "width_mae": 5.72732,
+            "balance_mae": 6.34582,
+            "floor": [
+              [
+                141,
+                6.18279,
+                0.36782
+              ],
+              [
+                119,
+                5.11095,
+                0.43428
+              ],
+              [
+                64,
+                5.07911,
+                2.13385
+              ],
+              [
+                21,
+                9.62779,
+                -9.047
+              ],
+              [
+                13,
+                25.16131,
+                -25.16131
+              ],
+              [
+                8,
+                38.80971,
+                -38.80971
+              ],
+              [
+                3,
+                45.4712,
+                -45.4712
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.68113,
+                -1.13541
+              ],
+              [
+                92,
+                5.26321,
+                -0.37598
+              ],
+              [
+                73,
+                6.71792,
+                4.0204
+              ],
+              [
+                44,
+                8.33049,
+                -3.71912
+              ],
+              [
+                32,
+                16.29999,
+                -15.19055
+              ],
+              [
+                21,
+                23.82744,
+                -22.28893
+              ],
+              [
+                14,
+                25.34312,
+                -22.69755
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.55173,
+            "balance_motion": 0.86452,
+            "mono_motion": 0.50206,
+            "attack": 1.37193,
+            "early": 1.49434,
+            "late": 2.46276,
+            "end": 5.5258,
+            "body_high": 2.50478,
+            "mean_erb_mae": 4.70586,
+            "band_mae": 4.96945,
+            "width_mae": 3.0708,
+            "balance_mae": 4.41046,
+            "floor": [
+              [
+                236,
+                4.98529,
+                -3.68135
+              ],
+              [
+                236,
+                5.35032,
+                2.81781
+              ],
+              [
+                111,
+                9.83274,
+                5.31754
+              ],
+              [
+                18,
+                6.62695,
+                -5.86931
+              ],
+              [
+                13,
+                19.71833,
+                -19.71833
+              ],
+              [
+                7,
+                28.73341,
+                -28.73341
+              ],
+              [
+                4,
+                28.07059,
+                -28.07059
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.06068,
+                -2.63096
+              ],
+              [
+                165,
+                5.45707,
+                3.84642
+              ],
+              [
+                178,
+                7.92666,
+                4.6086
+              ],
+              [
+                98,
+                6.43317,
+                1.00559
+              ],
+              [
+                39,
+                14.36092,
+                -12.90267
+              ],
+              [
+                19,
+                18.35439,
+                -18.35439
+              ],
+              [
+                12,
+                15.39089,
+                -14.31646
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 1.869,
+        "part": 2.322,
+        "full": 1.639
+      },
+      "halo": {
+        "dry_110_610_ms": 3.8476,
+        "full_110_610_ms": 1.7825,
+        "full_907_1407_ms": 3.4843,
+        "full_1620_2120_ms": 3.4829,
+        "full_minus_dry_110_610_ms": 5.281
+      }
+    },
+    "a09": {
+      "mode": "filtered",
+      "env": {
+        "C_RT": 780,
+        "C_RATIO": 1,
+        "C_GAIN": 0.84,
+        "C_TAIL": 0.12,
+        "C_MIX": 0,
+        "C_TILT": 0.07,
+        "C_SIDE": 1.02
+      },
+      "dev": {
+        "engine": "8d92fb1660f85f86ea58c2ef3804a3598cba2f3639ca8548ede20377afb6df67",
+        "wav_digest": "87e0c934cda31c0a3f235e11d4fbe250c47716e5f441ab3e495fca984a01fb32",
+        "errors": {
+          "Iowa": {
+            "beat": 0.70734,
+            "balance_motion": 0.97689,
+            "mono_motion": 0.61018,
+            "attack": 1.58576,
+            "early": 2.42997,
+            "late": 2.59232,
+            "end": 5.8106,
+            "body_high": 8.45642,
+            "mean_erb_mae": 5.93355,
+            "band_mae": 5.50371,
+            "width_mae": 5.78316,
+            "balance_mae": 6.34419,
+            "floor": [
+              [
+                141,
+                6.17543,
+                0.33626
+              ],
+              [
+                119,
+                5.07944,
+                -0.06389
+              ],
+              [
+                64,
+                4.95945,
+                1.60576
+              ],
+              [
+                21,
+                9.95135,
+                -9.40978
+              ],
+              [
+                13,
+                24.88197,
+                -24.88197
+              ],
+              [
+                8,
+                38.62412,
+                -38.62412
+              ],
+              [
+                3,
+                45.50091,
+                -45.50091
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.65311,
+                -1.11882
+              ],
+              [
+                92,
+                5.29557,
+                -0.84916
+              ],
+              [
+                73,
+                6.4533,
+                3.52874
+              ],
+              [
+                44,
+                8.45789,
+                -3.91924
+              ],
+              [
+                32,
+                16.01287,
+                -14.90699
+              ],
+              [
+                21,
+                23.44622,
+                -21.90507
+              ],
+              [
+                14,
+                25.23785,
+                -22.58939
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.55291,
+            "balance_motion": 0.86434,
+            "mono_motion": 0.50926,
+            "attack": 1.35995,
+            "early": 1.46844,
+            "late": 2.50861,
+            "end": 5.5089,
+            "body_high": 2.49825,
+            "mean_erb_mae": 4.68578,
+            "band_mae": 5.0025,
+            "width_mae": 3.07545,
+            "balance_mae": 4.39682,
+            "floor": [
+              [
+                236,
+                5.03225,
+                -3.72888
+              ],
+              [
+                236,
+                5.11284,
+                2.27482
+              ],
+              [
+                111,
+                9.55888,
+                4.7898
+              ],
+              [
+                18,
+                6.77226,
+                -6.04217
+              ],
+              [
+                13,
+                19.26022,
+                -19.26022
+              ],
+              [
+                7,
+                28.53843,
+                -28.53843
+              ],
+              [
+                4,
+                28.08542,
+                -28.08542
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.08827,
+                -2.62482
+              ],
+              [
+                165,
+                5.16115,
+                3.37818
+              ],
+              [
+                178,
+                7.77869,
+                4.12076
+              ],
+              [
+                98,
+                6.47592,
+                0.85424
+              ],
+              [
+                39,
+                14.33718,
+                -12.89208
+              ],
+              [
+                19,
+                18.31322,
+                -18.31322
+              ],
+              [
+                12,
+                15.43073,
+                -14.33551
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 1.939,
+        "part": 2.34,
+        "full": 1.633
+      },
+      "halo": {
+        "dry_110_610_ms": 3.6394,
+        "full_110_610_ms": 1.8997,
+        "full_907_1407_ms": 3.4686,
+        "full_1620_2120_ms": 3.524,
+        "full_minus_dry_110_610_ms": 5.1731
+      }
+    },
+    "a10": {
+      "mode": "filtered",
+      "env": {
+        "C_RT": 950,
+        "C_RATIO": 1,
+        "C_GAIN": 0.74,
+        "C_TAIL": 0.155,
+        "C_MIX": 0,
+        "C_TILT": 0.21,
+        "C_SIDE": 1.14
+      },
+      "dev": {
+        "engine": "8d92fb1660f85f86ea58c2ef3804a3598cba2f3639ca8548ede20377afb6df67",
+        "wav_digest": "d9b98e18afee42d94c350653271ef8f1f386759dc76b0725d498cb99d07f0cd0",
+        "errors": {
+          "Iowa": {
+            "beat": 0.69657,
+            "balance_motion": 0.95877,
+            "mono_motion": 0.63328,
+            "attack": 1.57368,
+            "early": 2.46428,
+            "late": 2.5902,
+            "end": 5.8232,
+            "body_high": 8.44972,
+            "mean_erb_mae": 5.93709,
+            "band_mae": 5.47931,
+            "width_mae": 5.60852,
+            "balance_mae": 6.3138,
+            "floor": [
+              [
+                141,
+                6.17305,
+                0.31822
+              ],
+              [
+                119,
+                5.0566,
+                0.08117
+              ],
+              [
+                64,
+                5.04738,
+                2.01553
+              ],
+              [
+                21,
+                8.95343,
+                -8.30539
+              ],
+              [
+                13,
+                23.8192,
+                -23.8192
+              ],
+              [
+                8,
+                37.60951,
+                -37.60951
+              ],
+              [
+                3,
+                44.83921,
+                -44.83921
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.66901,
+                -1.16256
+              ],
+              [
+                92,
+                5.25065,
+                -0.66882
+              ],
+              [
+                73,
+                6.6679,
+                3.8812
+              ],
+              [
+                44,
+                8.31729,
+                -3.4172
+              ],
+              [
+                32,
+                15.691,
+                -14.59135
+              ],
+              [
+                21,
+                23.354,
+                -21.81079
+              ],
+              [
+                14,
+                25.18689,
+                -22.52698
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.53983,
+            "balance_motion": 0.85245,
+            "mono_motion": 0.50539,
+            "attack": 1.36386,
+            "early": 1.48315,
+            "late": 2.46339,
+            "end": 5.53782,
+            "body_high": 2.50637,
+            "mean_erb_mae": 4.6983,
+            "band_mae": 4.99091,
+            "width_mae": 3.03864,
+            "balance_mae": 4.43245,
+            "floor": [
+              [
+                236,
+                5.06524,
+                -3.75441
+              ],
+              [
+                236,
+                5.21036,
+                2.39162
+              ],
+              [
+                111,
+                9.74531,
+                5.2266
+              ],
+              [
+                18,
+                6.28326,
+                -5.3271
+              ],
+              [
+                13,
+                18.50071,
+                -18.50071
+              ],
+              [
+                7,
+                28.1025,
+                -28.1025
+              ],
+              [
+                4,
+                28.0507,
+                -28.0507
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.0997,
+                -2.64824
+              ],
+              [
+                165,
+                5.33301,
+                3.53513
+              ],
+              [
+                178,
+                7.93772,
+                4.47156
+              ],
+              [
+                98,
+                6.55169,
+                1.34581
+              ],
+              [
+                39,
+                14.09544,
+                -12.53615
+              ],
+              [
+                19,
+                18.21271,
+                -18.21271
+              ],
+              [
+                12,
+                15.42373,
+                -14.34399
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 1.874,
+        "part": 2.336,
+        "full": 1.631
+      },
+      "halo": {
+        "dry_110_610_ms": 3.6491,
+        "full_110_610_ms": 1.8561,
+        "full_907_1407_ms": 3.4459,
+        "full_1620_2120_ms": 3.4567,
+        "full_minus_dry_110_610_ms": 5.1443
+      }
+    },
+    "a11": {
+      "mode": "filtered",
+      "env": {
+        "C_RT": 580,
+        "C_RATIO": 1,
+        "C_GAIN": 0.96,
+        "C_TAIL": 0.09,
+        "C_MIX": 0,
+        "C_TILT": 0,
+        "C_SIDE": 1
+      },
+      "dampers": {
+        "dry": 1.983,
+        "part": 2.322,
+        "full": 1.651
+      },
+      "halo": {
+        "dry_110_610_ms": 3.8534,
+        "full_110_610_ms": 1.8156,
+        "full_907_1407_ms": 3.5104,
+        "full_1620_2120_ms": 3.5487,
+        "full_minus_dry_110_610_ms": 5.3123
+      }
+    },
+    "a12": {
+      "mode": "filtered",
+      "env": {
+        "C_RT": 1520,
+        "C_RATIO": 1,
+        "C_GAIN": 0.8,
+        "C_TAIL": 0.24,
+        "C_MIX": 0,
+        "C_TILT": 0.12,
+        "C_SIDE": 1.065
+      },
+      "dev": {
+        "engine": "8d92fb1660f85f86ea58c2ef3804a3598cba2f3639ca8548ede20377afb6df67",
+        "wav_digest": "8c09ccb5c25b059406758c37a6c76508a271f085bfdc20af6425bfc3099db9b6",
+        "errors": {
+          "Iowa": {
+            "beat": 0.66161,
+            "balance_motion": 0.89354,
+            "mono_motion": 0.66386,
+            "attack": 1.57477,
+            "early": 2.44279,
+            "late": 2.56531,
+            "end": 5.8389,
+            "body_high": 8.47114,
+            "mean_erb_mae": 5.96768,
+            "band_mae": 5.54747,
+            "width_mae": 5.70861,
+            "balance_mae": 6.32234,
+            "floor": [
+              [
+                141,
+                6.18553,
+                0.32608
+              ],
+              [
+                119,
+                5.11817,
+                0.1235
+              ],
+              [
+                64,
+                5.036,
+                2.191
+              ],
+              [
+                21,
+                8.15476,
+                -7.43035
+              ],
+              [
+                13,
+                23.41764,
+                -23.41764
+              ],
+              [
+                8,
+                36.98231,
+                -36.98231
+              ],
+              [
+                3,
+                44.37783,
+                -44.37783
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.67819,
+                -1.15259
+              ],
+              [
+                92,
+                5.27021,
+                -0.68779
+              ],
+              [
+                73,
+                6.70931,
+                3.89558
+              ],
+              [
+                44,
+                8.52359,
+                -3.18382
+              ],
+              [
+                32,
+                15.92777,
+                -14.80343
+              ],
+              [
+                21,
+                23.74572,
+                -22.15021
+              ],
+              [
+                14,
+                25.34629,
+                -22.62499
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.51284,
+            "balance_motion": 0.84534,
+            "mono_motion": 0.48901,
+            "attack": 1.36218,
+            "early": 1.50624,
+            "late": 2.43543,
+            "end": 5.5294,
+            "body_high": 2.49856,
+            "mean_erb_mae": 4.67189,
+            "band_mae": 5.00061,
+            "width_mae": 3.03408,
+            "balance_mae": 4.40967,
+            "floor": [
+              [
+                236,
+                5.03915,
+                -3.73401
+              ],
+              [
+                236,
+                5.22966,
+                2.45455
+              ],
+              [
+                111,
+                9.64448,
+                5.48549
+              ],
+              [
+                18,
+                6.01745,
+                -4.86563
+              ],
+              [
+                13,
+                18.63476,
+                -18.63476
+              ],
+              [
+                7,
+                28.0652,
+                -28.0652
+              ],
+              [
+                4,
+                28.12703,
+                -28.12703
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.08564,
+                -2.64535
+              ],
+              [
+                165,
+                5.30368,
+                3.54326
+              ],
+              [
+                178,
+                7.94344,
+                4.56533
+              ],
+              [
+                98,
+                6.53137,
+                1.70155
+              ],
+              [
+                39,
+                13.99777,
+                -12.29359
+              ],
+              [
+                19,
+                18.1883,
+                -18.1883
+              ],
+              [
+                12,
+                15.38928,
+                -14.29509
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 1.861,
+        "part": 2.337,
+        "full": 1.625
+      },
+      "halo": {
+        "dry_110_610_ms": 3.6007,
+        "full_110_610_ms": 1.9152,
+        "full_907_1407_ms": 3.4459,
+        "full_1620_2120_ms": 3.508,
+        "full_minus_dry_110_610_ms": 5.1519
+      }
+    },
+    "a13": {
+      "mode": "filtered",
+      "env": {
+        "C_RT": 850,
+        "C_RATIO": 1,
+        "C_GAIN": 0.88,
+        "C_TAIL": 0.14,
+        "C_MIX": 0,
+        "C_TILT": 0.08,
+        "C_SIDE": 1
+      },
+      "dampers": {
+        "dry": 1.904,
+        "part": 2.336,
+        "full": 1.638
+      },
+      "halo": {
+        "dry_110_610_ms": 3.76,
+        "full_110_610_ms": 1.8387,
+        "full_907_1407_ms": 3.4858,
+        "full_1620_2120_ms": 3.5117,
+        "full_minus_dry_110_610_ms": 5.2413
+      }
+    },
+    "a14": {
+      "mode": "filtered",
+      "env": {
+        "C_RT": 1200,
+        "C_RATIO": 1,
+        "C_GAIN": 0.9,
+        "C_TAIL": 0.2,
+        "C_MIX": 0,
+        "C_TILT": 0.1,
+        "C_SIDE": 1
+      },
+      "dev": {
+        "engine": "8d92fb1660f85f86ea58c2ef3804a3598cba2f3639ca8548ede20377afb6df67",
+        "wav_digest": "124939b26842da8e42d42d6cd348a481211b5385faf78d784fcd50de5872f1c0",
+        "errors": {
+          "Iowa": {
+            "beat": 0.67805,
+            "balance_motion": 0.92853,
+            "mono_motion": 0.64943,
+            "attack": 1.57949,
+            "early": 2.43112,
+            "late": 2.5732,
+            "end": 5.82997,
+            "body_high": 8.48591,
+            "mean_erb_mae": 5.9513,
+            "band_mae": 5.50162,
+            "width_mae": 5.73283,
+            "balance_mae": 6.34318,
+            "floor": [
+              [
+                141,
+                6.18283,
+                0.3515
+              ],
+              [
+                119,
+                5.1186,
+                0.38038
+              ],
+              [
+                64,
+                5.09759,
+                2.35368
+              ],
+              [
+                21,
+                8.31367,
+                -7.57939
+              ],
+              [
+                13,
+                23.18388,
+                -23.18388
+              ],
+              [
+                8,
+                36.94214,
+                -36.94214
+              ],
+              [
+                3,
+                44.37706,
+                -44.37706
+              ]
+            ],
+            "outside": [
+              [
+                81,
+                5.68212,
+                -1.14681
+              ],
+              [
+                92,
+                5.27024,
+                -0.44836
+              ],
+              [
+                73,
+                6.79893,
+                4.11133
+              ],
+              [
+                44,
+                8.33823,
+                -3.09296
+              ],
+              [
+                32,
+                15.61486,
+                -14.49155
+              ],
+              [
+                21,
+                23.42594,
+                -21.87181
+              ],
+              [
+                14,
+                25.22971,
+                -22.5717
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.52697,
+            "balance_motion": 0.85985,
+            "mono_motion": 0.49851,
+            "attack": 1.36969,
+            "early": 1.50746,
+            "late": 2.44254,
+            "end": 5.53074,
+            "body_high": 2.50264,
+            "mean_erb_mae": 4.68057,
+            "band_mae": 4.97681,
+            "width_mae": 3.05123,
+            "balance_mae": 4.40369,
+            "floor": [
+              [
+                236,
+                4.99748,
+                -3.69438
+              ],
+              [
+                236,
+                5.32368,
+                2.73854
+              ],
+              [
+                111,
+                9.8331,
+                5.62435
+              ],
+              [
+                18,
+                5.96328,
+                -4.80777
+              ],
+              [
+                13,
+                18.15149,
+                -18.15149
+              ],
+              [
+                7,
+                27.8029,
+                -27.8029
+              ],
+              [
+                4,
+                28.05123,
+                -28.05123
+              ]
+            ],
+            "outside": [
+              [
+                129,
+                5.06644,
+                -2.63726
+              ],
+              [
+                165,
+                5.4182,
+                3.77953
+              ],
+              [
+                178,
+                7.98923,
+                4.76301
+              ],
+              [
+                98,
+                6.5777,
+                1.72672
+              ],
+              [
+                39,
+                13.9329,
+                -12.24131
+              ],
+              [
+                19,
+                18.16246,
+                -18.16246
+              ],
+              [
+                12,
+                15.36694,
+                -14.30071
+              ]
+            ]
+          }
+        }
+      },
+      "check": {
+        "engine": "8d92fb1660f85f86ea58c2ef3804a3598cba2f3639ca8548ede20377afb6df67",
+        "wav_digest": "b86282cfd1dd5132a5b540f95c778955b903bc3880a4faa2e4ba540c72d28804",
+        "errors": {
+          "C5": {
+            "beat": 0.74145,
+            "balance_motion": 0.77281,
+            "mono_motion": 0.45768,
+            "attack": 1.21574,
+            "early": 1.20779,
+            "late": 4.2558,
+            "end": 4.03515,
+            "body_high": 5.63724,
+            "mean_erb_mae": 4.49169,
+            "band_mae": 5.62893,
+            "width_mae": 4.82919,
+            "balance_mae": 4.82841,
+            "floor": [
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ]
+            ],
+            "outside": [
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ],
+              [
+                0,
+                null,
+                null
+              ]
+            ]
+          },
+          "Iowa": {
+            "beat": 0.76629,
+            "balance_motion": 1.03073,
+            "mono_motion": 0.90891,
+            "attack": 1.93109,
+            "early": 2.83208,
+            "late": 3.96322,
+            "end": 6.54737,
+            "body_high": 7.97076,
+            "mean_erb_mae": 6.2389,
+            "band_mae": 6.50319,
+            "width_mae": 4.88863,
+            "balance_mae": 5.82341,
+            "floor": [
+              [
+                465,
+                5.90187,
+                0.46863
+              ],
+              [
+                396,
+                5.37652,
+                1.12466
+              ],
+              [
+                185,
+                6.27787,
+                4.60298
+              ],
+              [
+                41,
+                6.74156,
+                -5.14356
+              ],
+              [
+                29,
+                21.12078,
+                -21.12078
+              ],
+              [
+                15,
+                36.34162,
+                -36.34162
+              ],
+              [
+                6,
+                45.82833,
+                -45.82833
+              ]
+            ],
+            "outside": [
+              [
+                319,
+                5.42271,
+                -0.9509
+              ],
+              [
+                366,
+                5.30648,
+                0.35399
+              ],
+              [
+                276,
+                7.77809,
+                5.05895
+              ],
+              [
+                157,
+                7.68471,
+                0.03635
+              ],
+              [
+                104,
+                13.02251,
+                -10.53472
+              ],
+              [
+                69,
+                21.46051,
+                -20.62024
+              ],
+              [
+                33,
+                23.43057,
+                -23.01118
+              ]
+            ]
+          },
+          "Plath": {
+            "beat": 0.60157,
+            "balance_motion": 0.63612,
+            "mono_motion": 0.66299,
+            "attack": 1.47963,
+            "early": 1.60727,
+            "late": 3.80511,
+            "end": 5.84117,
+            "body_high": 2.5794,
+            "mean_erb_mae": 4.87505,
+            "band_mae": 5.25775,
+            "width_mae": 2.98841,
+            "balance_mae": 4.14768,
+            "floor": [
+              [
+                116,
+                5.3141,
+                -3.68239
+              ],
+              [
+                114,
+                5.31452,
+                2.59005
+              ],
+              [
+                48,
+                9.59442,
+                5.77761
+              ],
+              [
+                11,
+                5.98495,
+                -3.11422
+              ],
+              [
+                7,
+                18.57835,
+                -18.57835
+              ],
+              [
+                3,
+                26.17515,
+                -26.17515
+              ],
+              [
+                2,
+                41.15694,
+                -41.15694
+              ]
+            ],
+            "outside": [
+              [
+                62,
+                5.11401,
+                -3.09583
+              ],
+              [
+                80,
+                5.23363,
+                3.60211
+              ],
+              [
+                88,
+                7.63773,
+                4.98145
+              ],
+              [
+                48,
+                7.22134,
+                1.43995
+              ],
+              [
+                17,
+                12.43094,
+                -9.76204
+              ],
+              [
+                7,
+                17.73536,
+                -17.73536
+              ],
+              [
+                6,
+                28.56031,
+                -28.56031
+              ]
+            ]
+          }
+        }
+      },
+      "dampers": {
+        "dry": 1.861,
+        "part": 2.33,
+        "full": 1.637
+      },
+      "halo": {
+        "dry_110_610_ms": 3.821,
+        "full_110_610_ms": 1.8054,
+        "full_907_1407_ms": 3.4857,
+        "full_1620_2120_ms": 3.4955,
+        "full_minus_dry_110_610_ms": 5.2755
+      },
+      "tests": [
+        "a14 room_test [0, 0]",
+        "a14 coupling_test [0, 0]",
+        "a14 sustain_test [0, 0]",
+        "a14 expression_test [0, 0]",
+        "a14 model_test [0, 0]",
+        "a14 dynamics [0, 0]"
+      ]
+    }
+  },
+  "integrated_ir": [
+    {
+      "rate": 44100,
+      "room_percent": 100,
+      "direct_plus_wet_c80_db": 21.2828,
+      "wet": {
+        "t30_s": 1.2373,
+        "fit_rmse_db": 0.8114,
+        "energy_db": -15.1496
+      },
+      "wet_octaves_hz": {
+        "63": {
+          "t30_s": 0.877,
+          "fit_rmse_db": 0.6213,
+          "energy_db": -36.2724
+        },
+        "125": {
+          "t30_s": 0.9179,
+          "fit_rmse_db": 0.3626,
+          "energy_db": -33.1811
+        },
+        "250": {
+          "t30_s": 0.9194,
+          "fit_rmse_db": 0.3423,
+          "energy_db": -30.3156
+        },
+        "500": {
+          "t30_s": 1.0028,
+          "fit_rmse_db": 0.4156,
+          "energy_db": -26.9643
+        },
+        "1000": {
+          "t30_s": 1.244,
+          "fit_rmse_db": 0.7823,
+          "energy_db": -25.0593
+        },
+        "2000": {
+          "t30_s": 1.4594,
+          "fit_rmse_db": 0.7738,
+          "energy_db": -22.7147
+        },
+        "4000": {
+          "t30_s": 1.3386,
+          "fit_rmse_db": 0.6679,
+          "energy_db": -21.501
+        },
+        "8000": {
+          "t30_s": 0.9891,
+          "fit_rmse_db": 0.856,
+          "energy_db": -21.8586
+        }
+      }
+    },
+    {
+      "rate": 44100,
+      "room_percent": 150,
+      "direct_plus_wet_c80_db": 16.2826,
+      "wet": {
+        "t30_s": 1.6945,
+        "fit_rmse_db": 0.1396,
+        "energy_db": -12.8808
+      },
+      "wet_octaves_hz": {
+        "63": {
+          "t30_s": 1.8491,
+          "fit_rmse_db": 0.472,
+          "energy_db": -33.9582
+        },
+        "125": {
+          "t30_s": 1.9039,
+          "fit_rmse_db": 0.3486,
+          "energy_db": -30.6732
+        },
+        "250": {
+          "t30_s": 1.8292,
+          "fit_rmse_db": 0.3124,
+          "energy_db": -27.7997
+        },
+        "500": {
+          "t30_s": 1.8305,
+          "fit_rmse_db": 0.126,
+          "energy_db": -24.5145
+        },
+        "1000": {
+          "t30_s": 1.8022,
+          "fit_rmse_db": 0.1326,
+          "energy_db": -22.6655
+        },
+        "2000": {
+          "t30_s": 1.7384,
+          "fit_rmse_db": 0.1051,
+          "energy_db": -20.0871
+        },
+        "4000": {
+          "t30_s": 1.5239,
+          "fit_rmse_db": 0.0849,
+          "energy_db": -18.9649
+        },
+        "8000": {
+          "t30_s": 1.1499,
+          "fit_rmse_db": 0.1165,
+          "energy_db": -19.8492
+        }
+      }
+    },
+    {
+      "rate": 44100,
+      "room_percent": 200,
+      "direct_plus_wet_c80_db": 12.0452,
+      "wet": {
+        "t30_s": 1.7393,
+        "fit_rmse_db": 0.0876,
+        "energy_db": -10.1193
+      },
+      "wet_octaves_hz": {
+        "63": {
+          "t30_s": 1.8679,
+          "fit_rmse_db": 0.4586,
+          "energy_db": -30.6994
+        },
+        "125": {
+          "t30_s": 1.911,
+          "fit_rmse_db": 0.3479,
+          "energy_db": -27.154
+        },
+        "250": {
+          "t30_s": 1.8527,
+          "fit_rmse_db": 0.3249,
+          "energy_db": -24.3619
+        },
+        "500": {
+          "t30_s": 1.8444,
+          "fit_rmse_db": 0.1458,
+          "energy_db": -21.1286
+        },
+        "1000": {
+          "t30_s": 1.8154,
+          "fit_rmse_db": 0.143,
+          "energy_db": -19.1969
+        },
+        "2000": {
+          "t30_s": 1.7457,
+          "fit_rmse_db": 0.1166,
+          "energy_db": -16.9183
+        },
+        "4000": {
+          "t30_s": 1.5361,
+          "fit_rmse_db": 0.0967,
+          "energy_db": -16.2371
+        },
+        "8000": {
+          "t30_s": 1.1618,
+          "fit_rmse_db": 0.1254,
+          "energy_db": -17.6757
+        }
+      }
+    },
+    {
+      "rate": 48000,
+      "room_percent": 100,
+      "direct_plus_wet_c80_db": 21.5626,
+      "wet": {
+        "t30_s": 1.2356,
+        "fit_rmse_db": 0.8137,
+        "energy_db": -15.3943
+      },
+      "wet_octaves_hz": {
+        "63": {
+          "t30_s": 0.877,
+          "fit_rmse_db": 0.6213,
+          "energy_db": -36.6403
+        },
+        "125": {
+          "t30_s": 0.9179,
+          "fit_rmse_db": 0.3625,
+          "energy_db": -33.5489
+        },
+        "250": {
+          "t30_s": 0.9196,
+          "fit_rmse_db": 0.3424,
+          "energy_db": -30.6828
+        },
+        "500": {
+          "t30_s": 1.0032,
+          "fit_rmse_db": 0.4152,
+          "energy_db": -27.3291
+        },
+        "1000": {
+          "t30_s": 1.2447,
+          "fit_rmse_db": 0.7805,
+          "energy_db": -25.4152
+        },
+        "2000": {
+          "t30_s": 1.4586,
+          "fit_rmse_db": 0.7696,
+          "energy_db": -23.0427
+        },
+        "4000": {
+          "t30_s": 1.3369,
+          "fit_rmse_db": 0.6666,
+          "energy_db": -21.785
+        },
+        "8000": {
+          "t30_s": 0.9834,
+          "fit_rmse_db": 0.8577,
+          "energy_db": -22.1318
+        }
+      }
+    },
+    {
+      "rate": 48000,
+      "room_percent": 150,
+      "direct_plus_wet_c80_db": 16.5811,
+      "wet": {
+        "t30_s": 1.6934,
+        "fit_rmse_db": 0.1384,
+        "energy_db": -13.1455
+      },
+      "wet_octaves_hz": {
+        "63": {
+          "t30_s": 1.8491,
+          "fit_rmse_db": 0.4718,
+          "energy_db": -34.3263
+        },
+        "125": {
+          "t30_s": 1.9039,
+          "fit_rmse_db": 0.3485,
+          "energy_db": -31.0408
+        },
+        "250": {
+          "t30_s": 1.8292,
+          "fit_rmse_db": 0.3123,
+          "energy_db": -28.167
+        },
+        "500": {
+          "t30_s": 1.8307,
+          "fit_rmse_db": 0.1258,
+          "energy_db": -24.8795
+        },
+        "1000": {
+          "t30_s": 1.8024,
+          "fit_rmse_db": 0.1326,
+          "energy_db": -23.0209
+        },
+        "2000": {
+          "t30_s": 1.739,
+          "fit_rmse_db": 0.1054,
+          "energy_db": -20.4153
+        },
+        "4000": {
+          "t30_s": 1.5238,
+          "fit_rmse_db": 0.084,
+          "energy_db": -19.2476
+        },
+        "8000": {
+          "t30_s": 1.147,
+          "fit_rmse_db": 0.1131,
+          "energy_db": -20.1297
+        }
+      }
+    },
+    {
+      "rate": 48000,
+      "room_percent": 200,
+      "direct_plus_wet_c80_db": 12.3514,
+      "wet": {
+        "t30_s": 1.7386,
+        "fit_rmse_db": 0.087,
+        "energy_db": -10.4042
+      },
+      "wet_octaves_hz": {
+        "63": {
+          "t30_s": 1.8678,
+          "fit_rmse_db": 0.4585,
+          "energy_db": -31.0676
+        },
+        "125": {
+          "t30_s": 1.911,
+          "fit_rmse_db": 0.3478,
+          "energy_db": -27.5216
+        },
+        "250": {
+          "t30_s": 1.8527,
+          "fit_rmse_db": 0.3248,
+          "energy_db": -24.7291
+        },
+        "500": {
+          "t30_s": 1.8445,
+          "fit_rmse_db": 0.1457,
+          "energy_db": -21.4935
+        },
+        "1000": {
+          "t30_s": 1.8156,
+          "fit_rmse_db": 0.1436,
+          "energy_db": -19.552
+        },
+        "2000": {
+          "t30_s": 1.7464,
+          "fit_rmse_db": 0.1173,
+          "energy_db": -17.2465
+        },
+        "4000": {
+          "t30_s": 1.5362,
+          "fit_rmse_db": 0.096,
+          "energy_db": -16.5179
+        },
+        "8000": {
+          "t30_s": 1.1591,
+          "fit_rmse_db": 0.1219,
+          "energy_db": -17.9619
+        }
+      }
+    },
+    {
+      "rate": 96000,
+      "room_percent": 100,
+      "direct_plus_wet_c80_db": 23.9612,
+      "wet": {
+        "t30_s": 1.2225,
+        "fit_rmse_db": 0.8069,
+        "energy_db": -17.5866
+      },
+      "wet_octaves_hz": {
+        "63": {
+          "t30_s": 0.877,
+          "fit_rmse_db": 0.6213,
+          "energy_db": -39.6503
+        },
+        "125": {
+          "t30_s": 0.9181,
+          "fit_rmse_db": 0.3626,
+          "energy_db": -36.5582
+        },
+        "250": {
+          "t30_s": 0.9206,
+          "fit_rmse_db": 0.3432,
+          "energy_db": -33.6885
+        },
+        "500": {
+          "t30_s": 1.0054,
+          "fit_rmse_db": 0.413,
+          "energy_db": -30.3211
+        },
+        "1000": {
+          "t30_s": 1.2475,
+          "fit_rmse_db": 0.7712,
+          "energy_db": -28.3558
+        },
+        "2000": {
+          "t30_s": 1.46,
+          "fit_rmse_db": 0.7228,
+          "energy_db": -25.8127
+        },
+        "4000": {
+          "t30_s": 1.3273,
+          "fit_rmse_db": 0.6311,
+          "energy_db": -24.2299
+        },
+        "8000": {
+          "t30_s": 0.957,
+          "fit_rmse_db": 0.866,
+          "energy_db": -24.3237
+        }
+      }
+    },
+    {
+      "rate": 96000,
+      "room_percent": 150,
+      "direct_plus_wet_c80_db": 19.1193,
+      "wet": {
+        "t30_s": 1.6839,
+        "fit_rmse_db": 0.135,
+        "energy_db": -15.4661
+      },
+      "wet_octaves_hz": {
+        "63": {
+          "t30_s": 1.8491,
+          "fit_rmse_db": 0.4705,
+          "energy_db": -37.3373
+        },
+        "125": {
+          "t30_s": 1.904,
+          "fit_rmse_db": 0.3479,
+          "energy_db": -34.0487
+        },
+        "250": {
+          "t30_s": 1.8296,
+          "fit_rmse_db": 0.3117,
+          "energy_db": -31.173
+        },
+        "500": {
+          "t30_s": 1.8315,
+          "fit_rmse_db": 0.1246,
+          "energy_db": -27.8727
+        },
+        "1000": {
+          "t30_s": 1.8036,
+          "fit_rmse_db": 0.1337,
+          "energy_db": -25.9585
+        },
+        "2000": {
+          "t30_s": 1.744,
+          "fit_rmse_db": 0.1049,
+          "energy_db": -23.189
+        },
+        "4000": {
+          "t30_s": 1.5232,
+          "fit_rmse_db": 0.0807,
+          "energy_db": -21.6966
+        },
+        "8000": {
+          "t30_s": 1.1391,
+          "fit_rmse_db": 0.1119,
+          "energy_db": -22.3571
+        }
+      }
+    },
+    {
+      "rate": 96000,
+      "room_percent": 200,
+      "direct_plus_wet_c80_db": 14.9501,
+      "wet": {
+        "t30_s": 1.7325,
+        "fit_rmse_db": 0.0859,
+        "energy_db": -12.8606
+      },
+      "wet_octaves_hz": {
+        "63": {
+          "t30_s": 1.8678,
+          "fit_rmse_db": 0.4573,
+          "energy_db": -34.0788
+        },
+        "125": {
+          "t30_s": 1.9113,
+          "fit_rmse_db": 0.3472,
+          "energy_db": -30.5298
+        },
+        "250": {
+          "t30_s": 1.8529,
+          "fit_rmse_db": 0.3241,
+          "energy_db": -27.7353
+        },
+        "500": {
+          "t30_s": 1.8452,
+          "fit_rmse_db": 0.145,
+          "energy_db": -24.4862
+        },
+        "1000": {
+          "t30_s": 1.817,
+          "fit_rmse_db": 0.1482,
+          "energy_db": -22.4882
+        },
+        "2000": {
+          "t30_s": 1.7519,
+          "fit_rmse_db": 0.1197,
+          "energy_db": -20.0228
+        },
+        "4000": {
+          "t30_s": 1.5361,
+          "fit_rmse_db": 0.0917,
+          "energy_db": -18.9676
+        },
+        "8000": {
+          "t30_s": 1.1524,
+          "fit_rmse_db": 0.1068,
+          "energy_db": -20.2153
+        }
+      }
+    }
+  ],
+  "R10_R11_R12_R09_vs_1a18877": {
+    "pcd_dev": {
+      "centroid_hz_mae": {
+        "baseline": 55.823271670952394,
+        "candidate": 55.093956906092146,
+        "candidate_minus_baseline": -0.7293147648602485,
+        "candidate_lower": 4,
+        "ties": 0
+      },
+      "high_db_mae": {
+        "baseline": 3.2335392170906956,
+        "candidate": 3.1973908362858423,
+        "candidate_minus_baseline": -0.036148380804853275,
+        "candidate_lower": 3,
+        "ties": 0
+      },
+      "side_db_mae": {
+        "baseline": 0.9309140022941435,
+        "candidate": 0.9439603507155839,
+        "candidate_minus_baseline": 0.013046348421440434,
+        "candidate_lower": 1,
+        "ties": 0
+      },
+      "dynamic_range_db_mae": {
+        "baseline": 4.936775129728148,
+        "candidate": 4.948070059787877,
+        "candidate_minus_baseline": 0.01129493005972897,
+        "candidate_lower": 3,
+        "ties": 0
+      },
+      "spectral_db": {
+        "baseline": 7.222420053469814,
+        "candidate": 7.211967537958792,
+        "candidate_minus_baseline": -0.010452515511022576,
+        "candidate_lower": 4,
+        "ties": 0
+      },
+      "integrated_spectral_db": {
+        "baseline": 3.793820183057639,
+        "candidate": 3.788953961231638,
+        "candidate_minus_baseline": -0.004866221826001027,
+        "candidate_lower": 4,
+        "ties": 0
+      },
+      "envelope_db": {
+        "baseline": 5.052214580351721,
+        "candidate": 5.058679161728416,
+        "candidate_minus_baseline": 0.0064645813766953,
+        "candidate_lower": 2,
+        "ties": 0
+      }
+    },
+    "MAPS_dev_NO": {
+      "attack": [
+        3.65693,
+        3.63459
+      ],
+      "high": [
+        6.64239,
+        6.63487
+      ],
+      "off_30": [
+        8.13976,
+        8.162
+      ],
+      "clear_30": [
+        6.88957,
+        6.90444
+      ],
+      "off_150": [
+        9.7186,
+        9.73299
+      ],
+      "off_320": [
+        14.86906,
+        14.65256
+      ],
+      "off_600": [
+        25.59799,
+        24.05316
+      ],
+      "off_860": [
+        33.63783,
+        31.218
+      ],
+      "spectrum_mae": [
+        6.79875,
+        6.82334
+      ],
+      "envelope_mae": [
+        5.02521,
+        5.02015
+      ],
+      "air_mae": [
+        10.43961,
+        10.44481
+      ],
+      "side_mae": [
+        4.27133,
+        4.24631
+      ],
+      "clear_150": [
+        7.50345,
+        7.51432
+      ],
+      "clear_320": [
+        9.3051,
+        9.25179
+      ],
+      "clear_600": [
+        11.21292,
+        11.02184
+      ],
+      "clear_860": [
+        15.00617,
+        14.97505
+      ]
+    },
+    "MAPS_dev_ST": {
+      "attack": [
+        3.96245,
+        3.96819
+      ],
+      "high": [
+        7.31215,
+        7.31174
+      ],
+      "off_30": [
+        2.94414,
+        2.93434
+      ],
+      "clear_30": [
+        2.60242,
+        2.59623
+      ],
+      "off_150": [
+        5.02982,
+        5.04339
+      ],
+      "clear_150": [
+        4.23587,
+        4.1995
+      ],
+      "off_320": [
+        5.9468,
+        5.99468
+      ],
+      "clear_320": [
+        4.69294,
+        4.67412
+      ],
+      "off_600": [
+        10.05882,
+        8.23332
+      ],
+      "clear_600": [
+        7.41227,
+        6.59873
+      ],
+      "off_860": [
+        16.16072,
+        13.80208
+      ],
+      "clear_860": [
+        13.0881,
+        11.1696
+      ],
+      "spectrum_mae": [
+        6.63246,
+        6.75454
+      ],
+      "envelope_mae": [
+        3.67825,
+        3.59235
+      ],
+      "air_mae": [
+        6.84152,
+        7.06295
+      ],
+      "side_mae": [
+        5.357,
+        5.43611
+      ]
+    },
+    "MAPS_dev_RE": {
+      "attack": [
+        3.66986,
+        3.66775
+      ],
+      "high": [
+        7.20114,
+        7.18593
+      ],
+      "off_30": [
+        5.00148,
+        4.9738
+      ],
+      "clear_30": [
+        5.00148,
+        4.9738
+      ],
+      "off_150": [
+        5.7017,
+        5.58573
+      ],
+      "clear_150": [
+        5.76935,
+        5.71599
+      ],
+      "off_320": [
+        6.37496,
+        6.16034
+      ],
+      "clear_320": [
+        5.93795,
+        5.65937
+      ],
+      "off_600": [
+        10.24528,
+        8.80922
+      ],
+      "clear_600": [
+        9.23345,
+        8.09772
+      ],
+      "off_860": [
+        14.26271,
+        13.00481
+      ],
+      "spectrum_mae": [
+        6.02266,
+        6.05683
+      ],
+      "envelope_mae": [
+        3.95398,
+        3.89275
+      ],
+      "air_mae": [
+        7.90078,
+        7.923
+      ],
+      "side_mae": [
+        3.4529,
+        3.46974
+      ],
+      "rise_mae": [
+        8.0214,
+        7.90448
+      ],
+      "late_rise": [
+        3.47057,
+        3.41838
+      ],
+      "strike_mae": [
+        3.59963,
+        3.58906
+      ],
+      "clear_860": [
+        11.38986,
+        10.48727
+      ]
+    },
+    "MAPS_dev_chord": {
+      "attack": [
+        3.3514,
+        3.35321
+      ],
+      "high": [
+        4.4206,
+        4.41537
+      ],
+      "off_30": [
+        4.29832,
+        4.28728
+      ],
+      "clear_30": [
+        4.26777,
+        4.25684
+      ],
+      "off_150": [
+        4.36422,
+        4.37011
+      ],
+      "clear_150": [
+        4.06452,
+        4.04371
+      ],
+      "off_320": [
+        4.11544,
+        4.06458
+      ],
+      "off_600": [
+        8.9612,
+        8.07415
+      ],
+      "off_860": [
+        12.44306,
+        11.26445
+      ],
+      "spectrum_mae": [
+        5.08504,
+        5.16002
+      ],
+      "envelope_mae": [
+        3.32679,
+        3.27027
+      ],
+      "air_mae": [
+        7.54004,
+        7.49563
+      ],
+      "side_mae": [
+        3.74295,
+        3.83803
+      ],
+      "clear_320": [
+        4.3762,
+        4.28823
+      ],
+      "clear_600": [
+        9.66859,
+        8.81332
+      ],
+      "clear_860": [
+        12.90086,
+        11.61194
+      ]
+    },
+    "combined_cli": "663dc3d0fac50137321ca2cef409f638390251da45064eb0a1fdffc19abad91f"
+  }
+}
