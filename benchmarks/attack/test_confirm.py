@@ -3,9 +3,26 @@ from collections import Counter
 import unittest
 
 import confirm as c
+import guard
 
 
 class Confirm(unittest.TestCase):
+    def test_guard_schedule(self):
+        jobs = list(guard.schedule())
+        self.assertEqual(len(jobs), 160)
+        self.assertEqual(Counter((j["condition"], j["other"]) for j in jobs),
+                         {(i, n): 20 for i in range(4) for n in (c.CANDIDATE, c.ALIAS)})
+        for a, b in zip(jobs[::2], jobs[1::2], strict=True):
+            self.assertEqual(a, {**b, "order": b["order"][::-1]})
+        self.assertEqual([x.blocks for _, x in guard.workload()], [3072, 1536, 1056, 72])
+        self.assertNotEqual(jobs, list(guard.schedule(seed=3143)))
+        with self.assertRaises(ValueError):
+            list(guard.schedule(n=5))
+
+    def test_guard_counts(self):
+        row = guard.deltas([(100, 105), (100, 91), (100, 97), (100, 100)])
+        self.assertEqual(row, dict(lower=2, higher=1, quartile_pct=[-9., -1.5, 0.]))
+
     def test_trials_match_plan(self):
         for group, total in (("cold", 288), ("repeat", 4)):
             s = list(c.schedule(group))
