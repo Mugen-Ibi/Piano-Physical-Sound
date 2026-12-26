@@ -1,0 +1,589 @@
+{
+  "type": "unregistered development pilot, shared filesystem, one session per batch",
+  "sessions": [
+    {
+      "listener": "listener03",
+      "model": "gpt-6.3-astra",
+      "screen": {
+        "scores": {
+          "run": "d3655dafcf66187e7687a6dfe96c8034",
+          "mode": "screen",
+          "sessions": 1,
+          "responses_sha256": "6d5a7397a5ca50b717f1c60e0486e1ceaf68691c27346847bf34096648a859ab",
+          "commitment_sha256": "f30fa4a4939b681e5f5e40a5e72ba87f202dc79d43e24dc9dbabc6134e22224c",
+          "observed": {
+            "hits": 4,
+            "n": 4,
+            "accuracy": 1.0
+          },
+          "strata": {
+            "count": {
+              "hits": 1,
+              "n": 1,
+              "accuracy": 1.0
+            },
+            "modulation": {
+              "hits": 1,
+              "n": 1,
+              "accuracy": 1.0
+            },
+            "noise": {
+              "hits": 1,
+              "n": 1,
+              "accuracy": 1.0
+            },
+            "sweep": {
+              "hits": 1,
+              "n": 1,
+              "accuracy": 1.0
+            }
+          },
+          "A_choices": 0,
+          "decision": "screen_only"
+        },
+        "trials": [
+          {
+            "trial": "001",
+            "choice": "B",
+            "comment": "低い音から高い音へ滑らかに上がった。",
+            "kind": "screen",
+            "stratum": "sweep",
+            "correct": "B",
+            "audio_sha256": "6f9cdddc38cc2d4bf6349f669d4901eb5c9f94a8cc4d7e970b2023b234060239"
+          },
+          {
+            "trial": "002",
+            "choice": "B",
+            "comment": "短い音が4回聞こえ、Aの2回より多かった。",
+            "kind": "screen",
+            "stratum": "count",
+            "correct": "B",
+            "audio_sha256": "ab8c73916e3ee56b53d9dba6e1fbc3429bd6bd6915de5ccbf63d86f4b906db84"
+          },
+          {
+            "trial": "003",
+            "choice": "B",
+            "comment": "ザーッという広がりのある雑音が聞こえた。",
+            "kind": "screen",
+            "stratum": "noise",
+            "correct": "B",
+            "audio_sha256": "656e128c0c3b45d4e024bd62fc57f62e3df04859a11135cb024e21e96906030d"
+          },
+          {
+            "trial": "004",
+            "choice": "B",
+            "comment": "音の高さを保ったまま音量が繰り返し変わった。",
+            "kind": "screen",
+            "stratum": "modulation",
+            "correct": "B",
+            "audio_sha256": "b2a6b706283c25c063d70019527db665f69582571a906bc1867d306ff98a27f3"
+          }
+        ],
+        "commitment": {
+          "run": "d3655dafcf66187e7687a6dfe96c8034",
+          "mode": "screen",
+          "n": 4,
+          "design": "43783c283756909c6d8c10c6dca1945cfba706369e44703e9ed50313d8be6539",
+          "tool": "817e1299c10f9176eb216b282d1cff445e3638ed6534df20e88049b8f3959a3d",
+          "key": "82da83d8544a74db5775b8c7187441f30020b5126e4603862ccf6f41070a2b71",
+          "questions": "730452939ff8bcf6588024e97149e665ebc12def7e5e2dc6265cf2954980f60a"
+        }
+      },
+      "task": {
+        "scores": {
+          "run": "b0283bc5563c17e60060dd5b06843a3e",
+          "mode": "pilot",
+          "sessions": 1,
+          "responses_sha256": "edd1b87606246fd2f7b9453a63ff7914b4d64fc56329934fb4b0def6496668d7",
+          "commitment_sha256": "4298bbd142979e0b68d2d9cca93e80f8e87d5d6caacdafcc070554c893111935",
+          "observed": {
+            "hits": 10,
+            "n": 12,
+            "accuracy": 0.8333333333333334
+          },
+          "strata": {
+            "Iowa-high": {
+              "hits": 1,
+              "n": 1,
+              "accuracy": 1.0
+            },
+            "Iowa-low": {
+              "hits": 1,
+              "n": 2,
+              "accuracy": 0.5
+            },
+            "Iowa-mid": {
+              "hits": 3,
+              "n": 3,
+              "accuracy": 1.0
+            },
+            "Plath-high": {
+              "hits": 0,
+              "n": 1,
+              "accuracy": 0.0
+            },
+            "Plath-low": {
+              "hits": 2,
+              "n": 2,
+              "accuracy": 1.0
+            },
+            "Plath-mid": {
+              "hits": 3,
+              "n": 3,
+              "accuracy": 1.0
+            }
+          },
+          "A_choices": 9,
+          "positive": {
+            "hits": 2,
+            "n": 2,
+            "accuracy": 1.0
+          },
+          "decision": "pilot_only"
+        },
+        "trials": [
+          {
+            "trial": "001",
+            "choice": "A",
+            "comment": "打鍵直後の硬い響きが薄れ、余韻に細かな揺れが残った。",
+            "unit": "key50v102",
+            "stratum": "Plath-mid",
+            "kind": "target",
+            "correct": "A",
+            "audio_sha256": "800c4d26f120b7ce3ed9babefcc4bea99aef40aa851a82f14c57774a0c1a9dd7"
+          },
+          {
+            "trial": "002",
+            "choice": "B",
+            "comment": "低い音の上に金属的な響きが重なり、少しずつ音色が変わった。",
+            "unit": "key26v102",
+            "stratum": "Plath-low",
+            "kind": "target",
+            "correct": "B",
+            "audio_sha256": "36c990117a6c7bcf5c9fe1af9cfc41626372bff64247d167899931567f58991a"
+          },
+          {
+            "trial": "003",
+            "choice": "A",
+            "comment": "弱い打鍵の後にかすかな空気の音と揺れる余韻が聞こえた。",
+            "unit": "key60v32",
+            "stratum": "Iowa-mid",
+            "kind": "target",
+            "correct": "A",
+            "audio_sha256": "ce1053255fb110baad49d969fa32e311c3b91a236400c59b2d823342a571863b"
+          },
+          {
+            "trial": "004",
+            "choice": "A",
+            "comment": "音の立ち上がりに丸みがあり、伸びる音に細かなうねりが聞こえた。",
+            "unit": "key72v116",
+            "stratum": "Iowa-mid",
+            "kind": "target",
+            "correct": "A",
+            "audio_sha256": "f1bc49d4443670ad4b9a0071efa3d82069a09114d2677e679ab42a44f850f7f3"
+          },
+          {
+            "trial": "005",
+            "choice": "B",
+            "comment": "コトッという打鍵音の後に高い響きがかすかに揺れながら消えた。",
+            "unit": "key84v76",
+            "stratum": "Iowa-high",
+            "kind": "target",
+            "correct": "B",
+            "audio_sha256": "58c4e5ecd55137833e526c621b1747262e2ca71b49f266ee54ba8e6f3e42abcf"
+          },
+          {
+            "trial": "006",
+            "choice": "A",
+            "comment": "硬い打撃音に続いて細い金属的な響きが短く残った。",
+            "unit": "key95v102",
+            "stratum": "Plath-high",
+            "kind": "target",
+            "correct": "B",
+            "audio_sha256": "f94da7b326a5d9c97e35d0aedbc66aafa7e6bd0bb7a2de1e296b133a6613dfb2"
+          },
+          {
+            "trial": "007",
+            "choice": "A",
+            "comment": "打鍵の瞬間に低めの音が混じり、その後の響きに厚みがあった。",
+            "unit": "key62v102",
+            "stratum": "Plath-mid",
+            "kind": "target",
+            "correct": "A",
+            "audio_sha256": "e1fc233989846a5f166dd5904c1b54e5f124804289bac9128d093439db13233d"
+          },
+          {
+            "trial": "008",
+            "choice": "A",
+            "comment": "低音の中で複数の響きがうなりながら伸びた。",
+            "unit": "key38v102",
+            "stratum": "Plath-low",
+            "kind": "target",
+            "correct": "A",
+            "audio_sha256": "83cdf981d97ad101a2f470a0297a4784e606c8f7b85559c105c59ad8fbcd5e6a"
+          },
+          {
+            "trial": "009",
+            "choice": "A",
+            "comment": "打鍵から余韻まで連続して響き、Bには細かい音切れが聞こえた。",
+            "unit": "key74v102",
+            "stratum": "Plath-mid",
+            "kind": "positive",
+            "correct": "A",
+            "audio_sha256": "011133cbf882ff6a6c59d943c54aef0bb5a1efe4ab12479a4ea7b8972fbe1c40"
+          },
+          {
+            "trial": "010",
+            "choice": "A",
+            "comment": "打鍵の瞬間に複数の音が重なり、余韻にわずかな揺れがあった。",
+            "unit": "key74v102",
+            "stratum": "Plath-mid",
+            "kind": "target",
+            "correct": "A",
+            "audio_sha256": "f8596614da94ae283ba4cd1e831937aff506f4b92097f4e00be463274b808926"
+          },
+          {
+            "trial": "011",
+            "choice": "B",
+            "comment": "低い響きの中に弦のざらつきと不規則なうなりが聞こえた。",
+            "unit": "key36v116",
+            "stratum": "Iowa-low",
+            "kind": "target",
+            "correct": "B",
+            "audio_sha256": "90cbabef1823fb4292cf9fff1c72b052b13d62e0f354e4000e87443471f39996"
+          },
+          {
+            "trial": "012",
+            "choice": "A",
+            "comment": "音の出だしに軽い打撃音が混じり、後から高い響きが浮いてきた。",
+            "unit": "key48v76",
+            "stratum": "Iowa-mid",
+            "kind": "target",
+            "correct": "A",
+            "audio_sha256": "34f9a31dff88bf6a556d445f04e450dda2307352e50304695b2c6d99634c090c"
+          },
+          {
+            "trial": "013",
+            "choice": "A",
+            "comment": "低い音の立ち上がりが明瞭で、余韻の中で響きの強さが変化した。",
+            "unit": "key33v32",
+            "stratum": "Iowa-low",
+            "kind": "target",
+            "correct": "B",
+            "audio_sha256": "f84e8ed5513e7d0a70f15877f3eb0e842b6292938054b67f0c6b3c78158d73d7"
+          },
+          {
+            "trial": "014",
+            "choice": "B",
+            "comment": "打鍵後の低音が滑らかに伸び、Aには周期的な途切れが聞こえた。",
+            "unit": "key38v102",
+            "stratum": "Plath-low",
+            "kind": "positive",
+            "correct": "B",
+            "audio_sha256": "7364d2390917c0cb325ace3233599c32a6df7ef53d0d572c829f9bb132c804fb"
+          }
+        ],
+        "commitment": {
+          "run": "b0283bc5563c17e60060dd5b06843a3e",
+          "mode": "pilot",
+          "n": 14,
+          "design": "43783c283756909c6d8c10c6dca1945cfba706369e44703e9ed50313d8be6539",
+          "tool": "817e1299c10f9176eb216b282d1cff445e3638ed6534df20e88049b8f3959a3d",
+          "key": "41808793031a8bad2b8777b2f6e05f7d1cb2acf32da5dd418e86f50cfd343a3d"
+        }
+      }
+    },
+    {
+      "listener": "listener04",
+      "model": "gpt-6.3-astra",
+      "screen": {
+        "scores": {
+          "run": "b3cf01b9b24435ed79e8cfcf1fc259d1",
+          "mode": "screen",
+          "sessions": 1,
+          "responses_sha256": "83f84beef413877965ea00a7355e6cc40b650d7b8823f14b55e7de9cbdca63fd",
+          "commitment_sha256": "0588d24ecc2b09b62fe4e7f14dd33fc759158757bcfa1375b65f7db0d5fdc503",
+          "observed": {
+            "hits": 4,
+            "n": 4,
+            "accuracy": 1.0
+          },
+          "strata": {
+            "count": {
+              "hits": 1,
+              "n": 1,
+              "accuracy": 1.0
+            },
+            "modulation": {
+              "hits": 1,
+              "n": 1,
+              "accuracy": 1.0
+            },
+            "noise": {
+              "hits": 1,
+              "n": 1,
+              "accuracy": 1.0
+            },
+            "sweep": {
+              "hits": 1,
+              "n": 1,
+              "accuracy": 1.0
+            }
+          },
+          "A_choices": 1,
+          "decision": "screen_only"
+        },
+        "trials": [
+          {
+            "trial": "001",
+            "choice": "A",
+            "comment": "ザーッという広がりのある雑音が聞こえた。",
+            "kind": "screen",
+            "stratum": "noise",
+            "correct": "A",
+            "audio_sha256": "75b1526fa6c9da13301ce62eea1aabd79b68edc933b75e78127be3820c21a2c3"
+          },
+          {
+            "trial": "002",
+            "choice": "B",
+            "comment": "音の高さが一定のまま、音量が周期的に変わった。",
+            "kind": "screen",
+            "stratum": "modulation",
+            "correct": "B",
+            "audio_sha256": "72aaa93ad3b94ee83eaabbf1d938e11f79c6c6d9b24d14be2af31daebe18077b"
+          },
+          {
+            "trial": "003",
+            "choice": "B",
+            "comment": "低い音から高い音へ滑らかに上がった。",
+            "kind": "screen",
+            "stratum": "sweep",
+            "correct": "B",
+            "audio_sha256": "9f7e651f5ff0c1230bacef1b71949e022722cb8ba2edb51945456ebd7ed1208a"
+          },
+          {
+            "trial": "004",
+            "choice": "B",
+            "comment": "短い音が四つに分かれて聞こえた。",
+            "kind": "screen",
+            "stratum": "count",
+            "correct": "B",
+            "audio_sha256": "d23581ac375ad6ff0c427dbb76b3260e3b0bdfa5960d514b311e5c9a26879afa"
+          }
+        ],
+        "commitment": {
+          "run": "b3cf01b9b24435ed79e8cfcf1fc259d1",
+          "mode": "screen",
+          "n": 4,
+          "design": "43783c283756909c6d8c10c6dca1945cfba706369e44703e9ed50313d8be6539",
+          "tool": "817e1299c10f9176eb216b282d1cff445e3638ed6534df20e88049b8f3959a3d",
+          "key": "470b81815eb84569c1bbdf83a0635520b3cb572fb6b1896df7e45b45f419d33b",
+          "questions": "49acd6a2a0463887f57d682c362c2bdbf0167b94cd10545d303b1b7d7c683ab9"
+        }
+      },
+      "task": {
+        "scores": {
+          "run": "ec877f91e51cf2e671bcbbaf419f52d6",
+          "mode": "pilot",
+          "sessions": 1,
+          "responses_sha256": "a5242e910cdecb94fd06a1b1428f46b8c1e871535152f670b18aaace08c8182b",
+          "commitment_sha256": "208938dfaaa199bddbaf6c68fedf42390846aef1c3fc245e95b9edbd54ffb20a",
+          "observed": {
+            "hits": 7,
+            "n": 12,
+            "accuracy": 0.5833333333333334
+          },
+          "strata": {
+            "Iowa-high": {
+              "hits": 2,
+              "n": 2,
+              "accuracy": 1.0
+            },
+            "Iowa-low": {
+              "hits": 2,
+              "n": 2,
+              "accuracy": 1.0
+            },
+            "Iowa-mid": {
+              "hits": 2,
+              "n": 2,
+              "accuracy": 1.0
+            },
+            "Plath-high": {
+              "hits": 1,
+              "n": 2,
+              "accuracy": 0.5
+            },
+            "Plath-low": {
+              "hits": 0,
+              "n": 2,
+              "accuracy": 0.0
+            },
+            "Plath-mid": {
+              "hits": 0,
+              "n": 2,
+              "accuracy": 0.0
+            }
+          },
+          "A_choices": 8,
+          "positive": {
+            "hits": 2,
+            "n": 2,
+            "accuracy": 1.0
+          },
+          "decision": "pilot_only"
+        },
+        "trials": [
+          {
+            "trial": "001",
+            "choice": "B",
+            "comment": "打音に少しざらつきがあり、余韻がかすかに揺れた。",
+            "unit": "key81v116",
+            "stratum": "Iowa-high",
+            "kind": "target",
+            "correct": "B",
+            "audio_sha256": "234c1e0f940c9e4a33b5479179b97528dd03183a195ef941f570a1b44ebb60f5"
+          },
+          {
+            "trial": "002",
+            "choice": "A",
+            "comment": "打鍵直後の明るい響きが薄れながら、低い音に細かな揺れが残った。",
+            "unit": "key54v102",
+            "stratum": "Plath-mid",
+            "kind": "target",
+            "correct": "B",
+            "audio_sha256": "6798b612b97004a376d9eb630fc518d9f55069729f704cf148193c3aa536e3b7"
+          },
+          {
+            "trial": "003",
+            "choice": "A",
+            "comment": "伸びる音にうねりがあり、徐々に音色が変わった。",
+            "unit": "key66v102",
+            "stratum": "Plath-mid",
+            "kind": "target",
+            "correct": "B",
+            "audio_sha256": "ed1cbb40a6556e1f425265ebd897698753b4fe2d63fecc40a38f7dacfd376bcb"
+          },
+          {
+            "trial": "004",
+            "choice": "A",
+            "comment": "低音の芯に金属的な響きが重なり、時間とともにその重なり方が変わった。",
+            "unit": "key30v102",
+            "stratum": "Plath-low",
+            "kind": "target",
+            "correct": "B",
+            "audio_sha256": "afaa5b0a6860d0af2b3d6aa66e555095f721105a20b3df0bff36bde2b170302a"
+          },
+          {
+            "trial": "005",
+            "choice": "A",
+            "comment": "打鍵の後に複数の響きが少しずつずれて聞こえた。",
+            "unit": "key57v76",
+            "stratum": "Iowa-mid",
+            "kind": "target",
+            "correct": "A",
+            "audio_sha256": "e812d36542c684824c652188cf43c2ef25343f4345cc866e8c39f2b234880387"
+          },
+          {
+            "trial": "006",
+            "choice": "B",
+            "comment": "高い音が打音から途切れずに伸びて自然に消えた。",
+            "unit": "key81v116",
+            "stratum": "Iowa-high",
+            "kind": "positive",
+            "correct": "B",
+            "audio_sha256": "ecbcfc4f0b0015dc187c958e620fb8829d40cbb02a71881253f058999acb87ce"
+          },
+          {
+            "trial": "007",
+            "choice": "B",
+            "comment": "弦が震えるような細かい響きと奥行きのある低音が聞こえた。",
+            "unit": "key33v116",
+            "stratum": "Iowa-low",
+            "kind": "target",
+            "correct": "B",
+            "audio_sha256": "54b77204f4ac8e0a85d13a5a5f650af0065a79ff2995ff84e127695b374024dd"
+          },
+          {
+            "trial": "008",
+            "choice": "A",
+            "comment": "柔らかな打音の後ろにかすかな物音と低い共鳴が聞こえた。",
+            "unit": "key24v76",
+            "stratum": "Iowa-low",
+            "kind": "target",
+            "correct": "A",
+            "audio_sha256": "52950f2e9da9de93b45ed2443325012c475e6d5d9a8d67bca0986dc176cfa40e"
+          },
+          {
+            "trial": "009",
+            "choice": "A",
+            "comment": "余韻に細かいざらつきがあり、音の明るさが徐々に変化した。",
+            "unit": "key45v32",
+            "stratum": "Iowa-mid",
+            "kind": "target",
+            "correct": "A",
+            "audio_sha256": "47cea4ab3cd8c6765edaf9c141b4d9781afca4c0eefe3d570bdf2111a9e98311"
+          },
+          {
+            "trial": "010",
+            "choice": "A",
+            "comment": "低い響きが連続していて、減衰するにつれて弦のうなりが聞こえた。",
+            "unit": "key33v116",
+            "stratum": "Iowa-low",
+            "kind": "positive",
+            "correct": "A",
+            "audio_sha256": "0c7ca03363f8d5de60ed284697d8b82954c58468ad944221065ddd6144b1cf1b"
+          },
+          {
+            "trial": "011",
+            "choice": "A",
+            "comment": "短く鋭い打音の後に、薄く広がる高い響きが残った。",
+            "unit": "key90v102",
+            "stratum": "Plath-high",
+            "kind": "target",
+            "correct": "B",
+            "audio_sha256": "2bc1f0793f2e6e0ec4634156fb43706e9932e7e1f140b768a57a8dc05952e7d7"
+          },
+          {
+            "trial": "012",
+            "choice": "A",
+            "comment": "低音に重なった明るい響きが先に弱まり、余韻に微妙な揺れがあった。",
+            "unit": "key42v102",
+            "stratum": "Plath-low",
+            "kind": "target",
+            "correct": "B",
+            "audio_sha256": "8855bdc1e5e6e31e8d412c06f3cfbfcb9f6ae67103c9ea8e439190d0ad4032ed"
+          },
+          {
+            "trial": "013",
+            "choice": "B",
+            "comment": "打鍵の硬い音に続いて、高い響きが少し揺れながら伸びた。",
+            "unit": "key78v102",
+            "stratum": "Plath-high",
+            "kind": "target",
+            "correct": "B",
+            "audio_sha256": "8e6291707ae0c3f8e97554260ad38815694da0d84cc1de0b1f9aff299c8fe82b"
+          },
+          {
+            "trial": "014",
+            "choice": "B",
+            "comment": "コツッという打音と細い金属的な余韻の奥に、かすかな空間の響きが聞こえた。",
+            "unit": "key93v32",
+            "stratum": "Iowa-high",
+            "kind": "target",
+            "correct": "B",
+            "audio_sha256": "d7330a47cbcc1b0816a9d45cc944d34c756281f8f810e7e99d3b603ed41a68de"
+          }
+        ],
+        "commitment": {
+          "run": "ec877f91e51cf2e671bcbbaf419f52d6",
+          "mode": "pilot",
+          "n": 14,
+          "design": "43783c283756909c6d8c10c6dca1945cfba706369e44703e9ed50313d8be6539",
+          "tool": "817e1299c10f9176eb216b282d1cff445e3638ed6534df20e88049b8f3959a3d",
+          "key": "ecb91f2931e7def0270be5c525a2ca46a74b8bd0acdbf3b4a69cf54d26e25685"
+        }
+      }
+    }
+  ]
+}
