@@ -46,7 +46,7 @@ class Performance:
         return max(last, min(t for t, v in self.pedal if t > down and v < 64))
 
 
-def parse(data):
+def parse(data, *, timeline=False):
     """Narrow, checked parser for MAPS SMF0. The CLI reads the original file."""
     if (len(data) < 26 or data[:12] != b'MThd\x00\x00\x00\x06\x00\x00\x00\x01'
             or data[14:18] != b'MTrk' or int.from_bytes(data[18:22], 'big') != len(data)-22):
@@ -56,6 +56,7 @@ def parse(data):
         raise ValueError('Unsupported resolution')
     i, tick, tempo = 22, 0, 0
     notes, controls, held = [], [], {}
+    track = []
     end = False
 
     def number():
@@ -89,6 +90,10 @@ def parse(data):
         if not tempo or not key < 128 or not value < 128:
             raise ValueError('Invalid time or data')
         seconds = tick * tempo / (1e6*ppq)
+        if timeline:
+            # Keep the exact order of simultaneous MIDI events. Match the
+            # product's double-precision beat conversion for sample rounding.
+            track.append((tick, status, key, value))
         if status == 0x90 and value:
             if not 21 <= key <= 108 or key in held:
                 raise ValueError('Unexpected note')
@@ -102,6 +107,21 @@ def parse(data):
             raise ValueError('Unexpected channel event')
     if not end or held or i != len(data) or not notes:
         raise ValueError('Incomplete track')
+    if timeline:
+        from research.framework.native import Event
+        from research.framework.render import frame_at
+        def time(t):
+            return (t / ppq) * 60 / (60000000. / tempo)
+        events = []
+        for t, status, key, value in track:
+            frame = frame_at(time(t))
+            if status == 0xb0:
+                events.append(Event.cc(frame, key, value))
+            elif status == 0x90 and value:
+                events.append(Event.on(frame, key, value))
+            else:
+                events.append(Event.off(frame, key))
+        return time(tick), events
     return sorted(notes), controls
 
 
@@ -164,6 +184,12 @@ def analyze(path, perf):
     if perf.split not in ('dev', 'check'):
         raise ValueError('Reserved source')
     rate, raw = fs.read(path, seconds=9)
+    return analyze_samples(rate, raw, perf)
+
+
+def analyze_samples(rate, raw, perf):
+    if perf.split not in ('dev', 'check'):
+        raise ValueError('Reserved source')
     if raw.ndim != 2 or raw.shape[1] != 2 or not np.isfinite(raw).all():
         raise ValueError('Expected stereo samples')
     audio = sosfiltfilt(butter(3, 20, 'highpass', fs=rate, output='sos'), raw, axis=0)
@@ -267,9 +293,11 @@ def summary(rows):
     return out
 
 
-def run(exe, split, folder, workers=3, groups=('key', 'random'), options=(), style=None):
+def run(exe, split, folder, workers=3, groups=('key', 'random'), options=(), style=None, *, memory=None):
     if split not in ('dev', 'check'):
         raise ValueError('Unknown or reserved split')
+    if memory is not None:
+        memory.check(exe, options)
     exe = exe.resolve(strict=True)
     folder = folder.resolve()
     if not folder.is_relative_to(fs.ROOT):
@@ -283,6 +311,15 @@ def run(exe, split, folder, workers=3, groups=('key', 'random'), options=(), sty
         path = maps.ROOT/perf.group/(perf.id+'.wav')
         if fs.sha(path) != perf.hashes['wav']:
             raise ValueError(f'Changed reference: {path}')
+        if memory is not None:
+            midi = (maps.ROOT/perf.group/(perf.id+'.mid')).read_bytes()
+            if sha256(midi).hexdigest() != perf.hashes['mid']:
+                raise ValueError('Changed performance')
+            digest, raw = memory.performance(*parse(midi, timeline=True))
+            rate = memory.descriptor['rate']
+            row = compare(perf, analyze(path, perf), analyze_samples(rate, raw[:9*rate], perf))
+            row['synth'] = digest
+            return row
         file = render(perf, exe, folder, options)
         row = compare(perf, analyze(path, perf), analyze(file, perf))
         row['synth'] = fs.sha(file)
@@ -295,6 +332,8 @@ def run(exe, split, folder, workers=3, groups=('key', 'random'), options=(), sty
                 print(f'{n+1}/{len(performances)}', flush=True)
     out = dict(version=1, split=split, options=options, engine=fs.sha(exe), style=style,
                groups=groups, summary=summary(rows), rows=rows)
+    if memory is not None:
+        out['render'] = memory.descriptor
     with (folder/'results.json').open('x', encoding='utf8') as stream:
         json.dump(out, stream, indent=1, ensure_ascii=False, allow_nan=False)
         stream.write('\n')

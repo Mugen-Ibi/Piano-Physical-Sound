@@ -1,0 +1,1034 @@
+{
+ "controls": "out/rd07/treble22.exe and dev/check legacy reports",
+ "cpu6": {
+  "active": {
+   "api": 1,
+   "backend": "avx2",
+   "encoding": "cli-pcm24-v1",
+   "parameters": {
+    "brightness": 1.0,
+    "dynamics": 1.0,
+    "gain": 1.0,
+    "plate": 1.0,
+    "resonance": 1.0,
+    "room": 1.0
+   },
+   "rate": 48000,
+   "version": "0.6.0"
+  },
+  "cli_sha256": "ddd4031e8ffdbab637afc54db00a1e8f5bf84a182a1233ae48029435d2e84d1e",
+  "cpu_pin": 6,
+  "id": "A07",
+  "identity": {
+   "0.08-108-113": "4d2e7e5d8cbe72ed35d7aa48dc3d8fba90d5c5af69d77fd138cb45898006363b",
+   "0.08-21-50": "79e7a9623f93592036fd9d5f72b08ad52cd32524709a6993e77856f5f89256de",
+   "0.08-28-127": "d07863ebe8d36bd3bced18e5102eb9270be69d7e971af037c9976387234719ba",
+   "0.08-36-64": "0c1f27a86ed4093b0b2648d1bad98e71855e8f51e2bfed96c55d8d41c89ad339",
+   "0.08-43-30": "f3ac840e2c4e9683fbfc7d88dd99aae48e815d14ccd8e5402bb65a8e0a303747",
+   "0.08-48-96": "2fb7945fde539befcab3279df848382cb60b323f58850edba1d596694027608b",
+   "0.08-56-54": "e1a8a2271822ec4f646108ba0c0427f592cc22dac13cbb66202e72ca469ffbba",
+   "0.08-60-76": "4c451a285977fed378ddfe3c429e1b90fec22c8086a6cf2f162129d64a1f4183",
+   "0.08-69-88": "e83bcaad8549187a2a510d15f6999e452058f52adc2d9cf08c1ced6833d63873",
+   "0.08-78-103": "3d8fc78012d7fcbe36092f326dda34691f13737636654374a9496f60d3e9d8ae",
+   "0.08-88-5": "ac3e87ce7069a6b9149117f4b96498356836b999d5da418d909663584ecfcf63",
+   "0.08-96-86": "cf5fc7c58da59fb9891aa8c809bb509d06e6537a422bef5e2f61f06548f3368a",
+   "0.5-108-113": "f024974ce4457cb7a8dc6e95c8c1e28f4ba27f8c3f0c79839b7b72267d9ac9f7",
+   "0.5-21-50": "72e0869fc3f27a6077f1ebe91983739bc63f89c78cfacc1ef09526ffa5ada215",
+   "0.5-28-127": "1dcf6f40113bae55f7094486db144b792665228eb4881565081810be0f1b7a92",
+   "0.5-36-64": "9ca466cf736b1b8bbf94158508e58ab0935f0c9c3a01c08a74999586abef7954",
+   "0.5-43-30": "65fe2b2f3d28e136ebfa6066ae3b436546bb64dee751a3b82725886bf6d6dafd",
+   "0.5-48-96": "2a389c961e14b11cfb0f0ac153b44020fc4c955b5f32b829deb857a760a658aa",
+   "0.5-56-54": "7c709397e6ae154a8d162a5759afc319f983ad2d7b0e86738cdbf2e99c614721",
+   "0.5-60-76": "605a030a98dc134ded2eded47c8c25ca7b571207bb4cea926c35c35fd93c6d49",
+   "0.5-69-88": "c04d0333d593b932b7383adecd4a15e773764dc3173c452f6694b31ab95285ea",
+   "0.5-78-103": "3ed02398af2c688ea9b1ba9226834ea65183aa38727d5044c26e61cd0e3ffe2c",
+   "0.5-88-5": "4d85c5f1d1b651d7a40cbe796de9aed8d3cb75939bb69cfc2a9486194441d5c5",
+   "0.5-96-86": "369e1b13b32470990cdf05dfb71d9f56e8b7152a0b6dc3d7b20d7077ea75ae4d",
+   "3.0-108-113": "34471908d0d6ea50fb9a4e7e7c3f89368224cc5e654d5adcc6c52852966a0552",
+   "3.0-21-50": "96d517e310c55bac5a77125a6c2a4216b8c648e8556028a16e80c6a91d570133",
+   "3.0-28-127": "08e94c81f704d9ef8eb028b0102eb225e400d906339ddea277b16336aae2b3b8",
+   "3.0-36-64": "0fc488b4e7f8d96da1f00385bbfd58f643ff13cf5b69f124ae008088dc9b9b76",
+   "3.0-43-30": "e38fff13ee494a57697655bfc3ed3937e3e1ddfca52ea6363e36b3eec8c665a3",
+   "3.0-48-96": "6ce9f3b16dfbe5f7502c3fb2326521b7c05fe8039011aa4fd6c03d315b246df5",
+   "3.0-56-54": "615dc59fc8dd1de07b19e411af51d610c4cac7489e7bf4b3b374fb664319969d",
+   "3.0-60-76": "a75c7b90b214cdebe4f0bc50e41adb5b28af83b1a2d9d05953c5f075e69b1364",
+   "3.0-69-88": "aa9c9428818a5da36389c7e39317bf0e400020bee036a04920c70e3a8d1d5ae9",
+   "3.0-78-103": "a9c707aefe11834e41a7cb8b62b7e4b73e456804e19c7996d97e91a66e94974d",
+   "3.0-88-5": "1daba549e2ebb493977319f2e9ef389a6db27a01826302c9f3850cdca65405df",
+   "3.0-96-86": "20a3ed38c4cbf9ae604411d151102399f9bda0c1ac91c6ce2525583c58a20af7"
+  },
+  "library_sha256": "4673f6f4f877fe2af9656e3ed6457ec80838d8aeaf7c54c22b4a3ea06b99e523",
+  "notes": [
+   [
+    21,
+    50
+   ],
+   [
+    28,
+    127
+   ],
+   [
+    36,
+    64
+   ],
+   [
+    43,
+    30
+   ],
+   [
+    48,
+    96
+   ],
+   [
+    56,
+    54
+   ],
+   [
+    60,
+    76
+   ],
+   [
+    69,
+    88
+   ],
+   [
+    78,
+    103
+   ],
+   [
+    88,
+    5
+   ],
+   [
+    96,
+    86
+   ],
+   [
+    108,
+    113
+   ]
+  ],
+  "observations": [
+   {
+    "cli": 0.40467530000023544,
+    "first": "memory",
+    "memory": 0.10306100000161678,
+    "ratio": 3.926560968687351,
+    "repeat": 0,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.902921900000365,
+    "first": "cli",
+    "memory": 0.5987224000018614,
+    "ratio": 1.5080810405582918,
+    "repeat": 0,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.3111618000002636,
+    "first": "cli",
+    "memory": 0.02406160000100499,
+    "ratio": 12.93188316601004,
+    "repeat": 0,
+    "seconds": 0.08
+   },
+   {
+    "cli": 0.31622910000078264,
+    "first": "memory",
+    "memory": 0.020571400000335416,
+    "ratio": 15.372269266828049,
+    "repeat": 1,
+    "seconds": 0.08
+   },
+   {
+    "cli": 0.40161170000283164,
+    "first": "cli",
+    "memory": 0.18251099999906728,
+    "ratio": 2.2004794231848166,
+    "repeat": 1,
+    "seconds": 0.5
+   },
+   {
+    "cli": 1.0006585999981326,
+    "first": "memory",
+    "memory": 0.8911229999976058,
+    "ratio": 1.12291860944092,
+    "repeat": 1,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.42338060000111,
+    "first": "memory",
+    "memory": 0.11166079999748035,
+    "ratio": 3.79166726380846,
+    "repeat": 2,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.3291540000027453,
+    "first": "cli",
+    "memory": 0.021440599997731624,
+    "ratio": 15.351902467168324,
+    "repeat": 2,
+    "seconds": 0.08
+   },
+   {
+    "cli": 0.9533093999998528,
+    "first": "cli",
+    "memory": 0.6346911000000546,
+    "ratio": 1.5020053062029242,
+    "repeat": 2,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.321018800001184,
+    "first": "memory",
+    "memory": 0.017107799998484552,
+    "ratio": 18.764470009564093,
+    "repeat": 3,
+    "seconds": 0.08
+   },
+   {
+    "cli": 1.050124199999118,
+    "first": "memory",
+    "memory": 0.6501936999993632,
+    "ratio": 1.6150943941784526,
+    "repeat": 3,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.4001638000008825,
+    "first": "cli",
+    "memory": 0.10129219999726047,
+    "ratio": 3.950588495577204,
+    "repeat": 3,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.9475506999988283,
+    "first": "cli",
+    "memory": 0.6086489999979676,
+    "ratio": 1.5568097540651382,
+    "repeat": 4,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.3223448999997345,
+    "first": "cli",
+    "memory": 0.017363400002068374,
+    "ratio": 18.564618678446383,
+    "repeat": 4,
+    "seconds": 0.08
+   },
+   {
+    "cli": 0.4312681999981578,
+    "first": "memory",
+    "memory": 0.10627980000208481,
+    "ratio": 4.0578567139729085,
+    "repeat": 4,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.3047058999982255,
+    "first": "memory",
+    "memory": 0.01717370000187657,
+    "ratio": 17.74258895665642,
+    "repeat": 5,
+    "seconds": 0.08
+   },
+   {
+    "cli": 0.4126208999987284,
+    "first": "cli",
+    "memory": 0.1004633999982616,
+    "ratio": 4.1071763448765255,
+    "repeat": 5,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.9577973999985261,
+    "first": "memory",
+    "memory": 0.5966187000012724,
+    "ratio": 1.605376096988719,
+    "repeat": 5,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.40082839999740827,
+    "first": "memory",
+    "memory": 0.10364539999864064,
+    "ratio": 3.8673052542868795,
+    "repeat": 6,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.31994139999733306,
+    "first": "cli",
+    "memory": 0.017356299998937175,
+    "ratio": 18.43373299706302,
+    "repeat": 6,
+    "seconds": 0.08
+   },
+   {
+    "cli": 0.951067800000601,
+    "first": "cli",
+    "memory": 0.6022946999983105,
+    "ratio": 1.5790738321344497,
+    "repeat": 6,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.3130514000004041,
+    "first": "memory",
+    "memory": 0.01678830000309972,
+    "ratio": 18.646998203665863,
+    "repeat": 7,
+    "seconds": 0.08
+   },
+   {
+    "cli": 0.4172130000006291,
+    "first": "cli",
+    "memory": 0.10280520000014803,
+    "ratio": 4.0582869349024016,
+    "repeat": 7,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.9536855000005744,
+    "first": "memory",
+    "memory": 0.6385102999993251,
+    "ratio": 1.4936102048809274,
+    "repeat": 7,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.33161720000134665,
+    "first": "cli",
+    "memory": 0.017853700002888218,
+    "ratio": 18.574144292090743,
+    "repeat": 8,
+    "seconds": 0.08
+   },
+   {
+    "cli": 1.0622313000021677,
+    "first": "cli",
+    "memory": 0.6036563999987266,
+    "ratio": 1.7596621190538335,
+    "repeat": 8,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.39671850000013364,
+    "first": "memory",
+    "memory": 0.10208690000217757,
+    "ratio": 3.8860862656390918,
+    "repeat": 8,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.32946549999905983,
+    "first": "memory",
+    "memory": 0.017240599998331163,
+    "ratio": 19.109862767592258,
+    "repeat": 9,
+    "seconds": 0.08
+   },
+   {
+    "cli": 0.4302623000003223,
+    "first": "cli",
+    "memory": 0.11147899999923538,
+    "ratio": 3.8595816252681976,
+    "repeat": 9,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.9386190000004717,
+    "first": "memory",
+    "memory": 0.7052103000023635,
+    "ratio": 1.3309774403427261,
+    "repeat": 9,
+    "seconds": 3.0
+   }
+  ],
+  "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "rounds": 10,
+  "seed": 71023,
+  "setup_seconds": 0.00604600000224309,
+  "summary": {
+   "0.08": {
+    "cli_median_s": 0.3204800999992585,
+    "max_ratio": 19.109862767592258,
+    "median_ratio": 18.499175837754702,
+    "memory_median_s": 0.017359850000502774,
+    "min_ratio": 12.93188316601004
+   },
+   "0.5": {
+    "cli_median_s": 0.40864809999948193,
+    "max_ratio": 4.1071763448765255,
+    "median_ratio": 3.9063236171632214,
+    "memory_median_s": 0.10335320000012871,
+    "min_ratio": 2.2004794231848166
+   },
+   "3.0": {
+    "cli_median_s": 0.9534974500002136,
+    "max_ratio": 1.7596621190538335,
+    "median_ratio": 1.5324453973117151,
+    "memory_median_s": 0.6216700499990111,
+    "min_ratio": 1.12291860944092
+   }
+  },
+  "system": "Windows-11-10.0.26300-SP0",
+  "variant": "serial"
+ },
+ "descriptive_breakdown": {
+  "order": [
+   "tone",
+   "quantize",
+   "digest",
+   "decode"
+  ],
+  "stats": {
+   "0.08": {
+    "mean_ms": [
+     1.3450583331480932,
+     0.0568270835022607,
+     0.048289583219229826,
+     0.010187500038227881
+    ],
+    "median_ms": [
+     1.3366999992285855,
+     0.04994999835616909,
+     0.043000000005122274,
+     0.009100000170292333
+    ],
+    "n": 48
+   },
+   "0.5": {
+    "mean_ms": [
+     8.238695833445794,
+     0.21808958338927673,
+     0.2381333329140034,
+     0.044695833897397584
+    ],
+    "median_ms": [
+     8.194400001229951,
+     0.21115000163263176,
+     0.23019999935058877,
+     0.040099999750964344
+    ],
+    "n": 48
+   },
+   "3.0": {
+    "mean_ms": [
+     47.552033333355816,
+     1.2238854168723872,
+     1.298354166313705,
+     0.7082270834265122
+    ],
+    "median_ms": [
+     47.7912499991362,
+     1.1912000009033363,
+     1.2277999994694255,
+     0.7196000005933456
+    ],
+    "n": 48
+   }
+  }
+ },
+ "elapsed_unit": "seconds",
+ "equivalence": [
+  {
+   "distinct_outputs": 103,
+   "engines": [
+    "9d52dc3a8341d96ce03fb4d529efc597ed68fb73f742a4c6a9f0305c4636e11d",
+    "4673f6f4f877fe2af9656e3ed6457ec80838d8aeaf7c54c22b4a3ea06b99e523"
+   ],
+   "input_reports": [
+    "8534c72e6bdda851bf8b848793d2f57652b0c233831484a03293e599650108a2",
+    "842f26eb54a464684c67093e52cf2f7e4bb40f69b00cfa21ea357df5d6712467"
+   ],
+   "outputs": 103,
+   "payload": "Every field except top-level engine and render matched",
+   "routes": [
+    null,
+    {
+     "api": 1,
+     "backend": "avx2",
+     "encoding": "cli-pcm24-v1",
+     "parameters": {
+      "brightness": 1.0,
+      "dynamics": 1.0,
+      "gain": 1.0,
+      "plate": 1.0,
+      "resonance": 1.0,
+      "room": 1.0
+     },
+     "rate": 48000,
+     "version": "0.6.0"
+    }
+   ],
+   "split": "dev",
+   "study": "field",
+   "version": 1,
+   "wav_hash_list_sha256": "048692dcf0c50378e6a143c44fc970726b30843fb298c73094087f6742ca3d73"
+  },
+  {
+   "distinct_outputs": 402,
+   "engines": [
+    "9d52dc3a8341d96ce03fb4d529efc597ed68fb73f742a4c6a9f0305c4636e11d",
+    "4673f6f4f877fe2af9656e3ed6457ec80838d8aeaf7c54c22b4a3ea06b99e523"
+   ],
+   "input_reports": [
+    "8924bd8e5144ddd4542ca2f93d68f474c02f7770d474d4f4b1d175c0871eb710",
+    "50cf488ea9c2f37b27b7fc461aa9d7d36c0bdd8e71f5e8b2fd2f6ecbffa1412b"
+   ],
+   "outputs": 402,
+   "payload": "Every field except top-level engine and render matched",
+   "routes": [
+    null,
+    {
+     "api": 1,
+     "backend": "avx2",
+     "encoding": "cli-pcm24-v1",
+     "parameters": {
+      "brightness": 1.0,
+      "dynamics": 1.0,
+      "gain": 1.0,
+      "plate": 1.0,
+      "resonance": 1.0,
+      "room": 1.0
+     },
+     "rate": 48000,
+     "version": "0.6.0"
+    }
+   ],
+   "split": "dev",
+   "study": "maps",
+   "version": 1,
+   "wav_hash_list_sha256": "aefcbc50e39309562b6dbe0c2e0af238ff4b86a4309bbe5231deeee92a9a9f9a"
+  },
+  {
+   "distinct_outputs": 36,
+   "engines": [
+    "9d52dc3a8341d96ce03fb4d529efc597ed68fb73f742a4c6a9f0305c4636e11d",
+    "4673f6f4f877fe2af9656e3ed6457ec80838d8aeaf7c54c22b4a3ea06b99e523"
+   ],
+   "input_reports": [
+    "afc836346313d3ae7cd23ba82bd47dc5819cba9ef5cf8817557afe47d2160029",
+    "2df9e2db8ee9033a6e30c8fb00d4ce233fccd48adb9753beea5014eb3c4c03f8"
+   ],
+   "outputs": 36,
+   "payload": "Every field except top-level engine and render matched",
+   "routes": [
+    null,
+    {
+     "api": 1,
+     "backend": "avx2",
+     "encoding": "cli-pcm24-v1",
+     "parameters": {
+      "brightness": 1.0,
+      "dynamics": 1.0,
+      "gain": 1.0,
+      "plate": 1.0,
+      "resonance": 1.0,
+      "room": 1.0
+     },
+     "rate": 48000,
+     "version": "0.6.0"
+    }
+   ],
+   "split": "dev",
+   "study": "paired",
+   "version": 1,
+   "wav_hash_list_sha256": "9c1977bc4bdee5fe9a2c793c581ed2c2e41376c4e9298a93ad80847b08425419"
+  },
+  {
+   "distinct_outputs": 198,
+   "engines": [
+    "9d52dc3a8341d96ce03fb4d529efc597ed68fb73f742a4c6a9f0305c4636e11d",
+    "4673f6f4f877fe2af9656e3ed6457ec80838d8aeaf7c54c22b4a3ea06b99e523"
+   ],
+   "input_reports": [
+    "d47b5edb2b3bbfaa1812d6cf856b3243e9ba0c28aac33b2ccfb90481f184eed4",
+    "81d7ce7d56ec78248348b0dc52a30e892f30019c485daa4f55e9df94680b3e57"
+   ],
+   "outputs": 198,
+   "payload": "Every field except top-level engine and render matched",
+   "routes": [
+    null,
+    {
+     "api": 1,
+     "backend": "avx2",
+     "encoding": "cli-pcm24-v1",
+     "parameters": {
+      "brightness": 1.0,
+      "dynamics": 1.0,
+      "gain": 1.0,
+      "plate": 1.0,
+      "resonance": 1.0,
+      "room": 1.0
+     },
+     "rate": 48000,
+     "version": "0.6.0"
+    }
+   ],
+   "split": "check",
+   "study": "field",
+   "version": 1,
+   "wav_hash_list_sha256": "6f4a4ac07473f8a6940971dade6dbeec15b8c8185190ede6764461fee355c4c6"
+  },
+  {
+   "distinct_outputs": 399,
+   "engines": [
+    "9d52dc3a8341d96ce03fb4d529efc597ed68fb73f742a4c6a9f0305c4636e11d",
+    "4673f6f4f877fe2af9656e3ed6457ec80838d8aeaf7c54c22b4a3ea06b99e523"
+   ],
+   "input_reports": [
+    "80221bc2a37486669c4dee0e1f88d5f28ba5eaaf8ccab58ef892792bfcb633ab",
+    "de26de6f9c1bf50145e7c07cdbecf192d61d87215a833984dd73fe71b799206e"
+   ],
+   "outputs": 399,
+   "payload": "Every field except top-level engine and render matched",
+   "routes": [
+    null,
+    {
+     "api": 1,
+     "backend": "avx2",
+     "encoding": "cli-pcm24-v1",
+     "parameters": {
+      "brightness": 1.0,
+      "dynamics": 1.0,
+      "gain": 1.0,
+      "plate": 1.0,
+      "resonance": 1.0,
+      "room": 1.0
+     },
+     "rate": 48000,
+     "version": "0.6.0"
+    }
+   ],
+   "split": "check",
+   "study": "maps",
+   "version": 1,
+   "wav_hash_list_sha256": "663084db96222d5565a052bc5b96ef9303cbf1d91352dda4c29405d2e2edae91"
+  },
+  {
+   "distinct_outputs": 18,
+   "engines": [
+    "9d52dc3a8341d96ce03fb4d529efc597ed68fb73f742a4c6a9f0305c4636e11d",
+    "4673f6f4f877fe2af9656e3ed6457ec80838d8aeaf7c54c22b4a3ea06b99e523"
+   ],
+   "input_reports": [
+    "c054a0dc8b5a849984d4b75307705ef44c4b54981ae3232e067349fdd9568b8f",
+    "af95b87f879a794b0c3f1a09ed67ef303a1ca00f55fea53410293bc58e488ad3"
+   ],
+   "outputs": 18,
+   "payload": "Every field except top-level engine and render matched",
+   "routes": [
+    null,
+    {
+     "api": 1,
+     "backend": "avx2",
+     "encoding": "cli-pcm24-v1",
+     "parameters": {
+      "brightness": 1.0,
+      "dynamics": 1.0,
+      "gain": 1.0,
+      "plate": 1.0,
+      "resonance": 1.0,
+      "room": 1.0
+     },
+     "rate": 48000,
+     "version": "0.6.0"
+    }
+   ],
+   "split": "check",
+   "study": "paired",
+   "version": 1,
+   "wav_hash_list_sha256": "4a235cf7635bcc61478fbde043b93b95b7f3c88864d0f167e8621087d9eae2fe"
+  }
+ ],
+ "id": "A07",
+ "model": "8962d46",
+ "unconstrained": {
+  "active": {
+   "api": 1,
+   "backend": "avx2",
+   "encoding": "cli-pcm24-v1",
+   "parameters": {
+    "brightness": 1.0,
+    "dynamics": 1.0,
+    "gain": 1.0,
+    "plate": 1.0,
+    "resonance": 1.0,
+    "room": 1.0
+   },
+   "rate": 48000,
+   "version": "0.6.0"
+  },
+  "cli_sha256": "ddd4031e8ffdbab637afc54db00a1e8f5bf84a182a1233ae48029435d2e84d1e",
+  "id": "A07",
+  "identity": {
+   "0.08-108-113": "4d2e7e5d8cbe72ed35d7aa48dc3d8fba90d5c5af69d77fd138cb45898006363b",
+   "0.08-21-50": "79e7a9623f93592036fd9d5f72b08ad52cd32524709a6993e77856f5f89256de",
+   "0.08-28-127": "d07863ebe8d36bd3bced18e5102eb9270be69d7e971af037c9976387234719ba",
+   "0.08-36-64": "0c1f27a86ed4093b0b2648d1bad98e71855e8f51e2bfed96c55d8d41c89ad339",
+   "0.08-43-30": "f3ac840e2c4e9683fbfc7d88dd99aae48e815d14ccd8e5402bb65a8e0a303747",
+   "0.08-48-96": "2fb7945fde539befcab3279df848382cb60b323f58850edba1d596694027608b",
+   "0.08-56-54": "e1a8a2271822ec4f646108ba0c0427f592cc22dac13cbb66202e72ca469ffbba",
+   "0.08-60-76": "4c451a285977fed378ddfe3c429e1b90fec22c8086a6cf2f162129d64a1f4183",
+   "0.08-69-88": "e83bcaad8549187a2a510d15f6999e452058f52adc2d9cf08c1ced6833d63873",
+   "0.08-78-103": "3d8fc78012d7fcbe36092f326dda34691f13737636654374a9496f60d3e9d8ae",
+   "0.08-88-5": "ac3e87ce7069a6b9149117f4b96498356836b999d5da418d909663584ecfcf63",
+   "0.08-96-86": "cf5fc7c58da59fb9891aa8c809bb509d06e6537a422bef5e2f61f06548f3368a",
+   "0.5-108-113": "f024974ce4457cb7a8dc6e95c8c1e28f4ba27f8c3f0c79839b7b72267d9ac9f7",
+   "0.5-21-50": "72e0869fc3f27a6077f1ebe91983739bc63f89c78cfacc1ef09526ffa5ada215",
+   "0.5-28-127": "1dcf6f40113bae55f7094486db144b792665228eb4881565081810be0f1b7a92",
+   "0.5-36-64": "9ca466cf736b1b8bbf94158508e58ab0935f0c9c3a01c08a74999586abef7954",
+   "0.5-43-30": "65fe2b2f3d28e136ebfa6066ae3b436546bb64dee751a3b82725886bf6d6dafd",
+   "0.5-48-96": "2a389c961e14b11cfb0f0ac153b44020fc4c955b5f32b829deb857a760a658aa",
+   "0.5-56-54": "7c709397e6ae154a8d162a5759afc319f983ad2d7b0e86738cdbf2e99c614721",
+   "0.5-60-76": "605a030a98dc134ded2eded47c8c25ca7b571207bb4cea926c35c35fd93c6d49",
+   "0.5-69-88": "c04d0333d593b932b7383adecd4a15e773764dc3173c452f6694b31ab95285ea",
+   "0.5-78-103": "3ed02398af2c688ea9b1ba9226834ea65183aa38727d5044c26e61cd0e3ffe2c",
+   "0.5-88-5": "4d85c5f1d1b651d7a40cbe796de9aed8d3cb75939bb69cfc2a9486194441d5c5",
+   "0.5-96-86": "369e1b13b32470990cdf05dfb71d9f56e8b7152a0b6dc3d7b20d7077ea75ae4d",
+   "3.0-108-113": "34471908d0d6ea50fb9a4e7e7c3f89368224cc5e654d5adcc6c52852966a0552",
+   "3.0-21-50": "96d517e310c55bac5a77125a6c2a4216b8c648e8556028a16e80c6a91d570133",
+   "3.0-28-127": "08e94c81f704d9ef8eb028b0102eb225e400d906339ddea277b16336aae2b3b8",
+   "3.0-36-64": "0fc488b4e7f8d96da1f00385bbfd58f643ff13cf5b69f124ae008088dc9b9b76",
+   "3.0-43-30": "e38fff13ee494a57697655bfc3ed3937e3e1ddfca52ea6363e36b3eec8c665a3",
+   "3.0-48-96": "6ce9f3b16dfbe5f7502c3fb2326521b7c05fe8039011aa4fd6c03d315b246df5",
+   "3.0-56-54": "615dc59fc8dd1de07b19e411af51d610c4cac7489e7bf4b3b374fb664319969d",
+   "3.0-60-76": "a75c7b90b214cdebe4f0bc50e41adb5b28af83b1a2d9d05953c5f075e69b1364",
+   "3.0-69-88": "aa9c9428818a5da36389c7e39317bf0e400020bee036a04920c70e3a8d1d5ae9",
+   "3.0-78-103": "a9c707aefe11834e41a7cb8b62b7e4b73e456804e19c7996d97e91a66e94974d",
+   "3.0-88-5": "1daba549e2ebb493977319f2e9ef389a6db27a01826302c9f3850cdca65405df",
+   "3.0-96-86": "20a3ed38c4cbf9ae604411d151102399f9bda0c1ac91c6ce2525583c58a20af7"
+  },
+  "library_sha256": "4673f6f4f877fe2af9656e3ed6457ec80838d8aeaf7c54c22b4a3ea06b99e523",
+  "notes": [
+   [
+    21,
+    50
+   ],
+   [
+    28,
+    127
+   ],
+   [
+    36,
+    64
+   ],
+   [
+    43,
+    30
+   ],
+   [
+    48,
+    96
+   ],
+   [
+    56,
+    54
+   ],
+   [
+    60,
+    76
+   ],
+   [
+    69,
+    88
+   ],
+   [
+    78,
+    103
+   ],
+   [
+    88,
+    5
+   ],
+   [
+    96,
+    86
+   ],
+   [
+    108,
+    113
+   ]
+  ],
+  "observations": [
+   {
+    "cli": 0.36812149999968824,
+    "first": "memory",
+    "memory": 0.09299800000007963,
+    "ratio": 3.9583808253873527,
+    "repeat": 0,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.8691876000011689,
+    "first": "cli",
+    "memory": 0.6037641000002623,
+    "ratio": 1.439614577946571,
+    "repeat": 0,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.31822200000169687,
+    "first": "cli",
+    "memory": 0.015329099998780293,
+    "ratio": 20.75934008043637,
+    "repeat": 0,
+    "seconds": 0.08
+   },
+   {
+    "cli": 0.32045730000027106,
+    "first": "memory",
+    "memory": 0.016207000000576954,
+    "ratio": 19.77277102417863,
+    "repeat": 1,
+    "seconds": 0.08
+   },
+   {
+    "cli": 0.40379480000046897,
+    "first": "cli",
+    "memory": 0.16518359999827226,
+    "ratio": 2.4445211268230773,
+    "repeat": 1,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.9560925000005227,
+    "first": "memory",
+    "memory": 0.9134129999983998,
+    "ratio": 1.0467253038901327,
+    "repeat": 1,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.4674708999991708,
+    "first": "memory",
+    "memory": 0.18275999999968917,
+    "ratio": 2.557840337053873,
+    "repeat": 2,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.3511967000013101,
+    "first": "cli",
+    "memory": 0.0319591000006767,
+    "ratio": 10.988942116451149,
+    "repeat": 2,
+    "seconds": 0.08
+   },
+   {
+    "cli": 1.1095735000017157,
+    "first": "cli",
+    "memory": 1.0651705999989645,
+    "ratio": 1.0416861862342,
+    "repeat": 2,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.31144510000012815,
+    "first": "memory",
+    "memory": 0.02790620000087074,
+    "ratio": 11.1604267148666,
+    "repeat": 3,
+    "seconds": 0.08
+   },
+   {
+    "cli": 0.9079123000010441,
+    "first": "memory",
+    "memory": 0.9070943999977317,
+    "ratio": 1.0009016702157068,
+    "repeat": 3,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.4445927999986452,
+    "first": "cli",
+    "memory": 0.14449850000164588,
+    "ratio": 3.076798721049569,
+    "repeat": 3,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.9440740999998525,
+    "first": "cli",
+    "memory": 0.8365960000010091,
+    "ratio": 1.1284707313909148,
+    "repeat": 4,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.29228149999835296,
+    "first": "cli",
+    "memory": 0.021377400000346825,
+    "ratio": 13.672453151160152,
+    "repeat": 4,
+    "seconds": 0.08
+   },
+   {
+    "cli": 0.3846478000014031,
+    "first": "memory",
+    "memory": 0.13965300000199932,
+    "ratio": 2.7543110423399164,
+    "repeat": 4,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.3061742000027152,
+    "first": "memory",
+    "memory": 0.02808280000317609,
+    "ratio": 10.902552450898334,
+    "repeat": 5,
+    "seconds": 0.08
+   },
+   {
+    "cli": 0.3976808000006713,
+    "first": "cli",
+    "memory": 0.1564208999989205,
+    "ratio": 2.542376370442925,
+    "repeat": 5,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.8988229999995383,
+    "first": "memory",
+    "memory": 0.9343693000009807,
+    "ratio": 0.9619569050466393,
+    "repeat": 5,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.3919762000004994,
+    "first": "memory",
+    "memory": 0.13353250000000116,
+    "ratio": 2.9354366914458723,
+    "repeat": 6,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.2927391999983229,
+    "first": "cli",
+    "memory": 0.02171049999742536,
+    "ratio": 13.483761315171863,
+    "repeat": 6,
+    "seconds": 0.08
+   },
+   {
+    "cli": 0.8965344999996887,
+    "first": "cli",
+    "memory": 0.874336899996706,
+    "ratio": 1.0253879254130374,
+    "repeat": 6,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.28733160000047064,
+    "first": "memory",
+    "memory": 0.02612089999820455,
+    "ratio": 11.000065082758278,
+    "repeat": 7,
+    "seconds": 0.08
+   },
+   {
+    "cli": 0.3816886999993585,
+    "first": "cli",
+    "memory": 0.1622036000007938,
+    "ratio": 2.3531456761594103,
+    "repeat": 7,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.8900331000004371,
+    "first": "memory",
+    "memory": 0.8127060000006168,
+    "ratio": 1.0951476917849279,
+    "repeat": 7,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.3101597999993828,
+    "first": "cli",
+    "memory": 0.028981299998122267,
+    "ratio": 10.702066505625297,
+    "repeat": 8,
+    "seconds": 0.08
+   },
+   {
+    "cli": 0.9400346000002173,
+    "first": "cli",
+    "memory": 0.9587859999992361,
+    "ratio": 0.9804425596545697,
+    "repeat": 8,
+    "seconds": 3.0
+   },
+   {
+    "cli": 0.41080950000105076,
+    "first": "memory",
+    "memory": 0.1561044000009133,
+    "ratio": 2.6316330609428515,
+    "repeat": 8,
+    "seconds": 0.5
+   },
+   {
+    "cli": 0.33290580000175396,
+    "first": "memory",
+    "memory": 0.031558499998936895,
+    "ratio": 10.54884737908863,
+    "repeat": 9,
+    "seconds": 0.08
+   },
+   {
+    "cli": 0.404309599998669,
+    "first": "cli",
+    "memory": 0.1679321000010532,
+    "ratio": 2.4075778245858497,
+    "repeat": 9,
+    "seconds": 0.5
+   },
+   {
+    "cli": 1.031670899999881,
+    "first": "memory",
+    "memory": 0.9704810000002908,
+    "ratio": 1.0630511055853455,
+    "repeat": 9,
+    "seconds": 3.0
+   }
+  ],
+  "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "rounds": 10,
+  "seed": 71023,
+  "setup_seconds": 0.005350499999622116,
+  "summary": {
+   "0.08": {
+    "cli_median_s": 0.3108024499997555,
+    "max_ratio": 20.75934008043637,
+    "median_ratio": 11.08024589881244,
+    "memory_median_s": 0.027013549999537645,
+    "min_ratio": 10.54884737908863
+   },
+   "0.5": {
+    "cli_median_s": 0.40073780000057013,
+    "max_ratio": 3.9583808253873527,
+    "median_ratio": 2.5947366989983625,
+    "memory_median_s": 0.1562626499999169,
+    "min_ratio": 2.3531456761594103
+   },
+   "3.0": {
+    "cli_median_s": 0.9239734500006307,
+    "max_ratio": 1.439614577946571,
+    "median_ratio": 1.0442057450621665,
+    "memory_median_s": 0.9102536999980657,
+    "min_ratio": 0.9619569050466393
+   }
+  },
+  "system": "Windows-11-10.0.26300-SP0",
+  "variant": "serial"
+ }
+}

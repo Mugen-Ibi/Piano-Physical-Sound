@@ -25,8 +25,11 @@ GROUPS = {'dev': (36, 48, 60, 74, 84, 93), 'check': (54, 69, 80)}
 DIGEST = {
     36: '04e3792d662a6829ec0e57f1ec9cd1678585ffa6b94bb3a624165cba831a88fd',
     48: 'ef203f588acb04979fd6a3656c6330fc545c6a8793e20c080d603f3cd5cf311f',
+    54: '45c94e87e03f9c3ed8ccb27cf92c20d5d84fc2e1f7515fdda2241d4be9c18c15',
     60: 'fed0709e3d475c61dfbd4a5e099dc93293c670492a27a7ba473ba1c99b2199ef',
+    69: '670d56030f4eb469ab8dabaa8fd0d4e7fb2fe5d0aa20de0008afe04865a89450',
     74: 'eaebf2f92c4db9cb460d85c7a5abc0c580d8d0dae8a75c4046d5cf5b64ebb4eb',
+    80: '249729a7187fd004302e00e9b2953c15c022e2d58ed691fc8566e2b2aee073c0',
     84: '4b1c058eb9f7dfa817cc93bdc3ccac50311a7f16562d9b0abd1cb728813c9df3',
     93: '91bfe79eb485ab00723a19bf0322f75007a626979fedd7cee8c95a60ac487d7e',
 }
@@ -223,8 +226,10 @@ def comparisons(rows):
     return out
 
 
-def analyze(exe, out, split, cache, workers=2, fetch=False, velocities=VELOCITIES):
+def analyze(exe, out, split, cache, workers=2, fetch=False, velocities=VELOCITIES, *, memory=None):
     exe = exe.resolve(strict=True)
+    if memory is not None:
+        memory.check(exe, ())
     keys = GROUPS[split]
     out.mkdir(parents=True, exist_ok=False)
     real = {}
@@ -234,6 +239,14 @@ def analyze(exe, out, split, cache, workers=2, fetch=False, velocities=VELOCITIE
 
     def run(item):
         k, v, engaged = item
+        if memory is not None:
+            from research.framework.native import Event
+            from research.framework.render import frame_at
+            # The score's pedal release precedes note-off at the same frame.
+            events = [Event.cc(0, 64, 127 if engaged else 0), Event.on(frame_at(.4), k, v),
+                      Event.cc(frame_at(4.8), 64, 0), Event.off(frame_at(4.8), k)]
+            checksum, raw = memory.performance(5, events)
+            return dict(**measure(memory.descriptor['rate'], raw.mean(axis=1), k), sha256=checksum)
         return render(exe, out, k, v, engaged)
     tasks = [(k, v, p) for v in velocities for k in keys for p in (False, True)]
     with ThreadPoolExecutor(workers) as pool:
@@ -246,6 +259,8 @@ def analyze(exe, out, split, cache, workers=2, fetch=False, velocities=VELOCITIE
         print(v, 'primary', np.round(a['110-1110']['all']['mae'], 2), 'wet',
               np.round(a['110-1110']['all']['wet_mae'], 2), flush=True)
     trial = dict(version=1, engine=digest(exe), split=split, probes=PROBES, broad=BROAD, bands=EDGES, reports=reports)
+    if memory is not None:
+        trial['render'] = memory.descriptor
     with (out/'paired.json').open('x', encoding='utf8') as f:
         json.dump(rounded(trial), f, allow_nan=False, separators=(',', ':'))
         f.write('\n')

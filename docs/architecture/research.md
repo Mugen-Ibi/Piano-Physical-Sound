@@ -1,0 +1,95 @@
+# A07　音響実験を再現する
+
+[研究用 Python](../../research) は音源やアプリから読み込まない。主な入口は [実験実行](../../research/study.py)、[C ABI バインディング](../../research/framework/native.py)、[連続レンダー](../../research/framework/render.py)、[互換性照合](../../research/verify.py)、[来歴](../../research/framework/provenance.py)。[従来の実験計画](../rd07/plan.md)のデータ分割と評価方法を継承する。開発、反復検証、最終評価の用途を変更しない。
+
+## 環境と起動
+
+作業ディレクトリはリポジトリのルート。通常のビルドとアプリの再現には Python も研究データも不要。Windows では CPython 3.13 x86-64、[直接依存](../../research/requirements.txt)から作った空の環境で試験した。[確認時の全依存](../../research/requirements-win-py313.txt)を再導入する例を示す。py7zr は BiVib アーカイブの一部の読み取りに使う。CMake に渡すオプションは [SDK](api.md) を参照。
+
+~~~powershell
+$env:OPENBLAS_NUM_THREADS = '1'
+$env:OMP_NUM_THREADS = '1'
+uv venv --python 3.13 artifacts/research-env
+$py = 'artifacts/research-env/Scripts/python.exe'
+uv pip install --python $py -r research/requirements-win-py313.txt
+cmake -S . -B artifacts/build -A x64
+cmake --build artifacts/build --config Release -j 3
+$d = 'artifacts/build/Release'
+$env:ATELIER_LIBRARY = "$d/atelier_engine.dll"
+$env:ATELIER_CLI = "$d/atelier.exe"
+& $py -X utf8 -m unittest discover -s tests -p '*_analysis.py'
+~~~
+
+参照データを持たない環境でも試験用の信号は生成できる。Windows の A06 ビルドで上記2つの環境変数を設定し、当時の216試験を実行した。環境変数なしではライブラリおよび製品を使う試験がスキップされる。数値音響の比較に使う録音は Git に含まない。[Iowa / Plath ほかの単音](../rd07/phase-1.md)、[MAPS](../rd07/maps.md)、[BiVib](../rd07/bivib.md)、[ペダル比較用の単音](../rd07/paired-pedal-plan.md)の入手範囲・条件を確認し、対応するローカルキャッシュを使う。自動で録音を取得したり、他のファイルで代用したりする挙動は実験ランナーにはない。
+
+~~~powershell
+& $py -m research.study run A07-field-new field dev $env:ATELIER_LIBRARY
+& $py -m research.study run A07-cli-new field dev $env:ATELIER_CLI --cli
+& $py -m research.verify artifacts/experiments/A07-cli-new/output/field.json artifacts/experiments/A07-field-new/output/field.json
+& $py -m research.study decide A07-field-new control 'Same reported metrics and synthetic WAV hashes as the CLI'
+& $py -m research.study run A07-room-zero maps check $env:ATELIER_LIBRARY --control room=0
+& $py -m research.study run A07-pedal-dev paired dev $env:ATELIER_LIBRARY --backend sse2
+& $py -m research.study list
+~~~
+
+- 実験ごとに新しい ID とフォルダーを使う。開始時に start.json、成功・失敗時に finish.json を作る。出力の上書きを拒み、例外の発生も記録する。強制終了後の未完了記録は unfinished として残す。別途、採用・棄却・保留・対照の理由を decision.json に追加できる。一度記録した判断を訂正する際は新たに実験を起こし、旧 ID と変更理由を記載する。
+- 開始記録には実行時のチェックアウト、ソースファイルのハッシュ、実バイナリのハッシュ、取得できる CMake 設定、依存バージョン、環境、分割、指標、実装と制御値を記載。ソースと実体は別項目。コピーしたバイナリに手元の Git 版を誤帰属させない。別のツリーで作ったバイナリはビルド記録とハッシュを照合する。実行後にバイナリ自体を再検査する。
+- 参照音と演奏の識別子、生成音声のハッシュ、測定窓、指標と各試行は output 以下の従来形式の JSON。エンジン ID と新しい render 欄以外は全フィールドで一致を検査する。単音の field.json には [従来の対比較と再標本化](../../tools/field_compare.py)を利用できる。事前に決めた集計を変更しない。起動後の計測時間には実行環境の準備や事前検査の全ては含まない。
+- field の dev と check は楽器ごとの既存条件、b1 は既に検証で使用したグランドの反復組。maps と paired は dev と check のみ。B2 や MAPS の予約波形を指定する引数は設けていない。最終試験は[別の計画](../rd07/eartrial.md)に従う。
+- 実行キーと出力ダイジェストの照合は事故を検出する仕組み。第三者が全ファイルを書き換えられないことを保証する仕組みではない。採否に使う結果、負の結果、再現条件は measurements と docs に記録し、容量の大きい再生可能な作業ファイルとは分ける。
+
+## 浮動小数点のまま研究する場合
+
+~~~python
+from research.framework.native import Engine, Event
+from research.framework.render import schedule
+
+with Engine("artifacts/build/Release/atelier_engine.dll", 96000) as model:
+    model.set_parameters(room=0.5, brightness=1.1)
+    model.reset()
+    events = [Event.on(0, 48, 91), Event.cc(4800, 64, 127),
+              Event.off(18000, 48), Event.cc(36000, 64, 0)]
+    stereo = schedule(model, 96000, events)
+~~~
+
+1ワーカーあたり1インスタンスを所有する。開始時に設定し、試行間は reset で振動と制御機構を初期化する。render/process_into は連続状態。tone は毎回リセットする。Python は実時間音声スレッドの外で使用する。自動正規化、残響の追加、後処理はない。
+
+## 実証結果
+
+[測定値](../../measurements/architecture/batch.json)・[性能比較器](../../benchmarks/batch.py)・[回帰試験](../../tests/framework_analysis.py)。A06 の DLL と既存 treble22 CLI の同一物理モデルを使用。48 kHz、左右、24 bit。ディザーのシードは 13579、1標本2回の32ビット線形合同更新。音源からは float を受け取って [NumPy で同じ整数値を復元](../../research/framework/pcm.py)する。ハッシュには RIFF ヘッダーを含める。演奏はイベント順と時刻の丸め、4秒の余韻と末尾250 msのフェードも合わせる。MAPS は当該データで検査済みの単一トラック形式に限る。
+
+| 組 | 開発 | 反復 | 生成 WAV ハッシュの相違 | 測定結果の相違 |
+|---|---:|---:|---:|---:|
+| field | 103 | 198 | 0 | 0 |
+| maps | 402 | 399 | 0 | 0 |
+| paired | 36 | 18 | 0 | 0 |
+
+計1,156出力。これは既存測定の再現性検査で、独立な音響試験の標本数ではない。次の比較は1ワーカーで12鍵、各条件10対。順序は交互、鍵の順番は同一対内で同じにする。CLI は起動、書き出し・フラッシュ、読込・ハッシュ化と一時ファイルの片付けを含む。メモリ版は事前にライブラリと状態を作り、準備時間を別記。全対でハッシュと復号値の一致を要求した。
+
+| 長さ | 通常の割付での速度比 | CPU 6 固定の速度比 | 固定時の最小〜最大 |
+|---|---:|---:|---:|
+| 80 ms | 11.08 | 18.50 | 12.93〜19.11 |
+| 500 ms | 2.59 | 3.91 | 2.20〜4.11 |
+| 3秒 | 1.04 | 1.53 | 1.12〜1.76 |
+
+速度比は各対の CLI 時間 ÷ メモリ版時間の中央値。通常の割付で3秒音の最小値は0.96。実行中の他の作業、電力管理、ファイルシステムの影響を含む。合成演算そのものの高速化を示す比較ではない。別途3秒音48件について平均を測ると、合成47.55 ms、互換量子化1.22 ms、ハッシュ1.30 ms、倍精度への変換0.71 ms。長い音について計算量削減の主対象は依然として合成部分。
+
+~~~powershell
+& $py benchmarks/batch.py $env:ATELIER_CLI $env:ATELIER_LIBRARY artifacts/batch-local.json --rounds 10
+& $py benchmarks/batch.py $env:ATELIER_CLI $env:ATELIER_LIBRARY artifacts/batch-fixed.json --rounds 10 --pin 6
+~~~
+
+速度比較用の一時ファイルは実行ごとに新規フォルダーに作成する。製品版の CLI とファイル経路を通す回帰試験・デモ照合は継続する。研究用プロセス内の評価で代替できない WAV のヘッダー、実際の入出力や上書き防止も検査する。
+
+段階別の計測は benchmarks/batch.py の --parts を使う。アーカイブの --pin は後から追加したオプションであり、通常割付と固定時の両方を保存した。
+
+## A07 の B1 再測定
+
+[同一録音による F1 との対比較](../../measurements/architecture/b1-A07.json)。開封後の再測定。88鍵の各10強度、F1 と A06 の差には F1 以降 A0 までの音響変更が含まれる。A0 と A06 の構造差は別途 A03 で固定した。平均 ERB 絶対誤差は 7.002 → 6.989 dB、帯域別 8.185 → 8.149 dB、強弱幅 10.221 → 10.210 dB。末尾は 7.782 → 7.787 dB と逆方向。鍵単位で4,096回の再標本化を行った記述的な区間は JSON に収録。幅と末尾の差は依然として大きい。聴覚上の同等性や別の楽器への適用の証拠には使わない。
+
+~~~powershell
+& $py -m research.study run A07-b1-control field b1 $env:ATELIER_LIBRARY
+& $py tools/field_compare.py out/rd07/b1-freeze artifacts/experiments/A07-b1-control/output --out artifacts/b1-control.json
+~~~
+
+最初のフォルダーの準備は [F1 の手順](../rd07/freeze-1.md)。バイナリは新しいパスへ移しても同じ実行内容か確認する。旧版と同一の音を再現する場合は対応する Git 版を使用する。

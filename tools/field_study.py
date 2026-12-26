@@ -203,7 +203,9 @@ def render(exe, where, key, vel, options=()):
     return dest
 
 
-def run(exe, split, folder, workers, options=()):
+def run(exe, split, folder, workers, options=(), *, memory=None):
+    if memory is not None:
+        memory.check(exe, options)
     files = list(entries(split))
     folder = folder.resolve()
     if not folder.is_relative_to(ROOT):
@@ -212,6 +214,9 @@ def run(exe, split, folder, workers, options=()):
     exe = exe.resolve(strict=True)
     keys = sorted({(k, v) for _, k, v, *_ in files})
     def one(pair):
+        if memory is not None:
+            digest, signal = memory.tone(*pair)
+            return digest, analyze(memory.descriptor['rate'], signal)
         dest = render(exe, folder, *pair, options)
         return sha(dest), analyze(*read(dest))
     def reference(entry):
@@ -232,6 +237,8 @@ def run(exe, split, folder, workers, options=()):
         rows = list(pool.map(reference, files))
     report = dict(version=VERSION, engine=sha(exe), split=split, options=options,
                   windows_ms=WINDOWS, bands_hz=BANDS.tolist(), count=len(rows), summary={}, rows=rows)
+    if memory is not None:
+        report['render'] = memory.descriptor
     for instrument in sorted({r['instrument'] for r in rows}):
         subset = [r for r in rows if r['instrument'] == instrument]
         report['summary'][instrument] = summary(subset)
@@ -241,6 +248,7 @@ def run(exe, split, folder, workers, options=()):
                'balance_mae', 'body_high', 'body_centroid_oct', 'late', 'end', 'end_snr10']))
     (folder/'field.json').write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)+'\n',
                                     encoding='utf-8')
+    return report
 
 
 if __name__ == '__main__':

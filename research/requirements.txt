@@ -1,0 +1,6 @@
+# Tested on CPython 3.13 x86-64. No Python dependency in the engine.
+numpy==2.4.6
+scipy==1.17.1
+soundfile==0.14.0
+# BiVib archive metadata only
+py7zr==1.1.5
