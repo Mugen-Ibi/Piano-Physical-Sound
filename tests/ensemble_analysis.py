@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -16,6 +17,45 @@ import ensemble
 
 
 class EnsembleTest(unittest.TestCase):
+    def test_same_pitch_order_and_end_time(self):
+        from research.framework.native import Event
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp)/"commands.csv"
+            source.write_text("Instrument;Pitch;Start;End;Velocity\n"
+                              "Piano;60;0;1.01;70\nPiano;60;1;12.028;80\nPiano;55;1;2;45\n")
+            _, _, clipped, notes = ensemble.prepare(source)
+            duration, playback = ensemble.timeline(notes)
+            self.assertEqual(clipped, 1)
+            self.assertAlmostEqual(duration, 12.028)
+            self.assertEqual(playback[:4], [Event.on(0, 60, 70), Event.off(48000, 60),
+                                            Event.on(48000, 55, 45), Event.on(48000, 60, 80)])
+            with self.assertRaises(ValueError):
+                ensemble.timeline([(0, .2, 50, 60), (.1, .3, 50, 80)])
+
+    @unittest.skipUnless(os.getenv("ATELIER_CLI") and os.getenv("ATELIER_LIBRARY"), "Requires native build")
+    def test_cli_equivalent_study(self):
+        from research.framework.render import Batch
+        from research.verify import compare
+        cli = Path(os.environ["ATELIER_CLI"]).resolve(strict=True)
+        lib = Path(os.environ["ATELIER_LIBRARY"]).resolve(strict=True)
+        # Original synthetic input. No external reference recordings in CI.
+        parent = Path(__file__).resolve().parents[1]/"artifacts"
+        parent.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=parent) as tmp, patch.dict(ensemble.SPLITS, dev=(9,)):
+            root = Path(tmp)
+            with patch.object(ensemble, "SECONDS", 1):
+                (root/"9.csv").write_text("Instrument;Pitch;Start;End;Velocity\n"
+                                          "Piano;60;0;.38;88\nPiano;60;.37;1.021;56\n"
+                                          "Piano;67;.37;.733;60\n")
+                t = np.arange(ensemble.RATE)/ensemble.RATE
+                x = np.rint(4096*np.sin(2*np.pi*260*t)).astype(np.int16)
+                wavfile.write(root/"9.wav", ensemble.RATE, np.column_stack((x, x//2)))
+                ensemble.run(cli, "dev", root/"cli", 1, root=root)
+                ensemble.run(lib, "dev", root/"memory", 1, memory=Batch(lib), root=root)
+            self.assertEqual([p.name for p in (root/"memory").iterdir()], ["ensemble.json"])
+            result = compare(root/"cli"/"ensemble.json", root/"memory"/"ensemble.json")
+            self.assertEqual(result["outputs"], 1)
+
     def test_control_and_report(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

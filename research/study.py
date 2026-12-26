@@ -18,12 +18,14 @@ sys.path.insert(0, str(log.ROOT/'tools'))
 import field_study
 import maps_study
 import paired_pedal
+import ensemble
 
 
 STUDIES = {
     'field': (field_study, 'field.json', ('dev', 'check', 'b1')),
     'maps': (maps_study, 'results.json', ('dev', 'check')),
     'paired': (paired_pedal, 'paired.json', ('dev', 'check')),
+    'ensemble': (ensemble, 'ensemble.json', ('dev', 'check')),
 }
 
 
@@ -56,6 +58,8 @@ def run(a):
     try:
         if a.study == 'paired':
             module.analyze(binary, dest, a.split, log.ROOT/'build-rd-ref/aalto07', a.workers, memory=memory)
+        elif a.study == 'ensemble':
+            module.run(binary, a.split, dest, a.workers, memory=memory, root=log.ROOT/'build-grand/ref/pcd')
         else:
             module.run(binary, a.split, dest, a.workers, memory=memory)
         if log.digest(binary) != run.start['binary']['sha256']:

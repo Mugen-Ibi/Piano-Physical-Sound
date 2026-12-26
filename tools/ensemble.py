@@ -3,6 +3,7 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 from pathlib import Path
 import statistics
 import subprocess
@@ -33,7 +34,7 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def write_score(annotation, score):
+def prepare(annotation):
     # At 60 QPM one quarter note is exactly one second.
     with annotation.open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f, delimiter=";"))
@@ -44,6 +45,7 @@ def write_score(annotation, score):
     clipped = 0
     events = []
     lines = ["piano 1", "tempo 0 60"]
+    commands = []
     for i, (pitch, on, off, velocity) in enumerate(notes):
         if not (0 <= on < off <= 3600 and 21 <= pitch <= 108 and 1 <= velocity <= 127):
             raise ValueError(f"{annotation}: invalid note {notes[i]}")
@@ -54,9 +56,39 @@ def write_score(annotation, score):
             raise ValueError(f"{annotation}: cannot represent note {notes[i]}")
         lines.append(f"n {on:.12f} {pitch} {off-on:.12f} {velocity}")
         events.extend(((pitch, 1, on, velocity), (pitch, 0, off, 0)))
+        # Mirror the emitted decimal beats, including the two additions
+        # before rounding to samples. This is a single 60 QPM annotation,
+        # not a parser for the full notation language.
+        beat, length = float(f"{on:.12f}"), float(f"{off-on:.12f}")
+        commands.append((beat*60/60, (beat + length)*60/60, pitch, velocity))
     lines.append(f"end {SECONDS}")
-    score.write_text("\n".join(lines) + "\n", encoding="ascii")
-    return sorted(events), clipped
+    return (os.linesep.join(lines) + os.linesep).encode("ascii"), sorted(events), clipped, commands
+
+
+def write_score(annotation, score):
+    source, events, clipped, _ = prepare(annotation)
+    score.write_bytes(source)
+    return events, clipped
+
+
+def timeline(commands):
+    from research.framework.native import Event
+    from research.framework.render import frame_at
+    ordered = []
+    previous = {}
+    for on, off, pitch, velocity in sorted(commands, key=lambda n: n[0]):
+        if pitch in previous:
+            i = previous[pitch]
+            if ordered[i][0] > on + 1e-8:
+                raise ValueError("Overlapping note in the normalized event list")
+            if ordered[i][0] > on:
+                ordered[i] = (on, Event.off(frame_at(on), pitch))
+        ordered.append((on, Event.on(frame_at(on), pitch, velocity)))
+        previous[pitch] = len(ordered)
+        ordered.append((off, Event.off(frame_at(off), pitch)))
+    ordered.sort(key=lambda e: e[0])
+    # Seven annotations in the original study end after the reference file.
+    return max(SECONDS, ordered[-1][0]), [event for _, event in ordered]
 
 
 def render(exe, score, events, output, room=None, *, plate=None, dynamics=None):
@@ -136,18 +168,32 @@ def compare(reference, x):
     return {"values": test.values, "errors": errors}
 
 
-def evaluate(number, root, work, engines, room=None, *, plate=None, dynamics=None):
+def evaluate(number, root, work, engines, room=None, *, plate=None, dynamics=None, memory=None):
     wav, csv_path = root / f"{number}.wav", root / f"{number}.csv"
     score = work / f"{number}.piano"
-    events, clipped = write_score(csv_path, score)
+    source, events, clipped, commands = prepare(csv_path)
+    if memory is None:
+        score.write_bytes(source)
+    elif len(engines) != 1 or any(opt is not None for opt in (room, plate, dynamics)):
+        raise ValueError("The memory path uses one library and its own controls")
     reference = features(read_audio(wav, reference=True))
     row = {
         "id": number, "notes": len(events) // 2, "clipped_overlaps": clipped,
         "active_frames": int(reference.active.sum()), "frames": len(reference.active),
         "wav_sha256": sha256(wav), "csv_sha256": sha256(csv_path),
-        "score_sha256": sha256(score), "reference": reference.values,
+        "score_sha256": hashlib.sha256(source).hexdigest(), "reference": reference.values,
     }
     for label, exe in engines.items():
+        if memory is not None:
+            memory.check(exe, ())
+            checksum, pcm = memory.performance(*timeline(commands))
+            rate = memory.descriptor["rate"]
+            x = pcm[:rate * SECONDS]
+            if x.shape != (rate * SECONDS, 2) or not np.any(x):
+                raise ValueError("Expected non-silent stereo covering the entire recording")
+            row[label] = compare(reference, x if rate == RATE else resample_poly(x, RATE, rate, axis=0))
+            row[label]["wav_sha256"] = checksum
+            continue
         output = work / f"{number}-{label}.wav"
         if label == "candidate":
             render(exe, score, events, output, room, plate=plate, dynamics=dynamics)
@@ -156,6 +202,29 @@ def evaluate(number, root, work, engines, room=None, *, plate=None, dynamics=Non
         row[label] = compare(reference, read_audio(output))
         row[label]["wav_sha256"] = sha256(output)
     return row
+
+
+def run(exe, split, dest, workers, *, memory=None, root=Path("build-grand/ref/pcd")):
+    """One study per binary. Both historical PCD splits are already open."""
+    from concurrent.futures import ThreadPoolExecutor
+    numbers = SPLITS[{"dev": "dev", "check": "holdout"}[split]]
+    dest.mkdir(parents=True, exist_ok=False)
+
+    def measure(number):
+        row = evaluate(number, root, dest, {"candidate": exe}, memory=memory)
+        row["synth"] = row["candidate"].pop("wav_sha256")
+        return row
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        rows = list(pool.map(measure, numbers))
+    report = dict(version=1, split=split, engine=sha256(exe), seconds=SECONDS, analysis_rate=RATE,
+                  window=WINDOW, hop=HOP, band_edges_hz=EDGES.tolist(), band_floor_db=FLOOR_DB,
+                  gate_db=GATE_DB, rows=rows)
+    if memory is not None:
+        report["render"] = memory.descriptor
+    with (dest/"ensemble.json").open("x", encoding="utf8", newline="\n") as f:
+        json.dump(report, f, allow_nan=False)
+        f.write("\n")
 
 
 def summarize(rows):

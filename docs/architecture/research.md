@@ -93,3 +93,24 @@ with Engine("artifacts/build/Release/atelier_engine.dll", 96000) as model:
 ~~~
 
 最初のフォルダーの準備は [F1 の手順](../rd07/freeze-1.md)。バイナリは新しいパスへ移しても同じ実行内容か確認する。旧版と同一の音を再現する場合は対応する Git 版を使用する。
+
+## A09　演奏の注釈から長いイベント列を測る
+
+[PCD R4](../reference-d.md) の既存10区間を [同じ指標](../ensemble.md) で処理する。旧 holdout 5区間はすでに開封している。ここでは check として扱い、dev と合わせて最終評価から除く。使用するのは手元の録音と注釈のみ。製品には含めない。
+
+[照合結果](../../measurements/architecture/ensemble.json)。Windows で f32ccf6 の未変更の tools/ensemble.py と同版の CLI を実行し、その結果を新しい CLI 経路・メモリ経路と比べた。各12秒の dev 535音、check 508音で、10区間すべての注釈・楽譜・実録音・書き出し WAV の SHA-256、切り詰めた重複数、採用フレーム、特徴と誤差が一致した。楽譜の改行コードは OS に依存する。この試験は同一ホストで行った。演奏の再現精度については注釈の時刻精度、欠落したペダルと強弱に制約がある。
+
+- メモリ経路はCSVから作った60 QPM のイベントだけを対象にする。共通の時刻を小数12桁とし、同じ鍵が重なれば直前の音を新しい打鍵で切る。入力時刻が同じ場合は順序を維持する。記譜全体の検証には引き続き CLI を使う。
+- 12秒を越す終端も発音し、4秒の余韻、末尾のフェード、ディザーを経た全体のハッシュを比較する。音響指標は先頭12秒に限り、44.1 kHz に変換する。ゲートは実録音から一度だけ決める。メモリ経路では合成音や楽譜を一時ファイルに出力しない。
+- 以下の例は既存の実験に重ならない名前で実行する。旧版は [移行時の復元手順](migration.md) で f32ccf6 を別の場所に展開する。旧版の holdout を比べるときだけ旧コマンドの split を holdout と指定する。
+
+~~~powershell
+$cli = (Resolve-Path artifacts/build/Release/atelier.exe).Path
+$dll = (Resolve-Path artifacts/build/Release/atelier_engine.dll).Path
+& $py -m research.study run P1-cli-dev ensemble dev $cli --cli
+& $py -m research.study run P1-mem-dev ensemble dev $dll
+$mem = 'artifacts/experiments/P1-mem-dev/output/ensemble.json'
+& $py -m research.verify artifacts/experiments/P1-cli-dev/output/ensemble.json $mem
+& $py artifacts/recovery/f32ccf6/source/tools/ensemble.py $cli $cli --split dev --out artifacts/old-dev.json
+& $py -m research.verify artifacts/old-dev.json $mem --old-ensemble candidate
+~~~

@@ -1,0 +1,127 @@
+{
+ "basis": "f32ccf6de9d8c4d16df9b05492e1e71bb0553101",
+ "historical": "b7400201c82b2108f326c0caff1150c62af83e8b136b37f19a7d46dada04c6b2",
+ "metric": "3f08ddd79ed12890d50d4237bdcb903c64daf253970a0ed5f7c94af6bec7dca6",
+ "schema": 1,
+ "trials": {
+  "check": {
+   "cli_vs_memory": {
+    "distinct_outputs": 5,
+    "engines": [
+     "fe3988236296d973e53d99a1fa0c2697288fc0178ecfa1ee515671901bf0623f",
+     "302a703c1bf86ceb9a02fdde2854b4fa6e5ac4014ca0fe29b7da3c4e9a9b57e9"
+    ],
+    "input_reports": [
+     "bfaf175a8782f7629a38b67fd2841caca053159028a313890845b1dcae866a0d",
+     "6c45fe5b2dec1c2d4f58406ca4c5307a5246e4a738973fd3966670c6ae1fab14"
+    ],
+    "outputs": 5,
+    "payload": "Every field except top-level engine and render matched",
+    "routes": [
+     null,
+     {
+      "api": 1,
+      "backend": "avx2",
+      "encoding": "cli-pcm24-v1",
+      "parameters": {
+       "brightness": 1.0,
+       "dynamics": 1.0,
+       "gain": 1.0,
+       "plate": 1.0,
+       "resonance": 1.0,
+       "room": 1.0
+      },
+      "rate": 48000,
+      "version": "0.6.0"
+     }
+    ],
+    "split": "check",
+    "version": 1,
+    "wav_hash_list_sha256": "15f12d57439d964b715e7ada4f0beeb44ed91fd72f380488609f0db3128084bf"
+   },
+   "legacy_vs_memory": {
+    "ids": [
+     7,
+     22,
+     45,
+     66,
+     78
+    ],
+    "new_engine": "302a703c1bf86ceb9a02fdde2854b4fa6e5ac4014ca0fe29b7da3c4e9a9b57e9",
+    "notes": 508,
+    "old_engine": "fe3988236296d973e53d99a1fa0c2697288fc0178ecfa1ee515671901bf0623f",
+    "payload": "All reference, annotation, gate, WAV and metric records matched",
+    "reports": [
+     "5e1acc12316c5b0763cc4f0b2be4f92622d76166576fd234e8d7175983c10cbf",
+     "6c45fe5b2dec1c2d4f58406ca4c5307a5246e4a738973fd3966670c6ae1fab14"
+    ],
+    "side": "candidate",
+    "split": "check"
+   },
+   "runs": [
+    "A09-cli-ensemble-check",
+    "A09-mem-ensemble-check"
+   ]
+  },
+  "dev": {
+   "cli_vs_memory": {
+    "distinct_outputs": 5,
+    "engines": [
+     "fe3988236296d973e53d99a1fa0c2697288fc0178ecfa1ee515671901bf0623f",
+     "302a703c1bf86ceb9a02fdde2854b4fa6e5ac4014ca0fe29b7da3c4e9a9b57e9"
+    ],
+    "input_reports": [
+     "3dff47a91f2a67b24b1498f1c32763f20a3e6939088fe21b36a738613efb9f30",
+     "4e1e8571ffad570df93ca89e1edd85f01421a24b9c00de0790f8b118f7c6710b"
+    ],
+    "outputs": 5,
+    "payload": "Every field except top-level engine and render matched",
+    "routes": [
+     null,
+     {
+      "api": 1,
+      "backend": "avx2",
+      "encoding": "cli-pcm24-v1",
+      "parameters": {
+       "brightness": 1.0,
+       "dynamics": 1.0,
+       "gain": 1.0,
+       "plate": 1.0,
+       "resonance": 1.0,
+       "room": 1.0
+      },
+      "rate": 48000,
+      "version": "0.6.0"
+     }
+    ],
+    "split": "dev",
+    "version": 1,
+    "wav_hash_list_sha256": "32f05942e4668484c9a0a04358e42ad9260e545d3b4c3d276e0b33e83b118e31"
+   },
+   "legacy_vs_memory": {
+    "ids": [
+     5,
+     18,
+     27,
+     32,
+     73
+    ],
+    "new_engine": "302a703c1bf86ceb9a02fdde2854b4fa6e5ac4014ca0fe29b7da3c4e9a9b57e9",
+    "notes": 535,
+    "old_engine": "fe3988236296d973e53d99a1fa0c2697288fc0178ecfa1ee515671901bf0623f",
+    "payload": "All reference, annotation, gate, WAV and metric records matched",
+    "reports": [
+     "5e6ec4793054120703c612622b6bf3d3e293f6f8343a5c68d4ec407e61f65e03",
+     "4e1e8571ffad570df93ca89e1edd85f01421a24b9c00de0790f8b118f7c6710b"
+    ],
+    "side": "candidate",
+    "split": "dev"
+   },
+   "runs": [
+    "A09-cli-ensemble-dev",
+    "A09-mem-ensemble-dev"
+   ]
+  }
+ },
+ "verify": "e6b1b2c4886e49336483911f0cdc5d1d0dae218e653de90ef39600833d656fe7"
+}
