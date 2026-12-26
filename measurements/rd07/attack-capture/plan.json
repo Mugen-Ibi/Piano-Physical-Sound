@@ -1,0 +1,2650 @@
+{
+ "count": 7,
+ "host": {
+  "arch": "AMD64",
+  "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+  "libraries": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "soundfile": "0.14.0"
+  },
+  "logical_cpus": 16,
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "threads": {
+   "MKL_NUM_THREADS": null,
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  }
+ },
+ "inputs": {
+  "base": {
+   "binary": "94aaac348157267a1b98b1233b893e386ab305de8bf8ebfa923e56625da9385c",
+   "manifest": "c449b2af4a63f256b5dd9a7496af9eec8602596508e24a6f3f739e3f532fde5a",
+   "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "source": {
+    "archive_sha256": "594ddd88677809893e71fd96291586ff688edfe31d0afeada2debfffede27a5b",
+    "commit": "28792b5ffb145f3fac45e0058b59114240f156fc",
+    "engine_tree": "5e98c1c22fea769257dbd9036200c55bd7a2d92c"
+   },
+   "strings": "5cd052072186def31ca979317935ec5010041cdf8a2cf0b7faef248ed01cadb5"
+  },
+  "candidate": {
+   "binary": "dc5e9e64b8a5df704be14ff0c30d214f86de780a7d8eaa426efd27b5c81f7685",
+   "manifest": "bb640419dd8f12c147c2c052dd1decb9c9db00b30ccf5995796fddae152a2cbd",
+   "patch": "ce1844edd592d6b76b3218f35812694a03e8e79202bf71766b371fc848cd480b",
+   "source": {
+    "archive_sha256": "594ddd88677809893e71fd96291586ff688edfe31d0afeada2debfffede27a5b",
+    "commit": "28792b5ffb145f3fac45e0058b59114240f156fc",
+    "engine_tree": "5e98c1c22fea769257dbd9036200c55bd7a2d92c"
+   },
+   "strings": "23021529c951f463fa026ac76de577edcaee89a10293f92e7c93aaf686f21c35"
+  }
+ },
+ "jobs": [
+  {
+   "case": [
+    88,
+    32,
+    0
+   ],
+   "index": 0,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    0
+   ],
+   "index": 1,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    0
+   ],
+   "index": 2,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    0
+   ],
+   "index": 3,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    0
+   ],
+   "index": 4,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    0
+   ],
+   "index": 5,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    0
+   ],
+   "index": 6,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    0
+   ],
+   "index": 7,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    0
+   ],
+   "index": 8,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    0
+   ],
+   "index": 9,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    0
+   ],
+   "index": 10,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    0
+   ],
+   "index": 11,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    1
+   ],
+   "index": 0,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    1
+   ],
+   "index": 1,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    1
+   ],
+   "index": 2,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    1
+   ],
+   "index": 3,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    1
+   ],
+   "index": 4,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    1
+   ],
+   "index": 5,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    1
+   ],
+   "index": 6,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    1
+   ],
+   "index": 7,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    1
+   ],
+   "index": 8,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    1
+   ],
+   "index": 9,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    1
+   ],
+   "index": 10,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    1
+   ],
+   "index": 11,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    2
+   ],
+   "index": 0,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    2
+   ],
+   "index": 1,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    2
+   ],
+   "index": 2,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    2
+   ],
+   "index": 3,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    2
+   ],
+   "index": 4,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    2
+   ],
+   "index": 5,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    2
+   ],
+   "index": 6,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    2
+   ],
+   "index": 7,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    2
+   ],
+   "index": 8,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    2
+   ],
+   "index": 9,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    2
+   ],
+   "index": 10,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    2
+   ],
+   "index": 11,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    0
+   ],
+   "index": 0,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    0
+   ],
+   "index": 1,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    0
+   ],
+   "index": 2,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    0
+   ],
+   "index": 3,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    0
+   ],
+   "index": 4,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    0
+   ],
+   "index": 5,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    0
+   ],
+   "index": 6,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    0
+   ],
+   "index": 7,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    0
+   ],
+   "index": 8,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    0
+   ],
+   "index": 9,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    0
+   ],
+   "index": 10,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    0
+   ],
+   "index": 11,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    2
+   ],
+   "index": 0,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    2
+   ],
+   "index": 1,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    2
+   ],
+   "index": 2,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    2
+   ],
+   "index": 3,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    2
+   ],
+   "index": 4,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    2
+   ],
+   "index": 5,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    2
+   ],
+   "index": 6,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    2
+   ],
+   "index": 7,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    2
+   ],
+   "index": 8,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    2
+   ],
+   "index": 9,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    2
+   ],
+   "index": 10,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    2
+   ],
+   "index": 11,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    0
+   ],
+   "index": 0,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    0
+   ],
+   "index": 1,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    0
+   ],
+   "index": 2,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    0
+   ],
+   "index": 3,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    0
+   ],
+   "index": 4,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    0
+   ],
+   "index": 5,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    0
+   ],
+   "index": 6,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    0
+   ],
+   "index": 7,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    0
+   ],
+   "index": 8,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    0
+   ],
+   "index": 9,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    0
+   ],
+   "index": 10,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    0
+   ],
+   "index": 11,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    0
+   ],
+   "index": 0,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    0
+   ],
+   "index": 1,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    0
+   ],
+   "index": 2,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    0
+   ],
+   "index": 3,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    0
+   ],
+   "index": 4,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    0
+   ],
+   "index": 5,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    0
+   ],
+   "index": 6,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    0
+   ],
+   "index": 7,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    0
+   ],
+   "index": 8,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    0
+   ],
+   "index": 9,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    0
+   ],
+   "index": 10,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    0
+   ],
+   "index": 11,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    0
+   ],
+   "index": 0,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    0
+   ],
+   "index": 1,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    0
+   ],
+   "index": 2,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    0
+   ],
+   "index": 3,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    0
+   ],
+   "index": 4,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    0
+   ],
+   "index": 5,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    0
+   ],
+   "index": 6,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    0
+   ],
+   "index": 7,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    0
+   ],
+   "index": 8,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    0
+   ],
+   "index": 9,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    0
+   ],
+   "index": 10,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    0
+   ],
+   "index": 11,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    2
+   ],
+   "index": 0,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    2
+   ],
+   "index": 1,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    2
+   ],
+   "index": 2,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    2
+   ],
+   "index": 3,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    2
+   ],
+   "index": 4,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    2
+   ],
+   "index": 5,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    2
+   ],
+   "index": 6,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    2
+   ],
+   "index": 7,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    2
+   ],
+   "index": 8,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    2
+   ],
+   "index": 9,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    2
+   ],
+   "index": 10,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    2
+   ],
+   "index": 11,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    2
+   ],
+   "index": 0,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    2
+   ],
+   "index": 1,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    2
+   ],
+   "index": 2,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    2
+   ],
+   "index": 3,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    2
+   ],
+   "index": 4,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    2
+   ],
+   "index": 5,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    2
+   ],
+   "index": 6,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    2
+   ],
+   "index": 7,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    2
+   ],
+   "index": 8,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    2
+   ],
+   "index": 9,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    2
+   ],
+   "index": 10,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    192,
+    2
+   ],
+   "index": 11,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    1
+   ],
+   "index": 0,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    1
+   ],
+   "index": 1,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    1
+   ],
+   "index": 2,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    1
+   ],
+   "index": 3,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    1
+   ],
+   "index": 4,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    1
+   ],
+   "index": 5,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    1
+   ],
+   "index": 6,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    1
+   ],
+   "index": 7,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    1
+   ],
+   "index": 8,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    1
+   ],
+   "index": 9,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    1
+   ],
+   "index": 10,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    32,
+    1
+   ],
+   "index": 11,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    2
+   ],
+   "index": 0,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    2
+   ],
+   "index": 1,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    2
+   ],
+   "index": 2,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    2
+   ],
+   "index": 3,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    2
+   ],
+   "index": 4,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    2
+   ],
+   "index": 5,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    2
+   ],
+   "index": 6,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    2
+   ],
+   "index": 7,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    2
+   ],
+   "index": 8,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    2
+   ],
+   "index": 9,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    2
+   ],
+   "index": 10,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    2
+   ],
+   "index": 11,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    1
+   ],
+   "index": 0,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    1
+   ],
+   "index": 1,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    1
+   ],
+   "index": 2,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    1
+   ],
+   "index": 3,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    1
+   ],
+   "index": 4,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    1
+   ],
+   "index": 5,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    1
+   ],
+   "index": 6,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    1
+   ],
+   "index": 7,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    1
+   ],
+   "index": 8,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    1
+   ],
+   "index": 9,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    1
+   ],
+   "index": 10,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    192,
+    1
+   ],
+   "index": 11,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    1
+   ],
+   "index": 0,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    1
+   ],
+   "index": 1,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    1
+   ],
+   "index": 2,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    1
+   ],
+   "index": 3,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    1
+   ],
+   "index": 4,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    1
+   ],
+   "index": 5,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    1
+   ],
+   "index": 6,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    1
+   ],
+   "index": 7,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    1
+   ],
+   "index": 8,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    1
+   ],
+   "index": 9,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    1
+   ],
+   "index": 10,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    32,
+    1
+   ],
+   "index": 11,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    1
+   ],
+   "index": 0,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    1
+   ],
+   "index": 1,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    1
+   ],
+   "index": 2,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    1
+   ],
+   "index": 3,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    1
+   ],
+   "index": 4,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    1
+   ],
+   "index": 5,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    1
+   ],
+   "index": 6,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    1
+   ],
+   "index": 7,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    1
+   ],
+   "index": 8,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    1
+   ],
+   "index": 9,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    1
+   ],
+   "index": 10,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    1
+   ],
+   "index": 11,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    2
+   ],
+   "index": 0,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    2
+   ],
+   "index": 1,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    2
+   ],
+   "index": 2,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    2
+   ],
+   "index": 3,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    2
+   ],
+   "index": 4,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    2
+   ],
+   "index": 5,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    2
+   ],
+   "index": 6,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    2
+   ],
+   "index": 7,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    2
+   ],
+   "index": 8,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    2
+   ],
+   "index": 9,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    2
+   ],
+   "index": 10,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    2
+   ],
+   "index": 11,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    1
+   ],
+   "index": 0,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    1
+   ],
+   "index": 1,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    1
+   ],
+   "index": 2,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    1
+   ],
+   "index": 3,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    1
+   ],
+   "index": 4,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    1
+   ],
+   "index": 5,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    1
+   ],
+   "index": 6,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    1
+   ],
+   "index": 7,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    1
+   ],
+   "index": 8,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    1
+   ],
+   "index": 9,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    1
+   ],
+   "index": 10,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    64,
+    64,
+    1
+   ],
+   "index": 11,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    0
+   ],
+   "index": 0,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    0
+   ],
+   "index": 1,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    0
+   ],
+   "index": 2,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    0
+   ],
+   "index": 3,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    0
+   ],
+   "index": 4,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    0
+   ],
+   "index": 5,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    0
+   ],
+   "index": 6,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    0
+   ],
+   "index": 7,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    0
+   ],
+   "index": 8,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    0
+   ],
+   "index": 9,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    0
+   ],
+   "index": 10,
+   "order": [
+    "base",
+    "candidate"
+   ]
+  },
+  {
+   "case": [
+    88,
+    64,
+    0
+   ],
+   "index": 11,
+   "order": [
+    "candidate",
+    "base"
+   ]
+  }
+ ],
+ "proof": "ba5ce612236f98347f19ffea6c47a69b1234989c549a00282e8b2e1c3058be65",
+ "repeats": 12,
+ "schema": 1,
+ "scripts": {
+  "benchmarks/attack/CMakeLists.txt": "6f5d2d9ee617f424f88ab04f1a9b8d1eab4d32eb7e4fb1d3436b264f729bed49",
+  "benchmarks/attack/replay.py": "a515fde9d39bb7b4b6ae7dc14bb69513530c6aee960bacee6db6869f630a4531",
+  "tests/first_block.cpp": "ac6afa74271914ee861cb32197037156b4e09409a6025c1047698b8c7cce453b",
+  "tests/first_block_edges.cpp": "63cff47b71f7498969c6976abc5ee1300d06a924dd09a5c7ca9230bac7e73612",
+  "tools/first_block.py": "ac953cbc60e1a0a7f595164bafe68c304d1325aa2cc98d67aa3d3136f1722ead"
+ },
+ "seed": 3109,
+ "started": "2026-12-26T22:42:15+00:00"
+}

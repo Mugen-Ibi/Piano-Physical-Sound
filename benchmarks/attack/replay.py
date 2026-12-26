@@ -204,6 +204,13 @@ def describe(x):
                 p95=y[math.ceil(.95*n)-1], p99=y[math.ceil(.99*n)-1], p999=y[math.ceil(.999*n)-1])
 
 
+def metrics(sample):
+    if fb.METRICS[4:6] != ("transition", "tail"):
+        raise ValueError("Unexpected first-block phases")
+    return dict(cycles=sample[0]+sample[2], ticks=sample[1]+sample[3],
+                transition_cycles=sample[8], tail_cycles=sample[10])
+
+
 def stats(runs, block):
     values = defaultdict(list)
     missed = []
@@ -212,10 +219,11 @@ def stats(runs, block):
         before = late
         row = defaultdict(list)
         for sample in r["raw"]:
-            ticks = sample[1]+sample[3]
-            row["cycles"].append(sample[0]+sample[2])
+            values_by_phase = metrics(sample)
+            ticks = values_by_phase.pop("ticks")
+            for key, value in values_by_phase.items():
+                row[key].append(value)
             row["us"].append(1.e6*ticks/r["hz"])
-            row["tail_cycles"].append(sample[10])
             late += ticks*fb.RATE > block*r["hz"]
         missed.append(late-before)
         for key, series in row.items():
@@ -251,15 +259,17 @@ def analyze(directory, proof, trees):
     out = []
     for case, runs in grid.items():
         by_version = {name: stats(runs[name], case[1]) for name in VERSIONS}
+        fields = ("cycles", "us", "transition_cycles", "tail_cycles")
         def medians(r):
-            xs = r["raw"][1:]
-            return [statistics.median(x[0]+x[2] for x in xs), statistics.median(x[1]+x[3] for x in xs),
-                    statistics.median(x[10] for x in xs)]
+            xs = [metrics(x) for x in r["raw"][1:]]
+            # Both builds share the same timer frequency. Ratios of ticks equal ratios of durations.
+            return [statistics.median(x["ticks" if k == "us" else k] for x in xs) for k in fields]
         deltas = [[100*(b/a-1) for a, b in zip(medians(x), medians(y), strict=True)]
                   for x, y in zip(runs["base"], runs["candidate"], strict=True)]
         out.append(dict(case=case, paired={k: fb.quartiles(v) for k, v in zip(
-            ("cycles", "us", "tail_cycles"), zip(*deltas), strict=True)}, **by_version))
-    return dict(schema=1, **{k: start[k] for k in ("started", "inputs", "host", "scripts", "proof", "count",
+            fields, zip(*deltas), strict=True)}, **by_version))
+    return dict(schema=2, phases={"transition_cycles": [1152, 4992], "tail_cycles": [4992, 6144]},
+                **{k: start[k] for k in ("started", "inputs", "host", "scripts", "proof", "count",
                                                   "seed", "repeats")}, capture=end, cases=out)
 
 

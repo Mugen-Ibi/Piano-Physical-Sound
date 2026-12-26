@@ -33,6 +33,15 @@ class Attack(unittest.TestCase):
             with self.assertRaises(ValueError):
                 replay.inspect(line, 2)
 
+    def test_different_follow_up_intervals(self):
+        signal = [21, 19, 12, 2, 5, 5, 7, 7, 101, 16, 901, 26, 93, 25]
+        b = [*signal[:8], 201, 6, 501, 6, 90, 125]
+        m = replay.stats([{"hz": 96000, "raw": [signal, b]}], 64)["data"]
+        self.assertEqual(m["warm_transition_cycles"]["median"], 201)
+        self.assertEqual(m["cold_transition_cycles"]["median"], 101)
+        self.assertEqual(m["warm_tail_cycles"]["median"], 501)
+        self.assertEqual(m["tail_cycles"]["median"], 701)
+
     def test_balanced_order(self):
         jobs = replay.schedule(12, 7, 3109)
         self.assertEqual(len(jobs), 18*12)
