@@ -1,0 +1,596 @@
+#include "view.h"
+#include "windows/host.h"
+#include <dwrite.h>
+#include <wrl/client.h>
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
+
+namespace piano::desktop {
+using Microsoft::WRL::ComPtr;
+using namespace D2D1;
+using std::wstring;
+using Color = unsigned;
+constexpr Color background = 0x101518, panel = 0x181f22, raised = 0x232d31, hover = 0x2d393d, stroke = 0x344044,
+                ink = 0xf3f0e8, mute = 0xaab7b8, gold = 0xefc58b, mint = 0x87d9bd;
+constexpr auto center = DWRITE_TEXT_ALIGNMENT_CENTER, endText = DWRITE_TEXT_ALIGNMENT_TRAILING;
+
+wstring wide(const std::string& text) {
+    int n = MultiByteToWideChar(CP_UTF8, 0, text.data(), int(text.size()), nullptr, 0);
+    wstring result(n, L' ');
+    if (n) MultiByteToWideChar(CP_UTF8, 0, text.data(), int(text.size()), result.data(), n);
+    return result;
+}
+wstring fixed(double value, int precision) {
+    wchar_t text[64];
+    swprintf_s(text, L"%.*f", precision, value);
+    return text;
+}
+wstring timer(double sec) {
+    wchar_t text[32];
+    swprintf_s(text, L"%02d:%02d", int(sec) / 60, int(sec) % 60);
+    return text;
+}
+wstring pitch(int n) {
+    constexpr const wchar_t* names[] = {L"C",  L"C♯", L"D",  L"D♯", L"E",  L"F",
+                                        L"F♯", L"G",  L"G♯", L"A",  L"A♯", L"B"};
+    return names[n % 12] + std::to_wstring(n / 12 - 1);
+}
+void checked(HRESULT hr) {
+    if (FAILED(hr)) throw std::runtime_error("Direct2D の初期化に失敗しました");
+}
+
+struct PianoView::Canvas {
+    ComPtr<ID2D1Factory> graphics;
+    ComPtr<IDWriteFactory> fonts;
+    ComPtr<ID2D1HwndRenderTarget> rt;
+    ComPtr<ID2D1SolidColorBrush> brush;
+    std::map<int, ComPtr<IDWriteTextFormat>> formats;
+    Canvas() {
+        checked(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, graphics.GetAddressOf()));
+        checked(DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory),
+                                    reinterpret_cast<IUnknown**>(fonts.GetAddressOf())));
+    }
+    void begin(HWND wnd, UINT w, UINT h, float scale) {
+        if (!rt) {
+            checked(graphics->CreateHwndRenderTarget(RenderTargetProperties(),
+                                                     HwndRenderTargetProperties(wnd, SizeU(w, h)), &rt));
+            checked(rt->CreateSolidColorBrush(ColorF(0), &brush));
+            rt->SetDpi(96, 96);
+            rt->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_CLEARTYPE);
+        } else if (rt->GetPixelSize().width != w || rt->GetPixelSize().height != h) {
+            checked(rt->Resize(SizeU(w, h)));
+        }
+        rt->BeginDraw();
+        rt->SetTransform(Matrix3x2F::Scale(scale, scale));
+        rt->Clear(ColorF(background));
+    }
+    void finish() {
+        if (FAILED(rt->EndDraw())) {
+            brush.Reset();
+            rt.Reset();
+        }
+    }
+    ID2D1SolidColorBrush* paint(Color c, float alpha = 1) {
+        brush->SetColor(ColorF(c, alpha));
+        return brush.Get();
+    }
+    void fill(Box b, Color c, float r = 0, float alpha = 1) {
+        if (r)
+            rt->FillRoundedRectangle(RoundedRect(b, r, r), paint(c, alpha));
+        else
+            rt->FillRectangle(b, paint(c, alpha));
+    }
+    void line(float x, float y, float x2, float y2, Color c, float pen = 1, float alpha = 1) {
+        rt->DrawLine(Point2F(x, y), Point2F(x2, y2), paint(c, alpha), pen);
+    }
+    void dot(float x, float y, float r, Color c, float alpha = 1) {
+        rt->FillEllipse(Ellipse(Point2F(x, y), r, r), paint(c, alpha));
+    }
+    // DirectWrite performs Japanese fallback for the Latin display faces.
+    void text(Box b, const wstring& s, int pixels = 14, Color c = ink,
+              DWRITE_TEXT_ALIGNMENT a = DWRITE_TEXT_ALIGNMENT_LEADING, int style = 0) {
+        if (s.empty() || b.right <= b.left) return;
+        auto& face = formats[style * 100 + pixels];
+        if (!face) {
+            const wchar_t* family = style == 2   ? L"Georgia"
+                                    : style == 3 ? L"Consolas"
+                                    : style == 4 ? L"Segoe Fluent Icons"
+                                                 : L"Yu Gothic UI";
+            checked(fonts->CreateTextFormat(
+                family, nullptr, style == 1 ? DWRITE_FONT_WEIGHT_SEMI_BOLD : DWRITE_FONT_WEIGHT_NORMAL,
+                DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, float(pixels), L"ja-JP", &face));
+            face->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+            face->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
+            DWRITE_TRIMMING trim{DWRITE_TRIMMING_GRANULARITY_CHARACTER, 0, 0};
+            ComPtr<IDWriteInlineObject> dots;
+            fonts->CreateEllipsisTrimmingSign(face.Get(), &dots);
+            face->SetTrimming(&trim, dots.Get());
+        }
+        face->SetTextAlignment(a);
+        rt->DrawTextW(s.data(), UINT32(s.size()), face.Get(), b, paint(c), D2D1_DRAW_TEXT_OPTIONS_CLIP);
+    }
+};
+
+// A scene is a short-lived, read-only view of the controller state. Only
+// rendering resources and hit targets are updated while painting.
+struct PianoView::Scene {
+    Canvas& canvas;
+    Layout& layout;
+    const ViewState& ui;
+    const Frame& frame;
+
+    bool hoverAt(Control id) {
+        return ui.dragging == id || (ui.dragging == None && inside(layout.targets.at(id), ui.mx, ui.my));
+    }
+    void button(Control id, Box b, const wstring& label, bool on = false, bool enabled = true, int style = 1,
+                int px = 14) {
+        if (enabled) layout.targets[id] = b;
+        bool hot = enabled && hoverAt(id);
+        canvas.fill(b, on ? (hot ? 0xffdfad : gold) : hot ? hover : raised, 6, enabled ? 1.f : .5f);
+        canvas.text(b, label, px, !enabled ? 0x768080 : on ? background : ink, center, style);
+    }
+    void chooser(Control id, Box b, const wstring& label, const wstring& selected) {
+        layout.targets[id] = b;
+        canvas.fill(b, hoverAt(id) ? hover : raised, 6);
+        canvas.text(RectF(b.left + 13, b.top, b.left + 64, b.bottom), label, 13, mute,
+                    DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        canvas.text(RectF(b.left + 60, b.top, b.right - 32, b.bottom), selected, 14, ink,
+                    DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        canvas.text(RectF(b.right - 26, b.top, b.right - 8, b.bottom), L"\uE70D", 12, mute, center, 4);
+    }
+    void header() {
+        for (int i = 0; i < 7; ++i) {
+            float x = margin + i * 4.5f, y = 20.f + i * i * .55f;
+            canvas.line(x, y, x, 55, gold, 2.5f);
+        }
+        canvas.text(xywh(78, 0, 144, bar), L"Atelier", 31, ink, DWRITE_TEXT_ALIGNMENT_LEADING, 2);
+        canvas.line(196, 25, 196, 51, stroke);
+        canvas.text(xywh(215, 0, 175, bar), L"PHYSICAL  PIANO", 14, mute, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        float right = layout.width - margin;
+        canvas.dot(right - 664, 38, 4, frame.running ? mint : 0xf58b79);
+        canvas.text(xywh(right - 650, 0, 115, bar),
+                    frame.running ? fixed(frame.stats.rate / 1000., frame.stats.rate % 1000 ? 1 : 0) + L" kHz"
+                                  : L"出力停止",
+                    14, ink);
+        chooser(Output, xywh(right - 553, 17, 270, 42), L"出力", ui.deviceName);
+        chooser(Input, xywh(right - 272, 17, 220, 42), L"MIDI", ui.midiName);
+        button(Setup, xywh(right - 42, 17, 42, 42), L"\uE713", false, true, 4, 18);
+        canvas.line(0, bar, layout.width, bar, stroke);
+    }
+
+    void meter(float x, float y, float value) {
+        float t = std::clamp((20 * std::log10(std::max(1.e-4f, value)) + 48) / 48, 0.f, 1.f);
+        for (int i = 0; i < 30; ++i)
+            canvas.fill(xywh(x + 5 * i, y, 3, 6), i < t * 30 ? i < 24   ? mint
+                                                               : i < 29 ? gold
+                                                                        : 0xff8871
+                                                             : stroke);
+    }
+    float normalized(Control id) const {
+        if (id == Gain) return ui.settings.gain * .5f;
+        if (id == Bright) return ui.settings.brightness - .5f;
+        if (id == Dynamics) return (ui.settings.dynamics - .6f) / .8f;
+        if (id == Res) return ui.settings.resonance * .5f;
+        if (id == Room) return ui.settings.room * .5f;
+        return (ui.velocity - 1) / 126.f;
+    }
+    void slider(Control id, float x, float y, float w) {
+        float pos = normalized(id);
+        const float pad = id == Dynamics ? 7.f : 0.f;
+        Box rect = xywh(x - pad, y - 13, w + 2 * pad, 26);
+        layout.targets[id] = rect;
+        canvas.line(x, y, x + w, y, stroke, 3);
+        canvas.line(x, y, x + w * pos, y, gold, 3);
+        canvas.line(x + w * .5f, y + 5, x + w * .5f, y + 8, mute);
+        canvas.dot(x + w * pos, y, hoverAt(id) ? 7.f : 5.f, gold);
+    }
+    void controls() {
+        canvas.fill(RectF(layout.divider, bar + 1, layout.width, layout.rack), panel);
+        float x = layout.divider + 26, w = sidebar - 26 - margin;
+        canvas.text(xywh(x, bar + 8, 120, 30), L"音色設定", 17, ink, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        layout.targets[Reset] = xywh(layout.width - margin - 100, bar + 8, 100, 30);
+        canvas.text(layout.targets[Reset], L"リセット", 13, hoverAt(Reset) ? gold : mute, endText);
+        constexpr const wchar_t* labels[] = {L"音量", L"明るさ", L"強弱幅", L"共鳴", L"残響"};
+        const float row = (layout.rack - bar - 49) / std::size(labels);
+        for (int i = 0; i < int(std::size(labels)); ++i) {
+            float y = bar + 44 + i * row;
+            Control id = Control(Gain + i);
+            canvas.text(xywh(x, y, 130, 18), labels[i], 14, ink);
+            float amount = id == Bright     ? ui.settings.brightness
+                           : id == Dynamics ? ui.settings.dynamics
+                                            : normalized(id) * 2;
+            canvas.text(xywh(x + w - 76, y, 76, 18), fixed(amount * 100, 0) + L"%", 14, gold, endText, 3);
+            slider(id, x, y + std::min(34.f, row * .70f), w);
+        }
+    }
+
+    // Perspective sketch of the string fan. Each canvas.line group responds to a key.
+    void strings() {
+        const float x0 = layout.divider * .32f, w = layout.divider - x0, y0 = bar, h = layout.rack - bar;
+        auto pt = [&](float t, float u) {
+            float arch = .56f + .28f * std::cos(3.14f * t) + .15f * std::sin(6.28f * t);
+            float x = .06f + .92f * t + u * (.34f - .24f * t);
+            float y = 1.18f - .19f * t - u * (.18f + 1.06f * arch);
+            return Point2F(x0 + x * w, y0 + y * h);
+        };
+        canvas.rt->PushAxisAlignedClip(RectF(x0, bar + 1, layout.divider, layout.rack),
+                                       D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
+        for (int i = 0; i < 88; ++i) {
+            float t = i / 87.f, light = ui.glow[i + 21], alpha = .1f + .65f * t;
+            for (int j = 0; j < (i < 13 ? 1 : i < 28 ? 2 : 3); ++j) {
+                float a = t + j * .0022f;
+                auto p = pt(a, 0), q = pt(a, 1);
+                canvas.line(p.x, p.y, q.x, q.y, gold, i < 13 ? 2.2f : .75f, alpha * .65f);
+                if (light > .01f) canvas.line(p.x, p.y, q.x, q.y, gold, 2, light);
+                canvas.dot(q.x, q.y, 1.6f, gold, alpha);
+            }
+        }
+        for (float u : {1.03f, 1.045f, .94f, .2f}) {
+            auto p = pt(0, u);
+            for (int j = 1; j <= 96; ++j) {
+                auto q = pt(j / 96.f, u);
+                canvas.line(p.x, p.y, q.x, q.y, gold, u == 1.03f ? 3.f : 1.f, .13f + .28f * j / 96);
+                p = q;
+            }
+        }
+        for (float t : {.15f, .32f, .55f, .82f}) {
+            auto p = pt(t, 0), q = pt(t, 1.035f);
+            canvas.line(p.x, p.y, q.x, q.y, background, 9);
+            canvas.line(p.x, p.y, q.x, q.y, gold, 5, .26f);
+        }
+        canvas.rt->PopAxisAlignedClip();
+    }
+
+    void drawRoll(double current) {
+        const auto [bottomNote, topNote] = rollRange(frame.editor);
+        float x = margin, y = bar + (ui.editing ? 62 : 78), w = layout.divider - 2 * margin;
+        float h = ui.editing ? (layout.rack - y - 12) * .32f : layout.rack - y - 26;
+        float range = float(topNote - bottomNote + 1), duration = float(frame.editor.score()->duration + 4.);
+        float played = w * float(current) / duration;
+        Box b = xywh(x, y, w, h);
+        layout.targets[ui.editing ? Overview : Timeline] = b;
+        canvas.fill(b, panel, 5);
+        for (int i = 1; i < 16; ++i)
+            canvas.line(x + w * i / 16, y, x + w * i / 16, y + h, stroke, 1, i % 4 ? .38f : .8f);
+        for (int i = bottomNote; i <= topNote; ++i) {
+            if (i % 12 == 0)
+                canvas.line(x, y + h * (1 - (i - bottomNote + .5f) / range), x + w,
+                            y + h * (1 - (i - bottomNote + .5f) / range), stroke);
+        }
+        canvas.fill(xywh(x, y, played, h), mint, 0, .04f);
+        for (const auto& n : frame.editor.notes()) {
+            float px = x + float(n.start) * w / duration, py = y + h * (1 - (n.key - bottomNote + .5f) / range);
+            float len = std::max(1.7f, float(n.length) * w / duration);
+            bool playing = px <= x + played && px + len >= x + played && frame.playing;
+            canvas.fill(xywh(px, py - 1.5f, len, 3.0f),
+                        playing           ? ink
+                        : px < x + played ? mint
+                                          : gold,
+                        1, playing ? 1.f : (ui.editing ? .18f : .38f) + n.velocity * .0048f);
+        }
+        canvas.line(x + played, y, x + played, y + h, ink, 1.6f);
+        canvas.dot(x + played, y, 4, ink);
+        if (ui.editing) {
+            const auto& note = frame.editor.notes()[ui.noteIndex];
+            float px = x + w * float(note.start) / duration;
+            float py = y + h * (1 - (note.key - bottomNote + .5f) / range);
+            canvas.dot(px, py, 6, background);
+            canvas.dot(px, py, 4, gold);
+        }
+        if (inside(b, ui.mx, ui.my) && ui.dragging == None) {
+            canvas.line(ui.mx, y, ui.mx, y + h, ink, 1, .5f);
+            float tx = std::clamp(ui.mx - 30, x, x + w - 60);
+            canvas.fill(xywh(tx, y + 7, 60, 24), background, 4);
+            canvas.text(xywh(tx, y + 7, 60, 24), timer((ui.mx - x) * duration / w), 14, ink, center, 3);
+        }
+    }
+
+    void velocityLane() {
+        const auto& roll = frame.editor.notes();
+        layout.reveal(ui.noteIndex, int(roll.size()));
+        Box b = layout.targets.at(Overview);
+        b.top = b.bottom + 10;
+        b.bottom = layout.rack - 12;
+        layout.targets[Lane] = b;
+        canvas.fill(b, panel, 5);
+        const float step = (b.right - b.left) / layout.capacity();
+        float y = b.top + 28, baseline = b.bottom - 27;
+        for (float ratio : {.25f, .5f, .75f})
+            canvas.line(b.left, y + (baseline - y) * ratio, b.right, y + (baseline - y) * ratio, stroke, 1,
+                        .6f);
+        // Deliberately one column per attack, not per timestamp. Even a chord
+        // occupying one pixel in the overview can be edited voice by voice.
+        for (int i = layout.firstVisible;
+             i < std::min(int(roll.size()), layout.firstVisible + layout.capacity()); ++i) {
+            const auto& n = roll[i];
+            float x = b.left + step * (i - layout.firstVisible);
+            bool picked = i == ui.noteIndex;
+            bool hot = ui.dragging == None && inside(b, ui.mx, ui.my) && layout.columnAt(b, ui.mx) == i;
+            int v = picked ? selectedValue() : n.velocity;
+            if (picked || hot)
+                canvas.fill(xywh(x + 2, b.top, step - 4, b.bottom - b.top), picked ? 0x3b342b : hover, 5);
+            Color color = picked ? gold : hot ? ink : mint;
+            canvas.text(xywh(x, b.top, step, 25), std::to_wstring(v), 15, picked ? gold : ink, center, 3);
+            canvas.text(xywh(x, baseline, step, 27), pitch(n.key), 14, picked ? gold : mute, center, 1);
+            float px = x + step * .5f, level = baseline - 3 - (baseline - y - 3) * v / 127.f;
+            canvas.fill(RectF(px - 6, level, px + 6, baseline), color, 3, picked ? 1.f : .72f);
+            if (i > layout.firstVisible && n.start == roll[i - 1].start)
+                canvas.line(x - step * .5f, b.bottom - 3, px, b.bottom - 3, mint, 2);
+            if (v != n.saved) canvas.dot(x + step - 7, b.top + 12, 2.2f, gold);
+        }
+    }
+    void inspector() {
+        const auto& roll = frame.editor.notes();
+        const auto& n = roll[ui.noteIndex];
+        const float x = layout.divider + 26, w = sidebar - 26 - margin;
+        const int v = selectedValue();
+        const float y = bar + 13;
+        canvas.fill(RectF(layout.divider, bar + 1, layout.width, layout.rack), panel);
+        button(PreviousNote, xywh(x, y, 36, 35), L"\uE76B", false, ui.noteIndex > 0, 4);
+        button(NextNote, xywh(x + w - 36, y, 36, 35), L"\uE76C", false, ui.noteIndex + 1 < int(roll.size()), 4);
+        canvas.text(xywh(x + 40, y, w - 80, 35), pitch(n.key), 25, ink, center, 1);
+        canvas.text(xywh(x, y + 39, w, 24),
+                    std::to_wstring(ui.noteIndex + 1) + L" / " + std::to_wstring(roll.size()) + L"     " +
+                        fixed(n.start, 3) + L" s",
+                    14, mute, center, 3);
+        canvas.line(x, y + 70, x + w, y + 70, stroke);
+        float mid = (y + 70 + layout.rack - 64) * .5f;
+        canvas.text(xywh(x, mid - 38, 150, 32), L"ベロシティ", 15, ink, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        auto field = layout.targets[NoteValue] = xywh(x + w - 68, mid - 38, 68, 32);
+        canvas.fill(field, ui.numberEntry ? gold : hoverAt(NoteValue) ? hover : background, 5);
+        canvas.text(field, ui.numberEntry ? ui.digits + L"|" : std::to_wstring(v), 19,
+                    ui.numberEntry ? background : gold, center, 3);
+        float cy = mid + 12, mark = x + w * (v - 1) / 126.f;
+        layout.targets[NoteSlider] = xywh(x, cy - 12, w, 28);
+        canvas.line(x, cy, x + w, cy, stroke, 4);
+        canvas.line(x, cy, mark, cy, gold, 4);
+        canvas.dot(mark, cy, hoverAt(NoteSlider) ? 7.f : 5.f, gold);
+        canvas.text(xywh(x, cy + 6, 62, 23), L"1   pp", 13, mute, DWRITE_TEXT_ALIGNMENT_LEADING, 3);
+        canvas.text(xywh(x + w - 62, cy + 6, 62, 23), L"ff   127", 13, mute, endText, 3);
+        button(Preview, xywh(x, layout.rack - 54, 85, 38), L"試聴", ui.previewKey >= 0, frame.running);
+        button(PlaySelection, xywh(x + 95, layout.rack - 54, w - 95, 38), L"ここから再生", false,
+               frame.running);
+    }
+    void stage(double current) {
+        const auto* score = frame.editor.score();
+        if (score) {
+            auto label = score->title.empty() ? ui.source.stem().wstring() : wide(score->title);
+            if (frame.editor.dirty()) label = L"* " + label;
+            float edge = layout.divider - margin, y = bar + (ui.editing ? 13 : 21);
+            canvas.text(xywh(margin, y - 5, edge - margin - 448, 46), label, ui.editing ? 20 : 24, ink,
+                        DWRITE_TEXT_ALIGNMENT_LEADING, 2);
+            if (ui.editing) {
+                button(Undo, xywh(edge - 434, y, 84, 36), L"元に戻す", false, frame.editor.canUndo());
+                button(Redo, xywh(edge - 342, y, 84, 36), L"やり直す", false, frame.editor.canRedo());
+                button(SaveScore, xywh(edge - 248, y, 122, 36),
+                       canSavePiano(*score) ? L"楽譜を別名保存" : L"MIDI を別名保存", false, !frame.saving);
+            } else {
+                canvas.text(xywh(edge - 438, y, 292, 36),
+                            std::to_wstring(frame.editor.notes().size()) + L" 音   /   譜面 " +
+                                timer(score->duration) + L"  +  余韻 4 秒",
+                            14, mute, endText);
+            }
+            button(EditMode, xywh(edge - 116, y, 116, 36), ui.editing ? L"編集を終了" : L"強弱を編集",
+                   ui.editing, !frame.editor.notes().empty());
+            drawRoll(current);
+            if (ui.editing) {
+                velocityLane();
+                inspector();
+                return;
+            }
+        } else {
+            strings();
+            float mid = (bar + layout.rack) * .5f;
+            canvas.text(xywh(42, mid - 93, 420, 26), L"A C O U S T I C    /    8 8   K E Y S", 13, gold,
+                        DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+            canvas.text(xywh(40, mid - 59, 480, 72), L"Concert Grand", 51, ink, DWRITE_TEXT_ALIGNMENT_LEADING,
+                        2);
+            canvas.text(xywh(42, mid + 30, 540, 28), L"鍵盤をクリックするか、PC キーボードで演奏できます。", 15,
+                        ink);
+            canvas.text(xywh(42, mid + 62, 525, 28), L"楽曲を再生するには .piano または MIDI をここにドロップ",
+                        14, mute);
+        }
+        controls();
+    }
+    void transport(double pos) {
+        const auto* score = frame.editor.score();
+        float y = layout.rack + 14;
+        canvas.fill(xywh(0, layout.rack, layout.width, 72), panel);
+        canvas.line(0, layout.rack, layout.width, layout.rack, stroke);
+        button(Open, xywh(margin, y, 136, 44), L"楽曲を開く", !score, !frame.saving);
+        button(Rewind, xywh(181, y, 44, 44), L"\uE892", false, !!score, 4, 16);
+        button(Play, xywh(234, y, 58, 44), frame.playing ? L"\uE769" : L"\uE768", !!score,
+               score && frame.running, 4, 17);
+        canvas.text(xywh(300, y, 170, 44), timer(pos) + L" / " + timer(score ? score->duration + 4 : 0), 16,
+                    score ? ink : mute, center, 3);
+        float x = 477, w = layout.width - margin - x - 264, cy = y + 22;
+        canvas.line(x, cy, x + w, cy, stroke, 4);
+        if (score) {
+            float mark = x + w * float(pos / (score->duration + 4));
+            canvas.line(x, cy, mark, cy, gold, 4);
+            canvas.dot(mark, cy, 5, gold);
+        }
+        button(Midi, xywh(layout.width - margin - 241, y, 115, 44), L"MIDI 保存", false,
+               score && !frame.saving);
+        button(Wav, xywh(layout.width - margin - 115, y, 115, 44), L"WAV 保存", false, score && !frame.saving);
+        canvas.line(0, layout.rack + 72, layout.width, layout.rack + 72, stroke);
+    }
+    void pedalControl(Control id, float x, float y, float w, const wchar_t* label, int value, int latch) {
+        Control depth = id == Sustain ? SustainDepth : id == Soft ? SoftDepth : None;
+        layout.targets[id] = xywh(x, y, w, depth == None ? 46.f : 26.f);
+        if (depth != None) layout.targets[depth] = xywh(x, y + 26, w, 20);
+        bool hot = hoverAt(id) || (depth != None && hoverAt(depth));
+        canvas.fill(xywh(x, y, w, 46), hot ? hover : raised, 6);
+        canvas.text(xywh(x + 11, y + 2, w - 50, 24), label, 14, latch ? gold : ink,
+                    DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        canvas.text(xywh(x + w - 42, y + 2, 31, 24), std::to_wstring(value), 15, value ? mint : mute, endText,
+                    3);
+        // The meter shows the combined live CC. The handle is the local setting only.
+        float a = x + 12, length = w - 24, cy = y + 34;
+        canvas.line(a, cy, a + length, cy, stroke, 4);
+        if (value) canvas.line(a, cy, a + length * value / 127.f, cy, mint, 4);
+        if (depth != None) {
+            canvas.line(a + length * .5f, cy - 4, a + length * .5f, cy + 4, mute);
+            canvas.dot(a + length * latch / 127.f, cy, hoverAt(depth) ? 6.f : 4.f, gold);
+        } else {
+            canvas.dot(a + length * .5f, cy, 3.5f, value >= 64 ? mint : mute);
+        }
+    }
+    void instrumentStrip() {
+        float y = layout.rack + 83;
+        button(Down, xywh(margin, y + 7, 32, 32), L"−", false, ui.octave > 1, 1, 19);
+        canvas.text(xywh(64, y + 1, 62, 20), L"基準音", 13, mute, center);
+        canvas.text(xywh(64, y + 21, 62, 23), L"C" + std::to_wstring(ui.octave), 16, ink, center, 3);
+        button(Up, xywh(126, y + 7, 32, 32), L"+", false, ui.octave < 6, 1, 18);
+        canvas.text(xywh(184, y + 1, 84, 22), L"ベロシティ", 14, mute);
+        canvas.text(xywh(268, y + 1, 38, 22), std::to_wstring(ui.velocity), 15, gold, endText, 3);
+        slider(Velocity, 184, y + 34, 122);
+        canvas.text(xywh(330, y + 1, 94, 22), L"直近の打鍵", 13, mute, center);
+        canvas.text(xywh(330, y + 22, 94, 22),
+                    frame.stats.lastVelocity
+                        ? pitch(frame.stats.lastPitch) + L"  " + std::to_wstring(frame.stats.lastVelocity)
+                        : L"–",
+                    16, mint, center, 3);
+        float extra = (layout.width - 1180) / 3;
+        pedalControl(Soft, 444, y, 122 + extra, L"ソフト", frame.stats.soft, ui.pedals.softLatch);
+        pedalControl(Sostenuto, 578 + extra, y, 135 + extra, L"ソステヌート", frame.stats.sostenuto,
+                     ui.pedals.sostenutoLatch);
+        pedalControl(Sustain, 725 + 2 * extra, y, 135 + extra, L"サステイン", frame.stats.sustain,
+                     ui.pedals.damperLatch);
+        button(Silence, xywh(layout.width - 300, y + 7, 84, 32), L"全音停止");
+        y += 7;
+        float x = layout.width - margin - 150;
+        canvas.text(xywh(x - 20, y, 18, 16), L"L", 11, mute);
+        canvas.text(xywh(x - 20, y + 16, 18, 16), L"R", 11, mute);
+        meter(x, y + 5, frame.stats.left);
+        meter(x, y + 21, frame.stats.right);
+    }
+    void keyboardView() {
+        canvas.fill(RectF(margin - 2, layout.keyboard - 5, layout.width - margin + 2, layout.keyboard + 2),
+                    0x743b3b);
+        int hot = layout.hitKey(ui.mx, ui.my);
+        for (bool black : {false, true}) {
+            for (int k = 21; k <= 108; ++k) {
+                if (accidental(k) != black) continue;
+                Box b = layout.keys[k];
+                bool down = frame.stats.keys[k] != 0;
+                if (black) {
+                    canvas.fill(RectF(b.left - 1, b.top, b.right + 3, b.bottom + 4), 0x000000, 2, .34f);
+                    canvas.fill(b, down ? 0x866443 : 0x090c10, 2);
+                    b.left += 1.4f;
+                    b.right -= 1.4f;
+                    b.bottom -= down ? 3.f : 7.f;
+                    canvas.fill(b, down ? 0xd6995f : k == hot ? 0x495155 : 0x21272b, 1.5f);
+                    canvas.line(b.left, b.bottom - 1, b.right, b.bottom - 1, down ? gold : 0x51565a);
+                } else {
+                    b.left += .5f;
+                    b.right -= .5f;
+                    canvas.fill(b, down ? 0xae7a40 : 0xa7a39b, 2);
+                    b.bottom -= down ? 1.5f : 5;
+                    canvas.fill(b, down ? gold : k == hot ? 0xfff9e9 : 0xefece4, 2);
+                    canvas.fill(RectF(b.left, b.top, b.right, b.top + 7), background, 0, .1f);
+                    if (k % 12 == 0)
+                        canvas.text(RectF(b.left, b.bottom - 24, b.right, b.bottom), pitch(k), 11, 0x655b50,
+                                    center, 1);
+                }
+                int pos = k - (ui.octave + 1) * 12;
+                if (pos >= 0 && pos < int(std::size(bindings))) {
+                    float y = b.bottom - (black ? 25 : 48);
+                    canvas.text(RectF(b.left - 1, y, b.right + 1, y + 20), wstring(1, cap[pos]),
+                                black ? 11 : 13, black ? ink : 0x49433d, center, 1);
+                }
+            }
+        }
+    }
+    void footer() {
+        wstring status;
+        Color c = mute;
+        if (frame.saving) {
+            status = L"書き出し中    " + ui.destination.filename().wstring();
+            c = gold;
+        } else if (ui.noticeUntil > GetTickCount64()) {
+            status = ui.notice;
+            c = mint;
+        } else if (!frame.running) {
+            status = L"オーディオ停止中。出力を選び直してください。  " + wide(frame.error);
+            c = 0xf58b79;
+        } else if (frame.stats.nonFinite) {
+            status = L"演算異常を検出し、音源をリセットしました。";
+            c = 0xf58b79;
+        } else if (frame.stats.drops) {
+            status = L"入力が集中したため全音を停止しました。";
+            c = gold;
+        } else if (hoverAt(Sustain) || hoverAt(SustainDepth) || hoverAt(Soft) || hoverAt(SoftDepth)) {
+            status = L"名前で保持・解除　下のバーで深さを調整　金の点は手動設定、緑は演奏中の値";
+        } else if (hoverAt(Sostenuto)) {
+            status = L"ソステヌート　クリックまたは V で、その瞬間に押している音だけを保持";
+        } else if (hoverAt(Velocity)) {
+            status = L"PC・マウスの基準ベロシティ　↑ ↓ で微調整　1〜9 で強弱を選択　Shift でアクセント";
+        } else if (!ui.editing && hoverAt(Dynamics)) {
+            status =
+                L"強弱幅　手弾き・曲の次の打鍵と WAV の音量・音色に反映　1 / 64 / 127 の響きと楽譜・MIDI の値は維持";
+        } else if (!ui.editing && hoverAt(Room)) {
+            status = L"残響　0% は室内反射なし、100% は近くで聴く響き。右に動かすとホールの余韻が広がります";
+        } else if (ui.editing) {
+            if (ui.numberEntry)
+                status = L"1〜127 を入力    Enter で確定    Esc で取消";
+            else if (hoverAt(NoteSlider) || hoverAt(NoteValue))
+                status = L"選択音の強さ　数値をクリックして入力    ↑ ↓ で 1 ずつ変更    F3 で試聴";
+            else if (hoverAt(Overview))
+                status = L"曲全体の音をクリックして選択　下の列は 1 音ずつ表示します";
+            else
+                status = L"音を上下にドラッグ　← → 選択　↑ ↓ 強弱　F2 数値入力　F3 試聴　Ctrl + S 別名保存";
+        } else {
+            for (int k = 21; k <= 108; ++k) {
+                if (!frame.stats.keys[k]) continue;
+                if (status.empty()) status = L"押鍵中　";
+                if (status.size() > 70) {
+                    status += L"…";
+                    break;
+                }
+                status += pitch(k) + L"   ";
+            }
+            if (!status.empty())
+                c = gold;
+            else
+                status =
+                    L"Z / X   オクターブ     C   ソフト     V   ソステヌート     B   ハーフ     Space   サステイン     "
+                    L"Enter   再生・一時停止     Esc   全音停止";
+        }
+        canvas.text(RectF(margin, layout.bottom, layout.width - 380, layout.height), status, 13, c);
+        if (frame.running) {
+            wstring engine = std::to_wstring(frame.stats.period) + L" frames    /    " +
+                             fixed(1.e3 * frame.stats.period / frame.stats.rate) + L" ms    /    DSP  " +
+                             fixed(frame.stats.load * 100, 0) + L"%";
+            canvas.text(RectF(layout.width - 380, layout.bottom, layout.width - margin, layout.height), engine,
+                        14, frame.stats.load > .85 ? gold : mute, endText, 3);
+        }
+    }
+    int selectedValue() const {
+        return ui.dragging == Lane || ui.dragging == NoteSlider ? ui.dragValue
+                                                                : frame.editor.notes()[ui.noteIndex].velocity;
+    }
+
+    void draw() {
+        header();
+        stage(frame.position);
+        transport(frame.position);
+        instrumentStrip();
+        keyboardView();
+        footer();
+    }
+};
+
+PianoView::PianoView() : canvas(std::make_unique<Canvas>()) {
+}
+PianoView::~PianoView() = default;
+
+void PianoView::draw(HWND wnd, Layout& layout, const ViewState& ui, const Frame& frame) {
+    RECT area{};
+    if (!GetClientRect(wnd, &area) || !layout.resize(area.right, area.bottom)) return;
+    canvas->begin(wnd, area.right, area.bottom, layout.scale);
+    Scene{*canvas, layout, ui, frame}.draw();
+    canvas->finish();
+}
+} // namespace piano::desktop

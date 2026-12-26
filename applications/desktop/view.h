@@ -1,0 +1,136 @@
+#pragma once
+
+#include "session/editor.h"
+#include "session/performance.h"
+#include "atelier/piano.h"
+#include <windows.h>
+#include <d2d1.h>
+#include <array>
+#include <filesystem>
+#include <iterator>
+#include <string>
+#include <map>
+#include <memory>
+#include <utility>
+
+namespace piano {
+struct HostStats;
+
+namespace desktop {
+using Box = D2D1_RECT_F;
+constexpr int bindings[] = {'A', 'W', 'S', 'E', 'D', 'F', 'T', 'G',         'Y',
+                            'H', 'U', 'J', 'K', 'O', 'L', 'P', VK_OEM_PLUS, VK_OEM_1};
+constexpr wchar_t cap[] = L"AWSEDFTGYHUJKOLP;:";
+static_assert(std::size(bindings) + 1 == std::size(cap));
+
+enum Control {
+    None,
+    Output,
+    Input,
+    Setup,
+    Open,
+    Rewind,
+    Play,
+    Timeline,
+    Midi,
+    Wav,
+    Reset,
+    Gain,
+    Bright,
+    Dynamics,
+    Res,
+    Room,
+    Velocity,
+    Down,
+    Up,
+    Soft,
+    Sostenuto,
+    Sustain,
+    SoftDepth,
+    SustainDepth,
+    Silence,
+    Keys,
+    EditMode,
+    SaveScore,
+    Undo,
+    Redo,
+    Overview,
+    Lane,
+    NoteSlider,
+    NoteValue,
+    PreviousNote,
+    NextNote,
+    Preview,
+    PlaySelection
+};
+constexpr int margin = 32;
+constexpr float bar = 76;
+constexpr float sidebar = 300;
+
+std::wstring wide(const std::string& text);
+std::wstring fixed(double value, int precision = 1);
+bool accidental(int note);
+bool inside(Box box, float x, float y);
+Box xywh(float x, float y, float w, float h);
+std::pair<int, int> rollRange(const ScoreEditor& editor);
+
+// UI-thread state owned by Window. Draw only borrows it for a single paint.
+struct ViewState {
+    float mx = -1, my = -1;
+    Control dragging{};
+    int dragValue{};
+    std::array<float, 128> glow{};
+    int octave = 4, velocity = 80;
+    PedalInput pedals;
+    Params settings{};
+    std::wstring deviceName = L"システム既定の出力", midiName = L"未接続", notice;
+    ULONGLONG noticeUntil{};
+    std::filesystem::path source, destination;
+    bool editing{}, numberEntry{};
+    int noteIndex{}, previewKey = -1;
+    std::wstring digits;
+};
+
+// Reuse the exact geometry of the most recent paint for input dispatch.
+// Sizes below are logical units. scale is pixels per logical unit.
+struct Layout {
+    float width = 1180, height = 710, scale = 1;
+    float divider{}, rack{}, keyboard{}, bottom{};
+    std::map<Control, Box> targets;
+    std::array<Box, 128> keys{};
+    int firstVisible{};
+
+    bool resize(int pixelsWide, int pixelsHigh);
+    Box progress() const;
+    int capacity() const;
+    void reveal(int noteIndex, int count);
+    int columnAt(Box lane, float x) const;
+    int hitKey(float x, float y) const;
+    Control hit(float x, float y, bool hasScore) const;
+    int hitOverview(const ScoreEditor& editor, Box area, float x, float y) const;
+};
+
+// The window samples transport exactly once per paint. No host, job or
+// mutable document is exposed to the renderer.
+struct Frame {
+    const ScoreEditor& editor;
+    const HostStats& stats;
+    bool running, playing, saving;
+    double position;
+    std::string error;
+};
+
+class PianoView {
+  public:
+    PianoView();
+    ~PianoView();
+    void draw(HWND wnd, Layout& layout, const ViewState& ui, const Frame& frame);
+
+  private:
+    struct Canvas;
+    struct Scene;
+    std::unique_ptr<Canvas> canvas;
+};
+
+} // namespace desktop
+} // namespace piano

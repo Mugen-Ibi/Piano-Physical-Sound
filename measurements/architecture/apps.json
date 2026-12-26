@@ -216,5 +216,79 @@
     "interactive GUI",
     "host_test",
     "callback latency and allocation measurements"
-  ]
+  ],
+  "ui_followup": {
+    "base": "A06 with candidate_files_sha256_lf above, before engine integration",
+    "candidate_files_sha256_lf": {
+      "applications/CMakeLists.txt": "84707f7e98cb713cc7143c73dfa91007f5abe6e3f180ad4c5b8955e36bc0ce90",
+      "applications/desktop/app.cpp": "3dafeb1a233f9e5a202aa63f7f4fe0627466cb919ef767c4ae669b33e1cf348c",
+      "applications/desktop/layout.cpp": "2f9ac7624011863fd8b49488443c5b90e0f2979df4e5ddabbe7b3fbec65b79ec",
+      "applications/desktop/view.cpp": "0e0c6d4eaf0dce29e0841a71d5676da919d73cfe026b45f7f3e2cb685c8ee12a",
+      "applications/desktop/view.h": "0425c341d6da03d56f09c06252c7948b2177cbe2bbc9a734a70664dda2e1b500",
+      "tests/CMakeLists.txt": "06fb878dcc62d97fce6f8bc21c1f82d97761cbe7c895a02aabf222d6029ce5f5",
+      "tests/layout_test.cpp": "2381adfdaeef3bf1ab43d7d688ed98b95e4cc987797412f92148d5ae6d7b5c72"
+    },
+    "windows_ctest_pass": [
+      "model",
+      "radiation",
+      "coupling",
+      "hammer",
+      "sustain",
+      "stereo",
+      "stereo_hall",
+      "room",
+      "expression",
+      "dynamics",
+      "simd",
+      "api_static",
+      "api_audio",
+      "api_shared",
+      "score",
+      "notation",
+      "session",
+      "layout",
+      "cli",
+      "repertoire"
+    ],
+    "trace": {
+      "dimensions_px": [
+        [
+          1180,
+          710
+        ],
+        [
+          840,
+          530
+        ],
+        [
+          2560,
+          1080
+        ],
+        [
+          1440,
+          1920
+        ]
+      ],
+      "states": 10,
+      "pointer_positions_logical": [
+        [
+          -1,
+          -1
+        ],
+        [
+          157,
+          155
+        ],
+        [
+          650,
+          630
+        ]
+      ],
+      "frames": 120,
+      "records": 106381,
+      "bytes": 3454607,
+      "sha256": "8b59f4c4f861b2fadeeee4e2f35677221eb54a1ba0cb50223ae1839a6c0997c3",
+      "comparison": "Exact equality of Canvas calls and layout records using a local recorder with synthetic UI data. No real window, hardware or rasterization."
+    }
+  }
 }

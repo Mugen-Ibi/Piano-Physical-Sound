@@ -1,0 +1,95 @@
+#include "view.h"
+#include <algorithm>
+
+namespace piano::desktop {
+
+bool accidental(int n) {
+    return (0x54a & (1 << (n % 12))) != 0;
+}
+bool inside(Box r, float x, float y) {
+    return x >= r.left && x < r.right && y >= r.top && y < r.bottom;
+}
+Box xywh(float x, float y, float w, float h) {
+    return D2D1::RectF(x, y, x + w, y + h);
+}
+
+std::pair<int, int> rollRange(const ScoreEditor& editor) {
+    // Always show middle C with three semitones of padding at each end.
+    return {std::min(60, editor.lowest()) - 3, std::max(60, editor.highest()) + 3};
+}
+
+bool Layout::resize(int pixelsWide, int pixelsHigh) {
+    if (pixelsWide <= 0 || pixelsHigh <= 0) return false;
+    scale = std::min(pixelsWide / 1180.f, pixelsHigh / 710.f);
+    width = pixelsWide / scale;
+    height = pixelsHigh / scale;
+    divider = width - sidebar;
+    bottom = height - 48;
+    keyboard = bottom - std::clamp(height * .29f, 200.f, 300.f);
+    rack = keyboard - 145;
+    targets.clear();
+
+    float keyWidth = (width - 2 * margin) / 52, heightWhite = bottom - keyboard;
+    targets[Keys] = D2D1::RectF(margin, keyboard, width - margin, bottom);
+    int white = 0;
+    for (int i = 21; i <= 108; ++i) {
+        float x = margin + white * keyWidth;
+        if (accidental(i))
+            keys[i] = xywh(x - keyWidth * .313f, keyboard, keyWidth * .626f, heightWhite * .615f);
+        else {
+            keys[i] = xywh(x, keyboard, keyWidth, heightWhite);
+            ++white;
+        }
+    }
+    return true;
+}
+
+Box Layout::progress() const {
+    return xywh(477, rack + 19, width - margin - 477 - 264, 34);
+}
+int Layout::capacity() const {
+    return std::max(1, int((divider - margin * 2) / 50.f));
+}
+void Layout::reveal(int noteIndex, int count) {
+    if (noteIndex < firstVisible || noteIndex >= firstVisible + capacity())
+        firstVisible = noteIndex - capacity() / 2;
+    firstVisible = std::clamp(firstVisible, 0, std::max(0, count - capacity()));
+}
+int Layout::columnAt(Box b, float mx) const {
+    float step = (b.right - b.left) / capacity();
+    return firstVisible + std::clamp(int((mx - b.left) / step), 0, capacity() - 1);
+}
+int Layout::hitKey(float x, float y) const {
+    for (bool black : {true, false})
+        for (int n = 21; n <= 108; ++n)
+            if (accidental(n) == black && inside(keys[n], x, y)) return n;
+    return -1;
+}
+Control Layout::hit(float mx, float my, bool hasScore) const {
+    if (hasScore && inside(progress(), mx, my)) return Timeline;
+    for (auto& [id, rect] : targets)
+        if (inside(rect, mx, my)) return id;
+    return None;
+}
+int Layout::hitOverview(const ScoreEditor& editor, Box b, float mx, float my) const {
+    const auto& roll = editor.notes();
+    const auto [bottomNote, topNote] = rollRange(editor);
+    float range = float(topNote - bottomNote + 1);
+    double best = 1.e30;
+    int index = 0;
+    for (int i = 0; i < int(roll.size()); ++i) {
+        const auto& n = roll[i];
+        double scaleX = (b.right - b.left) / (editor.score()->duration + 4);
+        double x = b.left + n.start * scaleX;
+        double dx = mx - std::clamp(double(mx), x, x + n.length * scaleX);
+        double dy = my - b.bottom + (b.bottom - b.top) * (n.key - bottomNote + .5f) / range;
+        double d = dx * dx + dy * dy;
+        if (d < best) {
+            best = d;
+            index = i;
+        }
+    }
+    return index;
+}
+
+} // namespace piano::desktop

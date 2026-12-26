@@ -6,13 +6,16 @@
 
 ~~~mermaid
 flowchart LR
-  desktop["Piano / Direct2D"] --> session["atelier_session"]
+  desktop["Piano / Window"] --> session["atelier_session"]
+  desktop --> view["atelier_view / Direct2D, DirectWrite"]
+  view --> session
+  view --> core["Atelier::Core"]
   desktop --> host["host / WASAPI, WinMM"]
   cli["atelier"] --> host
   desktop --> renderer["repertoire / WAV"]
   cli --> renderer
   host --> session
-  host --> core["Atelier::Core"]
+  host --> core
   host --> score["atelier_score"]
   session --> score
   renderer --> score
@@ -41,7 +44,7 @@ ctest --test-dir artifacts/apps-offline -R '^(score|notation|session)$' --output
 ~~~
 
 - score は従来の楽譜ファイル入出力・編集・拒否試験。notation はメモリ上でテンポの前後と逆変換、区間、SMF 往復、和音編集、壊れた入力を確認する。session は保存中の再編集・履歴分岐・入力・シーク境界を確認する。
-- デバイスを開く host_test および GUI はビルドのみ。実機再生、画面描画、実入力の遅延やコールバックの期限は未検証。画面と Windows 固有の接続・キュー制御はそれぞれ app.cpp、host.cpp に残る。
+- デバイスを開く host_test および GUI はビルドのみ。実機再生、画面描画、実入力の遅延やコールバックの期限は未検証。Windows 固有の接続・キュー制御は host.cpp に残る。
 
 ## 照合結果と再現
 
@@ -87,3 +90,13 @@ reference = json.loads(Path(expected["a0_examples"]["reference"]).read_bytes())
 if render_examples(new, work, scores) != reference["examples"]:
     raise ValueError("WAV or MIDI comparison failed")
 ~~~
+
+## 追加段階　Windows の描画と入力
+
+上記のアプリ変更を適用した版を固定し、さらに画面を分離した。Window が操作状態と編集対象を所有し、描画ごとに再生位置、稼働・再生・保存状態を取得する。描画中のすべての音符は同一の再生状態を使う。再生開始・終了が描画に重なれば次のフレームで反映される。音声スレッド、キュー、エンジン、CLI はこの追加段階では変更しない。
+
+- desktop/view.cpp は Direct2D と DirectWrite の資源を保持し、1回の描画中だけ UI 状態、統計、編集対象を借用する。Host のメソッド呼出しや保存処理の起動は行わない。
+- desktop/layout.cpp が表示倍率、鍵盤の矩形、操作対象、編集列のスクロールを管理する。ウィンドウは描いた領域をそのままクリック・ドラッグ判定に使う。
+- Windows x64 Release で layout を含む CTest 20/20。layout は画面を開かず、4サイズの88鍵の中心、黒鍵の優先順位、表示範囲、列境界、和音選択、リサイズ後の古い操作対象の破棄などを調べる。
+
+別途、隔離先の新旧コードで Canvas を記録器に差し替え、固定値の再生状態・統計とテスト用の譜面を与えた。4サイズ、10状態、3通りのマウス位置を組み合わせた120画面で、描画命令、鍵と操作対象の矩形を含む106,381件、3,454,607バイトが一致した。これはローカルの補助照合。記録器は配布対象外で、画素、フォントの実際の表示、実入力や非同期の状態遷移は検証していない。追加段階の記録は apps.json の ui_followup に分けた。
