@@ -32,6 +32,47 @@ double level(const Samples &x, bool diff = false) {
     }
     return 10 * std::log10(sum / (x.size() - 2) + 1e-18);
 }
+void checkSoftContact(Piano &p) {
+    // Very shallow blows can remain in contact for an appreciable part
+    // of the wire period. Exercise intermediate pedal positions as well.
+    for (float brightness : {.5f, .75f, 1.f}) {
+        p.setParams({1, brightness, 1, 1, .6f});
+        double minStep = 1.e6, maxStep = -1.e6, minAttack = 1.e6;
+        for (int key = 60; key <= 72; ++key) {
+            for (int soft : {0, 64, 96, 112, 127}) {
+                double last = 0, onset = 0;
+                for (int vel = 1; vel <= 6; ++vel) {
+                    p.reset();
+                    p.control(67, soft);
+                    p.noteOn(key, vel);
+                    auto x = play(p, 200);
+                    constexpr int boundary = 2 * (rate / 50);
+                    double early = 0, body = 0;
+                    for (size_t i = 0; i < x.size(); ++i) {
+                        require(std::isfinite(x[i]), "invalid soft strike");
+                        (i < boundary ? early : body) += double(x[i]) * x[i];
+                    }
+                    require(early > 0 && body > 0, "silent soft strike");
+                    if (vel > 1) {
+                        double step = 10 * std::log10(body / last);
+                        minStep = std::min(minStep, step);
+                        maxStep = std::max(maxStep, step);
+                        minAttack = std::min(minAttack, 10 * std::log10(early / onset));
+                    }
+                    last = body;
+                    onset = early;
+                }
+            }
+        }
+        std::cout << "{\"brightness\":" << brightness << ",\"min_soft_step\":" << minStep
+                  << ",\"max_soft_step\":" << maxStep << ",\"min_soft_attack\":" << minAttack << "}\n";
+        require(minStep > 0 && minAttack > 0, "non-monotone soft velocity response");
+        if (brightness == 1.f)
+            require(maxStep < 2.2, "soft velocity jump");
+    }
+    p.setParams({});
+    p.reset();
+}
 double release(Piano &p, int depth, int delay) {
     p.reset();
     p.noteOn(48, 79);
@@ -170,6 +211,7 @@ int main(int argc, char **argv) try {
         return 0;
     }
     require(argc == 1, "usage: expression_test [--sweep | --sweep-treble]");
+    checkSoftContact(p);
     auto bass = termination(p, 24, 0);
     auto dry = termination(p, 55, 0);
     auto part = termination(p, 55, 64);

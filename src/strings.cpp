@@ -282,6 +282,7 @@ struct Key {
     std::array<float, 128> speeds{};
     std::array<Group, 96 / lanes> g{};
     int count{}, strings{}, midi{};
+    float periodRatio{};
     float dt{}, mass{}, hardness{}, power{}, dtInvMass{}, pan{}, dampRate{}, treble{}, hysteresis{}, contactGain{};
     float transferUpper{};
     // Broad, short-lived response near the first transverse mode.
@@ -322,6 +323,9 @@ struct Key {
         hardness = std::exp(mix(std::log(bassK), std::log(130.f * std::pow(f / 1000.f, 1.35f)), treble));
         hardness *= curve(k, {1.44f, 1.68f, 1.76f, 1.46f, 1.08f, 1.f, 1.f, 1.f, 1.f});
         power = mix(mix(2.35f, 3.05f, t), 1.24f, treble);
+        // Rigid-target travel scale from the power-law spring's potential
+        // at 1 m/s. Express the approximate contact time in string cycles.
+        periodRatio = .0026f * f * std::pow(500 * (1 + power) * mass / hardness, 1 / (1 + power));
         float tension = curve(k, {780.f, 760.f, 710.f, 700.f, 690.f, 680.f, 660.f, 640.f, 630.f});
         float length = std::min(2.01f * std::exp(-.013f * (k - 21)), 390.f * std::pow(f, -.965f));
         // Fundamental fixes linear density at the chosen speaking length and tension.
@@ -762,6 +766,17 @@ struct Key {
         // damped treble courses. Leave soft transmission and F1 alone.
         exponent -= .65f * ease((midi - 71.f) / 7.f) * (1 - ease((midi - 88.f) / 5.f)) *
                     ease((velocity - 89.f) / 31.f);
+        // Excessive softness can extend contact beyond the fundamental's
+        // period. Move part of the darkening to the existing upper-partial
+        // transmission instead of further reducing the contact stiffness.
+        if (brightness < 1) {
+            const float cycles = periodRatio * std::pow(std::max(.01f, vh), (1 - power) / (1 + power));
+            const float weight = ease((cycles - 0.2f) / 0.45f);
+            const float cut = 1 - brightness;
+            const float transfer = weight * (cut - cut / (1 + 40.0f * cut));
+            brightness += transfer;
+            exponent -= 2.0f * transfer;
+        }
         const float next = std::exp2(exponent - .65f * soft) - 1;
         // A hammer still in flight cannot recolour a ringing wire.
         // Once a mixed state exists, keep resolving it for later blows
@@ -794,12 +809,16 @@ struct Key {
         // of the load. Freeze the effective stiffness during each collision.
         // Taper across the heavy wound strings and the short treble felt.
         const float surface = ease((midi - 26.f) / 16.f) * (1 - ease((midi - 65.f) / 19.f));
-        compaction *= 1 - .28f * surface * (1 - ease((vh - .75f) / 2.75f));
+        // A shifted hammer and a shallow strike both load softer felt.
+        // Reduce the extra surface correction where the una corda shift
+        // already accounts for part of the same drop in stiffness.
+        const float shiftLoss = mix(.34f, .54f, pressure) * soft;
+        compaction *= 1 - .28f * surface * (1 - ease((vh - .75f) / 2.75f)) * (1 - shiftLoss);
         // Low-register hammers stay compliant on a shallow blow.
         // Use the launch speed after the una corda shift, as above.
         const float lowFelt = 1 - ease((midi - 39.f) / 16.f);
         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);
-        const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;
+        const float felt = (1 - shiftLoss) * compaction;
         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;
         // A receding bass string may outrun the hammer for nearly a cycle.
         // Allow delayed contacts. The excursion bound still retires a
