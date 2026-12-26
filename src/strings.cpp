@@ -310,11 +310,11 @@ struct Key {
         detune *= 1 - .15f * middleRegister;
         detune *= .68f + .32f * ease((k - 41.f) / 12.f);
         float point = .137f - .051f * t * t;
-        // Close to, but not exactly on, the node of the eighth partial.
-        if (k < 50)
-            point = mix(.1226f, point, ease((k - 37.f) / 13.f));
-        // Move the contact node off the eighth partial near middle C.
+        // Keep the strike fraction just short of the eighth-mode node
+        // through the change from wound pairs to plain-wire unisons.
         point -= .0047f * ease((k - 53.f) / 8.f) * (1 - ease((k - 71.f) / 12.f));
+        if (k < 59)
+            point = mix(.1226f, point, ease((k - 56.f) / 3.f));
         float trim = curve(k, {.146f, .183f, .186f, .225f, .265f, .23f, .21f, .163f, .14f});
         // Additional loss through the bridge for motion normal to the board.
         float normal = curve(k, {0.f, .18f, .34f, .63f, 2.35f, 3.26f, .39f, 1.64f, 3.12f});
@@ -731,6 +731,10 @@ struct Key {
         // Taper across the heavy wound strings and the short treble felt.
         const float surface = ease((midi - 26.f) / 16.f) * (1 - ease((midi - 65.f) / 19.f));
         compaction *= 1 - .28f * surface * (1 - ease((vh - .75f) / 2.75f));
+        // Low-register hammers stay compliant on a shallow blow.
+        // Use the launch speed after the una corda shift, as above.
+        const float lowFelt = 1 - ease((midi - 39.f) / 16.f);
+        compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);
         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;
         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;
         contact = int(.025f / dt);
