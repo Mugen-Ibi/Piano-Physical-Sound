@@ -1,0 +1,220 @@
+{
+  "stage": "A05 applications only",
+  "base": "8962d46b775259534493ae71c3b760b2e27974b0",
+  "candidate_files_sha256_lf": {
+    "CMakeLists.txt": "4afd117de0a49cf61228d3bc0348a7a17e507410619eb99e8b622337c5d44c76",
+    "applications/CMakeLists.txt": "6666814b120c22a83a3f11d421e3723185c5ef8c7eaa9a1efe068294e11274fa",
+    "applications/desktop/app.cpp": "df360a8e5db45cd9219f5239fa6f00485ce5e3c6685e0ca2926a995674f62f6b",
+    "applications/score/analysis.cpp": "e06e34c08478ba247bc8cf746f7859cd172408424ce725dc7d8bbcf456d71dbb",
+    "applications/score/files.cpp": "9dcec10c13220782f8462caafab08251f9c303124319391d0a1ad6a0676c0d3a",
+    "applications/score/midi.cpp": "9668e734ab8fd7a2f1e7c5e08354e00041a46dde736f956df8f7010b7dd29849",
+    "applications/score/notation.h": "dc3ca00b0329010735414ccb86acf86789576a315a6b1cf2900707b72fb4f4e6",
+    "applications/score/score.cpp": "1c7abe68e51b3d36d11dfc007ce54ebbd06a2c9632eb0fdcc4cd32041c10c159",
+    "applications/score/text.cpp": "f5722d14c7407769c1a069f40103ee6e1c64d4c08e3a0856f65e15a1d184b6a1",
+    "applications/session/editor.cpp": "bb1434ff5bb7d9bc002308ba64fd90d91420e84a7e1dec34a01830ad7646e67b",
+    "applications/session/editor.h": "6562286c95b9dc8cda338f1a2f6cc2dfefe89bb06d20af31f09654997a8ecd45",
+    "applications/session/performance.cpp": "2bda380e4c3f1aafda31faa99eb32c6b0ed077a6bd084135fa9775417630c5d0",
+    "applications/session/performance.h": "68e0bf98c9ec806519309dd1259576f9a2e67ff333700727428378bce7c1e570",
+    "applications/windows/host.cpp": "276939ae737247e7ab00136fddbb7812a1f39e5189a3bc3890877f4b5d94cb2c",
+    "tests/CMakeLists.txt": "9592a0b40ac9f3d11b64ace23204e397130894ed7476f0481dc694eaf5c350d2",
+    "tests/notation_test.cpp": "bc05614afec7e76a5a8d95b3a291ae8b765c5d4d9444fec8479ca78dd9262cbd",
+    "tests/score_test.cpp": "aacad5468a7a2e54d67630b5f959446183f525f894a108173e7c79f48bd03d31",
+    "tests/session_test.cpp": "b9ebaed4248b865553086a220cb36ff8eaf6231bab288afd6b9c6d4dbba440a2"
+  },
+  "windows": {
+    "build": "Windows x64, Visual Studio 18, MSVC 19.52.37032, Release",
+    "ctest_pass": [
+      "model",
+      "radiation",
+      "coupling",
+      "hammer",
+      "sustain",
+      "stereo",
+      "stereo_hall",
+      "room",
+      "expression",
+      "dynamics",
+      "simd",
+      "api_static",
+      "api_audio",
+      "api_shared",
+      "score",
+      "notation",
+      "session",
+      "cli",
+      "repertoire"
+    ],
+    "base_cli_sha256": "dbed0037f26216aec5f065ff99e934188b3974592342d3687d0ff6ab1cbb02be",
+    "candidate_cli_sha256": "412464e29a4bc1fd97f15aae4fe4af0d423de9dfe2623fad86c0b02616557f35"
+  },
+  "linux": {
+    "build": "WSL Ubuntu 26.04.1, GCC 15.2.0, Ninja, Release, ATELIER_BUILD_APPS=OFF, ATELIER_BUILD_BENCHMARKS=OFF",
+    "ctest_pass": [
+      "score",
+      "notation",
+      "session"
+    ]
+  },
+  "a0_examples": {
+    "reference": "measurements/architecture/before-signal.json",
+    "reference_sha256": "cb372d8f577ff415711ddaf7fb3daafe1f7db088bdc78969e75f13c2202ea630",
+    "matched_fields": [
+      "score",
+      "input",
+      "wav",
+      "midi",
+      "frames",
+      "bytes"
+    ],
+    "matched_scores": 9,
+    "frames": 38141103,
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "pcm_bits": 24
+  },
+  "a06_cli": {
+    "commands": [
+      "midi source midi",
+      "velocity source edit 1=97",
+      "check [source|midi|edit]",
+      "notes [source|midi|edit]",
+      "events [source|midi|edit]"
+    ],
+    "readout": "SHA-256 of the two output files and stdout bytes of each command on each of three inputs. Source is the original input, not an output.",
+    "matched_outputs": 99,
+    "matched_sha256": {
+      "echo.piano": {
+        "source": "3e2c504fb4354151d21e7cd113bc4d4e339eacf8ddfe658bf4b7ef482d0c31d7",
+        "midi": "e528fcb456cc7d49b0ce5c1073bcbaf43201f3cb987fd3ca6a3aa2d9e98153b3",
+        "edit": "bf1767e7aa451750ebfda101c18eaefe6baec566cdbc84e23ea791144495ced5",
+        "source_check": "5c09167a5e3998837b1efaddfe5ec0ef9082f508870ab8feb3819233ebf83104",
+        "source_notes": "ea3a214961a1326c3452a6c35ca08bb83fefde6f7df71d184fa78722986f6393",
+        "source_events": "ad40c61c782ed13ec9d2cb3927f45e321ba39da0a61042cd38d98c4e2d8a43a3",
+        "midi_check": "8432293b9617198ce1c5d286e1d9322d2b432d56d562ac5f4a9576bfe23a447c",
+        "midi_notes": "3a567c7c79cd31c610996652c71b01f69cff91cb606b3594db3dd8aed048cd1b",
+        "midi_events": "90a83897ac2a8575ce61be4d8a7f804c8e5c08f4310beda3e4c0e3416e363331",
+        "edit_check": "e164be4dbd07a8cf51df499c0405f05506c56fb38683cd4070bc3ec96728a92a",
+        "edit_notes": "5d0cb5fd1ba3539a89a590732f7f357ca5595a7b8245b4b4e1981487b0d275ac",
+        "edit_events": "8e8b1467f44c99a81bc4e28b389877668402eb5046573c4ddc60042baeadaa51"
+      },
+      "moonlight-iii.piano": {
+        "source": "7dc3740c30fa3c390bca85ce04cc2760aa67dce6c0a20abf054b6a4e570247b5",
+        "midi": "af65564ba64a31bba8d241285d173234fb9994c843a74f20c3f52a1f049cad29",
+        "edit": "4b90ac0d9ae077106b271b9210e60f9e3ef6a6b4948f057d07a614b6c18c174c",
+        "source_check": "0001f63ee891d50be8190ea666176c9b882add2e43af1957f0c1e5a17cf4bc75",
+        "source_notes": "6e121673bb83ed996a54ac7a2eff85f8bafe717d66144e9131ab58dfd331362c",
+        "source_events": "363b4735faa338d6819da7f26d4802680954dd30a93cd08828b469365930e710",
+        "midi_check": "adfb80aac2cb81b4a513419942de84738509a091e330355e5bca22ed8908cc2d",
+        "midi_notes": "e9d22ed43c5b431a9f62592311acb2096cefd3b5fbe95023d203ccb3ffd3c460",
+        "midi_events": "0a4264cc0092aa2aada86c8ea3f90ebbb7ffe4ce0c308cbe54b3411138debbc8",
+        "edit_check": "d6aecf10a304a7f66b2292c341e1ef5b4fd63d4d1b63fc3494566a22ac267a02",
+        "edit_notes": "9f50e7fcd815a68a4fe83f2dfa485b86322da2e8df79b3402fda675cd8c76c0d",
+        "edit_events": "d911e291a08c3ec5a3cb8f45f6b0c84b778dcc1a86405c4a05827c986e2d4536"
+      },
+      "platform.piano": {
+        "source": "f91afbf2a0401630485363b65c55771765d041b035d0ace84e02e4a5dc4394b8",
+        "midi": "8bceea98543a7b4ae3a820b28b4d7a1c4ad0e40284790d3d807d8312613d4186",
+        "edit": "089f03b214feca6076f5d52311f72fdcf8bbef8980f6c90d8499f803b9d1dcd9",
+        "source_check": "5f502fd947edf5ee168f88b0c0ae7eaf16803de0a681d3f9d8c119fbbf93d295",
+        "source_notes": "a2265e5e0e4937e69cbe5e41ca08b14636257d985830bc04cbc6d2e6ecb5aadd",
+        "source_events": "a2e15e896bd23ab2f2b3448b79438fd80e2df628f17a5d00ec711527acda87ac",
+        "midi_check": "c380a051a3a5e4562bca42902fe026dea67f156b736e35a7d1beacb7991664a6",
+        "midi_notes": "d87d3d042166befd2efb33fa69bd07859545723acd3a8203671789a3feb34fbc",
+        "midi_events": "4821c83eb08a19cfbad2fecce8402b9ec4b27e742acd067f11deb7c48d0861ed",
+        "edit_check": "d7d855343d99666a430e9972deccb269c857eae779f3bca041203d874744784e",
+        "edit_notes": "1f9118757b0c97446f77761d02b065ee60c53b9970011c22dfb408faef750003",
+        "edit_events": "430e13b02695271374251e9446146cba4fed37c5b1f3202cc4a1aeb4f68d2a20"
+      },
+      "prism.piano": {
+        "source": "e32a9ec8f0270292d9e09b41c19b1745a8fece67daeb26fd895d81a0146cca72",
+        "midi": "20dfec491d7ededecfa2517e7afc2469116f39c5a02239cbe5f99759ddaa7302",
+        "edit": "0e06f3d141ceb0a5c5e624069186eab63a42a72ddbdf77c50680f24d90eee845",
+        "source_check": "33fe5840eee8581af1044d03c9d34ad0db51886d5c7b5e776762346e5c7e0a52",
+        "source_notes": "a262099908be63c5a400adc4abf1e6cbd2d64e019b8e04dd2cfba0acd5925c4f",
+        "source_events": "6eb435df559705116b3af60df83506943f6f48efdd529a7aba4eaed030573bf9",
+        "midi_check": "347be4260051aec306c25e2add4ab3e8f4f0a1452855dc462bc19b9ab74de00c",
+        "midi_notes": "b683e3b017514364c061a219c0609ccc1d731fd0f6c12bfb46cf56a6771edb0d",
+        "midi_events": "29a167a495d34933218e685163ccb58b7f5cb83428145b7f03476d41c448b7e0",
+        "edit_check": "619bbd8872a0f627553b85bee8315dcb4aebe5fd217254ad68e1e90bee33280a",
+        "edit_notes": "e0aaff1eb27d308e8e5bb94f7663b7cc78d6f8c5a2af6a02ab75ffff0c49ad99",
+        "edit_events": "65c3f982e49d926eadefc572a9e4217d795a260a132980aff904e48887ed9f20"
+      },
+      "spindle.piano": {
+        "source": "e1530141589d11aad6135c57390e6e4972b2112afc2aac88b24f4000cabc9b9f",
+        "midi": "08922613103d22b348f5d823fce85cf7d124b2e0dbaa2824f0122a28565377af",
+        "edit": "f38ae23d70a05acee581f2afa9b0d71bf6891db5271e02fcbc1f37b757e81ba0",
+        "source_check": "1872d50d62df80ee12e5b5459992a9a90f0c3ac375465a7eaa9d3de2ede50c40",
+        "source_notes": "fe113203cdc0a60219f76f3c699b00e2ce0933bb2c6c7e0be3388a7c5dfcaa82",
+        "source_events": "de9cf9385dc6d59a453ce58b245dae5777e0490d1b2ada2023b3781406a7ecfd",
+        "midi_check": "a64184108e72a7f3a37c1451336cfcdbfb861481c2bf62ff97b26e9109041f9c",
+        "midi_notes": "a226125d1b4dda885794567ff6d43fbc51269d619783e22eb494ebdd99cad07d",
+        "midi_events": "20edf122795b4248cc41546b9c3181cc2e9c3ea392a2cb0fa11d6bd7530fa617",
+        "edit_check": "dd8a1fce8eda08ab3585a4c2ee789c7bd50e59499126e4cda9039796406942f1",
+        "edit_notes": "6d0b85fdc2c30a5a236721b9d09872afc0eb5680d5d0f31729f79eb168542c98",
+        "edit_events": "28a6f4d6c8c85cdcddcc6683c2ebe0c86ccc6c799640b9df786ac5855b467949"
+      },
+      "steps.piano": {
+        "source": "5b987232e3ae03ab6106c2bdcb64d6ecb71728dd07a94d02277707531c921579",
+        "midi": "0d3fc8a99b85b42eddc7899a29da5b8dd1fdfbab13e4a4b86e7a0fa4bb698c9b",
+        "edit": "2f45ac0907dd496ebd593268e7c5e2fd9c8113c95af2178655e86bb0704432b9",
+        "source_check": "30f884b4288e27109afaac64cfbd7bc0f4e1bf609facd12f94cdcb3a9c99f7e0",
+        "source_notes": "ea7cd3add4ec22e596c818be6aa541b03ecf5ea4b622f77df72dfd9c22270b24",
+        "source_events": "18fc9dd2d300cf9359587a0907fa0214fff71cc8da3f23fcc5cfca2daddc4986",
+        "midi_check": "55f7aa4a7f950d2b4c5f4ac810c09be8e233a916fe163665c546bc550a4f5c0f",
+        "midi_notes": "7d56d2276e394b08b840865589633f4dc4d2f636a92e7c19855b37d873fd859b",
+        "midi_events": "d52e935afc71dd9319df9e60a2728cb4a92904d8d3db188aac02be9ea9212c2c",
+        "edit_check": "dca0018924366fd58596a707e52ccbc446748599bc289c53dca799ab5668f1cb",
+        "edit_notes": "bd27890d1693200c10b65f43b711f5441e90a56db740c4779f73e410e77d19d6",
+        "edit_events": "cbe2dd463676deb15fc73c77d41cf883d5ddfb859d4da86347966ccf1c3b88b8"
+      },
+      "tide.piano": {
+        "source": "5ef140b5f694dca021ef5124567799fff4a4772730fe8d20b65b9802cac04e93",
+        "midi": "c985f41f1fb87a4aaedbb64e6e074470f8a0eae94d11af04ba58122da562a84f",
+        "edit": "1c848677ee7951f10722ae13edf2fb3887b9b3d6e91a1c45060df1bac8e1c217",
+        "source_check": "ef116f8d2d672eafc6a7e8583774b697f79b64f1ff4c8b003b5074be0b86fae2",
+        "source_notes": "8722fdd37946510c83b5a12d76f072a699b7e8990cd7f37b22c93b9f714cb9c3",
+        "source_events": "1bb8a2fd5a849d68d3d0941cce0ddac872f8584348ac85564f6bad575ad04398",
+        "midi_check": "7e6d9d24cc068149c487ac36b65d12d5807b2858e02bc3f1e3f774ab96eba1df",
+        "midi_notes": "9fbc362f844c05c54843ef49cb554e7f37176b034b51b69e73782faaa8f0eef2",
+        "midi_events": "4cd7a22efbfaccfe6775a2bd37656d4c4817d477bafadbba47c38a1187c6a62d",
+        "edit_check": "69488fd41e420d5b8844fdbfa90f9bcbe08b4144f26d30c449688633c07e4a1e",
+        "edit_notes": "b19e5789ca0d4f8b4ccdb973a0c2f421dac2bc48b268c2ec130ef5fbb9cd7592",
+        "edit_events": "1d1d3261c5bcad8f2237fae1e30f3e85b90597597e2a786f0f1cc0bc262bcc81"
+      },
+      "touch.piano": {
+        "source": "e62f560e02175fe141cfe900a4171ed37383eb8638f29ee262d29324ef1ea7f3",
+        "midi": "3e0a12f1e69f5573d8ce66b5e3c5e7dc383b45d6f90d114742ce6be7aafca69d",
+        "edit": "16f49fbb3930806b981cad56b7880e4a926fbcdc719e05e19e325c1413be8ba8",
+        "source_check": "954f2733c1f6604fe945406cecbbbb5763505e82aea7982bdfa7007d0ddcb8fa",
+        "source_notes": "6e9a3ddd181527982a1deb0fad4d753e6ee47cd4f5f34beec630cd416ed13564",
+        "source_events": "f839e7103e08464c118c089ef46883b7152af2e3c3beb83ee8cae323770fcd8e",
+        "midi_check": "c3f5dd58b711f888bd6125d0d5bcf2c8eb8015590d3a5eaad1b70301a8a59f72",
+        "midi_notes": "6e9a3ddd181527982a1deb0fad4d753e6ee47cd4f5f34beec630cd416ed13564",
+        "midi_events": "ddf584d2b0ad8297580ec202a2f344b08ec4d23872d3c47a87b9a4342ab824ab",
+        "edit_check": "6536657e163fbceb77373f4dbcf704224f450b0955255d338d259f7d0ab445d9",
+        "edit_notes": "fe683e431151ddc419af6aa364ad2e04c49d1dcc29a189654ad13c7ee00daf68",
+        "edit_events": "a6dae01b46f3fed4dcfc19b739a715157052395f938d3a46348fbbb9ab8affe1"
+      },
+      "tram.piano": {
+        "source": "98c2464d0279a8840d4eb79b047c05de43c1e26fa481f9815e8950b98d2f928c",
+        "midi": "a7ea2ce953f9c833272c373a0835e716bbdf3fe92ddc0d41bd2dd3903386ddc5",
+        "edit": "7e2530363262b95a0832153581c5078b799fe980895da918f1b9ff1071177fd2",
+        "source_check": "734f10ad2f9862946175d0f041f51663e5b80ba8f88963341c8a5ba326c997d3",
+        "source_notes": "a111a3500568517ccdf7e3f8d94f7ae44c02946d5e68d8679a70cea69a515e5d",
+        "source_events": "1141cd248ac5bca80d16130d6c9839f82099464f180e148e8e980d16f9f5fd3d",
+        "midi_check": "d7f922f00daca495346212bd8c7109f0e371f1894d077598d9bf280fd01f13c2",
+        "midi_notes": "4f1aa99b44734dd19d6bc973a035f3f5172e7586011f938f3740f561cf0ca1a8",
+        "midi_events": "64d420ffc24436ecdafde19fd004359eb71fcecce24ba8026c0b8e5081ba4b7b",
+        "edit_check": "0cd43a3d8fc23c7679fa7475af00d6408e87da2d3b6e2ccbc9e1c4d699920475",
+        "edit_notes": "68477ba07350026222b8877f831b70d0939957064805ed15f26e69b4f6430462",
+        "edit_events": "90f32d40b598305b77e07289013870776d8310bf8fc7c062b4b4b7e5463763e5"
+      }
+    }
+  },
+  "not_exercised": [
+    "hardware audio or MIDI",
+    "interactive GUI",
+    "host_test",
+    "callback latency and allocation measurements"
+  ]
+}

@@ -41,8 +41,8 @@ std::string chunk(const std::string& bytes) {
 struct Fixture {
     fs::path dir =
         "score-test-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
-    fs::path source = dir / "input.piano", midi = dir / "import.mid", saved = dir / L"楽曲.midi",
-             edited = dir / L"改訂.piano", copy = dir / "copy.piano";
+    fs::path source = dir / "input.piano", midi = dir / "import.mid", saved = dir / u8"楽曲.midi",
+             edited = dir / u8"改訂.piano", copy = dir / "copy.piano";
     Fixture() { expect(fs::create_directory(dir), "could not create test directory"); }
     ~Fixture() {
         std::error_code ec;

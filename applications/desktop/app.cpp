@@ -1,4 +1,6 @@
 #include "windows/host.h"
+#include "session/editor.h"
+#include "session/performance.h"
 #include "renderer/render.h"
 #include <windows.h>
 #include <windowsx.h>
@@ -183,15 +185,6 @@ struct Canvas {
     }
 };
 
-struct NoteBar {
-    double start, length;
-    int key, velocity, saved;
-    size_t event;
-};
-struct Change {
-    int index, before, after;
-};
-
 struct Window : Canvas {
     HWND wnd{};
     float width = 1180, height = 710, scale = 1, mx = -1, my = -1;
@@ -202,29 +195,23 @@ struct Window : Canvas {
     std::array<float, 128> glow{};
     Control dragging{};
     int mouseNote = -1, octave = 4, velocity = 80;
-    // Mouse settings persist until released. Held shortcuts temporarily override them.
-    int damperLatch{}, softLatch{};
-    bool sostenutoLatch{}, space{}, half{}, softKey{}, sostenutoKey{}, preferFast = true, wasPlaying{};
+    PedalInput pedals;
+    bool preferFast = true, wasPlaying{};
     int sentDamper{}, sentSoft{}, sentSostenuto{};
     double offset{};
     Params settings{};
     std::wstring deviceName = L"システム既定の出力", deviceId, midiName = L"未接続", notice;
     int midiIndex = -1;
     ULONGLONG noticeUntil{}, lastPaint{};
-    std::future<void> job;
+    std::future<std::shared_ptr<const Score>> job;
     fs::path source, destination;
-    std::shared_ptr<Score> score;
-    std::shared_ptr<const Score> saving;
-    std::vector<NoteBar> roll;
-    std::vector<Change> history;
-    size_t cursor{};
+    ScoreEditor editor;
     bool editing{}, numberEntry{};
-    int noteIndex{}, firstVisible{}, changedNotes{}, previewKey = -1;
+    int noteIndex{}, firstVisible{}, previewKey = -1;
     ULONGLONG previewUntil{};
     int dragValue{};
     float dragOrigin{};
     wstring digits;
-    int bottomNote{}, topNote{};
     Host host;
     HostStats stats{};
 
@@ -350,10 +337,15 @@ struct Window : Canvas {
         rt->PopAxisAlignedClip();
     }
 
+    std::pair<int, int> rollRange() const {
+        // Always show middle C with three semitones of padding at each end.
+        return {std::min(60, editor.lowest()) - 3, std::max(60, editor.highest()) + 3};
+    }
     void drawRoll(double current) {
+        const auto [bottomNote, topNote] = rollRange();
         float x = margin, y = bar + (editing ? 62 : 78), w = divider - 2 * margin;
         float h = editing ? (rack - y - 12) * .32f : rack - y - 26;
-        float range = float(topNote - bottomNote + 1), duration = float(score->duration + 4.);
+        float range = float(topNote - bottomNote + 1), duration = float(editor.score()->duration + 4.);
         float played = w * float(current) / duration;
         Box b = xywh(x, y, w, h);
         targets[editing ? Overview : Timeline] = b;
@@ -366,7 +358,7 @@ struct Window : Canvas {
                      y + h * (1 - (i - bottomNote + .5f) / range), stroke);
         }
         fill(xywh(x, y, played, h), mint, 0, .04f);
-        for (const auto& n : roll) {
+        for (const auto& n : editor.notes()) {
             float px = x + float(n.start) * w / duration, py = y + h * (1 - (n.key - bottomNote + .5f) / range);
             float len = std::max(1.7f, float(n.length) * w / duration);
             bool playing = px <= x + played && px + len >= x + played && host.playing();
@@ -379,7 +371,7 @@ struct Window : Canvas {
         line(x + played, y, x + played, y + h, ink, 1.6f);
         dot(x + played, y, 4, ink);
         if (editing) {
-            const auto& note = roll[noteIndex];
+            const auto& note = editor.notes()[noteIndex];
             float px = x + w * float(note.start) / duration;
             float py = y + h * (1 - (note.key - bottomNote + .5f) / range);
             dot(px, py, 6, background);
@@ -399,13 +391,14 @@ struct Window : Canvas {
     void reveal() {
         if (noteIndex < firstVisible || noteIndex >= firstVisible + capacity())
             firstVisible = noteIndex - capacity() / 2;
-        firstVisible = std::clamp(firstVisible, 0, std::max(0, int(roll.size()) - capacity()));
+        firstVisible = std::clamp(firstVisible, 0, std::max(0, int(editor.notes().size()) - capacity()));
     }
     int columnAt(Box b) const {
         float step = (b.right - b.left) / capacity();
         return firstVisible + std::clamp(int((mx - b.left) / step), 0, capacity() - 1);
     }
     void velocityLane() {
+        const auto& roll = editor.notes();
         reveal();
         Box b = targets.at(Overview);
         b.top = b.bottom + 10;
@@ -437,6 +430,7 @@ struct Window : Canvas {
         }
     }
     void inspector() {
+        const auto& roll = editor.notes();
         const auto& n = roll[noteIndex];
         const float x = divider + 26, w = sidebar - 26 - margin;
         const int v = selectedValue();
@@ -464,24 +458,25 @@ struct Window : Canvas {
         button(PlaySelection, xywh(x + 95, rack - 54, w - 95, 38), L"ここから再生", false, host.running());
     }
     void stage(double current) {
+        const auto* score = editor.score();
         if (score) {
             auto label = score->title.empty() ? source.stem().wstring() : wide(score->title);
-            if (changedNotes) label = L"* " + label;
+            if (editor.dirty()) label = L"* " + label;
             float edge = divider - margin, y = bar + (editing ? 13 : 21);
             text(xywh(margin, y - 5, edge - margin - 448, 46), label, editing ? 20 : 24, ink,
                  DWRITE_TEXT_ALIGNMENT_LEADING, 2);
             if (editing) {
-                button(Undo, xywh(edge - 434, y, 84, 36), L"元に戻す", false, cursor > 0);
-                button(Redo, xywh(edge - 342, y, 84, 36), L"やり直す", false, cursor < history.size());
+                button(Undo, xywh(edge - 434, y, 84, 36), L"元に戻す", false, editor.canUndo());
+                button(Redo, xywh(edge - 342, y, 84, 36), L"やり直す", false, editor.canRedo());
                 button(SaveScore, xywh(edge - 248, y, 122, 36), canSavePiano(*score) ? L"楽譜を別名保存" : L"MIDI を別名保存",
                        false, !job.valid());
             } else {
                 text(xywh(edge - 438, y, 292, 36),
-                     std::to_wstring(roll.size()) + L" 音   /   譜面 " + timer(score->duration) + L"  +  余韻 4 秒",
+                     std::to_wstring(editor.notes().size()) + L" 音   /   譜面 " + timer(score->duration) + L"  +  余韻 4 秒",
                      14, mute, endText);
             }
             button(EditMode, xywh(edge - 116, y, 116, 36), editing ? L"編集を終了" : L"強弱を編集",
-                   editing, !roll.empty());
+                   editing, !editor.notes().empty());
             drawRoll(current);
             if (editing) {
                 velocityLane();
@@ -501,6 +496,7 @@ struct Window : Canvas {
         controls();
     }
     void transport(double pos) {
+        const auto* score = editor.score();
         float y = rack + 14;
         fill(xywh(0, rack, width, 72), panel);
         line(0, rack, width, rack, stroke);
@@ -555,9 +551,9 @@ struct Window : Canvas {
              stats.lastVelocity ? pitch(stats.lastPitch) + L"  " + std::to_wstring(stats.lastVelocity) : L"–",
              16, mint, center, 3);
         float extra = (width - 1180) / 3;
-        pedalControl(Soft, 444, y, 122 + extra, L"ソフト", stats.soft, softLatch);
-        pedalControl(Sostenuto, 578 + extra, y, 135 + extra, L"ソステヌート", stats.sostenuto, sostenutoLatch);
-        pedalControl(Sustain, 725 + 2 * extra, y, 135 + extra, L"サステイン", stats.sustain, damperLatch);
+        pedalControl(Soft, 444, y, 122 + extra, L"ソフト", stats.soft, pedals.softLatch);
+        pedalControl(Sostenuto, 578 + extra, y, 135 + extra, L"ソステヌート", stats.sostenuto, pedals.sostenutoLatch);
+        pedalControl(Sustain, 725 + 2 * extra, y, 135 + extra, L"サステイン", stats.sustain, pedals.damperLatch);
         button(Silence, xywh(width - 300, y + 7, 84, 32), L"全音停止");
         y += 7;
         float x = width - margin - 150;
@@ -704,13 +700,13 @@ struct Window : Canvas {
         return -1;
     }
     Control hit() const {
-        if (score && inside(progress(), mx, my)) return Timeline;
+        if (editor.score() && inside(progress(), mx, my)) return Timeline;
         for (auto& [id, rect] : targets)
             if (inside(rect, mx, my)) return id;
         return None;
     }
     int selectedValue() const {
-        return dragging == Lane || dragging == NoteSlider ? dragValue : roll[noteIndex].velocity;
+        return dragging == Lane || dragging == NoteSlider ? dragValue : editor.notes()[noteIndex].velocity;
     }
     void stopPreview() {
         if (previewKey >= 0 && !pc[previewKey] && mouseNote != previewKey) host.note(previewKey, 0);
@@ -721,34 +717,32 @@ struct Window : Canvas {
         if (host.playing()) host.halt();
         wasPlaying = false;
     }
-    void selectNote(int index) {
-        if (roll.empty()) return;
-        pauseForEdit();
-        noteIndex = std::clamp(index, 0, int(roll.size()) - 1);
-        offset = roll[noteIndex].start;
+    void focusNote(int index) {
+        noteIndex = std::clamp(index, 0, int(editor.notes().size()) - 1);
+        offset = editor.notes()[noteIndex].start;
         reveal();
+    }
+    void selectNote(int index) {
+        if (editor.notes().empty()) return;
+        pauseForEdit();
+        focusNote(index);
     }
     void audition() {
         if (!host.running()) return;
         selectNote(noteIndex);
-        previewKey = roll[noteIndex].key;
-        host.note(previewKey, roll[noteIndex].velocity);
+        previewKey = editor.notes()[noteIndex].key;
+        host.note(previewKey, editor.notes()[noteIndex].velocity);
         previewUntil = GetTickCount64() + 500;
     }
-    int closestAttack(double seconds) const {
-        auto it = std::lower_bound(roll.begin(), roll.end(), seconds,
-                                   [](const NoteBar& n, double t) { return n.start < t; });
-        if (it != roll.begin() && (it == roll.end() || seconds - it[-1].start < it->start - seconds))
-            --it;
-        return int(it - roll.begin());
-    }
     int hitOverview(Box b) const {
+        const auto& roll = editor.notes();
+        const auto [bottomNote, topNote] = rollRange();
         float range = float(topNote - bottomNote + 1);
         double best = 1.e30;
         int index = 0;
         for (int i = 0; i < int(roll.size()); ++i) {
             const auto& n = roll[i];
-            double scaleX = (b.right - b.left) / (score->duration + 4);
+            double scaleX = (b.right - b.left) / (editor.score()->duration + 4);
             double x = b.left + n.start * scaleX;
             double dx = mx - std::clamp(double(mx), x, x + n.length * scaleX);
             double dy = my - b.bottom + (b.bottom - b.top) * (n.key - bottomNote + .5f) / range;
@@ -760,25 +754,12 @@ struct Window : Canvas {
         }
         return index;
     }
-    void applyVelocity(int index, int value) {
-        selectNote(index);
-        auto& n = roll[index];
-        // Playback and export may still be reading an older score. Only copy
-        // on the first change after sharing, never in the render callback.
-        if (score.use_count() > 1) score = std::make_shared<Score>(*score);
-        setNoteVelocity(*score, n.event, value);
-        changedNotes += (value != n.saved) - (n.velocity != n.saved);
-        n.velocity = value;
-        noticeUntil = 0;
-    }
     void editVelocity(int value) {
-        const int old = roll[noteIndex].velocity;
         value = std::clamp(value, 1, 127);
-        if (old == value) return;
-        applyVelocity(noteIndex, value);
-        history.resize(cursor);
-        history.push_back({noteIndex, old, value});
-        ++cursor;
+        if (editor.notes()[noteIndex].velocity == value) return;
+        selectNote(noteIndex);
+        editor.editVelocity(noteIndex, value);
+        noticeUntil = 0;
     }
     void finishNumber() {
         if (!numberEntry) return;
@@ -790,13 +771,9 @@ struct Window : Canvas {
         else
             say(L"ベロシティは 1〜127 の範囲で入力してください。値は変更されませんでした。");
     }
-    void clearEdits() {
-        roll.clear();
-        history.clear();
+    void resetSelection() {
         editing = numberEntry = false;
-        changedNotes = firstVisible = noteIndex = 0;
-        cursor = 0;
-        saving.reset();
+        firstVisible = noteIndex = 0;
     }
     bool mayDiscard() {
         // Saving can finish while a later edit is being made, but the attack
@@ -807,22 +784,14 @@ struct Window : Canvas {
         }
         endDrag();
         finishNumber();
-        if (!changedNotes) return true;
+        if (!editor.dirty()) return true;
         return MessageBoxW(wnd, L"未保存のベロシティ変更を破棄しますか？", title,
                            MB_YESNO | MB_DEFBUTTON2 | MB_ICONWARNING) == IDYES;
     }
     void update() {
         if (previewKey >= 0 && GetTickCount64() >= previewUntil) stopPreview();
         if (job.valid() && job.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-            auto saved = std::move(saving);
-            job.get();
-            if (saved) {
-                changedNotes = 0;
-                for (auto& n : roll) {
-                    n.saved = saved->events[n.event].b;
-                    changedNotes += n.velocity != n.saved;
-                }
-            }
+            if (auto saved = job.get()) editor.markSaved(*saved);
             say(L"保存しました    " + destination.wstring());
         }
         auto previous = stats;
@@ -838,7 +807,7 @@ struct Window : Canvas {
                        previous.lastPitch != stats.lastPitch || previous.lastVelocity != stats.lastVelocity;
         for (int i = 21; i <= 108; ++i) {
             glow[i] = stats.keys[i] ? 1.f : glow[i] * .86f;
-            if (!score && !stats.keys[i] && glow[i] > .01f) changed = true;
+            if (!editor.score() && !stats.keys[i] && glow[i] > .01f) changed = true;
         }
         bool live = host.playing();
         if (!live && wasPlaying) offset = 0;
@@ -852,25 +821,18 @@ struct Window : Canvas {
     }
 
     void playPause() {
-        if (!score) return;
+        if (!editor.score()) return;
         stopPreview();
         releasePedals();
         if (host.playing()) {
-            offset = std::min(score->duration + 4., host.position());
+            offset = std::min(editor.score()->duration + 4., host.position());
             host.halt();
             wasPlaying = false;
         } else
-            host.playSnapshot(score, offset);
+            host.playSnapshot(editor.snapshot(), offset);
     }
-    int touch(int depth = 0) const {
-        int accent = (GetKeyState(VK_SHIFT) & 0x8000) ? 12 : 0;
-        return std::clamp(velocity + depth + accent, 1, 127);
-    }
-    int mouseVelocity(float position) const {
-        // The configured base remains at the centre of both black and white
-        // keys. Reserve a small edge band for reliably reaching each extreme.
-        float t = std::clamp((position - .5f) / .47f, -1.f, 1.f);
-        return touch(int(std::lround(t * (t < 0 ? velocity - 1 : 127 - velocity))));
+    int touch(float position = .5f) const {
+        return touchVelocity(velocity, position, (GetKeyState(VK_SHIFT) & 0x8000) != 0);
     }
     void pianoKey(int key, bool down) {
         for (int i = 0; i < int(std::size(bindings)); ++i)
@@ -887,14 +849,13 @@ struct Window : Canvas {
             host.cc(cc, amount);
             previous = amount;
         };
-        change(64, sentDamper, space ? 127 : half ? 64 : damperLatch);
-        change(66, sentSostenuto, sostenutoKey || sostenutoLatch ? 127 : 0);
-        change(67, sentSoft, softKey ? 127 : softLatch);
+        change(64, sentDamper, pedals.damper());
+        change(66, sentSostenuto, pedals.sostenuto());
+        change(67, sentSoft, pedals.soft());
     }
     void releasePedals() {
         if (dragging == SustainDepth || dragging == SoftDepth) endDrag();
-        space = half = softKey = sostenutoKey = sostenutoLatch = false;
-        damperLatch = softLatch = 0;
+        pedals = {};
         sendPedals();
     }
     void releaseKeys() {
@@ -946,38 +907,20 @@ struct Window : Canvas {
         }
     }
     void load(const fs::path& path, bool autoplay = false) {
-        auto next = std::make_shared<Score>(loadScore(path));
+        ScoreEditor next(loadScore(path));
         if (!mayDiscard()) return;
         releaseLocal();
-        if (score) panic();
-        score = std::move(next);
+        if (editor.score()) panic();
+        editor = std::move(next);
         source = path;
-        clearEdits();
-        bottomNote = 60;
-        topNote = 60;
-        std::array<size_t, 128> active{};
-        for (size_t i = 0; i < score->events.size(); ++i) {
-            const auto& e = score->events[i];
-            if (e.type == 1) {
-                bottomNote = std::min(bottomNote, e.a);
-                topNote = std::max(topNote, e.a);
-                roll.push_back({e.seconds, 0., e.a, e.b, e.b, i});
-                active[e.a] = roll.size();
-            } else if (e.type == 0 && active[e.a]) {
-                auto& n = roll[active[e.a] - 1];
-                n.length = e.seconds - n.start;
-                active[e.a] = 0;
-            }
-        }
-        bottomNote -= 3;
-        topNote += 3;
+        resetSelection();
         if (!host.running()) start();
         if (autoplay) playPause();
     }
     void chooseFile(Control action) {
         bool open = action == Open;
-        if (job.valid() || (!open && !score)) return;
-        bool piano = action == SaveScore && canSavePiano(*score);
+        if (job.valid() || (!open && !editor.score())) return;
+        bool piano = action == SaveScore && canSavePiano(*editor.score());
         bool midi = action == Midi || (action == SaveScore && !piano);
         std::vector<wchar_t> name(32768);
         if (!open) {
@@ -1003,15 +946,17 @@ struct Window : Canvas {
             destination = name.data();
             if (fs::exists(destination))
                 throw std::runtime_error("同名ファイルがあります。別名で保存してください。");
-            job = std::async(std::launch::async, [s = score, p = settings, file = destination, midi, piano] {
+            job = std::async(std::launch::async, [s = editor.snapshot(), p = settings,
+                                                 file = destination, midi, piano] {
                 if (piano)
                     savePiano(*s, file);
                 else if (midi)
                     saveMidi(*s, file);
                 else
                     renderWav(*s, file, p);
+                // WAV and MIDI exported from .piano do not commit edits.
+                return piano || (midi && !canSavePiano(*s)) ? s : nullptr;
             });
-            if (piano || (midi && !canSavePiano(*score))) saving = score;
         }
     }
     int menu(Control id, const std::vector<wstring>& items, int selected) {
@@ -1082,10 +1027,10 @@ struct Window : Canvas {
                         L"キー操作", MB_OK);
             break;
         case 6:
-            if (score && mayDiscard()) {
+            if (editor.score() && mayDiscard()) {
                 panic();
-                score.reset();
-                clearEdits();
+                editor = {};
+                resetSelection();
                 source.clear();
             }
             break;
@@ -1127,8 +1072,8 @@ struct Window : Canvas {
             chooseFile(id);
             break;
         case EditMode:
-            if (roll.empty()) break;
-            if (!editing) selectNote(closestAttack(host.playing() ? host.position() : offset));
+            if (editor.notes().empty()) break;
+            if (!editing) selectNote(editor.closestAttack(host.playing() ? host.position() : offset));
             editing = !editing;
             noticeUntil = 0;
             break;
@@ -1138,17 +1083,11 @@ struct Window : Canvas {
             digits.clear();
             break;
         case Undo:
-            if (cursor > 0) {
-                const auto& item = history[cursor - 1];
-                applyVelocity(item.index, item.before);
-                --cursor;
-            }
-            break;
         case Redo:
-            if (cursor < history.size()) {
-                const auto& item = history[cursor];
-                applyVelocity(item.index, item.after);
-                ++cursor;
+            if (id == Undo ? editor.canUndo() : editor.canRedo()) {
+                pauseForEdit();
+                focusNote(id == Undo ? editor.undo() : editor.redo());
+                noticeUntil = 0;
             }
             break;
         case PreviousNote:
@@ -1162,10 +1101,10 @@ struct Window : Canvas {
         case NoteSlider:
             if (id == Lane) {
                 int column = columnAt(targets.at(Lane));
-                if (column >= int(roll.size())) break;
+                if (column >= int(editor.notes().size())) break;
                 selectNote(column);
             }
-            dragValue = roll[noteIndex].velocity;
+            dragValue = editor.notes()[noteIndex].velocity;
             dragOrigin = my;
             dragging = id;
             SetCapture(wnd);
@@ -1177,44 +1116,44 @@ struct Window : Canvas {
         case PlaySelection:
             stopPreview();
             releasePedals();
-            offset = roll[noteIndex].start;
-            host.playSnapshot(score, offset);
+            offset = editor.notes()[noteIndex].start;
+            host.playSnapshot(editor.snapshot(), offset);
             break;
         case Play:
             playPause();
             break;
         case Rewind:
-            if (!score) break;
+            if (!editor.score()) break;
             releasePedals();
             offset = 0;
             if (editing) {
                 noteIndex = 0;
                 reveal();
             }
-            if (host.playing()) host.playSnapshot(score);
+            if (host.playing()) host.playSnapshot(editor.snapshot());
             break;
         case Timeline: {
-            if (!score) break;
+            if (!editor.score()) break;
             releasePedals();
             Box area = inside(progress(), mx, my) ? progress() : targets.at(Timeline);
-            offset = std::clamp((mx - area.left) / (area.right - area.left), 0.f, 1.f) * (score->duration + 4.);
+            offset = std::clamp((mx - area.left) / (area.right - area.left), 0.f, 1.f) * (editor.score()->duration + 4.);
             if (editing) {
-                noteIndex = closestAttack(offset);
+                noteIndex = editor.closestAttack(offset);
                 reveal();
             }
-            if (host.playing()) host.playSnapshot(score, offset);
+            if (host.playing()) host.playSnapshot(editor.snapshot(), offset);
             break;
         }
         case Soft:
-            softLatch = softLatch ? 0 : 127;
+            pedals.softLatch = pedals.softLatch ? 0 : 127;
             sendPedals();
             break;
         case Sostenuto:
-            sostenutoLatch = !sostenutoLatch;
+            pedals.sostenutoLatch = !pedals.sostenutoLatch;
             sendPedals();
             break;
         case Sustain:
-            damperLatch = damperLatch ? 0 : 127;
+            pedals.damperLatch = pedals.damperLatch ? 0 : 127;
             sendPedals();
             break;
         case Silence:
@@ -1243,7 +1182,7 @@ struct Window : Canvas {
         if (dragging == Lane) {
             auto b = targets.at(Lane);
             float delta = (dragOrigin - my) * 127.f / std::max(1.f, b.bottom - b.top - 58);
-            dragValue = std::clamp(roll[noteIndex].velocity + int(std::lround(delta)), 1, 127);
+            dragValue = std::clamp(editor.notes()[noteIndex].velocity + int(std::lround(delta)), 1, 127);
         } else if (dragging == NoteSlider) {
             auto b = targets.at(NoteSlider);
             float t = std::clamp((mx - b.left) / (b.right - b.left), 0.f, 1.f);
@@ -1255,12 +1194,12 @@ struct Window : Canvas {
             mouseNote = n;
             if (n >= 0) {
                 float position = (my - keys[n].top) / (keys[n].bottom - keys[n].top);
-                host.note(n, mouseVelocity(position));
+                host.note(n, touch(position));
             }
         } else if (dragging == SoftDepth || dragging == SustainDepth) {
             Box b = targets.at(dragging);
             float t = std::clamp((mx - b.left - 12) / (b.right - b.left - 24), 0.f, 1.f);
-            (dragging == SoftDepth ? softLatch : damperLatch) = int(t * 127 + .5f);
+            (dragging == SoftDepth ? pedals.softLatch : pedals.damperLatch) = int(t * 127 + .5f);
             sendPedals();
         } else if (dragging != None) {
             Box b = targets.at(dragging);
@@ -1346,7 +1285,7 @@ struct Window : Canvas {
                 return;
             case VK_UP:
             case VK_DOWN:
-                editVelocity(roll[noteIndex].velocity + (code == VK_UP ? 1 : -1) *
+                editVelocity(editor.notes()[noteIndex].velocity + (code == VK_UP ? 1 : -1) *
                              ((GetKeyState(VK_SHIFT) & 0x8000) ? 8 : 1));
                 return;
             case VK_F2:
@@ -1358,10 +1297,10 @@ struct Window : Canvas {
             }
         }
         if (code == VK_SPACE || code == 'B' || code == 'V' || code == 'C') {
-            if (code == VK_SPACE) space = down;
-            if (code == 'B') half = down;
-            if (code == 'V') sostenutoKey = down;
-            if (code == 'C') softKey = down;
+            if (code == VK_SPACE) pedals.space = down;
+            if (code == 'B') pedals.half = down;
+            if (code == 'V') pedals.sostenutoKey = down;
+            if (code == 'C') pedals.softKey = down;
             sendPedals();
             return;
         }
@@ -1449,7 +1388,7 @@ struct Window : Canvas {
                     finishNumber();
                     int dir = GET_WHEEL_DELTA_WPARAM(w) > 0 ? 1 : -1;
                     if (pt.x / scale >= divider)
-                        editVelocity(roll[noteIndex].velocity + dir);
+                        editVelocity(editor.notes()[noteIndex].velocity + dir);
                     else
                         selectNote(noteIndex - dir);
                     InvalidateRect(wnd, nullptr, FALSE);
@@ -1459,7 +1398,7 @@ struct Window : Canvas {
         case WM_RBUTTONDOWN:
             mx = GET_X_LPARAM(l) / scale;
             my = GET_Y_LPARAM(l) / scale;
-            if (!editing && dragging == None && !roll.empty() && targets.count(Timeline) &&
+            if (!editing && dragging == None && !editor.notes().empty() && targets.count(Timeline) &&
                 inside(targets.at(Timeline), mx, my)) {
                 selectNote(hitOverview(targets.at(Timeline)));
                 editing = true;

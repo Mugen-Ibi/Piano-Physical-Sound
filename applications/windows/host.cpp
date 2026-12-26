@@ -1,4 +1,6 @@
 #include "windows/host.h"
+#include "session/performance.h"
+#include <type_traits>
 #include <windows.h>
 #include <avrt.h>
 #include <audioclient.h>
@@ -98,11 +100,10 @@ struct Message {
 };
 struct Transport {
     Action action{};
-    const Score* score{};
-    u64 index{}, generation{};
-    double offset{};
-    std::array<std::uint8_t, 128> keys{}, cc{}, captured{}, attackSoft{};
+    PlaybackStart start{};
+    u64 generation{};
 };
+static_assert(std::is_trivially_copyable_v<Transport>);
 
 void CALLBACK midiProc(HMIDIIN, UINT message, DWORD_PTR target, DWORD_PTR data, DWORD_PTR) {
     if (message == MIM_DATA || message == MIM_MOREDATA)
@@ -305,26 +306,27 @@ struct Host::State {
                 reset();
             else
                 release(Song);
-            song = t.score;
+            const auto& start = t.start;
+            song = start.score;
             if (song) {
-                frame = static_cast<u64>(std::llround(t.offset * info.rate));
-                cursor = t.offset;
-                next = t.index;
-                pedal(Song, 64, t.cc[64]);
+                frame = static_cast<u64>(std::llround(start.offset * info.rate));
+                cursor = start.offset;
+                next = start.index;
+                pedal(Song, 64, start.cc[64]);
                 // Una corda affects the strike only. Restore each key with the
                 // depth it had at onset, including any live override now held.
                 auto restore = [&](int n) {
-                    pedal(Song, 67, t.attackSoft[n]);
-                    key(Song, n, t.keys[n]);
+                    pedal(Song, 67, start.attackSoft[n]);
+                    key(Song, n, start.keys[n]);
                 };
                 // Rebuild the sostenuto edge before notes played after that edge.
                 // Released notes are never re-attacked just to reconstruct a tail.
                 for (int n = 21; n <= 108; ++n)
-                    if (t.keys[n] && t.captured[n]) restore(n);
-                pedal(Song, 66, t.cc[66]);
+                    if (start.keys[n] && start.captured[n]) restore(n);
+                pedal(Song, 66, start.cc[66]);
                 for (int n = 21; n <= 108; ++n)
-                    if (t.keys[n] && !t.captured[n]) restore(n);
-                pedal(Song, 67, t.cc[67]);
+                    if (start.keys[n] && !start.captured[n]) restore(n);
+                pedal(Song, 67, start.cc[67]);
             }
             active = song != nullptr;
             seen = t.generation;
@@ -635,28 +637,7 @@ void Host::panic() {
     if (running()) state->command({Panic});
 }
 void Host::play(const Score& score, double offset) {
-    if (!std::isfinite(offset) || offset < 0 || offset > score.duration + 4.)
-        throw std::runtime_error("再生位置が範囲外です");
-    Transport command{Begin, &score};
-    command.offset = offset;
-    for (const auto& e : score.events) {
-        if (e.seconds >= offset) break;
-        ++command.index;
-        if (e.a < 0 || e.a > 127) continue;
-        if (e.type == 2) {
-            if (e.a == 66) {
-                if (e.b < 64)
-                    command.captured = {};
-                else if (command.cc[66] < 64)
-                    command.captured = command.keys;
-            }
-            command.cc[e.a] = static_cast<std::uint8_t>(e.b);
-        } else {
-            if (e.type == 1) command.attackSoft[e.a] = command.cc[67];
-            command.keys[e.a] = static_cast<std::uint8_t>(e.type == 1 ? e.b : 0);
-        }
-    }
-    state->command(command);
+    state->command({Begin, preparePlayback(score, offset)});
 }
 void Host::playSnapshot(std::shared_ptr<const Score> score, double offset) {
     if (!score) throw std::invalid_argument("Missing playback score");
