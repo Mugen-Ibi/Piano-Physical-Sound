@@ -269,6 +269,10 @@ string encodeMidi(const Score& score) {
     string file =
         "MThd" + be(6, 4) + be(0, 2) + be(1, 2) + be(ppq, 2) + "MTrk" + be(int(track.size()), 4) + track;
     check(file.size() <= maxBytes, "MIDI file would exceed input limit");
+    // Rounding both tempo and tick positions can put more than 512 events
+    // into 10 ms or push the duration beyond a limit. Validate the actual
+    // export before opening a file, using the same rules as a later import.
+    decode(file, Format::Midi);
     return file;
 }
 } // namespace piano::notation

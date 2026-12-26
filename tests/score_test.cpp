@@ -390,6 +390,14 @@ sweep soft 0 2 80 0
         for (int i = 0; i < 513; ++i)
             dense += "soft 1 60\n";
         rejects([&] { f.load(dense + valid); }, "CC burst accepted");
+        // 10.0005 ms becomes 153 MIDI ticks (9.96 ms) at 120 BPM and 7680 PPQ.
+        Fixture edge;
+        std::string timing = "n .00008 C4 1 80\n";
+        for (int i = 0; i < 512; ++i)
+            timing += "pedal .020081 0\n";
+        const auto quantized = edge.load(timing);
+        rejects([&] { saveMidi(quantized, edge.saved); }, "exported an unreadable MIDI burst");
+        expect(!fs::exists(edge.saved), "invalid export left a file");
         rejects([&] { f.load("piano 1\n"); }, "empty music accepted");
         std::cout << "Score, revision, analysis, MIDI import/export and rejection tests passed\n";
         return 0;

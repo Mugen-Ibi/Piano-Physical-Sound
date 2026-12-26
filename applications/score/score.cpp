@@ -103,7 +103,7 @@ Score decode(string data, Format format) {
         check(x->sections.back().beat <= beats + 1e-8, "section after end of score");
 
     std::array<int, 128> pedals{};
-    size_t strike = 0;
+    size_t strike = 0, ccCount = 0;
     for (size_t i = 0; i < out.events.size(); ++i) {
         const auto& e = out.events[i];
         // Both parsers preserve attack order, including simultaneous strikes.
@@ -114,15 +114,22 @@ Score decode(string data, Format format) {
             n.eventIndex = std::uint32_t(i);
             n.originalVelocity = n.velocity;
         }
-        if (e.type == 2)
+        if (e.type == 2) {
+            ++ccCount;
             pedals[e.a] = e.b;
-        if (i >= 512)
-            check(e.seconds - out.events[i - 512].seconds >= 0.01, "event burst exceeds 512 per 10 ms");
+        }
     }
     check(strike == x->notes.size(), "missing attack for note");
     for (int cc : controllers)
-        if (pedals[cc])
+        if (pedals[cc]) {
+            ++ccCount;
             out.events.push_back({out.duration, 2, cc, 0});
+        }
+    // The implicit pedal releases also go to the renderer and to the SMF.
+    check(ccCount <= maxControls, "controller limit exceeded including pedal releases");
+    for (size_t i = 512; i < out.events.size(); ++i)
+        check(out.events[i].seconds - out.events[i - 512].seconds >= 0.01,
+              "event burst exceeds 512 per 10 ms");
     out.notation = std::move(x);
     return out;
 }

@@ -68,12 +68,32 @@ void codecs() {
     rejects([] { decode(std::string(maxBytes + 1, ' '), Format::Piano); });
     rejects([] { analyzeScore(Score{}); });
 }
+
+void releaseLimits() {
+    // At the last beat there is one note off and one implied CC64 release.
+    std::string source = "n 0 C4 1 80\n";
+    for (int i = 0; i < 510; ++i)
+        source += "pedal 1 64\n";
+    const auto boundary = decode(source, Format::Piano);
+    expect(boundary.events.size() == 513 && decode(encodeMidi(boundary), Format::Midi).events.size() == 513,
+           "the 512-event boundary should round-trip");
+    rejects([&] { decode(source + "pedal 1 64\n", Format::Piano); });
+    rejects([&] { decode(source + "soft 1 64\n", Format::Piano); });
+
+    // Separate the control count from the sliding-window event count.
+    source = "n 0 C4 1 80\n";
+    for (std::size_t i = 0; i < maxControls - 1; ++i)
+        source += "pedal " + std::to_string(2 + i / 400) + " 64\n";
+    expect(decode(source, Format::Piano).events.size() == maxControls + 2, "last CC slot is usable");
+    rejects([&] { decode(source + "pedal 300 64\n", Format::Piano); });
+}
 } // namespace
 
 int main() {
     try {
         timing();
         codecs();
+        releaseLimits();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
