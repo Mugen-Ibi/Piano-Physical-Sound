@@ -1,0 +1,1792 @@
+{
+ "round": "R21",
+ "base": "c7eb5dbc2567f8a825f6bf316921d5b784af3ec7",
+ "decision": "reject",
+ "split": "dev",
+ "patches": {
+  "solver": "--- a/src/plate.cu\n+++ b/src/plate.cu\n@@ -174,7 +174,15 @@\n     std::vector<Node> nodes;\n     std::vector<Ray> rays;\n     std::vector<Motion> start = std::vector<Motion>(cells);\n-    Plate() {\n+    Plate(int pair) {\n+        // Rows correspond to ordered pairs of points on the two centre lines.\n+        const double by[] = {1.35,1.71,1.17,.32,1.53,1.26,.415,1.35};\n+        const double ty[] = {.51,1.45,1.13,.82,1.29,.975,.665,.51};\n+        const double u=by[pair], v=ty[pair];\n+        auto treble = [](double y){ return 1.10-.36*(y-.51)-.11*sq(y-.51); };\n+        double bx=(pair==3 || pair==6) ? treble(u) : .405+.18*(u-1.35);\n+        double tx=treble(v);\n+        double sx=(pair==3 || pair==6) ? .016 : .017, sy=(pair==3 || pair==6) ? .019 : .023;\n         double sumB=0,sumT=0,courant=0,totalMass=0;\n         for (int iy=2;iy<height-2;++iy) {\n             double y=h*(iy-3);\n@@ -197,9 +205,14 @@\n                 courant=std::max(courant,row);\n                 nodes.push_back(c);\n                 rays.push_back({pickup(x,y,.645),pickup(x,y,.835)});\n-                double b=std::exp(-.5*(sq((x-.405)/.017)+sq((y-1.35)/.023)));\n-                double t=std::exp(-.5*(sq((x-1.10)/.016)+sq((y-.51)/.019)));\n+                double b=std::exp(-.5*(sq((x-bx)/sx)+sq((y-u)/sy)));\n+                double t=std::exp(-.5*(sq((x-tx)/.016)+sq((y-v)/.019)));\n                 sumB+=b; sumT+=t;\n+                if (pair==7) {\n+                    // Unit tangential impulse at a height of 25 mm.\n+                    b*=-.025*(x-bx)/sq(sx);\n+                    t*=-.025*(x-tx)/sq(.016);\n+                }\n                 start[j].v={b/mass,t/mass};\n             }\n         }\n@@ -287,6 +300,8 @@\n     for (int k=0;k<2;++k) {\n         if (!std::isfinite(norm[k]) || norm[k]<1e-24) throw std::runtime_error(\"Invalid response\");\n         double gain=std::sqrt(2./norm[k]);\n+        std::cout.precision(15);\n+        std::cout << \"normalizer=\" << gain << \"\\n\";\n         for(int n=0;n<frames;++n) {\n             output[4*n+2*k]*=float(gain);\n             output[4*n+2*k+1]*=float(gain);\n@@ -353,7 +368,7 @@\n \n int wmain(int argc,wchar_t** argv) try {\n     std::filesystem::path out;\n-    int rate=48000;\n+    int rate=48000, pair=0;\n     bool bench=false, rateGiven=false;\n     for(int i=1;i<argc;++i) {\n         std::wstring arg=argv[i];\n@@ -362,6 +377,11 @@\n             if(value.empty() || value[0]==L'-')\n                 throw std::invalid_argument(\"Expected output path after --out\");\n             out=value;\n+        } else if(arg==L\"--pair\" && i+1<argc && pair==0) {\n+            std::wstring value=argv[++i];\n+            if(value.size()!=1 || value[0]<L'1' || value[0]>L'7')\n+                throw std::invalid_argument(\"Expected pair 1..7\");\n+            pair=int(value[0]-L'0');\n         } else if(arg==L\"--bench\" && !bench) bench=true;\n         else if(arg==L\"--rate\" && i+1<argc && !rateGiven) {\n             std::wstring s=argv[++i];\n@@ -382,7 +402,7 @@\n     std::cout << dev.name << \" VRAM_MiB=\" << dev.totalGlobalMem/1048576 << \"\\n\";\n     if(bench) deviceReport(dev);\n     auto before=std::chrono::steady_clock::now();\n-    Plate model;\n+    Plate model(pair);\n     auto result=decimate(simulate(model),rate);\n     writeResponse(out,result);\n     std::chrono::duration<double> wall=std::chrono::steady_clock::now()-before;\n--- /dev/null\n+++ b/tools/bake_moment.py\n@@ -0,0 +1,88 @@\n+\"\"\"Turn a 48 kHz CUDA plate solution into the offline-ready C++ transfer matrix.\"\"\"\n+import argparse\n+import cmath\n+import math\n+import struct\n+from pathlib import Path\n+\n+RATE = 48000\n+LENGTH = 12288\n+FFT = 65536\n+SCALE = 1 << 23\n+\n+\n+def fourier(data, inverse=False):\n+    \"\"\"Radix two transform, in-place butterflies on a private work array.\"\"\"\n+    n = len(data)\n+    a = list(data)\n+    j = 0\n+    for i in range(1, n):\n+        bit = n // 2\n+        while j & bit:\n+            j ^= bit\n+            bit >>= 1\n+        j ^= bit\n+        if i < j:\n+            a[i], a[j] = a[j], a[i]\n+    span = 1\n+    while span < n:\n+        step = (1 if inverse else -1)*1j*math.pi/span\n+        for i in range(span):\n+            w = cmath.exp(i*step)\n+            for j in range(i, n, 2*span):\n+                z = a[j+span]*w\n+                a[j], a[j+span] = a[j]+z, a[j]-z\n+        span *= 2\n+    return [x/n for x in a] if inverse else a\n+\n+\n+def calibrated(pair, derivative):\n+    # Limit sharp narrow modes without changing the interaural phase or\n+    # level ratio. Causal common equalizer by real cepstral factorization.\n+    spectra = [fourier(list(row) + [0.]*(FFT-len(row))) for row in pair]\n+    power = [(abs(a)**2+abs(b)**2)*.5 for a, b in zip(*spectra)]\n+    loggain = [-.5*math.log(1+p/2.25) for p in power]\n+    c = fourier(loggain, True)\n+    for i in range(1, FFT//2):\n+        c[i] = 2*c[i].real\n+        c[-i] = 0\n+    eq = [cmath.exp(x) for x in fourier(c)]\n+    for row in derivative:\n+        y = fourier(list(row) + [0.]*(FFT-len(row)))\n+        ir = fourier([a*b for a, b in zip(y, eq)], True)\n+        y = [ir[i].real * .5*(1+math.cos(math.pi*max(0, 1-(LENGTH-1-i)/2048)))\n+             for i in range(LENGTH)]\n+        yield [round(a*SCALE) for a in y]\n+\n+\n+def main():\n+    ap = argparse.ArgumentParser(description=__doc__)\n+    ap.add_argument('raw', type=Path)\n+    ap.add_argument('output', type=Path)\n+    args = ap.parse_args()\n+    raw = args.raw.read_bytes()\n+    if len(raw) != int(.6*RATE)*16:\n+        raise ValueError(\"expected 600 ms at 48 kHz, 4 channels\")\n+    rows = list(zip(*struct.iter_unpack(\"<4f\", raw)))\n+    for row in rows:\n+        if not .005 < sum(x*x for x in row) < 2.01:\n+            raise ValueError(\"invalid channel energy\")\n+    def scale(name):\n+        return [float(line.split('=')[1]) for line in Path(name).read_text().splitlines()\n+                if line.startswith(\"normalizer=\")]\n+    gain = [a/b for a, b in zip(scale(\"center.log\"), scale(\"p7.log\"), strict=True)]\n+    moment = list(zip(*struct.iter_unpack(\"<4f\", Path(\"p7.bin\").read_bytes())))\n+    torque = [[x * gain[j//2] for x in channel] for j, channel in enumerate(moment)]\n+    coeff = [*calibrated(rows[:2], torque[:2]), *calibrated(rows[2:], torque[2:])]\n+    if max(abs(x) for row in coeff for x in row) >= SCALE:\n+        raise ValueError(\"transfer out of range\")\n+    lines = [\"// Generated from src/plate.cu with tools/bake_board.py. No recordings.\",\n+             \"// 48 kHz, Q23, interleaved rocking moments, bass L/R and long bridge L/R.\"]\n+    for i in range(0, LENGTH, 4):\n+        lines.append(','.join(str(col[j]) for j in range(i, i+4) for col in coeff)+',')\n+    with args.output.open('xb') as out:\n+        out.write(('\\n'.join(lines)+'\\n').encode('ascii'))\n+\n+\n+if __name__ == '__main__':\n+    main()\n",
+  "distributed": "--- a/src/piano.cpp\n+++ b/src/piano.cpp\n@@ -12,6 +12,7 @@\n #include <numbers>\n #include <stdexcept>\n #include <vector>\n+#include <cstdlib>\n \n namespace piano {\n namespace {\n@@ -31,6 +32,27 @@\n         return v;\n     }();\n     return decoded.data();\n+}\n+constexpr int extension[] = {\n+#include \"p1.inc\"\n+#include \"p2.inc\"\n+#include \"p3.inc\"\n+};\n+static_assert(std::size(extension) == 3 * std::size(plateMatrix));\n+const float *extraTransfer(int pair) {\n+    static const auto decoded = [] {\n+        std::vector<float> v(std::size(extension));\n+        for (size_t i = 0; i < v.size(); ++i)\n+            v[i] = extension[i] / 8388608.f;\n+        return v;\n+    }();\n+    return decoded.data() + pair * std::size(plateMatrix);\n+}\n+float experiment(const char *key, float initial) {\n+    char value[64];\n+    size_t size = 0;\n+    return getenv_s(&size, value, sizeof(value), key) == 0 && size > 1\n+           ? float(std::atof(value)) : initial;\n }\n using V = __m128;\n float sum(V x) {\n@@ -410,6 +432,8 @@\n     float rimLow{};\n     Room room;\n     Radiation radiation;\n+    Radiation first, second, third;\n+    float low[6]{}, alpha{}, depth{}, shortDepth{}, localGain{};\n     float dt, pedal{}, soft{}, sost{}, noise{}, knock{}, lp{}, slow{}, dcL{}, dcR{},\n         gain = 1, returnLevel = 1, symLevel = 1, plateLevel = 1;\n     float noiseScale, pedalImpulse{}, pedalBody{}, felt{}, keybed{}, railDepth{}, railSpeed{};\n@@ -418,7 +442,14 @@\n     Params params;\n     explicit Model(int rate)\n         : strings(IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) ? makeAVX(rate) : makeSSE(rate)),\n-          pickup(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000), dt(1.f / rate) {\n+          pickup(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000),\n+          first(rate, extraTransfer(0), std::size(plateMatrix) / 4, 48000),\n+          second(rate, extraTransfer(1), std::size(plateMatrix) / 4, 48000),\n+          third(rate, extraTransfer(2), std::size(plateMatrix) / 4, 48000), dt(1.f / rate) {\n+        alpha = 1 - std::exp(-2 * pi * experiment(\"FLEX_HZ\", 0) * dt);\n+        depth = experiment(\"FLEX_DEPTH\", 1);\n+        shortDepth = experiment(\"FLEX_BASS\", depth);\n+        localGain = experiment(\"FLEX_GAIN\", 1);\n         diffuse[0].tune(138, rate);\n         diffuse[1].tune(228, rate);\n         diffuse[2].tune(297, rate);\n@@ -496,6 +527,10 @@\n         for (auto &key : receiver)\n             key.remaining = 0;\n         radiation.reset();\n+        first.reset();\n+        second.reset();\n+        third.reset();\n+        std::fill_n(low, 6, 0.f);\n         pickup.reset();\n         for (auto &p : board)\n             p.x = p.v = _mm_setzero_ps();\n@@ -682,8 +717,22 @@\n             float lateral = flexure[3].scatter(flexure[2].scatter(.5f * (l[i] - r[i]), .57f), -.66f);\n             float width = 1.11f * lateral + .16f * side + .214f * field + sum(boxSide);\n             float plateL, plateR;\n+            float p[6];\n+            for (int j = 0; j < 6; ++j) {\n+                float x = strings->bridge.ports[j][i];\n+                low[j] += alpha * (x - low[j]);\n+                p[j] = (x - low[j]) * (j == 0 || j == 2 ? shortDepth : depth);\n+            }\n+            bass[i] -= p[0] + p[2];\n+            longBridge[i] -= (p[1] + p[3]) + (p[4] + p[5]);\n             radiation.tick(bass[i] + .22f * symLevel * symBass[i],\n                            longBridge[i] + .18f * action + .22f * symLevel * (sym[i] - symBass[i]), plateL, plateR);\n+            float al, ar, bl, br, cl, cr;\n+            first.tick(p[0], p[1], al, ar);\n+            second.tick(p[2], p[3], bl, br);\n+            third.tick(p[4], p[5], cl, cr);\n+            plateL += localGain * (al + bl + cl);\n+            plateR += localGain * (ar + br + cr);\n             float plateMid = .5f * (plateL + plateR);\n             float plateSide = .5f * (plateL - plateR);\n             plateLevel += dt * 240 * (params.plate - plateLevel);\n--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -289,6 +289,7 @@\n     // integrated small-signal decrement while changing the time scale.\n     float lossScale{}, lossRetention{};\n     float xh{}, vh{}, stiffnessN{}, compression{}, compliance{}, pedalLoss{}, quiet{}, across{};\n+    float port[6]{};\n     float bassShare{}, bridgeDrive{}, excursionScale{}, slideLoss{};\n     float liftFromKey{}, fallStep{}, motion{}, normalCompliance[3]{}, contactWeight[3]{};\n     float fullCompliance{}, projectionNorm{};\n@@ -308,6 +309,15 @@\n         pan = (t - .32f) * .41f + .19f * ease((k - 59.f) / 29.f);\n         pan += .023f * ease((k - 68.f) / 20.f) - .074f * (1 - ease((k - 34.f) / 21.f));\n         bassShare = 1 - ease((k - 35.f) / 16.f);\n+        const float bassY = 1.71f - .54f * unit((k - 21.f) / 29);\n+        const float longY = 1.45f - 1.13f * unit((k - 36.f) / 72);\n+        const float a = 1 - bassShare;\n+        port[0] = bassShare * unit((bassY - 1.35f) / .36f);\n+        port[2] = bassShare * unit((1.35f - bassY) / .18f);\n+        port[1] = a * unit((longY - 1.13f) / .32f);\n+        port[3] = a * std::min(unit((1.45f - longY) / .32f), unit((longY - .82f) / .31f));\n+        port[5] = a * std::min(unit((1.13f - longY) / .31f), unit((longY - .51f) / .31f));\n+        port[4] = a * unit((.51f - longY) / .19f);\n         // Empirical transmission of broadband hammer load across the\n         // bridge transition and into the much shorter treble strings.\n         contactGain = 1 - ease((k - 63.f) / 20.f);\n@@ -1026,6 +1036,8 @@\n             motion += (travel - motion) * (90 * dt);\n             l[i] += a * (1 - pan) + across;\n             r[i] += a * (1 + pan) - across;\n+            for (int j = 0; j < 6; ++j)\n+                field.ports[j][i] += bridgeDrive * port[j];\n             bass[i] += bridgeDrive * bassShare;\n             longBridge[i] += bridgeDrive * (1 - bassShare);\n             // Project the motion at the source, before dispersion on the\n@@ -1054,7 +1066,7 @@\n \n struct Bank final : Strings {\n     std::array<Key, 88> keys{};\n-    __m128 delay[8]{}, pole{};\n+    __m128 delay[8]{}, pole{}, extra[8]{};\n     explicit Bank(int rate) {\n         pole = _mm_set1_ps(std::exp(-2 * pi * 160.f / rate));\n         for (int i = 0; i < 88; ++i) {\n@@ -1066,6 +1078,8 @@\n         for (auto &k : keys)\n             k.reset();\n         for (auto &d : delay)\n+            d = _mm_setzero_ps();\n+        for (auto &d : extra)\n             d = _mm_setzero_ps();\n     }\n     void stopCourse(int key) override {\n@@ -1088,6 +1102,16 @@\n             r[i] = x.m128_f32[1];\n             bass[i] = x.m128_f32[2];\n             longBridge[i] = x.m128_f32[3];\n+            // Ports 4 and 5 can only be excited above the bass all-pass split.\n+            auto &p = bridge.ports;\n+            x = _mm_setr_ps(p[0][i], p[1][i], p[2][i], p[3][i]);\n+            for (auto &d : extra) {\n+                __m128 y = _mm_sub_ps(d, _mm_mul_ps(x, pole));\n+                d = _mm_add_ps(x, _mm_mul_ps(y, pole));\n+                x = y;\n+            }\n+            for (int j = 0; j < 4; ++j)\n+                p[j][i] = x.m128_f32[j];\n         }\n     }\n     void block(float *l, float *r, int n, const float *lift, float *bass, float *longBridge) override {\n--- a/src/strings.h\n+++ b/src/strings.h\n@@ -86,9 +86,12 @@\n struct BridgeField {\n     static constexpr int frames = 64;\n     using Buffer = std::array<float, frames>;\n+    std::array<Buffer, 6> ports{};\n     Buffer common{}, contrast{}, contact{};\n     std::array<Buffer, 88> local{};\n     void reset(int n) {\n+        for (auto &row : ports)\n+            std::fill_n(row.begin(), n, 0.f);\n         std::fill_n(common.begin(), n, 0.f);\n         std::fill_n(contrast.begin(), n, 0.f);\n         std::fill_n(contact.begin(), n, 0.f);\n",
+  "rocking": "--- a/src/piano.cpp\n+++ b/src/piano.cpp\n@@ -12,6 +12,7 @@\n #include <numbers>\n #include <stdexcept>\n #include <vector>\n+#include <cstdlib>\n \n namespace piano {\n namespace {\n@@ -31,6 +32,25 @@\n         return v;\n     }();\n     return decoded.data();\n+}\n+constexpr int rocking[] = {\n+#include \"moment.inc\"\n+};\n+static_assert(std::size(rocking) == std::size(plateMatrix));\n+const float *momentTransfer() {\n+    static const auto decoded = [] {\n+        std::vector<float> v(std::size(rocking));\n+        for (size_t i = 0; i < v.size(); ++i)\n+            v[i] = rocking[i] / 8388608.f;\n+        return v;\n+    }();\n+    return decoded.data();\n+}\n+float experiment(const char *key, float initial) {\n+    char value[64];\n+    size_t size = 0;\n+    return getenv_s(&size, value, sizeof(value), key) == 0 && size > 1\n+           ? float(std::atof(value)) : initial;\n }\n using V = __m128;\n float sum(V x) {\n@@ -409,7 +429,9 @@\n     std::array<Delay, 2> rim{};\n     float rimLow{};\n     Room room;\n-    Radiation radiation;\n+    Radiation radiation, moments;\n+    float orientation = experiment(\"FLEX_SIGN\", 1);\n+    float remove = experiment(\"FLEX_REMOVE\", 0);\n     float dt, pedal{}, soft{}, sost{}, noise{}, knock{}, lp{}, slow{}, dcL{}, dcR{},\n         gain = 1, returnLevel = 1, symLevel = 1, plateLevel = 1;\n     float noiseScale, pedalImpulse{}, pedalBody{}, felt{}, keybed{}, railDepth{}, railSpeed{};\n@@ -418,7 +440,8 @@\n     Params params;\n     explicit Model(int rate)\n         : strings(IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) ? makeAVX(rate) : makeSSE(rate)),\n-          pickup(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000), dt(1.f / rate) {\n+          pickup(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000),\n+          moments(rate, momentTransfer(), std::size(plateMatrix) / 4, 48000), dt(1.f / rate) {\n         diffuse[0].tune(138, rate);\n         diffuse[1].tune(228, rate);\n         diffuse[2].tune(297, rate);\n@@ -496,6 +519,7 @@\n         for (auto &key : receiver)\n             key.remaining = 0;\n         radiation.reset();\n+        moments.reset();\n         pickup.reset();\n         for (auto &p : board)\n             p.x = p.v = _mm_setzero_ps();\n@@ -682,8 +706,16 @@\n             float lateral = flexure[3].scatter(flexure[2].scatter(.5f * (l[i] - r[i]), .57f), -.66f);\n             float width = 1.11f * lateral + .16f * side + .214f * field + sum(boxSide);\n             float plateL, plateR;\n+            float torqueL, torqueR;\n+            const float bx = strings->bridge.bassMoment[i];\n+            const float tx = strings->bridge.longMoment[i];\n+            moments.tick(bx, tx, torqueL, torqueR);\n+            bass[i] -= remove * bx;\n+            longBridge[i] -= remove * tx;\n             radiation.tick(bass[i] + .22f * symLevel * symBass[i],\n                            longBridge[i] + .18f * action + .22f * symLevel * (sym[i] - symBass[i]), plateL, plateR);\n+            plateL += orientation * torqueL;\n+            plateR += orientation * torqueR;\n             float plateMid = .5f * (plateL + plateR);\n             float plateSide = .5f * (plateL - plateR);\n             plateLevel += dt * 240 * (params.plate - plateLevel);\n--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -289,6 +289,7 @@\n     // integrated small-signal decrement while changing the time scale.\n     float lossScale{}, lossRetention{};\n     float xh{}, vh{}, stiffnessN{}, compression{}, compliance{}, pedalLoss{}, quiet{}, across{};\n+    float moment{};\n     float bassShare{}, bridgeDrive{}, excursionScale{}, slideLoss{};\n     float liftFromKey{}, fallStep{}, motion{}, normalCompliance[3]{}, contactWeight[3]{};\n     float fullCompliance{}, projectionNorm{};\n@@ -888,7 +889,7 @@\n             }\n         }\n         V force = splat(push);\n-        V out = zero(), lateral = out, drive = out;\n+        V out = zero(), lateral = out, drive = out, torque = out;\n         ContactSum y;\n         V freeDecay = splat(1 - (damper - pedalLoss));\n         for (int i = 0; i < count; ++i) {\n@@ -950,6 +951,7 @@\n             V forceAtBridge = add(mul(tx, z.pickup), mul(h, z.hPickup));\n             out = add(out, forceAtBridge);\n             drive = add(drive, mul(forceAtBridge, z.bridgeRatio));\n+            torque = add(torque, mul(mul(h, z.hPickup), z.bridgeRatio));\n             lateral = add(lateral, sub(mul(tv, z.side), mul(mul(hv, z.hPickup), splat(.75f))));\n         }\n         float separate = 0;\n@@ -963,6 +965,7 @@\n             bx = h * slide;\n             separate = h * bPickup;\n         }\n+        moment = sum(torque) + separate;\n         across = sum(lateral) - bPickup * bv;\n         if (attackPickup != 0) {\n             float velocity = av;\n@@ -1026,6 +1029,8 @@\n             motion += (travel - motion) * (90 * dt);\n             l[i] += a * (1 - pan) + across;\n             r[i] += a * (1 + pan) - across;\n+            field.bassMoment[i] += moment * bassShare;\n+            field.longMoment[i] += moment * (1 - bassShare);\n             bass[i] += bridgeDrive * bassShare;\n             longBridge[i] += bridgeDrive * (1 - bassShare);\n             // Project the motion at the source, before dispersion on the\n@@ -1054,7 +1059,7 @@\n \n struct Bank final : Strings {\n     std::array<Key, 88> keys{};\n-    __m128 delay[8]{}, pole{};\n+    __m128 delay[8]{}, pole{}, extra[8]{};\n     explicit Bank(int rate) {\n         pole = _mm_set1_ps(std::exp(-2 * pi * 160.f / rate));\n         for (int i = 0; i < 88; ++i) {\n@@ -1066,6 +1071,8 @@\n         for (auto &k : keys)\n             k.reset();\n         for (auto &d : delay)\n+            d = _mm_setzero_ps();\n+        for (auto &d : extra)\n             d = _mm_setzero_ps();\n     }\n     void stopCourse(int key) override {\n@@ -1088,6 +1095,14 @@\n             r[i] = x.m128_f32[1];\n             bass[i] = x.m128_f32[2];\n             longBridge[i] = x.m128_f32[3];\n+            x = _mm_setr_ps(bridge.bassMoment[i], bridge.longMoment[i], 0, 0);\n+            for (auto &d : extra) {\n+                __m128 y = _mm_sub_ps(d, _mm_mul_ps(x, pole));\n+                d = _mm_add_ps(x, _mm_mul_ps(y, pole));\n+                x = y;\n+            }\n+            bridge.bassMoment[i] = x.m128_f32[0];\n+            bridge.longMoment[i] = x.m128_f32[1];\n         }\n     }\n     void block(float *l, float *r, int n, const float *lift, float *bass, float *longBridge) override {\n--- a/src/strings.h\n+++ b/src/strings.h\n@@ -86,9 +86,12 @@\n struct BridgeField {\n     static constexpr int frames = 64;\n     using Buffer = std::array<float, frames>;\n+    Buffer bassMoment{}, longMoment{};\n     Buffer common{}, contrast{}, contact{};\n     std::array<Buffer, 88> local{};\n     void reset(int n) {\n+        std::fill_n(bassMoment.begin(), n, 0.f);\n+        std::fill_n(longMoment.begin(), n, 0.f);\n         std::fill_n(common.begin(), n, 0.f);\n         std::fill_n(contrast.begin(), n, 0.f);\n         std::fill_n(contact.begin(), n, 0.f);\n",
+  "power-model": "--- a/src/piano.cpp\n+++ b/src/piano.cpp\n@@ -12,6 +12,7 @@\n #include <numbers>\n #include <stdexcept>\n #include <vector>\n+#include <cstdlib>\n \n namespace piano {\n namespace {\n@@ -31,6 +32,27 @@\n         return v;\n     }();\n     return decoded.data();\n+}\n+constexpr int extension[] = {\n+#include \"p1.inc\"\n+#include \"p2.inc\"\n+#include \"p3.inc\"\n+};\n+static_assert(std::size(extension) == 3 * std::size(plateMatrix));\n+const float *extraTransfer(int pair) {\n+    static const auto decoded = [] {\n+        std::vector<float> v(std::size(extension));\n+        for (size_t i = 0; i < v.size(); ++i)\n+            v[i] = extension[i] / 8388608.f;\n+        return v;\n+    }();\n+    return decoded.data() + pair * std::size(plateMatrix);\n+}\n+float experiment(const char *key, float initial) {\n+    char value[64];\n+    size_t size = 0;\n+    return getenv_s(&size, value, sizeof(value), key) == 0 && size > 1\n+           ? float(std::atof(value)) : initial;\n }\n using V = __m128;\n float sum(V x) {\n@@ -410,6 +432,8 @@\n     float rimLow{};\n     Room room;\n     Radiation radiation;\n+    Radiation first, second, third;\n+    float low[6]{}, alpha{}, depth{}, shortDepth{}, localGain{};\n     float dt, pedal{}, soft{}, sost{}, noise{}, knock{}, lp{}, slow{}, dcL{}, dcR{},\n         gain = 1, returnLevel = 1, symLevel = 1, plateLevel = 1;\n     float noiseScale, pedalImpulse{}, pedalBody{}, felt{}, keybed{}, railDepth{}, railSpeed{};\n@@ -418,7 +442,14 @@\n     Params params;\n     explicit Model(int rate)\n         : strings(IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) ? makeAVX(rate) : makeSSE(rate)),\n-          pickup(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000), dt(1.f / rate) {\n+          pickup(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000),\n+          first(rate, extraTransfer(0), std::size(plateMatrix) / 4, 48000),\n+          second(rate, extraTransfer(1), std::size(plateMatrix) / 4, 48000),\n+          third(rate, extraTransfer(2), std::size(plateMatrix) / 4, 48000), dt(1.f / rate) {\n+        alpha = 1 - std::exp(-2 * pi * experiment(\"FLEX_HZ\", 0) * dt);\n+        depth = experiment(\"FLEX_DEPTH\", 1);\n+        shortDepth = experiment(\"FLEX_BASS\", depth);\n+        localGain = experiment(\"FLEX_GAIN\", 1);\n         diffuse[0].tune(138, rate);\n         diffuse[1].tune(228, rate);\n         diffuse[2].tune(297, rate);\n@@ -496,6 +527,10 @@\n         for (auto &key : receiver)\n             key.remaining = 0;\n         radiation.reset();\n+        first.reset();\n+        second.reset();\n+        third.reset();\n+        std::fill_n(low, 6, 0.f);\n         pickup.reset();\n         for (auto &p : board)\n             p.x = p.v = _mm_setzero_ps();\n@@ -682,8 +717,22 @@\n             float lateral = flexure[3].scatter(flexure[2].scatter(.5f * (l[i] - r[i]), .57f), -.66f);\n             float width = 1.11f * lateral + .16f * side + .214f * field + sum(boxSide);\n             float plateL, plateR;\n+            float p[6];\n+            for (int j = 0; j < 6; ++j) {\n+                float x = strings->bridge.ports[j][i];\n+                low[j] += alpha * (x - low[j]);\n+                p[j] = (x - low[j]) * (j == 0 || j == 2 ? shortDepth : depth);\n+            }\n+            bass[i] -= p[0] + p[2];\n+            longBridge[i] -= (p[1] + p[3]) + (p[4] + p[5]);\n             radiation.tick(bass[i] + .22f * symLevel * symBass[i],\n                            longBridge[i] + .18f * action + .22f * symLevel * (sym[i] - symBass[i]), plateL, plateR);\n+            float al, ar, bl, br, cl, cr;\n+            first.tick(p[0], p[1], al, ar);\n+            second.tick(p[2], p[3], bl, br);\n+            third.tick(p[4], p[5], cl, cr);\n+            plateL += localGain * (al + bl + cl);\n+            plateR += localGain * (ar + br + cr);\n             float plateMid = .5f * (plateL + plateR);\n             float plateSide = .5f * (plateL - plateR);\n             plateLevel += dt * 240 * (params.plate - plateLevel);\n--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -289,6 +289,7 @@\n     // integrated small-signal decrement while changing the time scale.\n     float lossScale{}, lossRetention{};\n     float xh{}, vh{}, stiffnessN{}, compression{}, compliance{}, pedalLoss{}, quiet{}, across{};\n+    float port[6]{}, weightedBass{}, weightedLong{};\n     float bassShare{}, bridgeDrive{}, excursionScale{}, slideLoss{};\n     float liftFromKey{}, fallStep{}, motion{}, normalCompliance[3]{}, contactWeight[3]{};\n     float fullCompliance{}, projectionNorm{};\n@@ -308,6 +309,30 @@\n         pan = (t - .32f) * .41f + .19f * ease((k - 59.f) / 29.f);\n         pan += .023f * ease((k - 68.f) / 20.f) - .074f * (1 - ease((k - 34.f) / 21.f));\n         bassShare = 1 - ease((k - 35.f) / 16.f);\n+        const float bassY = 1.71f - .54f * unit((k - 21.f) / 29);\n+        const float longY = 1.45f - 1.13f * unit((k - 36.f) / 72);\n+        const float a = 1 - bassShare;\n+        port[0] = bassShare * unit((bassY - 1.35f) / .36f);\n+        port[2] = bassShare * unit((1.35f - bassY) / .18f);\n+        port[1] = a * unit((longY - 1.13f) / .32f);\n+        port[3] = a * std::min(unit((1.45f - longY) / .32f), unit((longY - .82f) / .31f));\n+        port[5] = a * std::min(unit((1.13f - longY) / .31f), unit((longY - .51f) / .31f));\n+        port[4] = a * unit((.51f - longY) / .19f);\n+        // Preserve point-source power for decorrelated neighbouring ports.\n+        // Keep the overlap of the two bridges unchanged.\n+        auto scale = [&](float total, std::initializer_list<int> ports) {\n+            float residual = total, power = 0;\n+            for (int i : ports) {\n+                residual -= port[i];\n+                power += port[i] * port[i];\n+            }\n+            const float gain = total > 0 ? total / std::sqrt(power + residual * residual) : 1.f;\n+            for (int i : ports)\n+                port[i] *= gain;\n+            return total * gain;\n+        };\n+        weightedBass = scale(bassShare, {0, 2});\n+        weightedLong = scale(a, {1, 3, 4, 5});\n         // Empirical transmission of broadband hammer load across the\n         // bridge transition and into the much shorter treble strings.\n         contactGain = 1 - ease((k - 63.f) / 20.f);\n@@ -1026,8 +1051,10 @@\n             motion += (travel - motion) * (90 * dt);\n             l[i] += a * (1 - pan) + across;\n             r[i] += a * (1 + pan) - across;\n-            bass[i] += bridgeDrive * bassShare;\n-            longBridge[i] += bridgeDrive * (1 - bassShare);\n+            for (int j = 0; j < 6; ++j)\n+                field.ports[j][i] += bridgeDrive * port[j];\n+            bass[i] += bridgeDrive * weightedBass;\n+            longBridge[i] += bridgeDrive * weightedLong;\n             // Project the motion at the source, before dispersion on the\n             // path to the listener. No room or passive signal feeds back.\n             const float load = .70f * a + .30f * bridgeDrive;\n@@ -1054,7 +1081,7 @@\n \n struct Bank final : Strings {\n     std::array<Key, 88> keys{};\n-    __m128 delay[8]{}, pole{};\n+    __m128 delay[8]{}, pole{}, extra[8]{};\n     explicit Bank(int rate) {\n         pole = _mm_set1_ps(std::exp(-2 * pi * 160.f / rate));\n         for (int i = 0; i < 88; ++i) {\n@@ -1066,6 +1093,8 @@\n         for (auto &k : keys)\n             k.reset();\n         for (auto &d : delay)\n+            d = _mm_setzero_ps();\n+        for (auto &d : extra)\n             d = _mm_setzero_ps();\n     }\n     void stopCourse(int key) override {\n@@ -1088,6 +1117,16 @@\n             r[i] = x.m128_f32[1];\n             bass[i] = x.m128_f32[2];\n             longBridge[i] = x.m128_f32[3];\n+            // Ports 4 and 5 can only be excited above the bass all-pass split.\n+            auto &p = bridge.ports;\n+            x = _mm_setr_ps(p[0][i], p[1][i], p[2][i], p[3][i]);\n+            for (auto &d : extra) {\n+                __m128 y = _mm_sub_ps(d, _mm_mul_ps(x, pole));\n+                d = _mm_add_ps(x, _mm_mul_ps(y, pole));\n+                x = y;\n+            }\n+            for (int j = 0; j < 4; ++j)\n+                p[j][i] = x.m128_f32[j];\n         }\n     }\n     void block(float *l, float *r, int n, const float *lift, float *bass, float *longBridge) override {\n--- a/src/strings.h\n+++ b/src/strings.h\n@@ -86,9 +86,12 @@\n struct BridgeField {\n     static constexpr int frames = 64;\n     using Buffer = std::array<float, frames>;\n+    std::array<Buffer, 6> ports{};\n     Buffer common{}, contrast{}, contact{};\n     std::array<Buffer, 88> local{};\n     void reset(int n) {\n+        for (auto &row : ports)\n+            std::fill_n(row.begin(), n, 0.f);\n         std::fill_n(common.begin(), n, 0.f);\n         std::fill_n(contrast.begin(), n, 0.f);\n         std::fill_n(contact.begin(), n, 0.f);\n",
+  "torque-test": "--- a/tests/simd.cpp\n+++ b/tests/simd.cpp\n@@ -18,7 +18,7 @@\n                 bank->strike(key, 38, .2f, 1);\n             }\n             double residual = 0, power = 0;\n-            double driveError[3]{}, drivePower[3]{};\n+            double driveError[5]{}, drivePower[5]{};\n             for (int j = 0; j < rate / 2; j += 64) {\n                 if (j == 2048 || j == 7168)\n                     for (auto *bank : {narrow.get(), wide.get()})\n@@ -44,9 +44,9 @@\n                               << \", rate \" << rate << \", frame \" << j << '\\n';\n                     return 1;\n                 }\n-                const float *u[] = {x.common.data(), x.contrast.data(), x.contact.data()};\n-                const float *v[] = {y.common.data(), y.contrast.data(), y.contact.data()};\n-                for (int k = 0; k < 3; ++k)\n+                const float *u[] = {x.common.data(), x.contrast.data(), x.contact.data(), x.bassMoment.data(), x.longMoment.data()};\n+                const float *v[] = {y.common.data(), y.contrast.data(), y.contact.data(), y.bassMoment.data(), y.longMoment.data()};\n+                for (int k = 0; k < 5; ++k)\n                     for (int i = 0; i < 64; ++i) {\n                         double d = double(u[k][i]) - v[k][i];\n                         drivePower[k] += double(u[k][i]) * u[k][i];\n@@ -61,13 +61,14 @@\n             }\n             if (!(power > 0 && std::isfinite(residual) && std::isfinite(power)))\n                 return 1;\n-            for (int k = 0; k < 3; ++k) {\n+            for (int k = 0; k < 5; ++k) {\n                 if (!std::isfinite(drivePower[k]) || !std::isfinite(driveError[k]))\n                     return 1;\n                 if (drivePower[k] == 0) {\n                     // The centre of the bridge transition has zero contrast.\n                     // Short treble strings have no broadband contact term.\n-                    if (driveError[k] != 0 || k == 0 || (k == 1 && key != 22) || (k == 2 && key < 62))\n+                    if (driveError[k] != 0 || k == 0 || (k == 1 && key != 22) || (k == 2 && key < 62) ||\n+                        (k == 3 && key < 30) || (k == 4 && key > 14))\n                         return 1;\n                     continue;\n                 }\n"
+ },
+ "compiler": "MSVC 19.52.37032.0 x64 Release",
+ "solver": {
+  "stability_upper_bound": 3.39446,
+  "allocation_MiB": 783.702,
+  "normalizers": [
+   [
+    127.7794883,
+    118.345555
+   ],
+   [
+    124.3541303,
+    166.4875895
+   ]
+  ]
+ },
+ "plate": {
+  "hashes": {
+   "p0.bin": "1f52ea57c0f54751f072a7e31e3aa6c2974eaa5f5e8ac8d1c02fb4bd5e33ec48",
+   "p1.bin": "c5790c7281b65244143600e3248f75df196627a35d064c450067a1a00f44d5e4",
+   "p2.bin": "2e5abb0485d68c38997a369feae40a5d0fc3e0c2d469d4a477f1fa49076d7c6c",
+   "p3.bin": "51944e544d488e1dc318645d5c97422c125190893f06a0e55622dbee4136dc31",
+   "p4.bin": "1827d786f7b2c4dd31261027c20c845c14de9dbf3f9223b20a04f20a01ba06b9",
+   "p5.bin": "d59dc130e7f65eb6fae094cf1ee277dd61b4a48e54d951f4daf6873d5551d3f0",
+   "p6.bin": "8666921b795d8196e0d854e70fd3f9b42ef4f065ae8b380e5d088696ed0f07ad",
+   "p0.inc": "74c1263e78e14e212c9e2d8c2398e3550a76a7f2d860aae03735a48e0e0be0dc",
+   "p1.inc": "d0b2ee46b4cca200e5b2207db8503f74b5b9334dccc9d35340dd20770d64f5c2",
+   "p2.inc": "bb9f60300f00836ab201e9b812127033e571e31deff4af08bc5a01643cbd4e3b",
+   "p3.inc": "7b2d73b1fc9c86066af7827aa07aa88d25e39d0da9b22e1bfab4f6fb55b0a288",
+   "p4.inc": "67c1d8dadcb0cb8ffd81d667b5dd233a5cf40d4d0beeb943f33518c4c5aacbd2",
+   "p5.inc": "6f25c25bd623983440e05584af174fcbc0bf032cbdaceb620759c34aa449b2b6",
+   "p6.inc": "fb68a22967edf97623c85bdcc01bc45e36e7e2e7ba640c1fdf20194291338e9a",
+   "moment.inc": "2a00f8feb782907eb9e91d043aede08699dbf48bb62aa8cd27801dccaff899e1",
+   "p7.bin": "ccd361712833a60153aad7e67e663a38ab3cc4ca11cf274390b6a23069a02b28"
+  },
+  "moment": {
+   "bands": {
+    "40": [
+     {
+      "relative_db": -24.6096429,
+      "stereo": 0.0005909
+     },
+     {
+      "relative_db": -20.3392159,
+      "stereo": 0.0458956
+     }
+    ],
+    "125": [
+     {
+      "relative_db": -2.1677492,
+      "stereo": 0.3422722
+     },
+     {
+      "relative_db": -8.8822032,
+      "stereo": 0.2867452
+     }
+    ],
+    "500": [
+     {
+      "relative_db": -6.7829751,
+      "stereo": 0.5408576
+     },
+     {
+      "relative_db": -7.7112928,
+      "stereo": 0.2248343
+     }
+    ],
+    "1000": [
+     {
+      "relative_db": -4.3583794,
+      "stereo": 0.4514098
+     },
+     {
+      "relative_db": -3.102794,
+      "stereo": 0.4582867
+     }
+    ],
+    "2000": [
+     {
+      "relative_db": 1.8960234,
+      "stereo": 0.5192542
+     },
+     {
+      "relative_db": 0.1310649,
+      "stereo": 0.6347877
+     }
+    ],
+    "4000": [
+     {
+      "relative_db": 2.9869225,
+      "stereo": 0.4956554
+     },
+     {
+      "relative_db": 3.8340595,
+      "stereo": 0.4653719
+     }
+    ]
+   },
+   "onset_samples": [
+    45,
+    27
+   ],
+   "max_dc": 8.8e-06,
+   "tap0": 0.0,
+   "energy": [
+    1.0343534,
+    0.6494373
+   ]
+  },
+  "raw": {
+   "onset_samples": [
+    46,
+    30,
+    58,
+    48,
+    45,
+    34,
+    35,
+    29
+   ],
+   "max_dc": 3e-07,
+   "energy": [
+    2.0,
+    2.0000001,
+    2.0000001,
+    2.0000001,
+    2.0,
+    1.9999999,
+    2.0,
+    2.0000001
+   ],
+   "bands": {
+    "40": {
+     "real_two": [
+      0.2563058,
+      0.0207343,
+      0.3665434,
+      0.4771157,
+      0.1133312,
+      0.1514684
+     ],
+     "complex_own": [
+      0.0041003,
+      0.0727988,
+      0.0044158,
+      0.0352918,
+      0.0234272,
+      0.0053455
+     ],
+     "rms": [
+      2.709964,
+      2.3217523,
+      3.1982726,
+      3.1987711,
+      2.2166695,
+      1.8546209,
+      1.5650613,
+      2.8011928
+     ]
+    },
+    "125": {
+     "real_two": [
+      0.7563486,
+      0.5427726,
+      0.879731,
+      0.9175521,
+      0.5804602,
+      0.9796262
+     ],
+     "complex_own": [
+      0.1036604,
+      0.1759398,
+      0.1229892,
+      0.2300082,
+      0.0656426,
+      0.0909318
+     ],
+     "rms": [
+      1.5268188,
+      3.5095079,
+      2.719871,
+      1.9041423,
+      2.5549362,
+      1.9684962,
+      3.5026722,
+      2.1363732
+     ]
+    },
+    "500": {
+     "real_two": [
+      0.9133566,
+      0.7821931,
+      0.8046363,
+      0.9007562,
+      0.9176729,
+      0.9875215
+     ],
+     "complex_own": [
+      0.4600174,
+      0.197442,
+      0.4517811,
+      0.4625276,
+      0.2132928,
+      0.4315608
+     ],
+     "rms": [
+      2.8713299,
+      3.6928985,
+      2.2882272,
+      3.0016832,
+      2.541521,
+      1.9040191,
+      1.7326825,
+      2.3353443
+     ]
+    },
+    "1000": {
+     "real_two": [
+      0.9741,
+      0.7927685,
+      0.6721422,
+      0.9777953,
+      0.9536743,
+      0.9255925
+     ],
+     "complex_own": [
+      0.4988562,
+      0.4790712,
+      0.3553407,
+      0.4186032,
+      0.3036011,
+      0.1805637
+     ],
+     "rms": [
+      1.7873531,
+      2.2004937,
+      2.3008273,
+      1.8979123,
+      2.6153779,
+      1.8353665,
+      1.683999,
+      2.6314805
+     ]
+    },
+    "2000": {
+     "real_two": [
+      0.9714555,
+      0.9411053,
+      0.8492673,
+      0.9524163,
+      0.9621029,
+      0.9022892
+     ],
+     "complex_own": [
+      0.6649976,
+      0.5447692,
+      0.3801225,
+      0.4519035,
+      0.4536248,
+      0.4173306
+     ],
+     "rms": [
+      1.7919861,
+      0.9204477,
+      1.6392098,
+      1.638668,
+      1.750336,
+      1.7769479,
+      1.1734186,
+      1.424582
+     ]
+    },
+    "4000": {
+     "real_two": [
+      0.9886706,
+      0.984008,
+      0.8641324,
+      0.9482571,
+      0.9594342,
+      0.9656871
+     ],
+     "complex_own": [
+      0.5143841,
+      0.426265,
+      0.3616183,
+      0.5827949,
+      0.4332667,
+      0.3585753
+     ],
+     "rms": [
+      1.4363042,
+      0.8577415,
+      1.3001818,
+      1.3817207,
+      0.9624026,
+      1.5528774,
+      1.6272834,
+      1.3571205
+     ]
+    }
+   }
+  },
+  "midway": {
+   "40": {
+    "fixed": {
+     "error": 0.2158244,
+     "stereo": 0.0156597,
+     "mae": 0.4377455,
+     "bias": 0.1724865
+    },
+    "linear": {
+     "error": 0.0295685,
+     "stereo": 0.0020286,
+     "mae": 0.4760813,
+     "bias": -0.4760813
+    },
+    "power": {
+     "error": 0.1547496,
+     "stereo": 0.0020286,
+     "mae": 2.5342187,
+     "bias": 2.5342187
+    }
+   },
+   "125": {
+    "fixed": {
+     "error": 0.9635204,
+     "stereo": 0.1646377,
+     "mae": 0.3724292,
+     "bias": -0.3110114
+    },
+    "linear": {
+     "error": 0.4231031,
+     "stereo": 0.0975381,
+     "mae": 2.5743789,
+     "bias": -2.5743789
+    },
+    "power": {
+     "error": 0.5174709,
+     "stereo": 0.0975381,
+     "mae": 1.0469007,
+     "bias": 0.4359211
+    }
+   },
+   "500": {
+    "fixed": {
+     "error": 1.4441816,
+     "stereo": 0.2891129,
+     "mae": 0.5625378,
+     "bias": 0.4586086
+    },
+    "linear": {
+     "error": 0.7704705,
+     "stereo": 0.3204927,
+     "mae": 3.0071348,
+     "bias": -3.0071348
+    },
+    "power": {
+     "error": 0.9746079,
+     "stereo": 0.3204927,
+     "mae": 0.7011626,
+     "bias": 0.0031651
+    }
+   },
+   "1000": {
+    "fixed": {
+     "error": 2.0752169,
+     "stereo": 0.369007,
+     "mae": 0.4255849,
+     "bias": 0.3300793
+    },
+    "linear": {
+     "error": 1.6517188,
+     "stereo": 0.3206885,
+     "mae": 3.0283564,
+     "bias": -3.0283564
+    },
+    "power": {
+     "error": 2.229465,
+     "stereo": 0.3206885,
+     "mae": 1.2152738,
+     "bias": -0.0180565
+    }
+   },
+   "2000": {
+    "fixed": {
+     "error": 2.1343848,
+     "stereo": 0.4801611,
+     "mae": 1.6776018,
+     "bias": -1.2644713
+    },
+    "linear": {
+     "error": 1.7502533,
+     "stereo": 0.4055959,
+     "mae": 3.9012766,
+     "bias": -3.9012766
+    },
+    "power": {
+     "error": 2.301833,
+     "stereo": 0.4055959,
+     "mae": 0.8909766,
+     "bias": -0.8909766
+    }
+   },
+   "4000": {
+    "fixed": {
+     "error": 1.7835261,
+     "stereo": 0.4257067,
+     "mae": 1.4970919,
+     "bias": -1.4970919
+    },
+    "linear": {
+     "error": 1.5722735,
+     "stereo": 0.3906392,
+     "mae": 3.1006017,
+     "bias": -3.1006017
+    },
+    "power": {
+     "error": 2.0995804,
+     "stereo": 0.3906392,
+     "mae": 0.548234,
+     "bias": -0.0903017
+    }
+   }
+  },
+  "baked": {
+   "onset_samples": [
+    45,
+    29,
+    57,
+    47,
+    44,
+    32,
+    34,
+    27
+   ],
+   "max_dc": 0.0001405,
+   "energy": [
+    0.7218744,
+    0.6083248,
+    0.6724304,
+    0.693096,
+    0.6906538,
+    0.7884371,
+    0.7426461,
+    0.686037
+   ],
+   "bands": {
+    "40": {
+     "real_two": [
+      0.1787175,
+      0.0095767,
+      0.4009094,
+      0.4384958,
+      0.1929818,
+      0.3888132
+     ],
+     "complex_own": [
+      0.0029863,
+      0.1111443,
+      0.0077577,
+      0.064197,
+      0.038113,
+      0.011261
+     ],
+     "rms": [
+      1.0847414,
+      1.0566679,
+      1.0223118,
+      1.1105166,
+      1.0793256,
+      0.9938403,
+      0.8993527,
+      1.1329159
+     ]
+    },
+    "125": {
+     "real_two": [
+      0.8964175,
+      0.5039324,
+      0.7905916,
+      0.9824004,
+      0.75752,
+      0.9188691
+     ],
+     "complex_own": [
+      0.1601002,
+      0.182425,
+      0.1807091,
+      0.2584881,
+      0.1559117,
+      0.1765995
+     ],
+     "rms": [
+      0.9366613,
+      1.0792028,
+      1.123667,
+      1.0507868,
+      1.1027969,
+      1.0380884,
+      1.11125,
+      1.0189825
+     ]
+    },
+    "500": {
+     "real_two": [
+      0.9231158,
+      0.9096052,
+      0.739734,
+      0.9650425,
+      0.9944372,
+      0.982212
+     ],
+     "complex_own": [
+      0.4616204,
+      0.3251933,
+      0.4360229,
+      0.462036,
+      0.2850439,
+      0.524711
+     ],
+     "rms": [
+      1.2086004,
+      1.2547926,
+      1.158331,
+      1.138195,
+      1.2115735,
+      1.0669099,
+      1.0130305,
+      1.1713623
+     ]
+    },
+    "1000": {
+     "real_two": [
+      0.989645,
+      0.7782203,
+      0.6537639,
+      0.9824346,
+      0.9775763,
+      0.9566852
+     ],
+     "complex_own": [
+      0.4835103,
+      0.4610681,
+      0.4024548,
+      0.4623776,
+      0.3619686,
+      0.2772766
+     ],
+     "rms": [
+      1.0789053,
+      1.1561997,
+      1.1885598,
+      1.1098849,
+      1.2262232,
+      1.1104115,
+      0.9760796,
+      1.1081589
+     ]
+    },
+    "2000": {
+     "real_two": [
+      0.9598371,
+      0.9629247,
+      0.8917455,
+      0.9416073,
+      0.9466197,
+      0.9106342
+     ],
+     "complex_own": [
+      0.6359704,
+      0.522659,
+      0.4345894,
+      0.4506932,
+      0.4560982,
+      0.4305702
+     ],
+     "rms": [
+      1.0901941,
+      0.7476204,
+      1.0485012,
+      1.0316973,
+      1.0439507,
+      1.0896647,
+      0.8784166,
+      0.9950598
+     ]
+    },
+    "4000": {
+     "real_two": [
+      0.9952496,
+      0.9425755,
+      0.7714021,
+      0.9405527,
+      0.9768905,
+      0.9825406
+     ],
+     "complex_own": [
+      0.5162874,
+      0.4271701,
+      0.3793979,
+      0.5594789,
+      0.4368903,
+      0.4065062
+     ],
+     "rms": [
+      0.9389263,
+      0.7184323,
+      0.8577287,
+      0.9011407,
+      0.7751574,
+      0.9940511,
+      1.0398877,
+      0.9232841
+     ]
+    }
+   }
+  }
+ },
+ "design": {
+  "stock": [
+   "base",
+   {}
+  ],
+  "bypass": [
+   "base",
+   {
+    "--plate": 0
+   }
+  ],
+  "full": [
+   "sim",
+   {}
+  ],
+  "high": [
+   "sim",
+   {
+    "FLEX_HZ": 1000
+   }
+  ],
+  "half": [
+   "sim",
+   {
+    "FLEX_DEPTH": 0.5
+   }
+  ],
+  "power": [
+   "normalized",
+   {}
+  ],
+  "plus": [
+   "yaw",
+   {}
+  ],
+  "minus": [
+   "yaw",
+   {
+    "FLEX_SIGN": -1
+   }
+  ],
+  "replace": [
+   "yaw",
+   {
+    "FLEX_REMOVE": 1
+   }
+  ],
+  "invert": [
+   "yaw",
+   {
+    "FLEX_REMOVE": 1,
+    "FLEX_SIGN": -1
+   }
+  ]
+ },
+ "engine": {
+  "base": "68ce531b1c4ba159a5b65adbed72ab2c311d8c19d5471c6f006061a2b8ad5847",
+  "sim": "c13ef96d34e40f5e449f934400c53130a840a3283277dcc62b3c809cc81c94f7",
+  "normalized": "acf0beff33201bb1110f4f9da38bb72e46d84f22f39bc4318e77e989f81f4430",
+  "yaw": "7571f034a22642120442f561f7f255670a4f40e4c483fdbf2b349ffe6ce1c160"
+ },
+ "field": {
+  "stock": {
+   "Iowa": {
+    "mean_erb_mae": 5.91257,
+    "body_erb_mae": 4.95787,
+    "attack_erb_mae": 5.48796,
+    "body_high": 8.29717,
+    "body_centroid_oct": 0.35389,
+    "width_mae": 5.73312,
+    "balance_mae": 6.34072,
+    "coherence_mae": 0.76174,
+    "quadrature_mae": 0.47375,
+    "body_mono": 2.83299,
+    "beat": 0.67797,
+    "balance_motion": 0.92837,
+    "attack": 1.61905,
+    "late": 2.58015,
+    "end": 5.83809,
+    "high": {
+     "n": 40,
+     "width": 2.2956693,
+     "mono": 2.3399139,
+     "ild": 3.5977972,
+     "real": 0.4582143,
+     "imag": 0.2077698,
+     "band": 5.2604388
+    },
+    "attack_high_width": 2.9394024,
+    "low_width": 7.1317796
+   },
+   "Plath": {
+    "mean_erb_mae": 4.66856,
+    "body_erb_mae": 3.96977,
+    "attack_erb_mae": 3.46858,
+    "body_high": 2.60487,
+    "body_centroid_oct": 0.21369,
+    "width_mae": 3.05115,
+    "balance_mae": 4.40355,
+    "coherence_mae": 0.3493,
+    "quadrature_mae": 0.49694,
+    "body_mono": 1.30059,
+    "beat": 0.52705,
+    "balance_motion": 0.85969,
+    "attack": 1.38009,
+    "late": 2.43889,
+    "end": 5.53456,
+    "high": {
+     "n": 59,
+     "width": 2.0857767,
+     "mono": 1.9911584,
+     "ild": 3.081031,
+     "real": 0.4058028,
+     "imag": 0.2597647,
+     "band": 3.6962043
+    },
+    "attack_high_width": 2.4256625,
+    "low_width": 3.7807963
+   }
+  },
+  "bypass": {
+   "Iowa": {
+    "mean_erb_mae": 5.74564,
+    "body_erb_mae": 4.74528,
+    "attack_erb_mae": 5.1506,
+    "body_high": 7.34754,
+    "body_centroid_oct": 0.31942,
+    "width_mae": 5.76951,
+    "balance_mae": 6.48502,
+    "coherence_mae": 0.76317,
+    "quadrature_mae": 0.49638,
+    "body_mono": 2.68951,
+    "beat": 0.75351,
+    "balance_motion": 0.9656,
+    "attack": 1.71002,
+    "late": 2.79291,
+    "end": 6.1917,
+    "high": {
+     "n": 40,
+     "width": 2.4370956,
+     "mono": 2.3370851,
+     "ild": 3.8228303,
+     "real": 0.4747381,
+     "imag": 0.2710977,
+     "band": 5.0472313
+    },
+    "attack_high_width": 3.9878822,
+    "low_width": 7.1424677
+   },
+   "Plath": {
+    "mean_erb_mae": 4.78835,
+    "body_erb_mae": 3.99676,
+    "attack_erb_mae": 3.53191,
+    "body_high": 3.21947,
+    "body_centroid_oct": 0.26182,
+    "width_mae": 3.00941,
+    "balance_mae": 4.33895,
+    "coherence_mae": 0.34408,
+    "quadrature_mae": 0.52616,
+    "body_mono": 1.33658,
+    "beat": 0.52337,
+    "balance_motion": 0.90029,
+    "attack": 1.43537,
+    "late": 2.41105,
+    "end": 5.52539,
+    "high": {
+     "n": 59,
+     "width": 2.1313053,
+     "mono": 1.855934,
+     "ild": 3.1322389,
+     "real": 0.3985727,
+     "imag": 0.2895903,
+     "band": 3.977799
+    },
+    "attack_high_width": 4.2546596,
+    "low_width": 3.7219716
+   }
+  },
+  "full": {
+   "Iowa": {
+    "mean_erb_mae": 5.91474,
+    "body_erb_mae": 4.97218,
+    "attack_erb_mae": 5.39411,
+    "body_high": 8.04327,
+    "body_centroid_oct": 0.35336,
+    "width_mae": 5.61837,
+    "balance_mae": 6.32623,
+    "coherence_mae": 0.75967,
+    "quadrature_mae": 0.48367,
+    "body_mono": 2.77919,
+    "beat": 0.70367,
+    "balance_motion": 0.8745,
+    "attack": 1.6245,
+    "late": 2.50486,
+    "end": 5.931,
+    "high": {
+     "n": 40,
+     "width": 2.3257776,
+     "mono": 2.3926209,
+     "ild": 3.6916801,
+     "real": 0.4641703,
+     "imag": 0.2368436,
+     "band": 5.3295389
+    },
+    "attack_high_width": 3.2729485,
+    "low_width": 6.9462124
+   },
+   "Plath": {
+    "mean_erb_mae": 4.73507,
+    "body_erb_mae": 3.99332,
+    "attack_erb_mae": 3.48416,
+    "body_high": 2.75779,
+    "body_centroid_oct": 0.23248,
+    "width_mae": 2.98986,
+    "balance_mae": 4.41999,
+    "coherence_mae": 0.34286,
+    "quadrature_mae": 0.49867,
+    "body_mono": 1.31744,
+    "beat": 0.54302,
+    "balance_motion": 0.84787,
+    "attack": 1.42404,
+    "late": 2.37576,
+    "end": 5.43962,
+    "high": {
+     "n": 59,
+     "width": 2.090553,
+     "mono": 1.9658147,
+     "ild": 2.9934258,
+     "real": 0.4050003,
+     "imag": 0.2514401,
+     "band": 3.7344973
+    },
+    "attack_high_width": 2.6460301,
+    "low_width": 3.6912395
+   }
+  },
+  "high": {
+   "Iowa": {
+    "mean_erb_mae": 5.88697,
+    "body_erb_mae": 4.92307,
+    "attack_erb_mae": 5.38767,
+    "body_high": 8.10432,
+    "body_centroid_oct": 0.34587,
+    "width_mae": 5.78996,
+    "balance_mae": 6.36402,
+    "coherence_mae": 0.77003,
+    "quadrature_mae": 0.48144,
+    "body_mono": 2.84631,
+    "beat": 0.71132,
+    "balance_motion": 0.89883,
+    "attack": 1.60934,
+    "late": 2.54338,
+    "end": 5.92515,
+    "high": {
+     "n": 40,
+     "width": 2.377562,
+     "mono": 2.4184123,
+     "ild": 3.5788575,
+     "real": 0.4712188,
+     "imag": 0.2445946,
+     "band": 5.2807374
+    },
+    "attack_high_width": 3.182617,
+    "low_width": 7.1714671
+   },
+   "Plath": {
+    "mean_erb_mae": 4.72745,
+    "body_erb_mae": 3.98498,
+    "attack_erb_mae": 3.49607,
+    "body_high": 2.75712,
+    "body_centroid_oct": 0.22191,
+    "width_mae": 3.02084,
+    "balance_mae": 4.46361,
+    "coherence_mae": 0.34231,
+    "quadrature_mae": 0.50104,
+    "body_mono": 1.32486,
+    "beat": 0.53434,
+    "balance_motion": 0.85532,
+    "attack": 1.40681,
+    "late": 2.39444,
+    "end": 5.48134,
+    "high": {
+     "n": 59,
+     "width": 2.0670283,
+     "mono": 1.9651956,
+     "ild": 3.1327568,
+     "real": 0.4030897,
+     "imag": 0.2622393,
+     "band": 3.7953456
+    },
+    "attack_high_width": 2.5425152,
+    "low_width": 3.7572785
+   }
+  },
+  "half": {
+   "Iowa": {
+    "mean_erb_mae": 5.85533,
+    "body_erb_mae": 4.90347,
+    "attack_erb_mae": 5.33371,
+    "body_high": 8.02939,
+    "body_centroid_oct": 0.3467,
+    "width_mae": 5.69381,
+    "balance_mae": 6.35263,
+    "coherence_mae": 0.76003,
+    "quadrature_mae": 0.48059,
+    "body_mono": 2.82331,
+    "beat": 0.692,
+    "balance_motion": 0.89829,
+    "attack": 1.5922,
+    "late": 2.54618,
+    "end": 5.89337,
+    "high": {
+     "n": 40,
+     "width": 2.3573818,
+     "mono": 2.3710636,
+     "ild": 3.7351227,
+     "real": 0.4652187,
+     "imag": 0.2306997,
+     "band": 5.2614315
+    },
+    "attack_high_width": 3.2402989,
+    "low_width": 7.0498414
+   },
+   "Plath": {
+    "mean_erb_mae": 4.70391,
+    "body_erb_mae": 3.97074,
+    "attack_erb_mae": 3.4926,
+    "body_high": 2.73134,
+    "body_centroid_oct": 0.22657,
+    "width_mae": 3.04313,
+    "balance_mae": 4.39351,
+    "coherence_mae": 0.34468,
+    "quadrature_mae": 0.50637,
+    "body_mono": 1.30898,
+    "beat": 0.53281,
+    "balance_motion": 0.85799,
+    "attack": 1.40636,
+    "late": 2.41274,
+    "end": 5.49993,
+    "high": {
+     "n": 59,
+     "width": 2.1366264,
+     "mono": 1.9477308,
+     "ild": 3.0714552,
+     "real": 0.4065108,
+     "imag": 0.2641052,
+     "band": 3.771314
+    },
+    "attack_high_width": 2.8896969,
+    "low_width": 3.7336247
+   }
+  },
+  "power": {
+   "Iowa": {
+    "mean_erb_mae": 5.97567,
+    "body_erb_mae": 5.06217,
+    "attack_erb_mae": 5.48689,
+    "body_high": 8.28164,
+    "body_centroid_oct": 0.36549,
+    "width_mae": 5.56448,
+    "balance_mae": 6.29793,
+    "coherence_mae": 0.75805,
+    "quadrature_mae": 0.48267,
+    "body_mono": 2.76411,
+    "beat": 0.69633,
+    "balance_motion": 0.83225,
+    "attack": 1.59088,
+    "late": 2.4802,
+    "end": 5.913,
+    "high": {
+     "n": 40,
+     "width": 2.2698896,
+     "mono": 2.4189753,
+     "ild": 3.6511172,
+     "real": 0.461821,
+     "imag": 0.228712,
+     "band": 5.4182868
+    },
+    "attack_high_width": 3.0078263,
+    "low_width": 6.8945146
+   },
+   "Plath": {
+    "mean_erb_mae": 4.72562,
+    "body_erb_mae": 3.99852,
+    "attack_erb_mae": 3.48463,
+    "body_high": 2.66259,
+    "body_centroid_oct": 0.22544,
+    "width_mae": 2.99417,
+    "balance_mae": 4.45189,
+    "coherence_mae": 0.34492,
+    "quadrature_mae": 0.48936,
+    "body_mono": 1.30503,
+    "beat": 0.54165,
+    "balance_motion": 0.85136,
+    "attack": 1.41365,
+    "late": 2.39102,
+    "end": 5.45022,
+    "high": {
+     "n": 59,
+     "width": 2.0931097,
+     "mono": 2.0279592,
+     "ild": 2.9843052,
+     "real": 0.4099733,
+     "imag": 0.2442545,
+     "band": 3.671999
+    },
+    "attack_high_width": 2.4177794,
+    "low_width": 3.6883391
+   }
+  },
+  "plus": {
+   "Iowa": {
+    "mean_erb_mae": 5.9491,
+    "body_erb_mae": 4.98896,
+    "attack_erb_mae": 5.50386,
+    "body_high": 8.33875,
+    "body_centroid_oct": 0.35581,
+    "width_mae": 5.72242,
+    "balance_mae": 6.41331,
+    "coherence_mae": 0.76194,
+    "quadrature_mae": 0.47138,
+    "body_mono": 2.81835,
+    "beat": 0.70003,
+    "balance_motion": 0.9281,
+    "attack": 1.61443,
+    "late": 2.63709,
+    "end": 5.90351,
+    "high": {
+     "n": 40,
+     "width": 2.2705265,
+     "mono": 2.2844429,
+     "ild": 3.710149,
+     "real": 0.453485,
+     "imag": 0.2120597,
+     "band": 5.2701062
+    },
+    "attack_high_width": 2.9194372,
+    "low_width": 7.1279357
+   },
+   "Plath": {
+    "mean_erb_mae": 4.66287,
+    "body_erb_mae": 3.97594,
+    "attack_erb_mae": 3.4799,
+    "body_high": 2.56138,
+    "body_centroid_oct": 0.21221,
+    "width_mae": 3.07913,
+    "balance_mae": 4.4529,
+    "coherence_mae": 0.34963,
+    "quadrature_mae": 0.49745,
+    "body_mono": 1.31434,
+    "beat": 0.5283,
+    "balance_motion": 0.8393,
+    "attack": 1.38373,
+    "late": 2.43416,
+    "end": 5.56712,
+    "high": {
+     "n": 59,
+     "width": 2.1402351,
+     "mono": 2.0002704,
+     "ild": 3.0145402,
+     "real": 0.4099814,
+     "imag": 0.2560312,
+     "band": 3.5214539
+    },
+    "attack_high_width": 2.3822795,
+    "low_width": 3.7848015
+   }
+  },
+  "minus": {
+   "Iowa": {
+    "mean_erb_mae": 6.00519,
+    "body_erb_mae": 4.99108,
+    "attack_erb_mae": 5.50576,
+    "body_high": 8.37558,
+    "body_centroid_oct": 0.35541,
+    "width_mae": 5.74427,
+    "balance_mae": 6.26991,
+    "coherence_mae": 0.7644,
+    "quadrature_mae": 0.47531,
+    "body_mono": 2.84238,
+    "beat": 0.65595,
+    "balance_motion": 0.91292,
+    "attack": 1.62753,
+    "late": 2.51683,
+    "end": 5.76849,
+    "high": {
+     "n": 40,
+     "width": 2.3144352,
+     "mono": 2.4237746,
+     "ild": 3.5287702,
+     "real": 0.4646669,
+     "imag": 0.2003271,
+     "band": 5.2768863,
+     "paired": {
+      "width": {
+       "n": 40,
+       "keys": 16,
+       "mae": [
+        2.295669,
+        2.314435
+       ],
+       "mean": [
+        2.295669,
+        2.314435
+       ],
+       "change": 0.018766,
+       "ci95": [
+        -0.071166,
+        0.10993
+       ],
+       "improved": 18,
+       "worsened": 22
+      },
+      "mono": {
+       "n": 40,
+       "keys": 16,
+       "mae": [
+        2.339914,
+        2.423775
+       ],
+       "mean": [
+        2.339914,
+        2.423775
+       ],
+       "change": 0.083861,
+       "ci95": [
+        -0.018934,
+        0.176186
+       ],
+       "improved": 16,
+       "worsened": 24
+      },
+      "ild": {
+       "n": 40,
+       "keys": 16,
+       "mae": [
+        3.597797,
+        3.52877
+       ],
+       "mean": [
+        3.597797,
+        3.52877
+       ],
+       "change": -0.069027,
+       "ci95": [
+        -0.199163,
+        0.0495
+       ],
+       "improved": 19,
+       "worsened": 21
+      }
+     }
+    },
+    "attack_high_width": 2.9325615,
+    "low_width": 7.1345964
+   },
+   "Plath": {
+    "mean_erb_mae": 4.66913,
+    "body_erb_mae": 3.98194,
+    "attack_erb_mae": 3.47877,
+    "body_high": 2.64156,
+    "body_centroid_oct": 0.21386,
+    "width_mae": 3.02127,
+    "balance_mae": 4.32414,
+    "coherence_mae": 0.34786,
+    "quadrature_mae": 0.48114,
+    "body_mono": 1.29735,
+    "beat": 0.5235,
+    "balance_motion": 0.87312,
+    "attack": 1.37401,
+    "late": 2.47741,
+    "end": 5.53904,
+    "high": {
+     "n": 59,
+     "width": 2.025914,
+     "mono": 1.9759106,
+     "ild": 3.0322024,
+     "real": 0.3997767,
+     "imag": 0.2422245,
+     "band": 3.7026438,
+     "paired": {
+      "width": {
+       "n": 59,
+       "keys": 59,
+       "mae": [
+        2.085777,
+        2.025914
+       ],
+       "mean": [
+        2.085777,
+        2.025914
+       ],
+       "change": -0.059863,
+       "ci95": [
+        -0.151697,
+        0.024428
+       ],
+       "improved": 35,
+       "worsened": 24
+      },
+      "mono": {
+       "n": 59,
+       "keys": 59,
+       "mae": [
+        1.991158,
+        1.975911
+       ],
+       "mean": [
+        1.991158,
+        1.975911
+       ],
+       "change": -0.015248,
+       "ci95": [
+        -0.090476,
+        0.062396
+       ],
+       "improved": 33,
+       "worsened": 26
+      },
+      "ild": {
+       "n": 59,
+       "keys": 59,
+       "mae": [
+        3.081031,
+        3.032202
+       ],
+       "mean": [
+        3.081031,
+        3.032202
+       ],
+       "change": -0.048829,
+       "ci95": [
+        -0.147085,
+        0.043464
+       ],
+       "improved": 26,
+       "worsened": 33
+      }
+     }
+    },
+    "attack_high_width": 2.4237004,
+    "low_width": 3.7803667
+   }
+  },
+  "replace": {
+   "Iowa": {
+    "mean_erb_mae": 5.92776,
+    "body_erb_mae": 4.92582,
+    "attack_erb_mae": 5.39931,
+    "body_high": 8.02747,
+    "body_centroid_oct": 0.34629,
+    "width_mae": 5.75581,
+    "balance_mae": 6.45019,
+    "coherence_mae": 0.7593,
+    "quadrature_mae": 0.48746,
+    "body_mono": 2.81758,
+    "beat": 0.7397,
+    "balance_motion": 0.88903,
+    "attack": 1.64198,
+    "late": 2.77933,
+    "end": 6.09614,
+    "high": {
+     "n": 40,
+     "width": 2.3358514,
+     "mono": 2.2569321,
+     "ild": 3.8250466,
+     "real": 0.4544451,
+     "imag": 0.2346682,
+     "band": 5.1662921
+    },
+    "attack_high_width": 3.1589886,
+    "low_width": 7.1715371
+   },
+   "Plath": {
+    "mean_erb_mae": 4.6587,
+    "body_erb_mae": 3.95951,
+    "attack_erb_mae": 3.49107,
+    "body_high": 2.64673,
+    "body_centroid_oct": 0.21919,
+    "width_mae": 3.04053,
+    "balance_mae": 4.43357,
+    "coherence_mae": 0.33494,
+    "quadrature_mae": 0.5116,
+    "body_mono": 1.32149,
+    "beat": 0.52774,
+    "balance_motion": 0.89642,
+    "attack": 1.40273,
+    "late": 2.34432,
+    "end": 5.59026,
+    "high": {
+     "n": 59,
+     "width": 2.073477,
+     "mono": 1.8615419,
+     "ild": 3.1052085,
+     "real": 0.3891406,
+     "imag": 0.2744248,
+     "band": 3.5305955
+    },
+    "attack_high_width": 2.7179069,
+    "low_width": 3.7994754
+   }
+  },
+  "invert": {
+   "Iowa": {
+    "mean_erb_mae": 5.98067,
+    "body_erb_mae": 4.91275,
+    "attack_erb_mae": 5.40115,
+    "body_high": 8.12737,
+    "body_centroid_oct": 0.34573,
+    "width_mae": 5.77573,
+    "balance_mae": 6.31923,
+    "coherence_mae": 0.76847,
+    "quadrature_mae": 0.48428,
+    "body_mono": 2.83811,
+    "beat": 0.7178,
+    "balance_motion": 0.91965,
+    "attack": 1.64749,
+    "late": 2.67464,
+    "end": 5.95077,
+    "high": {
+     "n": 40,
+     "width": 2.3851328,
+     "mono": 2.3945302,
+     "ild": 3.7273973,
+     "real": 0.4705355,
+     "imag": 0.2282555,
+     "band": 5.1687533
+    },
+    "attack_high_width": 3.1887417,
+    "low_width": 7.1594563
+   },
+   "Plath": {
+    "mean_erb_mae": 4.69394,
+    "body_erb_mae": 3.96858,
+    "attack_erb_mae": 3.48462,
+    "body_high": 2.81261,
+    "body_centroid_oct": 0.22076,
+    "width_mae": 2.98532,
+    "balance_mae": 4.30669,
+    "coherence_mae": 0.33789,
+    "quadrature_mae": 0.49613,
+    "body_mono": 1.30207,
+    "beat": 0.5241,
+    "balance_motion": 0.95819,
+    "attack": 1.38854,
+    "late": 2.45148,
+    "end": 5.56353,
+    "high": {
+     "n": 59,
+     "width": 1.9622787,
+     "mono": 1.8636263,
+     "ild": 3.0967438,
+     "real": 0.3835662,
+     "imag": 0.2508624,
+     "band": 3.7457639
+    },
+    "attack_high_width": 2.7690075,
+    "low_width": 3.7816631
+   }
+  }
+ },
+ "maps": {
+  "stock": {
+   "NO": {
+    "n": 90,
+    "flagged": 6,
+    "all": {
+     "spectrum_mae": 6.70957,
+     "envelope_mae": 4.11225,
+     "air_mae": 10.16685,
+     "side_mae": 3.9865
+    },
+    "unflagged": {
+     "spectrum_mae": 6.60473,
+     "envelope_mae": 3.89349,
+     "air_mae": 10.33515,
+     "side_mae": 4.05478
+    }
+   },
+   "RE": {
+    "n": 28,
+    "flagged": 1,
+    "all": {
+     "spectrum_mae": 5.89614,
+     "envelope_mae": 3.75884,
+     "air_mae": 7.79354,
+     "side_mae": 3.39833,
+     "rise_mae": 7.69556,
+     "strike_mae": 3.61224
+    },
+    "unflagged": {
+     "spectrum_mae": 5.83389,
+     "envelope_mae": 3.62324,
+     "air_mae": 7.48419,
+     "side_mae": 3.31716,
+     "rise_mae": 7.3058,
+     "strike_mae": 3.30327
+    }
+   },
+   "ST": {
+    "n": 90,
+    "flagged": 8,
+    "all": {
+     "spectrum_mae": 6.66796,
+     "envelope_mae": 3.48348,
+     "air_mae": 7.08604,
+     "side_mae": 5.42384
+    },
+    "unflagged": {
+     "spectrum_mae": 6.70373,
+     "envelope_mae": 3.37929,
+     "air_mae": 7.02339,
+     "side_mae": 5.44177
+    }
+   },
+   "chord": {
+    "n": 194,
+    "flagged": 0,
+    "all": {
+     "spectrum_mae": 5.09189,
+     "envelope_mae": 3.26095,
+     "air_mae": 7.48518,
+     "side_mae": 3.82775
+    },
+    "unflagged": {
+     "spectrum_mae": 5.09189,
+     "envelope_mae": 3.26095,
+     "air_mae": 7.48518,
+     "side_mae": 3.82775
+    }
+   }
+  },
+  "minus": {
+   "NO": {
+    "n": 90,
+    "flagged": 6,
+    "all": {
+     "spectrum_mae": 6.7601,
+     "envelope_mae": 4.10854,
+     "air_mae": 10.32014,
+     "side_mae": 3.96521
+    },
+    "unflagged": {
+     "spectrum_mae": 6.65317,
+     "envelope_mae": 3.87938,
+     "air_mae": 10.47894,
+     "side_mae": 4.03201
+    }
+   },
+   "RE": {
+    "n": 28,
+    "flagged": 1,
+    "all": {
+     "spectrum_mae": 5.89465,
+     "envelope_mae": 3.75955,
+     "air_mae": 7.77248,
+     "side_mae": 3.42401,
+     "rise_mae": 7.67178,
+     "strike_mae": 3.61016
+    },
+    "unflagged": {
+     "spectrum_mae": 5.83272,
+     "envelope_mae": 3.62374,
+     "air_mae": 7.46267,
+     "side_mae": 3.34393,
+     "rise_mae": 7.28048,
+     "strike_mae": 3.30089
+    }
+   },
+   "ST": {
+    "n": 90,
+    "flagged": 8,
+    "all": {
+     "spectrum_mae": 6.69104,
+     "envelope_mae": 3.51429,
+     "air_mae": 7.16042,
+     "side_mae": 5.41725
+    },
+    "unflagged": {
+     "spectrum_mae": 6.72248,
+     "envelope_mae": 3.41321,
+     "air_mae": 7.10179,
+     "side_mae": 5.43291
+    }
+   },
+   "chord": {
+    "n": 194,
+    "flagged": 0,
+    "all": {
+     "spectrum_mae": 5.08103,
+     "envelope_mae": 3.26577,
+     "air_mae": 7.52965,
+     "side_mae": 3.84868
+    },
+    "unflagged": {
+     "spectrum_mae": 5.08103,
+     "envelope_mae": 3.26577,
+     "air_mae": 7.52965,
+     "side_mae": 3.84868
+    }
+   }
+  }
+ },
+ "pcd": {
+  "centroid_hz_mae": {
+   "baseline": 54.4539129,
+   "candidate": 55.3906658,
+   "candidate_minus_baseline": 0.9367529,
+   "candidate_lower": 1,
+   "ties": 0
+  },
+  "high_db_mae": {
+   "baseline": 3.3069143,
+   "candidate": 3.4076874,
+   "candidate_minus_baseline": 0.1007731,
+   "candidate_lower": 2,
+   "ties": 0
+  },
+  "side_db_mae": {
+   "baseline": 0.9448389,
+   "candidate": 0.9513312,
+   "candidate_minus_baseline": 0.0064923,
+   "candidate_lower": 2,
+   "ties": 0
+  },
+  "dynamic_range_db_mae": {
+   "baseline": 4.899132,
+   "candidate": 4.9030721,
+   "candidate_minus_baseline": 0.0039401,
+   "candidate_lower": 2,
+   "ties": 0
+  },
+  "spectral_db": {
+   "baseline": 7.1984649,
+   "candidate": 7.1915472,
+   "candidate_minus_baseline": -0.0069177,
+   "candidate_lower": 4,
+   "ties": 0
+  },
+  "integrated_spectral_db": {
+   "baseline": 3.7914372,
+   "candidate": 3.7725237,
+   "candidate_minus_baseline": -0.0189134,
+   "candidate_lower": 4,
+   "ties": 0
+  },
+  "envelope_db": {
+   "baseline": 5.0591722,
+   "candidate": 5.0599523,
+   "candidate_minus_baseline": 0.0007801,
+   "candidate_lower": 2,
+   "ties": 0
+  }
+ },
+ "cost": {
+  "chord-1-1024-48000-128": {
+   "stock": {
+    "cycles": 234888.0146484,
+    "us": 62.6458496,
+    "p99": 135.5395,
+    "max": 179.0,
+    "allocations": 0,
+    "misses": 0,
+    "sha256": "d4ec1dcaec57a7ada107c148887c06167bf7ba18698b5f16ea93d7e905fba512"
+   },
+   "yaw": {
+    "cycles": 273995.5600586,
+    "us": 73.127002,
+    "p99": 187.739,
+    "max": 266.9,
+    "allocations": 0,
+    "misses": 0,
+    "sha256": "1dd4e1d0d9cc00a1f065484e0c3b432feaa4ffdda22ca3404ca54e94417a7c3b"
+   },
+   "ratio": 1.1856132
+  },
+  "moving-12-1024-48000-128": {
+   "stock": {
+    "cycles": 689377.9360352,
+    "us": 182.9823242,
+    "p99": 307.0895,
+    "max": 372.95,
+    "allocations": 0,
+    "misses": 3,
+    "sha256": "5e97838691f83da670cc79fd61c8c81205f9640d9e2e1b04826bae7e47d0ac38"
+   },
+   "yaw": {
+    "cycles": 742149.7207031,
+    "us": 196.9462402,
+    "p99": 380.5465,
+    "max": 553.2,
+    "allocations": 0,
+    "misses": 0,
+    "sha256": "6911c15b75275ad3f2eaf1be856b17537fb2d0887d89bead53c5736ca9a707a3"
+   },
+   "ratio": 1.1091475
+  },
+  "wet-88-512-48000-128": {
+   "stock": {
+    "cycles": 2837956.6787109,
+    "us": 755.2036133,
+    "p99": 1168.7085,
+    "max": 1729.95,
+    "allocations": 0,
+    "misses": 0,
+    "sha256": "8961e10cee2523c9f9fb8736106ac01f796ce858604de93576b95a52b48b6701"
+   },
+   "yaw": {
+    "cycles": 2845041.859375,
+    "us": 755.3895508,
+    "p99": 1228.7555,
+    "max": 1766.3,
+    "allocations": 0,
+    "misses": 1,
+    "sha256": "85b3fa16d103f4f623e4aeb4af5a55c56d4318e3e5f2fd18019bbf946f9830d5"
+   },
+   "ratio": 1.0392592
+  },
+  "moving-12-1024-96000-64": {
+   "stock": {
+    "cycles": 359122.0859375,
+    "us": 95.7240723,
+    "p99": 231.8045,
+    "max": 383.35,
+    "allocations": 0,
+    "misses": 0,
+    "sha256": "17ed79ad7fc8602d7b93da1345259f35b81829cda81f17946ef58536762549dd"
+   },
+   "yaw": {
+    "cycles": 354295.8164062,
+    "us": 94.4131836,
+    "p99": 313.2605,
+    "max": 490.75,
+    "allocations": 0,
+    "misses": 1,
+    "sha256": "550f9fadb2f21660a95dcde84f7502b74dcefd2bd246cfaeca176bfe5c49f110"
+   },
+   "ratio": 1.0999188
+  }
+ },
+ "tests": {
+  "stock": {
+   "max_balance_db": 9.78534,
+   "max_jump_db": 10.1288,
+   "min_mono_db": -6.85457,
+   "min_side_db": -14.5848,
+   "max_drift_db": 0.289378
+  },
+  "full": {
+   "max_balance_db": 12.5225,
+   "max_jump_db": 10.5889,
+   "min_mono_db": -5.76616,
+   "min_side_db": -14.4687,
+   "max_drift_db": 0.31822
+  },
+  "high": {
+   "max_balance_db": 10.8465,
+   "max_jump_db": 10.5313,
+   "min_mono_db": -6.34559,
+   "min_side_db": -14.6244,
+   "max_drift_db": 0.323737
+  },
+  "half": {
+   "max_balance_db": 11.048,
+   "max_jump_db": 10.3145,
+   "min_mono_db": -6.32431,
+   "min_side_db": -14.5084,
+   "max_drift_db": 0.304937
+  },
+  "power": {
+   "max_balance_db": 12.6833,
+   "max_jump_db": 11.6585,
+   "min_mono_db": -6.12848,
+   "min_side_db": -14.3805,
+   "max_drift_db": 0.338304
+  },
+  "plus": {
+   "max_balance_db": 9.52224,
+   "max_jump_db": 10.0092,
+   "min_mono_db": -6.82145,
+   "min_side_db": -14.5859,
+   "max_drift_db": 0.274985
+  },
+  "minus": {
+   "max_balance_db": 10.0059,
+   "max_jump_db": 10.2429,
+   "min_mono_db": -6.88698,
+   "min_side_db": -14.5799,
+   "max_drift_db": 0.303813
+  },
+  "replace": {
+   "max_balance_db": 9.67617,
+   "max_jump_db": 10.0517,
+   "min_mono_db": -6.47042,
+   "min_side_db": -14.715,
+   "max_drift_db": 0.266592
+  },
+  "invert": {
+   "max_balance_db": 10.3358,
+   "max_jump_db": 10.2926,
+   "min_mono_db": -6.53821,
+   "min_side_db": -14.7041,
+   "max_drift_db": 0.293953
+  }
+ },
+ "checks": {
+  "ctest_minus": [
+   "model",
+   "radiation",
+   "coupling",
+   "hammer",
+   "sustain",
+   "stereo",
+   "stereo_hall",
+   "expression",
+   "simd",
+   "cli"
+  ],
+  "passed": 10,
+  "zero_control_hashes": {
+   "sim-21": "fc7e9e52c8ded7b60f1923609f99600f1797cee69bf4722a7384c782fae93737",
+   "sim-35": "aea915fc65cb1640a4f269cb2edb65e576770e5f489c3f8919ecee399d540f63",
+   "sim-38": "0321f7f6c6a45e059e0e5079eaa545820344a3a48aa15ddb136d16c613261686",
+   "sim-41": "4b25ad0d5e7ea29d8442e9c9a0dd8a75aa85a3894c010d6ee1a615c17f583bf9",
+   "sim-57": "d130b7d93554c0859c244111d83ec73de6850fe0a9206f62247917c0eac84cad",
+   "sim-86": "94c1af1c957bbf5da838dbfd5c45e42085a1e446ade5eeba3e346615c513a3c9",
+   "sim-108": "a818d042b3dabfc267dd29bbc4f4b15cb01c618705d18fbee4c07b224c5981ec",
+   "yaw-21": "fc7e9e52c8ded7b60f1923609f99600f1797cee69bf4722a7384c782fae93737",
+   "yaw-35": "aea915fc65cb1640a4f269cb2edb65e576770e5f489c3f8919ecee399d540f63",
+   "yaw-38": "0321f7f6c6a45e059e0e5079eaa545820344a3a48aa15ddb136d16c613261686",
+   "yaw-41": "4b25ad0d5e7ea29d8442e9c9a0dd8a75aa85a3894c010d6ee1a615c17f583bf9",
+   "yaw-57": "d130b7d93554c0859c244111d83ec73de6850fe0a9206f62247917c0eac84cad",
+   "yaw-86": "94c1af1c957bbf5da838dbfd5c45e42085a1e446ade5eeba3e346615c513a3c9",
+   "yaw-108": "a818d042b3dabfc267dd29bbc4f4b15cb01c618705d18fbee4c07b224c5981ec"
+  },
+  "rate": 48000,
+  "simd_including_moment": [
+   {
+    "rate": 44100,
+    "worst_difference_db": -119.843,
+    "worst_bridge_db": -123.195,
+    "max_abs": 5e-07
+   },
+   {
+    "rate": 48000,
+    "worst_difference_db": -120.473,
+    "worst_bridge_db": -124.119,
+    "max_abs": 5e-07
+   },
+   {
+    "rate": 96000,
+    "worst_difference_db": -115.434,
+    "worst_bridge_db": -117.081,
+    "max_abs": 8e-07
+   }
+  ],
+  "patch_roundtrip": true
+ },
+ "scripts": {
+  "bench.py": "import os, subprocess, json, hashlib\nfrom pathlib import Path\nfrom statistics import median\nimport numpy as np\ndef digest(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()\ndef run(name,mode,n,blocks,rate,frames):\n    exe=dict(stock='bench',yaw='yaw',full='sim')[name]+'/Release/perf.exe'\n    out=f'p-{name}.f32'\n    result=subprocess.run([exe,mode,str(rate),str(frames),str(n),str(blocks),out],capture_output=True,check=True,text=True,env={**os.environ,'FLEX_SIGN':'-1','FLEX_REMOVE':'0'})\n    lines=result.stdout.strip().splitlines()\n    f,cpu,memory=map(int,lines[0].split())\n    data=np.array([[int(x) for x in l.split()] for l in lines[1:]])\n    t=data[:,0]/f*1e6\n    return dict(cycles=float(data[:,1].mean()),us=float(t.mean()),p99=float(np.percentile(t,99)),max=float(t.max()),allocations=memory,\n      deadline_miss=int(np.sum(t>1e6*frames/rate)),sha256=digest(out))\nresults={}\nfor mode,n,blocks,rate,frames in [('chord',1,1024,48000,128),('moving',12,1024,48000,128),('wet',88,512,48000,128),('moving',12,1024,96000,64)]:\n    case=f'{mode}-{n}-{blocks}-{rate}-{frames}'\n    names=['stock','yaw']\n    rows={name:[] for name in names}\n    for i in range(7):\n        for name in names[::1 if i%2 else -1]:\n            rows[name].append(run(name,mode,n,blocks,rate,frames))\n    cond={}\n    for name,records in rows.items():\n        assert len({r['sha256'] for r in records})==1\n        cond[name]={k:median(r[k] for r in records[1:]) for k in ('cycles','us','p99','max')}\n        cond[name].update(allocations=max(r['allocations'] for r in records),\n                          misses=sum(r['deadline_miss'] for r in records[1:]),sha256=records[0]['sha256'])\n    cond['ratio']=median(x['cycles']/y['cycles'] for x,y in zip(rows['yaw'][1:],rows['stock'][1:]))\n    print(case,cond['ratio'],flush=True)\n    results[case]=cond\nPath('cost.json').write_text(json.dumps(results,indent=2))\n",
+  "controls.py": "from pathlib import Path\nimport hashlib, os, subprocess, json\ndef sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()\nresult={}\nfor name,var in [('sim',{'FLEX_DEPTH':'0'}), ('yaw',{'FLEX_SIGN':'0'})]:\n    for k in [21,35,38,41,57,86,108]:\n        target=Path(f'stock/{k}-102.wav')\n        if not target.exists():continue\n        out=Path(f'control-{name}-{k}.wav')\n        subprocess.run([f'{name}/Release/atelier.exe','tone',str(k),'102','3',str(out)],env={**os.environ,**var},check=True,stdout=subprocess.DEVNULL)\n        assert sha(out)==sha(target)\n        result[f'{name}-{k}']=sha(out)\nPath('control.json').write_text(json.dumps(result,indent=2))\n"
+ }
+}
