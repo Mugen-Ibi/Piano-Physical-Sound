@@ -1,11 +1,12 @@
-# Atelier 再開メモ　2026-12-27 06:19 JST
+# Atelier 再開メモ　2026-12-27 06:53 JST
 
 **再開済み。** 同じブランチ `research/atelier-acoustics-07`。音源の最新基準は `28792b5`。アーキテクチャ、実機との聴覚的同等性はそれぞれ継続審査中。全作業と独立評価は GPT 6.3 Astra 限定。外部公開なし。既知の録音は最終判定に再利用しない。
 
 1. Windows のキュー上限と画面の古い選択を修正。独立再検査、SDK、波形比較を [A08](architecture/migration.md) に記録。[研究ツール](architecture/research.md) に PCD 10区間と4試験の対比較を追加。[係数](architecture/parameters.md) 81分類・47量を記録。
 2. [R32](rd07/trim.md) は4鍵の補正を存置、3曲線の対数統合を採用。Windows 24件、Ubuntu 20件、Python 239件が成功。候補と本体の全鍵4,928バッファーと MAPS 402件を照合。再生成済みの WAV と MIDI は `artifacts/architecture/u32/main-signal`。本体は `artifacts/architecture/u32/main/Release`。この音響変更後の回帰基準は `measurements/rd07/r32-{signal,grid}.json`。刷新前の基準も保持。
-3. 精密計測は A02 `a02_20261226_2050` → A03 `6ad1ae0` → R31 → A10 の順で単独実行。現行の進捗とプロセスを確認して重複を避ける。前回中断時の時刻指定は失効。A10 の事前計画は `artifacts/architecture/tail/A10/PLAN.md`。R25、R26 の記録と次の物理実験が残る。
+3. [A02](architecture/languages.md) 2,328実行の全出力が一致。主要処理で20%改善の候補0、[独立査読](architecture/languages-review.md)済み。[A03](architecture/capacity-result.md) 3,168実行、607万回の処理を比較。多数鍵保持で約9～11%短縮。96 kHz で再打鍵の期限超過が残る。R31 の正式計測を06:51 JSTから単独実行中（`artifacts/rd07/r31`）。CPU解放後に A10（`artifacts/architecture/tail/A10/PLAN.md`）。再開前の時刻指定は失効、現在の進捗・プロセスを確認。
 4. B2 取得は `out/rd07/fill-b2.4.log` の追加22個で一時停止。残り50個。別名のログで継続し、整合性のみ検査する。未開封維持。MAPS 開発用予備聴取は j9 と j10 の両回答確定後に限って採点。最終判定には使わない。
+5. [R25](rd07/polarization.md) の高音域の交絡を再測定。共通対照で対象外406件一致、統合保留。[R26](rd07/paired-pedal.md) と[独立査読](rd07/paired-pedal-review.md)、実験版4種の復元手順を保存。[R33a](rd07/frame.md) の共通打鍵は `measurements/rd07/r33a.json` に固定。次は R26 比較の再現を照合し、R33b/c の重み・減衰の分解。実験の再現は `research/reproduce.py`（[R32](rd07/trim.md)）。R34 の軸振動案は `artifacts/rd07/r34-ideas`。
 
 ## 以前の中断記録　2026-12-26 17:55 JST
 
