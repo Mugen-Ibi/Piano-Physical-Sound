@@ -82,3 +82,7 @@ python tools/low_modes.py "$r/dev-field-flash" "$r/dev-low-flash.json" --maps "$
 ~~~
 
 [固定値による移植コード](../../research/experiments/structure.py)は製品の環境変数を読まない。従来の DLL 版対照は aaebd9c、新しい R32 の対照は28792b5。 `python -m research.experiments.structure "$r/fixed" --basis R22` で検査用の5ライブラリを別々に作れる。R22 は同じ音響基準を目指す移植先を指す。移植した処置は旧 CLI と照合してから R32 以降の追加実験に使う。
+
+## 査読後の判断
+
+[独立査読](paired-pedal-review.md)で even の110〜260 msの明瞭な MAPS 無踏みで、開発18打鍵 +0.818 dB、反復11打鍵 +0.324 dBの悪化を確認した。主窓より早い時点で測れるというだけではこの問題は解消しない。次は[同じ打鍵でしか比較しない2窓の試験](frame-plan.md)に進み、重みと減衰を別々に動かす。
