@@ -400,7 +400,7 @@ struct Piano::Model {
     Keybed bed;
     DamperReturn returns;
     std::array<Frame, 8> frame{};
-    std::array<Impact, 3> impact{};
+    std::array<Impact, 4> impact{};
     int impactFrames{};
     std::array<float, 88> releaseStrength{};
     std::array<Delay, 3> diffuse{};
@@ -464,7 +464,7 @@ struct Piano::Model {
         for (int i = 0; i < 32; ++i)
             frame[i / 4].tune(i % 4, frameHz[i], dt);
         constexpr float attackHz[] = {941, 997, 1181, 1393, 1651, 2183, 2897, 3671};
-        constexpr float weights[] = {.83f, .71f, .36f, .30f, .27f, .60f, .48f, .54f};
+        constexpr float weights[] = {.83f * 1.10f, .71f * 1.10f, .36f, .30f, .27f, .60f, .48f, .54f};
         for (int i = 0; i < 8; ++i)
             impact[i / 4].tune(i % 4, attackHz[i], weights[i], dt);
         // Slow case response to the upper action. Paired rotations start
@@ -478,6 +478,18 @@ struct Piano::Model {
         caseMode(1, 146, 20, .84f);
         caseMode(2, 340, 32, 1.5f);
         caseMode(3, 565, 38, 1.35f);
+        // The underside of the upper action also radiates below the
+        // first string mode. These slightly longer resonances fill the
+        // gaps between the slow case motion and the sharp impact.
+        constexpr float actionHz[] = {442, 712, 873, 1510};
+        constexpr float actionGain[] = {.64f, .72f, .77f, .92f};
+        for (int i = 0; i < 4; ++i) {
+            const float f = actionHz[i], loss = .4f * (130.f + .052f * f);
+            const float weight = actionGain[i] * std::sqrt(.4f) * (i < 2 ? .65f : 1.f);
+            const float side = -.47f * std::sin(.014f * f);
+            impact[3].ring.tune(i, f, dt, loss, weight, side);
+            impact[3].rise.tune(i, f, dt, 4 * loss, weight, side);
+        }
     }
     void reset() {
         strings->reset();
@@ -758,6 +770,10 @@ void Piano::noteOn(int k, int v) {
         m->impact[1].excite(4, k, impulse);
         if (k > 87)
             m->impact[2].excite(8, k, .0045f * speed * ease((k - 87.f) / 16.f));
+    }
+    if (k > 76) {
+        const float drive = std::pow(speed * .25f, 1.18f) * (.085f * ease((k - 76.f) / 18.f));
+        m->impact[3].excite(12, k, drive);
         // More than 30 time constants of the slowest mode.
         m->impactFrames = int(2.f / m->dt);
     }
