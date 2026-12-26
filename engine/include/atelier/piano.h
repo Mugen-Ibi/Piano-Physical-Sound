@@ -6,13 +6,27 @@ struct Params {
     float gain = 1, brightness = 1, resonance = 1, room = 1, dynamics = 1, plate = 1;
 };
 
+enum class Backend { Auto, SSE2, AVX2 };
+bool available(Backend backend) noexcept;
+struct Diagnostics {
+    int sampleRate;
+    Backend backend;
+    unsigned held{}, latched{};
+    float sustain{}, rail{}, sostenuto{}, soft{};
+};
+
 class Piano {
     struct Model;
     std::unique_ptr<Model> m;
 
   public:
     explicit Piano(int sampleRate);
+    Piano(int sampleRate, Backend backend);
     ~Piano();
+    // Control thread only. Rebuilds the simulation, preserving the controls.
+    void setSampleRate(int sampleRate);
+    Params params() const noexcept;
+    Diagnostics diagnostics() const noexcept;
     void reset();
     void setParams(const Params &);
     void noteOn(int midi, int velocity);

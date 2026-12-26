@@ -1,0 +1,108 @@
+{
+  "id": "A06",
+  "abi": 1,
+  "library": "0.6.0 during migration",
+  "header_sha256": "4fe1f9f5cb2e03b52d9736bd3f075c08dc23c0a63f56a2317d2db16c2086a805",
+  "windows": {
+    "compiler": "MSVC 19.52.37032.0 Release x64",
+    "ctest": [
+      17,
+      17
+    ],
+    "cli": "ddd4031e8ffdbab637afc54db00a1e8f5bf84a182a1233ae48029435d2e84d1e",
+    "perf": "ed1976e99fffa4a45de4ca2c8861902f867d8109292cff2922975414039012bc",
+    "dll": "4673f6f4f877fe2af9656e3ed6457ec80838d8aeaf7c54c22b4a3ea06b99e523",
+    "sdk_external": [
+      3,
+      3
+    ],
+    "sdk_pure_c": [
+      1,
+      1
+    ],
+    "snapshot": {
+      "reference": "before-signal.json",
+      "fixture": "d10fae2232fa369707ab80698099c30fddb89d8e161b2e88305d48ffe961c7bc",
+      "exact_buffers": 76,
+      "exact_wav_mid_pairs": 9
+    }
+  },
+  "linux": {
+    "compiler": "GCC 15.2.0 Release, WSL Ubuntu x86_64",
+    "sdk_external": [
+      3,
+      3
+    ],
+    "api_ctest": [
+      3,
+      3
+    ]
+  },
+  "api_audio": {
+    "conditions": [
+      "rate_hz",
+      "backend_id",
+      "frames"
+    ],
+    "cases": [
+      [
+        44100,
+        1,
+        8820
+      ],
+      [
+        44100,
+        2,
+        8820
+      ],
+      [
+        48000,
+        1,
+        9600
+      ],
+      [
+        48000,
+        2,
+        9600
+      ],
+      [
+        88200,
+        1,
+        17640
+      ],
+      [
+        88200,
+        2,
+        17640
+      ],
+      [
+        96000,
+        1,
+        19200
+      ],
+      [
+        96000,
+        2,
+        19200
+      ]
+    ],
+    "partitions": [
+      "full",
+      1,
+      7,
+      32,
+      127,
+      192,
+      1024
+    ],
+    "actual_reference": "Native C++ with the same backend, compiler, platform and events",
+    "different_bytes": 0,
+    "operator_new_calls": 0,
+    "operator_delete_calls": 0,
+    "allocation_failures_injected_1based": [
+      1,
+      2,
+      6
+    ]
+  }
+}

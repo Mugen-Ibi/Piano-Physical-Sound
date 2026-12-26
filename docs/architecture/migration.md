@@ -77,10 +77,14 @@ python -X utf8 tools/contactsolver.py --out artifacts/contact --check --referenc
 
 Windows の A04 全体ビルドで CTest 14/14。インストール済みのライブラリを別プロジェクトからリンクし発音を確認。Python の *_analysis.py は実行時のツリーで207/207。進行中の研究の試験も含むので、総数の固定はしない。厳密比較では手元の prism.piano の改行が CRLF、A0 の Git アーカイブは LF で、入力ハッシュだけが違い一度失敗した。楽譜・比較器は変えず、A0 の examples を --scores で指定した。入力、全9曲の WAV と MIDI、76条件の全38,180,928バイトが一致。測った範囲内で new の呼び出し0。経過時間の値は他の研究プロセスの影響を受けるため速度比較には使わない。
 
-Ubuntu 26.04 上の WSL、GCC 15.2.0 と Ninja でもアプリを除く Release 構成をビルドし CTest 11/11。room 試験の一時ファイル処理を Windows と POSIX で分けた。別コンパイラー間のビット一致や Linux のデバイス再生までは確認していない。通常の Linux 開発環境での手順は以下。
+Ubuntu 26.04 上の WSL、GCC 15.2.0 と Ninja でもアプリを除く Release 構成をビルドし CTest 11/11。room 試験の標準出力をバイナリに切り替える処理を Windows に限定した。別コンパイラー間のビット一致や Linux のデバイス再生までは確認していない。通常の Linux 開発環境での手順は以下。
 
 ~~~sh
 cmake -S . -B artifacts/linux -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build artifacts/linux -j 3
 ctest --test-dir artifacts/linux --output-on-failure
 ~~~
+
+## A06　公開インターフェース
+
+[API の契約と実行例](api.md)・[照合結果](../../measurements/architecture/api.json)。物理コンポーネントの分割に先立ち、外部から参照できる波形対照と再利用可能な計測経路を確保した。A05 の前後はこの API と A03 の両方で測る。Windows の A06 ビルドで17試験に合格。ソース、パラメーター、出力の既定値は A04 と同じ物理モデル。A0 の入力で再度76条件と全曲を厳密照合し一致した。

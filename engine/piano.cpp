@@ -1,4 +1,5 @@
 #include "atelier/piano.h"
+#include "parameters/controls.h"
 #include "physics/passive.h"
 #include "acoustics/radiation.h"
 #include "acoustics/room.h"
@@ -400,9 +401,6 @@ struct Pickup {
         right = mid - width;
     }
 };
-float bounded(float v, float lo, float hi) {
-    return std::isfinite(v) ? std::clamp(v, lo, hi) : 1.f;
-}
 float limit(float a) {
     float x = std::abs(a);
     return x < .68f ? a : std::copysign(.68f + .31f * (x - .68f) / (.31f + x - .68f), a);
@@ -423,7 +421,8 @@ struct BridgeLoad {
 };
 } // namespace
 struct Piano::Model {
-    const bool wide = platform::avx2();
+    const bool wide;
+    const int sampleRate;
     std::unique_ptr<Strings> strings;
     std::array<std::array<Passive, 2>, 88> sympathetic{};
     std::array<ReceiverDamper, 88> receiver{};
@@ -454,8 +453,8 @@ struct Piano::Model {
     static constexpr int firstImpact = 77;
     ImpactDirection direction[109 - firstImpact][4];
     V landingBand[5];
-    explicit Model(int rate)
-        : strings(wide ? makeAVX(rate) : makeSSE(rate)),
+    Model(int rate, bool useWide)
+        : wide(useWide), sampleRate(rate), strings(wide ? makeAVX(rate) : makeSSE(rate)),
           pickup(rate), load(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000),
           dt(1.f / rate) {
         for (int k = 21; k <= 108; ++k)
@@ -791,18 +790,50 @@ struct Piano::Model {
         }
     }
 };
-Piano::Piano(int rate) {
+bool available(Backend backend) noexcept {
+    return backend == Backend::Auto || backend == Backend::SSE2 ||
+           (backend == Backend::AVX2 && platform::avx2());
+}
+Piano::Piano(int rate) : Piano(rate, Backend::Auto) {}
+Piano::Piano(int rate, Backend backend) {
     if (rate < 44100 || rate > 96000)
         throw std::invalid_argument("Unsupported sample rate");
-    m = std::make_unique<Model>(rate);
+    if (!available(backend))
+        throw std::invalid_argument("Unsupported backend");
+    m = std::make_unique<Model>(rate, backend == Backend::AVX2 ||
+                                     (backend == Backend::Auto && platform::avx2()));
 }
 Piano::~Piano() = default;
+void Piano::setSampleRate(int rate) {
+    if (rate < 44100 || rate > 96000)
+        throw std::invalid_argument("Unsupported sample rate");
+    if (m->sampleRate != rate) {
+        auto replacement = std::make_unique<Model>(rate, m->wide);
+        replacement->params = m->params;
+        m.swap(replacement);
+    }
+    reset();
+}
+Params Piano::params() const noexcept {
+    return m->params;
+}
+Diagnostics Piano::diagnostics() const noexcept {
+    Diagnostics d{m->sampleRate, m->wide ? Backend::AVX2 : Backend::SSE2};
+    for (auto &key : m->strings->dampers) {
+        d.held += key.held;
+        d.latched += key.latched;
+    }
+    d.sustain = m->pedal;
+    d.rail = m->railDepth;
+    d.sostenuto = m->sost;
+    d.soft = m->soft;
+    return d;
+}
 void Piano::reset() {
     m->reset();
 }
 void Piano::setParams(const Params &p) {
-    m->params = {bounded(p.gain, 0, 2), bounded(p.brightness, .5f, 1.5f), bounded(p.resonance, 0, 2),
-                 bounded(p.room, 0, 2), bounded(p.dynamics, .6f, 1.4f), bounded(p.plate, 0, 1)};
+    m->params = parameters::bounded(p);
 }
 void Piano::noteOn(int k, int v) {
     if (k < 21 || k > 108)
