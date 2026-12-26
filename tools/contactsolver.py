@@ -10,6 +10,7 @@ import math
 from pathlib import Path
 import shutil
 import subprocess
+import string_probe
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -575,10 +576,17 @@ int iters, stalls;
 struct Key {""")
     prediction = "float freeCompression = xh + dt * vh - sum(projection) - (bc * bx + bs * bv) * bShape;"
     insert(prediction, prediction + "\n        iters=stalls=0;\n        predicted=freeCompression;")
-    insert("++it) {", "++it) {\n                ++iters;")
-    if not gradient:
-        newton = "float candidate = force + residual / slope;"
-        insert(newton, newton + "\n                stalls += candidate == force;")
+    if '#include "numerics/contact.h"' in src:
+        if gradient:
+            raise ValueError("The discrete-gradient experiment requires its original R16 source")
+        insert("const float force = solveContact(input);",
+               "ContactTrace stats;\n        const float force = solveContact(input, stats);\n"
+               "        iters = stats.iterations;\n        stalls = stats.stalls;")
+    else:
+        insert("++it) {", "++it) {\n                ++iters;")
+        if not gradient:
+            newton = "float candidate = force + residual / slope;"
+            insert(newton, newton + "\n                stalls += candidate == force;")
     commit = "compression = xh - sum(y) - bShape * bx;"
     insert(commit, commit + "\n            record(*this, push);")
     return src
@@ -631,22 +639,15 @@ def trace(path, gradient=False):
 def build(source, include, location, wide, gradient, reference, paired):
     directory = location / ("avx" if wide else "sse")
     directory.mkdir(parents=True, exist_ok=True)
-    (directory / "observed.cpp").write_text(instrument(source.read_text(encoding="utf-8"), gradient),
-                                             encoding="utf-8")
-    shutil.copyfile(include / "strings.h", directory / "strings.h")
+    src = source.read_text(encoding="utf-8")
+    (directory / "observed.cpp").write_text(instrument(src, gradient), encoding="utf-8")
     # The original R16 single-file checkout is still supported via --source.
     # Copy internal headers alongside the instrumented TU, without connecting
     # benchmark-only state or compiler options to the production model.
-    driver, rk4 = DRIVER, REFERENCE
-    if (include.parent / "platform/simd.h").is_file():
-        driver = driver.replace("lane(", "piano::simd::get(")
-        rk4 = rk4.replace("lane(", "piano::simd::get(")
-        for component in ("physics", "platform", "numerics", "parameters"):
-            root = include.parent / component
-            for src in root.rglob("*.h"):
-                target = directory / src.relative_to(include.parent)
-                target.parent.mkdir(exist_ok=True, parents=True)
-                shutil.copyfile(src, target)
+    driver = string_probe.observer(DRIVER, src)
+    rk4 = string_probe.observer(REFERENCE, src)
+    headers = string_probe.prepare(include, directory)
+    (directory / "headers.json").write_text(json.dumps(headers, indent=2), encoding="utf-8")
     (directory / "probe.cpp").write_text(driver, encoding="utf-8")
     text = """cmake_minimum_required(VERSION 3.24)
 project(r16 LANGUAGES CXX)
@@ -657,7 +658,6 @@ target_compile_options(probe PRIVATE /W4 /utf-8 /permissive- /fp:precise)
 target_compile_definitions(probe PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 """
     if paired:
-        src = source.read_text(encoding="utf-8")
         load = "            load += push * contactGain;"
         if src.count(load) != 1:
             raise ValueError("Expected one bridge injection")

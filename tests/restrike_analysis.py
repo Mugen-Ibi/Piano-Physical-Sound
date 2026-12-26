@@ -17,8 +17,10 @@ def row(**overrides):
 class ContactProbe(unittest.TestCase):
     def test_requires_one_instrumentation_site(self):
         line = "vh -= dt * force / mass;"
+        current = "vh -= dt * force / felt.mass;"
         self.assertEqual(r.instrument(line).count("obs.observe"), 1)
-        for code in ("", line + line):
+        self.assertEqual(r.instrument(current).count("obs.observe"), 1)
+        for code in ("", line + line, line + current, current + current):
             with self.assertRaises(ValueError):
                 r.instrument(code)
 

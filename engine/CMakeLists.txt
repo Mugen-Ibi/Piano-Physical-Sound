@@ -34,7 +34,8 @@ else()
 endif()
 
 add_library(atelier_core STATIC
-  piano.cpp platform/cpu.cpp physics/strings.cpp acoustics/radiation.cpp
+  piano.cpp platform/cpu.cpp physics/strings.cpp
+  acoustics/radiation.cpp acoustics/plate.cpp
   $<TARGET_OBJECTS:atelier_wide>)
 add_library(Atelier::Core ALIAS atelier_core)
 atelier_native(atelier_core)

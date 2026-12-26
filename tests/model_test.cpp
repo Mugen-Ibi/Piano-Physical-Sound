@@ -1,5 +1,6 @@
 #include "atelier/piano.h"
 #include "physics/strings.h"
+#include "parameters/keyboard.h"
 #include <algorithm>
 #include <cmath>
 #include <iostream>

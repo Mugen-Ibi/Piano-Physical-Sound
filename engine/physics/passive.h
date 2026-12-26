@@ -1,5 +1,6 @@
 #pragma once
-#include "physics/strings.h"
+#include "physics/bridge.h"
+#include "physics/termination.h"
 #include "platform/simd.h"
 
 namespace piano::physics {

@@ -48,16 +48,34 @@ class ContactSolver(unittest.TestCase):
 
     def test_instrumentation(self):
         source = (ROOT / "engine/physics/strings.cpp").read_text(encoding="utf-8")
+        observed = solver.instrument(source)
+        self.assertEqual(observed.count("solveContact(input, stats)"), 1)
+        self.assertEqual(observed.count("record(*this, push);"), 1)
+        for bad in ("", source * 2, source.replace("solveContact(input)", "unknown(input)")):
+            with self.assertRaises(ValueError):
+                solver.instrument(bad)
+        with self.assertRaises(ValueError):
+            solver.instrument(source, gradient=True)
+
+    def test_historical_unbraced_branch(self):
         line = "force = candidate > lo && candidate < hi ? candidate : .5f * (lo + hi);"
         # An extra statement inserted immediately below an unbraced else
         # would silently change the clamp branch.
         branch = "else\n                    " + line
-        if branch not in source:
-            self.assertEqual(source.count(line), 1)
-            source = source.replace(line, "if (candidate > 950.f)\n                    force = 950.f;\n"
-                                          "                " + branch)
+        source = """struct Key {
+        float freeCompression = xh + dt * vh - sum(projection) - (bc * bx + bs * bv) * bShape;
+        for (int it = 0; it < 7; ++it) {
+            float candidate = force + residual / slope;
+            if (candidate > 950.f)
+                force = 950.f;
+            """ + branch + """
+        }
+        compression = xh - sum(y) - bShape * bx;
+        };"""
         observed = solver.instrument(source)
         self.assertIn(branch, observed)
+        self.assertEqual(observed.count("++iters;"), 1)
+        self.assertEqual(observed.count("stalls += candidate == force;"), 1)
         self.assertEqual(observed.count("record(*this, push);"), 1)
         for bad in ("", source * 2):
             with self.assertRaises(ValueError):

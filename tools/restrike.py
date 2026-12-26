@@ -10,6 +10,7 @@ import json
 import math
 from pathlib import Path
 import subprocess
+import string_probe
 
 # Read force at its source. BridgeField.contact is attenuated and can be zero
 # even during a perfectly valid high-register collision.
@@ -407,9 +408,10 @@ int main() {
 
 
 def instrument(source):
-    marker = "vh -= dt * force / mass;"
-    if source.count(marker) != 1:
+    markers = ["vh -= dt * force / mass;", "vh -= dt * force / felt.mass;"]
+    if sum(source.count(marker) for marker in markers) != 1:
         raise ValueError("Expected one hammer momentum update")
+    marker = next(marker for marker in markers if marker in source)
     return source.replace(marker, "obs.observe(force, dt);\n        " + marker)
 
 
@@ -511,6 +513,7 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     (out / "observed.cpp").write_text(instrument(code), encoding="utf-8")
     report = {
+        "headers": string_probe.prepare(include, out),
         "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
         "header_sha256": hashlib.sha256((include / "strings.h").read_bytes()).hexdigest(),
         "phases": args.phases,
@@ -518,10 +521,10 @@ def main():
     }
 
     def compile_probe(name, text):
-        (out / (name + ".cpp")).write_text(text, encoding="utf-8")
+        (out / (name + ".cpp")).write_text(string_probe.observer(text, code), encoding="utf-8")
         subprocess.run(
             ["cl", "/nologo", "/std:c++20", "/MT", "/EHsc", "/O2", "/fp:precise",
-             "/arch:AVX2", "/DATELIER_WIDE", "/DNOMINMAX", "/utf-8", "/I", str(include), name + ".cpp"],
+             "/arch:AVX2", "/DATELIER_WIDE", "/DNOMINMAX", "/utf-8", name + ".cpp"],
             cwd=out, check=True,
         )
 
