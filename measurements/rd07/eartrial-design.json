@@ -1,0 +1,22 @@
+{
+  "protocol": "eartrial-07.1",
+  "listener": "GPT-6.3-Astra",
+  "question": "前半がA、無音の後の後半がBです。生のアコースティックピアノの実録音はどちらですか。音だけで必ずAかBを一つ選び、続けて聴こえた手掛かりを一文で記してください。再生不能ならINVALIDと答えてください。",
+  "format": {"seconds": 2.5, "gap": 0.5, "rate": 48000, "mono": false},
+  "families": ["single", "poly", "release", "repeat", "pedal"],
+  "registers": ["low", "mid", "high"],
+  "dynamics": ["pp", "mf", "ff"],
+  "per_cell": 16,
+  "screen": {"repeats": 4, "min_hits": 14, "tasks": ["count", "sweep", "modulation", "noise"]},
+  "positive": {"n": 24, "min_hits": 20},
+  "guards": {"family": 51, "register_dynamic": 24, "cell": 2, "choice_A": 252},
+  "chance": 0.5,
+  "equivalence_margin": 0.1,
+  "alpha": 0.05,
+  "power_assumptions": {"target": 0.5, "choice_A": 0.5, "screen": 0.95, "positive": 0.95},
+  "attempts": 1,
+  "max_sessions": 760,
+  "primary": "Hoeffding TOST, independent bounded trials, equal weight per cell, strict containment",
+  "gate": "All screens, positive controls, two-sided inclusive guards and primary must pass. Requires external custody and independence audit.",
+  "invalid": "Missing, ambiguous, leaked, reused, changed or undelivered trial invalidates the entire confirmatory attempt. No replacement or early decision."
+}
