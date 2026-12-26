@@ -10,6 +10,7 @@ from pathlib import Path
 import sys
 
 from .framework import provenance as log
+from .framework import variant
 from .framework.render import Batch
 
 # The legacy metric modules keep their standalone entry points.
@@ -38,13 +39,18 @@ def run(a):
         if not sep or key in controls:
             raise ValueError('Use unique name=value controls')
         controls[key] = float(number)
-    binary = a.binary.resolve(strict=True)
+    target = a.binary.resolve(strict=True)
+    if target.is_dir() and a.cli:
+        raise ValueError('A variant directory provides a library')
+    binary = variant.verify(target) if target.is_dir() else target
     memory = None if a.cli else Batch(binary, backend=a.backend, controls=controls)
     settings = dict(study=a.study, metric=log.digest(Path(module.__file__)), split=a.split,
                     usage='development' if a.split == 'dev' else 'repeat validation',
                     seed=None, rng='no resampling, deterministic stimuli and initial state',
                     workers=a.workers, options={}, method='cli' if a.cli else 'memory',
                     rendering=memory.descriptor if memory else dict(parameters='product defaults', rate=48000))
+    if target.is_dir():
+        settings['variant'] = variant.identity(target)
     run = log.Trial(a.id, binary, settings)
     dest = run.folder/'output'
     try:
@@ -54,6 +60,8 @@ def run(a):
             module.run(binary, a.split, dest, a.workers, memory=memory)
         if log.digest(binary) != run.start['binary']['sha256']:
             raise ValueError('Engine file changed during the study')
+        if target.is_dir() and settings['variant'] != variant.identity(target):
+            raise ValueError('Variant source changed during the study')
     except BaseException as exc:
         run.close(error=exc)
         raise
@@ -69,7 +77,7 @@ def main():
     trial.add_argument('id')
     trial.add_argument('study', choices=STUDIES)
     trial.add_argument('split', choices=['dev', 'check', 'b1'])
-    trial.add_argument('binary', type=Path)
+    trial.add_argument('binary', type=Path, help='Shared library, isolated variant folder, or CLI with --cli')
     trial.add_argument('--cli', action='store_true', help='Render original product WAVs, binary is an executable')
     trial.add_argument('--backend', choices=['sse2', 'avx2', 'auto'], default='auto')
     trial.add_argument('--control', action='append', default=[], help='Dimensionless C parameter, e.g. room=0.5')
