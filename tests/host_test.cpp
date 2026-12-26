@@ -1,6 +1,7 @@
-// Manual hardware diagnostics. This program opens the default output but releases
-// SILENT buffers so it can measure even the pathological all-keys case safely.
+// --queue-only is device independent. Manual hardware diagnostics open the
+// default output but release SILENT buffers, including for the all-keys case.
 #include "windows/host.h"
+#include "windows/transport.h"
 #include <windows.h>
 #include <psapi.h>
 #include <algorithm>
@@ -17,6 +18,92 @@ using namespace std::chrono_literals;
 void expect(bool value, const char* message) {
     if (!value) throw std::runtime_error(message);
 }
+
+void queueOnly() {
+    using namespace piano::host_detail;
+    // Reproduce a producer replacing every consumed slot, including panic
+    // just *after* the initial batch. No dependence on scheduler timing.
+    struct Refill {
+        TransportQueue queue;
+        unsigned sent{};
+        unsigned pending() const noexcept { return queue.pending(); }
+        bool read(Transport& command) noexcept {
+            if (!queue.read(command)) return false;
+            if (sent < 96) {
+                ++sent;
+                if (!queue.send({sent == 33 ? Panic : Begin, {}, sent})) return false;
+            }
+            return true;
+        }
+    } refill;
+    auto& queue = refill.queue;
+    Transport latest;
+    bool panic{};
+    expect(!readTransport(queue, latest, panic), "empty queue");
+    for (unsigned i = 1; i <= 32; ++i) expect(queue.send({Begin, {}, ++refill.sent}), "initial fill");
+    expect(!queue.send({Halt}), "reject overflow");
+    for (auto end : {32u, 64u, 96u}) {
+        expect(readTransport(refill, latest, panic) && latest.generation == end && latest.action == Begin &&
+                   panic == (end == 64) && queue.pending() == (end == 96 ? 0u : 32u),
+               "bounded batch, panic and acknowledgement");
+    }
+    // A budget of 32 alone would incorrectly consume the next generation here.
+    refill.sent = 32;
+    expect(queue.send({Begin, {}, 32}) && readTransport(refill, latest, panic) && !panic &&
+               latest.generation == 32 && queue.pending() == 1,
+           "partial batch snapshot");
+    expect(readTransport(queue, latest, panic) && panic && latest.action == Panic && latest.generation == 33,
+           "deferred panic");
+    expect(queue.send({Panic}) && queue.send({Halt}) && readTransport(queue, latest, panic) && panic &&
+               latest.action == Halt && !latest.start.score,
+           "panic before halt");
+    expect(queue.send({Begin}) && queue.send({Halt}) && readTransport(queue, latest, panic) && !panic &&
+               latest.action == Halt,
+           "ordinary halt");
+    expect(queue.send({Panic}), "queue before restart");
+    queue.clear();
+    expect(!readTransport(queue, latest, panic), "clear at restart");
+
+    // Exercise the actual SPSC handoff with mixed commands and full payloads.
+    constexpr unsigned total = 8192;
+    piano::Score score;
+    std::jthread producer([&](std::stop_token stop) {
+        for (unsigned i = 1; i <= total; ++i) {
+            Transport command{i % 17 ? Begin : Panic, {}, i};
+            if (command.action == Begin) {
+                command.start.score = &score;
+                command.start.index = i;
+                command.start.attackSoft.fill(static_cast<std::uint8_t>(i % 128));
+            }
+            while (!queue.send(command)) {
+                if (stop.stop_requested()) return;
+                std::this_thread::yield();
+            }
+        }
+    });
+    std::uint64_t seen{};
+    const auto deadline = std::chrono::steady_clock::now() + 10s;
+    while (seen < total) {
+        if (!readTransport(queue, latest, panic)) {
+            expect(std::chrono::steady_clock::now() < deadline, "queue timeout");
+            std::this_thread::yield();
+            continue;
+        }
+        const auto end = latest.generation;
+        expect(seen < end && end <= seen + 32 && end <= total && panic == (end / 17 != seen / 17),
+               "generation order and panic across batches");
+        if (end % 17) {
+            expect(latest.action == Begin && latest.start.score == &score && latest.start.index == end &&
+                       latest.start.attackSoft.back() == end % 128,
+                   "published command payload");
+        } else {
+            expect(latest.action == Panic && !latest.start.score, "panic supersedes start");
+        }
+        seen = end;
+    }
+    expect(!queue.pending(), "no backlog");
+}
+
 double processTime() {
     FILETIME a{}, b{}, kernel{}, user{};
     GetProcessTimes(GetCurrentProcess(), &a, &b, &kernel, &user);
@@ -74,6 +161,11 @@ void replay(const std::filesystem::path& path) {
 } // namespace
 
 int main(int argc, char** argv) try {
+    if (argc > 1 && std::string(argv[1]) == "--queue-only") {
+        expect(argc == 2, "Usage: host_test --queue-only");
+        queueOnly();
+        return 0;
+    }
     if (argc > 1 && std::string(argv[1]) == "--replay") {
         expect(argc == 3, "Usage: host_test --replay score.piano");
         replay(argv[2]);

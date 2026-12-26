@@ -66,6 +66,7 @@ struct Window {
         wasPlaying = false;
     }
     void focusNote(int index) {
+        if (editor.notes().empty()) return;
         ui.noteIndex = std::clamp(index, 0, int(editor.notes().size()) - 1);
         offset = editor.notes()[ui.noteIndex].start;
         layout.reveal(ui.noteIndex, int(editor.notes().size()));
@@ -76,13 +77,14 @@ struct Window {
         focusNote(index);
     }
     void audition() {
-        if (!host.running()) return;
+        if (!ui.canEdit(editor) || !host.running()) return;
         selectNote(ui.noteIndex);
         ui.previewKey = editor.notes()[ui.noteIndex].key;
         host.note(ui.previewKey, editor.notes()[ui.noteIndex].velocity);
         previewUntil = GetTickCount64() + 500;
     }
     void editVelocity(int value) {
+        if (!ui.canEdit(editor)) return;
         value = std::clamp(value, 1, 127);
         if (editor.notes()[ui.noteIndex].velocity == value) return;
         selectNote(ui.noteIndex);
@@ -100,8 +102,8 @@ struct Window {
             say(L"ベロシティは 1〜127 の範囲で入力してください。値は変更されませんでした。");
     }
     void resetSelection() {
-        ui.editing = ui.numberEntry = false;
-        layout.firstVisible = ui.noteIndex = 0;
+        layout.resetSelection(ui);
+        InvalidateRect(wnd, nullptr, FALSE);
     }
     bool mayDiscard() {
         // Saving can finish while a later edit is being made, but the attack
@@ -240,8 +242,8 @@ struct Window {
         releaseLocal();
         if (editor.score()) panic();
         editor = std::move(next);
-        ui.source = path;
         resetSelection();
+        ui.source = path;
         if (!host.running()) start();
         if (autoplay) playPause();
     }
@@ -368,6 +370,7 @@ struct Window {
         }
     }
     void activate(Control id) {
+        if (id >= Overview && !ui.canEdit(editor)) return;
         if (id != NoteValue) finishNumber();
         switch (id) {
         case Output: {
@@ -405,7 +408,7 @@ struct Window {
         case EditMode:
             if (editor.notes().empty()) break;
             if (!ui.editing) selectNote(editor.closestAttack(host.playing() ? host.position() : offset));
-            ui.editing = !ui.editing;
+            layout.setEditing(ui, editor, !ui.editing);
             ui.noticeUntil = 0;
             break;
         case NoteValue:
@@ -512,6 +515,7 @@ struct Window {
         }
     }
     void drag() {
+        if ((ui.dragging == Lane || ui.dragging == NoteSlider) && !ui.canEdit(editor)) return;
         if (ui.dragging == Lane) {
             auto b = layout.targets.at(Lane);
             float delta = (dragOrigin - ui.my) * 127.f / std::max(1.f, b.bottom - b.top - 58);
@@ -607,7 +611,7 @@ struct Window {
                 activate(code == 'Y' || (GetKeyState(VK_SHIFT) & 0x8000) ? Redo : Undo);
             return;
         }
-        if (ui.editing && down) {
+        if (ui.canEdit(editor) && down) {
             switch (code) {
             case VK_LEFT:
             case VK_RIGHT:
@@ -715,7 +719,7 @@ struct Window {
             return 0;
         }
         case WM_MOUSEWHEEL:
-            if (ui.editing && ui.dragging == None) {
+            if (ui.canEdit(editor) && ui.dragging == None) {
                 POINT pt{GET_X_LPARAM(l), GET_Y_LPARAM(l)};
                 ScreenToClient(wnd, &pt);
                 if (pt.y / layout.scale > bar && pt.y / layout.scale < layout.rack) {
@@ -735,7 +739,7 @@ struct Window {
             if (!ui.editing && ui.dragging == None && !editor.notes().empty() &&
                 layout.targets.count(Timeline) && inside(layout.targets.at(Timeline), ui.mx, ui.my)) {
                 selectNote(layout.hitOverview(editor, layout.targets.at(Timeline), ui.mx, ui.my));
-                ui.editing = true;
+                layout.setEditing(ui, editor, true);
                 InvalidateRect(wnd, nullptr, FALSE);
             }
             return 0;
@@ -744,14 +748,13 @@ struct Window {
             ui.mx = GET_X_LPARAM(l) / layout.scale;
             ui.my = GET_Y_LPARAM(l) / layout.scale;
             if (message == WM_LBUTTONDOWN)
-                activate(layout.hit(ui.mx, ui.my, editor.score() != nullptr));
+                activate(layout.hit(ui.mx, ui.my, ui, editor));
             else {
                 TRACKMOUSEEVENT tracking{sizeof(tracking), TME_LEAVE, wnd, 0};
                 TrackMouseEvent(&tracking);
                 if (ui.dragging != None) drag();
-                SetCursor(LoadCursorW(nullptr, layout.hit(ui.mx, ui.my, editor.score() != nullptr) != None
-                                                   ? IDC_HAND
-                                                   : IDC_ARROW));
+                SetCursor(LoadCursorW(nullptr, layout.hit(ui.mx, ui.my, ui, editor) != None ? IDC_HAND
+                                                                                          : IDC_ARROW));
             }
             InvalidateRect(wnd, nullptr, FALSE);
             return 0;

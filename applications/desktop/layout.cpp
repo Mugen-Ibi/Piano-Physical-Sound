@@ -65,10 +65,33 @@ int Layout::hitKey(float x, float y) const {
             if (accidental(n) == black && inside(keys[n], x, y)) return n;
     return -1;
 }
-Control Layout::hit(float mx, float my, bool hasScore) const {
-    if (hasScore && inside(progress(), mx, my)) return Timeline;
-    for (auto& [id, rect] : targets)
-        if (inside(rect, mx, my)) return id;
+void Layout::setEditing(ViewState& ui, const ScoreEditor& editor, bool enable) {
+    ui.editing = enable && ui.hasSelection(editor);
+    ui.numberEntry = false;
+    ui.digits.clear();
+    // Mouse messages can arrive before the invalidated window is repainted.
+    // The roll and tone controls share space with the velocity editor.
+    targets.erase(Timeline);
+    targets.erase(targets.lower_bound(Reset), targets.upper_bound(Room));
+    targets.erase(targets.lower_bound(EditMode), targets.end());
+}
+void Layout::resetSelection(ViewState& ui) {
+    ui.editing = ui.numberEntry = false;
+    ui.digits.clear();
+    firstVisible = ui.noteIndex = 0;
+    targets.clear();
+}
+Control Layout::hit(float mx, float my, const ViewState& ui, const ScoreEditor& editor) const {
+    if (targets.empty()) return None; // No paint for this document yet, including its progress bar.
+    if (editor.score() && inside(progress(), mx, my)) return Timeline;
+    for (auto& [id, rect] : targets) {
+        if (!inside(rect, mx, my)) continue;
+        if (id >= Rewind && id <= Wav && !editor.score()) continue;
+        if (id == EditMode && editor.notes().empty()) continue;
+        if (id >= SaveScore && !ui.canEdit(editor)) continue;
+        if ((id == Timeline || (id >= Reset && id <= Room)) && ui.editing) continue;
+        return id;
+    }
     return None;
 }
 int Layout::hitOverview(const ScoreEditor& editor, Box b, float mx, float my) const {

@@ -1,0 +1,66 @@
+#pragma once
+
+#include "session/performance.h"
+#include <array>
+#include <atomic>
+#include <cstdint>
+#include <type_traits>
+
+namespace piano::host_detail {
+
+// Single producer, single consumer. Only the producer writes head.
+template <class T, unsigned N = 512> struct Ring {
+    static_assert(N && !(N & (N - 1))); // Preserve the slot index when the unsigned counters wrap.
+    static_assert(std::atomic<unsigned>::is_always_lock_free);
+    static_assert(std::is_trivially_copyable_v<T>);
+
+  private:
+    std::atomic<unsigned> head{}, tail{};
+    std::array<T, N> data{};
+
+  public:
+    bool send(const T& e) noexcept {
+        auto h = head.load(std::memory_order_relaxed);
+        if (h - tail.load(std::memory_order_acquire) >= N) return false;
+        data[h % N] = e;
+        head.store(h + 1, std::memory_order_release);
+        return true;
+    }
+    // Consumer only. A slot is published by send() and stays readable until
+    // this consumer advances tail. Concurrent sends cannot extend a snapshot.
+    unsigned pending() const noexcept {
+        const auto t = tail.load(std::memory_order_relaxed);
+        return head.load(std::memory_order_acquire) - t;
+    }
+    bool read(T& e) noexcept {
+        auto t = tail.load(std::memory_order_relaxed);
+        if (t == head.load(std::memory_order_acquire)) return false;
+        e = data[t % N];
+        tail.store(t + 1, std::memory_order_release);
+        return true;
+    }
+    void clear() { tail.store(head.load()); }
+};
+
+enum Action { Note, Pedal, Release, ResetPedals, SetParams, Begin, Halt, Panic };
+struct Transport {
+    Action action{};
+    PlaybackStart start{};
+    std::uint64_t generation{};
+};
+using TransportQueue = Ring<Transport, 32>;
+
+// Collapse only the commands already published at entry. Apply any panic
+// before restoring the newest start, even if a later halt superseded it.
+// Later publications belong to the next callback and must not be acknowledged.
+template <class Queue>
+bool readTransport(Queue& queue, Transport& latest, bool& panic) noexcept {
+    const auto count = queue.pending();
+    panic = false;
+    for (unsigned i = 0; i < count; ++i) {
+        if (!queue.read(latest)) return false;
+        panic |= latest.action == Panic;
+    }
+    return count != 0;
+}
+} // namespace piano::host_detail

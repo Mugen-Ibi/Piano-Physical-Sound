@@ -1,6 +1,5 @@
 #include "windows/host.h"
-#include "session/performance.h"
-#include <type_traits>
+#include "transport.h"
 #include <windows.h>
 #include <avrt.h>
 #include <audioclient.h>
@@ -70,40 +69,15 @@ u64 ticks() noexcept {
     return t.QuadPart;
 }
 
-template <class T, unsigned N = 512> struct Ring {
-    std::atomic<unsigned> head{}, tail{};
-    std::array<T, N> data{};
-    bool send(const T& e) noexcept {
-        auto h = head.load(std::memory_order_relaxed);
-        if (h - tail.load(std::memory_order_acquire) >= N) return false;
-        data[h % N] = e;
-        head.store(h + 1, std::memory_order_release);
-        return true;
-    }
-    bool read(T& e) noexcept {
-        auto t = tail.load(std::memory_order_relaxed);
-        if (t == head.load(std::memory_order_acquire)) return false;
-        e = data[t % N];
-        tail.store(t + 1, std::memory_order_release);
-        return true;
-    }
-    void clear() { tail.store(head.load()); }
-};
+using namespace host_detail;
 
 enum Source { Local, Midi, Song, Sources };
-enum Action { Note, Pedal, Release, ResetPedals, SetParams, Begin, Halt, Panic };
 struct Message {
     Action action{};
     int a{}, b{};
     u64 time{};
     Params params{};
 };
-struct Transport {
-    Action action{};
-    PlaybackStart start{};
-    u64 generation{};
-};
-static_assert(std::is_trivially_copyable_v<Transport>);
 
 void CALLBACK midiProc(HMIDIIN, UINT message, DWORD_PTR target, DWORD_PTR data, DWORD_PTR) {
     if (message == MIM_DATA || message == MIM_MOREDATA)
@@ -187,7 +161,7 @@ struct Host::State {
     std::string lastError;
     HostStats info{};
     Ring<Message> ui, midi;
-    Ring<Transport, 32> transport;
+    TransportQueue transport;
     u64 generation{};
     bool requested{};
     // Control thread only. Never increment or release references in synthesis.
@@ -294,14 +268,8 @@ struct Host::State {
             }
         }
         Transport t;
-        if (transport.read(t)) {
-            bool panic = t.action == Panic;
-            while (true) {
-                Transport newer;
-                if (!transport.read(newer)) break;
-                panic |= newer.action == Panic;
-                t = newer;
-            }
+        bool panic{};
+        if (readTransport(transport, t, panic)) {
             if (panic)
                 reset();
             else

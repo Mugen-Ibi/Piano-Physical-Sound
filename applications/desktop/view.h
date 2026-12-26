@@ -89,6 +89,11 @@ struct ViewState {
     bool editing{}, numberEntry{};
     int noteIndex{}, previewKey = -1;
     std::wstring digits;
+
+    bool hasSelection(const ScoreEditor& editor) const {
+        return editor.score() && noteIndex >= 0 && noteIndex < int(editor.notes().size());
+    }
+    bool canEdit(const ScoreEditor& editor) const { return editing && hasSelection(editor); }
 };
 
 // Reuse the exact geometry of the most recent paint for input dispatch.
@@ -106,7 +111,9 @@ struct Layout {
     void reveal(int noteIndex, int count);
     int columnAt(Box lane, float x) const;
     int hitKey(float x, float y) const;
-    Control hit(float x, float y, bool hasScore) const;
+    void setEditing(ViewState& ui, const ScoreEditor& editor, bool enable);
+    void resetSelection(ViewState& ui);
+    Control hit(float x, float y, const ViewState& ui, const ScoreEditor& editor) const;
     int hitOverview(const ScoreEditor& editor, Box area, float x, float y) const;
 };
 
