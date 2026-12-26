@@ -335,6 +335,7 @@ struct Piano::Model {
     std::array<ReceiverDamper, 88> receiver{};
     std::array<Pole, 9> board{};
     std::array<Pole, 3> actionModes{};
+    std::array<float, 12> railWidth{};
     Keybed bed;
     DamperReturn returns;
     std::array<Frame, 8> frame{};
@@ -344,6 +345,8 @@ struct Piano::Model {
     std::array<Delay, 3> diffuse{};
     std::array<Delay, 4> flexure{};
     Pickup pickup;
+    std::array<Delay, 2> rim{};
+    float rimLow{};
     Room room;
     Radiation radiation;
     float dt, pedal{}, soft{}, sost{}, noise{}, knock{}, lp{}, slow{}, dcL{}, dcR{},
@@ -362,6 +365,10 @@ struct Piano::Model {
             flexure[i].tune(62, rate);
             flexure[i + 1].tune(131, rate);
         }
+        // Side-rim images of the action. The excess path lengths are
+        // 0.344 and 0.481 m. The delay arguments are in 48 kHz samples.
+        rim[0].tune(48, rate);
+        rim[1].tune(67, rate);
         bed.init(dt);
         returns.init(dt);
         noiseScale = std::sqrt(rate / 48000.f);
@@ -377,6 +384,9 @@ struct Piano::Model {
         int j = 0;
         for (float f :
              {113.f, 155.f, 197.f, 242.f, 295.f, 374.f, 441.f, 517.f, 629.f, 758.f, 916.f, 1194.f}) {
+            // Half the difference of sin(n*pi*x/length) at the two
+            // pickup positions used in plate.cu, 19 cm apart.
+            railWidth[j] = -std::cos(.5f * pi * (j + 1)) * std::sin((.095f / 1.48f) * pi * (j + 1));
             actionModes[j / 4].tune(j % 4, f, 42 + .027f * f, 1, dt);
             ++j;
         }
@@ -428,6 +438,9 @@ struct Piano::Model {
         for (auto &bank : sympathetic)
             for (auto &p : bank)
                 p.x = p.v = _mm_setzero_ps();
+        rimLow = 0;
+        for (auto &d : rim)
+            d.reset();
         room.reset();
         pedal = soft = sost = noise = knock = lp = slow = dcL = dcR = 0;
         pedalImpulse = pedalBody = felt = keybed = railDepth = railSpeed = 0;
@@ -527,11 +540,14 @@ struct Piano::Model {
             float white = noiseScale * ((int(rng >> 8) - 8388608) / 8388608.f);
             lp += dt * 10000 * (white - lp);
             slow += dt * 1840 * (white - slow);
-            float rail = 0;
+            float rail = 0, railSide = 0;
+            int lane = 0;
             for (auto &p : actionModes) {
                 const V a = p.run(0);
-                for (float y : a.m128_f32)
+                for (float y : a.m128_f32) {
                     rail += y;
+                    railSide += y * railWidth[lane++];
+                }
             }
             // The pedal train reaches the frame more slowly than a hammer.
             pedalImpulse = std::min(.014f, pedalImpulse + mechanical[i]);
@@ -588,6 +604,14 @@ struct Piano::Model {
             left -= dcL;
             right -= dcR;
             room.process(left, right, returnLevel);
+            // The two edges radiate the antisymmetric motion with opposite
+            // signs. Use the oblique cutoff for both reflected paths. These
+            // near-field images do not feed the action or the room.
+            const float image = Pickup::lowpass(rim[0].tap() - rim[1].tap(), pickup.offAxis, rimLow);
+            for (auto &d : rim)
+                d.write(railSide);
+            left += .855f * image;
+            right -= .855f * image;
             pickup.project(left, right);
             // Near-field path. Sending the impact through the diffuse
             // room produced an excessive 1 kHz tail at 60–120 ms.
