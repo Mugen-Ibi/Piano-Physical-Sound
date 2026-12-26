@@ -44,15 +44,19 @@ struct Regulation {
         return spacing;
     }
     float trimLevel() const {
-        float level = curve(k, {.146f, .183f, .186f, .225f, .265f, .23f, .21f, .163f, .14f});
-        level *= curve(k, {.87f, .83f, .90f, .89f, 1.25f, 1.07f, .72f, .385f, .26f});
+        // R32. Log2 pressure at the original octave knots, starting at A0.
+        // Each knot combines two linear gains and an empirical dB curve.
+        // See research/experiments/trim.py for the derivation.
+        float level = std::exp2(curve(k, {-2.760947097f, -2.768730126f, -2.761334610f,
+                                         -2.519441535f, -1.577398000f, -0.893227901f,
+                                         -1.529575858f, -2.399600317f, -3.185392277f}));
         if (k < 29)
             level *= 1 + .4f * unit((k - 23.f) / 5.f);
         if (k >= 29 && k <= 40)
             level *= 1 - .12f * unit((35.f - k) / 6.f) + .13f * unit((k - 36.f) / 4.f);
         // Regulation of the two bridge regions. Keep the high strings
         // present as the decay shortens. Use one level at every dynamic.
-        float voicing = curve(k, {1.3f, -.3f, -1.1f, -1.2f, .1f, 6.8f, 7.2f, 9.6f, 9.6f});
+        float voicing = 0;
         if (k == 91 || k == 105)
             voicing -= k == 91 ? 1.35f : 1.1f;
         if (k == 92 || k == 104)

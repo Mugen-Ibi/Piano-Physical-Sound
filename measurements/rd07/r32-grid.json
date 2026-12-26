@@ -1,0 +1,570 @@
+{
+ "buffers": 4928,
+ "fixture": "241abc57864b25902ec5f280350b2919816aec97ceb39f257e5baac213071a4b",
+ "frames": 68080320,
+ "library": "5d347bae239577fa5271e5f570260153882631337d52aa5c394ebccc51e26eb0",
+ "schema": 1,
+ "sweeps": [
+  {
+   "backend": "sse2",
+   "frames": 776160,
+   "hz": 44100,
+   "peak": 0.8461912274360657,
+   "pedal": 0,
+   "sha256": "ec805ab9c3f0b6ebedf93174ecadf3a7a9119ef1a0de4165bcd28231c0cc6d93",
+   "soft": 0,
+   "velocity": 1
+  },
+  {
+   "backend": "sse2",
+   "frames": 776160,
+   "hz": 44100,
+   "peak": 0.7004381418228149,
+   "pedal": 127,
+   "sha256": "15ae247e13c18e72973a2ed9b828851a23342ae5eb3517eb91bd2da753c9a095",
+   "soft": 0,
+   "velocity": 12
+  },
+  {
+   "backend": "sse2",
+   "frames": 776160,
+   "hz": 44100,
+   "peak": 0.15995217859745026,
+   "pedal": 127,
+   "sha256": "fba14d28f1b261cc40c8210189d08d13ff140109bbdb52bc0e6321484281fa2a",
+   "soft": 127,
+   "velocity": 32
+  },
+  {
+   "backend": "sse2",
+   "frames": 776160,
+   "hz": 44100,
+   "peak": 0.07614713162183762,
+   "pedal": 64,
+   "sha256": "2e3cc859804bd1e879cf09ec4119ceccb65577b8179e86d7d8ef0b3bda380a0a",
+   "soft": 64,
+   "velocity": 64
+  },
+  {
+   "backend": "sse2",
+   "frames": 776160,
+   "hz": 44100,
+   "peak": 0.12428519129753113,
+   "pedal": 127,
+   "sha256": "5c441e274ab62506c633565726fd89f0d1fd7e2d7ba8b55eb995474daa444650",
+   "soft": 0,
+   "velocity": 76
+  },
+  {
+   "backend": "sse2",
+   "frames": 776160,
+   "hz": 44100,
+   "peak": 0.6140537858009338,
+   "pedal": 0,
+   "sha256": "73fb9d20e420451135d2c1790836bee8530bf8ffffa97033d4ade41945bc94d6",
+   "soft": 0,
+   "velocity": 111
+  },
+  {
+   "backend": "sse2",
+   "frames": 776160,
+   "hz": 44100,
+   "peak": 0.534063458442688,
+   "pedal": 0,
+   "sha256": "5c76e52b34f18759e5916af933b13e6355856b2608bcd45d5f3db16e53ee74c2",
+   "soft": 127,
+   "velocity": 127
+  },
+  {
+   "backend": "sse2",
+   "frames": 844800,
+   "hz": 48000,
+   "peak": 0.8459011912345886,
+   "pedal": 0,
+   "sha256": "2c1654542c1129aa501e80e7d737d4ad72bd6871d5a3040ea4915ae34734aba5",
+   "soft": 0,
+   "velocity": 1
+  },
+  {
+   "backend": "sse2",
+   "frames": 844800,
+   "hz": 48000,
+   "peak": 0.7055100798606873,
+   "pedal": 127,
+   "sha256": "1e4004f2b2816d11c04c7cbd542e8c4c1efe776492e3ec1e52ae433746d2c01e",
+   "soft": 0,
+   "velocity": 12
+  },
+  {
+   "backend": "sse2",
+   "frames": 844800,
+   "hz": 48000,
+   "peak": 0.15644431114196777,
+   "pedal": 127,
+   "sha256": "922c98f11141d903ae1a7ba32052bd97cb097b59e1a465cfb65e938b85e1bd5a",
+   "soft": 127,
+   "velocity": 32
+  },
+  {
+   "backend": "sse2",
+   "frames": 844800,
+   "hz": 48000,
+   "peak": 0.0758938193321228,
+   "pedal": 64,
+   "sha256": "256f6614324c74f5a1ce46298973b864a2e43c91f1aeac82bbb6843fb15316c1",
+   "soft": 64,
+   "velocity": 64
+  },
+  {
+   "backend": "sse2",
+   "frames": 844800,
+   "hz": 48000,
+   "peak": 0.12339752912521362,
+   "pedal": 127,
+   "sha256": "2852e7aa82a8f17be1ff760e76c6ff8961c00c09f127d406554b2890aa60c7b3",
+   "soft": 0,
+   "velocity": 76
+  },
+  {
+   "backend": "sse2",
+   "frames": 844800,
+   "hz": 48000,
+   "peak": 0.6177328824996948,
+   "pedal": 0,
+   "sha256": "eb29107188b51d4585510f0c7e17a26e7a09e2f7365b1815b9d082fb677ba886",
+   "soft": 0,
+   "velocity": 111
+  },
+  {
+   "backend": "sse2",
+   "frames": 844800,
+   "hz": 48000,
+   "peak": 0.5355599522590637,
+   "pedal": 0,
+   "sha256": "0750dc6071a21d7784f6d33db929cc2a8d6fa4a7dfdc9a6574f2c7d468a21609",
+   "soft": 127,
+   "velocity": 127
+  },
+  {
+   "backend": "sse2",
+   "frames": 1552320,
+   "hz": 88200,
+   "peak": 0.8419265151023865,
+   "pedal": 0,
+   "sha256": "6fa2e5db7ac7d34fbc3c766e65aab878eda6c85b8fe738f27424c40f65cdbb56",
+   "soft": 0,
+   "velocity": 1
+  },
+  {
+   "backend": "sse2",
+   "frames": 1552320,
+   "hz": 88200,
+   "peak": 0.7076871395111084,
+   "pedal": 127,
+   "sha256": "247b57e7c0613f84ad0589c2228602b22d14166bafa5433359d4dbc763a6f96e",
+   "soft": 0,
+   "velocity": 12
+  },
+  {
+   "backend": "sse2",
+   "frames": 1552320,
+   "hz": 88200,
+   "peak": 0.1528504192829132,
+   "pedal": 127,
+   "sha256": "31e4410f11f418022c0c3a9c2367c5e3f92fef8d27a16b476ddd3b7a7b06d315",
+   "soft": 127,
+   "velocity": 32
+  },
+  {
+   "backend": "sse2",
+   "frames": 1552320,
+   "hz": 88200,
+   "peak": 0.06406115740537643,
+   "pedal": 64,
+   "sha256": "a354a6cd3efd7e95413aa80a86b397f5cfc6e100321bb9727baf51e402ce6117",
+   "soft": 64,
+   "velocity": 64
+  },
+  {
+   "backend": "sse2",
+   "frames": 1552320,
+   "hz": 88200,
+   "peak": 0.12349045276641846,
+   "pedal": 127,
+   "sha256": "0480c1da561a19bbf016ad3f256499cb6a530417caa529a0fbab82700795342b",
+   "soft": 0,
+   "velocity": 76
+  },
+  {
+   "backend": "sse2",
+   "frames": 1552320,
+   "hz": 88200,
+   "peak": 0.615902841091156,
+   "pedal": 0,
+   "sha256": "d6982e02fbc8887bf180fcb3f5199ded0e7fb6dbcfa3907609d7f2df5535ddf6",
+   "soft": 0,
+   "velocity": 111
+  },
+  {
+   "backend": "sse2",
+   "frames": 1552320,
+   "hz": 88200,
+   "peak": 0.5191522836685181,
+   "pedal": 0,
+   "sha256": "5fc58847cc2d6ea931c22437517bd0bfe863610f9fec9dad47126d2ffc9de238",
+   "soft": 127,
+   "velocity": 127
+  },
+  {
+   "backend": "sse2",
+   "frames": 1689600,
+   "hz": 96000,
+   "peak": 0.8410640954971313,
+   "pedal": 0,
+   "sha256": "b0c9ca707bab90640d80576f30c8c608675860dc3e5c5933c84b16731cba2f9f",
+   "soft": 0,
+   "velocity": 1
+  },
+  {
+   "backend": "sse2",
+   "frames": 1689600,
+   "hz": 96000,
+   "peak": 0.7049447298049927,
+   "pedal": 127,
+   "sha256": "ce47f545d9ea080ab0cc94c8082473742afc2b8b6ab77babe20a90c5569634bb",
+   "soft": 0,
+   "velocity": 12
+  },
+  {
+   "backend": "sse2",
+   "frames": 1689600,
+   "hz": 96000,
+   "peak": 0.15127494931221008,
+   "pedal": 127,
+   "sha256": "258685fdc1a7f7e340a04f5c15c1d030d53acde49ac3c5503a5a6fbaf7984400",
+   "soft": 127,
+   "velocity": 32
+  },
+  {
+   "backend": "sse2",
+   "frames": 1689600,
+   "hz": 96000,
+   "peak": 0.06667954474687576,
+   "pedal": 64,
+   "sha256": "90c1f8fd4e7a75e1d3e6386a85189793e6aeb08f4ff7be0469efcf6f8e937066",
+   "soft": 64,
+   "velocity": 64
+  },
+  {
+   "backend": "sse2",
+   "frames": 1689600,
+   "hz": 96000,
+   "peak": 0.12336353212594986,
+   "pedal": 127,
+   "sha256": "1f6fa67a974f1761a7d074028b1ecb5bb58c684b7a00c518bfe9435ffd7b106f",
+   "soft": 0,
+   "velocity": 76
+  },
+  {
+   "backend": "sse2",
+   "frames": 1689600,
+   "hz": 96000,
+   "peak": 0.6149396300315857,
+   "pedal": 0,
+   "sha256": "713bd35cfe13ecc9d9b83243e08f16d95c22938e7fd5ebf8b1209d22e06b208f",
+   "soft": 0,
+   "velocity": 111
+  },
+  {
+   "backend": "sse2",
+   "frames": 1689600,
+   "hz": 96000,
+   "peak": 0.5182713866233826,
+   "pedal": 0,
+   "sha256": "64913b581590ae25e41552541e59e57f3fcb365f5730f0793fe5ba4b66fb226c",
+   "soft": 127,
+   "velocity": 127
+  },
+  {
+   "backend": "avx2",
+   "frames": 776160,
+   "hz": 44100,
+   "peak": 0.8461912274360657,
+   "pedal": 0,
+   "sha256": "a616c32d2e3e02b153474803fd6bba20255a1fc2b0eee0092c55ba60deded06f",
+   "soft": 0,
+   "velocity": 1
+  },
+  {
+   "backend": "avx2",
+   "frames": 776160,
+   "hz": 44100,
+   "peak": 0.7004381418228149,
+   "pedal": 127,
+   "sha256": "feddbf9b933b49cc3e330e42b6d7c755c2eff1429e4cf4571f169f1bc8de17ec",
+   "soft": 0,
+   "velocity": 12
+  },
+  {
+   "backend": "avx2",
+   "frames": 776160,
+   "hz": 44100,
+   "peak": 0.15995217859745026,
+   "pedal": 127,
+   "sha256": "f74091d98fadc9cb1a9d8a70134a0e3f2954bd42fca0397f6547f2700366bd72",
+   "soft": 127,
+   "velocity": 32
+  },
+  {
+   "backend": "avx2",
+   "frames": 776160,
+   "hz": 44100,
+   "peak": 0.07614713162183762,
+   "pedal": 64,
+   "sha256": "c503a4ab5ee8d88c4ea22416f0bb6126268dd84dd99f1213c0c4c3461c55237e",
+   "soft": 64,
+   "velocity": 64
+  },
+  {
+   "backend": "avx2",
+   "frames": 776160,
+   "hz": 44100,
+   "peak": 0.12428519129753113,
+   "pedal": 127,
+   "sha256": "73e218a819ebf483b26a82a215800cd3082321dc034e8a956e566e76e3a712d8",
+   "soft": 0,
+   "velocity": 76
+  },
+  {
+   "backend": "avx2",
+   "frames": 776160,
+   "hz": 44100,
+   "peak": 0.6140537858009338,
+   "pedal": 0,
+   "sha256": "1e3071677d1e2306adaac5f8f9f76a9e321f07a6db13ead3db9ad6e1f98a203e",
+   "soft": 0,
+   "velocity": 111
+  },
+  {
+   "backend": "avx2",
+   "frames": 776160,
+   "hz": 44100,
+   "peak": 0.534063458442688,
+   "pedal": 0,
+   "sha256": "8729099d4b89b5cc1dc7390d2f9282a3c048ad4c036b7756a444b8b0eb8949ab",
+   "soft": 127,
+   "velocity": 127
+  },
+  {
+   "backend": "avx2",
+   "frames": 844800,
+   "hz": 48000,
+   "peak": 0.8459011912345886,
+   "pedal": 0,
+   "sha256": "cb9bfc741c4ba4e66a77a0d819ac4fec6d76826aa31159c016b6aaef6a388c95",
+   "soft": 0,
+   "velocity": 1
+  },
+  {
+   "backend": "avx2",
+   "frames": 844800,
+   "hz": 48000,
+   "peak": 0.7055100798606873,
+   "pedal": 127,
+   "sha256": "9c47bd461c37a321cbd679c4eb3ef23b0a76f1b10482ee5986228a8f9120f44d",
+   "soft": 0,
+   "velocity": 12
+  },
+  {
+   "backend": "avx2",
+   "frames": 844800,
+   "hz": 48000,
+   "peak": 0.15644431114196777,
+   "pedal": 127,
+   "sha256": "d644aac49c3319f9f199c1e794449a5dbb9bdb35e2d3e07f503aa215c2826d0c",
+   "soft": 127,
+   "velocity": 32
+  },
+  {
+   "backend": "avx2",
+   "frames": 844800,
+   "hz": 48000,
+   "peak": 0.0758938267827034,
+   "pedal": 64,
+   "sha256": "fd7b0ecd6ce571917aa469f7c83a41b4266e115fe8229bc29332c91ae8f6ab59",
+   "soft": 64,
+   "velocity": 64
+  },
+  {
+   "backend": "avx2",
+   "frames": 844800,
+   "hz": 48000,
+   "peak": 0.12339752912521362,
+   "pedal": 127,
+   "sha256": "c7fa5bf8d736195817f85ac8b3da2d5188886495b35170705fce06d264629509",
+   "soft": 0,
+   "velocity": 76
+  },
+  {
+   "backend": "avx2",
+   "frames": 844800,
+   "hz": 48000,
+   "peak": 0.6177328824996948,
+   "pedal": 0,
+   "sha256": "55a699fe537271a3bdbf0178232f5bb9a3a8b253fc7ae4b3b765343f3374b442",
+   "soft": 0,
+   "velocity": 111
+  },
+  {
+   "backend": "avx2",
+   "frames": 844800,
+   "hz": 48000,
+   "peak": 0.5355599522590637,
+   "pedal": 0,
+   "sha256": "51e66703dab2eaa6151a8d03bef9083261b03eeb2b0c9a21d6ada03094b6f183",
+   "soft": 127,
+   "velocity": 127
+  },
+  {
+   "backend": "avx2",
+   "frames": 1552320,
+   "hz": 88200,
+   "peak": 0.8419265151023865,
+   "pedal": 0,
+   "sha256": "74f3c15626915817606987ab4fa37ce40db55fc76b4cc2bb107e7501e833942b",
+   "soft": 0,
+   "velocity": 1
+  },
+  {
+   "backend": "avx2",
+   "frames": 1552320,
+   "hz": 88200,
+   "peak": 0.7076871395111084,
+   "pedal": 127,
+   "sha256": "e799fecc9e4e70ee4a325b2dc89fa4d7913d854089fe3a1d44557bd36e115963",
+   "soft": 0,
+   "velocity": 12
+  },
+  {
+   "backend": "avx2",
+   "frames": 1552320,
+   "hz": 88200,
+   "peak": 0.1528504192829132,
+   "pedal": 127,
+   "sha256": "9d88693c8b087f1beffd76eea1c0638c0d94be59c7b03348ea068d5dd7a08493",
+   "soft": 127,
+   "velocity": 32
+  },
+  {
+   "backend": "avx2",
+   "frames": 1552320,
+   "hz": 88200,
+   "peak": 0.06406115740537643,
+   "pedal": 64,
+   "sha256": "95741af1e4a905cf604f34f4e53a4a3f8178da1b4ddd5963b62c7720b3363326",
+   "soft": 64,
+   "velocity": 64
+  },
+  {
+   "backend": "avx2",
+   "frames": 1552320,
+   "hz": 88200,
+   "peak": 0.12349045276641846,
+   "pedal": 127,
+   "sha256": "348b6b8427c3f41d0cf496c75e7faf6b225215a88f56ccc38d96bbe0c5e6b1ff",
+   "soft": 0,
+   "velocity": 76
+  },
+  {
+   "backend": "avx2",
+   "frames": 1552320,
+   "hz": 88200,
+   "peak": 0.615902841091156,
+   "pedal": 0,
+   "sha256": "adb4f3f52a912fc3832aa47b65dabcbdb07977b55782a5c842182f52139e4916",
+   "soft": 0,
+   "velocity": 111
+  },
+  {
+   "backend": "avx2",
+   "frames": 1552320,
+   "hz": 88200,
+   "peak": 0.5191522836685181,
+   "pedal": 0,
+   "sha256": "d0f26c486e89e5cbea874d7e99337883f6955fe31dfa738267fa84d4ec6e4659",
+   "soft": 127,
+   "velocity": 127
+  },
+  {
+   "backend": "avx2",
+   "frames": 1689600,
+   "hz": 96000,
+   "peak": 0.8410640954971313,
+   "pedal": 0,
+   "sha256": "6cf65256be57a02574cfbe314d95a0d5f2de45a40897224974238e4318dcd858",
+   "soft": 0,
+   "velocity": 1
+  },
+  {
+   "backend": "avx2",
+   "frames": 1689600,
+   "hz": 96000,
+   "peak": 0.7049447298049927,
+   "pedal": 127,
+   "sha256": "3be9c8d08510600f160b268415bed8dd0f46dbec3e43683bc6baaef3af6ec293",
+   "soft": 0,
+   "velocity": 12
+  },
+  {
+   "backend": "avx2",
+   "frames": 1689600,
+   "hz": 96000,
+   "peak": 0.15127494931221008,
+   "pedal": 127,
+   "sha256": "e120fcf89d262ce5b770a2e733cebbf5ae2a93f2d6fbcdb6f9bdbee1107261a6",
+   "soft": 127,
+   "velocity": 32
+  },
+  {
+   "backend": "avx2",
+   "frames": 1689600,
+   "hz": 96000,
+   "peak": 0.06667954474687576,
+   "pedal": 64,
+   "sha256": "361712d106bb2888cfb09ef1572c73ba7152274a2653302e7f1137dd53fbcd86",
+   "soft": 64,
+   "velocity": 64
+  },
+  {
+   "backend": "avx2",
+   "frames": 1689600,
+   "hz": 96000,
+   "peak": 0.12336353212594986,
+   "pedal": 127,
+   "sha256": "4a5e672a83097f3b2f2d697cd455b0446352b4419fa71f1d00833bfa2d689477",
+   "soft": 0,
+   "velocity": 76
+  },
+  {
+   "backend": "avx2",
+   "frames": 1689600,
+   "hz": 96000,
+   "peak": 0.6149396300315857,
+   "pedal": 0,
+   "sha256": "421cb4a68f6d69bf9ba80040aa83dcc9df87fadba76a09ef73519c98b31454a9",
+   "soft": 0,
+   "velocity": 111
+  },
+  {
+   "backend": "avx2",
+   "frames": 1689600,
+   "hz": 96000,
+   "peak": 0.5182713866233826,
+   "pedal": 0,
+   "sha256": "a87319765fd8fcb8a1f83340a95e5615def9c534fb37397e51975d127649ed59",
+   "soft": 127,
+   "velocity": 127
+  }
+ ],
+ "version": "0.6.0"
+}

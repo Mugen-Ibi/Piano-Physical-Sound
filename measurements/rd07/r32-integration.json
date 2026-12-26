@@ -1,0 +1,99 @@
+{
+ "schema": 1,
+ "experiment": "R32-U",
+ "basis": "87ddf3e + R32 log regulation.h",
+ "snapshot": {
+  "probe": "69ce2ee8a38fffd364ed12c8d073b6ccf04be06eaae0b7c76df26cf2c9a6dfee",
+  "cli": "e7d8255618e47df4720af1567c380bfbd62203829767905bb00651c8a861a236",
+  "fixture": "d10fae2232fa369707ab80698099c30fddb89d8e161b2e88305d48ffe961c7bc",
+  "captures": 76,
+  "new_calls": 0,
+  "signal_bytes": 38180928,
+  "pairs": 9,
+  "frames": 38141103,
+  "buffer_records": "f52bec15da13cf6a1e78632a0697f9c5d5a1f3ba9341329ff9fdae5a83d1e79d",
+  "example_records": "ab7d181733b71fcf691c5e548aa5f5dc871b42c652dada5504000413794afe83"
+ },
+ "grid": {
+  "library": "5d347bae239577fa5271e5f570260153882631337d52aa5c394ebccc51e26eb0",
+  "version": "0.6.0",
+  "fixture": "241abc57864b25902ec5f280350b2919816aec97ceb39f257e5baac213071a4b",
+  "buffers": 4928,
+  "frames": 68080320,
+  "groups": 56,
+  "sweep_records": "87a41f371d2bfefa0c342c1ac3319699b69f7961c352f94148e347c85f15090a"
+ },
+ "maps": {
+  "distinct_outputs": 402,
+  "engines": [
+   "e7d8255618e47df4720af1567c380bfbd62203829767905bb00651c8a861a236",
+   "74447e6c20fea8b190fd8b48e253411b25269559b12be6fe116dd3317b1aa191"
+  ],
+  "input_reports": [
+   "cf568f53d65885535f1386ad11e78b94c8ddc0fb2db78cb8f28a55c69a530485",
+   "a7f3adf82450aaff74d1883fcaa4cbd5a311ed46d9f2ddd66fe701b77a4aae2f"
+  ],
+  "outputs": 402,
+  "payload": "Every field except top-level engine and render matched",
+  "routes": [
+   null,
+   {
+    "api": 1,
+    "backend": "avx2",
+    "encoding": "cli-pcm24-v1",
+    "parameters": {
+     "brightness": 1.0,
+     "dynamics": 1.0,
+     "gain": 1.0,
+     "plate": 1.0,
+     "resonance": 1.0,
+     "room": 1.0
+    },
+    "rate": 48000,
+    "version": "0.6.0"
+   }
+  ],
+  "split": "dev",
+  "version": 1,
+  "wav_hash_list_sha256": "235402d69f6a4d0979db823cfcbe1954f98161109ac4aad52d5a9a4df32f434d"
+ },
+ "tests": {
+  "MSVC": 24,
+  "Ubuntu": 20,
+  "Python": 239
+ },
+ "variant_library": "74447e6c20fea8b190fd8b48e253411b25269559b12be6fe116dd3317b1aa191",
+ "unchanged_from_A0": {
+  "PCM24": 0,
+  "MIDI": 9,
+  "f32": 12
+ },
+ "unchanged_sweeps_from_A06": 0,
+ "engine_lf": "4ff8a3daa0620550f1922afa204db94e23be1b84c99dd0247b4e31ecbf9196b6",
+ "regulation_lf": "b04040579bf923d627064d075a638d426661550e0cca5e1937ecdec52d88dbda",
+ "coefficients": {
+  "touch": {
+   "control": "2975ee2c1c8b7c326d64eb58995f11d29c5feeaead45298a25bf2e2ae47f470b",
+   "integrated": "2975ee2c1c8b7c326d64eb58995f11d29c5feeaead45298a25bf2e2ae47f470b",
+   "rows": 100584,
+   "changed": {}
+  },
+  "modes": {
+   "control": "5aba3a37bbe4f0c181cd22ae53f2a4ec2c64ea0523eab718aaac8d7ee09ed804",
+   "integrated": "38098ed533898c6ff19ad73e36e09e9cd0d7a54d4ad7d9b9eb3ad81422a7153c",
+   "rows": 4191,
+   "changed": {
+    "pickup": 3905,
+    "side": 3892
+   }
+  },
+  "scale": {
+   "control": "3372acf2a20028506886411f5c180aac903a80979b17383341cda23bee750d71",
+   "integrated": "837b0b5699ee64c7162689330613b053b4675458d2a577084ab65011e47e59f0",
+   "rows": 88,
+   "changed": {
+    "trim": 84
+   }
+  }
+ }
+}
