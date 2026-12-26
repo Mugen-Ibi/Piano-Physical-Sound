@@ -19,6 +19,46 @@ void advance(Strings &s, int frames) {
     for (int j = 0; j < frames; j += 64)
         Chunk{}.read(s, std::min(64, frames-j));
 }
+void checkContactRoot(bool wide) {
+    auto make = wide ? piano::physics::makeAVX : piano::physics::makeSSE;
+    {
+        auto bank = make(44100);
+        for (int j = 0; j < 3; ++j) {
+            bank->strike(51-21, 127, 0, 1.5f);
+            advance(*bank, 3087);
+        }
+        bank->strike(51-21, 127, 0, 1.5f);
+        Chunk{}.read(*bank, 2);
+        // Sample 1 of blow four. Project the observed 48% bridge
+        // contribution back to N. Independent bisection gave 203.148 N.
+        // Bisection away from a converged float used to give 251.977 N.
+        const double force = bank->bridge.contact[1] / .48;
+        if (!std::isfinite(force) || std::abs(force - 203.148) > 1.)
+            throw std::runtime_error("contact force left the root on a hard restrike");
+    }
+    {
+        // Deliberately beyond playable rates to exercise the unilateral cap.
+        auto bank = make(96000);
+        for (int j = 0; j < 128; ++j) {
+            bank->strike(37-21, 127, 0, 1.5f);
+            advance(*bank, 32);
+        }
+        bank->strike(37-21, 127, 0, 1.5f);
+        const double projection = 1. - .52 * piano::physics::ease(5.f / 13.f);
+        double peak = 0;
+        for (int block = 0; block < 2; ++block) {
+            Chunk{}.read(*bank, 64);
+            for (int i = 0; i < 64; ++i) {
+                const double force = bank->bridge.contact[i] / projection;
+                if (!std::isfinite(force) || force < 0 || force > 950.001)
+                    throw std::runtime_error("non-physical contact force");
+                peak = std::max(peak, force);
+            }
+        }
+        if (peak < 949.999)
+            throw std::runtime_error("missed contact force saturation");
+    }
+}
 void check(int rate, bool wide, int block, int delay) {
     auto make = wide ? piano::physics::makeAVX : piano::physics::makeSSE;
     auto original = make(rate), repeated = make(rate);
@@ -70,6 +110,7 @@ int main() try {
     for (bool wide : {false, true}) {
         if (wide && !IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE))
             continue;
+        checkContactRoot(wide);
         check(44100, wide, 37, 4831);
         check(48000, wide, 64, 5258);
         check(96000, wide, 29, 10516);

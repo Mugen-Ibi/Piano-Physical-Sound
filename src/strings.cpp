@@ -838,7 +838,14 @@ struct Key {
                                       (500 * power * damp / std::max(.00001f, mm) +
                                        (damp > .18f && damp < 1.9f ? hysteresis / dt : 0.f));
                 float candidate = force + residual / slope;
-                force = candidate > lo && candidate < hi ? candidate : .5f * (lo + hi);
+                // Rounding can put the correction on a bracket endpoint.
+                // Never bisect away from that solution or a saturated load.
+                if (candidate == force || hi == lo)
+                    break;
+                if (candidate >= hi && hi == 950.f)
+                    force = hi;
+                else
+                    force = candidate > lo && candidate < hi ? candidate : .5f * (lo + hi);
             }
         }
         vh -= dt * force / mass;
