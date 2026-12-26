@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.24)
+project(Audit LANGUAGES CXX)
+set(E "${CMAKE_CURRENT_SOURCE_DIR}/../dynamic/tree/engine")
+add_executable(replay replay.cpp)
+target_include_directories(replay PRIVATE "${E}" "${E}/include")
+target_compile_features(replay PRIVATE cxx_std_20)
+target_compile_options(replay PRIVATE /fp:precise /utf-8)

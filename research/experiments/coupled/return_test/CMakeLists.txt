@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.24)
+project(ReturnTrial LANGUAGES CXX)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+execute_process(COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/adapt.py" "${BASE}" "${CMAKE_BINARY_DIR}" COMMAND_ERROR_IS_FATAL ANY)
+add_executable(restrike return.cpp)
+target_include_directories(restrike PRIVATE "${CMAKE_BINARY_DIR}" "${BASE}" "${REF}/engine" "${REF}/engine/include")
+target_compile_features(restrike PRIVATE cxx_std_20)
+target_compile_options(restrike PRIVATE /W4 /utf-8 /fp:precise /permissive-)

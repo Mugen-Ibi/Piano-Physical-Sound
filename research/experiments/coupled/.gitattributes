@@ -1,0 +1,6 @@
+# Preserve original line endings only in the pinned experimental records.
+audit/** -text -whitespace
+spectrum/out/** -text -whitespace
+spectrum/verify.py -text whitespace=cr-at-eol
+return_test/** -text -whitespace
+return_test/*.gz binary

@@ -1,0 +1,1057 @@
+{
+ "base": "8997f345717f6ee310abfd6115239f7b2f2e090ea89bc567cb91748d44512cf0",
+ "differences": {
+  "A0": {
+   "absolute": {
+    "K": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "bounce": {
+     "max": 1.84078946530164e-08,
+     "median": 4.2741310490868045e-11,
+     "min": 0.0,
+     "p95": 4.149630322691774e-09
+    },
+    "contacts": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "force": {
+     "max": 3.234160246279316e-06,
+     "median": 1.1288463497294288e-09,
+     "min": 0.0,
+     "p95": 3.444897107129916e-07
+    },
+    "impulse": {
+     "max": 6.625183041064631e-10,
+     "median": 1.0989790349448525e-13,
+     "min": 0.0,
+     "p95": 8.085137958441223e-11
+    },
+    "max_cs": {
+     "max": 4.2771314945099623e-14,
+     "median": 8.736483106438066e-16,
+     "min": 0.0,
+     "p95": 1.4059728367302312e-14
+    },
+    "partials": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "speed": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "total": {
+     "max": 7.625093251251158e-07,
+     "median": 4.27118951318306e-10,
+     "min": 0.0,
+     "p95": 6.14983513558263e-08
+    },
+    "wire": {
+     "max": 7.301265942949442e-07,
+     "median": 5.059212632163579e-10,
+     "min": 0.0,
+     "p95": 6.058054070195992e-08
+    }
+   },
+   "failure_changes": 0,
+   "gate_changes": {
+    "dx": 0,
+    "felt_error": 0,
+    "hammer_error": 0,
+    "limited": 0,
+    "residual": 0,
+    "rise": 0,
+    "step": 0,
+    "wire_error": 0,
+    "work_error": 0
+   },
+   "l1": {
+    "max": 1.3399353695707085e-07,
+    "median": 1.198160731922622e-09,
+    "min": 0.0,
+    "p95": 2.594081212360468e-08
+   },
+   "peak_case": [
+    44100,
+    40,
+    127,
+    1,
+    1.5
+   ],
+   "raw_max_N": 2.5760251212147978e-05
+  },
+  "A1": {
+   "absolute": {
+    "K": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "bounce": {
+     "max": 1.8320903683033407e-08,
+     "median": 4.2321451898530427e-11,
+     "min": 0.0,
+     "p95": 4.137361941936032e-09
+    },
+    "contacts": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "force": {
+     "max": 3.18223743533963e-06,
+     "median": 1.1044676284654997e-09,
+     "min": 0.0,
+     "p95": 3.460083551232172e-07
+    },
+    "impulse": {
+     "max": 6.616169417883455e-10,
+     "median": 1.1337784010245766e-13,
+     "min": 0.0,
+     "p95": 8.107924089062454e-11
+    },
+    "max_cs": {
+     "max": 4.2771314945099623e-14,
+     "median": 8.736483106438066e-16,
+     "min": 0.0,
+     "p95": 1.4059728367302312e-14
+    },
+    "partials": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "speed": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "total": {
+     "max": 7.600155216280768e-07,
+     "median": 4.040068835031718e-10,
+     "min": 0.0,
+     "p95": 5.997558945591831e-08
+    },
+    "wire": {
+     "max": 7.277855404164146e-07,
+     "median": 4.963783481470863e-10,
+     "min": 0.0,
+     "p95": 5.894017573657146e-08
+    }
+   },
+   "failure_changes": 0,
+   "gate_changes": {
+    "dx": 0,
+    "felt_error": 0,
+    "hammer_error": 0,
+    "limited": 0,
+    "residual": 0,
+    "rise": 0,
+    "step": 0,
+    "wire_error": 0,
+    "work_error": 0
+   },
+   "l1": {
+    "max": 1.3246533302868176e-07,
+    "median": 1.177632794671426e-09,
+    "min": 0.0,
+    "p95": 2.5735548690188913e-08
+   },
+   "peak_case": [
+    44100,
+    40,
+    127,
+    1,
+    1.5
+   ],
+   "raw_max_N": 2.5320393476135905e-05
+  },
+  "A2": {
+   "absolute": {
+    "K": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "bounce": {
+     "max": 1.826275686234169e-08,
+     "median": 4.50650072814085e-11,
+     "min": 0.0,
+     "p95": 4.062158653894697e-09
+    },
+    "contacts": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "force": {
+     "max": 2.7358994216797328e-06,
+     "median": 1.1366349250696572e-09,
+     "min": 0.0,
+     "p95": 3.3580880192118817e-07
+    },
+    "impulse": {
+     "max": 6.486810394390474e-10,
+     "median": 1.1226870128000499e-13,
+     "min": 0.0,
+     "p95": 7.812149070002272e-11
+    },
+    "max_cs": {
+     "max": 4.2771314945099623e-14,
+     "median": 8.736483106438066e-16,
+     "min": 0.0,
+     "p95": 1.4059728367302312e-14
+    },
+    "partials": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "speed": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "total": {
+     "max": 7.696958710390334e-07,
+     "median": 3.917844937362247e-10,
+     "min": 0.0,
+     "p95": 6.225451583130589e-08
+    },
+    "wire": {
+     "max": 7.375756920779963e-07,
+     "median": 4.898235679909324e-10,
+     "min": 0.0,
+     "p95": 5.954720030953981e-08
+    }
+   },
+   "failure_changes": 0,
+   "gate_changes": {
+    "dx": 0,
+    "felt_error": 0,
+    "hammer_error": 0,
+    "limited": 0,
+    "residual": 0,
+    "rise": 0,
+    "step": 0,
+    "wire_error": 0,
+    "work_error": 0
+   },
+   "l1": {
+    "max": 1.5347131573984176e-07,
+    "median": 1.2640160285292737e-09,
+    "min": 0.0,
+    "p95": 2.891496220204737e-08
+   },
+   "peak_case": [
+    44100,
+    26,
+    127,
+    0,
+    1.5
+   ],
+   "raw_max_N": 2.6084120790415e-05
+  },
+  "A3": {
+   "absolute": {
+    "K": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "bounce": {
+     "max": 1.8269055379604993e-08,
+     "median": 4.319222757231955e-11,
+     "min": 0.0,
+     "p95": 4.05969597383482e-09
+    },
+    "contacts": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "force": {
+     "max": 2.588387687296745e-06,
+     "median": 1.0568962371948487e-09,
+     "min": 0.0,
+     "p95": 3.272653508190604e-07
+    },
+    "impulse": {
+     "max": 6.461339518981646e-10,
+     "median": 1.1185711103027518e-13,
+     "min": 0.0,
+     "p95": 7.784261360499462e-11
+    },
+    "max_cs": {
+     "max": 4.2771314945099623e-14,
+     "median": 8.736483106438066e-16,
+     "min": 0.0,
+     "p95": 1.4059728367302312e-14
+    },
+    "partials": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "speed": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "total": {
+     "max": 7.691725384395554e-07,
+     "median": 3.439029061524934e-10,
+     "min": 0.0,
+     "p95": 5.921506137096515e-08
+    },
+    "wire": {
+     "max": 7.37041085441259e-07,
+     "median": 4.5716938568141074e-10,
+     "min": 0.0,
+     "p95": 5.764012609987818e-08
+    }
+   },
+   "failure_changes": 0,
+   "gate_changes": {
+    "dx": 0,
+    "felt_error": 0,
+    "hammer_error": 0,
+    "limited": 0,
+    "residual": 0,
+    "rise": 0,
+    "step": 0,
+    "wire_error": 0,
+    "work_error": 0
+   },
+   "l1": {
+    "max": 1.4053243483360792e-07,
+    "median": 1.1991113962529484e-09,
+    "min": 0.0,
+    "p95": 2.7984237233676452e-08
+   },
+   "peak_case": [
+    44100,
+    26,
+    127,
+    0,
+    1.5
+   ],
+   "raw_max_N": 2.432341291580542e-05
+  },
+  "B0": {
+   "absolute": {
+    "K": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "bounce": {
+     "max": 2.041071123226601e-08,
+     "median": 4.1049275090188075e-11,
+     "min": 0.0,
+     "p95": 4.164319694632822e-09
+    },
+    "contacts": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "force": {
+     "max": 3.1656347800890217e-06,
+     "median": 1.16571774455565e-09,
+     "min": 0.0,
+     "p95": 3.495895789740187e-07
+    },
+    "impulse": {
+     "max": 6.752980674651354e-10,
+     "median": 1.0451253577847819e-13,
+     "min": 0.0,
+     "p95": 8.263122391188863e-11
+    },
+    "max_cs": {
+     "max": 2.9962109148720575e-14,
+     "median": 7.192096404038772e-16,
+     "min": 0.0,
+     "p95": 1.33800572719642e-14
+    },
+    "partials": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "speed": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "total": {
+     "max": 7.63973879824853e-07,
+     "median": 4.41032876885572e-10,
+     "min": 0.0,
+     "p95": 6.192195922682923e-08
+    },
+    "wire": {
+     "max": 7.28074218164787e-07,
+     "median": 5.092663755978943e-10,
+     "min": 0.0,
+     "p95": 6.063618034034263e-08
+    }
+   },
+   "failure_changes": 0,
+   "gate_changes": {
+    "dx": 0,
+    "felt_error": 0,
+    "hammer_error": 0,
+    "limited": 0,
+    "residual": 0,
+    "rise": 0,
+    "step": 0,
+    "wire_error": 0,
+    "work_error": 0
+   },
+   "l1": {
+    "max": 1.3493180642545755e-07,
+    "median": 1.2017061451307645e-09,
+    "min": 0.0,
+    "p95": 2.6452209466118437e-08
+   },
+   "peak_case": [
+    44100,
+    40,
+    127,
+    1,
+    1.5
+   ],
+   "raw_max_N": 2.6084705829987342e-05
+  },
+  "B1": {
+   "absolute": {
+    "K": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "bounce": {
+     "max": 2.031960144588396e-08,
+     "median": 4.164840694542704e-11,
+     "min": 0.0,
+     "p95": 4.210469878307417e-09
+    },
+    "contacts": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "force": {
+     "max": 3.1150345023434056e-06,
+     "median": 1.1459516946477066e-09,
+     "min": 0.0,
+     "p95": 3.4889366844481624e-07
+    },
+    "impulse": {
+     "max": 6.743813840692781e-10,
+     "median": 1.0848266729368561e-13,
+     "min": 0.0,
+     "p95": 8.205057432097965e-11
+    },
+    "max_cs": {
+     "max": 2.9962109148720575e-14,
+     "median": 7.192096404038772e-16,
+     "min": 0.0,
+     "p95": 1.33800572719642e-14
+    },
+    "partials": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "speed": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "total": {
+     "max": 7.614819284018637e-07,
+     "median": 4.2380998710456197e-10,
+     "min": 0.0,
+     "p95": 6.04689363525867e-08
+    },
+    "wire": {
+     "max": 7.257421940631836e-07,
+     "median": 5.046040807421548e-10,
+     "min": 0.0,
+     "p95": 5.896675315669726e-08
+    }
+   },
+   "failure_changes": 0,
+   "gate_changes": {
+    "dx": 0,
+    "felt_error": 0,
+    "hammer_error": 0,
+    "limited": 0,
+    "residual": 0,
+    "rise": 0,
+    "step": 0,
+    "wire_error": 0,
+    "work_error": 0
+   },
+   "l1": {
+    "max": 1.3340239935775263e-07,
+    "median": 1.1885688144227882e-09,
+    "min": 0.0,
+    "p95": 2.6119293428216747e-08
+   },
+   "peak_case": [
+    44100,
+    40,
+    127,
+    1,
+    1.5
+   ],
+   "raw_max_N": 2.5636323023547902e-05
+  },
+  "B2": {
+   "absolute": {
+    "K": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "bounce": {
+     "max": 2.026894629914011e-08,
+     "median": 4.514094653629286e-11,
+     "min": 0.0,
+     "p95": 4.1689110052978144e-09
+    },
+    "contacts": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "force": {
+     "max": 2.684444829981203e-06,
+     "median": 1.1408496924936173e-09,
+     "min": 0.0,
+     "p95": 3.325752743421616e-07
+    },
+    "impulse": {
+     "max": 6.555089804294312e-10,
+     "median": 1.1072962208605319e-13,
+     "min": 0.0,
+     "p95": 7.934195123820969e-11
+    },
+    "max_cs": {
+     "max": 2.9962109148720575e-14,
+     "median": 7.192096404038772e-16,
+     "min": 0.0,
+     "p95": 1.33800572719642e-14
+    },
+    "partials": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "speed": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "total": {
+     "max": 7.711569167678789e-07,
+     "median": 3.968259054687451e-10,
+     "min": 0.0,
+     "p95": 6.275531947430579e-08
+    },
+    "wire": {
+     "max": 7.355146666443435e-07,
+     "median": 4.953496848814076e-10,
+     "min": 0.0,
+     "p95": 5.990675323863655e-08
+    }
+   },
+   "failure_changes": 0,
+   "gate_changes": {
+    "dx": 0,
+    "felt_error": 0,
+    "hammer_error": 0,
+    "limited": 0,
+    "residual": 0,
+    "rise": 0,
+    "step": 0,
+    "wire_error": 0,
+    "work_error": 0
+   },
+   "l1": {
+    "max": 1.5527198781148323e-07,
+    "median": 1.2786102332447597e-09,
+    "min": 0.0,
+    "p95": 2.9331780518963677e-08
+   },
+   "peak_case": [
+    44100,
+    26,
+    127,
+    0,
+    1.5
+   ],
+   "raw_max_N": 2.6384947943824955e-05
+  },
+  "B3": {
+   "absolute": {
+    "K": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "bounce": {
+     "max": 2.0274742440484772e-08,
+     "median": 4.3645087544064154e-11,
+     "min": 0.0,
+     "p95": 4.125193886483902e-09
+    },
+    "contacts": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "force": {
+     "max": 2.49976706356847e-06,
+     "median": 1.0748922030234809e-09,
+     "min": 0.0,
+     "p95": 3.3242288779433643e-07
+    },
+    "impulse": {
+     "max": 6.529966706247947e-10,
+     "median": 1.0873821374574044e-13,
+     "min": 0.0,
+     "p95": 7.90281907622758e-11
+    },
+    "max_cs": {
+     "max": 2.9962109148720575e-14,
+     "median": 7.192096404038772e-16,
+     "min": 0.0,
+     "p95": 1.33800572719642e-14
+    },
+    "partials": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "speed": {
+     "max": 0.0,
+     "median": 0.0,
+     "min": 0.0,
+     "p95": 0.0
+    },
+    "total": {
+     "max": 7.706356992542851e-07,
+     "median": 3.5519470698019973e-10,
+     "min": 0.0,
+     "p95": 5.963015126675408e-08
+    },
+    "wire": {
+     "max": 7.349830295766413e-07,
+     "median": 4.5964498873729553e-10,
+     "min": 0.0,
+     "p95": 5.777564432152263e-08
+    }
+   },
+   "failure_changes": 0,
+   "gate_changes": {
+    "dx": 0,
+    "felt_error": 0,
+    "hammer_error": 0,
+    "limited": 0,
+    "residual": 0,
+    "rise": 0,
+    "step": 0,
+    "wire_error": 0,
+    "work_error": 0
+   },
+   "l1": {
+    "max": 1.4211225503739097e-07,
+    "median": 1.2217708801163076e-09,
+    "min": 0.0,
+    "p95": 2.8169490493878673e-08
+   },
+   "peak_case": [
+    44100,
+    26,
+    127,
+    0,
+    1.5
+   ],
+   "raw_max_N": 2.4606797730086782e-05
+  }
+ },
+ "id": "R38a-repeat",
+ "other": {
+  "build": {
+   "code": {
+    "CMakeLists.txt": "ab8f66e9dff5b0d2c402b7b059e1770e904ed10ec873e0eac03d0426279ddd70",
+    "check.cpp": "10601be345427179868cb71c373672e9d48ba6d3a20ae562373f1b473f8eef01",
+    "coupled-plan.md": "5a882ddb722869c7c79f118e25d013b688a569bd522be189720de2b2452957cb",
+    "course.h": "4ec0d2a267d226bb936a170d54c1c01bf2814fd1b0d3ab13f6f28c18f0cb2ca9",
+    "felt.h": "24a3a901ae77f12f6cc34c42c3e10a0f6af8241a228d4371aec08cd31f90f88f",
+    "hammer.h": "6a627831b72fef397377883656d55f39ae2077a016118d7ac84bcc1290832c74",
+    "probe.cpp": "6344ff962a83c7378a7799f9325e0724e4e09c5624d79f194d6354f4de9c9a89",
+    "solve.h": "2af33dc84398b1604592e3e5b83ad686fa813f3504ecf7556552c0e077598a3f",
+    "trial.py": "bd4980a15062528b95f00ab24f687f47a20795154c5262f7f612ebc71a1b11cc"
+   },
+   "commands": [
+    [
+     "cmake",
+     "-S",
+     "/mnt/d/Work/Experiments/Piano-Physical-Sound/research/experiments/coupled",
+     "-B",
+     "build",
+     "-DCMAKE_BUILD_TYPE=Release",
+     "-DREF=/mnt/d/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r38/gnu/tree"
+    ],
+    [
+     "cmake",
+     "--build",
+     "build",
+     "--config",
+     "Release"
+    ],
+    [
+     "ctest",
+     "--test-dir",
+     "build",
+     "-C",
+     "Release",
+     "--output-on-failure",
+     "--no-tests=error"
+    ]
+   ],
+   "elapsed": 29.440629484999995,
+   "environment": {
+    "arch": "x86_64",
+    "cpu": "",
+    "libraries": {
+     "numpy": null,
+     "scipy": null,
+     "soundfile": null
+    },
+    "logical_cpus": 16,
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+    "threads": {
+     "MKL_NUM_THREADS": null,
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1"
+    }
+   },
+   "executable": {
+    "binary_subdirectory": ".",
+    "bytes": 132360,
+    "cache_sha256": "7a60ee73b2f0764d8b2abec95ed7c5b9d1119b4a81038e003e4f1cc8beb208b1",
+    "file": "coupled",
+    "observed_cmake": {
+     "CMAKE_BUILD_TYPE": "Release",
+     "CMAKE_CXX_COMPILER_ID": "GNU",
+     "CMAKE_CXX_COMPILER_VERSION": "15.2.0",
+     "CMAKE_CXX_FLAGS": "--sysroot=/mnt/d/Work/Experiments/Piano-Physical-Sound/artifacts/architecture/ubuntu/root",
+     "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+     "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O2 -g -DNDEBUG",
+     "CMAKE_GENERATOR": "Ninja",
+     "CMAKE_GENERATOR_PLATFORM": "",
+     "CMAKE_GENERATOR_TOOLSET": ""
+    },
+    "sha256": "3f3a8a37dc940799502328191415405fc89c399a00bdcc7d7fc20887f6c8c15a"
+   },
+   "id": "R38a",
+   "jobs": 2,
+   "source": {
+    "archive_sha256": "594ddd88677809893e71fd96291586ff688edfe31d0afeada2debfffede27a5b",
+    "commit": "28792b5ffb145f3fac45e0058b59114240f156fc",
+    "engine_tree": "5e98c1c22fea769257dbd9036200c55bd7a2d92c"
+   }
+  },
+  "finish": {
+   "build": "ef8bbf19bdea43f3b7f101035ba46bc2dd59755bb722a79dc9443b2c948ff088",
+   "runs": [
+    {
+     "name": "A0",
+     "seconds": 5.090057186999999,
+     "sha256": {
+      "A0.csv": "e46d41a7f93d331707647eea672cd9a94bd54cef6381cbce79b2f3303a857cd2",
+      "A0.f64": "3db3311a3d48b6c686f6100748271ef4c0b1cf49a3d54bddcb141f1a033f4219"
+     },
+     "started": "2026-12-26T23:40:40+00:00"
+    },
+    {
+     "name": "A1",
+     "seconds": 5.090696469000001,
+     "sha256": {
+      "A1.csv": "6bac4ba541b232c055636e26aaba025fa9495791813314f26ef155ae24cc8adb",
+      "A1.f64": "1bb1d9ac35ff1750fb8ef99e9cc58ba9244b7e7d636c3481729e48656340d1b1"
+     },
+     "started": "2026-12-26T23:40:40+00:00"
+    },
+    {
+     "name": "A2",
+     "seconds": 5.490671340000006,
+     "sha256": {
+      "A2.csv": "93521d4c87e1ec11bf982619b1055e4fee10d3ba01aa1031ce983152a66b285c",
+      "A2.f64": "956e25865b805ef2289d40a81b39596e7369c0638c9711d327c50600236f7a71"
+     },
+     "started": "2026-12-26T23:40:46+00:00"
+    },
+    {
+     "name": "A3",
+     "seconds": 5.468836234999998,
+     "sha256": {
+      "A3.csv": "b275c2be6d57023aa52490b6909bfba75bbdfc361d9af860d01a700d2e917e1a",
+      "A3.f64": "3fa7b7fa8b0a7c1a993c9f8507b85323bec223987e5853570154628f9b200821"
+     },
+     "started": "2026-12-26T23:40:46+00:00"
+    },
+    {
+     "name": "B0",
+     "seconds": 5.139993400999998,
+     "sha256": {
+      "B0.csv": "e80994ae0c2d63b2f357b5b95fdb591c6b89e77acabd5ae50706615b5a9015fc",
+      "B0.f64": "220b2c675fcbee91ebdd3418debf4f1c6ed27faf68edfd859e7d5b623f3b6a63"
+     },
+     "started": "2026-12-26T23:40:51+00:00"
+    },
+    {
+     "name": "B1",
+     "seconds": 5.087922261999992,
+     "sha256": {
+      "B1.csv": "9f2d2a526c657f85eeaa93ae3e6a3e3dac3aa215c5f57235deff096c75900d2e",
+      "B1.f64": "bce9b79abc6cfff458c8b85d9ad2375699902ad9c2c8da619e8b6cdf49e556ac"
+     },
+     "started": "2026-12-26T23:40:51+00:00"
+    },
+    {
+     "name": "B2",
+     "seconds": 5.1222688170000055,
+     "sha256": {
+      "B2.csv": "45d5902250f8e84c762ca65ea39de3bdf208c2e7afda890fbf28df93b2d4165a",
+      "B2.f64": "8526f732c9b87291a1612ac9efbb8d31ef3e34a6c6d9e65b9483ee3c3e8f3d09"
+     },
+     "started": "2026-12-26T23:40:57+00:00"
+    },
+    {
+     "name": "B3",
+     "seconds": 5.092307364999996,
+     "sha256": {
+      "B3.csv": "e816ade7f91014bededdbe994ed9d7f8f70b549ec4478b6da62034a7d3250897",
+      "B3.f64": "caca1d9da92ae86f0271d6039ffc3ec95bcdc0722ae347670490bb40e5795b5b"
+     },
+     "started": "2026-12-26T23:40:57+00:00"
+    }
+   ],
+   "wall": 51.230421575
+  }
+ },
+ "replica": {
+  "build": {
+   "code": {
+    "CMakeLists.txt": "ab8f66e9dff5b0d2c402b7b059e1770e904ed10ec873e0eac03d0426279ddd70",
+    "check.cpp": "10601be345427179868cb71c373672e9d48ba6d3a20ae562373f1b473f8eef01",
+    "coupled-plan.md": "5a882ddb722869c7c79f118e25d013b688a569bd522be189720de2b2452957cb",
+    "course.h": "4ec0d2a267d226bb936a170d54c1c01bf2814fd1b0d3ab13f6f28c18f0cb2ca9",
+    "felt.h": "24a3a901ae77f12f6cc34c42c3e10a0f6af8241a228d4371aec08cd31f90f88f",
+    "hammer.h": "6a627831b72fef397377883656d55f39ae2077a016118d7ac84bcc1290832c74",
+    "probe.cpp": "6344ff962a83c7378a7799f9325e0724e4e09c5624d79f194d6354f4de9c9a89",
+    "solve.h": "2af33dc84398b1604592e3e5b83ad686fa813f3504ecf7556552c0e077598a3f",
+    "trial.py": "bd4980a15062528b95f00ab24f687f47a20795154c5262f7f612ebc71a1b11cc"
+   },
+   "commands": [
+    [
+     "cmake",
+     "-S",
+     "D:\\Work\\Experiments\\Piano-Physical-Sound\\research\\experiments\\coupled",
+     "-B",
+     "build",
+     "-DCMAKE_BUILD_TYPE=Release",
+     "-DREF=D:\\Work\\Experiments\\Piano-Physical-Sound\\artifacts\\rd07\\r38\\replica\\tree",
+     "-A",
+     "x64"
+    ],
+    [
+     "cmake",
+     "--build",
+     "build",
+     "--config",
+     "Release"
+    ],
+    [
+     "ctest",
+     "--test-dir",
+     "build",
+     "-C",
+     "Release",
+     "--output-on-failure",
+     "--no-tests=error"
+    ]
+   ],
+   "elapsed": 11.424787700001616,
+   "environment": {
+    "arch": "AMD64",
+    "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "libraries": {
+     "numpy": "2.4.6",
+     "scipy": "1.17.1",
+     "soundfile": "0.14.0"
+    },
+    "logical_cpus": 16,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+    "threads": {
+     "MKL_NUM_THREADS": null,
+     "OMP_NUM_THREADS": "1",
+     "OPENBLAS_NUM_THREADS": "1"
+    }
+   },
+   "executable": {
+    "binary_subdirectory": "Release",
+    "bytes": 127488,
+    "cache_sha256": "c41aaa83bbd3c3a3834176dd2d4d79426d910bafcc5bc82d828fff14648f2a57",
+    "file": "coupled.exe",
+    "observed_cmake": {
+     "CMAKE_BUILD_TYPE": "Release",
+     "CMAKE_CXX_COMPILER_ID": "MSVC",
+     "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+     "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+     "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+     "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+     "CMAKE_GENERATOR": "Visual Studio 18 2026",
+     "CMAKE_GENERATOR_PLATFORM": "x64",
+     "CMAKE_GENERATOR_TOOLSET": ""
+    },
+    "sha256": "b9db8b0a37c84fadc7da1ec18474f79341a38e7e6f4085cce4d0d64113d26dcc"
+   },
+   "id": "R38a",
+   "jobs": 2,
+   "source": {
+    "archive_sha256": "594ddd88677809893e71fd96291586ff688edfe31d0afeada2debfffede27a5b",
+    "commit": "28792b5ffb145f3fac45e0058b59114240f156fc",
+    "engine_tree": "5e98c1c22fea769257dbd9036200c55bd7a2d92c"
+   }
+  },
+  "finish": {
+   "build": "0c36a6cc7f32c5f008b19953a3fa83b660fef00b4b41a1297231fb15bf8d3fc9",
+   "runs": [
+    {
+     "name": "A0",
+     "seconds": 5.033209000001079,
+     "sha256": {
+      "A0.csv": "0f931bd9cb9a351deb9f06b4702d583f1e07c83cac706e37b0ae4edf8d292c47",
+      "A0.f64": "2cf9e7e79f9560cb9fa6bbfac32c0a50c80724c3c7ea5e6864024be85757f0d0"
+     },
+     "started": "2026-12-26T23:40:18+00:00"
+    },
+    {
+     "name": "A1",
+     "seconds": 5.092355499989935,
+     "sha256": {
+      "A1.csv": "eeacbe16421cbe367f62289b223a1922e7e5a05eeaf5a5e3f923efd878eb04c5",
+      "A1.f64": "e307a76a5b8cc8f13752a2ade3c67121e87aaab3fbe54bd49c9a16f53bf070d9"
+     },
+     "started": "2026-12-26T23:40:18+00:00"
+    },
+    {
+     "name": "A2",
+     "seconds": 4.442871999999625,
+     "sha256": {
+      "A2.csv": "b36b7ad98039bf7c0695220adbbdc09bc361c2abacd183992eab6780bef56188",
+      "A2.f64": "eb7b1cfff300ab580da9f8b1c23b4cec97dc5ed31d13f41515f29f120ad79e9c"
+     },
+     "started": "2026-12-26T23:40:23+00:00"
+    },
+    {
+     "name": "A3",
+     "seconds": 4.44199779999326,
+     "sha256": {
+      "A3.csv": "69967562f4095fc84b5d20625bb36498ea19f7806e648e13d08aa4499772b481",
+      "A3.f64": "6ccb0a3bac1d52b3b5628fbce350a4232390bf3f681ad3cfc387f4aaca6594e0"
+     },
+     "started": "2026-12-26T23:40:23+00:00"
+    },
+    {
+     "name": "B0",
+     "seconds": 3.439959199997247,
+     "sha256": {
+      "B0.csv": "c5c3e63512ebf535b2cee43baf44af2fd1960ae4798756191b0f6288b1e5d5b8",
+      "B0.f64": "987eff849377d77cd0c4e13479c4d0785a81b94144933bb46a9a13890b8c591d"
+     },
+     "started": "2026-12-26T23:40:28+00:00"
+    },
+    {
+     "name": "B1",
+     "seconds": 3.4763838999933796,
+     "sha256": {
+      "B1.csv": "3cc34b1ca1088d8e22590bb945722710a0c03875fc6d3c879531447b9182d873",
+      "B1.f64": "ea3a0c623e7081fad299840ba0c800edcda05b7cd157da897f7e4cead235701b"
+     },
+     "started": "2026-12-26T23:40:28+00:00"
+    },
+    {
+     "name": "B2",
+     "seconds": 3.746984199999133,
+     "sha256": {
+      "B2.csv": "ca15febe7de22bac366a1576235f3bec9cc9b5abf05ba9ae2f440032412cd6c8",
+      "B2.f64": "812ce33381291e4a6a28701b7ccc5663cc49c27e4e5f045deda38098f6ec90cd"
+     },
+     "started": "2026-12-26T23:40:31+00:00"
+    },
+    {
+     "name": "B3",
+     "seconds": 3.8374901999923168,
+     "sha256": {
+      "B3.csv": "c8ab70c93ef598c351d68acccd9887977629c7ee25065709f21e751afbcc39fd",
+      "B3.f64": "89a90b6af12faf4085f352217d782d1f445d7867d3217de972fb217e2207f25a"
+     },
+     "started": "2026-12-26T23:40:31+00:00"
+    }
+   ],
+   "wall": 28.40755229999195
+  }
+ },
+ "result": "34e0fb29112e8ada1bc3d33f52e123f756ea5cf95ce92bd82097571f46ab7a09",
+ "same_platform_sample_match": true,
+ "script": "267652cee1cd361a533afcd8355efd910bf1f9bf3522238249719cc378340ff9"
+}

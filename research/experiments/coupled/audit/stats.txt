@@ -1,0 +1,40 @@
+A0 927 ticks 1430556 max_abs {'Ferr': 1.0546e-10, 'analytic_err': 5.6723e-15, 'wire_error': 0.0, 'hammer_error': 5.3877e-16, 'felt_error': 0.0030897, 'step': 0.0030845, 'rise': 0.0030845, 'wire_delta': 1.3556e-13, 'total_delta': 1.3556e-13, 'felt_work_delta': 1.2386e-14, 'end_delta': 3.4694e-16, 'peak_delta': 9.3241e-18, 'mem_delta': 0.0}
+felt_error trials 724 ticks 1501 mismatch 0 max_diff 3.5128150388530344e-17
+step trials 668 ticks 1341 mismatch 0 max_diff 2.149312222339897e-16
+rise trials 684 ticks 4718 mismatch 0 max_diff 2.936019483090746e-16
+worst_felt 0.0 ['44100', '108', '32', '0', '1.5']
+A1 792 ticks 1281786 max_abs {'Ferr': 2.4256e-08, 'analytic_err': 7.6198e-15, 'wire_error': 0.0, 'hammer_error': 5.433e-16, 'felt_error': 1.0024e-14, 'step': 0.0, 'rise': 0.0, 'wire_delta': 1.3134e-13, 'total_delta': 1.3134e-13, 'felt_work_delta': 9.8671e-15, 'end_delta': 3.6082e-16, 'peak_delta': 1.1276e-17, 'mem_delta': 0.0}
+felt_error trials 0 ticks 0 mismatch 0 max_diff 6.27617736193837e-25
+step trials 0 ticks 0 mismatch 0 max_diff 0.0
+rise trials 0 ticks 0 mismatch 0 max_diff 0.0
+worst_felt 108.0 ['44100', '56', '127', '0', '1']
+A2 792 ticks 1281786 max_abs {'Ferr': 2.0446e-09, 'analytic_err': 6.2689e-15, 'wire_error': 0.0, 'hammer_error': 5.2764e-16, 'felt_error': 0.0, 'step': 0.0, 'rise': 0.0, 'wire_delta': 1.3356e-13, 'total_delta': 1.3345e-13, 'felt_work_delta': 9.763e-15, 'end_delta': 3.4001e-16, 'peak_delta': 1.0734e-17, 'mem_delta': 7.7545e-61}
+felt_error trials 0 ticks 0 mismatch 0 max_diff 0.0
+step trials 0 ticks 0 mismatch 0 max_diff 0.0
+rise trials 0 ticks 0 mismatch 0 max_diff 0.0
+worst_felt -1.0 ['44100', '21', '1', '0', '1']
+A3 792 ticks 1281786 max_abs {'Ferr': 8.9721e-09, 'analytic_err': 6.5065e-15, 'wire_error': 0.0, 'hammer_error': 5.3009e-16, 'felt_error': 0.0, 'step': 0.0, 'rise': 0.0, 'wire_delta': 1.3034e-13, 'total_delta': 1.3034e-13, 'felt_work_delta': 1.0388e-14, 'end_delta': 3.6082e-16, 'peak_delta': 8.9989e-18, 'mem_delta': 8.4867e-64}
+felt_error trials 0 ticks 0 mismatch 0 max_diff 0.0
+step trials 0 ticks 0 mismatch 0 max_diff 0.0
+rise trials 0 ticks 0 mismatch 0 max_diff 0.0
+worst_felt -1.0 ['44100', '21', '1', '0', '1']
+B0 927 ticks 1430556 max_abs {'Ferr': 1.03e-10, 'analytic_err': 5.564e-15, 'wire_error': 0.0, 'hammer_error': 5.1709e-16, 'felt_error': 0.0030898, 'step': 0.0030861, 'rise': 0.0030861, 'wire_delta': 1.2956e-13, 'total_delta': 1.2956e-13, 'felt_work_delta': 1.9089e-14, 'end_delta': 3.3307e-16, 'peak_delta': 1.1384e-17, 'mem_delta': 0.0}
+felt_error trials 724 ticks 1500 mismatch 0 max_diff 3.447762908503904e-17
+step trials 667 ticks 1349 mismatch 0 max_diff 2.1394019368570216e-16
+rise trials 684 ticks 4653 mismatch 0 max_diff 2.9175880461584924e-16
+worst_felt 0.0 ['44100', '108', '32', '0', '1.5']
+B1 792 ticks 1281786 max_abs {'Ferr': 2.9773e-08, 'analytic_err': 6.348e-15, 'wire_error': 0.0, 'hammer_error': 5.5051e-16, 'felt_error': 1.455e-17, 'step': 0.0, 'rise': 0.0, 'wire_delta': 1.289e-13, 'total_delta': 1.2901e-13, 'felt_work_delta': 1.9353e-14, 'end_delta': 3.4694e-16, 'peak_delta': 1.6046e-17, 'mem_delta': 0.0}
+felt_error trials 0 ticks 0 mismatch 0 max_diff 2.6881218043335376e-26
+step trials 0 ticks 0 mismatch 0 max_diff 0.0
+rise trials 0 ticks 0 mismatch 0 max_diff 0.0
+worst_felt 424.0 ['192000', '45', '127', '0', '1']
+B2 792 ticks 1281786 max_abs {'Ferr': 2.7779e-09, 'analytic_err': 5.8475e-15, 'wire_error': 0.0, 'hammer_error': 5.3473e-16, 'felt_error': 0.0, 'step': 0.0, 'rise': 0.0, 'wire_delta': 1.3134e-13, 'total_delta': 1.3134e-13, 'felt_work_delta': 2.0289e-14, 'end_delta': 3.2613e-16, 'peak_delta': 1.6588e-17, 'mem_delta': 1.4974e-60}
+felt_error trials 0 ticks 0 mismatch 0 max_diff 0.0
+step trials 0 ticks 0 mismatch 0 max_diff 0.0
+rise trials 0 ticks 0 mismatch 0 max_diff 0.0
+worst_felt -1.0 ['44100', '21', '1', '0', '1']
+B3 792 ticks 1281786 max_abs {'Ferr': 3.3968e-09, 'analytic_err': 5.9274e-15, 'wire_error': 0.0, 'hammer_error': 5.354e-16, 'felt_error': 0.0, 'step': 0.0, 'rise': 0.0, 'wire_delta': 1.3256e-13, 'total_delta': 1.3256e-13, 'felt_work_delta': 2.3148e-14, 'end_delta': 3.747e-16, 'peak_delta': 1.3119e-17, 'mem_delta': 7.2582e-64}
+felt_error trials 0 ticks 0 mismatch 0 max_diff 0.0
+step trials 0 ticks 0 mismatch 0 max_diff 0.0
+rise trials 0 ticks 0 mismatch 0 max_diff 0.0
+worst_felt -1.0 ['44100', '21', '1', '0', '1']
