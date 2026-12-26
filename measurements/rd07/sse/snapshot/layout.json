@@ -1,0 +1,26 @@
+{
+ "base": {
+  "n": 5757,
+  "first": "0x140013096",
+  "last": "0x140069de6",
+  "same_position": 5757,
+  "same_mod64": 5757,
+  "mnemonic_sha": "18b4d15cc4d1c14cea18be76f1bd68bd06c4f1d448cbd2c606b1ee0309b805b8"
+ },
+ "lean": {
+  "n": 5757,
+  "first": "0x140013096",
+  "last": "0x14006ffc6",
+  "same_position": 134,
+  "same_mod64": 134,
+  "mnemonic_sha": "18b4d15cc4d1c14cea18be76f1bd68bd06c4f1d448cbd2c606b1ee0309b805b8"
+ },
+ "shared": {
+  "n": 5757,
+  "first": "0x140013096",
+  "last": "0x140079876",
+  "same_position": 134,
+  "same_mod64": 134,
+  "mnemonic_sha": "18b4d15cc4d1c14cea18be76f1bd68bd06c4f1d448cbd2c606b1ee0309b805b8"
+ }
+}

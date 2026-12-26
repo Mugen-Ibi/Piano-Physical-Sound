@@ -1,0 +1,64 @@
+verified (64, 32, 0)
+verified (64, 32, 0)
+verified (64, 64, 0)
+verified (64, 64, 0)
+verified (64, 192, 0)
+verified (64, 192, 0)
+verified (88, 32, 0)
+verified (88, 32, 0)
+verified (88, 64, 0)
+verified (88, 64, 0)
+verified (88, 192, 0)
+verified (88, 192, 0)
+verified (64, 32, 1)
+verified (64, 32, 1)
+verified (64, 64, 1)
+verified (64, 64, 1)
+verified (64, 192, 1)
+verified (64, 192, 1)
+verified (88, 32, 1)
+verified (88, 32, 1)
+verified (88, 64, 1)
+verified (88, 64, 1)
+verified (88, 192, 1)
+verified (88, 192, 1)
+verified (64, 32, 2)
+verified (64, 32, 2)
+verified (64, 64, 2)
+verified (64, 64, 2)
+verified (64, 192, 2)
+verified (64, 192, 2)
+verified (88, 32, 2)
+verified (88, 32, 2)
+verified (88, 64, 2)
+verified (88, 64, 2)
+verified (88, 192, 2)
+verified (88, 192, 2)
+edge 44100 edges 19267 6279
+edge 44100 edges 19267 6279
+edge 44100 sse_edges 19267 6279
+edge 44100 sse_edges 19267 6279
+edge 48000 edges 19991 5867
+edge 48000 edges 19991 5867
+edge 48000 sse_edges 19991 5867
+edge 48000 sse_edges 19991 5867
+edge 96000 edges 33366 8542
+edge 96000 edges 33366 8542
+edge 96000 sse_edges 33366 8542
+edge 96000 sse_edges 33366 8542
+('state', 44100, 0) ok
+('state', 44100, 1) ok
+('state', 48000, 1) ok
+('state', 48000, 0) ok
+('state', 50003, 0) ok
+('state', 50003, 1) ok
+('state', 96000, 0) ok
+('state', 96000, 1) ok
+('sse_state', 44100, 1) ok
+('sse_state', 44100, 0) ok
+('sse_state', 48000, 0) ok
+('sse_state', 48000, 1) ok
+('sse_state', 50003, 1) ok
+('sse_state', 50003, 0) ok
+('sse_state', 96000, 0) ok
+('sse_state', 96000, 1) ok

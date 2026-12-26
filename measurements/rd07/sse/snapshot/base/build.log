@@ -1,0 +1,61 @@
+-- Building for: Visual Studio 18 2026
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- The C compiler identification is MSVC 19.52.37032.0
+-- The CXX compiler identification is MSVC 19.52.37032.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (6.4s)
+-- Generating done (0.2s)
+-- Build files have been written to: D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/base/obj
+MSBuild のバージョン 18.13.2-1.26607.2+b9476667e (.NET Framework)
+
+  1>Checking Build System
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/base/tree/engine/CMakeLists.txt
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/CMakeLists.txt
+  strings.cpp
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/CMakeLists.txt
+  untimed.cpp
+  untimed.cpp
+  passive.cpp
+  コードを生成中...
+  atelier_wide.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\base\obj\core\atelier_wide.dir\Release\atelier_wide.lib
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/CMakeLists.txt
+  state.cpp
+  first_sse_record.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\base\obj\Release\first_sse_record.exe
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/base/tree/engine/CMakeLists.txt
+  first_record.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\base\obj\Release\first_record.exe
+  piano.cpp
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/CMakeLists.txt
+  state.cpp
+  cpu.cpp
+  strings.cpp
+  radiation.cpp
+  sse_state.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\base\obj\Release\sse_state.exe
+  plate.cpp
+  state.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\base\obj\Release\state.exe
+  コードを生成中...
+  atelier_core.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\base\obj\core\Release\atelier_core.lib
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/CMakeLists.txt
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/CMakeLists.txt
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/CMakeLists.txt
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/CMakeLists.txt
+  full_sse.cpp
+  edges.cpp
+  edge_narrow.cpp
+  edges.cpp
+  narrow_edges.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\base\obj\Release\narrow_edges.exe
+  sse_full.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\base\obj\Release\sse_full.exe
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/CMakeLists.txt
+  first_edges.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\base\obj\Release\first_edges.exe
+  untimed.cpp
+  first_sse_edges.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\base\obj\Release\first_sse_edges.exe
+  first_full.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\base\obj\Release\first_full.exe
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/CMakeLists.txt

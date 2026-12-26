@@ -1,0 +1,33 @@
+-- Building for: Visual Studio 18 2026
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- The CXX compiler identification is MSVC 19.52.37032.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (2.8s)
+-- Generating done (0.1s)
+-- Build files have been written to: D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/bench/obj
+MSBuild のバージョン 18.13.2-1.26607.2+b9476667e (.NET Framework)
+
+  1>Checking Build System
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/bench/CMakeLists.txt
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/bench/CMakeLists.txt
+  untimed.cpp
+  capacity.cpp
+  capacity.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\bench\obj\capacity.dir\Release\capacity.lib
+  untimed.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\bench\obj\untimed.dir\Release\untimed.lib
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/bench/CMakeLists.txt
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/bench/CMakeLists.txt
+  capacity_lean.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\bench\obj\Release\capacity_lean.exe
+  capacity_shared.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\bench\obj\Release\capacity_shared.exe
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/bench/CMakeLists.txt
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/bench/CMakeLists.txt
+  untimed_base.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\bench\obj\Release\untimed_base.exe
+  capacity_base.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\bench\obj\Release\capacity_base.exe
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/bench/CMakeLists.txt
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/bench/CMakeLists.txt
+  untimed_lean.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\bench\obj\Release\untimed_lean.exe
+  untimed_shared.vcxproj -> D:\Work\Experiments\Piano-Physical-Sound\artifacts\rd07\r39\bench\obj\Release\untimed_shared.exe
+  Building Custom Rule D:/Work/Experiments/Piano-Physical-Sound/artifacts/rd07/r39/bench/CMakeLists.txt

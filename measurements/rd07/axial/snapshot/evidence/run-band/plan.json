@@ -1,0 +1,173 @@
+{
+ "count": 7,
+ "host": {
+  "arch": "AMD64",
+  "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+  "libraries": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "soundfile": "0.14.0"
+  },
+  "logical_cpus": 16,
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "threads": {
+   "MKL_NUM_THREADS": null,
+   "OMP_NUM_THREADS": null,
+   "OPENBLAS_NUM_THREADS": null
+  }
+ },
+ "jobs": [
+  {
+   "name": "low",
+   "order": [
+    "all",
+    "multi",
+    "base"
+   ]
+  },
+  {
+   "name": "low",
+   "order": [
+    "base",
+    "multi",
+    "all"
+   ]
+  },
+  {
+   "name": "low",
+   "order": [
+    "multi",
+    "base",
+    "all"
+   ]
+  },
+  {
+   "name": "low",
+   "order": [
+    "all",
+    "base",
+    "multi"
+   ]
+  },
+  {
+   "name": "low",
+   "order": [
+    "base",
+    "all",
+    "multi"
+   ]
+  },
+  {
+   "name": "low",
+   "order": [
+    "multi",
+    "all",
+    "base"
+   ]
+  },
+  {
+   "name": "high",
+   "order": [
+    "all",
+    "base",
+    "multi"
+   ]
+  },
+  {
+   "name": "high",
+   "order": [
+    "multi",
+    "base",
+    "all"
+   ]
+  },
+  {
+   "name": "high",
+   "order": [
+    "base",
+    "multi",
+    "all"
+   ]
+  },
+  {
+   "name": "high",
+   "order": [
+    "all",
+    "multi",
+    "base"
+   ]
+  },
+  {
+   "name": "high",
+   "order": [
+    "multi",
+    "all",
+    "base"
+   ]
+  },
+  {
+   "name": "high",
+   "order": [
+    "base",
+    "all",
+    "multi"
+   ]
+  },
+  {
+   "name": "middle",
+   "order": [
+    "all",
+    "base",
+    "multi"
+   ]
+  },
+  {
+   "name": "middle",
+   "order": [
+    "multi",
+    "base",
+    "all"
+   ]
+  },
+  {
+   "name": "middle",
+   "order": [
+    "base",
+    "multi",
+    "all"
+   ]
+  },
+  {
+   "name": "middle",
+   "order": [
+    "all",
+    "multi",
+    "base"
+   ]
+  },
+  {
+   "name": "middle",
+   "order": [
+    "multi",
+    "all",
+    "base"
+   ]
+  },
+  {
+   "name": "middle",
+   "order": [
+    "base",
+    "all",
+    "multi"
+   ]
+  }
+ ],
+ "power": "6fecc5ae-f350-48a5-b669-b472cb895ccf",
+ "ready": "5643b304899e43836f17b57b388786f3cd07f87d942aa242f9d0af7c14a10950",
+ "repeats": 6,
+ "seed": 3401,
+ "start": "2026-12-26T22:52:32+00:00",
+ "suite": "bands",
+ "variant": "both"
+}

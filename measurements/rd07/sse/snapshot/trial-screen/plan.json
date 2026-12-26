@@ -1,0 +1,1067 @@
+{
+ "cases": {
+  "cold": [
+   "chord",
+   96000,
+   64,
+   64,
+   96,
+   0
+  ],
+  "held": [
+   "chord",
+   96000,
+   32,
+   88,
+   3072,
+   0
+  ],
+  "moving": [
+   "moving",
+   48000,
+   64,
+   8,
+   1536,
+   0
+  ],
+  "small": [
+   "chord",
+   48000,
+   64,
+   64,
+   1536,
+   0
+  ]
+ },
+ "host": {
+  "arch": "AMD64",
+  "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+  "libraries": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "soundfile": "0.14.0"
+  },
+  "logical_cpus": 16,
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "threads": {
+   "MKL_NUM_THREADS": null,
+   "OMP_NUM_THREADS": null,
+   "OPENBLAS_NUM_THREADS": null
+  }
+ },
+ "jobs": [
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "held",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "held",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "held",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "held",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "small",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "small",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "held",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "held",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "small",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "small",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "small",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "small",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "held",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "held",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "small",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "small",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "small",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "small",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "small",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "small",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "small",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "small",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "held",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "held",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "held",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "held",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "small",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "small",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "held",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "held",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "held",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "held",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "small",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "small",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "held",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "held",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "lean",
+    "base"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "lean"
+   ],
+   "other": "lean"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "base",
+    "shared"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "cold",
+   "order": [
+    "shared",
+    "base"
+   ],
+   "other": "shared"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "self",
+    "base"
+   ],
+   "other": "self"
+  },
+  {
+   "name": "moving",
+   "order": [
+    "base",
+    "self"
+   ],
+   "other": "self"
+  }
+ ],
+ "ready": "21a163e8872aeab9fde6cf935be69aee7b683ff2518ffdb3ffacd0693a9d6175",
+ "seed": 3901,
+ "stage": "screen",
+ "start": "2026-12-26T23:32:58+00:00"
+}

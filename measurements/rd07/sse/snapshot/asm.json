@@ -1,0 +1,80 @@
+{
+ "base": {
+  "core": {
+   "align": 0,
+   "avx": 0,
+   "code_bytes": 97702,
+   "fused": 0,
+   "instr_sha": "a147f1c2b57847b06dd300e0d8392ba692f14b3aed63bdd67028c8ae58927e17",
+   "instructions": 20256,
+   "near_align": 0,
+   "perm": 0,
+   "sha": "d48a27df87bd6a5455c9bf5543ad924b9c372ae996c486c9b2c472280af1b3ea",
+   "ymm_stack": 0
+  },
+  "wide": {
+   "align": 0,
+   "avx": 31122,
+   "code_bytes": 224136,
+   "fused": 0,
+   "instr_sha": "04ab000b04a84366fd76846be09292bb669a57de905c367de0b80309856e7bf4",
+   "instructions": 40951,
+   "near_align": 0,
+   "perm": 0,
+   "sha": "2a0537da3bb9c1d93f35cc67f90eb1b043c672fa2796403e72867bd17efb4766",
+   "ymm_stack": 545
+  }
+ },
+ "lean": {
+  "core": {
+   "align": 0,
+   "avx": 0,
+   "code_bytes": 138325,
+   "fused": 0,
+   "instr_sha": "19682b3cb1d2d89bbc9cf5425fd7424aead8c3660b9fb817a11ff10bded5eefa",
+   "instructions": 28650,
+   "near_align": 0,
+   "perm": 0,
+   "sha": "3a9c0b3617c278f1eb68aa98e2c8dd0092078a03b01861edb2658bc258d08a6e",
+   "ymm_stack": 0
+  },
+  "wide": {
+   "align": 0,
+   "avx": 31122,
+   "code_bytes": 224136,
+   "fused": 0,
+   "instr_sha": "04ab000b04a84366fd76846be09292bb669a57de905c367de0b80309856e7bf4",
+   "instructions": 40951,
+   "near_align": 0,
+   "perm": 0,
+   "sha": "752c28506df87b006eafb04cf756ca7a3b54fe6af99a9666e574d379f397dc45",
+   "ymm_stack": 545
+  }
+ },
+ "shared": {
+  "core": {
+   "align": 0,
+   "avx": 0,
+   "code_bytes": 197139,
+   "fused": 0,
+   "instr_sha": "5fb0806d5f8408c7d032f756e8d698cc20ba0727579090e05e2cbaf00915c3a4",
+   "instructions": 40816,
+   "near_align": 0,
+   "perm": 0,
+   "sha": "557f3e79306f97f0fc7f1ac90b2a276289e77bdde82ed5238fc0dc6b1049828c",
+   "ymm_stack": 0
+  },
+  "wide": {
+   "align": 0,
+   "avx": 31122,
+   "code_bytes": 224136,
+   "fused": 0,
+   "instr_sha": "04ab000b04a84366fd76846be09292bb669a57de905c367de0b80309856e7bf4",
+   "instructions": 40951,
+   "near_align": 0,
+   "perm": 0,
+   "sha": "c06412b7c4d028b8e2eaa687d3c27dcb683b98add5ad1250305c5f69e02ecb05",
+   "ymm_stack": 545
+  }
+ }
+}

@@ -1,0 +1,220 @@
+{
+ "attacks": "c72e81d8df87835cdf17d219c2739af282be37dfd57cccbb839011dde6b8abef",
+ "inputs": {
+  "all": "b6cb874f970c08e67a5dfa414279a681e963ff6269ad01ecef9b855478da390a",
+  "base": "b526a870ad3616a9f4cebea1ba351aafde8c731cd5f45e837c0970ef5fd3a936",
+  "fb": "ac953cbc60e1a0a7f595164bafe68c304d1325aa2cc98d67aa3d3136f1722ead",
+  "multi": "ef8a3163947471f960321dc8997103aa6b826e10520e33122d3ac03b6bc990e9",
+  "proof.py": "6875a7d835fce9cdb8ed358e34b31220a850a1fe58fba7b2b4c2b6526d5fd9c5"
+ },
+ "states": [
+  {
+   "bank": 1313728,
+   "case": [
+    "state",
+    44100,
+    0
+   ],
+   "frames": 15204,
+   "key": 14656,
+   "output": "e6a9e94bbb7e60282ed1e6412a1dba1af9a9aaad8c24d6559309f8047f85fc16",
+   "snapshots": 12,
+   "state": "d9d8afdf510e093b59545619f956f35e91f22c1c7515b95fb555031821daad28"
+  },
+  {
+   "bank": 1313728,
+   "case": [
+    "state",
+    44100,
+    1
+   ],
+   "frames": 15204,
+   "key": 14656,
+   "output": "e6a9e94bbb7e60282ed1e6412a1dba1af9a9aaad8c24d6559309f8047f85fc16",
+   "snapshots": 12,
+   "state": "d9d8afdf510e093b59545619f956f35e91f22c1c7515b95fb555031821daad28"
+  },
+  {
+   "bank": 1313728,
+   "case": [
+    "state",
+    48000,
+    0
+   ],
+   "frames": 16521,
+   "key": 14656,
+   "output": "3315ef9ec8f9979d1537301947ff4212a80d6336ab146aa45a39795158ec6e50",
+   "snapshots": 12,
+   "state": "a5dc4507f3a23554e18fcaea3dba45223a76c4a672250095ff0eacd0eaf88dc2"
+  },
+  {
+   "bank": 1313728,
+   "case": [
+    "state",
+    48000,
+    1
+   ],
+   "frames": 16521,
+   "key": 14656,
+   "output": "3315ef9ec8f9979d1537301947ff4212a80d6336ab146aa45a39795158ec6e50",
+   "snapshots": 12,
+   "state": "a5dc4507f3a23554e18fcaea3dba45223a76c4a672250095ff0eacd0eaf88dc2"
+  },
+  {
+   "bank": 1313728,
+   "case": [
+    "state",
+    50003,
+    0
+   ],
+   "frames": 17194,
+   "key": 14656,
+   "output": "137fb47f6f369e83e18f4f1f07f253031241c10fd69f9aa5205779e23778d6bd",
+   "snapshots": 12,
+   "state": "9c6f7e8bf813d0daf4307211789adee033c95a1789ab89312263d36d0b5de612"
+  },
+  {
+   "bank": 1313728,
+   "case": [
+    "state",
+    50003,
+    1
+   ],
+   "frames": 17194,
+   "key": 14656,
+   "output": "137fb47f6f369e83e18f4f1f07f253031241c10fd69f9aa5205779e23778d6bd",
+   "snapshots": 12,
+   "state": "9c6f7e8bf813d0daf4307211789adee033c95a1789ab89312263d36d0b5de612"
+  },
+  {
+   "bank": 1313728,
+   "case": [
+    "state",
+    96000,
+    0
+   ],
+   "frames": 32734,
+   "key": 14656,
+   "output": "238f30f2ecec1b36d280db6ee70d23ae95865abb22f6952b3b66b0747477a806",
+   "snapshots": 12,
+   "state": "8c7945aec6ce50eca15e33cd8d784ccb32672a159c6f3546db5fcea9363f2ad7"
+  },
+  {
+   "bank": 1313728,
+   "case": [
+    "state",
+    96000,
+    1
+   ],
+   "frames": 32734,
+   "key": 14656,
+   "output": "238f30f2ecec1b36d280db6ee70d23ae95865abb22f6952b3b66b0747477a806",
+   "snapshots": 12,
+   "state": "8c7945aec6ce50eca15e33cd8d784ccb32672a159c6f3546db5fcea9363f2ad7"
+  },
+  {
+   "bank": 1313728,
+   "case": [
+    "sse_state",
+    44100,
+    0
+   ],
+   "frames": 15204,
+   "key": 14656,
+   "output": "bd3da8423214cff119a802c2d03c629e2424041c2845f1950552b8e533fe5724",
+   "snapshots": 12,
+   "state": "b5f5f8f3776e2ff2bc5ab25cb5387612f2cd6a90c5636aa529a1d3f04cd129c0"
+  },
+  {
+   "bank": 1313728,
+   "case": [
+    "sse_state",
+    44100,
+    1
+   ],
+   "frames": 15204,
+   "key": 14656,
+   "output": "bd3da8423214cff119a802c2d03c629e2424041c2845f1950552b8e533fe5724",
+   "snapshots": 12,
+   "state": "b5f5f8f3776e2ff2bc5ab25cb5387612f2cd6a90c5636aa529a1d3f04cd129c0"
+  },
+  {
+   "bank": 1313728,
+   "case": [
+    "sse_state",
+    48000,
+    0
+   ],
+   "frames": 16521,
+   "key": 14656,
+   "output": "b0c3a6cf0fce9a31b952bf49e28a129bc67b3d060181f14b0d50fc8e646486de",
+   "snapshots": 12,
+   "state": "ad5b5f6f66e78c276920a02917462bff72079a32f781c84ee9abfebb84120267"
+  },
+  {
+   "bank": 1313728,
+   "case": [
+    "sse_state",
+    48000,
+    1
+   ],
+   "frames": 16521,
+   "key": 14656,
+   "output": "b0c3a6cf0fce9a31b952bf49e28a129bc67b3d060181f14b0d50fc8e646486de",
+   "snapshots": 12,
+   "state": "ad5b5f6f66e78c276920a02917462bff72079a32f781c84ee9abfebb84120267"
+  },
+  {
+   "bank": 1313728,
+   "case": [
+    "sse_state",
+    50003,
+    0
+   ],
+   "frames": 17194,
+   "key": 14656,
+   "output": "30ff6a8e7e3f6637f48d71762de5fe44c543c0e97ec66815d5a96cf66b095caa",
+   "snapshots": 12,
+   "state": "9e2cc725e30a4a2bbacc0526048e07b82aa57e2af7494248df94ab03ff2168b2"
+  },
+  {
+   "bank": 1313728,
+   "case": [
+    "sse_state",
+    50003,
+    1
+   ],
+   "frames": 17194,
+   "key": 14656,
+   "output": "30ff6a8e7e3f6637f48d71762de5fe44c543c0e97ec66815d5a96cf66b095caa",
+   "snapshots": 12,
+   "state": "9e2cc725e30a4a2bbacc0526048e07b82aa57e2af7494248df94ab03ff2168b2"
+  },
+  {
+   "bank": 1313728,
+   "case": [
+    "sse_state",
+    96000,
+    0
+   ],
+   "frames": 32734,
+   "key": 14656,
+   "output": "315776defd2f803456156cd59c95347cb4997b04709ed48174724fea729ffbaa",
+   "snapshots": 12,
+   "state": "f9b44668bcfe7eecb8811708fb63aeabaaa6ffc1c84b9e21fa832b2367a3fce3"
+  },
+  {
+   "bank": 1313728,
+   "case": [
+    "sse_state",
+    96000,
+    1
+   ],
+   "frames": 32734,
+   "key": 14656,
+   "output": "315776defd2f803456156cd59c95347cb4997b04709ed48174724fea729ffbaa",
+   "snapshots": 12,
+   "state": "f9b44668bcfe7eecb8811708fb63aeabaaa6ffc1c84b9e21fa832b2367a3fce3"
+  }
+ ]
+}

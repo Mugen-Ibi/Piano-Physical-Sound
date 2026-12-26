@@ -1,0 +1,173 @@
+{
+ "count": 7,
+ "host": {
+  "arch": "AMD64",
+  "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+  "libraries": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "soundfile": "0.14.0"
+  },
+  "logical_cpus": 16,
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "threads": {
+   "MKL_NUM_THREADS": null,
+   "OMP_NUM_THREADS": null,
+   "OPENBLAS_NUM_THREADS": null
+  }
+ },
+ "jobs": [
+  {
+   "name": "fresh",
+   "order": [
+    "all",
+    "multi",
+    "base"
+   ]
+  },
+  {
+   "name": "fresh",
+   "order": [
+    "base",
+    "multi",
+    "all"
+   ]
+  },
+  {
+   "name": "fresh",
+   "order": [
+    "multi",
+    "base",
+    "all"
+   ]
+  },
+  {
+   "name": "fresh",
+   "order": [
+    "all",
+    "base",
+    "multi"
+   ]
+  },
+  {
+   "name": "fresh",
+   "order": [
+    "base",
+    "all",
+    "multi"
+   ]
+  },
+  {
+   "name": "fresh",
+   "order": [
+    "multi",
+    "all",
+    "base"
+   ]
+  },
+  {
+   "name": "changed",
+   "order": [
+    "all",
+    "base",
+    "multi"
+   ]
+  },
+  {
+   "name": "changed",
+   "order": [
+    "multi",
+    "base",
+    "all"
+   ]
+  },
+  {
+   "name": "changed",
+   "order": [
+    "base",
+    "multi",
+    "all"
+   ]
+  },
+  {
+   "name": "changed",
+   "order": [
+    "all",
+    "multi",
+    "base"
+   ]
+  },
+  {
+   "name": "changed",
+   "order": [
+    "multi",
+    "all",
+    "base"
+   ]
+  },
+  {
+   "name": "changed",
+   "order": [
+    "base",
+    "all",
+    "multi"
+   ]
+  },
+  {
+   "name": "same",
+   "order": [
+    "all",
+    "base",
+    "multi"
+   ]
+  },
+  {
+   "name": "same",
+   "order": [
+    "multi",
+    "base",
+    "all"
+   ]
+  },
+  {
+   "name": "same",
+   "order": [
+    "base",
+    "multi",
+    "all"
+   ]
+  },
+  {
+   "name": "same",
+   "order": [
+    "all",
+    "multi",
+    "base"
+   ]
+  },
+  {
+   "name": "same",
+   "order": [
+    "multi",
+    "all",
+    "base"
+   ]
+  },
+  {
+   "name": "same",
+   "order": [
+    "base",
+    "all",
+    "multi"
+   ]
+  }
+ ],
+ "power": "6fecc5ae-f350-48a5-b669-b472cb895ccf",
+ "ready": "5643b304899e43836f17b57b388786f3cd07f87d942aa242f9d0af7c14a10950",
+ "repeats": 6,
+ "seed": 3401,
+ "start": "2026-12-26T22:52:17+00:00",
+ "suite": "main",
+ "variant": "both"
+}

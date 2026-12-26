@@ -1,0 +1,213 @@
+{
+ "builds": {
+  "all": {
+   "binary_subdirectory": "Release",
+   "bytes": 706560,
+   "cache_sha256": "e99883e05cd318a9ba82d64a074ca7ff00da386bf985bade6500b2e547e6f6c5",
+   "file": "probe_all.exe",
+   "observed_cmake": {
+    "CMAKE_CXX_COMPILER_ID": "MSVC",
+    "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+    "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+    "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+    "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+    "CMAKE_GENERATOR": "Visual Studio 18 2026",
+    "CMAKE_GENERATOR_PLATFORM": "x64",
+    "CMAKE_GENERATOR_TOOLSET": ""
+   },
+   "sha256": "9ce8e0aec68715bb9fb3d9bdfaa49ed4013a778ea6e479763efd345a072095d1"
+  },
+  "base": {
+   "binary_subdirectory": "Release",
+   "bytes": 704512,
+   "cache_sha256": "e99883e05cd318a9ba82d64a074ca7ff00da386bf985bade6500b2e547e6f6c5",
+   "file": "probe_base.exe",
+   "observed_cmake": {
+    "CMAKE_CXX_COMPILER_ID": "MSVC",
+    "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+    "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+    "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+    "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+    "CMAKE_GENERATOR": "Visual Studio 18 2026",
+    "CMAKE_GENERATOR_PLATFORM": "x64",
+    "CMAKE_GENERATOR_TOOLSET": ""
+   },
+   "sha256": "7435416e19b5678fd79a2e5a16025c71c91410d4ce174f95102f758ce3f47248"
+  },
+  "multi": {
+   "binary_subdirectory": "Release",
+   "bytes": 706048,
+   "cache_sha256": "e99883e05cd318a9ba82d64a074ca7ff00da386bf985bade6500b2e547e6f6c5",
+   "file": "probe_multi.exe",
+   "observed_cmake": {
+    "CMAKE_CXX_COMPILER_ID": "MSVC",
+    "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+    "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+    "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+    "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+    "CMAKE_GENERATOR": "Visual Studio 18 2026",
+    "CMAKE_GENERATOR_PLATFORM": "x64",
+    "CMAKE_GENERATOR_TOOLSET": ""
+   },
+   "sha256": "8c1141265effdbf80f9ecb45d112765bd1ce0607163414f8a0e00035c9ea33fb"
+  }
+ },
+ "cases": {
+  "cd": [
+   44100,
+   64,
+   21,
+   88,
+   0,
+   0,
+   6144
+  ],
+  "changed": [
+   96000,
+   32,
+   21,
+   88,
+   2,
+   0,
+   6144
+  ],
+  "fresh": [
+   96000,
+   32,
+   21,
+   88,
+   0,
+   0,
+   6144
+  ],
+  "high": [
+   96000,
+   32,
+   78,
+   31,
+   0,
+   0,
+   6144
+  ],
+  "long": [
+   48000,
+   64,
+   21,
+   8,
+   0,
+   0,
+   240000
+  ],
+  "low": [
+   96000,
+   32,
+   21,
+   34,
+   0,
+   0,
+   6144
+  ],
+  "middle": [
+   96000,
+   32,
+   55,
+   23,
+   0,
+   0,
+   6144
+  ],
+  "one": [
+   96000,
+   1,
+   21,
+   8,
+   0,
+   0,
+   6144
+  ],
+  "same": [
+   96000,
+   32,
+   21,
+   88,
+   1,
+   0,
+   6144
+  ],
+  "small": [
+   96000,
+   32,
+   21,
+   8,
+   0,
+   0,
+   6144
+  ],
+  "sse": [
+   96000,
+   32,
+   21,
+   88,
+   0,
+   1,
+   6144
+  ],
+  "studio": [
+   48000,
+   64,
+   21,
+   88,
+   0,
+   0,
+   6144
+  ]
+ },
+ "commands": [
+  [
+   "cmake",
+   "-S",
+   ".",
+   "-B",
+   "obj",
+   "-A",
+   "x64"
+  ],
+  [
+   "cmake",
+   "--build",
+   "obj",
+   "--config",
+   "Release",
+   "--parallel",
+   "2"
+  ]
+ ],
+ "files": {
+  "all\\obj\\core\\Release\\atelier_core.lib": "ada09beeb518ef21ef9e8c70429218b451e70519446a049cd6656e56b6875a25",
+  "asm.json": "d8aa7f56b6a834103361f6d447b48cab3a9a4469ab5d95086a3197619afcf4da",
+  "base\\obj\\core\\Release\\atelier_core.lib": "1f33bd6882419f9f6cdd3fa5fbf45895df8261d6d820f12e9c705f7e5471524d",
+  "bench\\CMakeLists.txt": "7b47b915920042ac9c4efd857efa1f24a8a06024bb78d19eff22ff626b057875",
+  "bench\\main.cpp": "965d8e5ac22e8ff299a7f3955cbd47f6e89143e45c71e5d52b2a047b15c2e6ac",
+  "bench\\obj\\Release\\probe_all.exe": "9ce8e0aec68715bb9fb3d9bdfaa49ed4013a778ea6e479763efd345a072095d1",
+  "bench\\obj\\Release\\probe_base.exe": "7435416e19b5678fd79a2e5a16025c71c91410d4ce174f95102f758ce3f47248",
+  "bench\\obj\\Release\\probe_multi.exe": "8c1141265effdbf80f9ecb45d112765bd1ce0607163414f8a0e00035c9ea33fb",
+  "bench\\obj\\driver.dir\\Release\\main.obj": "ff51a6d4d7f91a33345117717796b5c1ad61098e8e9621ad9cf71a0e3fd31818",
+  "multi\\obj\\core\\Release\\atelier_core.lib": "913637e811c281770b96b3f79f57f3db2bb67b4b4f98bbcda8de64e2c1179cdd",
+  "proof.json": "c3c92c1d7f29f81ef7ac80721891ac1182891349a7114d139e1a25fe155b3f82",
+  "run.py": "4d067cdecfc9c4f353471cf5358bc7cf620b6b0fb6c0b7a81c910bebefa01d3b"
+ },
+ "outputs": {
+  "cd": "4ced9c42dae49b900dc4458e433be4ed98f54d06ad46947c00366b1ebda8e5a7",
+  "changed": "917fe3cc940730402d316f0bf3df1ff6d3ef29de361560829585850df108cbeb",
+  "fresh": "e42bcafc8766aade77228acf83307e54bb83a9fb8d01ad110fac0bc8daefbef8",
+  "high": "a8fdd21d60161d977e9b6890a0aa13b61114a0f939b1251d348cd5de41caa0b0",
+  "long": "38afddd85d9658f2a77ae23829926f1a588ca7762bd33f1678522846c136da76",
+  "low": "6dc4112e99cca0fed280e2ffdc4f3ff1e95cdf93b79f4465c906afc417cbb9ba",
+  "middle": "6aba0d55a68523245307dd383f798b868fefdf3f50ef0c72a2c9f244d6aac63c",
+  "one": "f92a369f8bf467984e03a91bc13658bff00978e7b7f7b30f22f8889bbebe4df6",
+  "same": "209b90a05d0872cb357d2325e37808e62814159272fe3b5c1aa7ad27eb51ee3a",
+  "small": "f92a369f8bf467984e03a91bc13658bff00978e7b7f7b30f22f8889bbebe4df6",
+  "sse": "3c0a38e3d27456187df5138660203f99863f6921f36e3ab1af75a5cfc4895a62",
+  "studio": "f758b4a7c50aa48edc47894ca53abef5b08f15befd3a7af0cfce30479bc0e96c"
+ }
+}

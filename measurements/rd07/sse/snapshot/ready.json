@@ -1,0 +1,123 @@
+{
+ "builds": {
+  "base": {
+   "binary_subdirectory": "Release",
+   "bytes": 724992,
+   "cache_sha256": "47cfe72a1347e159de30725d055b6ef6b78841fd21cc68e84028707eb082889c",
+   "file": "capacity_base.exe",
+   "observed_cmake": {
+    "CMAKE_CXX_COMPILER_ID": "MSVC",
+    "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+    "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+    "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+    "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+    "CMAKE_GENERATOR": "Visual Studio 18 2026",
+    "CMAKE_GENERATOR_PLATFORM": "x64",
+    "CMAKE_GENERATOR_TOOLSET": ""
+   },
+   "sha256": "3fadffe867a5ba9b602f3dd99df1e91e99528b06595a5cabe3832321e8296409"
+  },
+  "lean": {
+   "binary_subdirectory": "Release",
+   "bytes": 750592,
+   "cache_sha256": "47cfe72a1347e159de30725d055b6ef6b78841fd21cc68e84028707eb082889c",
+   "file": "capacity_lean.exe",
+   "observed_cmake": {
+    "CMAKE_CXX_COMPILER_ID": "MSVC",
+    "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+    "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+    "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+    "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+    "CMAKE_GENERATOR": "Visual Studio 18 2026",
+    "CMAKE_GENERATOR_PLATFORM": "x64",
+    "CMAKE_GENERATOR_TOOLSET": ""
+   },
+   "sha256": "aef5e3cd12f1f86dacc308b08a11e5d879f7a88654515bb9be41a3b18032677c"
+  },
+  "shared": {
+   "binary_subdirectory": "Release",
+   "bytes": 791040,
+   "cache_sha256": "47cfe72a1347e159de30725d055b6ef6b78841fd21cc68e84028707eb082889c",
+   "file": "capacity_shared.exe",
+   "observed_cmake": {
+    "CMAKE_CXX_COMPILER_ID": "MSVC",
+    "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+    "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+    "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+    "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+    "CMAKE_GENERATOR": "Visual Studio 18 2026",
+    "CMAKE_GENERATOR_PLATFORM": "x64",
+    "CMAKE_GENERATOR_TOOLSET": ""
+   },
+   "sha256": "a35aec8be9d3874a71179b5d7641b5e209406583ef96449a43bd31714e880ccc"
+  }
+ },
+ "commands": [
+  [
+   "cmake",
+   "-S",
+   ".",
+   "-B",
+   "obj",
+   "-A",
+   "x64"
+  ],
+  [
+   "cmake",
+   "--build",
+   "obj",
+   "--config",
+   "Release",
+   "--parallel",
+   "2"
+  ]
+ ],
+ "inputs": {
+  "artifacts/rd07/r39/PLAN.md": "bdd47f0661066b4f73cd23d9885f37ef994b56665d6bc8707cb6c14871d83da2",
+  "artifacts/rd07/r39/asm.json": "15e3cf85c1199013788bb451fd5e24ceecda4e1e7e16ca7e902398b4bab24b4f",
+  "artifacts/rd07/r39/base/obj/core/Release/atelier_core.lib": "e2554e4a48dc9f65bdd5ccdaef800240daae2b847955334488aa2f61e295eb7a",
+  "artifacts/rd07/r39/bench/CMakeLists.txt": "f2cb999eda4b917815aaa724e7b58f083e2072dae5e9c9349c6f71076c51df67",
+  "artifacts/rd07/r39/bench/capacity.cpp": "915ab6c75e759dbf873b1ad629c29d9438fec31baa5164144f8a68fb8bed4492",
+  "artifacts/rd07/r39/bench/cold.events": "63d3bb77c73186f797fda85815df44affd90a517af07a385ae471d20ddbbc158",
+  "artifacts/rd07/r39/bench/held.events": "918543ed6750aece103363e1b1bd6b7a9c8807a80c0637ae4fd7040326479951",
+  "artifacts/rd07/r39/bench/moving.events": "7ab48c676794ec8790126a5b1dcfcb8bab0e5be7f10a701a9706b0157852e7bd",
+  "artifacts/rd07/r39/bench/obj/Release/capacity_base.exe": "3fadffe867a5ba9b602f3dd99df1e91e99528b06595a5cabe3832321e8296409",
+  "artifacts/rd07/r39/bench/obj/Release/capacity_lean.exe": "aef5e3cd12f1f86dacc308b08a11e5d879f7a88654515bb9be41a3b18032677c",
+  "artifacts/rd07/r39/bench/obj/Release/capacity_shared.exe": "a35aec8be9d3874a71179b5d7641b5e209406583ef96449a43bd31714e880ccc",
+  "artifacts/rd07/r39/bench/obj/Release/untimed_base.exe": "800d83582a44f01bfdcc249fda7307add5352329e66aa92f8a7baa23e16e8e77",
+  "artifacts/rd07/r39/bench/obj/Release/untimed_lean.exe": "f73c748f6e0a55bd15f19357c8c69a40ed68350c8962fd88c422e9c434a16788",
+  "artifacts/rd07/r39/bench/obj/Release/untimed_shared.exe": "34dfbd14176dffab1f2e5b0c1239f295afa852eee214a3c127c79d9b5766dc60",
+  "artifacts/rd07/r39/bench/obj/capacity.dir/Release/capacity.obj": "fc64b96a23f06668a9a4f42aebecc4a0ce55b44880e84846aaf0a247da3776a9",
+  "artifacts/rd07/r39/bench/obj/untimed.dir/Release/untimed.obj": "6bd6b26bb466eb1f02387cf8c91efffe7b003c9a848bb4d9f2acc5b827c5bb46",
+  "artifacts/rd07/r39/bench/small.events": "4428bb19f9aa04a4eec8e9a03f9129b2783891b0b82298e3100a15b9f71c5ad1",
+  "artifacts/rd07/r39/bench/untimed.cpp": "679efdb1d9f7ff26ef95645c013f777e017375141ba2ee09437eda1d87f72bbf",
+  "artifacts/rd07/r39/formal.py": "e272fdc2ad9cbef3a13f965640bb50e2891c4ba00604bcb29c71d8de58d2b15d",
+  "artifacts/rd07/r39/lean/obj/core/Release/atelier_core.lib": "02848c36a693b4071456c8819f0f09506665bf307bf751a7de1c82c6ca505ad1",
+  "artifacts/rd07/r39/prepare.py": "eded9e95508577f9ebe17b662eb3e93169fb7029080e95af770e590f9d73470d",
+  "artifacts/rd07/r39/proof.json": "ce6ba4dc7cb373eddc353d1a6038ca17b60540e36c07d6771537074f369db164",
+  "artifacts/rd07/r39/shared/obj/core/Release/atelier_core.lib": "482cb21bd5eca12d9666d931fdd2660ce2235eac8d216f245c7e3e03e84fb65a",
+  "benchmarks/capacity/build.py": "52b51744c4192df9a2cacde20c41f76efeb84804892151053a1efd6b2a366841",
+  "benchmarks/capacity/capacity.cpp": "915ab6c75e759dbf873b1ad629c29d9438fec31baa5164144f8a68fb8bed4492",
+  "benchmarks/capacity/cases.py": "bd6d8a290c6a5d5f969d7cf2d2e850623d3cb64acbfc93bd795d4165a2fd03a2",
+  "benchmarks/capacity/run.py": "2ea2ea79094252bcb058f490fbcb91118925a6b366cd5fe8fe5860059d2ba589",
+  "benchmarks/capacity/stats.py": "f8dc5e10e71c578554dbf7eb9614d51700ba6dc505ef809cd0b25d2cdba40c44"
+ },
+ "signals": {
+  "cold": {
+   "avx2": "85a480796937f5b5eefb829b4a86fc751ca6fee472a11a7ee6a064acceb7fbba",
+   "sse2": "3691f606f48a5c98ae60e2f68857e622ceaeab012f7198638b29018f47dad7c5"
+  },
+  "held": {
+   "avx2": "9d38e70d6d4e21ab1392dd4494380e92f473295c22e6ac09eab89657955d9928",
+   "sse2": "fd6468ee333d9049cf998a154a4390ab8f43128475816536d99b571be05ae403"
+  },
+  "moving": {
+   "avx2": "413ac07ae45ddcb24272af6adc6eb301be3850f8cb667751496f267edf90eabe",
+   "sse2": "5fe467dd7aa9baabdbca9a153c980e81f9e9e6bfbc5ef7f7ffc8515d660285fa"
+  },
+  "small": {
+   "avx2": "1072b7f2bc7d696603bd9c7a54688aa5a3cf46871abddb0bf877a234d3dc1d19",
+   "sse2": "8f5122bfbab24e42ad7ea93dff53e8cc045a74ca8e6897cc89db124eb083ddad"
+  }
+ }
+}

@@ -1,0 +1,30 @@
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -443,9 +443,9 @@
+         // With continuous full clearance both target losses are zero.
+         // Wait until the smoothed losses have actually reached zero.
+         const bool clear = rail == Rail::full || (rail == Rail::partial && damperState->raised());
+-        if (lanes != 8 || !clear || pedalLoss != 0 || slideLoss != 0) {
++        if (!clear || pedalLoss != 0 || slideLoss != 0) {
+             render<S, Loss::general>(l, r, frames, lift, bass, longBridge, field);
+-        } else if constexpr (lanes == 8) {
++        } else {
+             if (contact) {
+                 // Weights are frozen at strike time. Colour tracking can
+                 // still be active on an unshifted repeated strike.
+@@ -570,7 +570,6 @@
+     void block(float *l, float *r, int n, const float *lift, float *bass, float *longBridge) override {
+         bridge.reset(n);
+         auto rail = Key::Rail::other;
+-#ifdef ATELIER_WIDE
+         // Check full clearance once per block. For out-of-range heights
+         // retain the ordinary per-sample maximum even on supported keys.
+         rail = Key::Rail::full;
+@@ -582,7 +581,6 @@
+             if (lift[i] != 1)
+                 rail = Key::Rail::partial;
+         }
+-#endif
+         for (auto &key : keys) {
+             // At this point only single and double courses have accumulated.
+             // Process the tail even when every bass key has gone quiet.
