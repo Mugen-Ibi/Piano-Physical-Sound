@@ -695,7 +695,7 @@ struct Key {
         vh = speed * (1 - mix(.12f, .24f, pressure) * soft);
         pendingAxial = midi < 44 ? vh : 0;
         damperState->held = true;
-        liftFromKey = 1;
+        liftFromKey = damperLift(vh);
         // A grand's action shifts across the unison. Apply the same weights
         // in the impulse and the collocated displacement measurement.
         float shift = strings == 1 ? 0.f : ease((soft - .15f) / .85f);

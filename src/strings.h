@@ -42,13 +42,26 @@ static inline float partial(float f, float b, int n) {
     return f * n * std::sqrt((1 + b * n * n) / (1 + b));
 }
 
+// Estimate the lever's settling time from the launch speed. Values
+// above one represent travel at full clearance, not a larger gap.
+// The settling interval elapses even when a key stays depressed.
+static inline float damperLift(float speed) {
+    return 1 + 3.f * (.5f + .5f * unit(speed / 1.7f));
+}
+static inline void settleDamper(float &remaining, float step, int frames) {
+    for (int i = 0; i < frames && remaining > 1; ++i)
+        remaining = std::max(1.f, remaining - step);
+}
+
 // The string termination and the action both use the same free fall.
 // Normalized height is 1 - elapsed^2 until the rail or the strings catch it.
 static inline float damperStep(int midi, float dt) {
     return dt / mix(.025f, .013f, (midi - 21) / 87.f);
 }
 static inline float damperHeight(float &remaining, float step, bool supported) {
-    remaining = supported ? 1.f : std::max(0.f, remaining - step);
+    remaining = std::max(supported ? 1.f : 0.f, remaining - step);
+    if (remaining > 1)
+        return 1;
     return remaining * (2 - remaining);
 }
 

@@ -5,7 +5,9 @@
 #include <Windows.h>
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cmath>
+#include <cstdint>
 #include <immintrin.h>
 #include <numbers>
 #include <stdexcept>
@@ -120,6 +122,11 @@ struct Frame {
         return _mm_mul_ps(v, level);
     }
 };
+// A progressive handover from weighted dampers to the lighter upper
+// action. The treble keys still return after the last damper.
+float trebleReturn(int k) {
+    return ease((k - 70.f) / 18.f);
+}
 // The case also responds when a descending damper reaches the rail or
 // the strings. This is distinct from the light key-return noise. Keep
 // the flight alive independently of the lifetime of a sounding string.
@@ -160,8 +167,8 @@ struct DamperReturn {
         auto &key = flights[k - 21];
         // A restrike catches a falling damper. Only strike speed is
         // available, so cap the estimated return impulse at forte.
-        key.remaining = 1;
-        float position = (.74f + .26f * ease((k - 43.f) / 12.f)) * (1 - ease((k - 70.f) / 18.f));
+        key.remaining = damperLift(speed);
+        float position = (.74f + .26f * ease((k - 43.f) / 12.f)) * (1 - trebleReturn(k));
         position *= 1 - .32f * ease((k - 62.f) / 8.f);
         float amount = .0064f * std::min(1.6f, std::pow(speed / 1.54f, .9f)) * position;
         const float low = 1 - ease((k - 43.f) / 14.f), high = ease((k - 54.f) / 10.f);
@@ -179,7 +186,11 @@ struct DamperReturn {
         std::fill_n(energy, n, _mm_setzero_ps());
         for (size_t k = 0; k < flights.size(); ++k) {
             auto &key = flights[k];
-            if (key.remaining == 0 || dampers[k].raised())
+            if (dampers[k].raised()) {
+                settleDamper(key.remaining, key.step, n);
+                continue;
+            }
+            if (key.remaining == 0)
                 continue;
             for (int i = 0; i < n; ++i) {
                 // Sample the actual moving rail at the first crossing.
@@ -217,8 +228,41 @@ struct DamperReturn {
 // starts at zero and develops over several cycles before dying away.
 struct Keybed {
     Frame ring, rise;
-    float recent{}, release{};
+    float recent{}, rebound{}, release{};
+    static constexpr int start = 71;
+    // A key can be caught before the back-rail felt is reached.
+    // Pending landings have sample resolution and do not depend on
+    // the lifetime of their string voices or on pedal support.
+    static constexpr float pulseFloor = .00028f;
+    using Mask = std::uint64_t;
+    static_assert(109 - start <= 64);
+    std::array<int, 109 - start> countdown{};
+    Mask returning{};
+    int travel{};
+    void cancel(int midi) {
+        if (midi >= start)
+            returning &= ~(Mask(1) << (midi - start));
+    }
+    void arm(int midi) {
+        if (midi < start)
+            return;
+        const auto index = midi - start;
+        countdown[index] = travel;
+        returning |= Mask(1) << index;
+    }
+    void collect(Mask *events, int frames) {
+        for (auto bits = returning; bits; bits &= bits - 1) {
+            const int i = std::countr_zero(bits);
+            if (countdown[i] < frames) {
+                events[countdown[i]] |= Mask(1) << i;
+                returning &= ~(Mask(1) << i);
+            } else {
+                countdown[i] -= frames;
+            }
+        }
+    }
     void init(float dt) {
+        travel = int(std::lround(.036f / dt));
         auto mode = [&](int i, float hz, float loss, float weight, float side) {
             ring.tune(i, hz, dt, loss, weight, side);
             rise.tune(i, hz, dt, loss + 31.f, weight, side);
@@ -230,7 +274,8 @@ struct Keybed {
         release = std::exp(-dt / .004f);
     }
     void reset() {
-        recent = 0;
+        returning = 0;
+        recent = rebound = 0;
         ring.x = ring.v = rise.x = rise.v = _mm_setzero_ps();
     }
     void excite(int key, float speed) {
@@ -247,7 +292,23 @@ struct Keybed {
         ring.x = _mm_add_ps(ring.x, impulse);
         rise.x = _mm_add_ps(rise.x, impulse);
     }
+    float settle(int key, float pulse) {
+        // The key tail meets the back rail. Its reaction has the opposite
+        // sign from a strike. Use a separate short energy memory so that
+        // a simultaneous release cannot suppress the next attack.
+        const float drive = pulse * .84f * trebleReturn(key) * unit((pulse - pulseFloor) / .001f);
+        if (drive <= 0)
+            return 0;
+        const float norm = std::sqrt(rebound * rebound + drive * drive);
+        const float delta = rebound - norm;
+        rebound = norm;
+        const V impulse = _mm_set1_ps(delta);
+        ring.x = _mm_add_ps(ring.x, impulse);
+        rise.x = _mm_add_ps(rise.x, impulse);
+        return delta;
+    }
     V next() {
+        rebound *= release;
         recent *= release;
         return _mm_sub_ps(ring.next(), rise.next());
     }
@@ -456,7 +517,22 @@ struct Piano::Model {
         symLevel = params.resonance;
         plateLevel = params.plate;
     }
+    void landKey(int k) {
+        const float back = bed.settle(k, releaseStrength[k - 21]);
+        if (back != 0) {
+            // Finite contact with the back-rail felt excites low frame
+            // modes. Use the same key-position projection as at key-down.
+            const float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;
+            for (int j = 4; j < 24; ++j) {
+                const float direction = std::sin(at * (j + 1) + .97f * j * j);
+                const float band = .62f / (1 + .034f * (j - 7) * (j - 7));
+                frame[j / 4].x.m128_f32[j % 4] += back * direction * band;
+            }
+        }
+    }
     void block(float *out, int n) {
+        Keybed::Mask events[quantum]{};
+        bed.collect(events, n);
         float l[quantum]{}, r[quantum]{}, sym[quantum]{}, symBass[quantum]{};
         float bass[quantum]{}, longBridge[quantum]{};
         float lift[quantum], mechanical[quantum];
@@ -484,6 +560,7 @@ struct Piano::Model {
         for (int k = 0; k < firstUndamped - 21; ++k) {
             if (strings->dampers[k].raised()) {
                 ++openCourses;
+                settleDamper(receiver[k].remaining, receiver[k].step, n);
                 continue;
             }
             // Include a key in flight until it meets the rail. Preview
@@ -577,6 +654,8 @@ struct Piano::Model {
             symLevel += dt * 240 * (params.resonance - symLevel);
             returnLevel += dt * 240 * (params.room - returnLevel);
             float bodyOut = .56f * body + action + symLevel * .32f * sym[i];
+            for (auto mask = events[i]; mask; mask &= mask - 1)
+                landKey(Keybed::start + std::countr_zero(mask));
             V box = bed.next(), boxSide = _mm_mul_ps(box, bed.ring.side);
             const V fall = returns.next(i);
             box = _mm_add_ps(box, fall);
@@ -662,12 +741,13 @@ void Piano::noteOn(int k, int v) {
     float x = (velocity - 64) / 63.f;
     velocity += (m->params.dynamics - 1) * (velocity - 64) * (1 - x * x);
     float speed = m->strings->strike(k - 21, velocity, m->soft, m->params.brightness);
+    m->bed.cancel(k);
     m->bed.excite(k, speed);
     m->returns.arm(k, speed);
-    m->receiver[k - 21].remaining = 1;
+    m->receiver[k - 21].remaining = damperLift(speed);
     // No key-return sensor in the score. Estimate the released action's
     // energy from this key's attack, independent of subsequent chord tones.
-    m->releaseStrength[k - 21] = .00028f + .00172f * std::sqrt(unit(speed / 4.2f));
+    m->releaseStrength[k - 21] = Keybed::pulseFloor + .00172f * std::sqrt(unit(speed / 4.2f));
     const float kick = curve(k, {.0002f, .00028f, .00053f, .00158f, .0021f, .0041f, .0062f, .0115f, .015f}) *
                        std::pow(speed, .82f - .085f * unit((k - 94.f) / 14.f));
     const float highWire = ease((k - 85.f) / 16.f);
@@ -704,6 +784,7 @@ void Piano::noteOff(int k) {
     auto &key = m->strings->dampers[k - 21];
     if (key.held) {
         float support = key.latched || key.alwaysOpen ? 1.f : m->railDepth;
+        m->bed.arm(k);
         float pulse = m->releaseStrength[k - 21] * (1 - .43f * support);
         m->returnKick = std::min(.012f, m->returnKick + pulse);
         key.held = false;
@@ -714,6 +795,7 @@ void Piano::stopCourse(int midi) {
         return;
     const int index = midi - 21;
     m->strings->stopCourse(index);
+    m->bed.cancel(midi);
     m->returns.cancel(midi);
     m->receiver[index].remaining = 0;
     m->releaseStrength[index] = 0;

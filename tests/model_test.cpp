@@ -27,6 +27,44 @@ double level(const Audio &a) {
     }
     return 10 * std::log10(energy / a.size() + 1e-18);
 }
+void shortRelease(int rate) {
+    using namespace piano::physics;
+    const float step = damperStep(56, 1.f / rate);
+    float travel = damperLift(3.f), alternate = travel;
+    settleDamper(alternate, step, rate / 100);
+    for (int j = 0; j < rate / 100; ++j)
+        require(damperHeight(travel, step, true) == 1, "short strike lost damper support");
+    require(travel == alternate && travel > 1, "settling time depends on block size");
+    float previous = 1;
+    for (int j = 0; j < rate / 10; ++j) {
+        float height = damperHeight(travel, step, false);
+        require(height >= 0 && height <= previous, "damper rose on release");
+        previous = height;
+    }
+    require(previous == 0, "unseated damper after short strike");
+    piano::Piano p(rate);
+    auto play = [&](int block, bool duplicate) {
+        p.reset();
+        for (int k : {37, 70, 71, 86, 96, 108})
+            p.noteOn(k, 81);
+        take(p, rate * 17 / 1000, block);
+        for (int k : {37, 70, 71, 86, 96, 108})
+            p.noteOff(k);
+        take(p, rate / 40, block);
+        if (duplicate)
+            p.noteOff(86);
+        // Catch one returning key but let its neighbour land.
+        p.noteOn(96, 42);
+        return take(p, rate / 8, block);
+    };
+    auto a = play(256, false), b = play(7, true);
+    require(level(a) > -100 && level(b) > -100, "silent short strike");
+    for (size_t i = 0; i < a.size(); ++i)
+        require(std::abs(a[i] - b[i]) < 1.e-6f, "delayed key landing moved or fired twice");
+    p.noteOff(96);
+    p.control(120, 0);
+    require(level(take(p, rate / 10)) < -170, "delayed landing survived reset");
+}
 // Sum the two powers separately so a spatial phase difference cannot
 // erase the energy in a frequency band.
 double bandShare(const Audio &a, int rate, int startMs, int endMs, double low, double high,
@@ -128,6 +166,7 @@ int main() try {
               << ",\"sostenuto_dbfs\":" << sost << ",\"late_sostenuto_dbfs\":" << late
               << ",\"resonance_difference_db\":" << induced << "}\n";
     for (int rate : {44100, 48000, 96000}) {
+        shortRelease(rate);
         piano::Piano q(rate);
         // In this bass bichord the sum frequency is clear of H27 and H28.
         // Lock its level and the nearby strike node independently of tuning.
