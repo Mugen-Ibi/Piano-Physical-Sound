@@ -1,4 +1,5 @@
 #include "piano.h"
+#include "passive.h"
 #include "radiation.h"
 #include "room.h"
 #include "strings.h"
@@ -53,26 +54,12 @@ struct Pole {
         return v;
     }
 };
-// Approximate passive modes by the limit of small excursions.
-// Use the seated (small-motion) branch of the same termination law.
-// The coherent drive follows the cubic clearance approximation used
-// by the primary modes. The broadband impulse still follows lift.
-struct ReceiverSupport {
-    float height, clearance, pressure;
-    void set(float h) {
-        height = h;
-        clearance = h * h * h;
-        const float d = 1 - h;
-        pressure = d * d * seatedPressure(d);
-    }
-};
 struct ReceiverDamper {
     float remaining{}, step{}, loss{};
 };
 // Four passive modes per SIMD vector. The short and long bridges can
 // excite each other through the body, most strongly on their own side.
-struct Passive {
-    V x{}, v{}, c{}, s{}, drive{};
+struct Passive : PassiveModes {
     void tune(int k, int start, float dt) {
         for (int lane = 0; lane < 4; ++lane) {
             int n = start + lane;
@@ -436,6 +423,7 @@ struct BridgeLoad {
 };
 } // namespace
 struct Piano::Model {
+    const bool wide = IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) != 0;
     std::unique_ptr<Strings> strings;
     std::array<std::array<Passive, 2>, 88> sympathetic{};
     std::array<ReceiverDamper, 88> receiver{};
@@ -467,7 +455,7 @@ struct Piano::Model {
     ImpactDirection direction[109 - firstImpact][4];
     V landingBand[5];
     explicit Model(int rate)
-        : strings(IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) ? makeAVX(rate) : makeSSE(rate)),
+        : strings(wide ? makeAVX(rate) : makeSSE(rate)),
           pickup(rate), load(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000),
           dt(1.f / rate) {
         for (int k = 21; k <= 108; ++k)
@@ -642,16 +630,20 @@ struct Piano::Model {
         // Scale the distributed hammer impulse with the fraction of
         // dampers lifted. An isolated held key retains pitch selectivity.
         const float opening = openCourses / float(firstUndamped - 21);
-        ReceiverSupport onRail[quantum], held[quantum], falling[quantum];
+        ReceiverSupport onRail, held, falling[2];
         for (int i = 0; i < n; ++i) {
-            onRail[i].set(lift[i]);
-            held[i].set(1);
+            onRail.set(i, lift[i]);
+            held.set(i, 1);
             const float area = unit(mix(opening, 1.f, lift[i]) + excess[i] / (firstUndamped - 21));
             auto &upper = strings->bridge.upper[i];
             upper = load.next(upper);
             strings->bridge.contact[i] += 3.f * upper;
             strings->bridge.contact[i] *= .036f * area;
         }
+        // Queue in key order. A falling damper needs its own support until
+        // both courses have consumed the block. Short blocks stay on SSE.
+        ReceiverInput jobs[2];
+        int pending = 0;
         // Project bridge motion onto the passive strings without creating
         // a feedback loop through the output transfer function.
         // The drop in Q at damper contact is continuous for partial pedal positions.
@@ -663,28 +655,38 @@ struct Piano::Model {
             if (!free && !railActive && stop.remaining == 0 && bank[0].silent() && bank[1].silent())
                 continue;
             const float location = 1 - ease((k - 14.f) / 16.f);
-            const float position = 2 * location - 1;
             const auto &bridge = strings->bridge;
-            const auto *support = free ? held : onRail;
+            const auto *support = free ? &held : &onRail;
             if (!free && stop.remaining > 0) {
                 for (int i = 0; i < n; ++i)
-                    falling[i].set(std::max(lift[i], damperHeight(stop.remaining, stop.step, false)));
-                support = falling;
+                    falling[pending].set(i, std::max(lift[i], damperHeight(stop.remaining, stop.step, false)));
+                support = &falling[pending];
             }
+            if (wide && n >= 8) {
+                jobs[pending++] = {&bank[0], &bank[1], support, bridge.local[k].data(), location, stop.loss};
+                if (pending == 2) {
+                    receiveAVX(jobs, pending, bridge, n, sym, symBass);
+                    pending = 0;
+                }
+                continue;
+            }
+            const float position = 2 * location - 1;
             for (int i = 0; i < n; ++i) {
-                V damp = _mm_set1_ps(1 - stop.loss * support[i].pressure);
+                V damp = _mm_set1_ps(1 - stop.loss * support->pressure[i]);
                 const float own = bridge.local[k][i];
                 const float remote = bridge.common[i] - own;
                 const float gradient = bridge.contrast[i] - position * own;
                 // Account separately for unresolved modes of this course.
-                const float h = support[i].clearance;
-                V force = _mm_set1_ps(support[i].height * bridge.contact[i] + h * remote
+                const float h = support->clearance[i];
+                V force = _mm_set1_ps(support->height[i] * bridge.contact[i] + h * remote
                                       + h * (.18f * position * gradient) + h * (.385f * own));
                 const float pressure = sum(_mm_add_ps(bank[0].next(force, damp), bank[1].next(force, damp)));
                 sym[i] += pressure;
                 symBass[i] += location * pressure;
             }
         }
+        if (pending)
+            receiveAVX(jobs, pending, strings->bridge, n, sym, symBass);
         for (int i = 0; i < n; ++i) {
             rng = 1664525 * rng + 1013904223;
             float white = noiseScale * ((int(rng >> 8) - 8388608) / 8388608.f);

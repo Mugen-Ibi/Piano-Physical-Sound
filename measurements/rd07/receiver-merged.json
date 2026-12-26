@@ -1,0 +1,359 @@
+{
+ "trace": [
+  {
+   "rate": 44100,
+   "block": 0,
+   "frames": 22543,
+   "trace_bytes": 14924892,
+   "sha256": "1b1bb29a48c1ff3a6163897c83c88bdb93725f37f545db2e547bbaffa157db85",
+   "trace_sha256": "61fcd9328e0a22856fe4cb9f7dd218a0d6e69c6ce597b613359423e32fd6d79d"
+  },
+  {
+   "rate": 44100,
+   "block": 7,
+   "frames": 22543,
+   "trace_bytes": 29469744,
+   "sha256": "1b1bb29a48c1ff3a6163897c83c88bdb93725f37f545db2e547bbaffa157db85",
+   "trace_sha256": "a050778d890223512e774660bcdba574433cc71951b8765a11f151d57a57dcb0"
+  },
+  {
+   "rate": 44100,
+   "block": 8,
+   "frames": 22543,
+   "trace_bytes": 26002692,
+   "sha256": "1b1bb29a48c1ff3a6163897c83c88bdb93725f37f545db2e547bbaffa157db85",
+   "trace_sha256": "1776642194182414e3449e4986c23e2cfc03b6ff463503614acf690e9c11e9ed"
+  },
+  {
+   "rate": 44100,
+   "block": 31,
+   "frames": 22543,
+   "trace_bytes": 14362020,
+   "sha256": "1b1bb29a48c1ff3a6163897c83c88bdb93725f37f545db2e547bbaffa157db85",
+   "trace_sha256": "fe840a4db32705d34b5033476b737737872c4aefec2e78a87f5c8b70292ac914"
+  },
+  {
+   "rate": 44100,
+   "block": 64,
+   "frames": 22543,
+   "trace_bytes": 12757236,
+   "sha256": "1b1bb29a48c1ff3a6163897c83c88bdb93725f37f545db2e547bbaffa157db85",
+   "trace_sha256": "6ff817735869439620231671f2da9b81800c7f19d1365d14c1907f0ea4c2182e"
+  },
+  {
+   "rate": 44100,
+   "block": 192,
+   "frames": 22543,
+   "trace_bytes": 12757236,
+   "sha256": "1b1bb29a48c1ff3a6163897c83c88bdb93725f37f545db2e547bbaffa157db85",
+   "trace_sha256": "6ff817735869439620231671f2da9b81800c7f19d1365d14c1907f0ea4c2182e"
+  },
+  {
+   "rate": 48000,
+   "block": 0,
+   "frames": 23488,
+   "trace_bytes": 15450084,
+   "sha256": "771b3bd4c38411478888fe40293ce50113df1af50e01e706072ac767de1e9245",
+   "trace_sha256": "e909b40dca7183210afa6c267da7f758e537ae3a9bb8aa8656cffccc19e52db4"
+  },
+  {
+   "rate": 48000,
+   "block": 7,
+   "frames": 23488,
+   "trace_bytes": 30641640,
+   "sha256": "771b3bd4c38411478888fe40293ce50113df1af50e01e706072ac767de1e9245",
+   "trace_sha256": "58614c95a62994c8e99b4285df192517dd5b1d0c30229bce76be2883d1a29469"
+  },
+  {
+   "rate": 48000,
+   "block": 8,
+   "frames": 23488,
+   "trace_bytes": 27054828,
+   "sha256": "771b3bd4c38411478888fe40293ce50113df1af50e01e706072ac767de1e9245",
+   "trace_sha256": "5f104bfb04b9b7cd434f3164c38e0f7ce0734de2b10fdbaf0c370f319891ecaf"
+  },
+  {
+   "rate": 48000,
+   "block": 31,
+   "frames": 23488,
+   "trace_bytes": 14893200,
+   "sha256": "771b3bd4c38411478888fe40293ce50113df1af50e01e706072ac767de1e9245",
+   "trace_sha256": "fef69d1158d0d4ae26a9f82048b7c12d04e2d961660395b3eaa1bcc840481a9a"
+  },
+  {
+   "rate": 48000,
+   "block": 64,
+   "frames": 23488,
+   "trace_bytes": 13192608,
+   "sha256": "771b3bd4c38411478888fe40293ce50113df1af50e01e706072ac767de1e9245",
+   "trace_sha256": "1d914fb71c9dcaa1961c4ac467e087f1f05dffa366690528001703b685464287"
+  },
+  {
+   "rate": 48000,
+   "block": 192,
+   "frames": 23488,
+   "trace_bytes": 13192608,
+   "sha256": "771b3bd4c38411478888fe40293ce50113df1af50e01e706072ac767de1e9245",
+   "trace_sha256": "1d914fb71c9dcaa1961c4ac467e087f1f05dffa366690528001703b685464287"
+  },
+  {
+   "rate": 50003,
+   "block": 0,
+   "frames": 23973,
+   "trace_bytes": 15714336,
+   "sha256": "2f95bd6b71a01de529420fe1e21a16c2df1851a0b65e04c6a039106998d0beb0",
+   "trace_sha256": "acf804d50536b2bc458a23c3858af4bb14952beadf43f03ba1cbf51314b27e82"
+  },
+  {
+   "rate": 50003,
+   "block": 7,
+   "frames": 23973,
+   "trace_bytes": 31235232,
+   "sha256": "2f95bd6b71a01de529420fe1e21a16c2df1851a0b65e04c6a039106998d0beb0",
+   "trace_sha256": "b5f963b2365a1f847738a1ddb5df8b33919884ccb99a899a3c2a8ea82739527c"
+  },
+  {
+   "rate": 50003,
+   "block": 8,
+   "frames": 23973,
+   "trace_bytes": 27600516,
+   "sha256": "2f95bd6b71a01de529420fe1e21a16c2df1851a0b65e04c6a039106998d0beb0",
+   "trace_sha256": "d34e2b12dd1cc115ac26f346405c302235b384a8b807cd0b536a932c4c4cc165"
+  },
+  {
+   "rate": 50003,
+   "block": 31,
+   "frames": 23973,
+   "trace_bytes": 15175416,
+   "sha256": "2f95bd6b71a01de529420fe1e21a16c2df1851a0b65e04c6a039106998d0beb0",
+   "trace_sha256": "e7d7587d8aa8b6a3c49df15e802910e14a51375a20bf9d0cd9a9dcb2ce36925c"
+  },
+  {
+   "rate": 50003,
+   "block": 64,
+   "frames": 23973,
+   "trace_bytes": 13420932,
+   "sha256": "2f95bd6b71a01de529420fe1e21a16c2df1851a0b65e04c6a039106998d0beb0",
+   "trace_sha256": "d09a7c2b5c0f8602460b33a403d19baffe490d87ed78e3a4987726a5721adc9b"
+  },
+  {
+   "rate": 50003,
+   "block": 192,
+   "frames": 23973,
+   "trace_bytes": 13420932,
+   "sha256": "2f95bd6b71a01de529420fe1e21a16c2df1851a0b65e04c6a039106998d0beb0",
+   "trace_sha256": "d09a7c2b5c0f8602460b33a403d19baffe490d87ed78e3a4987726a5721adc9b"
+  },
+  {
+   "rate": 96000,
+   "block": 0,
+   "frames": 35130,
+   "trace_bytes": 21918624,
+   "sha256": "fbce29185de6e33dcdd10febd73628738c3e2c468ee6c914dc63d7e1769de13a",
+   "trace_sha256": "21978591ccc33d32b3a326b33f2d1da1c6820a8dd59ba0a222a06571f52494cf"
+  },
+  {
+   "rate": 96000,
+   "block": 7,
+   "frames": 35130,
+   "trace_bytes": 44930508,
+   "sha256": "fbce29185de6e33dcdd10febd73628738c3e2c468ee6c914dc63d7e1769de13a",
+   "trace_sha256": "efd42b8c037ed37058830cc6bd0003ffdd8b4a244c015a711052dfe568a7da3a"
+  },
+  {
+   "rate": 96000,
+   "block": 8,
+   "frames": 35130,
+   "trace_bytes": 40104180,
+   "sha256": "fbce29185de6e33dcdd10febd73628738c3e2c468ee6c914dc63d7e1769de13a",
+   "trace_sha256": "e8a6ba27376ca8d6f2e3ceda600e4c820c4242d7a7b48a2834c9a9c2f44c888c"
+  },
+  {
+   "rate": 96000,
+   "block": 31,
+   "frames": 35130,
+   "trace_bytes": 21475512,
+   "sha256": "fbce29185de6e33dcdd10febd73628738c3e2c468ee6c914dc63d7e1769de13a",
+   "trace_sha256": "d389efee309620ea918ee933239f9368d74f7ebcb39ceba0e60e4da8f78fc842"
+  },
+  {
+   "rate": 96000,
+   "block": 64,
+   "frames": 35130,
+   "trace_bytes": 18613248,
+   "sha256": "fbce29185de6e33dcdd10febd73628738c3e2c468ee6c914dc63d7e1769de13a",
+   "trace_sha256": "ccabde6120540e4e696ae39cd075de46bb62937a8e15417f2e429d4ad9b7f5cb"
+  },
+  {
+   "rate": 96000,
+   "block": 192,
+   "frames": 35130,
+   "trace_bytes": 18613248,
+   "sha256": "fbce29185de6e33dcdd10febd73628738c3e2c468ee6c914dc63d7e1769de13a",
+   "trace_sha256": "ccabde6120540e4e696ae39cd075de46bb62937a8e15417f2e429d4ad9b7f5cb"
+  }
+ ],
+ "action": [
+  {
+   "rate": 44100,
+   "frames": 147542,
+   "blocks": [
+    31,
+    64,
+    192
+   ],
+   "sha256": "3c196a679e5d9f9e4ddf5f36839b0ecb3bcfb5bfedc58b4b9ef5a479eb49c0a7",
+   "construction_new": {
+    "base": {
+     "calls": 39,
+     "requested_bytes": 2591480,
+     "first_request_bytes": 46128
+    },
+    "candidate": {
+     "calls": 39,
+     "requested_bytes": 2591480,
+     "first_request_bytes": 46128
+    }
+   }
+  },
+  {
+   "rate": 48000,
+   "frames": 160738,
+   "blocks": [
+    31,
+    64,
+    192
+   ],
+   "sha256": "8ae54bcc1e45fb6a3090b372361b10f55f9c6180232ee216bd657c2d9c898974",
+   "construction_new": {
+    "base": {
+     "calls": 37,
+     "requested_bytes": 2425572,
+     "first_request_bytes": 46128
+    },
+    "candidate": {
+     "calls": 37,
+     "requested_bytes": 2425572,
+     "first_request_bytes": 46128
+    }
+   }
+  },
+  {
+   "rate": 50003,
+   "frames": 167434,
+   "blocks": [
+    31,
+    64,
+    192
+   ],
+   "sha256": "08908d215a89169c0346139eacb746e26a024f84350dfb4f8546038be4b5059a",
+   "construction_new": {
+    "base": {
+     "calls": 39,
+     "requested_bytes": 2687743,
+     "first_request_bytes": 46128
+    },
+    "candidate": {
+     "calls": 39,
+     "requested_bytes": 2687743,
+     "first_request_bytes": 46128
+    }
+   }
+  },
+  {
+   "rate": 96000,
+   "frames": 321442,
+   "blocks": [
+    31,
+    64,
+    192
+   ],
+   "sha256": "b8a3544d3a05adb693693accb334cf350ed80537e33cf400005e202130bce757",
+   "construction_new": {
+    "base": {
+     "calls": 39,
+     "requested_bytes": 3595990,
+     "first_request_bytes": 46128
+    },
+    "candidate": {
+     "calls": 39,
+     "requested_bytes": 3595990,
+     "first_request_bytes": 46128
+    }
+   }
+  }
+ ],
+ "r12": [
+  {
+   "mode": "moving",
+   "voices": 8,
+   "rate": 44100,
+   "sha256": "c40b18892f8a4176c358942447cc499e02b52340bc61c36769032c914c065b9d"
+  },
+  {
+   "mode": "moving",
+   "voices": 8,
+   "rate": 48000,
+   "sha256": "04744927ca86b8e4a18faeb8fde2e93f9f5694e16ca48f547d483773586c0ef0"
+  },
+  {
+   "mode": "moving",
+   "voices": 8,
+   "rate": 96000,
+   "sha256": "762cc62537cf2cf17fb54ebfd24d496d5c8146b6b2e6dad8498005ca6dd8e0c7"
+  },
+  {
+   "mode": "chord",
+   "voices": 88,
+   "rate": 44100,
+   "sha256": "9b45398be193605c292ebafc04f8af77784c270cd0a11201020ee86caa4c8cce"
+  },
+  {
+   "mode": "chord",
+   "voices": 88,
+   "rate": 48000,
+   "sha256": "69fdc63ddbbd1cb6167bae32c285a179e3992ce22b0315804b4a986a97b08834"
+  },
+  {
+   "mode": "chord",
+   "voices": 88,
+   "rate": 96000,
+   "sha256": "afce43e791f181adf792baee25af449437997c393f3f6b80af472dbfe639bd6d"
+  },
+  {
+   "mode": "wet",
+   "voices": 8,
+   "rate": 44100,
+   "sha256": "0f5e6d865a3472a81e53a06fb6f9e9e346a40432bd67f6bcb9eb6037764b5d53"
+  },
+  {
+   "mode": "wet",
+   "voices": 8,
+   "rate": 48000,
+   "sha256": "aa921f576acd713e9141e7dad1e1abbcf83b18b193a997dfffe2057a665c5b42"
+  },
+  {
+   "mode": "wet",
+   "voices": 8,
+   "rate": 96000,
+   "sha256": "2bb0a71a2200e49a92f2f0beb3ec0af86a146c661af1d14c7d20e9d2741d1df8"
+  }
+ ],
+ "parent": "9ee0f64",
+ "ctest": {
+  "run": 14,
+  "failed": 0,
+  "config": "Release",
+  "log_sha256": "a9b4876ef97c449945c7827dedfd55a3824df434f4352180d40182cf27f0c310"
+ },
+ "merged": {
+  "src/passive.cpp": "15db3c6724985edc97273f37a043768cadb3c9ca84d3989d4f99cefbcb15fbbe",
+  "src/passive.h": "e73bb9c65a9d16fc51a02f4b11906a907d2ffa17b3aef09a482456564c064a8c",
+  "src/piano.cpp": "62a3cd832cc9d9b00cbebfbacec5f75d6cc235c64605eacfbe7c91884635eff7",
+  "src/strings.cpp": "bb3f34e3f6538b87d2379e675a45e7ab367984f26615987b551f6d961e064482",
+  "src/strings.h": "0db9735a8508e5464e3fbec5565249bcc0d6810ef8e3d4ba25e291a5e710d14f",
+  "CMakeLists.txt": "c9f083bafb9699f3dd1c2c7422aa21f3b3684a1c595bb1e87690f93b7a16e4fe"
+ },
+ "exe": "160bd9c7e6d104d36df77af578236e4cb4a482387a2a8a8f968e734b91fffc37",
+ "build_patch": "--- a/src/piano.cpp\n+++ b/src/piano.cpp\n@@ -1,4 +1,5 @@\n #include \"piano.h\"\n+#include \"passive.h\"\n #include \"radiation.h\"\n #include \"room.h\"\n #include \"strings.h\"\n@@ -53,26 +54,12 @@\n         return v;\n     }\n };\n-// Approximate passive modes by the limit of small excursions.\n-// Use the seated (small-motion) branch of the same termination law.\n-// The coherent drive follows the cubic clearance approximation used\n-// by the primary modes. The broadband impulse still follows lift.\n-struct ReceiverSupport {\n-    float height, clearance, pressure;\n-    void set(float h) {\n-        height = h;\n-        clearance = h * h * h;\n-        const float d = 1 - h;\n-        pressure = d * d * seatedPressure(d);\n-    }\n-};\n struct ReceiverDamper {\n     float remaining{}, step{}, loss{};\n };\n // Four passive modes per SIMD vector. The short and long bridges can\n // excite each other through the body, most strongly on their own side.\n-struct Passive {\n-    V x{}, v{}, c{}, s{}, drive{};\n+struct Passive : PassiveModes {\n     void tune(int k, int start, float dt) {\n         for (int lane = 0; lane < 4; ++lane) {\n             int n = start + lane;\n@@ -436,6 +423,7 @@\n };\n } // namespace\n struct Piano::Model {\n+    const bool wide = IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) != 0;\n     std::unique_ptr<Strings> strings;\n     std::array<std::array<Passive, 2>, 88> sympathetic{};\n     std::array<ReceiverDamper, 88> receiver{};\n@@ -467,7 +455,7 @@\n     ImpactDirection direction[109 - firstImpact][4];\n     V landingBand[5];\n     explicit Model(int rate)\n-        : strings(IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) ? makeAVX(rate) : makeSSE(rate)),\n+        : strings(wide ? makeAVX(rate) : makeSSE(rate)),\n           pickup(rate), load(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000),\n           dt(1.f / rate) {\n         for (int k = 21; k <= 108; ++k)\n@@ -642,16 +630,20 @@\n         // Scale the distributed hammer impulse with the fraction of\n         // dampers lifted. An isolated held key retains pitch selectivity.\n         const float opening = openCourses / float(firstUndamped - 21);\n-        ReceiverSupport onRail[quantum], held[quantum], falling[quantum];\n+        ReceiverSupport onRail, held, falling[2];\n         for (int i = 0; i < n; ++i) {\n-            onRail[i].set(lift[i]);\n-            held[i].set(1);\n+            onRail.set(i, lift[i]);\n+            held.set(i, 1);\n             const float area = unit(mix(opening, 1.f, lift[i]) + excess[i] / (firstUndamped - 21));\n             auto &upper = strings->bridge.upper[i];\n             upper = load.next(upper);\n             strings->bridge.contact[i] += 3.f * upper;\n             strings->bridge.contact[i] *= .036f * area;\n         }\n+        // Queue in key order. A falling damper needs its own support until\n+        // both courses have consumed the block. Short blocks stay on SSE.\n+        ReceiverInput jobs[2];\n+        int pending = 0;\n         // Project bridge motion onto the passive strings without creating\n         // a feedback loop through the output transfer function.\n         // The drop in Q at damper contact is continuous for partial pedal positions.\n@@ -663,28 +655,38 @@\n             if (!free && !railActive && stop.remaining == 0 && bank[0].silent() && bank[1].silent())\n                 continue;\n             const float location = 1 - ease((k - 14.f) / 16.f);\n-            const float position = 2 * location - 1;\n             const auto &bridge = strings->bridge;\n-            const auto *support = free ? held : onRail;\n+            const auto *support = free ? &held : &onRail;\n             if (!free && stop.remaining > 0) {\n                 for (int i = 0; i < n; ++i)\n-                    falling[i].set(std::max(lift[i], damperHeight(stop.remaining, stop.step, false)));\n-                support = falling;\n-            }\n+                    falling[pending].set(i, std::max(lift[i], damperHeight(stop.remaining, stop.step, false)));\n+                support = &falling[pending];\n+            }\n+            if (wide && n >= 8) {\n+                jobs[pending++] = {&bank[0], &bank[1], support, bridge.local[k].data(), location, stop.loss};\n+                if (pending == 2) {\n+                    receiveAVX(jobs, pending, bridge, n, sym, symBass);\n+                    pending = 0;\n+                }\n+                continue;\n+            }\n+            const float position = 2 * location - 1;\n             for (int i = 0; i < n; ++i) {\n-                V damp = _mm_set1_ps(1 - stop.loss * support[i].pressure);\n+                V damp = _mm_set1_ps(1 - stop.loss * support->pressure[i]);\n                 const float own = bridge.local[k][i];\n                 const float remote = bridge.common[i] - own;\n                 const float gradient = bridge.contrast[i] - position * own;\n                 // Account separately for unresolved modes of this course.\n-                const float h = support[i].clearance;\n-                V force = _mm_set1_ps(support[i].height * bridge.contact[i] + h * remote\n+                const float h = support->clearance[i];\n+                V force = _mm_set1_ps(support->height[i] * bridge.contact[i] + h * remote\n                                       + h * (.18f * position * gradient) + h * (.385f * own));\n                 const float pressure = sum(_mm_add_ps(bank[0].next(force, damp), bank[1].next(force, damp)));\n                 sym[i] += pressure;\n                 symBass[i] += location * pressure;\n             }\n         }\n+        if (pending)\n+            receiveAVX(jobs, pending, strings->bridge, n, sym, symBass);\n         for (int i = 0; i < n; ++i) {\n             rng = 1664525 * rng + 1013904223;\n             float white = noiseScale * ((int(rng >> 8) - 8388608) / 8388608.f);\ndiff --git a/CMakeLists.txt b/CMakeLists.txt\n--- a/CMakeLists.txt\n+++ b/CMakeLists.txt\n@@ -9,7 +9,7 @@\n add_compile_definitions(UNICODE _UNICODE _WIN32_WINNT=0x0A00 NOMINMAX WIN32_LEAN_AND_MEAN)\n add_compile_options(/utf-8 /W4 /permissive- /EHsc)\n include_directories(src)\n-add_library(wide_strings OBJECT src/strings.cpp)\n+add_library(wide_strings OBJECT src/strings.cpp src/passive.cpp)\n target_compile_options(wide_strings PRIVATE /arch:AVX2 /fp:precise)\n target_compile_definitions(wide_strings PRIVATE ATELIER_WIDE)\n add_library(model STATIC src/piano.cpp src/strings.cpp src/radiation.cpp $<TARGET_OBJECTS:wide_strings>)\ndiff --git a/src/passive.h b/src/passive.h\nnew file mode 100644\n--- /dev/null\n+++ b/src/passive.h\n@@ -0,0 +1,31 @@\n+#pragma once\n+#include \"strings.h\"\n+#include <immintrin.h>\n+\n+namespace piano::physics {\n+struct PassiveModes {\n+    __m128 x{}, v{}, c{}, s{}, drive{};\n+};\n+// Approximate passive modes by the limit of small excursions.\n+// Use the seated (small-motion) branch of the same termination law.\n+// The coherent drive follows the cubic clearance approximation used\n+// by the primary modes. The broadband impulse still follows lift.\n+struct ReceiverSupport {\n+    float height[BridgeField::frames], clearance[BridgeField::frames], pressure[BridgeField::frames];\n+    void set(int i, float h) {\n+        height[i] = h;\n+        clearance[i] = h * h * h;\n+        const float d = 1 - h;\n+        pressure[i] = d * d * seatedPressure(d);\n+    }\n+};\n+struct ReceiverInput {\n+    PassiveModes *lo, *hi;\n+    const ReceiverSupport *support;\n+    const float *local;\n+    float location, loss;\n+};\n+// One or two independent courses, 8..BridgeField::frames samples.\n+void receiveAVX(const ReceiverInput *jobs, int count, const BridgeField &bridge, int n,\n+                float *sym, float *symBass);\n+} // namespace piano::physics\ndiff --git a/src/passive.cpp b/src/passive.cpp\nnew file mode 100644\n--- /dev/null\n+++ b/src/passive.cpp\n@@ -0,0 +1,85 @@\n+#include \"passive.h\"\n+\n+namespace piano::physics {\n+namespace {\n+using W = __m256;\n+W pairOf(__m128 a, __m128 b) {\n+    return _mm256_insertf128_ps(_mm256_castps128_ps256(a), b, 1);\n+}\n+// Projection is independent across time. Recompute a few inputs in\n+// the last vector if needed, without advancing any modal state twice.\n+struct Drive {\n+    float force[BridgeField::frames], damping[BridgeField::frames];\n+    void project(const ReceiverInput &job, const BridgeField &bridge, int n) {\n+        const auto &support = *job.support;\n+        const float position = 2 * job.location - 1;\n+        for (int end = 0; end < n;) {\n+            end = std::min(end + 8, n);\n+            const int i = end - 8;\n+            const W own = _mm256_loadu_ps(job.local + i);\n+            const W remote = _mm256_sub_ps(_mm256_loadu_ps(&bridge.common[i]), own);\n+            const W gradient = _mm256_sub_ps(_mm256_loadu_ps(&bridge.contrast[i]),\n+                                            _mm256_mul_ps(_mm256_set1_ps(position), own));\n+            const W height = _mm256_loadu_ps(support.height + i);\n+            const W h = _mm256_loadu_ps(support.clearance + i);\n+            const W pressure = _mm256_loadu_ps(support.pressure + i);\n+            W f = _mm256_mul_ps(height, _mm256_loadu_ps(&bridge.contact[i]));\n+            f = _mm256_add_ps(f, _mm256_mul_ps(h, remote));\n+            f = _mm256_add_ps(f, _mm256_mul_ps(h, _mm256_mul_ps(_mm256_set1_ps(.18f * position), gradient)));\n+            f = _mm256_add_ps(f, _mm256_mul_ps(h, _mm256_mul_ps(_mm256_set1_ps(.385f), own)));\n+            _mm256_storeu_ps(force + i, f);\n+            const W loss = _mm256_mul_ps(_mm256_set1_ps(job.loss), pressure);\n+            _mm256_storeu_ps(damping + i, _mm256_sub_ps(_mm256_set1_ps(1), loss));\n+        }\n+    }\n+};\n+struct Course {\n+    W x, v, c, s, drive;\n+    explicit Course(const ReceiverInput &j)\n+        : x(pairOf(j.lo->x, j.hi->x)), v(pairOf(j.lo->v, j.hi->v)), c(pairOf(j.lo->c, j.hi->c)),\n+          s(pairOf(j.lo->s, j.hi->s)), drive(pairOf(j.lo->drive, j.hi->drive)) {}\n+    void save(const ReceiverInput &j) const {\n+        j.lo->x = _mm256_castps256_ps128(x);\n+        j.lo->v = _mm256_castps256_ps128(v);\n+        j.hi->x = _mm256_extractf128_ps(x, 1);\n+        j.hi->v = _mm256_extractf128_ps(v, 1);\n+    }\n+    __forceinline float step(const Drive &d, int i) {\n+        const W q = _mm256_add_ps(v, _mm256_mul_ps(_mm256_set1_ps(d.force[i]), drive));\n+        const W damping = _mm256_set1_ps(d.damping[i]);\n+        v = _mm256_mul_ps(_mm256_sub_ps(_mm256_mul_ps(c, q), _mm256_mul_ps(s, x)), damping);\n+        x = _mm256_mul_ps(_mm256_add_ps(_mm256_mul_ps(s, q), _mm256_mul_ps(c, x)), damping);\n+        // Fold the high half onto the low half before the original SSE reduction.\n+        __m128 y = _mm_add_ps(_mm256_castps256_ps128(v), _mm256_extractf128_ps(v, 1));\n+        y = _mm_add_ps(y, _mm_movehl_ps(y, y));\n+        return _mm_cvtss_f32(_mm_add_ss(y, _mm_shuffle_ps(y, y, 1)));\n+    }\n+};\n+} // namespace\n+void receiveAVX(const ReceiverInput *jobs, int count, const BridgeField &bridge, int n,\n+                float *sym, float *symBass) {\n+    Drive a, b;\n+    a.project(jobs[0], bridge, n);\n+    if (count == 2)\n+        b.project(jobs[1], bridge, n);\n+    Course first(jobs[0]);\n+    if (count == 2) {\n+        Course second(jobs[1]);\n+        // Interleave two independent recurrences, keeping both additions\n+        // in course order for each sample and each output.\n+        for (int i = 0; i < n; ++i) {\n+            const float p = first.step(a, i), q = second.step(b, i);\n+            sym[i] = sym[i] + p + q;\n+            symBass[i] = symBass[i] + jobs[0].location * p + jobs[1].location * q;\n+        }\n+        second.save(jobs[1]);\n+    } else {\n+        for (int i = 0; i < n; ++i) {\n+            const float p = first.step(a, i);\n+            sym[i] += p;\n+            symBass[i] += jobs[0].location * p;\n+        }\n+    }\n+    first.save(jobs[0]);\n+}\n+} // namespace piano::physics\n"
+}
