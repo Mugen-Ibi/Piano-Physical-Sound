@@ -1,11 +1,36 @@
 """Check the schedule and reduction without compiling the engine or requiring Windows."""
+import io
+import struct
 import unittest
 
 from cases import BLOCKS, RATES, Case, cases, events
+from report import decision, primary
 from stats import EMPTY, GROUP, RUN, dist, paired, summarize, worst_load
 
 
 class Capacity(unittest.TestCase):
+    def test_joint_cutoff(self):
+        pairs = [((100, 100), b) for b in [(80, 80), (80, 81), (101, 79), (110, 110), (99, 100)]]
+        self.assertEqual(decision(pairs), dict(both_lower=2, both_higher=1, both_20pct_lower=1))
+
+    def test_primary_trace(self):
+        trace = io.BytesIO(b"zero")
+        trace.seek(4)
+        names = ["a", "b"]
+        orders = [names, names[::-1]] * 10
+        for order in orders:
+            for name in order:
+                trace.write(struct.pack("<QQ", 99, 99) * 3)
+                trace.write(struct.pack("<QQ", 5, 10) if name == "a" else struct.pack("<QQ", 4, 8))
+                trace.write(bytes(EMPTY * 16))
+        row = dict(case=Case("chord", 1000, 100, 88, 4), trace_offset=4, order=orders,
+                   results={name: dict(groups=dict(all=[0] * len(GROUP))) for name in names})
+        result = primary(row, trace, names)
+        self.assertEqual(result["warm_tick_cycle_pairs"], [[[5, 10], [4, 8]]] * 20)
+        self.assertTrue(result["passed"])
+        row["results"]["b"]["groups"]["all"][1] += 1
+        self.assertFalse(primary(row, trace, names)["passed"])
+
     def test_rank(self):
         self.assertEqual(dist(range(1, 1001)), [500.5, 500.5, 950, 990, 999, 1000])
         self.assertEqual(dist([0]), [0] * 6)
