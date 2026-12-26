@@ -32,6 +32,7 @@ def cases(suite, echo_frames):
         for mode, keys in (("chord", 0), ("chord", 1), ("moving", 8), ("half", 16),
                            ("wet", 32), ("chord", 64), ("chord", 88)):
             yield Case(mode, 48000, 64, keys, 1536)
+        yield Case("chord", 96000, 32, 0, 3072)
         yield Case("chord", 96000, 32, 88, 3072)
         yield Case("rapid", 96000, 64, 1, 1536)
     elif suite == "grid":

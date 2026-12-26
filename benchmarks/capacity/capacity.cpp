@@ -183,6 +183,14 @@ int main(int argc, char **argv) {
     const U ticks = qpc() - start, cpuTime = cpu() - cpuStart;
     const auto playback = traffic;
     const auto done = memory();
+    // Match callback instrumentation on the same thread after the final
+    // memory snapshot, without affecting playback or its first callback.
+    std::vector<Sample> empty(1024);
+    for (auto &s : empty) {
+        const U t = qpc(), c = cycles();
+        const U used = cycles() - c;
+        s = {qpc() - t, used};
+    }
     traffic = {};
     piano.reset();
     const auto destruction = traffic;
@@ -205,6 +213,7 @@ int main(int argc, char **argv) {
     report("done", done);
     std::printf("}\n");
     if (std::fwrite(samples.data(), sizeof(Sample), samples.size(), stdout) != samples.size() ||
+        std::fwrite(empty.data(), sizeof(Sample), empty.size(), stdout) != empty.size() ||
         std::fwrite(signal.data(), sizeof(float), signal.size(), stdout) != signal.size() ||
         std::fflush(stdout))
         return 6;

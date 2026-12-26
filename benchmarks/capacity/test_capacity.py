@@ -2,7 +2,7 @@
 import unittest
 
 from cases import BLOCKS, RATES, Case, cases, events
-from stats import GROUP, RUN, dist, paired, summarize, worst_load
+from stats import EMPTY, GROUP, RUN, dist, paired, summarize, worst_load
 
 
 class Capacity(unittest.TestCase):
@@ -29,6 +29,12 @@ class Capacity(unittest.TestCase):
         self.assertEqual((r["worst_index"], r["max_consecutive"], r["max_backlog_us"]), (2, 2, 40000))
         self.assertEqual((r["max_load_100ms_pct"], r["max_load_1s_pct"]), (130, 97))
         self.assertTrue(all(delta == [0, 0, 0] for delta in paired(s, s).values()))
+        meta["empty"] = [(1, 2)] * EMPTY
+        control = summarize(case, [(0, 1, 21, 82)], data)
+        self.assertEqual(control["groups"], s["groups"])
+        self.assertEqual(control["trials"], s["trials"])
+        self.assertEqual(control["empty"], [10000] * 6 + [2] * 6)
+        self.assertAlmostEqual(control["empty_mean_pct_of_all_us"], 1000 / 97, places=4)
 
     def test_phase(self):
         # 192-frame calls do not generally end at 1024-frame multiples.

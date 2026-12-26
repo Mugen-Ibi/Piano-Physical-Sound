@@ -8,7 +8,7 @@ import struct
 from build import digest
 from cases import Case, events
 from run import encode
-from stats import RUN, paired, summarize
+from stats import EMPTY, RUN, paired, summarize
 
 
 def verify(folder):
@@ -35,6 +35,10 @@ def verify(folder):
                     raw = f.read(16 * case.blocks)
                     if len(raw) != 16 * case.blocks:
                         raise ValueError("Truncated trace")
+                    if record["version"] == 2:
+                        if record["empty_calls_per_trial"] != EMPTY:
+                            raise ValueError("Wrong timer sample count")
+                        meta["empty"] = list(struct.iter_unpack("<QQ", f.read(16 * EMPTY)))
                     data[name].append((meta, list(struct.iter_unpack("<QQ", raw))))
                     total += case.blocks
             stream = stream_for(folder.parent / record["control"] / "echo.txt", row)

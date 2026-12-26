@@ -2,6 +2,7 @@
 import math
 import statistics as st
 
+EMPTY = 1024
 DISTRIBUTION = ("mean", "p50", "p95", "p99", "p99.9", "max")
 GROUP = ["calls", "misses", "miss_pct"] + [f"{q}_{unit}" for unit in ("us", "cycles") for q in DISTRIBUTION]
 RUN = ["thread_id", "cpu100", "loop_ticks", "init_ticks", "first_ticks", "first_cycles",
@@ -86,6 +87,14 @@ def summarize(case, events, data):
                   output_MB_per_s=round(len(data) * case.frames * 8e-6 * hz / sum(t for t, _ in groups["all"]), 3))
     for k in ("before", "ready", "done", "construction", "playback", "destruction"):
         result[k] = [m[k] for m in meta]
+    if "empty" in meta[0]:
+        empty = [sample for m in meta for sample in m["empty"]]
+        if len(empty) != EMPTY * len(meta):
+            raise ValueError("Incomplete empty timer control")
+        t, c = zip(*empty)
+        result["empty"] = dist(t, 1e6 / hz) + dist(c)
+        result["empty_mean_pct_of_all_us"] = round(
+            100 * sum(t) * case.blocks / (EMPTY * sum(t for t, _ in groups["all"])), 4)
     # Keep chronological changes visible. Ignore partial windows only here.
     width = 10 * case.rate // case.block
     if case.blocks >= width:

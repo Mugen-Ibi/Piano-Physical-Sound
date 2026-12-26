@@ -12,7 +12,7 @@ import time
 
 from build import HERE, ROOT, WORK, PROBE, create, digest
 from cases import Case, SUITES, cases, events
-from stats import GROUP, RUN, HEAP, MEMORY, paired, summarize
+from stats import EMPTY, GROUP, RUN, HEAP, MEMORY, paired, summarize
 
 
 def encode(case, stream):
@@ -25,7 +25,7 @@ def execute(exe, backend, case, data, trace):
     result = subprocess.check_output([exe, backend], input=data)
     offset = result.index(b"\n") + 1
     meta = json.loads(result[:offset])
-    split = offset + 16 * case.blocks
+    split = offset + 16 * (case.blocks + EMPTY)
     samples, signal = memoryview(result)[offset:split], memoryview(result)[split:]
     if meta["backend"] != backend or len(signal) != case.frames * 8:
         raise ValueError("Unexpected backend or frame count")
@@ -34,7 +34,8 @@ def execute(exe, backend, case, data, trace):
     if case.keys == 0 and any(signal):
         raise ValueError("Nonzero bytes in silent control")
     trace.write(samples)
-    return meta, list(struct.iter_unpack("<QQ", samples)), signal
+    meta["empty"] = list(struct.iter_unpack("<QQ", samples[-16 * EMPTY:]))
+    return meta, list(struct.iter_unpack("<QQ", samples[:-16 * EMPTY])), signal
 
 
 def measure(case, builds, echo, repeats, backend, rng, trace):
@@ -99,11 +100,12 @@ def run(args):
     workload = list(cases(args.suite, int(lines[0])))
     rng = random.Random(args.seed)
     rng.shuffle(workload)
-    result = dict(version=1, suite=args.suite, seed=args.seed, repeats=args.repeats, backend=args.backend,
+    result = dict(version=2, suite=args.suite, seed=args.seed, repeats=args.repeats, backend=args.backend,
                   builds=info, control=args.builds[0], started=now(), python=platform.python_version(),
                   system=platform.platform(), processor=os.environ.get("PROCESSOR_IDENTIFIER"),
                   scripts={f: digest(HERE / f) for f in ("cases.py", "stats.py", "run.py")},
-                  case_fields=Case._fields, groups=GROUP, trials=RUN, heap=HEAP, memory=MEMORY, profiles=[])
+                  case_fields=Case._fields, groups=GROUP, trials=RUN, heap=HEAP, memory=MEMORY,
+                  empty_calls_per_trial=EMPTY, empty=GROUP[3:], profiles=[])
     snapshot = {}
     if args.suite == "compat" and args.backend == "avx2":
         fixture = ROOT / "measurements/architecture/before-signal.json"
