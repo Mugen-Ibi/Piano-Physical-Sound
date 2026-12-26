@@ -7,6 +7,19 @@ from pathlib import Path
 from .framework import provenance
 
 
+def audio_hashes(report):
+    """Render order is part of the identity, including both sides of each pedal pair."""
+    if 'reports' in report:
+        outputs = [record['sha256'] for group in report['reports'].values()
+                   for row in group['rows'] for record in row['model']]
+    else:
+        outputs = [row['synth'] for row in report['rows']]
+    if not outputs or any(not isinstance(h, str) or len(h) != 64 or
+                          not set(h) <= set("0123456789abcdef") for h in outputs):
+        raise ValueError('Invalid or missing WAV hashes')
+    return outputs
+
+
 def compare(reference, candidate):
     files = [Path(p) for p in (reference, candidate)]
     before, after = [json.loads(f.read_bytes()) for f in files]
@@ -18,13 +31,7 @@ def compare(reference, candidate):
         fields = sorted(k for k in before.keys() | after.keys()
                         if k not in before or k not in after or before[k] != after[k])
         raise ValueError(f'Comparison failed in {fields}')
-    if 'reports' in before:
-        outputs = [record['sha256'] for group in before['reports'].values()
-                   for row in group['rows'] for record in row['model']]
-    else:
-        outputs = [row['synth'] for row in before['rows']]
-    if not outputs or any(len(h) != 64 for h in outputs):
-        raise ValueError('Missing WAV hashes')
+    outputs = audio_hashes(before)
     return dict(version=before['version'], split=before['split'], outputs=len(outputs),
                 distinct_outputs=len(set(outputs)), engines=engines, routes=routes,
                 input_reports=[provenance.digest(p) for p in files],

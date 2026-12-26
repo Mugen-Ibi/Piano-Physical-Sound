@@ -53,7 +53,7 @@ def run(a):
                     rendering=memory.descriptor if memory else dict(parameters='product defaults', rate=48000))
     if target.is_dir():
         settings['variant'] = variant.identity(target)
-    run = log.Trial(a.id, binary, settings)
+    run = log.Trial(a.id, binary, settings, root=a.root)
     dest = run.folder/'output'
     try:
         if a.study == 'paired':
@@ -90,14 +90,17 @@ def main():
     decision.add_argument('id')
     decision.add_argument('outcome', choices=['accept', 'reject', 'hold', 'control'])
     decision.add_argument('reason')
-    commands.add_parser('list')
+    listing = commands.add_parser('list')
+    for command in (trial, decision, listing):
+        command.add_argument('--root', type=Path, default=log.RUNS,
+                             help='Independent ledger directory, e.g. for a clean replication')
     a = p.parse_args()
     if a.action == 'run':
         run(a)
     elif a.action == 'decide':
-        log.decide(a.id, a.outcome, a.reason)
+        log.decide(a.id, a.outcome, a.reason, root=a.root)
     else:
-        for row in log.catalog():
+        for row in log.catalog(a.root):
             print(json.dumps(row, ensure_ascii=False))
 
 

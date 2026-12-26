@@ -10,8 +10,8 @@ windows	parameters/regulation.h	^	empirical	voicing.md	legacy	指標を複数共
 spatial	parameters/regulation.h	float panPosition(	voicing	spatial.md	legacy	打鍵位置と枠の混合を圧力差に写す
 contact_path	parameters/regulation.h	float contactGain(	empirical	sympathetic.md	legacy	衝撃の伝達効率。弦長と駒の遷移の代理変数
 unison	parameters/regulation.h	float detuning(	estimate	aftersound.md	legacy	基準間隔と鍵ごとの小さなずれ
-trim	parameters/regulation.h	float trimLevel(	voicing	rd07/trim-plan.md	d292712,cb8b7ee,d28aabe,R32	鍵域別のレベル補正。2倍率とdB曲線の節を保持する統合を検査
-local_trim	parameters/regulation.h	if (k == 91	unknown	rd07/trim-plan.md	d28aabe,597bb82,R32	91、92、104、105の個別補正。元の数値決定法が不明。4鍵の共同除去を検査
+trim	parameters/regulation.h	float trimLevel(	voicing	rd07/trim.md	d292712,cb8b7ee,d28aabe,28792b5,R32	旧2倍率とdB曲線から算出した9節を音圧の対数で補間
+local_trim	parameters/regulation.h	if (k == 91	unknown	rd07/trim.md	d28aabe,597bb82,R32	91、92、104、105の個別補正。元の数値決定法は不明。共同除去で音量誤差が増加し維持
 trim_slope	parameters/regulation.h	voicing -= 1.15f	voicing	voicing.md	8c0ae3b,597bb82	中央の抑制と端鍵の増幅
 regulation	parameters/regulation.h	float normal =	empirical	aftersound.md	legacy	法線の減衰量、偏極比の初期値
 offset	parameters/regulation.h	float offsetCents(	empirical	wound.md	legacy	同音弦の相対差と2本の巻弦間の剛性差の補正

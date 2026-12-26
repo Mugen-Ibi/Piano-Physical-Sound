@@ -124,3 +124,18 @@ $mem = 'artifacts/experiments/P1-mem-dev/output/ensemble.json'
 - ensemble の summary は旧比較器の出力を使い、by_id は区間ごとの対照値と処置値の組を返す。10区間から未知の演奏や楽器への等価性を推論しない。
 
 本体内の異なる計測経路で**同一の信号が出るか**を調べる場合は research.verify を使う。比較器の一致を評価基準そのものの妥当性の根拠にはしない。
+
+## 別の台帳で再現を調べる
+
+同じ ID を使ったまま別の場所で一式を再実行できる。研究対象のバイナリを新しく作り、`research.study run` の末尾に `--root artifacts/replica/runs` を付ける。`decide`、`list`、`research.compare` も同じ指定を受け付ける。原本のフォルダーを複製しただけの場合は再試行に数えない。
+
+~~~powershell
+python -m research.reproduce capture artifacts/basis.json control01 trial01
+python -m research.study run control01 field dev $control --root artifacts/replica/runs
+python -m research.study run trial01 field dev $variant --root artifacts/replica/runs
+python -m research.reproduce confirm artifacts/basis.json artifacts/replica/result.json --root artifacts/replica/runs
+~~~
+
+[照合](../../research/reproduce.py)では原本の実行・音源・結果のハッシュを残す。両側の台帳を読み出す際に開始・終了・出力の整合性を検査する。出力 JSON のトップレベル engine を除いた内容全体、試料順の WAV ハッシュ列、分割、評価実装、レンダラー、版、調整値、処置の元コミットと差分が一致した場合だけ成功する。設定から除外するのはワーカー数とビルドの完了記録のハッシュ。別ビルドや時刻、所要時間は異なり得る。実行の由来とハードウェアは各台帳で確認する。
+
+同一 PC の同じ計算経路を主とした厳密な再現検査であり、同じ WAV を生成するインストゥルメント間のモデルの同一性や未知資料への汎化を証明しない。浮動小数点や乱数、ライブラリの差で一致しなければその差を残し、別の数値比較を実施する。実録音や WAV そのものはこの照合用ファイルに含めない。

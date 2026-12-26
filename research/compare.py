@@ -48,6 +48,24 @@ def same(a, b, fields):
         check(a[field] == b[field], f"Incompatible {field}")
 
 
+def cohort_scores(a, b, draws=field_compare.DRAW_COUNT):
+    """All-key field and style-specific MAPS tables from pre-ledger reports."""
+    same(a, b, ("split", "options"))
+    if "bands_hz" in a:
+        report = field_compare.build(a, b, draws, strata=False)
+        return {p: group["all"] for p, group in report["results"].items()}
+    report = maps_compare.compare(a, b, draws)
+    return {p: dict(n=g["n"], flagged=g["flagged"], **g["all"])
+            for p, g in report["results"].items() if "-" not in p}
+
+
+def legacy_passages(data):
+    """Recompute the summary of a historical two-engine PCD study."""
+    check(tuple(r["id"] for r in data["details"]) == ensemble.SPLITS[data["split"]], "PCD order")
+    check(data["summary"] == ensemble.summarize(data["details"]), "PCD summary")
+    return data["summary"]
+
+
 def passages(before, after):
     same(before, after, ("version", "split", "seconds", "analysis_rate", "window", "hop",
                          "band_edges_hz", "band_floor_db", "gate_db"))
@@ -127,7 +145,8 @@ if __name__ == "__main__":
     parser.add_argument("before")
     parser.add_argument("after")
     parser.add_argument("out", type=Path)
+    parser.add_argument("--root", type=Path, default=ledger.RUNS)
     args = parser.parse_args()
-    record = compare(args.before, args.after)
+    record = compare(args.before, args.after, args.root)
     ledger.write_new(args.out, record)
     print(record["before"]["study"], record["before"]["split"], args.out)
