@@ -1,6 +1,6 @@
 # R12b　打鍵と離鍵後の着地の処理負荷
 
-2026-12-26 UTC。[F1](freeze-1.md)（c7eb5dbc2567f8a825f6bf316921d5b784af3ec7）と、打鍵と着地に使う鍵別係数を構築時に求めた候補の隔離比較。[測定表と差分](../../measurements/rd07/fastaction.json)・[イベント計測器](../../tests/fastaction.cpp)・[照合と集計](../../tools/fastaction.py)・[R12 の計測方法](performance.md)。後続の変更を含む統合版は別途計測が必要。
+2026-12-26 UTC。[F1](freeze-1.md)（c7eb5dbc2567f8a825f6bf316921d5b784af3ec7）と、打鍵と着地に使う鍵別係数を構築時に求めた候補の隔離比較。[測定表と差分](../../measurements/rd07/fastaction.json)・[イベント計測器](../../benchmarks/fastaction.cpp)・[照合と集計](../../tools/fastaction.py)・[R12 の計測方法](performance.md)。後続の変更を含む統合版は別途計測が必要。
 
 ## 結果
 

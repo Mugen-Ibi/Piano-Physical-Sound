@@ -1,5 +1,5 @@
-#include "piano.h"
-#include "strings.h"
+#include "atelier/piano.h"
+#include "physics/strings.h"
 #include <algorithm>
 #include <cmath>
 #include <iostream>

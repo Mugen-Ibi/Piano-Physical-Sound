@@ -46,7 +46,8 @@ def prepare(tree):
     cmake = tree / "CMakeLists.txt"
     content = cmake.read_text(encoding="utf8")
     if "add_executable(receiver_perf " not in content:
-        test = Path(__file__).resolve().parents[1] / "tests/receiver_perf.cpp"
+        # This probe targets an isolated, pre-A04 version of the receiver.
+        test = Path(__file__).resolve().parents[1] / "benchmarks/receiver_perf.cpp"
         content += f'\nadd_executable(receiver_perf EXCLUDE_FROM_ALL "{test.as_posix()}" src/trace_model.cpp)\n'
         content += "target_link_libraries(receiver_perf PRIVATE model)\n"
         cmake.write_text(content, encoding="utf8", newline="\n")

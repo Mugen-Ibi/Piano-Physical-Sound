@@ -27,7 +27,7 @@ MIDI 83–108、1–1.8 kHz における下位25%点と全体の比の誤差は�
 
 ## 追試
 
-[第2期](phase-2.md)と同じ実録音、devphase2、checkphase2、mapsdevphase2 を準備する。選択したモデルは通常のビルドの [piano.cpp](../../src/piano.cpp) で再現できる。探索を再現する場合は空の build-rd-pulse に e181edf を展開し、測定表 scripts のファイルをそこに置く。探索専用の環境変数、待ち時間の実装は製品には含めない。
+[第2期](phase-2.md)と同じ実録音、devphase2、checkphase2、mapsdevphase2 を準備する。選択したモデルは通常のビルドの [piano.cpp](../../engine/piano.cpp) で再現できる。探索を再現する場合は空の build-rd-pulse に e181edf を展開し、測定表 scripts のファイルをそこに置く。探索専用の環境変数、待ち時間の実装は製品には含めない。
 
 ~~~powershell
 git archive --format=zip --output=out/rd07/e181edf.zip e181edf

@@ -1,5 +1,5 @@
-#include "host.h"
-#include "render.h"
+#include "windows/host.h"
+#include "renderer/render.h"
 #include <windows.h>
 #include <windowsx.h>
 #include <commdlg.h>

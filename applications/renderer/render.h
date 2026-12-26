@@ -1,5 +1,5 @@
 #pragma once
-#include "piano.h"
+#include "atelier/piano.h"
 #include <filesystem>
 #include <string>
 namespace piano {

@@ -1,12 +1,12 @@
-#include "strings.h"
-#include <Windows.h>
+#include "physics/strings.h"
+#include "platform/cpu.h"
 #include <iostream>
 
 // Exercise both real code paths in one process, including overlapping
 // hammer contacts and half-damped re-strikes. Compare the signal before
 // soundboard, room, noise and output protection can mask deviations.
 int main() {
-    if (!IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE))
+    if (!piano::platform::avx2())
         return 77;
     for (int rate : {44100, 48000, 96000}) {
         auto narrow = piano::physics::makeSSE(rate);

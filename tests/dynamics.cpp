@@ -1,4 +1,4 @@
-#include "piano.h"
+#include "atelier/piano.h"
 #include <algorithm>
 #include <array>
 #include <atomic>

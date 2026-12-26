@@ -1,5 +1,5 @@
-#include "strings.h"
-#include <immintrin.h>
+#include "physics/strings.h"
+#include "platform/simd.h"
 
 namespace piano::physics {
 namespace {
@@ -30,9 +30,6 @@ inline V zero() {
 }
 inline V splat(float x) {
     return _mm256_set1_ps(x);
-}
-inline float &lane(V &v, int i) {
-    return v.m256_f32[i];
 }
 inline float sum(V v) {
     __m128 x = _mm_add_ps(_mm256_castps256_ps128(v), _mm256_extractf128_ps(v, 1));
@@ -65,9 +62,6 @@ inline V zero() {
 }
 inline V splat(float x) {
     return _mm_set1_ps(x);
-}
-inline float &lane(V &v, int i) {
-    return v.m128_f32[i];
 }
 inline float sum(V v) {
     __m128 x = v;
@@ -157,8 +151,7 @@ struct Axial {
                 break;
             // Smooth bridge response, also suppressing the low-order pairs.
             float a = fn / mix(435.f, 1500.f, mid);
-            lane(normal[i / lanes], i % lanes) =
-                a * a / (1 + a * a) / std::sqrt(1 + b * (i + 1) * (i + 1)) / strings;
+            simd::set(normal[i / lanes], i % lanes, a * a / (1 + a * a) / std::sqrt(1 + b * (i + 1) * (i + 1)) / strings);
             groups = i / lanes + 1;
         }
         for (int j = 1; j <= 3; ++j) {
@@ -167,12 +160,12 @@ struct Axial {
                 continue;
             float angle = 2 * pi * hz * dt;
             float r = std::exp(-(44.f + .014f * hz) * dt * mix(1.f, .56f, wound));
-            s.m128_f32[j] = r * std::sin(angle);
-            c.m128_f32[j] = r * std::cos(angle);
-            gain.m128_f32[j] = (j % 2 ? -1.f : 1.f) * angle / (1 + hz / 3300.f);
+            simd::set(s, j, r * std::sin(angle));
+            simd::set(c, j, r * std::cos(angle));
+            simd::set(gain, j, (j % 2 ? -1.f : 1.f) * angle / (1 + hz / 3300.f));
             if (j > 1)
-                gain.m128_f32[j] *= 1 - mid;
-            gain.m128_f32[j] *= 1 + .6f * (1 - ease((k - 26.f) / 5.f));
+                simd::scale(gain, j, 1 - mid);
+            simd::scale(gain, j, 1 + .6f * (1 - ease((k - 26.f) / 5.f)));
         }
     }
     void project(int n, int strings, float share) {
@@ -182,9 +175,9 @@ struct Axial {
         // tangential coordinate is already shared. Project both onto a
         // single effective direction before forming quadratic products.
         int i = (n - 1) / lanes, j = (n - 1) % lanes;
-        float &weight = lane(normal[i], j);
-        lane(lateral[i], j) = weight * strings * share;
-        weight *= 1 - share;
+        const float weight = simd::get(normal[i], j);
+        simd::set(lateral[i], j, weight * strings * share);
+        simd::set(normal[i], j, weight * (1 - share));
     }
     void strike(int k, float vh) {
         if (k >= 44)
@@ -222,7 +215,7 @@ struct Axial {
         store(x + i * lanes, u);
         store(v + i * lanes, w);
     }
-    template <bool single> __forceinline float run() {
+    template <bool single> ATELIER_FORCE_INLINE float run() {
         V a = zero(), b = a, d = a, e = a;
         for (int i = 0; i < groups * lanes; i += lanes) {
             V u = load(x + i), w = load(v + i);
@@ -237,7 +230,7 @@ struct Axial {
         __m128 vel = _mm_add_ps(speed, _mm_mul_ps(force, gain));
         speed = _mm_sub_ps(_mm_mul_ps(vel, c), _mm_mul_ps(q, s));
         q = _mm_add_ps(_mm_mul_ps(q, c), _mm_mul_ps(vel, s));
-        float forceOut = scale * (direct * sum(a) + q.m128_f32[1] + q.m128_f32[2] + q.m128_f32[3]);
+        float forceOut = scale * (direct * sum(a) + simd::get(q, 1) + simd::get(q, 2) + simd::get(q, 3));
         float sample = b0 * forceOut + z1;
         z1 = z2 - a1 * sample;
         z2 = -b0 * forceOut - a2 * sample;
@@ -391,7 +384,7 @@ struct Key {
             float span = pi * n * mix(.018f, .035f, t);
             float position = mix(.177f, .138f, t);
             float bearing = .5f - .5f * std::exp(-2 * span * span) * std::cos(2 * pi * n * position);
-            lane(z.felt, i) = .63f + .91f * bearing + .19f * unit(fn / 3500.f);
+            simd::set(z.felt, i, .63f + .91f * bearing + .19f * unit(fn / 3500.f));
             count = (n + lanes - 1) / lanes;
             float width = (.004f + .004f * treble) / length;
             float first = n == 1 ? pooled : std::min(pooled, .152f);
@@ -431,8 +424,8 @@ struct Key {
             // the same fraction for contact compliance and radiation.
             if (n == 1)
                 cross *= 1 - .42f * ease((k - 89.f) / 4.f) * (1 - ease((k - 96.f) / 4.f));
-            lane(z.shape, i) = proj * (1 - cross);
-            lane(z.impulse, i) = shape * dtInvMass;
+            simd::set(z.shape, i, proj * (1 - cross));
+            simd::set(z.impulse, i, shape * dtInvMass);
             // Amplitude loss in s^-1. High partials have shorter lifetimes.
             float waistLoss = unit((k - 35.f) / 6.f) * unit((58.f - k) / 8.f);
             float centerLoss = unit((k - 54.f) / 6.f) * unit((72.f - k) / 7.f);
@@ -475,7 +468,7 @@ struct Key {
             }
             bridge = bridge * (1 - .19f * woundRing) + .125f * boardMode;
             loss *= 1 - .19f * woundRing;
-            lane(z.commonLoss, i) = (1 - std::exp(-dt * bridge)) / strings;
+            simd::set(z.commonLoss, i, (1 - std::exp(-dt * bridge)) / strings);
             // The less mobile polarization is shared by the strings of this
             // key. Its state is stored per string in strike-axis coordinates.
             float split = (.38f + .0014f * std::min(fn, 1200.f)) * (.86f + .35f * std::cos(.043f * fn));
@@ -535,8 +528,8 @@ struct Key {
                                            (1 - .12f * uppers - .20f * ring) +
                                        .00029f * (fn - f) * transfer));
             float hw = 2 * pi * (fn + split) * dt;
-            lane(z.hc, i) = hr * std::cos(hw);
-            lane(z.hs, i) = hr * std::sin(hw);
+            simd::set(z.hc, i, hr * std::cos(hw));
+            simd::set(z.hs, i, hr * std::sin(hw));
             if (fraction > 0) {
                 float angle = hw - 2 * pi * separation * dt;
                 // Give the smaller component a longer lifetime. This keeps
@@ -545,11 +538,11 @@ struct Key {
                 bc = secondary * std::cos(angle);
                 bs = secondary * std::sin(angle);
                 bShape = proj * strings * cross * fraction;
-                compliance += bs * lane(z.impulse, i) * bShape;
+                compliance += bs * simd::get(z.impulse, i) * bShape;
             }
             axial.project(n, strings, unit(2.4f * ease((k - 46.f) / 9.f) * cross));
-            lane(z.hProjection, i) = proj * strings * cross * (1 - fraction);
-            compliance += lane(z.hs, i) * lane(z.impulse, i) * lane(z.hProjection, i);
+            simd::set(z.hProjection, i, proj * strings * cross * (1 - fraction));
+            compliance += simd::get(z.hs, i) * simd::get(z.impulse, i) * simd::get(z.hProjection, i);
             float r = std::exp(-dt * loss);
             for (int j = 0; j < strings; ++j) {
                 float d = (j - .5f * (strings - 1)) * detune * (j == 0 ? 1.09f : .94f);
@@ -568,13 +561,13 @@ struct Key {
                          ((1 + b * n * n) * (1 + x * x * x * x));
                 }
                 float w = 2 * pi * fn * std::exp2(d / 1200.f) * dt;
-                lane(z.c[j], i) = r * std::cos(w);
-                lane(z.s[j], i) = r * std::sin(w);
-                float contribution = lane(z.s[j], i) * lane(z.impulse, i) * lane(z.shape, i);
+                simd::set(z.c[j], i, r * std::cos(w));
+                simd::set(z.s[j], i, r * std::sin(w));
+                float contribution = simd::get(z.s[j], i) * simd::get(z.impulse, i) * simd::get(z.shape, i);
                 normalCompliance[j] += contribution;
                 compliance += contribution;
             }
-            lane(z.contactBand, i) = unit((fn - 400.f) / 1570.f) * unit((n - 1.f) / 1.4f);
+            simd::set(z.contactBand, i, unit((fn - 400.f) / 1570.f) * unit((n - 1.f) / 1.4f));
             // Transverse bridge force T*dq/dx; regularized high-frequency radiation.
             float impedance = tension / (2 * f * length);
             float radiation = fn / std::sqrt(fn * fn + 175.f * 175.f);
@@ -601,27 +594,27 @@ struct Key {
             }
             if (fn > 1700 && n > 1)
                 roll *= 1 - .37f * unit((fn - 1700.f) / 800.f);
-            lane(z.pickup, i) = trim * .041f * impedance * roll * radiation * ((n & 1) ? 1.f : -1.f) /
-                                std::sqrt(1 + b * n * n);
-            lane(z.pickup, i) *= 1.f - .12f * shortString - .72f * unit((k - 79.f) / 12.f) *
-                                             unit((fn - 4900.f) / 1500.f);
+            simd::set(z.pickup, i, trim * .041f * impedance * roll * radiation * ((n & 1) ? 1.f : -1.f) /
+                                std::sqrt(1 + b * n * n));
+            simd::scale(z.pickup, i, 1.f - .12f * shortString - .72f * unit((k - 79.f) / 12.f) *
+                                             unit((fn - 4900.f) / 1500.f));
             // Bridge directivity in the upper register. The old, monotone
             // rolloff missed the shoulder below 6 kHz in both recordings.
             const float upper = ease((fn - 2370.f) / 2020.f) * (1 - ease((fn - 5320.f) / 1320.f));
             const float shoulder = (.46f + 1.08f * shortString) * upper * unit(n - 1.f);
             const float stop = .56f * ease((fn - 5560.f) / 1450.f) * (1 - shortString);
-            lane(z.pickup, i) *= 1 + shoulder - stop;
+            simd::scale(z.pickup, i, 1 + shoulder - stop);
             // Empirical bridge transmission. Keep upper partials in the
             // attack while their energy decays faster than the fundamental.
             float presence = ease((fn - 1800.f) / 400.f) * (1 - ease((fn - 2700.f) / 720.f));
-            lane(z.pickup, i) *= 1 + .32f * presence * ease((n - 3.f) / 2.f) *
-                                           ease((k - 39.f) / 8.f) * (1 - ease((k - 72.f) / 8.f));
+            simd::scale(z.pickup, i, 1 + .32f * presence * ease((n - 3.f) / 2.f) *
+                                           ease((k - 39.f) / 8.f) * (1 - ease((k - 72.f) / 8.f)));
             float second = ease((k - 40.f) / 8.f) * (1 - ease((k - 56.f) / 6.f));
             float lower = ease((k - 48.f) / 8.f) * (1 - ease((k - 64.f) / 7.f));
             if (n == 2)
-                lane(z.pickup, i) *= 1 - .12f * second;
+                simd::scale(z.pickup, i, 1 - .12f * second);
             if (n == 3 || n == 4)
-                lane(z.pickup, i) *= 1 - .22f * lower;
+                simd::scale(z.pickup, i, 1 - .22f * lower);
             if (k < 50) {
                 // Broad residual mobility of the bass bridge, in octaves.
                 auto bell = [fn](float freq, float spread) {
@@ -630,20 +623,20 @@ struct Key {
                 };
                 float wound = 1 - ease((k - 41.f) / 9.f);
                 float color = 3.8f * bell(102.f, .266f) - 2.4f * bell(320.f, .59f);
-                lane(z.pickup, i) *= std::exp2(wound * color / 6.0206f);
+                simd::scale(z.pickup, i, std::exp2(wound * color / 6.0206f));
             }
             // Mix transferred and residual power before converting back
             // to pressure. The power fraction is an empirical estimate.
-            lane(z.pickup, i) *= std::sqrt(1 + .77f * (transfer - 1));
-            float pickup = lane(z.pickup, i);
+            simd::scale(z.pickup, i, std::sqrt(1 + .77f * (transfer - 1)));
+            float pickup = simd::get(z.pickup, i);
             // The distributed plate replaces part of the local pickup. Undo
             // its smooth coloration and part of the upper-frequency rolloff
             // for this branch only. Both paths see the same moving felt.
-            lane(z.bridgeRatio, i) = (.62f + 2.50f * ease((fn - 480) / 1640)) *
+            simd::set(z.bridgeRatio, i, (.62f + 2.50f * ease((fn - 480) / 1640)) *
                                      (1 - .48f * shortString) * (1 + 1.06f * upper * unit(n - 1.f)) /
-                                     std::max(.85f, radiation);
+                                     std::max(.85f, radiation));
             if (n == 1)
-                lane(z.bridgeRatio, i) *= 1 - .30f * ease((fn - 1950.f) / 1150.f);
+                simd::scale(z.bridgeRatio, i, 1 - .30f * ease((fn - 1950.f) / 1150.f));
             if (n == 1 && shortString > 0) {
                 // Second-order extension of the fundamental in common motion.
                 stretchGain = 4.1f * pickup * pickup * ease((k - 91.f) / 4.f) *
@@ -658,25 +651,24 @@ struct Key {
                 attackPickup *= 1 - .29f * ease((k - 82.f) / 8.f) * (1 - ease((k - 94.f) / 6.f));
                 attackPickup *= (1 - .8f * shoulderLoss) * (1 + 1.61f * tip);
             }
-            lane(z.pickup, i) *= 1 - cross;
+            simd::scale(z.pickup, i, 1 - cross);
             if (n == 1)
                 bPickup = pickup * strings * cross * fraction;
-            lane(z.hPickup, i) = pickup * strings * cross * (1 - fraction);
-            lane(z.side, i) =
-                pickup * (.42f + .16f * ease((k - 38.f) / 20.f) + .31f * ease((k - 62.f) / 21.f) +
+            simd::set(z.hPickup, i, pickup * strings * cross * (1 - fraction));
+            simd::set(z.side, i, pickup * (.42f + .16f * ease((k - 38.f) / 20.f) + .31f * ease((k - 62.f) / 21.f) +
                           .11f * std::cos(.011f * fn)) *
-                std::cos(.49f * (n - 1)) * (1 - cross);
-            lane(z.side, i) *= 1 + .16f * ease((k - 76.f) / 5.f) * (1 - ease((k - 91.f) / 6.f));
-            lane(z.side, i) *= 1 - .09f * (1 - ease((k - 38.f) / 9.f));
+                std::cos(.49f * (n - 1)) * (1 - cross));
+            simd::scale(z.side, i, 1 + .16f * ease((k - 76.f) / 5.f) * (1 - ease((k - 91.f) / 6.f)));
+            simd::scale(z.side, i, 1 - .09f * (1 - ease((k - 38.f) / 9.f)));
             // Retain a common fundamental on the short wires while allowing
             // higher bass and midrange partials to radiate further off-axis.
             if (n == 1)
-                lane(z.side, i) *= 1 - .35f * ease((k - 74.f) / 13.f) * (1 - ease((k - 95.f) / 11.f));
-            lane(z.side, i) *= 1 + .21f * ease((fn - 330.f) / 300.f) * (1 - ease((fn - 1390.f) / 650.f)) *
-                                       (1 - ease((k - 67.f) / 14.f));
-            lane(z.basePickup, i) = lane(z.pickup, i);
-            lane(z.baseHPickup, i) = lane(z.hPickup, i);
-            lane(z.baseSide, i) = lane(z.side, i);
+                simd::scale(z.side, i, 1 - .35f * ease((k - 74.f) / 13.f) * (1 - ease((k - 95.f) / 11.f)));
+            simd::scale(z.side, i, 1 + .21f * ease((fn - 330.f) / 300.f) * (1 - ease((fn - 1390.f) / 650.f)) *
+                                       (1 - ease((k - 67.f) / 14.f)));
+            simd::set(z.basePickup, i, simd::get(z.pickup, i));
+            simd::set(z.baseHPickup, i, simd::get(z.hPickup, i));
+            simd::set(z.baseSide, i, simd::get(z.side, i));
         }
         transferUpper = missing * ease((k - 78.f) / 17.f);
         fullCompliance = compliance;
@@ -905,7 +897,7 @@ struct Key {
         }
         return force;
     }
-    template <int S, bool impact, bool open = false> __forceinline float step(float damper, float &load, float &upper) {
+    template <int S, bool impact, bool open = false> ATELIER_FORCE_INLINE float step(float damper, float &load, float &upper) {
         const float push = impact ? hammer<S>() : 0.f;
         if constexpr (impact) {
             load += push * contactGain;
@@ -986,7 +978,7 @@ struct Key {
         if (bPickup != 0) {
             float velocity = bv;
             if constexpr (impact)
-                velocity += lane(force, 0) * lane(g[0].impulse, 0);
+                velocity += simd::get(force, 0) * simd::get(g[0].impulse, 0);
             float h = bc * bx + bs * velocity;
             float slide = 1 - ((damper - pedalLoss) + slideLoss);
             bv = (bc * velocity - bs * bx) * slide;
@@ -997,7 +989,7 @@ struct Key {
         if (attackPickup != 0) {
             float velocity = av;
             if constexpr (impact)
-                velocity += lane(force, 0) * lane(g[0].impulse, 0);
+                velocity += simd::get(force, 0) * simd::get(g[0].impulse, 0);
             float h = ac * ax + as * velocity;
             av = ac * velocity - as * ax;
             ax = h;
@@ -1014,8 +1006,8 @@ struct Key {
             // of the three wires, distinct from the stiff second partial.
             if (stretchGain > 0) {
                 auto &z = g[0];
-                float u = lane(z.x[0], 0) + lane(z.x[1], 0) + lane(z.x[2], 0);
-                float v = lane(z.v[0], 0) + lane(z.v[1], 0) + lane(z.v[2], 0);
+                float u = simd::get(z.x[0], 0) + simd::get(z.x[1], 0) + simd::get(z.x[2], 0);
+                float v = simd::get(z.v[0], 0) + simd::get(z.v[1], 0) + simd::get(z.v[2], 0);
                 separate += stretchGain * (u * u - v * v);
             }
         }
@@ -1052,7 +1044,7 @@ struct Key {
             float a = contact ? step<S, true>(loss, field.contact[i], field.upper[i])
                               : (loss == 0 ? step<S, false, true>(0, field.contact[i], field.upper[i])
                                            : step<S, false>(loss, field.contact[i], field.upper[i]));
-            float travel = std::abs(lane(g[0].x[S-1], 0)) + .5f * std::abs(lane(g[0].x[S-1], 1));
+            float travel = std::abs(simd::get(g[0].x[S-1], 0)) + .5f * std::abs(simd::get(g[0].x[S-1], 1));
             motion += (travel - motion) * (90 * dt);
             l[i] += a * (1 - pan) + across;
             r[i] += a * (1 + pan) - across;
@@ -1114,10 +1106,10 @@ struct Bank final : Strings {
                 d = _mm_add_ps(x, _mm_mul_ps(y, pole));
                 x = y;
             }
-            l[i] = x.m128_f32[0];
-            r[i] = x.m128_f32[1];
-            bass[i] = x.m128_f32[2];
-            longBridge[i] = x.m128_f32[3];
+            l[i] = simd::get(x, 0);
+            r[i] = simd::get(x, 1);
+            bass[i] = simd::get(x, 2);
+            longBridge[i] = simd::get(x, 3);
         }
     }
     void block(float *l, float *r, int n, const float *lift, float *bass, float *longBridge) override {

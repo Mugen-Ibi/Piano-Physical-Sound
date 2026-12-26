@@ -1,15 +1,15 @@
-#include "piano.h"
-#include "passive.h"
-#include "radiation.h"
-#include "room.h"
-#include "strings.h"
-#include <Windows.h>
+#include "atelier/piano.h"
+#include "physics/passive.h"
+#include "acoustics/radiation.h"
+#include "acoustics/room.h"
+#include "physics/strings.h"
+#include "platform/cpu.h"
 #include <algorithm>
 #include <array>
 #include <bit>
 #include <cmath>
 #include <cstdint>
-#include <immintrin.h>
+#include "platform/simd.h"
 #include <numbers>
 #include <stdexcept>
 #include <vector>
@@ -21,7 +21,7 @@ constexpr int quantum = BridgeField::frames;
 // The solver runs once per instrument design. No file, CUDA context,
 // device transfer or allocation is needed on the audio thread.
 constexpr int plateMatrix[] = {
-#include "board.inc"
+#include "acoustics/board.inc"
 };
 static_assert(std::size(plateMatrix) % 4 == 0);
 const float *transfer() {
@@ -43,9 +43,9 @@ struct Pole {
     V x{}, v{}, s{}, c{}, weight{};
     void tune(int lane, float f, float loss, float w, float dt) {
         float r = std::exp(-loss * dt);
-        c.m128_f32[lane] = r * std::cos(2 * pi * f * dt);
-        s.m128_f32[lane] = r * std::sin(2 * pi * f * dt);
-        weight.m128_f32[lane] = w * dt;
+        simd::set(c, lane, r * std::cos(2 * pi * f * dt));
+        simd::set(s, lane, r * std::sin(2 * pi * f * dt));
+        simd::set(weight, lane, w * dt);
     }
     V run(float input) {
         V p = _mm_add_ps(v, _mm_mul_ps(_mm_set1_ps(input), weight));
@@ -67,13 +67,13 @@ struct Passive : PassiveModes {
             if (f > 16000)
                 break;
             float a = std::exp(-(0.625f + f * 0.0004f + 0.014f * n) * dt);
-            c.m128_f32[lane] = a * std::cos(2 * pi * f * dt);
-            s.m128_f32[lane] = a * std::sin(2 * pi * f * dt);
+            simd::set(c, lane, a * std::cos(2 * pi * f * dt));
+            simd::set(s, lane, a * std::sin(2 * pi * f * dt));
             const float notch = std::log2(f / 172.f) / .51f;
             const float peak = std::log2(f / 640.f) / .85f;
-            drive.m128_f32[lane] = (1 - .29f * std::exp(-.5f * notch * notch))
+            simd::set(drive, lane, (1 - .29f * std::exp(-.5f * notch * notch))
                                  * dt * 1.56f / std::pow(float(n), .65f)
-                                 * (1 + .27f * std::exp(-.5f * std::pow(peak, 2.f)));
+                                 * (1 + .27f * std::exp(-.5f * std::pow(peak, 2.f))));
         }
     }
     bool silent() const {
@@ -97,10 +97,10 @@ struct Frame {
     }
     void tune(int i, float f, float dt, float loss, float gain, float width) {
         float a = std::exp(-dt * loss);
-        c.m128_f32[i] = a * std::cos(2 * pi * f * dt);
-        s.m128_f32[i] = a * std::sin(2 * pi * f * dt);
-        side.m128_f32[i] = width;
-        level.m128_f32[i] = gain;
+        simd::set(c, i, a * std::cos(2 * pi * f * dt));
+        simd::set(s, i, a * std::sin(2 * pi * f * dt));
+        simd::set(side, i, width);
+        simd::set(level, i, gain);
     }
     V next() {
         V q = _mm_add_ps(_mm_mul_ps(c, x), _mm_mul_ps(s, v));
@@ -308,8 +308,8 @@ struct ImpactDirection {
         for (int i = 0; i < 4; ++i) {
             int j = first + i + 1;
             float at = .087f * j * (k - 74) + 1.31f * j * j;
-            x.m128_f32[i] = std::sin(at);
-            v.m128_f32[i] = std::cos(at);
+            simd::set(x, i, std::sin(at));
+            simd::set(v, i, std::cos(at));
         }
     }
 };
@@ -318,10 +318,10 @@ struct KeyProjection {
     float kick, kickExponent, flex, flexExponent, tail, tailExponent, actionGain, frameGain;
     void init(int k) {
         for (int i = 0; i < 12; ++i)
-            action[i / 4].m128_f32[i % 4] = std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1));
+            simd::set(action[i / 4], i % 4, std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1)));
         const float at = (.09f + .82f * (k - 21.f) / 87.f) * pi;
         for (int j = 0; j < 32; ++j)
-            frame[j / 4].m128_f32[j % 4] = std::sin(at * (j + 1) + .97f * j * j);
+            simd::set(frame[j / 4], j % 4, std::sin(at * (j + 1) + .97f * j * j));
         kick = curve(k, {.0002f, .00028f, .00053f, .00158f, .0021f, .0041f, .0062f, .0115f, .015f});
         kickExponent = .82f - .085f * unit((k - 94.f) / 14.f);
         flex = curve(k, {.00013f, .00027f, .00038f, .00047f, .0006f, .00088f, .00138f, .00261f, .00284f});
@@ -423,7 +423,7 @@ struct BridgeLoad {
 };
 } // namespace
 struct Piano::Model {
-    const bool wide = IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) != 0;
+    const bool wide = platform::avx2();
     std::unique_ptr<Strings> strings;
     std::array<std::array<Passive, 2>, 88> sympathetic{};
     std::array<ReceiverDamper, 88> receiver{};
@@ -464,7 +464,7 @@ struct Piano::Model {
             for (int group = 0; group < 4; ++group)
                 direction[k - firstImpact][group].init(4 * group, k);
         for (int j = 4; j < 24; ++j)
-            landingBand[j / 4 - 1].m128_f32[j % 4] = .62f / (1 + .034f * (j - 7) * (j - 7));
+            simd::set(landingBand[j / 4 - 1], j % 4, .62f / (1 + .034f * (j - 7) * (j - 7)));
         diffuse[0].tune(138, rate);
         diffuse[1].tune(228, rate);
         diffuse[2].tune(297, rate);
@@ -593,7 +593,7 @@ struct Piano::Model {
         bed.collect(events, n);
         float l[quantum]{}, r[quantum]{}, sym[quantum]{}, symBass[quantum]{};
         float bass[quantum]{}, longBridge[quantum]{};
-        float lift[quantum], mechanical[quantum];
+        float lift[quantum]{}, mechanical[quantum];
         bool railActive = false;
         for (int i = 0; i < n; ++i) {
             // Critically damped trapwork. A switch and a continuous sensor
@@ -696,7 +696,8 @@ struct Piano::Model {
             int lane = 0;
             for (auto &p : actionModes) {
                 const V a = p.run(0);
-                for (float y : a.m128_f32) {
+                for (int j = 0; j < 4; ++j) {
+                    const float y = simd::get(a, j);
                     rail += y;
                     railSide += y * railWidth[lane++];
                 }
@@ -722,7 +723,7 @@ struct Piano::Model {
             for (auto &group : board) {
                 const V a = group.run(input);
                 for (int j = 0; j < 4; ++j) {
-                    const float p = a.m128_f32[j];
+                    const float p = simd::get(a, j);
                     body += p;
                     side += j % 2 ? p : -p;
                 }

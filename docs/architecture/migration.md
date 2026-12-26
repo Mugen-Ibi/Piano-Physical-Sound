@@ -49,3 +49,38 @@ ctest --test-dir "$d/bin" -C Release --output-on-failure
 | A09 | 統合、配布、回帰、独立監査 | 新構成図、負荷の適用範囲、残課題、復元・利用・再現手順 |
 
 この表は作業範囲であり合格記録ではない。音響設計の進捗と区別し、実行した内容をリンクで追記する。技術選定では言語変更のためだけの移行を避け、同等条件で主要処理の20%以上の安定した改善を性能投資の判断材料とする。負荷に応じた無断の低品質化は禁止する。
+
+## A04　ライブラリと実行環境の分離
+
+[照合記録](../../measurements/architecture/library.json)。A0 に対する構造変更だけを含む段階。物理式の変更はない。C++20 と CMake 3.24 以上、64ビットの x86、SSE2 を下限とする。AVX2 対応時は CPU と OS の拡張レジスター対応を確認し、初期化時に命令セットを選ぶ。CPU 判定とレーン操作を engine/platform にまとめた。MSVC 固有の SIMD メンバーを使う分岐はヘルパー内だけ。GCC のビルドは積和の縮約を無効化する。ARM と32ビットは未対応。
+
+| 旧配置 | 現在の責務 |
+|---|---|
+| src/piano.h、piano.cpp | engine/include/atelier と engine。演奏イベント、状態の所有、合成 |
+| src/strings、passive | engine/physics。打弦、弦と受動弦 |
+| src/radiation、board.inc、room.h | engine/acoustics。板の放射、聴取位置、空間 |
+| src/plate.cu | research/soundboard。設計時のみ。既存の係数ファイルの由来を示すコメントとハッシュを保存 |
+| src/app、host、cli、score、render | applications/desktop、windows、cli、score、renderer |
+| tests/performance、fastaction、receiver_perf | benchmarks。receiver_perf は R24 用で、旧実装の計測用コピーにだけ挿入 |
+
+リンクは新配置に変更した。旧実験のコード片や当時のコマンドは記録として維持する。ソースを書き換える R21・R24 の実験は必ず各報告書の時点のアーカイブを別に展開して実行する。R16 の接触力の計測器は新配置と旧 --source の両方で実行。6つの標準ケース、別途 RK4 で積分した結果と集計を含む8ファイルが一致した。
+
+~~~powershell
+cmake -S engine -B artifacts/core -A x64
+cmake --build artifacts/core --config Release -j 3
+cmake --install artifacts/core --config Release --component SDK --prefix artifacts/sdk
+cmake -S tests/sdk -B artifacts/client -A x64 "-DCMAKE_PREFIX_PATH=$((Resolve-Path artifacts/sdk).Path)"
+cmake --build artifacts/client --config Release -j 2
+ctest --test-dir artifacts/client -C Release --output-on-failure
+python -X utf8 tools/contactsolver.py --out artifacts/contact --check --reference
+~~~
+
+Windows の A04 全体ビルドで CTest 14/14。インストール済みのライブラリを別プロジェクトからリンクし発音を確認。Python の *_analysis.py は実行時のツリーで207/207。進行中の研究の試験も含むので、総数の固定はしない。厳密比較では手元の prism.piano の改行が CRLF、A0 の Git アーカイブは LF で、入力ハッシュだけが違い一度失敗した。楽譜・比較器は変えず、A0 の examples を --scores で指定した。入力、全9曲の WAV と MIDI、76条件の全38,180,928バイトが一致。測った範囲内で new の呼び出し0。経過時間の値は他の研究プロセスの影響を受けるため速度比較には使わない。
+
+Ubuntu 26.04 上の WSL、GCC 15.2.0 と Ninja でもアプリを除く Release 構成をビルドし CTest 11/11。room 試験の一時ファイル処理を Windows と POSIX で分けた。別コンパイラー間のビット一致や Linux のデバイス再生までは確認していない。通常の Linux 開発環境での手順は以下。
+
+~~~sh
+cmake -S . -B artifacts/linux -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build artifacts/linux -j 3
+ctest --test-dir artifacts/linux --output-on-failure
+~~~

@@ -1,4 +1,4 @@
-"""Compare two isolated builds of tests/performance.cpp on Windows, without an audio device."""
+"""Compare two isolated builds of benchmarks/performance.cpp on Windows, without an audio device."""
 import argparse
 import hashlib
 import json

@@ -1,4 +1,4 @@
-#include "score.h"
+#include "score/score.h"
 #include <chrono>
 #include <cmath>
 #include <filesystem>

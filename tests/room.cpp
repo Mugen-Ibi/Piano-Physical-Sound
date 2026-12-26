@@ -1,10 +1,12 @@
-#include "room.h"
+#include "acoustics/room.h"
 #include <array>
 #include <charconv>
 #include <cmath>
 #include <cstdio>
+#ifdef _WIN32
 #include <fcntl.h>
 #include <io.h>
+#endif
 #include <iostream>
 #include <stdexcept>
 #include <string_view>
@@ -86,8 +88,11 @@ int main(int argc, char **argv) try {
         Room room(rate);
         auto x = impulse(room, rate, number(argv[3], 0, 200));
         static_assert(sizeof(Stereo) == 8);
-        if (_setmode(_fileno(stdout), _O_BINARY) == -1 ||
-            std::fwrite(x.data(), sizeof(Stereo), x.size(), stdout) != x.size())
+#ifdef _WIN32
+        if (_setmode(_fileno(stdout), _O_BINARY) == -1)
+            throw std::runtime_error("binary output");
+#endif
+        if (std::fwrite(x.data(), sizeof(Stereo), x.size(), stdout) != x.size())
             throw std::runtime_error("impulse output");
         return 0;
     }

@@ -1,6 +1,6 @@
 // Manual hardware diagnostics. This program opens the default output but releases
 // SILENT buffers so it can measure even the pathological all-keys case safely.
-#include "host.h"
+#include "windows/host.h"
 #include <windows.h>
 #include <psapi.h>
 #include <algorithm>

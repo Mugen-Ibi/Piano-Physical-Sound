@@ -1,6 +1,6 @@
 #pragma once
-#include "piano.h"
-#include "score.h"
+#include "atelier/piano.h"
+#include "score/score.h"
 #include <array>
 #include <memory>
 #include <string>

@@ -183,4 +183,4 @@ foreach ($split in @('dev','check')) {
 }
 ~~~
 
-測定表の dev、check の sources と controls がこの結果。各音源の平均は実録・基準・候補、誤差は基準・候補の順。field は field.json の rows を変更域に制限し count を更新した後に [field_compare.build](../../tools/field_compare.py) を strata=False で実行した results。こちらの復元抽出は既存の4096回を使う。CPU は [performance.cpp](../../tests/performance.cpp) の chord 48000 240 N 400 を用い、QPC 時間の合計を2秒で割った百分率を記録した。分析対照以外には雑音を加えず、基準と候補で同じ実録音と演奏条件を使用した。
+測定表の dev、check の sources と controls がこの結果。各音源の平均は実録・基準・候補、誤差は基準・候補の順。field は field.json の rows を変更域に制限し count を更新した後に [field_compare.build](../../tools/field_compare.py) を strata=False で実行した results。こちらの復元抽出は既存の4096回を使う。CPU は [performance.cpp](../../benchmarks/performance.cpp) の chord 48000 240 N 400 を用い、QPC 時間の合計を2秒で割った百分率を記録した。分析対照以外には雑音を加えず、基準と候補で同じ実録音と演奏条件を使用した。

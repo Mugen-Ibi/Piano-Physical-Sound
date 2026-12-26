@@ -1,6 +1,6 @@
 # R12　小ブロックでの合成負荷
 
-2026-12-26 UTC。基準 1a18877e51de01fedaf2be5989d7f708deb8ab25。下記の候補だけを加えた隔離ビルドとの比較。後続の音響モデル変更を含む統合版には、そのまま数値を転用できない。[全条件の計測値](../../measurements/rd07/performance.json)・[計測器](../../tests/performance.cpp)・[集計](../../tools/performance.py)。
+2026-12-26 UTC。基準 1a18877e51de01fedaf2be5989d7f708deb8ab25。下記の候補だけを加えた隔離ビルドとの比較。後続の音響モデル変更を含む統合版には、そのまま数値を転用できない。[全条件の計測値](../../measurements/rd07/performance.json)・[計測器](../../benchmarks/performance.cpp)・[集計](../../tools/performance.py)。
 
 ## 結論
 

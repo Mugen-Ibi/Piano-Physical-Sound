@@ -1,6 +1,6 @@
 #pragma once
-#include "strings.h"
-#include <immintrin.h>
+#include "physics/strings.h"
+#include "platform/simd.h"
 
 namespace piano::physics {
 struct PassiveModes {

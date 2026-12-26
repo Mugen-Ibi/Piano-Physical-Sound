@@ -1,5 +1,5 @@
-#include "render.h"
-#include "score.h"
+#include "renderer/render.h"
+#include "score/score.h"
 #include <Windows.h>
 #include <algorithm>
 #include <array>

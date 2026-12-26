@@ -2,7 +2,7 @@
 
 **採用したのは、打弦力の一部を響板と開いている弦へ送る構成 both。** 反復用の高音では、基音より下の帯域の相対レベル誤差が Iowa と MAPS で約0.2 dB 減り、無響室の Plath は0.18 dB 増えた。ペダルを踏んだ直後に他の弦へ渡す量を大幅に増やすと、強制的に発音元を止めた後も鳴りすぎた。実録音との大きな差は残る。
 
-[実装](../../src/strings.cpp)　[響板](../../src/piano.cpp)　[測定](../../tools/treble_field.py)　[全比較と試作コード](../../measurements/rd07/treble-field.json)　[連打の分析](repeat-texture.md)
+[実装](../../engine/physics/strings.cpp)　[響板](../../engine/piano.cpp)　[測定](../../tools/treble_field.py)　[全比較と試作コード](../../measurements/rd07/treble-field.json)　[連打の分析](repeat-texture.md)
 
 ## 観察と評価条件
 

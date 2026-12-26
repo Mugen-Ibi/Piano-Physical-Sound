@@ -47,7 +47,7 @@ class ContactSolver(unittest.TestCase):
                 solver.midpoint_root(bad)
 
     def test_instrumentation(self):
-        source = (ROOT / "src/strings.cpp").read_text(encoding="utf-8")
+        source = (ROOT / "engine/physics/strings.cpp").read_text(encoding="utf-8")
         line = "force = candidate > lo && candidate < hi ? candidate : .5f * (lo + hi);"
         # An extra statement inserted immediately below an unbraced else
         # would silently change the clamp branch.

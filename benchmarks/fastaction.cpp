@@ -1,5 +1,5 @@
 // Offline action probe. No audio device or recorded input. See docs/rd07/fastaction.md.
-#include "piano.h"
+#include "atelier/piano.h"
 #include <Windows.h>
 #include <algorithm>
 #include <cmath>

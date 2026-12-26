@@ -1,7 +1,7 @@
 // Offline Windows callback probe. Link to model only. See docs/rd07/performance.md.
-#include "piano.h"
-#include "radiation.h"
-#include "strings.h"
+#include "atelier/piano.h"
+#include "acoustics/radiation.h"
+#include "physics/strings.h"
 #include <Windows.h>
 #include <immintrin.h>
 #include <cstdint>
@@ -45,7 +45,7 @@ int note(int i) {
     return 21 + (37 * i) % 88;
 }
 constexpr int ir[] = {
-#include "board.inc"
+#include "acoustics/board.inc"
 };
 } // namespace
 

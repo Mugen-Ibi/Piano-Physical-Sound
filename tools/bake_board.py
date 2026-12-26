@@ -69,6 +69,8 @@ def main():
     coeff = [*calibrated(rows[:2]), *calibrated(rows[2:])]
     if max(abs(x) for row in coeff for x in row) >= SCALE:
         raise ValueError("transfer out of range")
+    # Preserve the historical provenance header and file digest used in R21.
+    # The generator now lives under research/soundboard/.
     lines = ["// Generated from src/plate.cu with tools/bake_board.py. No recordings.",
              "// 48 kHz, Q23, interleaved bass L/R and long bridge L/R."]
     for i in range(0, LENGTH, 4):

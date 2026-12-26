@@ -634,7 +634,20 @@ def build(source, include, location, wide, gradient, reference, paired):
     (directory / "observed.cpp").write_text(instrument(source.read_text(encoding="utf-8"), gradient),
                                              encoding="utf-8")
     shutil.copyfile(include / "strings.h", directory / "strings.h")
-    (directory / "probe.cpp").write_text(DRIVER, encoding="utf-8")
+    # The original R16 single-file checkout is still supported via --source.
+    # Copy internal headers alongside the instrumented TU, without connecting
+    # benchmark-only state or compiler options to the production model.
+    driver, rk4 = DRIVER, REFERENCE
+    if (include.parent / "platform/simd.h").is_file():
+        driver = driver.replace("lane(", "piano::simd::get(")
+        rk4 = rk4.replace("lane(", "piano::simd::get(")
+        for component in ("physics", "platform", "numerics", "parameters"):
+            root = include.parent / component
+            for src in root.rglob("*.h"):
+                target = directory / src.relative_to(include.parent)
+                target.parent.mkdir(exist_ok=True, parents=True)
+                shutil.copyfile(src, target)
+    (directory / "probe.cpp").write_text(driver, encoding="utf-8")
     text = """cmake_minimum_required(VERSION 3.24)
 project(r16 LANGUAGES CXX)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
@@ -662,7 +675,7 @@ target_compile_options(tapped_wide PRIVATE /arch:AVX2)
 """
     if reference:
         shutil.copyfile(source, directory / "strings.cpp")
-        (directory / "reference.cpp").write_text(REFERENCE, encoding="utf-8")
+        (directory / "reference.cpp").write_text(rk4, encoding="utf-8")
         text += """add_executable(reference reference.cpp)
 target_compile_features(reference PRIVATE cxx_std_20)
 target_compile_options(reference PRIVATE /W4 /utf-8 /permissive- /fp:precise)
@@ -679,7 +692,7 @@ target_compile_definitions(probe PRIVATE ATELIER_WIDE)
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--source", type=Path, default=ROOT / "src/strings.cpp")
+    p.add_argument("--source", type=Path, default=ROOT / "engine/physics/strings.cpp")
     p.add_argument("--include-dir", type=Path, help="Directory containing the matching strings.h")
     p.add_argument("--out", type=Path, default=ROOT / "build-rd-contactsolver/probe")
     p.add_argument("--avx", action="store_true", help="Require an AVX2 machine. Default SSE.")

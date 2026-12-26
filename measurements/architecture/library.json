@@ -1,0 +1,55 @@
+{
+  "id": "A04",
+  "build": "Visual Studio 18 2026 x64 Release, MSVC 14.52.37025",
+  "control": "before-signal.json",
+  "canonical": {
+    "cli": "f78821904185cd5148d33ec7824b0a4b241b240082f56abd9f1888f1d2aef91b",
+    "probe": "0b718414129e84ed9639fb934ca13dfac7707f8b4c5cad129a4090b6e223f142",
+    "fixture": "d10fae2232fa369707ab80698099c30fddb89d8e161b2e88305d48ffe961c7bc",
+    "buffers": 76,
+    "skips": 0,
+    "total_bytes": 38180928,
+    "new_calls": 0,
+    "mismatches": 0,
+    "demo_wav_midi": 9,
+    "demo_mismatches": []
+  },
+  "working_directory": {
+    "differences": [
+      [
+        "prism.piano",
+        "input",
+        "e32a9ec8f0270292d9e09b41c19b1745a8fece67daeb26fd895d81a0146cca72",
+        "2584f9e00b55d03dd4499f2d75f752eaa6837f891811e772731a844c5893e406"
+      ]
+    ],
+    "explanation": "CRLF in working tree, LF in Git. Identical audio and MIDI. Repeated with untouched archived scores."
+  },
+  "r16_identical": {
+    "cap.csv": "918217b94bace56efe44a93cecf862f3b7fd6202466d14b71a435b6f71f26688",
+    "default.csv": "7545836384a90d6733254bf7587683fe0b01bcd852e3feb3b7c7e10fe9f95315",
+    "default48.csv": "af056b956f113afb81c45c206c9d338b1f188395562d65f446179e43bebd866b",
+    "four.csv": "2b018e9901e8bb78bcd93b62beb08258b21786708e2fb4d99e213936b2f394a8",
+    "reference.csv": "3a2110fd401e26bc8b489f0fb90f3faf8269d835f4491f72a5dbbc61ad19e631",
+    "seven.csv": "35b508b10929b1751f1cffce28f221c1a7b2970209f2e124e75c3ffe9284e4a1",
+    "trace.json": "41ac6c84f0e4be8b95f04958e65e1ff27a98e3bb7c69bf941c544578a6f568cd",
+    "weak.csv": "ca2b461590e8447d08eb04b4e223862cb190efdca98789b076509ff88c376629"
+  },
+  "windows_ctest": [
+    14,
+    14
+  ],
+  "linux_ctest": [
+    11,
+    11
+  ],
+  "python": [
+    207,
+    207
+  ],
+  "windows_sdk_native": [
+    1,
+    1
+  ],
+  "linux": "Ubuntu 26.04 on WSL x86_64, GCC 15.2.0 Release, apps off. No cross-compiler identity claim."
+}

@@ -1,4 +1,4 @@
-#include "passive.h"
+#include "physics/passive.h"
 
 namespace piano::physics {
 namespace {
@@ -44,7 +44,7 @@ struct Course {
         j.hi->x = _mm256_extractf128_ps(x, 1);
         j.hi->v = _mm256_extractf128_ps(v, 1);
     }
-    __forceinline float step(const Drive &d, int i) {
+    ATELIER_FORCE_INLINE float step(const Drive &d, int i) {
         const W q = _mm256_add_ps(v, _mm256_mul_ps(_mm256_set1_ps(d.force[i]), drive));
         const W damping = _mm256_set1_ps(d.damping[i]);
         v = _mm256_mul_ps(_mm256_sub_ps(_mm256_mul_ps(c, q), _mm256_mul_ps(s, x)), damping);

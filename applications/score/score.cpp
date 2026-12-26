@@ -1,4 +1,4 @@
-#include "score.h"
+#include "score/score.h"
 
 #include <algorithm>
 #include <array>

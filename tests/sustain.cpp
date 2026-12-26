@@ -1,4 +1,4 @@
-#include "piano.h"
+#include "atelier/piano.h"
 #include <cmath>
 #include <iomanip>
 #include <iostream>

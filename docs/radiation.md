@@ -1,6 +1,6 @@
 # 響板の放射音を実時間で計算する
 
-[Radiation](../src/radiation.cpp) は低音駒と長駒の入力を、左右それぞれの観測点までの伝達関数で畳み込む。係数は [響板の計算](../src/plate.cu) と [係数化](../tools/bake_board.py) を経て [board.inc](../src/board.inc) に保存する。演奏中の畳み込みは CPU のみで実行する。
+[Radiation](../engine/acoustics/radiation.cpp) は低音駒と長駒の入力を、左右それぞれの観測点までの伝達関数で畳み込む。係数は [響板の計算](../research/soundboard/plate.cu) と [係数化](../tools/bake_board.py) を経て [board.inc](../engine/acoustics/board.inc) に保存する。演奏中の畳み込みは CPU のみで実行する。
 
 ## 入出力と遅延
 

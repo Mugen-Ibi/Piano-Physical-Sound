@@ -21,7 +21,7 @@ try {
             [Environment]::SetEnvironmentVariable($name,$value)
         }
     }
-    & $nvcc -std=c++17 -O3 "-arch=$Arch" -Xcompiler=/utf-8 -o plate.exe (Join-Path $root 'src\plate.cu')
+    & $nvcc -std=c++17 -O3 "-arch=$Arch" -Xcompiler=/utf-8 -o plate.exe (Join-Path $root 'research\soundboard\plate.cu')
     if ($LASTEXITCODE -ne 0) { throw 'CUDA soundboard build failed' }
 } finally {
     Pop-Location

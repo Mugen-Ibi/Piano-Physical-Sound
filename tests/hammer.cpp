@@ -1,6 +1,6 @@
 // String bank only. The independent action can sound before string contact.
-#include "strings.h"
-#include <Windows.h>
+#include "physics/strings.h"
+#include "platform/cpu.h"
 #include <iostream>
 #include <stdexcept>
 
@@ -141,7 +141,7 @@ void check(int rate, bool wide, int block, int delay) {
 
 int main() try {
     for (bool wide : {false, true}) {
-        if (wide && !IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE))
+        if (wide && !piano::platform::avx2())
             continue;
         checkContactRoot(wide);
         for (int rate : {44100, 48000, 96000})
