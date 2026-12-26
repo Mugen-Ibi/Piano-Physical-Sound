@@ -85,12 +85,106 @@ def archive(draws):
                 draws=draws, seed=compare.field_compare.SEED)
 
 
+def isolate(before, after, study):
+    """Fail on any output change outside the declared MIDI 41..79 intervention."""
+    if study == "field":
+        compare.field_compare.descriptors(before, after)
+        index = compare.field_compare.index
+    elif study == "maps":
+        compare.maps_compare.compare(before, after, 0)
+        index = compare.maps_compare.index
+    else:
+        raise ValueError(study)
+    left, right = index(before), index(after)
+    exposed = 0
+    changed = 0
+    for key, row in left.items():
+        notes = row["keys"] if study == "maps" else [row["key"]]
+        applies = any(41 <= k <= 79 for k in notes)
+        differs = row["synth"] != right[key]["synth"]
+        if differs and not applies:
+            raise ValueError(f"Unexpected audio change outside the intervention {key}")
+        exposed += applies
+        changed += differs
+    return dict(total=len(left), exposed=exposed, changed=changed, exact_negative_control=len(left)-exposed)
+
+
+def one_side(report, side):
+    """Convert a two-engine PCD report for a new pairing without dropping gates."""
+    compare.legacy_passages(report)
+    rows = []
+    for r in report["details"]:
+        values = r[side]
+        meta = {k: v for k, v in r.items() if k not in ("baseline", "candidate")}
+        candidate = {k: v for k, v in values.items() if k != "wav_sha256"}
+        rows.append(dict(**meta, candidate=candidate, synth=values["wav_sha256"]))
+    design = {k: report[k] for k in ("seconds", "analysis_rate", "window", "hop",
+              "band_edges_hz", "band_floor_db", "gate_db")}
+    return dict(**design, engine=report["engines"][side]["sha256"], rows=rows, version=1,
+                split={"dev": "dev", "holdout": "check"}[report["split"]])
+
+
+def matched():
+    """Estimate R25b against R22. MP uses the original development and repeat WAVs."""
+    import multiplet  # tools is on the import path through research.compare
+    frozen = ledger.ROOT/"measurements/rd07"
+    original, mechanisms = [(frozen/f"{k}.json") for k in ("r25", "r26")]
+    originals, secondary = (json.loads(p.read_bytes()) for p in (original, mechanisms))
+    identified = dict(originals["inputs"])
+    for path, sha in secondary["inputs"].items():
+        if path in identified:
+            check(identified[path] == sha, "Disagreeing published paths")
+        identified[path] = sha
+    used = {}
+
+    def load(path):
+        key = path.relative_to(ledger.ROOT).as_posix()
+        check(ledger.digest(path) == identified[key], f"Unidentified input {key}")
+        used[key] = identified[key]
+        return json.loads(path.read_bytes())
+
+    results = {name: {} for name in TRIALS if name.startswith("R")}
+    for s in ("dev", "check"):
+        control = OUTPUT/f"{s}treble22"
+        base = load(control/"field.json")
+        maps = load(OUTPUT/f"maps{s}treble22/results.json")
+        label = "holdout" if s == "check" else "dev"
+        pcd = one_side(load(ledger.ROOT/f"build-rd-pair26/pcd{label}26even.json"), "baseline")
+        compare.same(base, maps, ("engine", "split"))
+        compare.same(base, pcd, ("engine", "split"))
+        for name, entry in results.items():
+            run = OUTPUT/f"{s}25{name}"
+            field = load(run/"field.json")
+            m = load(OUTPUT/f"maps{s}25{name}/results.json")
+            p = one_side(load(FOLDER/f"pcd{label}25{name}.json"), "candidate")
+            compare.same(field, m, ("engine", "split"))
+            compare.same(field, p, ("engine", "split"))
+            measure = multiplet.run([control, run])
+            check(measure["engine"] == [base["engine"], field["engine"]], "MP instruments")
+            previous = originals["trials"][name][s]["partials"]
+            parts = {k: value["partials"] for k, value in measure["sources"].items()}
+            for key, scores in parts.items():
+                check([scores["doublets"][i] for i in (0, 2)] ==
+                      [previous[key]["doublets"][i] for i in (0, 2)], "Different estimator/sample")
+            entry[s] = dict(engines=measure["engine"], skipped=measure["skipped"],
+                            field_scope=isolate(base, field, "field"), maps_scope=isolate(maps, m, "maps"),
+                            partials=parts, field=compare.cohort_scores(base, field),
+                            maps=compare.cohort_scores(maps, m), pcd=compare.passages(pcd, p))
+    return dict(schema=1, experiment="R25b matched", control="treble22", inputs=used,
+                original=ledger.digest(original), pair_archive=ledger.digest(mechanisms),
+                script=ledger.digest(__file__), multiplet=ledger.digest(multiplet.__file__),
+                comparison=ledger.digest(compare.__file__), seed=compare.field_compare.SEED,
+                draws=compare.field_compare.DRAW_COUNT, trials=results)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--matched", action="store_true",
+                        help="Recompute R25b against R22. Requires original WAVs for dev and check.")
     args = parser.parse_args()
-    result = archive(compare.field_compare.DRAW_COUNT)
+    result = matched() if args.matched else archive(compare.field_compare.DRAW_COUNT)
     ledger.write_new(args.out, result)
     for name, t in result["trials"].items():
         print(name, "check", {k: v["doublets"] for k, v in t["check"]["partials"].items()},
-              "outside", len(t["check"]["outside"]))
+              "outside", t["check"].get("field_scope") if args.matched else len(t["check"]["outside"]))
