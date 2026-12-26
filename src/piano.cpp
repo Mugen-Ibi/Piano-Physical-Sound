@@ -51,6 +51,22 @@ struct Pole {
         return v;
     }
 };
+// Approximate passive modes by the limit of small excursions.
+// Use the seated (small-motion) branch of the same termination law.
+// The coherent drive follows the cubic clearance approximation used
+// by the primary modes. The broadband impulse still follows lift.
+struct ReceiverSupport {
+    float height, clearance, pressure;
+    void set(float h) {
+        height = h;
+        clearance = h * h * h;
+        const float d = 1 - h;
+        pressure = d * d * seatedPressure(d);
+    }
+};
+struct ReceiverDamper {
+    float remaining{}, step{}, loss{};
+};
 // Four passive modes per SIMD vector. The short and long bridges can
 // excite each other through the body, most strongly on their own side.
 struct Passive {
@@ -316,6 +332,7 @@ float limit(float a) {
 struct Piano::Model {
     std::unique_ptr<Strings> strings;
     std::array<std::array<Passive, 2>, 88> sympathetic{};
+    std::array<ReceiverDamper, 88> receiver{};
     std::array<Pole, 36> board{};
     std::array<Pole, 12> actionModes{};
     Keybed bed;
@@ -351,6 +368,7 @@ struct Piano::Model {
         for (int i = 0; i < 88; ++i) {
             int k = i + 21;
 
+            receiver[i] = {0, damperStep(k, dt), damperLoss(k, dt)};
             sympathetic[i][0].tune(k, 1, dt);
             sympathetic[i][1].tune(k, 5, dt);
         }
@@ -391,6 +409,8 @@ struct Piano::Model {
     }
     void reset() {
         strings->reset();
+        for (auto &key : receiver)
+            key.remaining = 0;
         radiation.reset();
         pickup.reset();
         for (auto &p : board)
@@ -446,13 +466,26 @@ struct Piano::Model {
         strings->block(l, r, n, lift, bass, longBridge);
         returns.collect(strings->dampers, lift, n);
         int openCourses = 0;
-        for (const auto &key : strings->dampers)
-            openCourses += !key.alwaysOpen && key.raised();
+        float excess[quantum]{};
+        for (int k = 0; k < firstUndamped - 21; ++k) {
+            if (strings->dampers[k].raised()) {
+                ++openCourses;
+                continue;
+            }
+            // Include a key in flight until it meets the rail. Preview
+            // here, advancing the actual state once in the receiver loop.
+            float remaining = receiver[k].remaining;
+            for (int i = 0; i < n && remaining > 0; ++i)
+                excess[i] += std::max(0.f, damperHeight(remaining, receiver[k].step, false) - lift[i]);
+        }
         // Scale the distributed hammer impulse with the fraction of
         // dampers lifted. An isolated held key retains pitch selectivity.
         const float opening = openCourses / float(firstUndamped - 21);
+        ReceiverSupport onRail[quantum], held[quantum], falling[quantum];
         for (int i = 0; i < n; ++i) {
-            const float area = mix(opening, 1.f, lift[i]);
+            onRail[i].set(lift[i]);
+            held[i].set(1);
+            const float area = unit(mix(opening, 1.f, lift[i]) + excess[i] / (firstUndamped - 21));
             strings->bridge.contact[i] *= .036f * area;
         }
         // Project bridge motion onto the passive strings without creating
@@ -462,20 +495,27 @@ struct Piano::Model {
             auto &key = strings->dampers[k];
             bool free = key.raised();
             auto &bank = sympathetic[k];
-            if (!free && !railActive && bank[0].silent() && bank[1].silent())
+            auto &stop = receiver[k];
+            if (!free && !railActive && stop.remaining == 0 && bank[0].silent() && bank[1].silent())
                 continue;
             const float location = 1 - ease((k - 14.f) / 16.f);
             const float position = 2 * location - 1;
             const auto &bridge = strings->bridge;
+            const auto *support = free ? held : onRail;
+            if (!free && stop.remaining > 0) {
+                for (int i = 0; i < n; ++i)
+                    falling[i].set(std::max(lift[i], damperHeight(stop.remaining, stop.step, false)));
+                support = falling;
+            }
             for (int i = 0; i < n; ++i) {
-                float raised = free ? 1.f : lift[i];
-                V damp = _mm_set1_ps(1 - (1 - raised) * (1 - raised) * 48 * dt);
+                V damp = _mm_set1_ps(1 - stop.loss * support[i].pressure);
                 const float own = bridge.local[k][i];
                 const float remote = bridge.common[i] - own;
                 const float gradient = bridge.contrast[i] - position * own;
                 // Account separately for unresolved modes of this course.
-                V force = _mm_set1_ps(raised * (bridge.contact[i] + remote
-                                              + .18f * position * gradient + .385f * own));
+                const float h = support[i].clearance;
+                V force = _mm_set1_ps(support[i].height * bridge.contact[i] + h * remote
+                                      + h * (.18f * position * gradient) + h * (.385f * own));
                 const float pressure = sum(_mm_add_ps(bank[0].next(force, damp), bank[1].next(force, damp)));
                 sym[i] += pressure;
                 symBass[i] += location * pressure;
@@ -593,6 +633,7 @@ void Piano::noteOn(int k, int v) {
     float speed = m->strings->strike(k - 21, velocity, m->soft, m->params.brightness);
     m->bed.excite(k, speed);
     m->returns.arm(k, speed);
+    m->receiver[k - 21].remaining = 1;
     // No key-return sensor in the score. Estimate the released action's
     // energy from this key's attack, independent of subsequent chord tones.
     m->releaseStrength[k - 21] = .00028f + .00172f * std::sqrt(unit(speed / 4.2f));
@@ -645,6 +686,7 @@ void Piano::stopCourse(int midi) {
     const int index = midi - 21;
     m->strings->stopCourse(index);
     m->returns.cancel(midi);
+    m->receiver[index].remaining = 0;
     m->releaseStrength[index] = 0;
     for (auto &p : m->sympathetic[index])
         p.x = p.v = _mm_setzero_ps();

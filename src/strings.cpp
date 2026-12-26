@@ -300,12 +300,8 @@ struct Key {
         float modalMass = tension * (1 + b) / (8 * f * f * length);
         dtInvMass = dt / (strings * modalMass);
         compliance = dt * dt / mass;
-        // Wound strings take longer to arrest than the lighter plain wires.
-        dampRate = dt * (4.6f + 4.f * ease((k - 24.f) / 10.f) + 21.f * ease((k - 38.f) / 19.f) +
-                         21.f * ease((k - 43.f) / 21.f));
-        // Grade the change from wedge contact to a flat cushion. The
-        // coefficient converts string excursion to relative felt clearance.
-        dampRate *= 1 - .37f * ease((k - 55.f) / 9.f);
+        dampRate = damperLoss(k, dt);
+        // Convert string excursion to relative felt clearance.
         float cushion = ease((k - 63.f) / 7.f);
         excursionScale = (200.f + 85.f * ease((k - 55.f) / 6.f) * (2 * cushion - 1)) / f;
         fallStep = damperStep(k, dt);
@@ -919,7 +915,7 @@ struct Key {
             float target = dampRate * d * d, tangential = target;
             if (gap > 0 && gap < 1) {
                 float grazing = ease((motion * excursionScale - .5f * gap * gap * gap) * 3.f);
-                float seated = d * d * (.15f + .85f * d);
+                float seated = seatedPressure(d);
                 // A grazing damper arrests normal motion more efficiently
                 // than lateral sliding. Both losses converge on full contact.
                 target *= mix(seated, 1 + .45f * gap, grazing);

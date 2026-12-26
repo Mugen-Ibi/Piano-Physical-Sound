@@ -52,6 +52,17 @@ static inline float damperHeight(float &remaining, float step, bool supported) {
     return remaining * (2 - remaining);
 }
 
+// Shared closed-felt amplitude loss per sample. Wound strings take longer
+// to arrest. Grade the change from wedge contact to a flat cushion.
+static inline float damperLoss(int k, float dt) {
+    float loss = dt * (4.6f + 4.f * ease((k - 24.f) / 10.f) + 21.f * ease((k - 38.f) / 19.f) +
+                       21.f * ease((k - 43.f) / 21.f));
+    return loss * (1 - .37f * ease((k - 55.f) / 9.f));
+}
+static inline float seatedPressure(float d) {
+    return d * d * (.15f + .85f * d);
+}
+
 struct Damper {
     bool held{}, latched{}, alwaysOpen{};
     bool raised() const { return held || latched || alwaysOpen; }
