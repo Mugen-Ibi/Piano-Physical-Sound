@@ -737,7 +737,11 @@ struct Key {
         compaction *= 1 - .50f * lowFelt * (1 - ease((vh - .75f) / 2.75f)) / (1 + 2.25f * vh * vh);
         const float felt = (1 - mix(.34f, .54f, pressure) * soft) * compaction;
         stiffnessN = hardness * std::pow(brightness, mix(3.f, .45f, treble)) * felt;
+        // A bass string can outrun a slow hammer for most of a cycle.
+        // Allow a return and compression, retaining the free-flight exit.
         contact = int(.025f / dt);
+        if (life)
+            contact = std::max(contact, int((1.f / fundamental(midi) + .008f) / dt));
         // Empirical extra loss at large hammer speeds, relaxing after the blow.
         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));
         extraLoss *= lossScale;
