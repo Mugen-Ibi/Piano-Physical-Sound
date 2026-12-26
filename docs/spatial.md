@@ -10,7 +10,7 @@
 
 ### 反射経路の長さ
 
-[室内反射と響板の遅延処理](../engine/piano.cpp)では、ミリ秒から整数サンプルへの切り捨て誤差が周波数ごとの位相差を変えていた。48 kHz で調整した長さ $N$ を保持し、他のレートでは $T=N f_s/48000$ とする。整数遅延を $n=\lfloor T+0.5\rfloor-1$、残りを $d=T-n$ と分け、[一次全域通過フィルターによる補間](https://www.dsprelated.com/freebooks/pasp/First_Order_Allpass_Interpolation.html)を使う。
+[室内反射と響板の遅延処理](../engine/acoustics/field.h)では、ミリ秒から整数サンプルへの切り捨て誤差が周波数ごとの位相差を変えていた。48 kHz で調整した長さ $N$ を保持し、他のレートでは $T=N f_s/48000$ とする。整数遅延を $n=\lfloor T+0.5\rfloor-1$、残りを $d=T-n$ と分け、[一次全域通過フィルターによる補間](https://www.dsprelated.com/freebooks/pasp/First_Order_Allpass_Interpolation.html)を使う。
 
 $$
 H(z)=z^{-n}\frac{a+z^{-1}}{1+az^{-1}},\qquad a=\frac{1-d}{1+d}

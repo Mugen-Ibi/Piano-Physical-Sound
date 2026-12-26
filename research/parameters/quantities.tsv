@@ -1,0 +1,48 @@
+name	family	unit	domain	depends	fit	meaning
+key	keyboard	MIDI	21..108	event	input	鍵番号。最下音が21
+velocity	touch	MIDI	1..127	event	input	dynamicsを1とした打鍵指示。実演の速度とは別
+soft	shift	1	0..1	CC67	input	ウナコルダの目標。未踏み・半分・全踏みを走査
+brightness	controls	1	0.5..1.5	control	input	演奏者の明るさの指定。既定1
+strings	keyboard	本	1..3	key	design	単弦・複弦・三弦を切り替える
+f	tuning	Hz	>0	key	design	伸張調律後、個々のワイヤのずれを与える前の第1部分音
+b	stiffness	1	>=0	key	fit	曲げ剛性による非調和係数。低音の3点以外にも設計補間を含む
+length	scale	m	>0	key,f	design	有効弦長。弦密度と打撃幅の算定に用いる
+tension	scale	N	>0	key	design	1本当たりの張力
+modalMass	modal_mass	kg	>0	tension,b,f,length	derived	弦1本の腹を1に規格化した一般化質量
+point	strike	1	0..1	key	design	端から打点までの長さを有効弦長で割った値。節の近い成分を弱める
+mass	hammer	kg	>0	key	design	ハンマー等価質量。反発速度と接触時間に効く
+hardness	hammer	N	>0	key,f	fit	基準状態で1 mm押し込んだ時のばね力
+power	hammer	1	>=1	key	fit	接触変位の指数。強打時の高域に影響
+hysteresis	hammer	s/m	>=0	key	fit	押し込みと離脱の速度に掛かる係数。散逸量に影響
+periodRatio	hammer	cycle	>0	power,f,mass,hardness	derived	1 m/sの剛体衝突で見積もる接触時間と第1部分音周期の比
+detune	unison	cent	>=0	key	fit	同音弦の間隔を決める尺度。各ワイヤのずれそのものとは異なる
+normal	regulation	1/s	>=0	key	fit	駒の垂直方向への付加損失率
+pooled	regulation	1	0..1	key	fit	偏極の配分を決める初期値
+trim	trim	relative	>0	key	ablate	鍵別の音圧補正。縦振動にも作用
+pan	spatial	1	-1..1	key	fit	左右の共通信号へ逆符号で加える偏り
+contactGain	contact_path	relative	0..1	key	fit	共鳴弦へ渡す広帯域の打弦荷重比
+damperLoss48	termination	1/sample	0..1	key,48000	fit	着座時の減衰基準値。無ダンパー鍵では使わない
+damperStep48	termination	1/sample	0..1	key,48000	fit	落下時間の逆数を標本化。無ダンパー鍵では使わない
+undamped	termination	boolean	0..1	key	design	常時開放する上部の鍵
+n	modes	index	1..96	f,b	derived	横振動の次数。16 kHz以下
+fn	dispersion	Hz	>0	f,b,n	derived	曲げ剛性を含む部分音周波数
+beta	partition	1	0..1	key,n,fn,pooled	fit	横偏極へ分ける比率。接触、コンプライアンス、放射が共有
+wire	loss	1/s	>=0	key,n,fn	fit	個々の垂直モードの振幅減衰率
+bridge	loss	1/s	>=0	key,n,fn,normal,transfer	fit	同音弦の共通運動に作用する減衰率
+lateral	loss	1/s	>=0	key,n,fn,f,transfer	fit	横偏極の主成分の振幅減衰率。副成分で変更あり
+transfer	local_load	1	0..1	key,fn	fit	駒の周波数依存負荷の比。損失と放射の両方を変える
+split	doublet	Hz	finite	key,n,fn	fit	横偏極の主成分の周波数偏差
+fraction	doublet	1	0..1	key,n	fit	横偏極内部の副成分の配分。基音だけに使用
+separation	doublet	Hz	finite	key	fit	副成分との符号付き間隔。fractionが0の行は未使用
+pickup	radiated	relative	finite	key,n,fn,f,b,tension,length,trim,transfer	ablate	駒の横断力を圧力に写す係数。偏極と速度による再配分の前
+bridgeRatio	board_drive	relative	>0	key,n,fn	ablate	分布響板への追加入力の比
+side	side	relative	finite	key,n,fn,pickup,beta	ablate	左右の差成分への速度投影
+footprint	footprint	1	>=0	key,n,fn	fit	有限幅のダンパーの効き。節と腹で変わる
+wire1	offset	cent	finite	key,n,fn,b,detune	fit	第1弦の周波数偏差
+wire2	offset	cent	finite	key,n,fn,b,detune	fit	第2弦の周波数偏差。単弦では空欄
+wire3	offset	cent	finite	key,n,fn,b,detune	fit	第3弦の周波数偏差。三弦のみ
+speed	shift	m/s	>0	key,velocity,soft	fit	離脱直後のハンマー速度。接触直前の相対速度とは異なる
+pressure	shift	1	0..1	velocity	fit	浅い打弦でのフェルト差を調整する重み。圧力単位ではない
+effectiveBrightness	voicing	1	0.5..1.5	key,speed,power,periodRatio,brightness	derived	接触の過度な延長を避けた後、ばねに用いる値
+tint	voicing	relative	>-1	key,velocity,soft,speed,brightness	ablate	再打鍵で新しい励振に応じて配分する高域の利得差
+stiffnessN	felt	N	>0	key,velocity,speed,hardness,soft,effectiveBrightness	fit	1 mmでのこの打撃の実効ばね力。接触中に係数は更新しない

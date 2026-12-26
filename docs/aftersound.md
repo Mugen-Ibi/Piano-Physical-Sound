@@ -31,7 +31,7 @@ Atelier 0.5 の開発記録。比較元は[ダンパーを改訂した時点](da
 
 ## 物理モデルで変えた箇所
 
-[Conklin の打弦位置の解説](https://www.speech.kth.se/music/5_lectures/conklin/whereshould.html)と [Weinreich の二方向の振動と減衰の解説](https://www.speech.kth.se/music/5_lectures/weinreic/motion.html)を設計の根拠とした。以下の値はこのモデルの実効係数で、Steinway の設計値を表さない。[実装](../engine/physics/strings.cpp)は鍵の初期化と打鍵時に係数を決める。弦の時間発展は従来と同じ計算量である。
+[Conklin の打弦位置の解説](https://www.speech.kth.se/music/5_lectures/conklin/whereshould.html)と [Weinreich の二方向の振動と減衰の解説](https://www.speech.kth.se/music/5_lectures/weinreic/motion.html)を設計の根拠とした。以下の値はこのモデルの実効係数で、Steinway の設計値を表さない。[実装](../engine/parameters/coupling.h)は鍵の初期化と打鍵時に係数を決める。弦の時間発展は従来と同じ計算量である。
 
 鍵番号を $k$、区間の両端を $a,b$ とする。$u=(k-a)/(b-a)$ を 0〜1 に制限し、$S_{a,b}(k)=u^2(3-2u)$ と置く。中音域の重みを $M=S_{55,61}(k)(1-S_{70,78}(k))$ とした。
 

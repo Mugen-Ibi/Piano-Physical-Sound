@@ -10,7 +10,7 @@
 
 [Avanzini・Fontana・Scappin の研究](https://www.research.unipd.it/retrieve/e14fb26a-7020-3de1-e053-1705fe0ac030/fontana_smc17.pdf)では鍵が底に当たったときの低い音を扱っている。[鍵盤振動の分離に関する研究](https://www.sciencedirect.com/science/article/pii/S0003682X0600137X)は、打鍵音が強すぎると違和感が出る可能性にも触れている。実際には、鍵盤棚、筐体、響板、共鳴弦、録音室の寄与をマイクの信号だけで分離するのは難しい。本音源では、鍵の位置とハンマー速度で駆動する共通の振動系にまとめた。
 
-## [Keybed の計算](../engine/piano.cpp)
+## [Keybed の計算](../engine/physics/returns.h)
 
 4組の減衰振動に、同じ周波数で早く減衰する振動を逆相で重ねる。これによって打鍵時点の出力をゼロに保ち、数周期かけて低音を立ち上げる。音符の時刻を動かす必要はない。各モードの出力は近似的に
 

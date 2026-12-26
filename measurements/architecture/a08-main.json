@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "experiment": "A08-main",
+  "engine_lf": "c562b11723f8c332f16ac5efc6b012db1d12ec9a47f073b6ee0f778ad9fb1b3e",
+  "basis": {
+    "snapshot": "A0",
+    "grid": "A06",
+    "contact": "A06"
+  },
+  "snapshot": {
+    "probe": "f4ae44bb030fc0e31dfdf53bb6532aa497f7b72b2eba843ed7b9af234c56c432",
+    "cli": "fa60c319a0be0cf243962c2f4b748b93019ac023a932b85d1709dd4e9aebb42f",
+    "fixture": "d10fae2232fa369707ab80698099c30fddb89d8e161b2e88305d48ffe961c7bc",
+    "captures": 76,
+    "new_calls": 0,
+    "signal_bytes": 38180928,
+    "pairs": 9,
+    "frames": 38141103,
+    "buffer_records": "b850cfb0932c66583c626ca8b2d37c1816f4e5e9bdbb5bc744c01004b2555b88",
+    "example_records": "b5639cdac093cbab295fc67d3c3160bb59bb2509cb8b247aac413983ed08639f"
+  },
+  "grid": {
+    "library": "024716f04b4e0a3d2d95704b6aa1bc89334aa1a0423ba914173b61024d91c2bc",
+    "version": "0.6.0",
+    "fixture": "241abc57864b25902ec5f280350b2919816aec97ceb39f257e5baac213071a4b",
+    "buffers": 4928,
+    "frames": 68080320,
+    "groups": 56,
+    "sweep_records": "49530809cee5128d5a3cb909c39d0633ab82fc237c4468b6dd2fca5b9ffa0c0e"
+  },
+  "contact": {
+    "events": 91344,
+    "unequal": 0,
+    "positive_force_frames": 3339430,
+    "records": "33e3eb7c3d9fb84be286cd22b32f86f0554d977f2824c3396498ac4af4bb1565",
+    "traces": "f5f15b9b25ea306fd9ff08776cc5f3f252931bbb11ae747b238885efb2856d63"
+  }
+}

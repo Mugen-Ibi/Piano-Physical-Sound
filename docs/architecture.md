@@ -48,7 +48,7 @@ SMF → MIDI 解析 ──────────────┘
 
 ## CPU ごとの処理
 
-[src/strings.cpp](../engine/physics/strings.cpp) を 4 レーンと 8 レーンの 2 回コンパイルする。Windows の IsProcessorFeaturePresent で AVX2 対応を確認して構築時に一度だけ選ぶ。ダンパー状態は [共通のインターフェース](../engine/physics/strings.h) で共有する。割り当ては楽器の構築時のみ。自由振動時にダンパー損失が厳密にゼロなら、乗数 1 の処理を省く。受動弦は最大 8 モードを 4 レーンずつ並列に更新する。SIMD による加算順序の違いは [両経路の比較試験](../tests/simd.cpp) で検査する。AVX2 非対応の PC ではこの比較試験だけをスキップする。
+[engine/physics/strings.cpp](../engine/physics/strings.cpp) を 4 レーンと 8 レーンの 2 回コンパイルする。Windows の IsProcessorFeaturePresent で AVX2 対応を確認して構築時に一度だけ選ぶ。ダンパー状態は [共通のインターフェース](../engine/physics/strings.h) で共有する。割り当ては楽器の構築時のみ。自由振動時にダンパー損失が厳密にゼロなら、乗数 1 の処理を省く。受動弦は最大 8 モードを 4 レーンずつ並列に更新する。SIMD による加算順序の違いは [両経路の比較試験](../tests/simd.cpp) で検査する。AVX2 非対応の PC ではこの比較試験だけをスキップする。
 
 ## 保守時の留意点
 
