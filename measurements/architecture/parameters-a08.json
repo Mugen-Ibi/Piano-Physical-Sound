@@ -1,0 +1,770 @@
+{
+ "catalog": {
+  "coefficients.cpp": "8f72986ef91d437b19cee467e692343e9935b2896539148763c0c241e29ac941",
+  "families.tsv": "014828e2134b3b4bacdf3faaa1ba25e6014c602e1ffc68b1ccdcbc27987df65c",
+  "inventory.py": "048d683f3e0e8ff3d9526ba86df75c3b386fc8a29ebb5d39b62458205328face",
+  "quantities.tsv": "1be123b1ac89c24c57e367f75181637314fd74c149da53a6cf20393c43d450f0"
+ },
+ "executable": "e43288dacb17cbfb30af0d52c570addedf6b8ff61e098bebd9c41584517e5a2e",
+ "families": 81,
+ "grids": {
+  "modes": {
+   "missing": {
+    "wire2": 768,
+    "wire3": 1920
+   },
+   "ranges": {
+    "beta": {
+     "max": 0.344916821,
+     "max_row": 3919,
+     "min": 0.0240000002,
+     "min_row": 1
+    },
+    "bridge": {
+     "max": 43.2208939,
+     "max_row": 3877,
+     "min": 0.0716183856,
+     "min_row": 5
+    },
+    "bridgeRatio": {
+     "max": 6.25850964,
+     "max_row": 96,
+     "min": 0.329407573,
+     "min_row": 3294
+    },
+    "fn": {
+     "max": 15994.6084,
+     "max_row": 3877,
+     "min": 27.2312889,
+     "min_row": 1
+    },
+    "footprint": {
+     "max": 1.63592386,
+     "max_row": 4051,
+     "min": 0.759491622,
+     "min_row": 102
+    },
+    "fraction": {
+     "max": 0.421039999,
+     "max_row": 3968,
+     "min": 0.0,
+     "min_row": 1
+    },
+    "key": {
+     "max": 108.0,
+     "max_row": 4189,
+     "min": 21.0,
+     "min_row": 1
+    },
+    "lateral": {
+     "max": 6.74660826,
+     "max_row": 3997,
+     "min": 0.209999993,
+     "min_row": 1153
+    },
+    "n": {
+     "max": 96.0,
+     "max_row": 96,
+     "min": 1.0,
+     "min_row": 1
+    },
+    "pickup": {
+     "max": 0.0580546372,
+     "max_row": 505,
+     "min": -0.0592600852,
+     "min_row": 32
+    },
+    "separation": {
+     "max": 1.96519291,
+     "max_row": 3953,
+     "min": 0.589999974,
+     "min_row": 3856
+    },
+    "side": {
+     "max": 0.0257136896,
+     "max_row": 20,
+     "min": -0.0238957591,
+     "min_row": 21
+    },
+    "split": {
+     "max": 2.49259996,
+     "max_row": 534,
+     "min": -0.0994666517,
+     "min_row": 3856
+    },
+    "transfer": {
+     "max": 1.0,
+     "max_row": 1,
+     "min": 0.388230383,
+     "min_row": 2112
+    },
+    "wire": {
+     "max": 9.14382744,
+     "max_row": 3523,
+     "min": 0.0628419146,
+     "min_row": 769
+    },
+    "wire1": {
+     "max": 0.0,
+     "max_row": 1,
+     "min": -1.23446774,
+     "min_row": 2914
+    },
+    "wire2": {
+     "max": 0.80262816,
+     "max_row": 893,
+     "min": 0.0,
+     "min_row": 1921
+    },
+    "wire3": {
+     "max": 1.06458676,
+     "max_row": 2914,
+     "min": 0.0135158803,
+     "min_row": 4178
+    }
+   },
+   "rows": 4191,
+   "sha256_lf": "5aba3a37bbe4f0c181cd22ae53f2a4ec2c64ea0523eab718aaac8d7ee09ed804"
+  },
+  "scale": {
+   "missing": {},
+   "ranges": {
+    "b": {
+     "max": 0.0160828773,
+     "max_row": 88,
+     "min": 5.90000018e-05,
+     "min_row": 13
+    },
+    "contactGain": {
+     "max": 1.0,
+     "max_row": 1,
+     "min": 0.0,
+     "min_row": 63
+    },
+    "damperLoss48": {
+     "max": 0.000897028891,
+     "max_row": 36,
+     "min": 9.5833333e-05,
+     "min_row": 1
+    },
+    "damperStep48": {
+     "max": 0.00160256401,
+     "max_row": 88,
+     "min": 0.000833333295,
+     "min_row": 1
+    },
+    "detune": {
+     "max": 1.15980208,
+     "max_row": 13,
+     "min": 0.0523435771,
+     "min_row": 88
+    },
+    "f": {
+     "max": 4259.17871,
+     "max_row": 88,
+     "min": 27.2312889,
+     "min_row": 1
+    },
+    "hardness": {
+     "max": 919.46106,
+     "max_row": 88,
+     "min": 57.5124626,
+     "min_row": 52
+    },
+    "hysteresis": {
+     "max": 0.119999997,
+     "max_row": 1,
+     "min": 0.0300000012,
+     "min_row": 52
+    },
+    "key": {
+     "max": 108.0,
+     "max_row": 88,
+     "min": 21.0,
+     "min_row": 1
+    },
+    "length": {
+     "max": 2.00999999,
+     "max_row": 1,
+     "min": 0.122677594,
+     "min_row": 88
+    },
+    "mass": {
+     "max": 0.0120000001,
+     "max_row": 1,
+     "min": 0.00147999998,
+     "min_row": 88
+    },
+    "modalMass": {
+     "max": 0.0654246807,
+     "max_row": 1,
+     "min": 3.63833169e-05,
+     "min_row": 88
+    },
+    "normal": {
+     "max": 3.25999999,
+     "max_row": 61,
+     "min": 0.0,
+     "min_row": 1
+    },
+    "pan": {
+     "max": 0.49180001,
+     "max_row": 88,
+     "min": -0.205200002,
+     "min_row": 1
+    },
+    "periodRatio": {
+     "max": 0.659591854,
+     "max_row": 88,
+     "min": 0.0465201586,
+     "min_row": 1
+    },
+    "point": {
+     "max": 0.124053895,
+     "max_row": 38,
+     "min": 0.0859999955,
+     "min_row": 88
+    },
+    "pooled": {
+     "max": 0.247999996,
+     "max_row": 61,
+     "min": 0.0240000002,
+     "min_row": 1
+    },
+    "power": {
+     "max": 2.67988491,
+     "max_row": 42,
+     "min": 1.24000001,
+     "min_row": 52
+    },
+    "strings": {
+     "max": 3.0,
+     "max_row": 21,
+     "min": 1.0,
+     "min_row": 1
+    },
+    "tension": {
+     "max": 780.0,
+     "max_row": 1,
+     "min": 637.5,
+     "min_row": 88
+    },
+    "trim": {
+     "max": 0.53840816,
+     "max_row": 61,
+     "min": 0.130105972,
+     "min_row": 9
+    },
+    "undamped": {
+     "max": 1.0,
+     "max_row": 69,
+     "min": 0.0,
+     "min_row": 1
+    }
+   },
+   "rows": 88,
+   "sha256_lf": "3372acf2a20028506886411f5c180aac903a80979b17383341cda23bee750d71"
+  },
+  "touch": {
+   "missing": {},
+   "ranges": {
+    "brightness": {
+     "max": 1.5,
+     "max_row": 3,
+     "min": 0.5,
+     "min_row": 1
+    },
+    "effectiveBrightness": {
+     "max": 1.5,
+     "max_row": 3,
+     "min": 0.5,
+     "min_row": 1
+    },
+    "key": {
+     "max": 108.0,
+     "max_row": 99442,
+     "min": 21.0,
+     "min_row": 1
+    },
+    "pressure": {
+     "max": 1.0,
+     "max_row": 325,
+     "min": 0.0,
+     "min_row": 1
+    },
+    "soft": {
+     "max": 1.0,
+     "max_row": 7,
+     "min": 0.0,
+     "min_row": 1
+    },
+    "speed": {
+     "max": 7.75895739,
+     "max_row": 72001,
+     "min": 0.0505788215,
+     "min_row": 82303
+    },
+    "stiffnessN": {
+     "max": 3224.04517,
+     "max_row": 39999,
+     "min": 3.01133466,
+     "min_row": 241
+    },
+    "tint": {
+     "max": 2.29777789,
+     "max_row": 59429,
+     "min": -0.880554914,
+     "min_row": 54871
+    },
+    "velocity": {
+     "max": 127.0,
+     "max_row": 1135,
+     "min": 1.0,
+     "min_row": 1
+    }
+   },
+   "rows": 100584,
+   "sha256_lf": "2975ee2c1c8b7c326d64eb58995f11d29c5feeaead45298a25bf2e2ae47f470b"
+  }
+ },
+ "literals": "3d4a06811390b79363f2fe6c6ba3ecec9c9dcf889b31491ffdfb83b724741468",
+ "schema": 1,
+ "source": {
+  "files": {
+   "acoustics/board.inc": {
+    "channels": 4,
+    "maximum": 1423173,
+    "minimum": -1272580,
+    "sha256_lf": "74c1263e78e14e212c9e2d8c2398e3550a76a7f2d860aae03735a48e0e0be0dc",
+    "values": 49152
+   },
+   "acoustics/field.h": {
+    "regions": {
+     "1": "field",
+     "76": "mix",
+     "124": "output"
+    },
+    "sha256_lf": "ba056d2c5dbef012cae985d2112c1bf191bd8fc0a85cff52d1b2dcaa52b22d95"
+   },
+   "acoustics/pickup.h": {
+    "regions": {
+     "1": "pickup"
+    },
+    "sha256_lf": "7127f00f73f609314c790da817d6a969999f8de53d993a3f63d55b868f5adeda"
+   },
+   "acoustics/plate.cpp": {
+    "regions": {
+     "1": "plate"
+    },
+    "sha256_lf": "a6049035a9b03d148b5bdf20fcedd0ec4f1b3a6b2ca5b9a0e0a1acca11cd0020"
+   },
+   "acoustics/plate.h": {
+    "regions": {
+     "1": "plate_iface"
+    },
+    "sha256_lf": "3a5368dbe68d84f12510cc5c5aaefeae2da032bb306409dbc98266124e529a80"
+   },
+   "acoustics/radiation.cpp": {
+    "regions": {
+     "1": "radiation"
+    },
+    "sha256_lf": "a38c75cf951d1798fc884a9e9d9c047b2a35c16353954c0da8ec58feaaf59de3"
+   },
+   "acoustics/radiation.h": {
+    "regions": {
+     "1": "radiation_iface"
+    },
+    "sha256_lf": "8da4147d390630d48f1a4f1e2fc7d8787e24586eecc216be3841fbb7a6cb87dd"
+   },
+   "acoustics/room.h": {
+    "regions": {
+     "1": "room"
+    },
+    "sha256_lf": "5d2b730d7c134971faf3cb23c417155646898021a809d2c44252e01dafc1b245"
+   },
+   "api/atelier.cpp": {
+    "regions": {
+     "1": "api"
+    },
+    "sha256_lf": "02b555be5fa59b1ad731b3e264c59f1d9fef675e25239531c65b1973cdf00432"
+   },
+   "dsp/filters.h": {
+    "regions": {
+     "1": "filters"
+    },
+    "sha256_lf": "afce1e44579e2e6bb448adcca911f63547b5b7d1793c55267f39808f608e11b8"
+   },
+   "dsp/modal.h": {
+    "regions": {
+     "1": "oscillator"
+    },
+    "sha256_lf": "0fafa4bc12377850e385d9a24ec123822c46792bf4b4c0039bcf25f9a2d9acf2"
+   },
+   "dsp/voice_lanes.h": {
+    "regions": {
+     "1": "vector"
+    },
+    "sha256_lf": "4bbf916b551ce2b0f82abc1abdf53d3fb27a8ae0f98f9cc2671c7492bc9e1dfa"
+   },
+   "include/atelier/atelier.h": {
+    "regions": {
+     "1": "c"
+    },
+    "sha256_lf": "4fe1f9f5cb2e03b52d9736bd3f075c08dc23c0a63f56a2317d2db16c2086a805"
+   },
+   "include/atelier/piano.h": {
+    "regions": {
+     "1": "cpp"
+    },
+    "sha256_lf": "28da28a236e34afdf7d0daf4eae31de6c7693959ad6c80522557029a04c343ae"
+   },
+   "numerics/contact.h": {
+    "regions": {
+     "1": "contact"
+    },
+    "sha256_lf": "e1ed46848b1adb4c07621f7b0c108b2bc74d60b73bc93c8963b0b5a0312a4949"
+   },
+   "numerics/curves.h": {
+    "regions": {
+     "1": "curves"
+    },
+    "sha256_lf": "84ca2c622c516b8ac939e5665532d2d93d83b88bd485ac31f295c52f3793d02e"
+   },
+   "parameters/controls.h": {
+    "regions": {
+     "1": "controls"
+    },
+    "sha256_lf": "a2c0551df4bbe99afdbe0100bf85663965f958680cb2f9b8ec178fe25eb1fc60"
+   },
+   "parameters/coupling.h": {
+    "regions": {
+     "1": "partition",
+     "49": "doublet",
+     "88": "loss",
+     "128": "local_load",
+     "133": "residual_loss"
+    },
+    "sha256_lf": "4f1a992734d42e1d6f9242bcaae217b74d9d5081f70c700d04ab00022a90d750"
+   },
+   "parameters/felt.h": {
+    "regions": {
+     "1": "felt",
+     "35": "hammer"
+    },
+    "sha256_lf": "152a880f6a15622e502ad2933671d5035eeb59d98330a26b71c2ad5312b0d864"
+   },
+   "parameters/keyboard.h": {
+    "regions": {
+     "1": "keyboard",
+     "8": "tuning",
+     "12": "stiffness",
+     "22": "dispersion",
+     "29": "modal_mass",
+     "39": "scale",
+     "44": "strike"
+    },
+    "sha256_lf": "dad08be7870024de9c402a3e3a875dc686e044893ad18b975f8b2e14d8f199f2"
+   },
+   "parameters/projection.h": {
+    "regions": {
+     "1": "mobility",
+     "20": "radiated",
+     "67": "presence",
+     "92": "board_drive",
+     "97": "side",
+     "111": "transient"
+    },
+    "sha256_lf": "fa80e8f629922fe3a5d3a76228a27f1ab34d3ac44cd5774ed440217d720e5755"
+   },
+   "parameters/regulation.h": {
+    "regions": {
+     "1": "windows",
+     "25": "spatial",
+     "32": "contact_path",
+     "39": "unison",
+     "46": "trim",
+     "56": "local_trim",
+     "60": "trim_slope",
+     "67": "regulation",
+     "71": "offset"
+    },
+    "sha256_lf": "92275dfc70c8a2fbdfeca6d114e8a28dc4c7422e9ef64eb9847e8692af9ca444"
+   },
+   "parameters/touch.h": {
+    "regions": {
+     "1": "touch",
+     "44": "voicing",
+     "89": "shift"
+    },
+    "sha256_lf": "9ba10ed07621715746953d8e224f00005a56054a12f6fee11b75aaf24f9ca8be"
+   },
+   "physics/action.h": {
+    "regions": {
+     "1": "action",
+     "217": "action_render"
+    },
+    "sha256_lf": "7aec816ee7fdcff1853e9d3ab72411653b49789196b3733f60414fb952782ba7"
+   },
+   "physics/axial.h": {
+    "regions": {
+     "1": "axial"
+    },
+    "sha256_lf": "ee33a68d7f500abfbceac3cb7076636de29a554cbd049eb3bfbd6a3f5b48bfef"
+   },
+   "physics/bridge.h": {
+    "regions": {
+     "1": "bridge_field"
+    },
+    "sha256_lf": "85107c90501169ba70eac0e1b7ccd37a3c20ab0e051dd2c5c944ac8ce6c67e4b"
+   },
+   "physics/modes.h": {
+    "regions": {
+     "1": "lanes"
+    },
+    "sha256_lf": "a0b2598d87673a6e780496d09e0e2cffda8ab7191fed59c7b71d0f4730863bf3"
+   },
+   "physics/passive.cpp": {
+    "regions": {
+     "1": "passive_vector"
+    },
+    "sha256_lf": "3eae7852c66d574bc0cf2b1f29fa5cb62fbd09b547dcebbc232cd935ab21bf84"
+   },
+   "physics/passive.h": {
+    "regions": {
+     "1": "passive"
+    },
+    "sha256_lf": "3c234c2aebc2ab76dea3fc69f35bfd3fef061bb434e349f15eecb9db814b7d5f"
+   },
+   "physics/pedal.h": {
+    "regions": {
+     "1": "pedals"
+    },
+    "sha256_lf": "4779a6989acd16d250b2d927e2c2bf4f06a43de0027db4a39f209f111696e5f8"
+   },
+   "physics/receivers.h": {
+    "regions": {
+     "1": "receivers"
+    },
+    "sha256_lf": "2461576ff40753bea29d77ab95aaa41a77e62e4994011d32fb6a8e92ef946df9"
+   },
+   "physics/returns.h": {
+    "regions": {
+     "1": "frame",
+     "41": "return",
+     "137": "bed"
+    },
+    "sha256_lf": "2a22b6dba1255a73b60c61bc54fa20bca4ef2d1b2e1c7f2510a9599bdc280e4f"
+   },
+   "physics/strings.cpp": {
+    "regions": {
+     "1": "active",
+     "44": "modes",
+     "86": "rear_load",
+     "156": "strike_state",
+     "218": "reach",
+     "235": "solve",
+     "262": "evolve",
+     "383": "paths",
+     "427": "retire",
+     "503": "bank"
+    },
+    "sha256_lf": "5cd052072186def31ca979317935ec5010041cdf8a2cf0b7faef248ed01cadb5"
+   },
+   "physics/strings.h": {
+    "regions": {
+     "1": "strings"
+    },
+    "sha256_lf": "60389dede8c3e6ea389705bfef960e9c534c976235517d0e16ca0929da59d0df"
+   },
+   "physics/termination.h": {
+    "regions": {
+     "1": "termination",
+     "47": "footprint",
+     "58": "grazing"
+    },
+    "sha256_lf": "92f4b97eefba721e8af1be88648898cb0ef2dacdfee838c78c6f7de783715666"
+   },
+   "piano.cpp": {
+    "regions": {
+     "1": "driver"
+    },
+    "sha256_lf": "230388d945afa72eb1d170d0495541d233135be22bfcf169555c2fc2c2c58153"
+   },
+   "platform/cpu.cpp": {
+    "regions": {
+     "1": "cpu"
+    },
+    "sha256_lf": "b2b13a0fc0f9e884c0bfe8ddc92628b2116b7a4b7abfdd7eb5ceedaee9452075"
+   },
+   "platform/cpu.h": {
+    "regions": {
+     "1": "cpu_iface"
+    },
+    "sha256_lf": "71e2dc1be2c779e2699a536e404a0611a632bbc11e94c16a3091c8efc2d70dd2"
+   },
+   "platform/simd.h": {
+    "regions": {
+     "1": "simd"
+    },
+    "sha256_lf": "c748ab13f3468fde56d47f24f24a946de10fc4ca29ae4a7624e622b2ad68eb7a"
+   }
+  },
+  "floating": 1377,
+  "floating_occurrences": {
+   "action": 136,
+   "action_render": 5,
+   "api": 2,
+   "axial": 62,
+   "bank": 1,
+   "bed": 32,
+   "board_drive": 9,
+   "bridge_field": 5,
+   "contact": 13,
+   "contact_path": 7,
+   "controls": 4,
+   "curves": 5,
+   "doublet": 59,
+   "driver": 4,
+   "evolve": 5,
+   "felt": 28,
+   "field": 3,
+   "footprint": 10,
+   "frame": 9,
+   "grazing": 5,
+   "hammer": 32,
+   "lanes": 2,
+   "local_load": 4,
+   "local_trim": 3,
+   "loss": 63,
+   "mix": 26,
+   "mobility": 46,
+   "modes": 14,
+   "offset": 15,
+   "output": 1,
+   "partition": 56,
+   "passive_vector": 2,
+   "paths": 4,
+   "pedals": 13,
+   "pickup": 17,
+   "plate": 1,
+   "presence": 32,
+   "radiated": 78,
+   "radiation": 13,
+   "reach": 3,
+   "rear_load": 15,
+   "receivers": 25,
+   "regulation": 18,
+   "residual_loss": 49,
+   "retire": 8,
+   "return": 42,
+   "room": 34,
+   "scale": 14,
+   "shift": 4,
+   "side": 30,
+   "spatial": 11,
+   "stiffness": 14,
+   "strike": 10,
+   "strike_state": 14,
+   "termination": 25,
+   "touch": 28,
+   "transient": 25,
+   "trim": 36,
+   "trim_slope": 10,
+   "tuning": 12,
+   "unison": 16,
+   "voicing": 80,
+   "windows": 28
+  },
+  "literal_occurrences": {
+   "action": 295,
+   "action_render": 31,
+   "active": 4,
+   "api": 40,
+   "axial": 120,
+   "bank": 22,
+   "bed": 52,
+   "board_drive": 15,
+   "bridge_field": 7,
+   "c": 26,
+   "contact": 24,
+   "contact_path": 10,
+   "controls": 17,
+   "cpp": 6,
+   "cpu": 20,
+   "curves": 8,
+   "dispersion": 2,
+   "doublet": 68,
+   "driver": 41,
+   "evolve": 43,
+   "felt": 42,
+   "field": 72,
+   "filters": 1,
+   "footprint": 12,
+   "frame": 14,
+   "grazing": 14,
+   "hammer": 37,
+   "keyboard": 1,
+   "lanes": 10,
+   "local_load": 6,
+   "local_trim": 8,
+   "loss": 72,
+   "mix": 45,
+   "mobility": 49,
+   "modal_mass": 2,
+   "modes": 23,
+   "offset": 24,
+   "oscillator": 3,
+   "output": 2,
+   "partition": 72,
+   "passive": 1,
+   "passive_vector": 26,
+   "paths": 18,
+   "pedals": 20,
+   "pickup": 19,
+   "plate": 6,
+   "presence": 46,
+   "radiated": 95,
+   "radiation": 130,
+   "reach": 5,
+   "rear_load": 38,
+   "receivers": 79,
+   "regulation": 18,
+   "residual_loss": 62,
+   "retire": 32,
+   "return": 70,
+   "room": 145,
+   "scale": 20,
+   "shift": 8,
+   "side": 42,
+   "simd": 2,
+   "solve": 9,
+   "spatial": 12,
+   "stiffness": 16,
+   "strike": 12,
+   "strike_state": 29,
+   "strings": 5,
+   "termination": 34,
+   "touch": 58,
+   "transient": 34,
+   "trim": 41,
+   "trim_slope": 12,
+   "tuning": 13,
+   "unison": 18,
+   "vector": 8,
+   "voicing": 103,
+   "windows": 35
+  },
+  "total": 2681
+ },
+ "spectrum": {
+  "design": 11,
+  "empirical": 21,
+  "estimate": 12,
+  "interface": 5,
+  "law": 3,
+  "numeric": 19,
+  "simulation": 1,
+  "unknown": 1,
+  "voicing": 8
+ }
+}
