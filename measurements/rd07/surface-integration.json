@@ -1,0 +1,7418 @@
+{
+ "engine": "c96a12cf6a6885768b242846b3ddaf34748bee5021b173c1f0462aae5b88e2c0",
+ "rebuild": "c6f02ef186d001ae01c3aed2b2126ec5159f761be327c0538f4f6e9010fed527",
+ "identical_dev": 103,
+ "trial": "phase3",
+ "decision": "hold",
+ "patch": "--- a/src/strings.cpp\n+++ b/src/strings.cpp\n@@ -264,6 +264,7 @@\n     float xh{}, vh{}, stiffnessN{}, compression{}, compliance{}, pedalLoss{}, quiet{}, across{};\n     float bassShare{}, bridgeDrive{}, excursionScale{}, slideLoss{};\n     float liftFromKey{}, fallStep{}, motion{}, normalCompliance[3]{}, contactWeight[3]{};\n+    float surfaceImpedance{}, surfaceDrag{};\n     float fullCompliance{}, projectionNorm{};\n     // Second tangential unison component, resolved only on the fundamental.\n     float bx{}, bv{}, bc{}, bs{}, bShape{}, bPickup{}, retreat{};\n@@ -298,6 +299,9 @@\n         float length = std::min(2.01f * std::exp(-.013f * (k - 21)), 390.f * std::pow(f, -.965f));\n         // Fundamental fixes linear density at the chosen speaking length and tension.\n         float modalMass = tension * (1 + b) / (8 * f * f * length);\n+        // Approximate mechanical impedance of both outgoing waves per\n+        // wire. Taper across the wound and short-wire regions.\n+        surfaceImpedance = (1 - bassShare) * (1 - treble) * strings * tension / (f * length);\n         dtInvMass = dt / (strings * modalMass);\n         compliance = dt * dt / mass;\n         dampRate = damperLoss(k, dt);\n@@ -726,6 +730,12 @@\n         float compaction = 1 + (.19f + .55f * (1 - treble)) * std::max(0.f, (u - .6f) * 2.5f);\n         float middle = ease((midi - 31.f) / 9) * ease((63.f - midi) / 9);\n         compaction *= 1 + .42f * middle * ease((u - .27f) / .35f);\n+        // Freeze the scale of the surface loss for one blow. The active\n+        // fraction rises with launch energy, then drops as the dense\n+        // interior carries the load.\n+        const float speed2 = vh * vh;\n+        const float loadFraction = speed2 / (speed2 + .85f * .85f);\n+        surfaceDrag = 3 * surfaceImpedance * loadFraction * loadFraction * (1 - loadFraction);\n         // At low impact speeds the felt's softer outer layer carries more\n         // of the load. Freeze the effective stiffness during each collision.\n         // Taper across the heavy wound strings and the short treble felt.\n@@ -787,7 +797,15 @@\n                 float rate = (freeCompression - compression - compliance * force) / dt;\n                 float damp = std::clamp(1 + hysteresis * rate, .18f, 1.9f);\n                 float spring = stiffnessN * std::pow(std::max(mm, 0.f), power);\n-                float residual = spring * damp - force;\n+                // A shallow dissipative contact, maximal at one layer\n+                // thickness. Clip the combined force on separation.\n+                const float indentation = std::max(0.f, mm);\n+                const float inv = 1 / (indentation + .010f);\n+                const float filled = indentation * inv;\n+                const float freeLayer = surfaceDrag * (1 - filled);\n+                const float drag = freeLayer * filled;\n+                const float trialForce = spring * damp + drag * rate;\n+                float residual = std::max(0.f, trialForce) - force;\n                 if (std::abs(residual) < .00002f)\n                     break;\n                 if (residual < 0)\n@@ -797,6 +815,9 @@\n                 float slope = 1 + spring * compliance *\n                                       (500 * power * damp / std::max(.00001f, mm) +\n                                        (damp > .18f && damp < 1.9f ? hysteresis / dt : 0.f));\n+                // Differentiate both indentation and closing speed.\n+                const float gradient = freeLayer * (1 - 2 * filled) * inv;\n+                slope = trialForce > 0 ? slope + compliance * (500 * rate * gradient + drag / dt) : 1;\n                 float candidate = force + residual / slope;\n                 // Rounding can put the correction on a bracket endpoint.\n                 // Never bisect away from that solution or a saturated load.\n",
+ "pcd": {
+  "dev": {
+   "split": "dev",
+   "seconds": 12,
+   "analysis_rate": 44100,
+   "window": 4410,
+   "hop": 882,
+   "band_edges_hz": [
+    25.0,
+    50.0,
+    62.99605249474366,
+    79.37005259840997,
+    100.0,
+    125.99210498948732,
+    158.74010519681997,
+    200.0,
+    251.98420997897463,
+    317.4802103936399,
+    400.0,
+    503.96841995794927,
+    634.9604207872798,
+    800.0,
+    1007.9368399158984,
+    1269.9208415745597,
+    1600.0,
+    2015.8736798317968,
+    2539.8416831491195,
+    3200.0,
+    4031.7473596635937,
+    5079.683366298239,
+    6400.0,
+    8063.494719327187,
+    10159.366732596478,
+    12800.0
+   ],
+   "band_floor_db": -50.0,
+   "gate_db": -35.0,
+   "engines": {
+    "baseline": {
+     "name": "impact17.exe",
+     "sha256": "c96a12cf6a6885768b242846b3ddaf34748bee5021b173c1f0462aae5b88e2c0"
+    },
+    "candidate": {
+     "name": "phase3.exe",
+     "sha256": "10e7dff98e11d26951d3ad7d6ef2ea2aa771db141d4813a0747829cb584e9713"
+    }
+   },
+   "summary": {
+    "centroid_hz_mae": {
+     "baseline": 54.45391294624238,
+     "candidate": 51.8149806198957,
+     "candidate_minus_baseline": -2.638932326346685,
+     "candidate_lower": 3,
+     "ties": 0
+    },
+    "high_db_mae": {
+     "baseline": 3.3069143328821253,
+     "candidate": 2.645153780855851,
+     "candidate_minus_baseline": -0.6617605520262743,
+     "candidate_lower": 2,
+     "ties": 0
+    },
+    "side_db_mae": {
+     "baseline": 0.9448389117182714,
+     "candidate": 1.006437732598005,
+     "candidate_minus_baseline": 0.06159882087973347,
+     "candidate_lower": 0,
+     "ties": 0
+    },
+    "dynamic_range_db_mae": {
+     "baseline": 4.899131993411424,
+     "candidate": 4.86691086286853,
+     "candidate_minus_baseline": -0.03222113054289437,
+     "candidate_lower": 3,
+     "ties": 0
+    },
+    "spectral_db": {
+     "baseline": 7.198464853386871,
+     "candidate": 7.193454259728562,
+     "candidate_minus_baseline": -0.005010593658309049,
+     "candidate_lower": 2,
+     "ties": 0
+    },
+    "integrated_spectral_db": {
+     "baseline": 3.791437150125425,
+     "candidate": 3.788857105277964,
+     "candidate_minus_baseline": -0.0025800448474615047,
+     "candidate_lower": 3,
+     "ties": 0
+    },
+    "envelope_db": {
+     "baseline": 5.059172181072965,
+     "candidate": 5.063142578665109,
+     "candidate_minus_baseline": 0.003970397592143904,
+     "candidate_lower": 1,
+     "ties": 0
+    }
+   },
+   "details": [
+    {
+     "id": 5,
+     "notes": 79,
+     "clipped_overlaps": 0,
+     "active_frames": 595,
+     "frames": 596,
+     "wav_sha256": "c27aecd2c2aed2245fde2159a04695a34fc7c888e326b6f8a680a89402d2ef59",
+     "csv_sha256": "3fa4755de26704920b4d70ee2128f51f5ab8453aca8819ee0ece6f9944db80f6",
+     "score_sha256": "197ea4db6ee25e64c26b7559da9f674643cd1139ceb27b31fa94b4947f41fdfb",
+     "reference": {
+      "centroid_hz": 522.6585411986833,
+      "high_db": -33.235572456630315,
+      "side_db": -6.50701692556363,
+      "dynamic_range_db": 14.933700388674346
+     },
+     "baseline": {
+      "values": {
+       "centroid_hz": 523.1340798763463,
+       "high_db": -33.084480504928706,
+       "side_db": -7.233760592719748,
+       "dynamic_range_db": 5.3508774732707325
+      },
+      "errors": {
+       "centroid_hz_mae": 0.47553867766293934,
+       "high_db_mae": 0.15109195170160916,
+       "side_db_mae": 0.7267436671561178,
+       "dynamic_range_db_mae": 9.582822915403614,
+       "spectral_db": 7.046738831908502,
+       "integrated_spectral_db": 3.1708548031542745,
+       "envelope_db": 5.311133180876217
+      },
+      "wav_sha256": "2fcd4359946718ba3fa4e3aa0826a24a10fee2a63730a2c328e4a768720f2260"
+     },
+     "candidate": {
+      "values": {
+       "centroid_hz": 517.5386383197297,
+       "high_db": -33.40953380323,
+       "side_db": -7.259848401968185,
+       "dynamic_range_db": 5.330262893357798
+      },
+      "errors": {
+       "centroid_hz_mae": 5.119902878953667,
+       "high_db_mae": 0.17396134659968254,
+       "side_db_mae": 0.7528314764045545,
+       "dynamic_range_db_mae": 9.603437495316548,
+       "spectral_db": 7.110980007401459,
+       "integrated_spectral_db": 3.1450202846848105,
+       "envelope_db": 5.32083384682086
+      },
+      "wav_sha256": "0e12c47f87a2546fe40bbe217acec57b654ae51c18b808708f9f9f8b4cf06af4"
+     }
+    },
+    {
+     "id": 18,
+     "notes": 95,
+     "clipped_overlaps": 0,
+     "active_frames": 596,
+     "frames": 596,
+     "wav_sha256": "f10081504847f9352ef159852a8079fb114ab5f6f7c73b6ea876d3410de62b1e",
+     "csv_sha256": "12111b4b42bb23dfac1004bb155ac2fa04df04c1fc37575fd5e580840f6ef37f",
+     "score_sha256": "de6da433f9a0eccc6f2419032899ecc44540944ac6feae27f34669d46e460c86",
+     "reference": {
+      "centroid_hz": 603.4882517778753,
+      "high_db": -29.059284198999006,
+      "side_db": -5.8728094168538885,
+      "dynamic_range_db": 15.519804725188614
+     },
+     "baseline": {
+      "values": {
+       "centroid_hz": 681.241992240949,
+       "high_db": -29.578860251309308,
+       "side_db": -6.938711996705016,
+       "dynamic_range_db": 11.634965852077798
+      },
+      "errors": {
+       "centroid_hz_mae": 77.75374046307365,
+       "high_db_mae": 0.5195760523103026,
+       "side_db_mae": 1.0659025798511275,
+       "dynamic_range_db_mae": 3.884838873110816,
+       "spectral_db": 7.377444413222379,
+       "integrated_spectral_db": 3.675002828893867,
+       "envelope_db": 4.8009215018257265
+      },
+      "wav_sha256": "6123fb2bcf997655a260aad02246216598b29a36da114a7103a5852f1db3df9d"
+     },
+     "candidate": {
+      "values": {
+       "centroid_hz": 678.6852231580194,
+       "high_db": -29.766709742090704,
+       "side_db": -6.948935893587368,
+       "dynamic_range_db": 11.66044923481012
+      },
+      "errors": {
+       "centroid_hz_mae": 75.19697138014408,
+       "high_db_mae": 0.7074255430916985,
+       "side_db_mae": 1.0761264767334797,
+       "dynamic_range_db_mae": 3.859355490378494,
+       "spectral_db": 7.374504061524143,
+       "integrated_spectral_db": 3.666123975278666,
+       "envelope_db": 4.802507768327837
+      },
+      "wav_sha256": "fa37b471a0437295b5349e7c94564aaa6952cc4dd94d641f924ff97662a9c720"
+     }
+    },
+    {
+     "id": 27,
+     "notes": 141,
+     "clipped_overlaps": 0,
+     "active_frames": 596,
+     "frames": 596,
+     "wav_sha256": "0d9f3edd715249b1ebe98762349134acd41cf8d92b02f3e582331a0e736d7384",
+     "csv_sha256": "cd3e8589511b23e44ef9e8bc0aac640b09e4d8e83b19f668055836b7d9498ba5",
+     "score_sha256": "3e80aea9516e9ec5abdbef177aea18208273973170a963ac3f0d3be13b041158",
+     "reference": {
+      "centroid_hz": 672.7655832303604,
+      "high_db": -28.78188419190654,
+      "side_db": -5.30941771599906,
+      "dynamic_range_db": 12.327042555410088
+     },
+     "baseline": {
+      "values": {
+       "centroid_hz": 763.2374044601486,
+       "high_db": -26.774536907197643,
+       "side_db": -6.1652157252888875,
+       "dynamic_range_db": 14.270316193717203
+      },
+      "errors": {
+       "centroid_hz_mae": 90.47182122978813,
+       "high_db_mae": 2.007347284708896,
+       "side_db_mae": 0.8557980092898276,
+       "dynamic_range_db_mae": 1.9432736383071152,
+       "spectral_db": 7.507885518807712,
+       "integrated_spectral_db": 4.018917063854338,
+       "envelope_db": 5.681080680412906
+      },
+      "wav_sha256": "6e72b302fbb23d1df0b3e48e47fc644391c27781915a7a2b0abefbe68d1fbb56"
+     },
+     "candidate": {
+      "values": {
+       "centroid_hz": 762.1346808885551,
+       "high_db": -26.84463252066692,
+       "side_db": -6.168359458500827,
+       "dynamic_range_db": 14.289521499845394
+      },
+      "errors": {
+       "centroid_hz_mae": 89.36909765819462,
+       "high_db_mae": 1.9372516712396184,
+       "side_db_mae": 0.8589417425017674,
+       "dynamic_range_db_mae": 1.962478944435306,
+       "spectral_db": 7.515710862328623,
+       "integrated_spectral_db": 4.01894758529985,
+       "envelope_db": 5.68586473728359
+      },
+      "wav_sha256": "6a73ff11cb37e089c73d18dcffc365e6165fc1d0160ecaa94f60ef458e9a2467"
+     }
+    },
+    {
+     "id": 32,
+     "notes": 108,
+     "clipped_overlaps": 0,
+     "active_frames": 580,
+     "frames": 596,
+     "wav_sha256": "33d48fb9ec6d00cbe6b1305de807147b2ec449b84eb603342b6b97bf794b1f3c",
+     "csv_sha256": "108d2b60379fb8972f3c27cf8bf7ddcc9b0a8017bca7bc2322f77bc825224a42",
+     "score_sha256": "81256c20c216501294a113c248f02351d40de25446248b3db4dd64da5dcaa659",
+     "reference": {
+      "centroid_hz": 683.7640732095027,
+      "high_db": -30.19654041843431,
+      "side_db": -4.373384976911782,
+      "dynamic_range_db": 18.051896623469997
+     },
+     "baseline": {
+      "values": {
+       "centroid_hz": 603.6794668061265,
+       "high_db": -36.476052728135635,
+       "side_db": -5.978193636506305,
+       "dynamic_range_db": 12.52394638504779
+      },
+      "errors": {
+       "centroid_hz_mae": 80.08460640337626,
+       "high_db_mae": 6.279512309701325,
+       "side_db_mae": 1.6048086595945223,
+       "dynamic_range_db_mae": 5.527950238422207,
+       "spectral_db": 8.014858741748197,
+       "integrated_spectral_db": 4.07721941461502,
+       "envelope_db": 5.482168632315743
+      },
+      "wav_sha256": "4b85c6fa6ae0eecc4fb9ffa6ee74c9da7613ff990d23d708c756d205478a264d"
+     },
+     "candidate": {
+      "values": {
+       "centroid_hz": 599.8280248467611,
+       "high_db": -36.94741021309573,
+       "side_db": -5.987648453900988,
+       "dynamic_range_db": 12.617589461125576
+      },
+      "errors": {
+       "centroid_hz_mae": 83.93604836274164,
+       "high_db_mae": 6.750869794661419,
+       "side_db_mae": 1.6142634769892057,
+       "dynamic_range_db_mae": 5.434307162344421,
+       "spectral_db": 8.026915338559277,
+       "integrated_spectral_db": 4.186910349077909,
+       "envelope_db": 5.467052806278465
+      },
+      "wav_sha256": "7c226556a0ba6e9860825aae4cde816ebbc6c299cf62bbeae585a17abfe37d8f"
+     }
+    },
+    {
+     "id": 73,
+     "notes": 112,
+     "clipped_overlaps": 0,
+     "active_frames": 596,
+     "frames": 596,
+     "wav_sha256": "426c072d3235960d1deb80d8973217a7fabb0afe2ae8e92b09f7837e62d09eed",
+     "csv_sha256": "0f2072dbc06238a48381204d02b9685eb447b2d28637a89234677796ccb5e985",
+     "score_sha256": "94ec553584212264d17a5cd7b0d42cee35beebba36d625c862413fc8939b46e6",
+     "reference": {
+      "centroid_hz": 368.21182198302057,
+      "high_db": -44.42775658732781,
+      "side_db": -8.550866664443754,
+      "dynamic_range_db": 7.944386858984
+     },
+     "baseline": {
+      "values": {
+       "centroid_hz": 391.6956799403315,
+       "high_db": -52.00480065331631,
+       "side_db": -9.021808307143516,
+       "dynamic_range_db": 4.387612557170631
+      },
+      "errors": {
+       "centroid_hz_mae": 23.48385795731093,
+       "high_db_mae": 7.5770440659884954,
+       "side_db_mae": 0.4709416426997617,
+       "dynamic_range_db_mae": 3.556774301813369,
+       "spectral_db": 6.045396761247566,
+       "integrated_spectral_db": 4.015191640109626,
+       "envelope_db": 4.020556909934231
+      },
+      "wav_sha256": "a3d7d40d3a39d612d09926be21fa385fa4bc5965e93843e8c59c608bcde196c2"
+     },
+     "candidate": {
+      "values": {
+       "centroid_hz": 373.66470480246505,
+       "high_db": -48.08401713601465,
+       "side_db": -9.280892154804771,
+       "dynamic_range_db": 4.46941163711612
+      },
+      "errors": {
+       "centroid_hz_mae": 5.452882819444483,
+       "high_db_mae": 3.656260548686838,
+       "side_db_mae": 0.730025490361017,
+       "dynamic_range_db_mae": 3.47497522186788,
+       "spectral_db": 5.939161028829308,
+       "integrated_spectral_db": 3.9272833320485825,
+       "envelope_db": 4.03945373461479
+      },
+      "wav_sha256": "4f95d5e4d0949266751e866930b50c08c84b685f0230d7eb684d54e831e91213"
+     }
+    }
+   ]
+  },
+  "holdout": {
+   "split": "holdout",
+   "seconds": 12,
+   "analysis_rate": 44100,
+   "window": 4410,
+   "hop": 882,
+   "band_edges_hz": [
+    25.0,
+    50.0,
+    62.99605249474366,
+    79.37005259840997,
+    100.0,
+    125.99210498948732,
+    158.74010519681997,
+    200.0,
+    251.98420997897463,
+    317.4802103936399,
+    400.0,
+    503.96841995794927,
+    634.9604207872798,
+    800.0,
+    1007.9368399158984,
+    1269.9208415745597,
+    1600.0,
+    2015.8736798317968,
+    2539.8416831491195,
+    3200.0,
+    4031.7473596635937,
+    5079.683366298239,
+    6400.0,
+    8063.494719327187,
+    10159.366732596478,
+    12800.0
+   ],
+   "band_floor_db": -50.0,
+   "gate_db": -35.0,
+   "engines": {
+    "baseline": {
+     "name": "impact17.exe",
+     "sha256": "c96a12cf6a6885768b242846b3ddaf34748bee5021b173c1f0462aae5b88e2c0"
+    },
+    "candidate": {
+     "name": "phase3.exe",
+     "sha256": "10e7dff98e11d26951d3ad7d6ef2ea2aa771db141d4813a0747829cb584e9713"
+    }
+   },
+   "summary": {
+    "centroid_hz_mae": {
+     "baseline": 122.1070936265171,
+     "candidate": 125.39404277961522,
+     "candidate_minus_baseline": 3.2869491530981234,
+     "candidate_lower": 1,
+     "ties": 0
+    },
+    "high_db_mae": {
+     "baseline": 4.597363244305926,
+     "candidate": 5.114271450907642,
+     "candidate_minus_baseline": 0.5169082066017154,
+     "candidate_lower": 1,
+     "ties": 0
+    },
+    "side_db_mae": {
+     "baseline": 1.4295668019893737,
+     "candidate": 1.4483226347785996,
+     "candidate_minus_baseline": 0.01875583278922601,
+     "candidate_lower": 1,
+     "ties": 0
+    },
+    "dynamic_range_db_mae": {
+     "baseline": 6.810274439722965,
+     "candidate": 6.79612426411936,
+     "candidate_minus_baseline": -0.01415017560360532,
+     "candidate_lower": 2,
+     "ties": 0
+    },
+    "spectral_db": {
+     "baseline": 8.03600403027395,
+     "candidate": 7.990287587214579,
+     "candidate_minus_baseline": -0.04571644305937248,
+     "candidate_lower": 4,
+     "ties": 0
+    },
+    "integrated_spectral_db": {
+     "baseline": 4.521557378821808,
+     "candidate": 4.56886862547837,
+     "candidate_minus_baseline": 0.047311246656561855,
+     "candidate_lower": 2,
+     "ties": 0
+    },
+    "envelope_db": {
+     "baseline": 6.225853467755165,
+     "candidate": 6.222782192879619,
+     "candidate_minus_baseline": -0.0030712748755451712,
+     "candidate_lower": 4,
+     "ties": 0
+    }
+   },
+   "details": [
+    {
+     "id": 7,
+     "notes": 125,
+     "clipped_overlaps": 0,
+     "active_frames": 596,
+     "frames": 596,
+     "wav_sha256": "a1a43876d1b9b9a948c9dffce0244ff2d65b1abc991a01c69e6ab70ef48e67e8",
+     "csv_sha256": "97ff48582b3402ac151b021382f0603b46135bd47237a535b31557e893aaf0b2",
+     "score_sha256": "f12b2b5110466d5e9efb9cea3ffcf9da0cca0648fae5afea1c6d6bc6673559e5",
+     "reference": {
+      "centroid_hz": 495.336361230404,
+      "high_db": -33.65816582582831,
+      "side_db": -7.918749179350133,
+      "dynamic_range_db": 10.90690273721765
+     },
+     "baseline": {
+      "values": {
+       "centroid_hz": 495.31255798105855,
+       "high_db": -39.82011065701025,
+       "side_db": -6.645135991034838,
+       "dynamic_range_db": 3.287306867655384
+      },
+      "errors": {
+       "centroid_hz_mae": 0.023803249345462518,
+       "high_db_mae": 6.161944831181934,
+       "side_db_mae": 1.273613188315295,
+       "dynamic_range_db_mae": 7.619595869562265,
+       "spectral_db": 5.980756336728645,
+       "integrated_spectral_db": 4.171900965865171,
+       "envelope_db": 6.4172268528043235
+      },
+      "wav_sha256": "a6a9391411b3b158bbcfdb08ce634ba2e9f985646bc37e66f068edd472de898e"
+     },
+     "candidate": {
+      "values": {
+       "centroid_hz": 491.0691492162449,
+       "high_db": -40.38663556537379,
+       "side_db": -6.6635560253587816,
+       "dynamic_range_db": 3.2774143987701665
+      },
+      "errors": {
+       "centroid_hz_mae": 4.2672120141590995,
+       "high_db_mae": 6.728469739545474,
+       "side_db_mae": 1.2551931539913515,
+       "dynamic_range_db_mae": 7.629488338447483,
+       "spectral_db": 5.967293718976267,
+       "integrated_spectral_db": 4.271774277903699,
+       "envelope_db": 6.415168387372193
+      },
+      "wav_sha256": "85f544247b54802f8c90632aaa34b6099e272d2fa74e93ddae1faa9a33b6607b"
+     }
+    },
+    {
+     "id": 22,
+     "notes": 116,
+     "clipped_overlaps": 0,
+     "active_frames": 596,
+     "frames": 596,
+     "wav_sha256": "a8fcea5dc070ea5e9bde3f8920c1045ccb2ef80bdfa79ffd3643ab9565d9c328",
+     "csv_sha256": "f09184717def1f5ff994bd0a19a3344d7b3388459700967dc7689fe0bbe906c3",
+     "score_sha256": "20a963a7ad16c937c3c223d50533099024b6ee24cff709dd8969a9072aa6230d",
+     "reference": {
+      "centroid_hz": 903.2745101024458,
+      "high_db": -30.5102186773405,
+      "side_db": -4.645614988737681,
+      "dynamic_range_db": 16.56106113288954
+     },
+     "baseline": {
+      "values": {
+       "centroid_hz": 635.0952789948485,
+       "high_db": -32.09406572385594,
+       "side_db": -5.863421491595501,
+       "dynamic_range_db": 7.245819861365594
+      },
+      "errors": {
+       "centroid_hz_mae": 268.1792311075973,
+       "high_db_mae": 1.5838470465154408,
+       "side_db_mae": 1.2178065028578198,
+       "dynamic_range_db_mae": 9.315241271523949,
+       "spectral_db": 7.765536948733321,
+       "integrated_spectral_db": 4.982449047015473,
+       "envelope_db": 6.425961629014219
+      },
+      "wav_sha256": "ad6efebf1613ce7b2c4777fd750c377abf0ee022b782ca089d39b7cc1aef680d"
+     },
+     "candidate": {
+      "values": {
+       "centroid_hz": 631.6574374918523,
+       "high_db": -32.36466401371056,
+       "side_db": -5.870755590233627,
+       "dynamic_range_db": 7.242067200053958
+      },
+      "errors": {
+       "centroid_hz_mae": 271.6170726105935,
+       "high_db_mae": 1.854445336370059,
+       "side_db_mae": 1.225140601495946,
+       "dynamic_range_db_mae": 9.318993932835584,
+       "spectral_db": 7.755109940354124,
+       "integrated_spectral_db": 4.980988730435223,
+       "envelope_db": 6.427739450563658
+      },
+      "wav_sha256": "0837b6df41b69705ec3eeca94b944be68c5863078ca711b47dbd867b3954a78e"
+     }
+    },
+    {
+     "id": 45,
+     "notes": 81,
+     "clipped_overlaps": 0,
+     "active_frames": 596,
+     "frames": 596,
+     "wav_sha256": "24f93a4be3998a3db42d1a7663aa0e97210a4ccec9a29b3f50e82446bb9824e8",
+     "csv_sha256": "18ff2c0c457298266aad8f08874068e4db45516beb0dc3045b6e088182773bf3",
+     "score_sha256": "f2077e9b5fa20a9dc620d0d63c4d1d93e955c4f5fa998eebea841af393eda606",
+     "reference": {
+      "centroid_hz": 610.1250858395508,
+      "high_db": -35.260644532111286,
+      "side_db": -6.122845432632915,
+      "dynamic_range_db": 10.012572586278246
+     },
+     "baseline": {
+      "values": {
+       "centroid_hz": 491.50380057389947,
+       "high_db": -38.20537975681708,
+       "side_db": -7.989838196472078,
+       "dynamic_range_db": 5.97879256623814
+      },
+      "errors": {
+       "centroid_hz_mae": 118.62128526565135,
+       "high_db_mae": 2.944735224705795,
+       "side_db_mae": 1.8669927638391632,
+       "dynamic_range_db_mae": 4.033780020040106,
+       "spectral_db": 7.6382110904014935,
+       "integrated_spectral_db": 4.184501797332308,
+       "envelope_db": 4.428269907460855
+      },
+      "wav_sha256": "e36435aea6b2bdce6e404d37022aec3b67c0c448697926302b017169b1cdf9b8"
+     },
+     "candidate": {
+      "values": {
+       "centroid_hz": 482.6237369892615,
+       "high_db": -39.505772420646956,
+       "side_db": -8.049262744008237,
+       "dynamic_range_db": 5.966783008163078
+      },
+      "errors": {
+       "centroid_hz_mae": 127.50134885028933,
+       "high_db_mae": 4.24512788853567,
+       "side_db_mae": 1.9264173113753218,
+       "dynamic_range_db_mae": 4.045789578115168,
+       "spectral_db": 7.426411769831112,
+       "integrated_spectral_db": 4.302323031225902,
+       "envelope_db": 4.426348192128662
+      },
+      "wav_sha256": "936dc9413c6642cf86522aed67d43bc20817187e02854136995e5edc90a089ba"
+     }
+    },
+    {
+     "id": 66,
+     "notes": 56,
+     "clipped_overlaps": 0,
+     "active_frames": 578,
+     "frames": 596,
+     "wav_sha256": "7323593bf4f2a18b48fab1e3e1f324bf8462e00c8b87f242fff4614a96498f00",
+     "csv_sha256": "6a7aeb0a25e38e9e5cda9e09d76b76ad28b236ff10c32731226ead6f8aa53167",
+     "score_sha256": "8dada9646e9cc1723127dfd067fe29aac6a937c1fb7fbf4ee47d68fdfec7d524",
+     "reference": {
+      "centroid_hz": 641.7035540023152,
+      "high_db": -35.338602172541364,
+      "side_db": -3.4918734639509386,
+      "dynamic_range_db": 16.970619857139237
+     },
+     "baseline": {
+      "values": {
+       "centroid_hz": 485.06105491098936,
+       "high_db": -41.119282474562596,
+       "side_db": -6.277688658882159,
+       "dynamic_range_db": 9.57408487907652
+      },
+      "errors": {
+       "centroid_hz_mae": 156.64249909132582,
+       "high_db_mae": 5.780680302021231,
+       "side_db_mae": 2.7858151949312204,
+       "dynamic_range_db_mae": 7.396534978062718,
+       "spectral_db": 9.544724133556878,
+       "integrated_spectral_db": 5.109065090134274,
+       "envelope_db": 10.66725121305375
+      },
+      "wav_sha256": "34b9175a7dbf9349bc5cbdf53588aa9a571105b4c6205b45f9e4cbd09cf7b486"
+     },
+     "candidate": {
+      "values": {
+       "centroid_hz": 479.3298752021198,
+       "high_db": -40.88366977770613,
+       "side_db": -6.300640858902283,
+       "dynamic_range_db": 9.61650091848318
+      },
+      "errors": {
+       "centroid_hz_mae": 162.37367880019536,
+       "high_db_mae": 5.545067605164768,
+       "side_db_mae": 2.8087673949513445,
+       "dynamic_range_db_mae": 7.3541189386560575,
+       "spectral_db": 9.496333351595254,
+       "integrated_spectral_db": 5.08779086495464,
+       "envelope_db": 10.664673781100847
+      },
+      "wav_sha256": "1e404c56afd08ddbc07b415666bf81864cb84f57f4c98adf1fbdb59727e2a9cd"
+     }
+    },
+    {
+     "id": 78,
+     "notes": 130,
+     "clipped_overlaps": 0,
+     "active_frames": 596,
+     "frames": 596,
+     "wav_sha256": "d1e0410b1e55601350e90dec0938208372eb4621885e7c8a1c456982ea52a135",
+     "csv_sha256": "cd8f36bf46a43477ec62d31775452fc29094627221613c012d43488f224feb42",
+     "score_sha256": "11fe03dd52b7158ae83a349ef3680b83ed2e315ad0922af0b5873e09e167cea1",
+     "reference": {
+      "centroid_hz": 533.5795421370894,
+      "high_db": -29.32278223685603,
+      "side_db": -6.605557936183476,
+      "dynamic_range_db": 9.527708160982707
+     },
+     "baseline": {
+      "values": {
+       "centroid_hz": 600.648191555755,
+       "high_db": -35.83839105396126,
+       "side_db": -6.6091642961868455,
+       "dynamic_range_db": 15.213928220408498
+      },
+      "errors": {
+       "centroid_hz_mae": 67.06864941866559,
+       "high_db_mae": 6.515608817105232,
+       "side_db_mae": 0.0036063600033697796,
+       "dynamic_range_db_mae": 5.686220059425791,
+       "spectral_db": 9.250791641949418,
+       "integrated_spectral_db": 4.1598699937618155,
+       "envelope_db": 3.190557736442677
+      },
+      "wav_sha256": "5ecf9b0e3e3db872a0bad288215a2727f195478e58c29afe23a49336103f8ba1"
+     },
+     "candidate": {
+      "values": {
+       "centroid_hz": 594.7904437599283,
+       "high_db": -36.52102892177827,
+       "side_db": -6.63165264826251,
+       "dynamic_range_db": 15.159938693525216
+      },
+      "errors": {
+       "centroid_hz_mae": 61.21090162283883,
+       "high_db_mae": 7.198246684922239,
+       "side_db_mae": 0.026094712079034466,
+       "dynamic_range_db_mae": 5.6322305325425095,
+       "spectral_db": 9.306289155316136,
+       "integrated_spectral_db": 4.201466222872385,
+       "envelope_db": 3.179981153232738
+      },
+      "wav_sha256": "9d41ce9bc6ec254573915c04dc19cedc3c2bf65b00922501303dc6272b3d5fac"
+     }
+    }
+   ]
+  }
+ },
+ "engines": {
+  "impact17": {
+   "dev": {
+    "Plath": {
+     "all": {
+      "level": [
+       8.300815,
+       8.231179,
+       59
+      ],
+      "onset": [
+       1.380088,
+       -0.003826,
+       59
+      ],
+      "high2": [
+       2.604873,
+       -1.115911,
+       59
+      ],
+      "high4": [
+       4.49687,
+       -1.227907,
+       59
+      ],
+      "mid": [
+       2.711544,
+       0.142922,
+       59
+      ],
+      "low_high": [
+       2.828739,
+       -0.98116,
+       59
+      ],
+      "upper": [
+       4.505247,
+       -1.23507,
+       59
+      ],
+      "air": [
+       8.81976,
+       -1.089479,
+       59
+      ],
+      "center": [
+       0.213691,
+       -0.083923,
+       59
+      ],
+      "attack2": [
+       2.283207,
+       -0.699565,
+       59
+      ],
+      "attack4": [
+       5.05189,
+       -3.283105,
+       59
+      ],
+      "first2": [
+       2.44663,
+       -1.296313,
+       59
+      ],
+      "first4": [
+       4.256696,
+       -1.730686,
+       59
+      ],
+      "erb": [
+       3.969768,
+       0.406214,
+       59
+      ],
+      "attack_erb": [
+       3.468578,
+       -0.586355,
+       59
+      ],
+      "high2_snr": [
+       2.68287,
+       -1.137831,
+       56
+      ],
+      "high4_snr": [
+       4.51963,
+       -1.473799,
+       56
+      ]
+     },
+     "F": {
+      "level": [
+       8.300815,
+       8.231179,
+       59
+      ],
+      "onset": [
+       1.380088,
+       -0.003826,
+       59
+      ],
+      "high2": [
+       2.604873,
+       -1.115911,
+       59
+      ],
+      "high4": [
+       4.49687,
+       -1.227907,
+       59
+      ],
+      "mid": [
+       2.711544,
+       0.142922,
+       59
+      ],
+      "low_high": [
+       2.828739,
+       -0.98116,
+       59
+      ],
+      "upper": [
+       4.505247,
+       -1.23507,
+       59
+      ],
+      "air": [
+       8.81976,
+       -1.089479,
+       59
+      ],
+      "center": [
+       0.213691,
+       -0.083923,
+       59
+      ],
+      "attack2": [
+       2.283207,
+       -0.699565,
+       59
+      ],
+      "attack4": [
+       5.05189,
+       -3.283105,
+       59
+      ],
+      "first2": [
+       2.44663,
+       -1.296313,
+       59
+      ],
+      "first4": [
+       4.256696,
+       -1.730686,
+       59
+      ],
+      "erb": [
+       3.969768,
+       0.406214,
+       59
+      ],
+      "attack_erb": [
+       3.468578,
+       -0.586355,
+       59
+      ],
+      "high2_snr": [
+       2.68287,
+       -1.137831,
+       56
+      ],
+      "high4_snr": [
+       4.51963,
+       -1.473799,
+       56
+      ]
+     }
+    },
+    "Iowa": {
+     "all": {
+      "level": [
+       3.218073,
+       0.897355,
+       44
+      ],
+      "onset": [
+       1.619053,
+       0.264635,
+       44
+      ],
+      "high2": [
+       8.297174,
+       7.266731,
+       44
+      ],
+      "high4": [
+       14.121931,
+       4.910274,
+       44
+      ],
+      "mid": [
+       5.747192,
+       2.753116,
+       44
+      ],
+      "low_high": [
+       8.411629,
+       7.474236,
+       44
+      ],
+      "upper": [
+       13.791821,
+       6.7538,
+       44
+      ],
+      "air": [
+       21.437974,
+       -18.358346,
+       44
+      ],
+      "center": [
+       0.353889,
+       0.31941,
+       44
+      ],
+      "attack2": [
+       9.419493,
+       9.074901,
+       44
+      ],
+      "attack4": [
+       12.674898,
+       8.592945,
+       44
+      ],
+      "first2": [
+       9.456388,
+       8.667351,
+       44
+      ],
+      "first4": [
+       14.289458,
+       7.507238,
+       44
+      ],
+      "erb": [
+       4.95787,
+       1.493281,
+       44
+      ],
+      "attack_erb": [
+       5.487959,
+       2.422364,
+       44
+      ],
+      "high2_snr": [
+       7.872223,
+       7.181318,
+       32
+      ],
+      "high4_snr": [
+       14.211277,
+       13.106467,
+       18
+      ]
+     },
+     "P": {
+      "level": [
+       3.267728,
+       -0.072273,
+       15
+      ],
+      "onset": [
+       1.799825,
+       0.187459,
+       15
+      ],
+      "high2": [
+       8.499591,
+       5.634634,
+       15
+      ],
+      "high4": [
+       15.416984,
+       -8.480094,
+       15
+      ],
+      "mid": [
+       8.31868,
+       5.277942,
+       15
+      ],
+      "low_high": [
+       8.974101,
+       6.725647,
+       15
+      ],
+      "upper": [
+       13.774661,
+       -4.86732,
+       15
+      ],
+      "air": [
+       32.212697,
+       -32.212697,
+       15
+      ],
+      "center": [
+       0.509483,
+       0.46905,
+       15
+      ],
+      "attack2": [
+       10.222701,
+       9.744635,
+       15
+      ],
+      "attack4": [
+       11.511253,
+       1.2454,
+       15
+      ],
+      "first2": [
+       10.637487,
+       8.40668,
+       15
+      ],
+      "first4": [
+       14.091408,
+       -3.867006,
+       15
+      ],
+      "erb": [
+       5.353414,
+       0.095783,
+       15
+      ],
+      "attack_erb": [
+       5.486744,
+       2.845685,
+       15
+      ],
+      "high2_snr": [
+       6.504385,
+       1.568439,
+       4
+      ]
+     },
+     "M": {
+      "level": [
+       2.727434,
+       0.61741,
+       14
+      ],
+      "onset": [
+       1.487902,
+       -0.131225,
+       14
+      ],
+      "high2": [
+       9.20053,
+       9.133992,
+       14
+      ],
+      "high4": [
+       12.251421,
+       10.324982,
+       14
+      ],
+      "mid": [
+       4.459308,
+       3.022298,
+       14
+      ],
+      "low_high": [
+       9.246034,
+       9.171925,
+       14
+      ],
+      "upper": [
+       12.887857,
+       12.164882,
+       14
+      ],
+      "air": [
+       21.706456,
+       -21.706456,
+       14
+      ],
+      "center": [
+       0.147011,
+       0.081968,
+       14
+      ],
+      "attack2": [
+       10.753847,
+       10.290504,
+       14
+      ],
+      "attack4": [
+       13.934933,
+       13.521503,
+       14
+      ],
+      "first2": [
+       9.945367,
+       9.934928,
+       14
+      ],
+      "first4": [
+       14.653801,
+       13.366155,
+       14
+      ],
+      "erb": [
+       4.185557,
+       2.539274,
+       14
+      ],
+      "attack_erb": [
+       5.287361,
+       2.980586,
+       14
+      ],
+      "high2_snr": [
+       9.009169,
+       8.937513,
+       13
+      ],
+      "high4_snr": [
+       12.404233,
+       12.404233,
+       3
+      ]
+     },
+     "F": {
+      "level": [
+       3.626349,
+       2.128264,
+       15
+      ],
+      "onset": [
+       1.560688,
+       0.711282,
+       15
+      ],
+      "high2": [
+       7.251626,
+       7.15605,
+       15
+      ],
+      "high4": [
+       14.572686,
+       13.246914,
+       15
+      ],
+      "mid": [
+       4.377729,
+       -0.022946,
+       15
+      ],
+      "low_high": [
+       7.07038,
+       6.638314,
+       15
+      ],
+      "upper": [
+       14.652681,
+       13.324576,
+       15
+      ],
+      "air": [
+       10.412667,
+       -1.379091,
+       15
+      ],
+      "center": [
+       0.391381,
+       0.391381,
+       15
+      ],
+      "attack2": [
+       7.370888,
+       7.270603,
+       15
+      ],
+      "attack4": [
+       12.662512,
+       11.340503,
+       15
+      ],
+      "first2": [
+       7.818908,
+       7.744949,
+       15
+      ],
+      "first4": [
+       14.147454,
+       13.41316,
+       15
+      ],
+      "erb": [
+       5.283153,
+       1.914519,
+       15
+      ],
+      "attack_erb": [
+       5.676398,
+       1.478037,
+       15
+      ],
+      "high2_snr": [
+       7.251626,
+       7.15605,
+       15
+      ],
+      "high4_snr": [
+       14.572686,
+       13.246914,
+       15
+      ]
+     },
+     "PM": {
+      "level": [
+       3.376834,
+       0.482727,
+       13
+      ],
+      "onset": [
+       1.014724,
+       0.317618,
+       13
+      ],
+      "high2": [
+       6.70812,
+       5.938504,
+       13
+      ],
+      "high4": [
+       22.722149,
+       22.722149,
+       13
+      ],
+      "mid": [
+       7.212844,
+       -5.012438,
+       13
+      ],
+      "low_high": [
+       5.554178,
+       4.050454,
+       13
+      ],
+      "upper": [
+       20.813891,
+       20.640603,
+       13
+      ],
+      "air": [
+       13.760873,
+       13.760873,
+       13
+      ],
+      "center": [
+       0.228797,
+       -0.103756,
+       13
+      ],
+      "attack2": [
+       6.131962,
+       2.410238,
+       13
+      ],
+      "attack4": [
+       16.119582,
+       15.606187,
+       13
+      ],
+      "first2": [
+       6.360106,
+       4.129893,
+       13
+      ],
+      "first4": [
+       21.697603,
+       21.697603,
+       13
+      ],
+      "erb": [
+       4.499876,
+       1.753259,
+       13
+      ],
+      "attack_erb": [
+       3.76388,
+       0.00331,
+       13
+      ],
+      "high2_per10": [
+       5.64683,
+       3.374982,
+       12
+      ],
+      "high4_per10": [
+       16.776968,
+       16.776968,
+       12
+      ],
+      "high2_snr": [
+       6.751669,
+       5.539683,
+       3
+      ],
+      "high2_matched": [
+       6.751669,
+       5.539683,
+       3
+      ],
+      "high2_per10_snr": [
+       4.650571,
+       3.86641,
+       3
+      ]
+     },
+     "MF": {
+      "level": [
+       2.382219,
+       0.181165,
+       13
+      ],
+      "onset": [
+       0.635965,
+       0.5001,
+       13
+      ],
+      "high2": [
+       3.534881,
+       -1.182387,
+       13
+      ],
+      "high4": [
+       7.730791,
+       3.890448,
+       13
+      ],
+      "mid": [
+       2.334405,
+       0.376635,
+       13
+      ],
+      "low_high": [
+       3.744648,
+       -1.312391,
+       13
+      ],
+      "upper": [
+       7.293454,
+       2.340317,
+       13
+      ],
+      "air": [
+       18.843603,
+       18.843603,
+       13
+      ],
+      "center": [
+       0.272056,
+       0.272056,
+       13
+      ],
+      "attack2": [
+       3.909992,
+       -2.816571,
+       13
+      ],
+      "attack4": [
+       7.331043,
+       -1.392512,
+       13
+      ],
+      "first2": [
+       4.001517,
+       -1.654556,
+       13
+      ],
+      "first4": [
+       8.447896,
+       0.396941,
+       13
+      ],
+      "erb": [
+       3.12865,
+       1.057636,
+       13
+      ],
+      "attack_erb": [
+       3.379743,
+       -0.203104,
+       13
+      ],
+      "high2_snr": [
+       3.534881,
+       -1.182387,
+       13
+      ],
+      "high2_matched": [
+       3.534881,
+       -1.182387,
+       13
+      ],
+      "high2_per10": [
+       3.263343,
+       -1.952474,
+       12
+      ],
+      "high2_per10_snr": [
+       3.263343,
+       -1.952474,
+       12
+      ],
+      "high4_per10": [
+       6.242532,
+       2.945717,
+       12
+      ],
+      "high4_snr": [
+       5.525442,
+       3.728709,
+       3
+      ],
+      "high4_matched": [
+       5.525442,
+       3.728709,
+       3
+      ],
+      "high4_per10_snr": [
+       3.523149,
+       3.119339,
+       3
+      ]
+     },
+     "PF": {
+      "level": [
+       4.37518,
+       2.257054,
+       14
+      ],
+      "onset": [
+       1.584221,
+       0.259595,
+       14
+      ],
+      "high2": [
+       9.086673,
+       1.254803,
+       14
+      ],
+      "high4": [
+       24.728808,
+       21.080217,
+       14
+      ],
+      "mid": [
+       6.208775,
+       -5.808598,
+       14
+      ],
+      "low_high": [
+       8.672223,
+       -0.260873,
+       14
+      ],
+      "upper": [
+       22.038222,
+       17.609384,
+       14
+      ],
+      "air": [
+       32.092396,
+       32.092396,
+       14
+      ],
+      "center": [
+       0.395595,
+       -0.137678,
+       14
+      ],
+      "attack2": [
+       6.864487,
+       -2.900505,
+       14
+      ],
+      "attack4": [
+       16.553001,
+       9.635834,
+       14
+      ],
+      "first2": [
+       9.049257,
+       -0.879358,
+       14
+      ],
+      "first4": [
+       21.479343,
+       16.865942,
+       14
+      ],
+      "erb": [
+       6.591579,
+       1.949822,
+       14
+      ],
+      "attack_erb": [
+       5.81862,
+       -1.118414,
+       14
+      ],
+      "high2_per10": [
+       4.180036,
+       -0.25537,
+       14
+      ],
+      "high4_per10": [
+       10.103603,
+       7.977333,
+       14
+      ],
+      "high2_snr": [
+       10.620579,
+       3.864011,
+       4
+      ],
+      "high2_matched": [
+       10.620579,
+       3.864011,
+       4
+      ],
+      "high2_per10_snr": [
+       4.403377,
+       0.319017,
+       4
+      ]
+     }
+    },
+    "MAPS": {
+     "all": {
+      "level": [
+       8.155552,
+       -6.845721,
+       90
+      ],
+      "onset": [
+       3.657558,
+       1.578495,
+       90
+      ],
+      "high2": [
+       6.757542,
+       -2.54245,
+       90
+      ],
+      "high4": [
+       10.257674,
+       -3.31587,
+       90
+      ],
+      "mid": [
+       6.105491,
+       -1.939082,
+       90
+      ],
+      "low_high": [
+       6.794113,
+       -2.934541,
+       90
+      ],
+      "upper": [
+       9.49479,
+       -1.77848,
+       90
+      ],
+      "air": [
+       19.123221,
+       -18.674606,
+       90
+      ],
+      "center": [
+       0.394521,
+       0.004179,
+       90
+      ],
+      "attack2": [
+       5.526192,
+       -1.683635,
+       90
+      ],
+      "attack4": [
+       6.809478,
+       -0.167257,
+       90
+      ],
+      "first2": [
+       6.699498,
+       -2.889312,
+       90
+      ],
+      "first4": [
+       9.302002,
+       -2.2188,
+       90
+      ],
+      "erb": [
+       5.021315,
+       -1.293569,
+       90
+      ],
+      "attack_erb": [
+       5.240211,
+       -0.733984,
+       90
+      ],
+      "high2_snr": [
+       6.604668,
+       -2.316389,
+       79
+      ],
+      "high4_snr": [
+       7.97717,
+       -0.263379,
+       53
+      ]
+     },
+     "F": {
+      "level": [
+       4.136025,
+       -0.53607,
+       30
+      ],
+      "onset": [
+       3.180063,
+       2.262016,
+       30
+      ],
+      "high2": [
+       4.850518,
+       0.623998,
+       30
+      ],
+      "high4": [
+       7.517415,
+       1.302556,
+       30
+      ],
+      "mid": [
+       4.324919,
+       1.237037,
+       30
+      ],
+      "low_high": [
+       4.966423,
+       0.337724,
+       30
+      ],
+      "upper": [
+       7.529301,
+       1.327952,
+       30
+      ],
+      "air": [
+       12.314773,
+       -11.274356,
+       30
+      ],
+      "center": [
+       0.387536,
+       0.183177,
+       30
+      ],
+      "attack2": [
+       4.234639,
+       -0.293908,
+       30
+      ],
+      "attack4": [
+       7.161142,
+       -0.159044,
+       30
+      ],
+      "first2": [
+       4.900831,
+       -0.003048,
+       30
+      ],
+      "first4": [
+       7.585031,
+       1.6453,
+       30
+      ],
+      "erb": [
+       4.774816,
+       -0.151576,
+       30
+      ],
+      "attack_erb": [
+       5.664302,
+       -1.10676,
+       30
+      ],
+      "high2_snr": [
+       4.850518,
+       0.623998,
+       30
+      ],
+      "high4_snr": [
+       7.517415,
+       1.302556,
+       30
+      ]
+     },
+     "M": {
+      "level": [
+       6.916125,
+       -6.586586,
+       30
+      ],
+      "onset": [
+       2.936447,
+       0.69837,
+       30
+      ],
+      "high2": [
+       7.38533,
+       -5.036392,
+       30
+      ],
+      "high4": [
+       9.140803,
+       -5.430461,
+       30
+      ],
+      "mid": [
+       4.448695,
+       -1.359826,
+       30
+      ],
+      "low_high": [
+       7.408874,
+       -5.325958,
+       30
+      ],
+      "upper": [
+       8.795385,
+       -5.041166,
+       30
+      ],
+      "air": [
+       19.448314,
+       -19.142887,
+       30
+      ],
+      "center": [
+       0.301719,
+       -0.085384,
+       30
+      ],
+      "attack2": [
+       5.27199,
+       -3.4699,
+       30
+      ],
+      "attack4": [
+       5.596637,
+       -2.429947,
+       30
+      ],
+      "first2": [
+       7.381589,
+       -5.386743,
+       30
+      ],
+      "first4": [
+       8.793738,
+       -4.542747,
+       30
+      ],
+      "erb": [
+       4.657409,
+       -1.511814,
+       30
+      ],
+      "attack_erb": [
+       4.571809,
+       -1.121442,
+       30
+      ],
+      "high2_snr": [
+       7.38533,
+       -5.036392,
+       30
+      ],
+      "high4_snr": [
+       8.262249,
+       -3.656958,
+       21
+      ]
+     },
+     "P": {
+      "level": [
+       13.414507,
+       -13.414507,
+       30
+      ],
+      "onset": [
+       4.856163,
+       1.7751,
+       30
+      ],
+      "high2": [
+       8.036779,
+       -3.214955,
+       30
+      ],
+      "high4": [
+       14.114805,
+       -5.819703,
+       30
+      ],
+      "mid": [
+       9.54286,
+       -5.694456,
+       30
+      ],
+      "low_high": [
+       8.007041,
+       -3.81539,
+       30
+      ],
+      "upper": [
+       12.159683,
+       -1.622225,
+       30
+      ],
+      "air": [
+       25.606576,
+       -25.606576,
+       30
+      ],
+      "center": [
+       0.494307,
+       -0.085254,
+       30
+      ],
+      "attack2": [
+       7.071946,
+       -1.287096,
+       30
+      ],
+      "attack4": [
+       7.670655,
+       2.087219,
+       30
+      ],
+      "first2": [
+       7.816075,
+       -3.278145,
+       30
+      ],
+      "first4": [
+       11.527235,
+       -3.758952,
+       30
+      ],
+      "erb": [
+       5.63172,
+       -2.217316,
+       30
+      ],
+      "attack_erb": [
+       5.484523,
+       0.02625,
+       30
+      ],
+      "high2_snr": [
+       8.141755,
+       -2.664364,
+       19
+      ],
+      "high4_snr": [
+       11.880165,
+       11.880165,
+       2
+      ]
+     },
+     "PM": {
+      "level": [
+       7.045364,
+       6.82792,
+       30
+      ],
+      "onset": [
+       3.10199,
+       -1.07673,
+       30
+      ],
+      "high2": [
+       5.916054,
+       -1.821437,
+       30
+      ],
+      "high4": [
+       8.683563,
+       0.389242,
+       30
+      ],
+      "mid": [
+       7.058436,
+       4.33463,
+       30
+      ],
+      "low_high": [
+       5.544337,
+       -1.510568,
+       30
+      ],
+      "upper": [
+       8.339912,
+       -3.418941,
+       30
+      ],
+      "air": [
+       7.446275,
+       6.463689,
+       30
+      ],
+      "center": [
+       0.338042,
+       -0.00013,
+       30
+      ],
+      "attack2": [
+       6.194405,
+       -2.182804,
+       30
+      ],
+      "attack4": [
+       8.697188,
+       -4.517166,
+       30
+      ],
+      "first2": [
+       5.906129,
+       -2.108597,
+       30
+      ],
+      "first4": [
+       7.746528,
+       -0.783795,
+       30
+      ],
+      "erb": [
+       4.675973,
+       0.705501,
+       30
+      ],
+      "attack_erb": [
+       4.944953,
+       -1.147692,
+       30
+      ],
+      "high2_snr": [
+       5.901306,
+       0.02486,
+       19
+      ],
+      "high2_matched": [
+       6.897055,
+       -1.229225,
+       10
+      ],
+      "high2_per10": [
+       7.268312,
+       -6.153095,
+       17
+      ],
+      "high2_per10_snr": [
+       5.496664,
+       -3.600795,
+       10
+      ],
+      "high4_per10": [
+       5.276311,
+       -0.80305,
+       17
+      ],
+      "high4_snr": [
+       9.945143,
+       -9.945143,
+       2
+      ],
+      "high4_matched": [
+       10.554334,
+       -10.554334,
+       1
+      ],
+      "high4_per10_snr": [
+       11.284002,
+       -11.284002,
+       1
+      ]
+     },
+     "MF": {
+      "level": [
+       6.050516,
+       6.050516,
+       30
+      ],
+      "onset": [
+       1.784451,
+       1.563646,
+       30
+      ],
+      "high2": [
+       6.157811,
+       5.66039,
+       30
+      ],
+      "high4": [
+       8.973543,
+       6.733017,
+       30
+      ],
+      "mid": [
+       3.210513,
+       2.596863,
+       30
+      ],
+      "low_high": [
+       6.290661,
+       5.663682,
+       30
+      ],
+      "upper": [
+       8.630943,
+       6.369118,
+       30
+      ],
+      "air": [
+       9.644739,
+       7.868531,
+       30
+      ],
+      "center": [
+       0.295316,
+       0.268561,
+       30
+      ],
+      "attack2": [
+       4.342885,
+       3.175991,
+       30
+      ],
+      "attack4": [
+       7.643349,
+       2.270903,
+       30
+      ],
+      "first2": [
+       5.87815,
+       5.383694,
+       30
+      ],
+      "first4": [
+       8.928725,
+       6.188047,
+       30
+      ],
+      "erb": [
+       3.196803,
+       1.360239,
+       30
+      ],
+      "attack_erb": [
+       3.901402,
+       0.014682,
+       30
+      ],
+      "high2_snr": [
+       6.157811,
+       5.66039,
+       30
+      ],
+      "high4_snr": [
+       7.394768,
+       4.526454,
+       21
+      ],
+      "high2_matched": [
+       6.80271,
+       6.096792,
+       21
+      ],
+      "high2_per10": [
+       2.795208,
+       1.114733,
+       13
+      ],
+      "high2_per10_snr": [
+       2.795208,
+       1.114733,
+       13
+      ],
+      "high4_per10": [
+       4.354129,
+       -3.3992,
+       13
+      ],
+      "high4_matched": [
+       6.985777,
+       4.544833,
+       13
+      ],
+      "high4_per10_snr": [
+       5.38723,
+       -3.792035,
+       6
+      ]
+     },
+     "PF": {
+      "level": [
+       12.878437,
+       12.878437,
+       30
+      ],
+      "onset": [
+       4.15699,
+       0.486916,
+       30
+      ],
+      "high2": [
+       8.335928,
+       3.838953,
+       30
+      ],
+      "high4": [
+       15.09274,
+       7.122259,
+       30
+      ],
+      "mid": [
+       9.240069,
+       6.931492,
+       30
+      ],
+      "low_high": [
+       7.897967,
+       4.153114,
+       30
+      ],
+      "upper": [
+       13.590872,
+       2.950177,
+       30
+      ],
+      "air": [
+       14.33222,
+       14.33222,
+       30
+      ],
+      "center": [
+       0.600216,
+       0.268431,
+       30
+      ],
+      "attack2": [
+       7.679161,
+       0.993188,
+       30
+      ],
+      "attack4": [
+       10.485841,
+       -2.246264,
+       30
+      ],
+      "first2": [
+       7.914132,
+       3.275097,
+       30
+      ],
+      "first4": [
+       12.96805,
+       5.404252,
+       30
+      ],
+      "erb": [
+       5.832348,
+       2.06574,
+       30
+      ],
+      "attack_erb": [
+       6.425438,
+       -1.133009,
+       30
+      ],
+      "high2_snr": [
+       9.357152,
+       4.363801,
+       19
+      ],
+      "high2_per10": [
+       3.948057,
+       -3.44428,
+       20
+      ],
+      "high4_per10": [
+       3.536133,
+       -1.457969,
+       20
+      ],
+      "high2_matched": [
+       8.70609,
+       1.991008,
+       12
+      ],
+      "high2_per10_snr": [
+       2.871044,
+       -2.031415,
+       12
+      ],
+      "high4_snr": [
+       5.117985,
+       -5.117985,
+       2
+      ],
+      "high4_matched": [
+       5.117985,
+       -5.117985,
+       2
+      ],
+      "high4_per10_snr": [
+       3.600238,
+       -3.600238,
+       2
+      ]
+     }
+    }
+   },
+   "sha256": "c96a12cf6a6885768b242846b3ddaf34748bee5021b173c1f0462aae5b88e2c0",
+   "check": {
+    "Plath": {
+     "all": {
+      "level": [
+       8.219061,
+       8.219061,
+       29
+      ],
+      "onset": [
+       1.503813,
+       0.042849,
+       29
+      ],
+      "high2": [
+       2.64551,
+       -0.794597,
+       29
+      ],
+      "high4": [
+       4.558484,
+       -2.886471,
+       29
+      ],
+      "mid": [
+       2.111331,
+       0.171073,
+       29
+      ],
+      "low_high": [
+       2.6328,
+       -0.469443,
+       29
+      ],
+      "upper": [
+       4.565574,
+       -2.890462,
+       29
+      ],
+      "air": [
+       8.630456,
+       -2.167296,
+       29
+      ],
+      "center": [
+       0.272031,
+       -0.031799,
+       29
+      ],
+      "attack2": [
+       2.382686,
+       -0.099192,
+       29
+      ],
+      "attack4": [
+       6.024027,
+       -4.348255,
+       29
+      ],
+      "first2": [
+       2.38718,
+       -1.048558,
+       29
+      ],
+      "first4": [
+       4.780233,
+       -3.172805,
+       29
+      ],
+      "erb": [
+       3.913268,
+       0.478503,
+       29
+      ],
+      "attack_erb": [
+       3.624816,
+       -0.453187,
+       29
+      ],
+      "high2_snr": [
+       2.670349,
+       -0.892619,
+       28
+      ],
+      "high4_snr": [
+       4.544749,
+       -3.166098,
+       28
+      ]
+     },
+     "F": {
+      "level": [
+       8.219061,
+       8.219061,
+       29
+      ],
+      "onset": [
+       1.503813,
+       0.042849,
+       29
+      ],
+      "high2": [
+       2.64551,
+       -0.794597,
+       29
+      ],
+      "high4": [
+       4.558484,
+       -2.886471,
+       29
+      ],
+      "mid": [
+       2.111331,
+       0.171073,
+       29
+      ],
+      "low_high": [
+       2.6328,
+       -0.469443,
+       29
+      ],
+      "upper": [
+       4.565574,
+       -2.890462,
+       29
+      ],
+      "air": [
+       8.630456,
+       -2.167296,
+       29
+      ],
+      "center": [
+       0.272031,
+       -0.031799,
+       29
+      ],
+      "attack2": [
+       2.382686,
+       -0.099192,
+       29
+      ],
+      "attack4": [
+       6.024027,
+       -4.348255,
+       29
+      ],
+      "first2": [
+       2.38718,
+       -1.048558,
+       29
+      ],
+      "first4": [
+       4.780233,
+       -3.172805,
+       29
+      ],
+      "erb": [
+       3.913268,
+       0.478503,
+       29
+      ],
+      "attack_erb": [
+       3.624816,
+       -0.453187,
+       29
+      ],
+      "high2_snr": [
+       2.670349,
+       -0.892619,
+       28
+      ],
+      "high4_snr": [
+       4.544749,
+       -3.166098,
+       28
+      ]
+     }
+    },
+    "Iowa": {
+     "all": {
+      "level": [
+       3.537231,
+       0.211507,
+       145
+      ],
+      "onset": [
+       1.929831,
+       0.647759,
+       145
+      ],
+      "high2": [
+       7.841621,
+       6.967479,
+       145
+      ],
+      "high4": [
+       13.791388,
+       6.552842,
+       145
+      ],
+      "mid": [
+       6.228202,
+       2.142333,
+       145
+      ],
+      "low_high": [
+       8.078032,
+       7.090504,
+       145
+      ],
+      "upper": [
+       13.714185,
+       8.322106,
+       145
+      ],
+      "air": [
+       18.870936,
+       -14.519394,
+       145
+      ],
+      "center": [
+       0.282936,
+       0.196666,
+       145
+      ],
+      "attack2": [
+       7.890488,
+       7.774983,
+       145
+      ],
+      "attack4": [
+       12.605082,
+       9.607439,
+       145
+      ],
+      "first2": [
+       8.721699,
+       8.379315,
+       145
+      ],
+      "first4": [
+       14.458721,
+       9.263433,
+       145
+      ],
+      "erb": [
+       5.13241,
+       1.535232,
+       145
+      ],
+      "attack_erb": [
+       5.252648,
+       2.642583,
+       145
+      ],
+      "high2_snr": [
+       7.94841,
+       7.018187,
+       110
+      ],
+      "high4_snr": [
+       14.113925,
+       13.551754,
+       64
+      ]
+     },
+     "P": {
+      "level": [
+       4.201894,
+       -0.411145,
+       49
+      ],
+      "onset": [
+       2.002571,
+       0.432137,
+       49
+      ],
+      "high2": [
+       7.615245,
+       6.169454,
+       49
+      ],
+      "high4": [
+       13.597396,
+       -6.9982,
+       49
+      ],
+      "mid": [
+       9.545592,
+       5.578229,
+       49
+      ],
+      "low_high": [
+       8.465761,
+       7.25656,
+       49
+      ],
+      "upper": [
+       11.953786,
+       -3.271514,
+       49
+      ],
+      "air": [
+       31.166497,
+       -31.166497,
+       49
+      ],
+      "center": [
+       0.397158,
+       0.329281,
+       49
+      ],
+      "attack2": [
+       9.396815,
+       9.324479,
+       49
+      ],
+      "attack4": [
+       10.977687,
+       2.286717,
+       49
+      ],
+      "first2": [
+       9.299728,
+       8.779169,
+       49
+      ],
+      "first4": [
+       12.86986,
+       -1.957349,
+       49
+      ],
+      "erb": [
+       5.511303,
+       -0.017127,
+       49
+      ],
+      "attack_erb": [
+       5.414628,
+       2.882284,
+       49
+      ],
+      "high2_snr": [
+       8.478626,
+       5.384115,
+       15
+      ],
+      "high4_snr": [
+       18.902128,
+       18.902128,
+       1
+      ]
+     },
+     "M": {
+      "level": [
+       3.132799,
+       -0.1167,
+       47
+      ],
+      "onset": [
+       1.949428,
+       0.487201,
+       47
+      ],
+      "high2": [
+       8.695619,
+       8.109779,
+       47
+      ],
+      "high4": [
+       13.39865,
+       12.751582,
+       47
+      ],
+      "mid": [
+       4.581151,
+       0.562617,
+       47
+      ],
+      "low_high": [
+       8.804251,
+       7.645134,
+       47
+      ],
+      "upper": [
+       14.809609,
+       14.261729,
+       47
+      ],
+      "air": [
+       16.086186,
+       -16.004572,
+       47
+      ],
+      "center": [
+       0.184526,
+       0.023245,
+       47
+      ],
+      "attack2": [
+       8.342191,
+       8.199112,
+       47
+      ],
+      "attack4": [
+       14.751027,
+       14.751027,
+       47
+      ],
+      "first2": [
+       9.489905,
+       9.237449,
+       47
+      ],
+      "first4": [
+       15.786582,
+       15.461083,
+       47
+      ],
+      "erb": [
+       4.524196,
+       1.972148,
+       47
+      ],
+      "attack_erb": [
+       5.201119,
+       2.706309,
+       47
+      ],
+      "high2_snr": [
+       8.520691,
+       7.922116,
+       46
+      ],
+      "high4_snr": [
+       12.903343,
+       11.047182,
+       14
+      ]
+     },
+     "F": {
+      "level": [
+       3.260493,
+       1.148969,
+       49
+      ],
+      "onset": [
+       1.838294,
+       1.017385,
+       49
+      ],
+      "high2": [
+       7.248857,
+       6.669827,
+       49
+      ],
+      "high4": [
+       14.362088,
+       14.158154,
+       49
+      ],
+      "mid": [
+       4.490636,
+       0.221673,
+       49
+      ],
+      "low_high": [
+       6.993725,
+       6.392456,
+       49
+      ],
+      "upper": [
+       14.42387,
+       14.218537,
+       49
+      ],
+      "air": [
+       9.246462,
+       3.552267,
+       49
+      ],
+      "center": [
+       0.263107,
+       0.230392,
+       49
+      ],
+      "attack2": [
+       5.950894,
+       5.81867,
+       49
+      ],
+      "attack4": [
+       12.174123,
+       11.994516,
+       49
+      ],
+      "first2": [
+       7.406818,
+       7.156354,
+       49
+      ],
+      "first4": [
+       14.773919,
+       14.53953,
+       49
+      ],
+      "erb": [
+       5.336908,
+       2.668509,
+       49
+      ],
+      "attack_erb": [
+       5.140094,
+       2.341756,
+       49
+      ],
+      "high2_snr": [
+       7.248857,
+       6.669827,
+       49
+      ],
+      "high4_snr": [
+       14.362088,
+       14.158154,
+       49
+      ]
+     },
+     "PM": {
+      "level": [
+       3.177516,
+       0.333356,
+       47
+      ],
+      "onset": [
+       0.951074,
+       0.165137,
+       47
+      ],
+      "high2": [
+       6.634809,
+       2.353932,
+       47
+      ],
+      "high4": [
+       20.785461,
+       19.773817,
+       47
+      ],
+      "mid": [
+       6.125416,
+       -5.80753,
+       47
+      ],
+      "low_high": [
+       6.986042,
+       0.763824,
+       47
+      ],
+      "upper": [
+       19.178716,
+       17.578721,
+       47
+      ],
+      "air": [
+       15.690779,
+       15.690779,
+       47
+      ],
+      "center": [
+       0.287449,
+       -0.230729,
+       47
+      ],
+      "attack2": [
+       5.15253,
+       -0.74816,
+       47
+      ],
+      "attack4": [
+       15.152871,
+       12.80194,
+       47
+      ],
+      "first2": [
+       6.213049,
+       0.949563,
+       47
+      ],
+      "first4": [
+       19.622256,
+       17.582259,
+       47
+      ],
+      "erb": [
+       4.615676,
+       1.742831,
+       47
+      ],
+      "attack_erb": [
+       4.013276,
+       -0.256033,
+       47
+      ],
+      "high2_per10": [
+       5.64577,
+       1.057221,
+       47
+      ],
+      "high4_per10": [
+       15.941273,
+       15.372454,
+       47
+      ],
+      "high2_snr": [
+       6.770838,
+       0.619624,
+       14
+      ],
+      "high2_matched": [
+       6.770838,
+       0.619624,
+       14
+      ],
+      "high2_per10_snr": [
+       5.576503,
+       -1.119527,
+       14
+      ],
+      "high4_snr": [
+       14.906615,
+       14.906615,
+       1
+      ],
+      "high4_matched": [
+       14.906615,
+       14.906615,
+       1
+      ],
+      "high4_per10_snr": [
+       13.888725,
+       13.888725,
+       1
+      ]
+     },
+     "MF": {
+      "level": [
+       2.124752,
+       0.864774,
+       47
+      ],
+      "onset": [
+       0.748025,
+       0.50454,
+       47
+      ],
+      "high2": [
+       3.063447,
+       -1.207587,
+       47
+      ],
+      "high4": [
+       8.057382,
+       2.023419,
+       47
+      ],
+      "mid": [
+       2.821971,
+       0.240627,
+       47
+      ],
+      "low_high": [
+       3.599267,
+       -1.032178,
+       47
+      ],
+      "upper": [
+       8.057996,
+       0.576915,
+       47
+      ],
+      "air": [
+       19.845239,
+       19.591088,
+       47
+      ],
+      "center": [
+       0.234283,
+       0.204813,
+       47
+      ],
+      "attack2": [
+       3.480732,
+       -2.236159,
+       47
+      ],
+      "attack4": [
+       8.132878,
+       -2.176443,
+       47
+      ],
+      "first2": [
+       3.193039,
+       -1.872401,
+       47
+      ],
+      "first4": [
+       8.7335,
+       -0.313042,
+       47
+      ],
+      "erb": [
+       3.07272,
+       1.056236,
+       47
+      ],
+      "attack_erb": [
+       3.257165,
+       -0.107945,
+       47
+      ],
+      "high2_snr": [
+       3.021738,
+       -1.125534,
+       46
+      ],
+      "high2_matched": [
+       3.021738,
+       -1.125534,
+       46
+      ],
+      "high2_per10": [
+       2.743338,
+       -1.872635,
+       47
+      ],
+      "high2_per10_snr": [
+       2.801722,
+       -1.914599,
+       46
+      ],
+      "high4_per10": [
+       6.788948,
+       0.30964,
+       47
+      ],
+      "high4_snr": [
+       8.736927,
+       0.885812,
+       14
+      ],
+      "high4_matched": [
+       8.736927,
+       0.885812,
+       14
+      ],
+      "high4_per10_snr": [
+       7.046927,
+       -1.742419,
+       14
+      ]
+     },
+     "PF": {
+      "level": [
+       4.333078,
+       1.560114,
+       49
+      ],
+      "onset": [
+       1.32174,
+       0.585247,
+       49
+      ],
+      "high2": [
+       6.373559,
+       0.500373,
+       49
+      ],
+      "high4": [
+       22.357679,
+       21.156354,
+       49
+      ],
+      "mid": [
+       6.320302,
+       -5.356556,
+       49
+      ],
+      "low_high": [
+       6.569892,
+       -0.864104,
+       49
+      ],
+      "upper": [
+       19.144888,
+       17.490051,
+       49
+      ],
+      "air": [
+       34.718765,
+       34.718765,
+       49
+      ],
+      "center": [
+       0.445847,
+       -0.098889,
+       49
+      ],
+      "attack2": [
+       5.93141,
+       -3.505809,
+       49
+      ],
+      "attack4": [
+       14.646825,
+       9.707798,
+       49
+      ],
+      "first2": [
+       6.120753,
+       -1.622815,
+       49
+      ],
+      "first4": [
+       19.086738,
+       16.496878,
+       49
+      ],
+      "erb": [
+       6.114269,
+       2.685636,
+       49
+      ],
+      "attack_erb": [
+       5.334498,
+       -0.540528,
+       49
+      ],
+      "high2_per10": [
+       2.833845,
+       -0.585821,
+       49
+      ],
+      "high4_per10": [
+       8.974558,
+       8.346283,
+       49
+      ],
+      "high2_snr": [
+       7.117137,
+       -1.139603,
+       15
+      ],
+      "high2_matched": [
+       7.117137,
+       -1.139603,
+       15
+      ],
+      "high2_per10_snr": [
+       3.241417,
+       -1.384156,
+       15
+      ],
+      "high4_snr": [
+       16.801128,
+       -16.801128,
+       1
+      ],
+      "high4_matched": [
+       16.801128,
+       -16.801128,
+       1
+      ],
+      "high4_per10_snr": [
+       8.384002,
+       -8.384002,
+       1
+      ]
+     }
+    },
+    "C5": {
+     "all": {
+      "level": [
+       13.579046,
+       -13.579046,
+       24
+      ],
+      "onset": [
+       1.193139,
+       0.40511,
+       24
+      ],
+      "high2": [
+       5.505732,
+       1.708991,
+       24
+      ],
+      "high4": [
+       8.749592,
+       5.244256,
+       24
+      ],
+      "mid": [
+       3.949648,
+       3.674095,
+       24
+      ],
+      "low_high": [
+       5.409725,
+       1.52214,
+       24
+      ],
+      "upper": [
+       8.681775,
+       5.392361,
+       24
+      ],
+      "air": [
+       10.372992,
+       -6.025505,
+       24
+      ],
+      "center": [
+       0.389408,
+       0.295301,
+       24
+      ],
+      "attack2": [
+       6.26116,
+       4.052983,
+       24
+      ],
+      "attack4": [
+       9.806014,
+       6.057548,
+       24
+      ],
+      "first2": [
+       5.84391,
+       2.750448,
+       24
+      ],
+      "first4": [
+       9.680359,
+       6.352671,
+       24
+      ],
+      "erb": [
+       4.382493,
+       0.214468,
+       24
+      ],
+      "attack_erb": [
+       4.408805,
+       1.011873,
+       24
+      ]
+     },
+     "P": {
+      "level": [
+       18.309097,
+       -18.309097,
+       8
+      ],
+      "onset": [
+       1.148713,
+       0.008093,
+       8
+      ],
+      "high2": [
+       5.735233,
+       5.010413,
+       8
+      ],
+      "high4": [
+       7.806579,
+       5.497581,
+       8
+      ],
+      "mid": [
+       4.437285,
+       4.437285,
+       8
+      ],
+      "low_high": [
+       5.504252,
+       4.631882,
+       8
+      ],
+      "upper": [
+       7.583836,
+       5.920026,
+       8
+      ],
+      "air": [
+       11.782419,
+       -9.970078,
+       8
+      ],
+      "center": [
+       0.269443,
+       0.189696,
+       8
+      ],
+      "attack2": [
+       8.072019,
+       7.702321,
+       8
+      ],
+      "attack4": [
+       10.802292,
+       10.802292,
+       8
+      ],
+      "first2": [
+       6.95106,
+       6.95106,
+       8
+      ],
+      "first4": [
+       7.801314,
+       7.652391,
+       8
+      ],
+      "erb": [
+       3.781345,
+       0.435581,
+       8
+      ],
+      "attack_erb": [
+       4.018784,
+       1.761958,
+       8
+      ]
+     },
+     "M": {
+      "level": [
+       14.421028,
+       -14.421028,
+       8
+      ],
+      "onset": [
+       1.169007,
+       0.339002,
+       8
+      ],
+      "high2": [
+       4.484589,
+       -2.220926,
+       8
+      ],
+      "high4": [
+       6.901924,
+       3.941831,
+       8
+      ],
+      "mid": [
+       3.097345,
+       2.270684,
+       8
+      ],
+      "low_high": [
+       4.556001,
+       -2.299372,
+       8
+      ],
+      "upper": [
+       6.90967,
+       3.949246,
+       8
+      ],
+      "air": [
+       7.723905,
+       -6.505533,
+       8
+      ],
+      "center": [
+       0.339628,
+       0.198412,
+       8
+      ],
+      "attack2": [
+       5.168302,
+       0.74895,
+       8
+      ],
+      "attack4": [
+       6.95043,
+       2.794002,
+       8
+      ],
+      "first2": [
+       4.466575,
+       -1.4885,
+       8
+      ],
+      "first4": [
+       8.359426,
+       5.039225,
+       8
+      ],
+      "erb": [
+       4.028475,
+       -0.569241,
+       8
+      ],
+      "attack_erb": [
+       3.81434,
+       0.253023,
+       8
+      ]
+     },
+     "F": {
+      "level": [
+       8.007013,
+       -8.007013,
+       8
+      ],
+      "onset": [
+       1.261696,
+       0.868235,
+       8
+      ],
+      "high2": [
+       6.297374,
+       2.337486,
+       8
+      ],
+      "high4": [
+       11.540273,
+       6.293356,
+       8
+      ],
+      "mid": [
+       4.314315,
+       4.314315,
+       8
+      ],
+      "low_high": [
+       6.168922,
+       2.233909,
+       8
+      ],
+      "upper": [
+       11.551819,
+       6.307811,
+       8
+      ],
+      "air": [
+       11.612653,
+       -1.600905,
+       8
+      ],
+      "center": [
+       0.559154,
+       0.497796,
+       8
+      ],
+      "attack2": [
+       5.54316,
+       3.707679,
+       8
+      ],
+      "attack4": [
+       11.665321,
+       4.576351,
+       8
+      ],
+      "first2": [
+       6.114096,
+       2.788784,
+       8
+      ],
+      "first4": [
+       12.880337,
+       6.366397,
+       8
+      ],
+      "erb": [
+       5.337659,
+       0.777064,
+       8
+      ],
+      "attack_erb": [
+       5.393291,
+       1.02064,
+       8
+      ]
+     },
+     "PM": {
+      "level": [
+       3.888069,
+       3.888069,
+       8
+      ],
+      "onset": [
+       0.604153,
+       0.330909,
+       8
+      ],
+      "high2": [
+       7.376064,
+       -7.231339,
+       8
+      ],
+      "high4": [
+       12.197007,
+       -1.55575,
+       8
+      ],
+      "mid": [
+       2.734899,
+       -2.1666,
+       8
+      ],
+      "low_high": [
+       7.070387,
+       -6.931254,
+       8
+      ],
+      "upper": [
+       11.982364,
+       -1.970779,
+       8
+      ],
+      "air": [
+       4.18433,
+       3.464545,
+       8
+      ],
+      "center": [
+       0.139699,
+       0.008717,
+       8
+      ],
+      "attack2": [
+       7.056455,
+       -6.953371,
+       8
+      ],
+      "attack4": [
+       9.508703,
+       -8.008289,
+       8
+      ],
+      "first2": [
+       8.439559,
+       -8.439559,
+       8
+      ],
+      "first4": [
+       12.325201,
+       -2.613166,
+       8
+      ],
+      "erb": [
+       2.557321,
+       -1.004822,
+       8
+      ],
+      "attack_erb": [
+       3.025196,
+       -1.508935,
+       8
+      ],
+      "high2_per10": [
+       11.278532,
+       -11.278532,
+       8
+      ],
+      "high4_per10": [
+       8.95046,
+       -5.116012,
+       8
+      ]
+     },
+     "MF": {
+      "level": [
+       6.414016,
+       6.414016,
+       8
+      ],
+      "onset": [
+       0.529233,
+       0.529233,
+       8
+      ],
+      "high2": [
+       4.558412,
+       4.558412,
+       8
+      ],
+      "high4": [
+       4.920193,
+       2.351525,
+       8
+      ],
+      "mid": [
+       2.226817,
+       2.043631,
+       8
+      ],
+      "low_high": [
+       4.533281,
+       4.533281,
+       8
+      ],
+      "upper": [
+       4.926165,
+       2.358565,
+       8
+      ],
+      "air": [
+       12.974894,
+       4.904628,
+       8
+      ],
+      "center": [
+       0.329862,
+       0.299384,
+       8
+      ],
+      "attack2": [
+       3.326461,
+       2.958728,
+       8
+      ],
+      "attack4": [
+       4.941788,
+       1.782349,
+       8
+      ],
+      "first2": [
+       4.277284,
+       4.277284,
+       8
+      ],
+      "first4": [
+       4.660531,
+       1.327172,
+       8
+      ],
+      "erb": [
+       2.973862,
+       1.346305,
+       8
+      ],
+      "attack_erb": [
+       3.277504,
+       0.767617,
+       8
+      ],
+      "high2_per10": [
+       3.607766,
+       -0.455757,
+       2
+      ],
+      "high4_per10": [
+       7.748127,
+       -7.748127,
+       2
+      ]
+     },
+     "PF": {
+      "level": [
+       10.302084,
+       10.302084,
+       8
+      ],
+      "onset": [
+       0.865679,
+       0.860142,
+       8
+      ],
+      "high2": [
+       5.521998,
+       -2.672927,
+       8
+      ],
+      "high4": [
+       15.637727,
+       0.795775,
+       8
+      ],
+      "mid": [
+       2.686387,
+       -0.12297,
+       8
+      ],
+      "low_high": [
+       5.243468,
+       -2.397973,
+       8
+      ],
+      "upper": [
+       15.264425,
+       0.387786,
+       8
+      ],
+      "air": [
+       15.129185,
+       8.369173,
+       8
+      ],
+      "center": [
+       0.390666,
+       0.3081,
+       8
+      ],
+      "attack2": [
+       4.148753,
+       -3.994642,
+       8
+      ],
+      "attack4": [
+       11.932897,
+       -6.22594,
+       8
+      ],
+      "first2": [
+       5.915553,
+       -4.162276,
+       8
+      ],
+      "first4": [
+       16.192236,
+       -1.285994,
+       8
+      ],
+      "erb": [
+       4.029458,
+       0.341483,
+       8
+      ],
+      "attack_erb": [
+       4.767871,
+       -0.741319,
+       8
+      ],
+      "high2_per10": [
+       8.038747,
+       -8.038747,
+       8
+      ],
+      "high4_per10": [
+       7.268426,
+       -6.637461,
+       8
+      ]
+     }
+    }
+   },
+   "maps": {
+    "NO": {
+     "attack": {
+      "n": 90,
+      "mae": 3.65537,
+      "bias": 1.62379
+     },
+     "high": {
+      "n": 90,
+      "mae": 6.6995,
+      "bias": -2.88931
+     },
+     "off_30": {
+      "n": 90,
+      "mae": 5.74711,
+      "bias": -2.8311
+     },
+     "clear_30": {
+      "n": 72,
+      "mae": 4.90358,
+      "bias": -1.74912
+     },
+     "off_150": {
+      "n": 90,
+      "mae": 7.02263,
+      "bias": -4.36972
+     },
+     "off_320": {
+      "n": 90,
+      "mae": 12.25232,
+      "bias": -11.82144
+     },
+     "off_600": {
+      "n": 90,
+      "mae": 23.27238,
+      "bias": -23.27238
+     },
+     "off_860": {
+      "n": 90,
+      "mae": 30.94491,
+      "bias": -30.93733
+     },
+     "spectrum_mae": {
+      "n": 90,
+      "mae": 6.70957,
+      "bias": 6.70957
+     },
+     "envelope_mae": {
+      "n": 90,
+      "mae": 4.11225,
+      "bias": 4.11225
+     },
+     "air_mae": {
+      "n": 90,
+      "mae": 10.16685,
+      "bias": 10.16685
+     },
+     "side_mae": {
+      "n": 90,
+      "mae": 3.9865,
+      "bias": 3.9865
+     },
+     "clear_150": {
+      "n": 44,
+      "mae": 5.28258,
+      "bias": -3.03618
+     },
+     "clear_320": {
+      "n": 28,
+      "mae": 8.16348,
+      "bias": -7.76936
+     },
+     "clear_600": {
+      "n": 9,
+      "mae": 11.01339,
+      "bias": -11.01339
+     },
+     "clear_860": {
+      "n": 5,
+      "mae": 14.96552,
+      "bias": -14.96552
+     }
+    },
+    "RE": {
+     "attack": {
+      "n": 28,
+      "mae": 3.69368,
+      "bias": 2.99499
+     },
+     "high": {
+      "n": 28,
+      "mae": 7.19911,
+      "bias": -1.24551
+     },
+     "off_30": {
+      "n": 28,
+      "mae": 4.71766,
+      "bias": 2.42928
+     },
+     "clear_30": {
+      "n": 28,
+      "mae": 4.71766,
+      "bias": 2.42928
+     },
+     "off_150": {
+      "n": 28,
+      "mae": 5.44648,
+      "bias": 2.61609
+     },
+     "clear_150": {
+      "n": 23,
+      "mae": 5.5679,
+      "bias": 2.28704
+     },
+     "off_320": {
+      "n": 28,
+      "mae": 6.30468,
+      "bias": 1.1654
+     },
+     "clear_320": {
+      "n": 16,
+      "mae": 5.92923,
+      "bias": 2.50714
+     },
+     "off_600": {
+      "n": 28,
+      "mae": 8.66373,
+      "bias": -3.83505
+     },
+     "clear_600": {
+      "n": 12,
+      "mae": 7.75188,
+      "bias": -1.13602
+     },
+     "off_860": {
+      "n": 28,
+      "mae": 12.85078,
+      "bias": -8.53607
+     },
+     "spectrum_mae": {
+      "n": 28,
+      "mae": 5.89614,
+      "bias": 5.89614
+     },
+     "envelope_mae": {
+      "n": 28,
+      "mae": 3.75884,
+      "bias": 3.75884
+     },
+     "air_mae": {
+      "n": 28,
+      "mae": 7.79354,
+      "bias": 7.79354
+     },
+     "side_mae": {
+      "n": 28,
+      "mae": 3.39833,
+      "bias": 3.39833
+     },
+     "rise_mae": {
+      "n": 28,
+      "mae": 7.69556,
+      "bias": 7.69556
+     },
+     "late_rise": {
+      "n": 28,
+      "mae": 3.38683,
+      "bias": 2.76965
+     },
+     "strike_mae": {
+      "n": 28,
+      "mae": 3.61224,
+      "bias": 3.61224
+     },
+     "clear_860": {
+      "n": 8,
+      "mae": 10.36368,
+      "bias": -9.62692
+     }
+    },
+    "ST": {
+     "attack": {
+      "n": 90,
+      "mae": 3.78699,
+      "bias": 1.72258
+     },
+     "high": {
+      "n": 90,
+      "mae": 7.45467,
+      "bias": -2.74046
+     },
+     "off_30": {
+      "n": 90,
+      "mae": 2.63475,
+      "bias": 0.64901
+     },
+     "clear_30": {
+      "n": 80,
+      "mae": 2.26264,
+      "bias": 0.75889
+     },
+     "off_150": {
+      "n": 90,
+      "mae": 5.09229,
+      "bias": 1.47675
+     },
+     "clear_150": {
+      "n": 70,
+      "mae": 4.2888,
+      "bias": 1.34985
+     },
+     "off_320": {
+      "n": 90,
+      "mae": 5.91539,
+      "bias": 0.34909
+     },
+     "clear_320": {
+      "n": 52,
+      "mae": 4.51103,
+      "bias": 0.48506
+     },
+     "off_600": {
+      "n": 90,
+      "mae": 8.21121,
+      "bias": -5.67801
+     },
+     "clear_600": {
+      "n": 29,
+      "mae": 6.33246,
+      "bias": -3.95542
+     },
+     "off_860": {
+      "n": 90,
+      "mae": 13.79958,
+      "bias": -12.37569
+     },
+     "clear_860": {
+      "n": 13,
+      "mae": 10.90513,
+      "bias": -9.45359
+     },
+     "spectrum_mae": {
+      "n": 88,
+      "mae": 6.66796,
+      "bias": 6.66796
+     },
+     "envelope_mae": {
+      "n": 88,
+      "mae": 3.48348,
+      "bias": 3.48348
+     },
+     "air_mae": {
+      "n": 88,
+      "mae": 7.08604,
+      "bias": 7.08604
+     },
+     "side_mae": {
+      "n": 88,
+      "mae": 5.42384,
+      "bias": 5.42384
+     }
+    },
+    "chord": {
+     "attack": {
+      "n": 194,
+      "mae": 3.36691,
+      "bias": 2.99206
+     },
+     "high": {
+      "n": 194,
+      "mae": 4.47824,
+      "bias": -0.90825
+     },
+     "off_30": {
+      "n": 194,
+      "mae": 4.25288,
+      "bias": 3.22289
+     },
+     "clear_30": {
+      "n": 193,
+      "mae": 4.22211,
+      "bias": 3.18679
+     },
+     "off_150": {
+      "n": 194,
+      "mae": 4.36505,
+      "bias": 2.13192
+     },
+     "clear_150": {
+      "n": 179,
+      "mae": 4.03336,
+      "bias": 1.6131
+     },
+     "off_320": {
+      "n": 194,
+      "mae": 4.06023,
+      "bias": -1.01171
+     },
+     "off_600": {
+      "n": 194,
+      "mae": 8.07163,
+      "bias": -7.35156
+     },
+     "off_860": {
+      "n": 194,
+      "mae": 11.26522,
+      "bias": -10.47228
+     },
+     "spectrum_mae": {
+      "n": 194,
+      "mae": 5.09189,
+      "bias": 5.09189
+     },
+     "envelope_mae": {
+      "n": 194,
+      "mae": 3.26095,
+      "bias": 3.26095
+     },
+     "air_mae": {
+      "n": 194,
+      "mae": 7.48518,
+      "bias": 7.48518
+     },
+     "side_mae": {
+      "n": 194,
+      "mae": 3.82775,
+      "bias": 3.82775
+     },
+     "clear_320": {
+      "n": 162,
+      "mae": 4.27839,
+      "bias": -1.49072
+     },
+     "clear_600": {
+      "n": 141,
+      "mae": 8.81062,
+      "bias": -8.19177
+     },
+     "clear_860": {
+      "n": 108,
+      "mae": 11.61256,
+      "bias": -10.7867
+     }
+    }
+   }
+  },
+  "phase3": {
+   "dev": {
+    "Plath": {
+     "all": {
+      "level": [
+       8.296943,
+       8.227307,
+       59
+      ],
+      "onset": [
+       1.376362,
+       -0.000728,
+       59
+      ],
+      "high2": [
+       2.623276,
+       -1.148824,
+       59
+      ],
+      "high4": [
+       4.522332,
+       -1.325687,
+       59
+      ],
+      "mid": [
+       2.709809,
+       0.135866,
+       59
+      ],
+      "low_high": [
+       2.843423,
+       -1.011391,
+       59
+      ],
+      "upper": [
+       4.530689,
+       -1.33277,
+       59
+      ],
+      "air": [
+       8.669848,
+       -1.379964,
+       59
+      ],
+      "center": [
+       0.21394,
+       -0.086072,
+       59
+      ],
+      "attack2": [
+       2.311517,
+       -0.732505,
+       59
+      ],
+      "attack4": [
+       5.124318,
+       -3.382844,
+       59
+      ],
+      "first2": [
+       2.463786,
+       -1.329469,
+       59
+      ],
+      "first4": [
+       4.297881,
+       -1.829286,
+       59
+      ],
+      "erb": [
+       3.966531,
+       0.385514,
+       59
+      ],
+      "attack_erb": [
+       3.465748,
+       -0.611133,
+       59
+      ],
+      "high2_snr": [
+       2.702259,
+       -1.172508,
+       56
+      ],
+      "high4_snr": [
+       4.546456,
+       -1.576817,
+       56
+      ]
+     },
+     "F": {
+      "level": [
+       8.296943,
+       8.227307,
+       59
+      ],
+      "onset": [
+       1.376362,
+       -0.000728,
+       59
+      ],
+      "high2": [
+       2.623276,
+       -1.148824,
+       59
+      ],
+      "high4": [
+       4.522332,
+       -1.325687,
+       59
+      ],
+      "mid": [
+       2.709809,
+       0.135866,
+       59
+      ],
+      "low_high": [
+       2.843423,
+       -1.011391,
+       59
+      ],
+      "upper": [
+       4.530689,
+       -1.33277,
+       59
+      ],
+      "air": [
+       8.669848,
+       -1.379964,
+       59
+      ],
+      "center": [
+       0.21394,
+       -0.086072,
+       59
+      ],
+      "attack2": [
+       2.311517,
+       -0.732505,
+       59
+      ],
+      "attack4": [
+       5.124318,
+       -3.382844,
+       59
+      ],
+      "first2": [
+       2.463786,
+       -1.329469,
+       59
+      ],
+      "first4": [
+       4.297881,
+       -1.829286,
+       59
+      ],
+      "erb": [
+       3.966531,
+       0.385514,
+       59
+      ],
+      "attack_erb": [
+       3.465748,
+       -0.611133,
+       59
+      ],
+      "high2_snr": [
+       2.702259,
+       -1.172508,
+       56
+      ],
+      "high4_snr": [
+       4.546456,
+       -1.576817,
+       56
+      ]
+     }
+    },
+    "Iowa": {
+     "all": {
+      "level": [
+       3.229018,
+       0.87786,
+       44
+      ],
+      "onset": [
+       1.620705,
+       0.266068,
+       44
+      ],
+      "high2": [
+       8.320526,
+       7.288082,
+       44
+      ],
+      "high4": [
+       12.558369,
+       6.029679,
+       44
+      ],
+      "mid": [
+       5.713464,
+       2.659574,
+       44
+      ],
+      "low_high": [
+       8.415583,
+       7.478189,
+       44
+      ],
+      "upper": [
+       12.620056,
+       7.873253,
+       44
+      ],
+      "air": [
+       19.005753,
+       -16.00685,
+       44
+      ],
+      "center": [
+       0.350906,
+       0.311952,
+       44
+      ],
+      "attack2": [
+       9.46293,
+       9.057416,
+       44
+      ],
+      "attack4": [
+       11.746867,
+       9.199404,
+       44
+      ],
+      "first2": [
+       9.482909,
+       8.691541,
+       44
+      ],
+      "first4": [
+       12.828028,
+       8.60449,
+       44
+      ],
+      "erb": [
+       4.927006,
+       1.458001,
+       44
+      ],
+      "attack_erb": [
+       5.458945,
+       2.384054,
+       44
+      ],
+      "high2_snr": [
+       7.703051,
+       7.012146,
+       32
+      ],
+      "high4_snr": [
+       14.064673,
+       12.959863,
+       18
+      ]
+     },
+     "P": {
+      "level": [
+       3.295367,
+       -0.100922,
+       15
+      ],
+      "onset": [
+       1.801704,
+       0.189302,
+       15
+      ],
+      "high2": [
+       8.928989,
+       6.058165,
+       15
+      ],
+      "high4": [
+       11.481967,
+       -4.545077,
+       15
+      ],
+      "mid": [
+       8.213329,
+       5.143619,
+       15
+      ],
+      "low_high": [
+       9.341402,
+       7.092949,
+       15
+      ],
+      "upper": [
+       10.990258,
+       -0.930815,
+       15
+      ],
+      "air": [
+       29.015251,
+       -29.015251,
+       15
+      ],
+      "center": [
+       0.506671,
+       0.45984,
+       15
+      ],
+      "attack2": [
+       10.550141,
+       10.072075,
+       15
+      ],
+      "attack4": [
+       9.416286,
+       3.651603,
+       15
+      ],
+      "first2": [
+       11.084594,
+       8.84913,
+       15
+      ],
+      "first4": [
+       10.442406,
+       -0.01054,
+       15
+      ],
+      "erb": [
+       5.366541,
+       0.109357,
+       15
+      ],
+      "attack_erb": [
+       5.520789,
+       2.868429,
+       15
+      ],
+      "high2_snr": [
+       6.504385,
+       1.568439,
+       4
+      ]
+     },
+     "M": {
+      "level": [
+       2.732675,
+       0.588438,
+       14
+      ],
+      "onset": [
+       1.491087,
+       -0.128581,
+       14
+      ],
+      "high2": [
+       8.825398,
+       8.75886,
+       14
+      ],
+      "high4": [
+       11.590529,
+       9.66409,
+       14
+      ],
+      "mid": [
+       4.468298,
+       2.874341,
+       14
+      ],
+      "low_high": [
+       8.87504,
+       8.800931,
+       14
+      ],
+      "upper": [
+       12.225465,
+       11.502489,
+       14
+      ],
+      "air": [
+       17.614945,
+       -17.614945,
+       14
+      ],
+      "center": [
+       0.141453,
+       0.069202,
+       14
+      ],
+      "attack2": [
+       10.545847,
+       9.897241,
+       14
+      ],
+      "attack4": [
+       13.301176,
+       12.887747,
+       14
+      ],
+      "first2": [
+       9.561912,
+       9.549135,
+       14
+      ],
+      "first4": [
+       14.007839,
+       12.720193,
+       14
+      ],
+      "erb": [
+       4.082673,
+       2.422341,
+       14
+      ],
+      "attack_erb": [
+       5.17045,
+       2.847869,
+       14
+      ],
+      "high2_snr": [
+       8.605181,
+       8.533525,
+       13
+      ],
+      "high4_snr": [
+       11.697591,
+       11.697591,
+       3
+      ]
+     },
+     "F": {
+      "level": [
+       3.625922,
+       2.12677,
+       15
+      ],
+      "onset": [
+       1.560684,
+       0.711174,
+       15
+      ],
+      "high2": [
+       7.240849,
+       7.145274,
+       15
+      ],
+      "high4": [
+       14.538089,
+       13.212317,
+       15
+      ],
+      "mid": [
+       4.375756,
+       -0.02492,
+       15
+      ],
+      "low_high": [
+       7.060937,
+       6.62887,
+       15
+      ],
+      "upper": [
+       14.618139,
+       13.290034,
+       15
+      ],
+      "air": [
+       10.294343,
+       -1.497561,
+       15
+      ],
+      "center": [
+       0.390632,
+       0.390632,
+       15
+      ],
+      "attack2": [
+       7.364997,
+       7.258921,
+       15
+      ],
+      "attack4": [
+       12.62676,
+       11.304751,
+       15
+      ],
+      "first2": [
+       7.807489,
+       7.73353,
+       15
+      ],
+      "first4": [
+       14.112492,
+       13.378198,
+       15
+      ],
+      "erb": [
+       5.275515,
+       1.906595,
+       15
+      ],
+      "attack_erb": [
+       5.666364,
+       1.466784,
+       15
+      ],
+      "high2_snr": [
+       7.240849,
+       7.145274,
+       15
+      ],
+      "high4_snr": [
+       14.538089,
+       13.212317,
+       15
+      ]
+     },
+     "PM": {
+      "level": [
+       3.377217,
+       0.484583,
+       13
+      ],
+      "onset": [
+       1.012049,
+       0.318339,
+       13
+      ],
+      "high2": [
+       6.159692,
+       5.045825,
+       13
+      ],
+      "high4": [
+       17.470015,
+       17.470015,
+       13
+      ],
+      "mid": [
+       7.217194,
+       -5.016788,
+       13
+      ],
+      "low_high": [
+       6.043693,
+       3.227113,
+       13
+      ],
+      "upper": [
+       15.558424,
+       15.385137,
+       13
+      ],
+      "air": [
+       14.477754,
+       14.477754,
+       13
+      ],
+      "center": [
+       0.231917,
+       -0.106877,
+       13
+      ],
+      "attack2": [
+       6.078964,
+       1.608909,
+       13
+      ],
+      "attack4": [
+       12.660687,
+       12.147292,
+       13
+      ],
+      "first2": [
+       6.46133,
+       3.203905,
+       13
+      ],
+      "first4": [
+       16.552182,
+       16.552182,
+       13
+      ],
+      "erb": [
+       4.37862,
+       1.611668,
+       13
+      ],
+      "attack_erb": [
+       3.640523,
+       -0.165858,
+       13
+      ],
+      "high2_per10": [
+       5.055732,
+       2.628883,
+       12
+      ],
+      "high4_per10": [
+       12.42208,
+       12.42208,
+       12
+      ],
+      "high2_snr": [
+       6.751669,
+       5.539683,
+       3
+      ],
+      "high2_matched": [
+       6.751669,
+       5.539683,
+       3
+      ],
+      "high2_per10_snr": [
+       4.650571,
+       3.86641,
+       3
+      ]
+     },
+     "MF": {
+      "level": [
+       2.387581,
+       0.210642,
+       13
+      ],
+      "onset": [
+       0.640569,
+       0.497129,
+       13
+      ],
+      "high2": [
+       3.395489,
+       -0.790833,
+       13
+      ],
+      "high4": [
+       7.757722,
+       4.562258,
+       13
+      ],
+      "mid": [
+       2.409931,
+       0.533697,
+       13
+      ],
+      "low_high": [
+       3.608819,
+       -0.923756,
+       13
+      ],
+      "upper": [
+       7.059517,
+       3.013807,
+       13
+      ],
+      "air": [
+       14.300664,
+       14.300664,
+       13
+      ],
+      "center": [
+       0.284939,
+       0.284939,
+       13
+      ],
+      "attack2": [
+       3.692693,
+       -2.406537,
+       13
+      ],
+      "attack4": [
+       6.912421,
+       -0.751258,
+       13
+      ],
+      "first2": [
+       3.855156,
+       -1.252262,
+       13
+      ],
+      "first4": [
+       8.03325,
+       1.052251,
+       13
+      ],
+      "erb": [
+       3.136605,
+       1.174421,
+       13
+      ],
+      "attack_erb": [
+       3.36536,
+       -0.073162,
+       13
+      ],
+      "high2_snr": [
+       3.395489,
+       -0.790833,
+       13
+      ],
+      "high2_matched": [
+       3.395489,
+       -0.790833,
+       13
+      ],
+      "high2_per10": [
+       3.113242,
+       -1.599413,
+       12
+      ],
+      "high2_per10_snr": [
+       3.113242,
+       -1.599413,
+       12
+      ],
+      "high4_per10": [
+       5.980855,
+       3.539399,
+       12
+      ],
+      "high4_snr": [
+       4.854353,
+       4.399798,
+       3
+      ],
+      "high4_matched": [
+       4.854353,
+       4.399798,
+       3
+      ],
+      "high4_per10_snr": [
+       3.679318,
+       3.679318,
+       3
+      ]
+     },
+     "PF": {
+      "level": [
+       4.396788,
+       2.286149,
+       14
+      ],
+      "onset": [
+       1.586013,
+       0.257505,
+       14
+      ],
+      "high2": [
+       8.639215,
+       0.789473,
+       14
+      ],
+      "high4": [
+       20.47565,
+       16.827058,
+       14
+      ],
+      "mid": [
+       6.137933,
+       -5.666794,
+       14
+      ],
+      "low_high": [
+       9.114009,
+       -0.664529,
+       14
+      ],
+      "upper": [
+       17.783529,
+       13.354691,
+       14
+      ],
+      "air": [
+       28.539629,
+       28.539629,
+       14
+      ],
+      "center": [
+       0.399753,
+       -0.128613,
+       14
+      ],
+      "attack2": [
+       6.851381,
+       -3.263851,
+       14
+      ],
+      "attack4": [
+       13.93662,
+       7.019454,
+       14
+      ],
+      "first2": [
+       9.273629,
+       -1.365646,
+       14
+      ],
+      "first4": [
+       17.309955,
+       12.696554,
+       14
+      ],
+      "erb": [
+       6.532853,
+       1.926788,
+       14
+      ],
+      "attack_erb": [
+       5.759688,
+       -1.154839,
+       14
+      ],
+      "high2_per10": [
+       4.093102,
+       -0.464895,
+       14
+      ],
+      "high4_per10": [
+       8.308825,
+       6.182555,
+       14
+      ],
+      "high2_snr": [
+       10.620579,
+       3.864011,
+       4
+      ],
+      "high2_matched": [
+       10.620579,
+       3.864011,
+       4
+      ],
+      "high2_per10_snr": [
+       4.403377,
+       0.319017,
+       4
+      ]
+     }
+    },
+    "MAPS": {
+     "all": {
+      "level": [
+       8.174537,
+       -6.865657,
+       90
+      ],
+      "onset": [
+       3.659313,
+       1.577788,
+       90
+      ],
+      "high2": [
+       6.774407,
+       -2.675512,
+       90
+      ],
+      "high4": [
+       9.80464,
+       -2.200753,
+       90
+      ],
+      "mid": [
+       6.139413,
+       -2.049899,
+       90
+      ],
+      "low_high": [
+       6.821091,
+       -3.079182,
+       90
+      ],
+      "upper": [
+       9.263105,
+       -0.661437,
+       90
+      ],
+      "air": [
+       17.061644,
+       -16.593372,
+       90
+      ],
+      "center": [
+       0.393149,
+       -0.004013,
+       90
+      ],
+      "attack2": [
+       5.597593,
+       -1.817726,
+       90
+      ],
+      "attack4": [
+       6.863863,
+       0.499639,
+       90
+      ],
+      "first2": [
+       6.73233,
+       -3.010488,
+       90
+      ],
+      "first4": [
+       8.883795,
+       -1.199207,
+       90
+      ],
+      "erb": [
+       5.035116,
+       -1.315894,
+       90
+      ],
+      "attack_erb": [
+       5.263468,
+       -0.743101,
+       90
+      ],
+      "high2_snr": [
+       6.628982,
+       -2.482271,
+       79
+      ],
+      "high4_snr": [
+       8.06173,
+       -0.420349,
+       53
+      ]
+     },
+     "F": {
+      "level": [
+       4.135705,
+       -0.538602,
+       30
+      ],
+      "onset": [
+       3.179871,
+       2.261644,
+       30
+      ],
+      "high2": [
+       4.847427,
+       0.599638,
+       30
+      ],
+      "high4": [
+       7.504691,
+       1.236943,
+       30
+      ],
+      "mid": [
+       4.325973,
+       1.230747,
+       30
+      ],
+      "low_high": [
+       4.963021,
+       0.315982,
+       30
+      ],
+      "upper": [
+       7.516615,
+       1.262387,
+       30
+      ],
+      "air": [
+       12.478825,
+       -11.451588,
+       30
+      ],
+      "center": [
+       0.387016,
+       0.181654,
+       30
+      ],
+      "attack2": [
+       4.236402,
+       -0.318977,
+       30
+      ],
+      "attack4": [
+       7.169904,
+       -0.227943,
+       30
+      ],
+      "first2": [
+       4.902941,
+       -0.028085,
+       30
+      ],
+      "first4": [
+       7.572218,
+       1.578322,
+       30
+      ],
+      "erb": [
+       4.773649,
+       -0.166848,
+       30
+      ],
+      "attack_erb": [
+       5.66644,
+       -1.124426,
+       30
+      ],
+      "high2_snr": [
+       4.847427,
+       0.599638,
+       30
+      ],
+      "high4_snr": [
+       7.504691,
+       1.236943,
+       30
+      ]
+     },
+     "M": {
+      "level": [
+       6.962888,
+       -6.633349,
+       30
+      ],
+      "onset": [
+       2.940543,
+       0.697325,
+       30
+      ],
+      "high2": [
+       7.490428,
+       -5.486834,
+       30
+      ],
+      "high4": [
+       8.761628,
+       -3.560893,
+       30
+      ],
+      "mid": [
+       4.529864,
+       -1.624799,
+       30
+      ],
+      "low_high": [
+       7.538673,
+       -5.803952,
+       30
+      ],
+      "upper": [
+       8.518545,
+       -3.174561,
+       30
+      ],
+      "air": [
+       13.995396,
+       -13.617816,
+       30
+      ],
+      "center": [
+       0.297513,
+       -0.104796,
+       30
+      ],
+      "attack2": [
+       5.548602,
+       -3.91848,
+       30
+      ],
+      "attack4": [
+       6.011377,
+       -1.071119,
+       30
+      ],
+      "first2": [
+       7.529704,
+       -5.817344,
+       30
+      ],
+      "first4": [
+       8.247461,
+       -2.730661,
+       30
+      ],
+      "erb": [
+       4.700849,
+       -1.572971,
+       30
+      ],
+      "attack_erb": [
+       4.645893,
+       -1.148327,
+       30
+      ],
+      "high2_snr": [
+       7.490428,
+       -5.486834,
+       30
+      ],
+      "high4_snr": [
+       8.493841,
+       -3.959386,
+       21
+      ]
+     },
+     "P": {
+      "level": [
+       13.42502,
+       -13.42502,
+       30
+      ],
+      "onset": [
+       4.857526,
+       1.774395,
+       30
+      ],
+      "high2": [
+       7.985366,
+       -3.139341,
+       30
+      ],
+      "high4": [
+       13.147602,
+       -4.278308,
+       30
+      ],
+      "mid": [
+       9.562402,
+       -5.755644,
+       30
+      ],
+      "low_high": [
+       7.961579,
+       -3.749576,
+       30
+      ],
+      "upper": [
+       11.754154,
+       -0.072136,
+       30
+      ],
+      "air": [
+       24.710712,
+       -24.710712,
+       30
+      ],
+      "center": [
+       0.494919,
+       -0.088897,
+       30
+      ],
+      "attack2": [
+       7.007774,
+       -1.215721,
+       30
+      ],
+      "attack4": [
+       7.410309,
+       2.797979,
+       30
+      ],
+      "first2": [
+       7.764346,
+       -3.186037,
+       30
+      ],
+      "first4": [
+       10.831707,
+       -2.445281,
+       30
+      ],
+      "erb": [
+       5.630851,
+       -2.207864,
+       30
+      ],
+      "attack_erb": [
+       5.47807,
+       0.04345,
+       30
+      ],
+      "high2_snr": [
+       8.081786,
+       -2.604395,
+       19
+      ],
+      "high4_snr": [
+       11.880165,
+       11.880165,
+       2
+      ]
+     },
+     "PM": {
+      "level": [
+       7.009114,
+       6.791671,
+       30
+      ],
+      "onset": [
+       3.098785,
+       -1.07707,
+       30
+      ],
+      "high2": [
+       5.835715,
+       -2.347493,
+       30
+      ],
+      "high4": [
+       8.978328,
+       0.717414,
+       30
+      ],
+      "mid": [
+       6.892397,
+       4.130845,
+       30
+      ],
+      "low_high": [
+       5.511184,
+       -2.054375,
+       30
+      ],
+      "upper": [
+       8.953921,
+       -3.102426,
+       30
+      ],
+      "air": [
+       11.374588,
+       11.092896,
+       30
+      ],
+      "center": [
+       0.331988,
+       -0.015899,
+       30
+      ],
+      "attack2": [
+       5.949598,
+       -2.702758,
+       30
+      ],
+      "attack4": [
+       9.050397,
+       -3.869099,
+       30
+      ],
+      "first2": [
+       5.860976,
+       -2.631308,
+       30
+      ],
+      "first4": [
+       8.31513,
+       -0.28538,
+       30
+      ],
+      "erb": [
+       4.689489,
+       0.634892,
+       30
+      ],
+      "attack_erb": [
+       4.985889,
+       -1.191777,
+       30
+      ],
+      "high2_snr": [
+       5.685507,
+       -0.373803,
+       19
+      ],
+      "high2_matched": [
+       6.709471,
+       -1.573322,
+       10
+      ],
+      "high2_per10": [
+       7.438932,
+       -6.4203,
+       17
+      ],
+      "high2_per10_snr": [
+       5.529217,
+       -3.797541,
+       10
+      ],
+      "high4_per10": [
+       5.063068,
+       -1.133858,
+       17
+      ],
+      "high4_snr": [
+       9.945143,
+       -9.945143,
+       2
+      ],
+      "high4_matched": [
+       10.554334,
+       -10.554334,
+       1
+      ],
+      "high4_per10_snr": [
+       11.284002,
+       -11.284002,
+       1
+      ]
+     },
+     "MF": {
+      "level": [
+       6.094747,
+       6.094747,
+       30
+      ],
+      "onset": [
+       1.78408,
+       1.56432,
+       30
+      ],
+      "high2": [
+       6.583892,
+       6.086472,
+       30
+      ],
+      "high4": [
+       7.831061,
+       4.797836,
+       30
+      ],
+      "mid": [
+       3.407631,
+       2.855546,
+       30
+      ],
+      "low_high": [
+       6.746913,
+       6.119934,
+       30
+      ],
+      "upper": [
+       7.59664,
+       4.436948,
+       30
+      ],
+      "air": [
+       4.715019,
+       2.166227,
+       30
+      ],
+      "center": [
+       0.313206,
+       0.286451,
+       30
+      ],
+      "attack2": [
+       4.686006,
+       3.599503,
+       30
+      ],
+      "attack4": [
+       7.347453,
+       0.843177,
+       30
+      ],
+      "first2": [
+       6.283715,
+       5.789259,
+       30
+      ],
+      "first4": [
+       7.413913,
+       4.308983,
+       30
+      ],
+      "erb": [
+       3.25801,
+       1.406123,
+       30
+      ],
+      "attack_erb": [
+       3.988863,
+       0.023901,
+       30
+      ],
+      "high2_snr": [
+       6.583892,
+       6.086472,
+       30
+      ],
+      "high4_snr": [
+       7.638346,
+       4.770032,
+       21
+      ],
+      "high2_matched": [
+       7.336986,
+       6.631068,
+       21
+      ],
+      "high2_per10": [
+       3.009902,
+       1.374386,
+       13
+      ],
+      "high2_per10_snr": [
+       3.009902,
+       1.374386,
+       13
+      ],
+      "high4_per10": [
+       7.18752,
+       -5.941355,
+       13
+      ],
+      "high4_matched": [
+       7.255257,
+       4.814313,
+       13
+      ],
+      "high4_per10_snr": [
+       5.467828,
+       -3.241622,
+       6
+      ]
+     },
+     "PF": {
+      "level": [
+       12.886418,
+       12.886418,
+       30
+      ],
+      "onset": [
+       4.157578,
+       0.48725,
+       30
+      ],
+      "high2": [
+       8.260992,
+       3.73898,
+       30
+      ],
+      "high4": [
+       13.806469,
+       5.51525,
+       30
+      ],
+      "mid": [
+       9.264729,
+       6.986391,
+       30
+      ],
+      "low_high": [
+       7.831465,
+       4.065558,
+       30
+      ],
+      "upper": [
+       12.517173,
+       1.334522,
+       30
+      ],
+      "air": [
+       13.259123,
+       13.259123,
+       30
+      ],
+      "center": [
+       0.603339,
+       0.270551,
+       30
+      ],
+      "attack2": [
+       7.601687,
+       0.896744,
+       30
+      ],
+      "attack4": [
+       9.779441,
+       -3.025922,
+       30
+      ],
+      "first2": [
+       7.796987,
+       3.157952,
+       30
+      ],
+      "first4": [
+       11.747256,
+       4.023603,
+       30
+      ],
+      "erb": [
+       5.822496,
+       2.041015,
+       30
+      ],
+      "attack_erb": [
+       6.416867,
+       -1.167876,
+       30
+      ],
+      "high2_snr": [
+       9.282214,
+       4.288863,
+       19
+      ],
+      "high2_per10": [
+       3.955598,
+       -3.466164,
+       20
+      ],
+      "high4_per10": [
+       3.382969,
+       -1.813347,
+       20
+      ],
+      "high2_matched": [
+       8.703841,
+       1.98876,
+       12
+      ],
+      "high2_per10_snr": [
+       2.85224,
+       -2.036516,
+       12
+      ],
+      "high4_snr": [
+       5.117985,
+       -5.117985,
+       2
+      ],
+      "high4_matched": [
+       5.117985,
+       -5.117985,
+       2
+      ],
+      "high4_per10_snr": [
+       3.600238,
+       -3.600238,
+       2
+      ]
+     }
+    }
+   },
+   "sha256": "10e7dff98e11d26951d3ad7d6ef2ea2aa771db141d4813a0747829cb584e9713",
+   "check": {
+    "Plath": {
+     "all": {
+      "level": [
+       8.215037,
+       8.215037,
+       29
+      ],
+      "onset": [
+       1.50406,
+       0.042423,
+       29
+      ],
+      "high2": [
+       2.654081,
+       -0.829012,
+       29
+      ],
+      "high4": [
+       4.604212,
+       -2.986109,
+       29
+      ],
+      "mid": [
+       2.104804,
+       0.162481,
+       29
+      ],
+      "low_high": [
+       2.641532,
+       -0.501314,
+       29
+      ],
+      "upper": [
+       4.611233,
+       -2.98998,
+       29
+      ],
+      "air": [
+       8.56973,
+       -2.472234,
+       29
+      ],
+      "center": [
+       0.271891,
+       -0.034,
+       29
+      ],
+      "attack2": [
+       2.406105,
+       -0.131458,
+       29
+      ],
+      "attack4": [
+       6.093878,
+       -4.447308,
+       29
+      ],
+      "first2": [
+       2.38876,
+       -1.082577,
+       29
+      ],
+      "first4": [
+       4.806518,
+       -3.272296,
+       29
+      ],
+      "erb": [
+       3.912719,
+       0.457567,
+       29
+      ],
+      "attack_erb": [
+       3.624772,
+       -0.477322,
+       29
+      ],
+      "high2_snr": [
+       2.679226,
+       -0.928263,
+       28
+      ],
+      "high4_snr": [
+       4.59211,
+       -3.269294,
+       28
+      ]
+     },
+     "F": {
+      "level": [
+       8.215037,
+       8.215037,
+       29
+      ],
+      "onset": [
+       1.50406,
+       0.042423,
+       29
+      ],
+      "high2": [
+       2.654081,
+       -0.829012,
+       29
+      ],
+      "high4": [
+       4.604212,
+       -2.986109,
+       29
+      ],
+      "mid": [
+       2.104804,
+       0.162481,
+       29
+      ],
+      "low_high": [
+       2.641532,
+       -0.501314,
+       29
+      ],
+      "upper": [
+       4.611233,
+       -2.98998,
+       29
+      ],
+      "air": [
+       8.56973,
+       -2.472234,
+       29
+      ],
+      "center": [
+       0.271891,
+       -0.034,
+       29
+      ],
+      "attack2": [
+       2.406105,
+       -0.131458,
+       29
+      ],
+      "attack4": [
+       6.093878,
+       -4.447308,
+       29
+      ],
+      "first2": [
+       2.38876,
+       -1.082577,
+       29
+      ],
+      "first4": [
+       4.806518,
+       -3.272296,
+       29
+      ],
+      "erb": [
+       3.912719,
+       0.457567,
+       29
+      ],
+      "attack_erb": [
+       3.624772,
+       -0.477322,
+       29
+      ],
+      "high2_snr": [
+       2.679226,
+       -0.928263,
+       28
+      ],
+      "high4_snr": [
+       4.59211,
+       -3.269294,
+       28
+      ]
+     }
+    },
+    "Iowa": {
+     "all": {
+      "level": [
+       3.539135,
+       0.194954,
+       145
+      ],
+      "onset": [
+       1.929194,
+       0.643249,
+       145
+      ],
+      "high2": [
+       7.699667,
+       6.88723,
+       145
+      ],
+      "high4": [
+       12.314366,
+       7.576546,
+       145
+      ],
+      "mid": [
+       6.161099,
+       2.032939,
+       145
+      ],
+      "low_high": [
+       7.992773,
+       6.999235,
+       145
+      ],
+      "upper": [
+       12.434925,
+       9.347172,
+       145
+      ],
+      "air": [
+       16.34897,
+       -12.097065,
+       145
+      ],
+      "center": [
+       0.282562,
+       0.188824,
+       145
+      ],
+      "attack2": [
+       7.814298,
+       7.67362,
+       145
+      ],
+      "attack4": [
+       11.790011,
+       10.041514,
+       145
+      ],
+      "first2": [
+       8.640985,
+       8.30779,
+       145
+      ],
+      "first4": [
+       13.199983,
+       10.190731,
+       145
+      ],
+      "erb": [
+       5.086676,
+       1.482024,
+       145
+      ],
+      "attack_erb": [
+       5.218793,
+       2.598935,
+       145
+      ],
+      "high2_snr": [
+       7.753474,
+       6.816624,
+       110
+      ],
+      "high4_snr": [
+       13.959625,
+       13.396618,
+       64
+      ]
+     },
+     "P": {
+      "level": [
+       4.202196,
+       -0.433401,
+       49
+      ],
+      "onset": [
+       2.000919,
+       0.425217,
+       49
+      ],
+      "high2": [
+       7.604007,
+       6.355689,
+       49
+      ],
+      "high4": [
+       9.968102,
+       -3.226294,
+       49
+      ],
+      "mid": [
+       9.375473,
+       5.400289,
+       49
+      ],
+      "low_high": [
+       8.615273,
+       7.406072,
+       49
+      ],
+      "upper": [
+       8.912151,
+       0.506911,
+       49
+      ],
+      "air": [
+       28.202222,
+       -28.202222,
+       49
+      ],
+      "center": [
+       0.394712,
+       0.320714,
+       49
+      ],
+      "attack2": [
+       9.492344,
+       9.420008,
+       49
+      ],
+      "attack4": [
+       9.302145,
+       4.307628,
+       49
+      ],
+      "first2": [
+       9.413674,
+       8.984017,
+       49
+      ],
+      "first4": [
+       9.870021,
+       1.511696,
+       49
+      ],
+      "erb": [
+       5.50415,
+       -0.025,
+       49
+      ],
+      "attack_erb": [
+       5.436542,
+       2.905645,
+       49
+      ],
+      "high2_snr": [
+       8.384601,
+       5.29009,
+       15
+      ],
+      "high4_snr": [
+       18.902128,
+       18.902128,
+       1
+      ]
+     },
+     "M": {
+      "level": [
+       3.138372,
+       -0.142734,
+       47
+      ],
+      "onset": [
+       1.949314,
+       0.480971,
+       47
+      ],
+      "high2": [
+       8.283152,
+       7.681803,
+       47
+      ],
+      "high4": [
+       12.666008,
+       12.017802,
+       47
+      ],
+      "mid": [
+       4.553474,
+       0.41341,
+       47
+      ],
+      "low_high": [
+       8.397779,
+       7.220121,
+       47
+      ],
+      "upper": [
+       14.074323,
+       13.525257,
+       47
+      ],
+      "air": [
+       11.533346,
+       -11.484563,
+       47
+      ],
+      "center": [
+       0.186541,
+       0.009022,
+       47
+      ],
+      "attack2": [
+       8.01904,
+       7.799919,
+       47
+      ],
+      "attack4": [
+       14.02365,
+       14.02365,
+       47
+      ],
+      "first2": [
+       9.13399,
+       8.81683,
+       47
+      ],
+      "first4": [
+       15.071413,
+       14.745914,
+       47
+      ],
+      "erb": [
+       4.400204,
+       1.825668,
+       47
+      ],
+      "attack_erb": [
+       5.085572,
+       2.560099,
+       47
+      ],
+      "high2_snr": [
+       8.099257,
+       7.484836,
+       46
+      ],
+      "high4_snr": [
+       12.333586,
+       10.473604,
+       14
+      ]
+     },
+     "F": {
+      "level": [
+       3.260479,
+       1.147214,
+       49
+      ],
+      "onset": [
+       1.83817,
+       1.016935,
+       49
+      ],
+      "high2": [
+       7.235659,
+       6.656629,
+       49
+      ],
+      "high4": [
+       14.323341,
+       14.119407,
+       49
+      ],
+      "mid": [
+       4.488732,
+       0.219016,
+       49
+      ],
+      "low_high": [
+       6.981797,
+       6.380528,
+       49
+      ],
+      "upper": [
+       14.385215,
+       14.179881,
+       49
+      ],
+      "air": [
+       9.114786,
+       3.42059,
+       49
+      ],
+      "center": [
+       0.262513,
+       0.229397,
+       49
+      ],
+      "attack2": [
+       5.939867,
+       5.806087,
+       49
+      ],
+      "attack4": [
+       12.135408,
+       11.955801,
+       49
+      ],
+      "first2": [
+       7.395413,
+       7.1433,
+       49
+      ],
+      "first4": [
+       14.7349,
+       14.50051,
+       49
+      ],
+      "erb": [
+       5.327653,
+       2.659431,
+       49
+      ],
+      "attack_erb": [
+       5.128829,
+       2.329477,
+       49
+      ],
+      "high2_snr": [
+       7.235659,
+       6.656629,
+       49
+      ],
+      "high4_snr": [
+       14.323341,
+       14.119407,
+       49
+      ]
+     },
+     "PM": {
+      "level": [
+       3.173479,
+       0.330524,
+       47
+      ],
+      "onset": [
+       0.950843,
+       0.166122,
+       47
+      ],
+      "high2": [
+       6.6307,
+       1.731796,
+       47
+      ],
+      "high4": [
+       16.132046,
+       15.107625,
+       47
+      ],
+      "mid": [
+       6.082523,
+       -5.771224,
+       47
+      ],
+      "low_high": [
+       7.262251,
+       0.182936,
+       47
+      ],
+      "upper": [
+       14.51578,
+       12.903041,
+       47
+      ],
+      "air": [
+       17.120373,
+       17.120373,
+       47
+      ],
+      "center": [
+       0.288622,
+       -0.23602,
+       47
+      ],
+      "attack2": [
+       5.513029,
+       -1.246947,
+       47
+      ],
+      "attack4": [
+       12.331259,
+       9.967656,
+       47
+      ],
+      "first2": [
+       6.449744,
+       0.315378,
+       47
+      ],
+      "first4": [
+       15.303257,
+       13.250427,
+       47
+      ],
+      "erb": [
+       4.49458,
+       1.60456,
+       47
+      ],
+      "attack_erb": [
+       3.867908,
+       -0.426598,
+       47
+      ],
+      "high2_per10": [
+       5.559479,
+       0.572704,
+       47
+      ],
+      "high4_per10": [
+       12.302284,
+       11.724264,
+       47
+      ],
+      "high2_snr": [
+       6.787627,
+       0.602836,
+       14
+      ],
+      "high2_matched": [
+       6.787627,
+       0.602836,
+       14
+      ],
+      "high2_per10_snr": [
+       5.586133,
+       -1.129157,
+       14
+      ],
+      "high4_snr": [
+       14.906615,
+       14.906615,
+       1
+      ],
+      "high4_matched": [
+       14.906615,
+       14.906615,
+       1
+      ],
+      "high4_per10_snr": [
+       13.888725,
+       13.888725,
+       1
+      ]
+     },
+     "MF": {
+      "level": [
+       2.139353,
+       0.888979,
+       47
+      ],
+      "onset": [
+       0.750014,
+       0.510301,
+       47
+      ],
+      "high2": [
+       3.012488,
+       -0.79337,
+       47
+      ],
+      "high4": [
+       7.62135,
+       2.716804,
+       47
+      ],
+      "mid": [
+       2.893133,
+       0.387063,
+       47
+      ],
+      "low_high": [
+       3.535796,
+       -0.6196,
+       47
+      ],
+      "upper": [
+       7.621381,
+       1.273086,
+       47
+      ],
+      "air": [
+       15.187951,
+       14.933799,
+       47
+      ],
+      "center": [
+       0.246576,
+       0.217998,
+       47
+      ],
+      "attack2": [
+       3.365501,
+       -1.850084,
+       47
+      ],
+      "attack4": [
+       7.71326,
+       -1.489429,
+       47
+      ],
+      "first2": [
+       3.119219,
+       -1.46539,
+       47
+      ],
+      "first4": [
+       8.295342,
+       0.361447,
+       47
+      ],
+      "erb": [
+       3.108446,
+       1.193252,
+       47
+      ],
+      "attack_erb": [
+       3.244333,
+       0.025464,
+       47
+      ],
+      "high2_snr": [
+       2.969671,
+       -0.702312,
+       46
+      ],
+      "high2_matched": [
+       2.969671,
+       -0.702312,
+       46
+      ],
+      "high2_per10": [
+       2.572457,
+       -1.516348,
+       47
+      ],
+      "high2_per10_snr": [
+       2.627126,
+       -1.550566,
+       46
+      ],
+      "high4_per10": [
+       6.373156,
+       0.888242,
+       47
+      ],
+      "high4_snr": [
+       8.508784,
+       1.44117,
+       14
+      ],
+      "high4_matched": [
+       8.508784,
+       1.44117,
+       14
+      ],
+      "high4_per10_snr": [
+       6.60104,
+       -1.296532,
+       14
+      ]
+     },
+     "PF": {
+      "level": [
+       4.334226,
+       1.580615,
+       49
+      ],
+      "onset": [
+       1.324888,
+       0.591718,
+       49
+      ],
+      "high2": [
+       6.193597,
+       0.30094,
+       49
+      ],
+      "high4": [
+       18.547027,
+       17.345702,
+       49
+      ],
+      "mid": [
+       6.193512,
+       -5.181273,
+       49
+      ],
+      "low_high": [
+       6.579816,
+       -1.025544,
+       49
+      ],
+      "upper": [
+       15.326214,
+       13.672971,
+       49
+      ],
+      "air": [
+       31.622813,
+       31.622813,
+       49
+      ],
+      "center": [
+       0.445337,
+       -0.091317,
+       49
+      ],
+      "attack2": [
+       5.925683,
+       -3.613921,
+       49
+      ],
+      "attack4": [
+       12.585704,
+       7.648172,
+       49
+      ],
+      "first2": [
+       6.022277,
+       -1.840717,
+       49
+      ],
+      "first4": [
+       15.577058,
+       12.988814,
+       49
+      ],
+      "erb": [
+       6.063017,
+       2.684431,
+       49
+      ],
+      "attack_erb": [
+       5.258669,
+       -0.576168,
+       49
+      ],
+      "high2_per10": [
+       2.821333,
+       -0.68216,
+       49
+      ],
+      "high4_per10": [
+       7.331529,
+       6.70385,
+       49
+      ],
+      "high2_snr": [
+       7.117132,
+       -1.052051,
+       15
+      ],
+      "high2_matched": [
+       7.117132,
+       -1.052051,
+       15
+      ],
+      "high2_per10_snr": [
+       3.208428,
+       -1.351166,
+       15
+      ],
+      "high4_snr": [
+       16.801128,
+       -16.801128,
+       1
+      ],
+      "high4_matched": [
+       16.801128,
+       -16.801128,
+       1
+      ],
+      "high4_per10_snr": [
+       8.384002,
+       -8.384002,
+       1
+      ]
+     }
+    },
+    "C5": {
+     "all": {
+      "level": [
+       13.599615,
+       -13.599615,
+       24
+      ],
+      "onset": [
+       1.191061,
+       0.401456,
+       24
+      ],
+      "high2": [
+       5.596246,
+       1.622578,
+       24
+      ],
+      "high4": [
+       9.730009,
+       6.778742,
+       24
+      ],
+      "mid": [
+       3.8563,
+       3.548479,
+       24
+      ],
+      "low_high": [
+       5.4753,
+       1.41673,
+       24
+      ],
+      "upper": [
+       9.792137,
+       6.930182,
+       24
+      ],
+      "air": [
+       8.363614,
+       -3.022385,
+       24
+      ],
+      "center": [
+       0.387641,
+       0.285883,
+       24
+      ],
+      "attack2": [
+       6.270358,
+       3.924181,
+       24
+      ],
+      "attack4": [
+       10.329279,
+       6.580813,
+       24
+      ],
+      "first2": [
+       5.932597,
+       2.657402,
+       24
+      ],
+      "first4": [
+       10.990956,
+       7.712909,
+       24
+      ],
+      "erb": [
+       4.36174,
+       0.144743,
+       24
+      ],
+      "attack_erb": [
+       4.386543,
+       0.945747,
+       24
+      ]
+     },
+     "P": {
+      "level": [
+       18.338122,
+       -18.338122,
+       8
+      ],
+      "onset": [
+       1.147881,
+       0.00253,
+       8
+      ],
+      "high2": [
+       5.991628,
+       5.266808,
+       8
+      ],
+      "high4": [
+       11.645761,
+       10.998971,
+       8
+      ],
+      "mid": [
+       4.25897,
+       4.243055,
+       8
+      ],
+      "low_high": [
+       5.692925,
+       4.820554,
+       8
+      ],
+      "upper": [
+       11.814894,
+       11.433458,
+       8
+      ],
+      "air": [
+       8.318909,
+       -6.048821,
+       8
+      ],
+      "center": [
+       0.265408,
+       0.179547,
+       8
+      ],
+      "attack2": [
+       8.221134,
+       7.851436,
+       8
+      ],
+      "attack4": [
+       13.231476,
+       13.231476,
+       8
+      ],
+      "first2": [
+       7.195985,
+       7.195985,
+       8
+      ],
+      "first4": [
+       12.608796,
+       12.608796,
+       8
+      ],
+      "erb": [
+       3.773067,
+       0.416494,
+       8
+      ],
+      "attack_erb": [
+       4.032224,
+       1.767559,
+       8
+      ]
+     },
+     "M": {
+      "level": [
+       14.451431,
+       -14.451431,
+       8
+      ],
+      "onset": [
+       1.164289,
+       0.334284,
+       8
+      ],
+      "high2": [
+       4.520296,
+       -2.716001,
+       8
+      ],
+      "high4": [
+       6.05583,
+       3.095737,
+       8
+      ],
+      "mid": [
+       2.998669,
+       2.091122,
+       8
+      ],
+      "low_high": [
+       4.582875,
+       -2.785453,
+       8
+      ],
+      "upper": [
+       6.061452,
+       3.101028,
+       8
+      ],
+      "air": [
+       5.334459,
+       -1.24225,
+       8
+      ],
+      "center": [
+       0.339998,
+       0.181944,
+       8
+      ],
+      "attack2": [
+       5.068208,
+       0.234858,
+       8
+      ],
+      "attack4": [
+       6.145606,
+       1.989178,
+       8
+      ],
+      "first2": [
+       4.508081,
+       -1.992192,
+       8
+      ],
+      "first4": [
+       7.535829,
+       4.215628,
+       8
+      ],
+      "erb": [
+       3.983723,
+       -0.747654,
+       8
+      ],
+      "attack_erb": [
+       3.749121,
+       0.068809,
+       8
+      ]
+     },
+     "F": {
+      "level": [
+       8.009292,
+       -8.009292,
+       8
+      ],
+      "onset": [
+       1.261014,
+       0.867553,
+       8
+      ],
+      "high2": [
+       6.276815,
+       2.316927,
+       8
+      ],
+      "high4": [
+       11.488436,
+       6.241518,
+       8
+      ],
+      "mid": [
+       4.31126,
+       4.31126,
+       8
+      ],
+      "low_high": [
+       6.1501,
+       2.215087,
+       8
+      ],
+      "upper": [
+       11.500066,
+       6.256059,
+       8
+      ],
+      "air": [
+       11.437474,
+       -1.776084,
+       8
+      ],
+      "center": [
+       0.557517,
+       0.496159,
+       8
+      ],
+      "attack2": [
+       5.521731,
+       3.68625,
+       8
+      ],
+      "attack4": [
+       11.610754,
+       4.521784,
+       8
+      ],
+      "first2": [
+       6.093725,
+       2.768414,
+       8
+      ],
+      "first4": [
+       12.828243,
+       6.314303,
+       8
+      ],
+      "erb": [
+       5.328429,
+       0.765388,
+       8
+      ],
+      "attack_erb": [
+       5.378283,
+       1.000874,
+       8
+      ]
+     },
+     "PM": {
+      "level": [
+       3.886691,
+       3.886691,
+       8
+      ],
+      "onset": [
+       0.605287,
+       0.331754,
+       8
+      ],
+      "high2": [
+       7.982809,
+       -7.982809,
+       8
+      ],
+      "high4": [
+       10.247491,
+       -7.903234,
+       8
+      ],
+      "mid": [
+       2.720232,
+       -2.151933,
+       8
+      ],
+      "low_high": [
+       7.606007,
+       -7.606007,
+       8
+      ],
+      "upper": [
+       10.416586,
+       -8.332429,
+       8
+      ],
+      "air": [
+       5.526356,
+       4.806571,
+       8
+      ],
+      "center": [
+       0.137801,
+       0.002397,
+       8
+      ],
+      "attack2": [
+       7.719663,
+       -7.616579,
+       8
+      ],
+      "attack4": [
+       11.242298,
+       -11.242298,
+       8
+      ],
+      "first2": [
+       9.188177,
+       -9.188177,
+       8
+      ],
+      "first4": [
+       10.439823,
+       -8.393169,
+       8
+      ],
+      "erb": [
+       2.5585,
+       -1.164147,
+       8
+      ],
+      "attack_erb": [
+       3.019945,
+       -1.69875,
+       8
+      ],
+      "high2_per10": [
+       11.871457,
+       -11.871457,
+       8
+      ],
+      "high4_per10": [
+       11.015183,
+       -10.120099,
+       8
+      ]
+     },
+     "MF": {
+      "level": [
+       6.442139,
+       6.442139,
+       8
+      ],
+      "onset": [
+       0.533269,
+       0.533269,
+       8
+      ],
+      "high2": [
+       5.032928,
+       5.032928,
+       8
+      ],
+      "high4": [
+       5.714449,
+       3.145781,
+       8
+      ],
+      "mid": [
+       2.403325,
+       2.220138,
+       8
+      ],
+      "low_high": [
+       5.00054,
+       5.00054,
+       8
+      ],
+      "upper": [
+       5.72263,
+       3.15503,
+       8
+      ],
+      "air": [
+       7.536432,
+       -0.533834,
+       8
+      ],
+      "center": [
+       0.344694,
+       0.314215,
+       8
+      ],
+      "attack2": [
+       3.819124,
+       3.451392,
+       8
+      ],
+      "attack4": [
+       5.692046,
+       2.532606,
+       8
+      ],
+      "first2": [
+       4.760606,
+       4.760606,
+       8
+      ],
+      "first4": [
+       5.432035,
+       2.098675,
+       8
+      ],
+      "erb": [
+       3.138161,
+       1.513042,
+       8
+      ],
+      "attack_erb": [
+       3.446068,
+       0.932065,
+       8
+      ],
+      "high2_per10": [
+       3.607766,
+       -0.455757,
+       2
+      ],
+      "high4_per10": [
+       7.748127,
+       -7.748127,
+       2
+      ]
+     },
+     "PF": {
+      "level": [
+       10.328829,
+       10.328829,
+       8
+      ],
+      "onset": [
+       0.870809,
+       0.865023,
+       8
+      ],
+      "high2": [
+       5.259269,
+       -2.949881,
+       8
+      ],
+      "high4": [
+       10.987862,
+       -4.757453,
+       8
+      ],
+      "mid": [
+       2.680056,
+       0.068206,
+       8
+      ],
+      "low_high": [
+       4.993569,
+       -2.605467,
+       8
+      ],
+      "upper": [
+       10.772164,
+       -5.177399,
+       8
+      ],
+      "air": [
+       11.032749,
+       4.272737,
+       8
+      ],
+      "center": [
+       0.399178,
+       0.316612,
+       8
+      ],
+      "attack2": [
+       4.165187,
+       -4.165187,
+       8
+      ],
+      "attack4": [
+       10.112762,
+       -8.709692,
+       8
+      ],
+      "first2": [
+       5.655762,
+       -4.427572,
+       8
+      ],
+      "first4": [
+       12.184852,
+       -6.294493,
+       8
+      ],
+      "erb": [
+       4.015249,
+       0.348895,
+       8
+      ],
+      "attack_erb": [
+       4.716482,
+       -0.766686,
+       8
+      ],
+      "high2_per10": [
+       8.174469,
+       -8.174469,
+       8
+      ],
+      "high4_per10": [
+       9.053137,
+       -9.053137,
+       8
+      ]
+     }
+    }
+   },
+   "maps": {
+    "NO": {
+     "attack": {
+      "n": 90,
+      "mae": 3.65726,
+      "bias": 1.62328
+     },
+     "high": {
+      "n": 90,
+      "mae": 6.73233,
+      "bias": -3.01049
+     },
+     "off_30": {
+      "n": 90,
+      "mae": 5.74499,
+      "bias": -2.82611
+     },
+     "clear_30": {
+      "n": 72,
+      "mae": 4.9009,
+      "bias": -1.74289
+     },
+     "off_150": {
+      "n": 90,
+      "mae": 7.01778,
+      "bias": -4.35857
+     },
+     "off_320": {
+      "n": 90,
+      "mae": 12.24544,
+      "bias": -11.8122
+     },
+     "off_600": {
+      "n": 90,
+      "mae": 23.27932,
+      "bias": -23.27932
+     },
+     "off_860": {
+      "n": 90,
+      "mae": 30.984,
+      "bias": -30.97643
+     },
+     "spectrum_mae": {
+      "n": 90,
+      "mae": 6.7338,
+      "bias": 6.7338
+     },
+     "envelope_mae": {
+      "n": 90,
+      "mae": 4.1125,
+      "bias": 4.1125
+     },
+     "air_mae": {
+      "n": 90,
+      "mae": 10.26993,
+      "bias": 10.26993
+     },
+     "side_mae": {
+      "n": 90,
+      "mae": 3.99407,
+      "bias": 3.99407
+     },
+     "clear_150": {
+      "n": 44,
+      "mae": 5.27465,
+      "bias": -3.01567
+     },
+     "clear_320": {
+      "n": 28,
+      "mae": 8.15451,
+      "bias": -7.76039
+     },
+     "clear_600": {
+      "n": 9,
+      "mae": 11.01339,
+      "bias": -11.01339
+     },
+     "clear_860": {
+      "n": 5,
+      "mae": 14.96552,
+      "bias": -14.96552
+     }
+    },
+    "RE": {
+     "attack": {
+      "n": 28,
+      "mae": 3.6937,
+      "bias": 2.99496
+     },
+     "high": {
+      "n": 28,
+      "mae": 7.08612,
+      "bias": -1.36043
+     },
+     "off_30": {
+      "n": 28,
+      "mae": 4.71732,
+      "bias": 2.42623
+     },
+     "clear_30": {
+      "n": 28,
+      "mae": 4.71732,
+      "bias": 2.42623
+     },
+     "off_150": {
+      "n": 28,
+      "mae": 5.45274,
+      "bias": 2.61447
+     },
+     "clear_150": {
+      "n": 23,
+      "mae": 5.57552,
+      "bias": 2.28507
+     },
+     "off_320": {
+      "n": 28,
+      "mae": 6.31833,
+      "bias": 1.15323
+     },
+     "clear_320": {
+      "n": 16,
+      "mae": 5.95284,
+      "bias": 2.48553
+     },
+     "off_600": {
+      "n": 28,
+      "mae": 8.69439,
+      "bias": -3.8714
+     },
+     "clear_600": {
+      "n": 12,
+      "mae": 7.80548,
+      "bias": -1.1902
+     },
+     "off_860": {
+      "n": 28,
+      "mae": 12.90237,
+      "bias": -8.59627
+     },
+     "spectrum_mae": {
+      "n": 28,
+      "mae": 5.89906,
+      "bias": 5.89906
+     },
+     "envelope_mae": {
+      "n": 28,
+      "mae": 3.76151,
+      "bias": 3.76151
+     },
+     "air_mae": {
+      "n": 28,
+      "mae": 7.75841,
+      "bias": 7.75841
+     },
+     "side_mae": {
+      "n": 28,
+      "mae": 3.39168,
+      "bias": 3.39168
+     },
+     "rise_mae": {
+      "n": 28,
+      "mae": 7.69542,
+      "bias": 7.69542
+     },
+     "late_rise": {
+      "n": 28,
+      "mae": 3.38687,
+      "bias": 2.76895
+     },
+     "strike_mae": {
+      "n": 28,
+      "mae": 3.6122,
+      "bias": 3.6122
+     },
+     "clear_860": {
+      "n": 8,
+      "mae": 10.48026,
+      "bias": -9.7435
+     }
+    },
+    "ST": {
+     "attack": {
+      "n": 90,
+      "mae": 3.78795,
+      "bias": 1.72223
+     },
+     "high": {
+      "n": 90,
+      "mae": 7.38338,
+      "bias": -2.88333
+     },
+     "off_30": {
+      "n": 90,
+      "mae": 2.63605,
+      "bias": 0.64924
+     },
+     "clear_30": {
+      "n": 80,
+      "mae": 2.26409,
+      "bias": 0.75915
+     },
+     "off_150": {
+      "n": 90,
+      "mae": 5.09259,
+      "bias": 1.47445
+     },
+     "clear_150": {
+      "n": 70,
+      "mae": 4.28987,
+      "bias": 1.34819
+     },
+     "off_320": {
+      "n": 90,
+      "mae": 5.91896,
+      "bias": 0.34381
+     },
+     "clear_320": {
+      "n": 52,
+      "mae": 4.51588,
+      "bias": 0.4803
+     },
+     "off_600": {
+      "n": 90,
+      "mae": 8.23269,
+      "bias": -5.69961
+     },
+     "clear_600": {
+      "n": 29,
+      "mae": 6.36508,
+      "bias": -3.98855
+     },
+     "off_860": {
+      "n": 90,
+      "mae": 13.84314,
+      "bias": -12.41908
+     },
+     "clear_860": {
+      "n": 13,
+      "mae": 10.96115,
+      "bias": -9.50961
+     },
+     "spectrum_mae": {
+      "n": 88,
+      "mae": 6.65372,
+      "bias": 6.65372
+     },
+     "envelope_mae": {
+      "n": 88,
+      "mae": 3.48693,
+      "bias": 3.48693
+     },
+     "air_mae": {
+      "n": 88,
+      "mae": 7.04551,
+      "bias": 7.04551
+     },
+     "side_mae": {
+      "n": 88,
+      "mae": 5.41144,
+      "bias": 5.41144
+     }
+    },
+    "chord": {
+     "attack": {
+      "n": 194,
+      "mae": 3.38232,
+      "bias": 3.00693
+     },
+     "high": {
+      "n": 194,
+      "mae": 4.71344,
+      "bias": -1.32812
+     },
+     "off_30": {
+      "n": 194,
+      "mae": 4.26302,
+      "bias": 3.2316
+     },
+     "clear_30": {
+      "n": 193,
+      "mae": 4.23231,
+      "bias": 3.19555
+     },
+     "off_150": {
+      "n": 194,
+      "mae": 4.37216,
+      "bias": 2.14329
+     },
+     "clear_150": {
+      "n": 179,
+      "mae": 4.04203,
+      "bias": 1.62638
+     },
+     "off_320": {
+      "n": 194,
+      "mae": 4.0619,
+      "bias": -1.00551
+     },
+     "off_600": {
+      "n": 194,
+      "mae": 8.09034,
+      "bias": -7.36117
+     },
+     "off_860": {
+      "n": 194,
+      "mae": 11.3048,
+      "bias": -10.50252
+     },
+     "spectrum_mae": {
+      "n": 194,
+      "mae": 5.15485,
+      "bias": 5.15485
+     },
+     "envelope_mae": {
+      "n": 194,
+      "mae": 3.26731,
+      "bias": 3.26731
+     },
+     "air_mae": {
+      "n": 194,
+      "mae": 7.83738,
+      "bias": 7.83738
+     },
+     "side_mae": {
+      "n": 194,
+      "mae": 3.81514,
+      "bias": 3.81514
+     },
+     "clear_320": {
+      "n": 162,
+      "mae": 4.27891,
+      "bias": -1.47899
+     },
+     "clear_600": {
+      "n": 141,
+      "mae": 8.82661,
+      "bias": -8.2
+     },
+     "clear_860": {
+      "n": 108,
+      "mae": 11.64708,
+      "bias": -10.80887
+     }
+    }
+   }
+  }
+ }
+}
