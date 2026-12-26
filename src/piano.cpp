@@ -35,19 +35,19 @@ float sum(V x) {
     x = _mm_add_ps(x, _mm_movehl_ps(x, x));
     return _mm_cvtss_f32(_mm_add_ss(x, _mm_shuffle_ps(x, x, 1)));
 }
-// A damped rotation driven by a bridge impulse.
+// Four independent rotations, summed in the original scalar order.
 struct Pole {
-    float x{}, v{}, s{}, c{}, weight{};
-    void tune(float f, float loss, float w, float dt) {
+    V x{}, v{}, s{}, c{}, weight{};
+    void tune(int lane, float f, float loss, float w, float dt) {
         float r = std::exp(-loss * dt);
-        c = r * std::cos(2 * pi * f * dt);
-        s = r * std::sin(2 * pi * f * dt);
-        weight = w * dt;
+        c.m128_f32[lane] = r * std::cos(2 * pi * f * dt);
+        s.m128_f32[lane] = r * std::sin(2 * pi * f * dt);
+        weight.m128_f32[lane] = w * dt;
     }
-    float run(float input, float damp = 1) {
-        float p = v + input * weight;
-        v = (c * p - s * x) * damp;
-        x = (s * p + c * x) * damp;
+    V run(float input) {
+        V p = _mm_add_ps(v, _mm_mul_ps(_mm_set1_ps(input), weight));
+        v = _mm_sub_ps(_mm_mul_ps(c, p), _mm_mul_ps(s, x));
+        x = _mm_add_ps(_mm_mul_ps(s, p), _mm_mul_ps(c, x));
         return v;
     }
 };
@@ -333,8 +333,8 @@ struct Piano::Model {
     std::unique_ptr<Strings> strings;
     std::array<std::array<Passive, 2>, 88> sympathetic{};
     std::array<ReceiverDamper, 88> receiver{};
-    std::array<Pole, 36> board{};
-    std::array<Pole, 12> actionModes{};
+    std::array<Pole, 9> board{};
+    std::array<Pole, 3> actionModes{};
     Keybed bed;
     DamperReturn returns;
     std::array<Frame, 8> frame{};
@@ -377,14 +377,15 @@ struct Piano::Model {
         int j = 0;
         for (float f :
              {113.f, 155.f, 197.f, 242.f, 295.f, 374.f, 441.f, 517.f, 629.f, 758.f, 916.f, 1194.f}) {
-            actionModes[j++].tune(f, 42 + .027f * f, 1, dt);
+            actionModes[j / 4].tune(j % 4, f, 42 + .027f * f, 1, dt);
+            ++j;
         }
         constexpr float modes[] = {53,   82,   107,  126,  155,  180,  212,  247,  268,  298,  324,  371,
                                    409,  458,  496,  527,  603,  662,  703,  797,  887,  960,  1030, 1171,
                                    1285, 1437, 1577, 1799, 1970, 2230, 2651, 3057, 3571, 4205, 5320, 6411};
         for (int i = 0; i < 36; ++i) {
             float f = modes[i];
-            board[i].tune(f, 9 + (.098f + .080f * unit((f - 450) / 450)) * f, 9 + .12f * f, dt);
+            board[i / 4].tune(i % 4, f, 9 + (.098f + .080f * unit((f - 450) / 450)) * f, 9 + .12f * f, dt);
         }
         constexpr float frameHz[] = {84,  109, 137,  155,  171,  196,  206,  225,  246,  267, 296,
                                      315, 343, 368,  397,  437,  484,  521,  576,  615,  658, 734,
@@ -414,9 +415,9 @@ struct Piano::Model {
         radiation.reset();
         pickup.reset();
         for (auto &p : board)
-            p.x = p.v = 0;
+            p.x = p.v = _mm_setzero_ps();
         for (auto &p : actionModes)
-            p.x = p.v = 0;
+            p.x = p.v = _mm_setzero_ps();
         for (auto &p : frame)
             p.x = p.v = _mm_setzero_ps();
         bed.reset();
@@ -527,8 +528,11 @@ struct Piano::Model {
             lp += dt * 10000 * (white - lp);
             slow += dt * 1840 * (white - slow);
             float rail = 0;
-            for (auto &p : actionModes)
-                rail += p.run(0);
+            for (auto &p : actionModes) {
+                const V a = p.run(0);
+                for (float y : a.m128_f32)
+                    rail += y;
+            }
             // The pedal train reaches the frame more slowly than a hammer.
             pedalImpulse = std::min(.014f, pedalImpulse + mechanical[i]);
             pedalBody += dt * 325 * (pedalImpulse - pedalBody);
@@ -546,10 +550,13 @@ struct Piano::Model {
             float direct = flexure[1].scatter(flexure[0].scatter(bridge, .57f), -.66f);
             float input = direct + action;
             float body = 0, side = 0;
-            for (int j = 0; j < 36; ++j) {
-                float p = board[j].run(input);
-                body += p;
-                side += j % 2 ? p : -p;
+            for (auto &group : board) {
+                const V a = group.run(input);
+                for (int j = 0; j < 4; ++j) {
+                    const float p = a.m128_f32[j];
+                    body += p;
+                    side += j % 2 ? p : -p;
+                }
             }
             symLevel += dt * 240 * (params.resonance - symLevel);
             returnLevel += dt * 240 * (params.room - returnLevel);
@@ -650,11 +657,9 @@ void Piano::noteOn(int k, int v) {
         // More than 30 time constants of the slowest mode.
         m->impactFrames = int(2.f / m->dt);
     }
-    int i = 0;
-    for (auto &p : m->actionModes) {
+    for (int i = 0; i < 12; ++i) {
         float direction = std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1));
-        p.v += kick * direction * (1 - .79f * highWire);
-        ++i;
+        m->actionModes[i / 4].v.m128_f32[i % 4] += kick * direction * (1 - .79f * highWire);
     }
     float flex = curve(k, {.00013f, .00027f, .00038f, .00047f, .0006f, .00088f, .00138f, .00261f, .00284f}) *
                  std::pow(speed, .8f - .30f * unit((k - 93.f) / 10.f));

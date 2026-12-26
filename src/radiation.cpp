@@ -57,6 +57,7 @@ std::vector<float> resample(const float *ir, size_t frames, int rate, int irRate
 // One complex FFT carries two real signals. Its real and imaginary time
 // channels are bass/treble on input and left/right on output.
 template <size_t N> struct Transform {
+    static_assert(N >= 4 && (N & (N - 1)) == 0);
     std::array<size_t, N> reverse{};
     float wr[N]{}, wi[N]{};
     float re[N]{}, im[N]{};
@@ -80,7 +81,7 @@ template <size_t N> struct Transform {
                 std::swap(i[k], i[j]);
             }
         }
-        for (size_t step = 1; step < N; step *= 2)
+        for (size_t step = 1; step < 4; step *= 2)
             for (size_t base = 0; base < N; base += 2 * step)
                 for (size_t k = 0; k < step; ++k) {
                     const size_t p = base + k, q = p + step;
@@ -90,6 +91,22 @@ template <size_t N> struct Transform {
                     i[q] = i[p] - b;
                     r[p] += a;
                     i[p] += b;
+                }
+        // Four independent butterflies at a time. Keep the same twiddle
+        // factors and operation order as the scalar stages above.
+        for (size_t step = 4; step < N; step *= 2)
+            for (size_t base = 0; base < N; base += 2 * step)
+                for (size_t k = 0; k < step; k += 4) {
+                    const size_t p = base + k, q = p + step;
+                    const __m128 c = _mm_loadu_ps(wr + step + k), s = _mm_loadu_ps(wi + step + k);
+                    const __m128 x = _mm_loadu_ps(r + q), y = _mm_loadu_ps(i + q);
+                    const __m128 a = _mm_sub_ps(_mm_mul_ps(c, x), _mm_mul_ps(s, y));
+                    const __m128 b = _mm_add_ps(_mm_mul_ps(s, x), _mm_mul_ps(c, y));
+                    const __m128 u = _mm_loadu_ps(r + p), v = _mm_loadu_ps(i + p);
+                    _mm_storeu_ps(r + q, _mm_sub_ps(u, a));
+                    _mm_storeu_ps(i + q, _mm_sub_ps(v, b));
+                    _mm_storeu_ps(r + p, _mm_add_ps(u, a));
+                    _mm_storeu_ps(i + p, _mm_add_ps(v, b));
                 }
     }
 };

@@ -196,7 +196,7 @@ struct Axial {
         store(x + i * lanes, u);
         store(v + i * lanes, w);
     }
-    template <bool single> float run() {
+    template <bool single> __forceinline float run() {
         V a = zero(), b = a, d = a, e = a;
         for (int i = 0; i < groups * lanes; i += lanes) {
             V u = load(x + i), w = load(v + i);
@@ -817,7 +817,7 @@ struct Key {
         }
         return force;
     }
-    template <int S, bool impact, bool open = false> float step(float damper, float &load) {
+    template <int S, bool impact, bool open = false> __forceinline float step(float damper, float &load) {
         const float push = impact ? hammer<S>() : 0.f;
         if constexpr (impact)
             load += push * contactGain;
