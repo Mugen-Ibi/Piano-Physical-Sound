@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "experiment": "A08-u0",
+  "engine_lf": "df50c78f9c229e6c4d74aabc1d9122b65a1057d89971d46f5180e561466d1d8d",
+  "basis": {
+    "snapshot": "A0",
+    "grid": "A06",
+    "contact": "A06"
+  },
+  "snapshot": {
+    "probe": "a63abe317fcf7db67efcc6042ffc2a380bc9ea2c61790ac5d6c1140f655f48fe",
+    "cli": "fe3988236296d973e53d99a1fa0c2697288fc0178ecfa1ee515671901bf0623f",
+    "fixture": "d10fae2232fa369707ab80698099c30fddb89d8e161b2e88305d48ffe961c7bc",
+    "captures": 76,
+    "new_calls": 0,
+    "signal_bytes": 38180928,
+    "pairs": 9,
+    "frames": 38141103,
+    "buffer_records": "b850cfb0932c66583c626ca8b2d37c1816f4e5e9bdbb5bc744c01004b2555b88",
+    "example_records": "b5639cdac093cbab295fc67d3c3160bb59bb2509cb8b247aac413983ed08639f"
+  },
+  "grid": {
+    "library": "302a703c1bf86ceb9a02fdde2854b4fa6e5ac4014ca0fe29b7da3c4e9a9b57e9",
+    "version": "0.6.0",
+    "fixture": "241abc57864b25902ec5f280350b2919816aec97ceb39f257e5baac213071a4b",
+    "buffers": 4928,
+    "frames": 68080320,
+    "groups": 56,
+    "sweep_records": "49530809cee5128d5a3cb909c39d0633ab82fc237c4468b6dd2fca5b9ffa0c0e"
+  },
+  "contact": {
+    "events": 91344,
+    "unequal": 0,
+    "positive_force_frames": 3339430,
+    "records": "33e3eb7c3d9fb84be286cd22b32f86f0554d977f2824c3396498ac4af4bb1565",
+    "traces": "f5f15b9b25ea306fd9ff08776cc5f3f252931bbb11ae747b238885efb2856d63"
+  }
+}

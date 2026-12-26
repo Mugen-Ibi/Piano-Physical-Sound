@@ -92,3 +92,23 @@ ctest --test-dir artifacts/linux --output-on-failure
 ## A07　研究用のメモリ経路
 
 [実験方法と結果](research.md)。既存の評価処理と製品の WAV 経路を残し、3系列でメモリ上の合成と共通の台帳を使用。各系列の開発・反復検証の両方で照合した。容量試験の任意ターゲット capacity を benchmarks に追加した。[事前の独立査読](method-review.md)は設計時点を対象にし、本計測の結論とは分ける。
+
+## A05・A08　構造移行、演算の最適化、アプリの分割
+
+| ローカル版 | 差分 | 検証 |
+|---|---|---|
+| e8249c8 | [音源の責務を分離](components.md) | [構造変更の単独試験](../../measurements/architecture/a05.json) |
+| dd45ea7 / b5df9d8 | [記譜、再生制御、アプリの描画](apps.md)を分離 | [操作・描画の検証](../../measurements/architecture/apps.json) |
+| aaebd9c | [R30 の広幅経路](../rd07/widebank.md) | [R30 の対照](../../measurements/architecture/a08-r30.json)と[本体の波形](../../measurements/architecture/a08-main.json)。当初の本体の Windows 20件には後の layout は含まれない |
+| c78b7cd / 5c74228 | [DAZ 下の入力分類](api.md)、末尾ペダルと MIDI 量子化後の上限を修正 | [独立レビュー](independent-structure.md)後に両 OS で対象試験を再実行 |
+| f32ccf6 | 中断点からクリーンなソースを再展開 | [A08-u0](../../measurements/architecture/a08-u0.json) は同じ入力・演算幅で A0、A06 と一致。Windows 23件、Ubuntu 20件で失敗なし |
+
+A08-u0 は 2026-12-26 20:50 UTC に git archive で f32ccf6 を新しいディレクトリに展開した。ソース tar の SHA-256 は 97abfd1a7cc45531842feee0664f19fc7d9ee77463a09d09d764e85163af511a。Win64 の MSVC Release と WSL 上の Ubuntu の GCC Release でビルドした。各 OS のインストール済み SDK に対して外部プロジェクトから C++、C 静的リンク、C 動的リンクの3件と、C コンパイラーのみの動的リンク1件を再実行し合格。実機上の音声供給やレイテンシーは測定していない。
+
+## A09　演奏への拡張
+
+[測定経路と照合](research.md)を実機への注釈に拡張した。記録は c83b30b。比較の前後とも同じ PCD の録音を使い、旧版の holdout を既知の反復用とした。
+
+## A08 追試　Windows の指示キューと操作対象
+
+9fe6d13 の[修正と繰り返し試験](apps.md)後、記録を含む d2ece2d を別の空の作業場所に展開。Windows Release の CTest は追加した host_queue を含む24件に合格し、[A08-u1](../../measurements/architecture/a08-u1.json)で76条件の浮動小数点出力と9曲の WAV・MIDI を再照合した。f32ccf6 と d2ece2d の engine ツリーに差はない。A08-u0 の接触力測定と全鍵試験は新たに実行した数に加えていない。

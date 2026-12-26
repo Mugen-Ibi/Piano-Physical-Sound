@@ -1,0 +1,18 @@
+{
+ "schema": 1,
+ "experiment": "A08-u1",
+ "commit": "d2ece2d076bc53236a181f61b50f7baee65ecc7e",
+ "archive_sha256": "554aa8e7db2acf2fb4ed20cdc39fde9f94d4ec691e1b160638da2d4171374621",
+ "snapshot": {
+  "probe": "d2d52772d385de7dc88131cb36348fe3737696471c915d20e72f1988d56c3759",
+  "cli": "8a05cd79cf6a228f500f70cff3638e47348cfd27c493f93ae021feb7bf8a097c",
+  "fixture": "d10fae2232fa369707ab80698099c30fddb89d8e161b2e88305d48ffe961c7bc",
+  "captures": 76,
+  "new_calls": 0,
+  "signal_bytes": 38180928,
+  "pairs": 9,
+  "frames": 38141103,
+  "buffer_records": "b850cfb0932c66583c626ca8b2d37c1816f4e5e9bdbb5bc744c01004b2555b88",
+  "example_records": "b5639cdac093cbab295fc67d3c3160bb59bb2509cb8b247aac413983ed08639f"
+ }
+}

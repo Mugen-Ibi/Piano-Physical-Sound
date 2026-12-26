@@ -1,5 +1,7 @@
 # 全体構成と保守
 
+[刷新前の監査](architecture/audit.md)・[移行記録](architecture/migration.md)・[内部の状態と伝達](architecture/components.md)・[組み込み用 API](architecture/api.md)・[アプリ](architecture/apps.md)・[研究手順](architecture/research.md)
+
 ## 境界
 
 0.5.0 から、[CUDA による響板設計](plate.md) → [4経路の係数化](../tools/bake_board.py) → [CPU での畳み込み](radiation.md) の順に処理する。最初の2段は楽器を設計し直すときだけ実行する。通常のビルドでは [board.inc](../engine/acoustics/board.inc) をアプリに埋め込む。モデルと音響スレッドを分ける待ち行列は増やさない。
@@ -13,7 +15,7 @@ SMF → MIDI 解析 ──────────────┘
                       └→ オフライン Piano → メーター / WAV
 ~~~
 
-- [piano.h](../engine/include/atelier/piano.h) が音源の境界。単一のインスタンスの所有者は常に 1 スレッドとする。コンストラクターで 88 鍵と残響を用意する。発音時のファイル参照やネットワーク呼び出しはない。浮動小数点、SSE、AVX2、標準数学関数、Win32 の x64 ABI を使用。C++20 で OS の音声バッファと計算配列を直接扱い、生成物にはランタイムを静的リンクした。Rust でも設計可能だが、この構成では Windows SDK の宣言と組み込み SIMD を直接使えて、外部バインディングの更新が不要。安全性はコンテナ、範囲検査、RAII、単一所有、回帰テストで補う。
+- [piano.h](../engine/include/atelier/piano.h) が C++20 の音源境界、[atelier.h](../engine/include/atelier/atelier.h) が C ABI 1 の契約。外部ホストが音声バッファーを供給する。単一インスタンスの所有者は常に1スレッドとし、構築時に88鍵と残響を用意する。音源に Windows SDK、音声デバイス、ファイルやネットワークへの依存はない。組み込みの範囲と単体ビルドの手順は [API 仕様](architecture/api.md) にまとめた。
 - [score.h](../applications/score/score.h) の Score は、拍・声部・記譜情報と、実時間用に並べ替えた Event を分離する。SMF に移すと声部名、元のゲートや意図は復元できないので、マスターは .piano で保管する。[score.md](score.md) を参照。
 - [host.h](../applications/windows/host.h) はイベント駆動の WASAPI ホスト。UI・MIDI・再生操作に別々の固定長キューを用意した。CLI の `play` は楽譜を借用し、破棄前にスレッドを停止する。GUI の `playSnapshot` は再生に渡した版を操作側が保持し、音声側が新たな再生指示の世代番号を通知してから古い版を解放する。音声側での参照カウント操作や楽譜のコピーはない。GUI は再生・保存と楽譜を共有中に編集する場合だけ楽譜を複製し、元のテキストは不変のまま共有する。WAV 書き出し用の Piano は演奏用と分ける。[機器制約と測定法](windows.md)も参照。
 - [render.cpp](../applications/renderer/render.cpp) は WAV と音響分析の共通処理。48 kHz、24 bit、ステレオに固定。イベント位置でブロックを切り、250 ms の終端フェードを含む 4 秒の余韻を確保する。差分乱数で三角分布ディザーを加えて量子化する。単音測定用 tone は指定時間で打ち切り、フェードと離鍵を入れない。実時間は機器のレート、鍵盤操作時刻、シーク直前の残響、ノイズの乱数位相で WAV と差が出る。
@@ -48,11 +50,13 @@ SMF → MIDI 解析 ──────────────┘
 
 ## CPU ごとの処理
 
-[engine/physics/strings.cpp](../engine/physics/strings.cpp) を 4 レーンと 8 レーンの 2 回コンパイルする。Windows の IsProcessorFeaturePresent で AVX2 対応を確認して構築時に一度だけ選ぶ。ダンパー状態は [共通のインターフェース](../engine/physics/strings.h) で共有する。割り当ては楽器の構築時のみ。自由振動時にダンパー損失が厳密にゼロなら、乗数 1 の処理を省く。受動弦は最大 8 モードを 4 レーンずつ並列に更新する。SIMD による加算順序の違いは [両経路の比較試験](../tests/simd.cpp) で検査する。AVX2 非対応の PC ではこの比較試験だけをスキップする。
+[主弦](../engine/physics/strings.cpp)を SSE2 の4レーン、AVX2 の8レーンで別々にコンパイルする。[CPU 判定](../engine/platform/cpu.cpp)は MSVC では CPUID、OSXSAVE と XGETBV を検査し、GCC では組み込みの CPU 機能判定を使う。自動選択は構築時。音源を別のサンプルレートに変更するときも、演算幅を保ちながら新しい状態を確保する。この処理は制御側で行う。
+
+[ダンパー](../engine/physics/strings.h)の状態と演算の順序は両経路で共有する。自由振動でダンパーと打撃由来の損失が厳密にゼロなら乗数1の処理を省ける。[受動弦の広幅実装](../engine/physics/passive.cpp)は2鍵を束ねて処理する。[SIMD 比較](../tests/simd.cpp)では演算幅による加算順序の違いを検査し、AVX2 を使えない CPU ではこの比較をスキップする。
 
 ## 保守時の留意点
 
 1. 音源変更は基準の 48 kHz の単音、複数レートでの全鍵、同一の演奏データ、実機の順で検証する。曲の自然さや人の感じる遅延は別に記録する。
 2. 記譜変更時はバージョン識別と互換性を検討する。テストには未知命令、同音再打鍵、極端なテンポ、ペダル、初稿と改訂版、SMF 0/1 を含める。
 3. GUI とオーディオの境界には無制限キューを足さない。音源の切替・設定変更中も音響スレッドで確保やファイル入出力が発生しないようにする。
-4. GUI を別環境へ移す場合は最初に装置列挙と出力を差し替え、次に MIDI、描画とファイル選択を移植する。DSP 内には MSVC の SSE レーンアクセスがあるので、非 x64 では SIMD 部分とバッファ試験も置き換える。
+4. GUI を別環境へ移す場合は最初に装置列挙と出力を差し替え、次に MIDI、描画とファイル選択を移植する。現行の音源は x86-64 で動作する。別の CPU 系統では SIMD、浮動小数点の処理環境、機能判定、ビルド条件と試験を移植する。
