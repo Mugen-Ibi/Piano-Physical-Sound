@@ -374,11 +374,12 @@ struct Pickup {
     } common, difference;
     float near1{}, near2{};
     float crossover, lowerEdge, upperEdge, offAxis;
+    static float coefficient(int rate, float f) {
+        const float t = std::tan(pi * f / rate);
+        return t / (1 + t);
+    }
     explicit Pickup(int rate) {
-        auto coeff = [rate](float f) {
-            const float t = std::tan(pi * f / rate);
-            return t / (1 + t);
-        };
+        auto coeff = [rate](float f) { return coefficient(rate, f); };
         crossover = coeff(225.f);
         lowerEdge = coeff(530.f);
         upperEdge = coeff(1340.f);
@@ -419,6 +420,20 @@ float limit(float a) {
     float x = std::abs(a);
     return x < .68f ? a : std::copysign(.68f + .31f * (x - .68f) / (.31f + x - .68f), a);
 }
+// The unresolved load projects onto low body modes even for strings
+// with no partial in that band. Remove DC and roll off above the body
+// resonance band. All struck strings drive this shared linear filter.
+struct BridgeLoad {
+    float highpass, lowpass;
+    float bass{}, first{}, second{};
+    explicit BridgeLoad(int rate)
+        : highpass(Pickup::coefficient(rate, 85.f)), lowpass(Pickup::coefficient(rate, 1500.f)) {}
+    void reset() { bass = first = second = 0; }
+    float next(float x) {
+        float y = x - Pickup::lowpass(x, highpass, bass);
+        return Pickup::lowpass(Pickup::lowpass(y, lowpass, first), lowpass, second);
+    }
+};
 } // namespace
 struct Piano::Model {
     std::unique_ptr<Strings> strings;
@@ -436,6 +451,7 @@ struct Piano::Model {
     std::array<Delay, 3> diffuse{};
     std::array<Delay, 4> flexure{};
     Pickup pickup;
+    BridgeLoad load;
     std::array<Delay, 2> rim{};
     float rimLow{};
     Room room;
@@ -452,7 +468,8 @@ struct Piano::Model {
     V landingBand[5];
     explicit Model(int rate)
         : strings(IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) ? makeAVX(rate) : makeSSE(rate)),
-          pickup(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000), dt(1.f / rate) {
+          pickup(rate), load(rate), room(rate), radiation(rate, transfer(), std::size(plateMatrix) / 4, 48000),
+          dt(1.f / rate) {
         for (int k = 21; k <= 108; ++k)
             projection[k - 21].init(k);
         for (int k = firstImpact; k <= 108; ++k)
@@ -538,6 +555,7 @@ struct Piano::Model {
             key.remaining = 0;
         radiation.reset();
         pickup.reset();
+        load.reset();
         for (auto &p : board)
             p.x = p.v = _mm_setzero_ps();
         for (auto &p : actionModes)
@@ -629,6 +647,9 @@ struct Piano::Model {
             onRail[i].set(lift[i]);
             held[i].set(1);
             const float area = unit(mix(opening, 1.f, lift[i]) + excess[i] / (firstUndamped - 21));
+            auto &upper = strings->bridge.upper[i];
+            upper = load.next(upper);
+            strings->bridge.contact[i] += 3.f * upper;
             strings->bridge.contact[i] *= .036f * area;
         }
         // Project bridge motion onto the passive strings without creating
@@ -693,7 +714,8 @@ struct Piano::Model {
             knock *= 1 - 54 * dt;
             float bridge = .5f * (l[i] + r[i]);
             float direct = flexure[1].scatter(flexure[0].scatter(bridge, .57f), -.66f);
-            float input = direct + action;
+            // Project the same short transient onto the body modes.
+            float input = direct + action - .5f * strings->bridge.upper[i];
             float body = 0, side = 0;
             for (auto &group : board) {
                 const V a = group.run(input);

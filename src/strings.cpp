@@ -283,6 +283,7 @@ struct Key {
     std::array<Group, 96 / lanes> g{};
     int count{}, strings{}, midi{};
     float dt{}, mass{}, hardness{}, power{}, dtInvMass{}, pan{}, dampRate{}, treble{}, hysteresis{}, contactGain{};
+    float transferUpper{};
     // Broad, short-lived response near the first transverse mode.
     float ax{}, av{}, ac{}, as{}, attackPickup{}, extraLoss{}, stretchGain{};
     // Inverse duration scale of the blow-dependent loss. Keep its
@@ -372,6 +373,8 @@ struct Key {
         const float upperTreble = transition * (1 - ease((k - 82.f) / 7.f));
         const float shoulderKeys = ease((k - 72.f) / 7.f) * (1 - ease((k - 86.f) / 7.f));
         const float winding = 1 - ease((k - 38.f) / 9.f);
+        // Static support reaction for a unit force at the strike point.
+        float missing = point;
         const float longString = 1 - ease((k - 42.f) / 23.f);
         for (int n = 1; n <= 96; ++n) {
             float fn = partial(f, b, n);
@@ -413,6 +416,12 @@ struct Key {
             cross += .11f * woundRing + .04f * winding * ease((fn - 142.f) / 112.f) *
                                           (1 - ease((fn - 375.f) / 215.f));
             float shape = std::sin(pi * n * point) * std::exp(-.5f * std::pow(pi * width * n, 2.f));
+            // Subtract a band-limited estimate of the resolved reaction.
+            // Adjacent sine modes pull with opposite signs on the support.
+            // Use the same finite felt profile as the contact.
+            const float band = fn / 3200.f;
+            const float reaction = (2.f * shape) / (pi * n * (1 + band * band));
+            missing -= (n & 1) ? reaction : -reaction;
             float proj = shape / (2 * pi * fn * strings);
             // Reduce persistent motion just above the damper break. Use
             // the same fraction for contact compliance and radiation.
@@ -665,6 +674,7 @@ struct Key {
             lane(z.baseHPickup, i) = lane(z.hPickup, i);
             lane(z.baseSide, i) = lane(z.side, i);
         }
+        transferUpper = missing * ease((k - 78.f) / 17.f);
         fullCompliance = compliance;
     }
     float targetTransmission{};
@@ -876,10 +886,11 @@ struct Key {
         }
         return force;
     }
-    template <int S, bool impact, bool open = false> __forceinline float step(float damper, float &load) {
+    template <int S, bool impact, bool open = false> __forceinline float step(float damper, float &load, float &upper) {
         const float push = impact ? hammer<S>() : 0.f;
         if constexpr (impact) {
             load += push * contactGain;
+            upper += push * transferUpper;
             // This extra strain belongs to the impact. A weak bass hammer
             // may still be in flight while the previous note is ringing.
             if (push > 0 && pendingAxial > 0) {
@@ -1019,9 +1030,9 @@ struct Key {
                 pedalLoss = slideLoss = 0;
             float loss = pedalLoss + extraLoss;
             extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;
-            float a = contact ? step<S, true>(loss, field.contact[i])
-                              : (loss == 0 ? step<S, false, true>(0, field.contact[i])
-                                           : step<S, false>(loss, field.contact[i]));
+            float a = contact ? step<S, true>(loss, field.contact[i], field.upper[i])
+                              : (loss == 0 ? step<S, false, true>(0, field.contact[i], field.upper[i])
+                                           : step<S, false>(loss, field.contact[i], field.upper[i]));
             float travel = std::abs(lane(g[0].x[S-1], 0)) + .5f * std::abs(lane(g[0].x[S-1], 1));
             motion += (travel - motion) * (90 * dt);
             l[i] += a * (1 - pan) + across;

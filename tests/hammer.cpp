@@ -19,6 +19,39 @@ void advance(Strings &s, int frames) {
     for (int j = 0; j < frames; j += 64)
         Chunk{}.read(s, std::min(64, frames-j));
 }
+void checkUpperLoad(int rate, bool wide) {
+    auto bank = wide ? piano::physics::makeAVX(rate) : piano::physics::makeSSE(rate);
+    for (int k : {78, 80, 89, 93, 96, 103, 108}) {
+        bank->reset();
+        bank->strike(k - 21, 76, 0, 1);
+        double peak = 0;
+        for (int block = 0; block < 8; ++block) {
+            Chunk{}.read(*bank, 37);
+            for (int i = 0; i < 37; ++i) {
+                const double load = bank->bridge.upper[i];
+                if (!std::isfinite(load) || load < 0 || load > 950. * .05)
+                    throw std::runtime_error("invalid treble support force");
+                // The projection overlaps the conventional contact path at 80.
+                // The ratio is independent of hammer dynamics. The 16 kHz
+                // truncation is common to the three sample rates.
+                if (k == 80) {
+                    // Double precision, fifteen alternating modal terms.
+                    double expected = bank->bridge.contact[i] * 0.00031489634;
+                    if (std::abs(load - expected) > 2.e-7 + .002 * expected)
+                        throw std::runtime_error("treble projection out of range");
+                }
+                peak = std::max(peak, load);
+            }
+        }
+        if ((k == 78) != (peak == 0))
+            throw std::runtime_error("missing or early treble projection");
+        bank->reset();
+        Chunk{}.read(*bank, 64);
+        for (float load : bank->bridge.upper)
+            if (load != 0)
+                throw std::runtime_error("stale treble load");
+    }
+}
 void checkContactRoot(bool wide) {
     auto make = wide ? piano::physics::makeAVX : piano::physics::makeSSE;
     {
@@ -111,6 +144,8 @@ int main() try {
         if (wide && !IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE))
             continue;
         checkContactRoot(wide);
+        for (int rate : {44100, 48000, 96000})
+            checkUpperLoad(rate, wide);
         check(44100, wide, 37, 4831);
         check(48000, wide, 64, 5258);
         check(96000, wide, 29, 10516);
