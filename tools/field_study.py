@@ -59,15 +59,15 @@ def db(p):
     return 10*np.log10(np.maximum(p, 1.e-15))
 
 
-def read(path):
+def read(path, *, seconds=5):
     if path.suffix == '.prefix':
         return acoustics.decode_iowa(path.read_bytes())
     if path.suffix == '.flac':
         import soundfile as sf
-        x, rate = sf.read(path, frames=5*48000)
+        x, rate = sf.read(path, frames=seconds*48000)
         return rate, x
     rate, x = wavfile.read(path, mmap=False)
-    x = x[:5*rate]
+    x = x[:seconds*rate]
     if x.dtype.kind == 'i':
         return rate, x.astype(float) / 2**(8*x.itemsize-1)
     if x.dtype.kind == 'f':
