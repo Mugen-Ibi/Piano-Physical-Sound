@@ -1,0 +1,49 @@
+"""One-step replay from recorded small states, toggling underflow handling only."""
+from build import *
+from probe import Engine
+import ctypes as C,numpy as np
+def run():
+    a,b=source('zero')
+    a+="""
+extern "C" __declspec(dllexport) void coeff(float *out) {
+    piano::physics::Receivers r(48000,1.f/48000);
+    for (int k=0;k<68;++k) {
+        for(int i=0;i<2;++i){
+            const auto &p=r.sympathetic[k][i];
+            _mm_storeu_ps(out+k*24+i*4,p.c);
+            _mm_storeu_ps(out+k*24+i*4+8,p.s);
+            _mm_storeu_ps(out+k*24+i*4+16,_mm_set1_ps(1-r.receiver[k].loss));
+        }
+    }
+}
+"""
+    try:
+        f.write_text(a,newline='\n')
+        build('coefficient')
+    finally:write('base')
+    d=C.CDLL(str(P('coefficient.dll').resolve()))
+    constants=np.zeros((68,24),np.float32)
+    d.coeff(C.c_void_p(constants.ctypes.data))
+    np.save('coeff.npy',constants)
+    c,s,g=np.split(constants,3,axis=1)
+    report=[]
+    for width in (1,2):
+        y=np.load(f'modes-{width}.npz')['data']
+        x,v=np.split(y[:-1],2,axis=2)
+        tx,tv=np.split(y[1:],2,axis=2)
+        def energy(x,v):return x.astype('d')**2+v.astype('d')**2
+        original=energy(x,v)
+        for flush in (False,True):
+            def q(x):
+                if flush:x[np.abs(x)<np.finfo('f').tiny]=0
+                return x
+            with np.errstate(under='ignore'):
+                xx=q(q(q(s*v)+q(c*x))*g)
+                vv=q(q(q(c*v)-q(s*x))*g)
+            error=int(((xx!=tx)|(vv!=tv)).sum())
+            increase=energy(xx,vv)>original
+            row=dict(width=width,flush=flush,steps=int(x.size),prediction_errors=error,positive_steps=int(increase.sum()),courses_increasing=int(increase.any(axis=(0,2)).sum()))
+            print(row,flush=True)
+            report.append(row)
+    P('underflow.json').write_text(json.dumps(report,indent=1))
+if __name__=='__main__':run()

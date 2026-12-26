@@ -1,0 +1,21 @@
+from probe import *
+import summary
+def save():
+    data=summary.rows('stress')
+    spec=json.loads(P('stress.json').read_text())
+    result={}
+    for category in ['max','default']:
+        rows=[u for u in data if u['v']=='base' and u['case'].endswith(category)]
+        worst=max(rows,key=lambda u:u['partition']['peak'])
+        width=worst['width']
+        n,ev,params=spec['inputs'][worst['case']]
+        c=n,ev,{int(k):v for k,v in params.items()}
+        e=Engine('base',48000,width)
+        for part in ('full',worst['part']):
+            y=e.play(c,spec['partitions'][part])
+            row=next(u for u in rows if u['width']==width and u['case']==worst['case'] and u['part']==part)
+            assert row['sha']==sha(y)
+            y.tofile('peak-'+category+'-'+part+'.bin')
+        result[category]=worst
+    P('peak.json').write_text(json.dumps(result,indent=1))
+if __name__=='__main__':save()

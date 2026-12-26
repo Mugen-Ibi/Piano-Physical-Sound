@@ -1,0 +1,75 @@
+from build import *
+import probe as t
+import ctypes as C
+import struct
+heads="""
+namespace tailtest {
+struct Counter {
+    int frames, calls, updates[88], firstSkip[88], firstResume[88], skipped[88], after[88];
+    float maxE[88];
+    void active(int k,int n) {
+        updates[k]+=n;
+        if (firstSkip[k] && !firstResume[k]) firstResume[k]=frames+1;
+        if (frames>=48000 && frames<96000) after[k]+=n;
+    }
+    template<class Bank> void skip(int k,int n,const Bank &bank) {
+        float maxV=0;
+        for(auto &p:bank){
+            float lane[4];
+            _mm_storeu_ps(lane,_mm_add_ps(_mm_mul_ps(p.x,p.x),_mm_mul_ps(p.v,p.v)));
+            for(float e:lane) maxV=std::max(maxV,e);
+        }
+        skipped[k]+=n;
+        if (!firstSkip[k] && (maxV>0 || updates[k]>0)) {
+            firstSkip[k]=frames+1;
+            maxE[k]=maxV;
+        }
+    }
+};
+Counter stats{};
+extern "C" __declspec(dllexport) void tail_counts(Counter *dest) {
+    if(dest) *dest=stats;
+    stats={};
+}
+}
+"""
+def instrument(v):
+    a,b=source(v)
+    loc='            const float location'
+    j=a.index(loc)
+    i=a.rindex('continue;',0,j)
+    a=a[:i]+'{ tailtest::stats.skip(k,n,bank); continue; }'+a[i+len('continue;'):]
+    a=a.replace('namespace piano::physics {',heads+'namespace piano::physics {')
+    a=a.replace(loc,'            tailtest::stats.active(k,n);\n'+loc)
+    a=a.replace('receiveAVX(jobs, pending, bridge, n, sym, symBass);\n    }','receiveAVX(jobs, pending, bridge, n, sym, symBass);\n        ++tailtest::stats.calls;\n        tailtest::stats.frames+=n;\n    }')
+    for p,mod in zip((f,m),(a,b)):p.write_text(mod,newline='\n')
+    build('count-'+v)
+versions=['base','zero','clock','off']
+if __name__=='__main__':
+    if 'build' in sys.argv:
+        try:
+            for v in versions:instrument(v)
+        finally:write('base')
+    with open('count.jsonl','w') as out:
+        for width in (1,2):
+            for v in versions:
+                original=t.Engine(v,48000,width)
+                e=t.Engine('count-'+v,48000,width)
+                for name,c in t.cases(48000):
+                    if name not in ('probe','pedal','pedal_only','repedal','repeat','burst'):continue
+                    for part in ([1048576],[127]):
+                        e.dll.tail_counts(None)
+                        y=e.play(c,part)
+                        out_data=C.create_string_buffer((2+88*6)*4)
+                        e.dll.tail_counts(C.byref(out_data))
+                        frames,calls,*data=struct.unpack('=ii440i88f',out_data.raw)
+                        assert frames==c[0]
+                        assert t.sha(y)==t.sha(original.play(c,part))
+                        rows={}
+                        for k in range(88):
+                            updated,st,res,skipped,after,peak=data[k::88]
+                            assert updated+skipped==frames
+                            rows[k+21]=(updated,st-1,res-1,after,peak)
+                        row=dict(width=width,v=v,case=name,part=part[0],n=frames,calls=calls,updates=sum(r[0] for r in rows.values()),sha=t.sha(y),columns='updated,firstSkippedAfterUse,firstResumed,updatedBlocksStartingInSecond2,firstSkipMaxSquaredNorm',rows=rows)
+                        print(json.dumps(row),file=out,flush=True)
+                        print(width,v,name,part[0],row['updates'],rows[60],flush=True)

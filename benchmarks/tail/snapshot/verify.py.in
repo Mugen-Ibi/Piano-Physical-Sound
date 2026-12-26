@@ -1,0 +1,39 @@
+from pathlib import Path as P
+from collections import Counter
+from hashlib import sha256
+import json,tarfile,subprocess
+import summary
+def sha(p):return sha256(P(p).read_bytes()).hexdigest()
+def audit():
+    with tarfile.open('engine.tar') as tar:
+        items=[x for x in tar if x.isfile()]
+        for x in items:
+            assert tar.extractfile(x).read().replace(b'\r\n',b'\n')==P(x.name).read_bytes().replace(b'\r\n',b'\n'),x.name
+    print('engine files',len(items))
+    for group in ('smoke','matrix','tiny','threshold','single','long','onset','rail','stress','alternate'):
+        if P(group+'.json').exists():
+            src=json.loads(P(group+'.json').read_text())
+            for version,h in src['dll'].items():assert sha(version+'.dll')==h
+        data=summary.rows(group)
+        out={}; dig={}
+        for u in data:
+            key=u.get('suite'),u['hz'],u['width'],u['case'],u['v']
+            if u['part']=='full':
+                assert key not in dig
+                dig[key]=u['sha']
+            assert (dig[key]==u['sha'])==(u['partition']['count']==0)
+            if u['v'] not in ('base','t20','t28','t32'):
+                assert u['partition']['count']==0,u
+            if u['v']=='zero':assert u['continuous']['count']==0
+        print(group,len(data),'unique inputs',len({k[:-1] for k in dig}),dict(Counter(u['v'] for u in data)))
+    for u in summary.rows('smoke'):
+        if u['case']=='probe':assert sha(f"smoke-{u['width']}-{u['v']}-{u['part']}.bin")==u['sha']
+    for category,u in json.loads(P('peak.json').read_text()).items():
+        for p in ('full',u['part']):
+            row=next(r for r in summary.rows('stress') if r['case']==u['case'] and r['width']==u['width'] and r['part']==p and r['v']=='base')
+            assert row['sha']==sha(f'peak-{category}-{p}.bin')
+    for v in ('zero','clock','clock32','clock36','sample32','sample36','off'):
+        subprocess.run(['git','-C','../../..','apply','--check','--ignore-space-change',str(P(v+'.diff').resolve())],check=True)
+    print('baseline and patch verification OK')
+if __name__=='__main__':audit()
+

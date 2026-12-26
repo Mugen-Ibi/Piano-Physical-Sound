@@ -1,0 +1,24 @@
+from probe import *
+def run():
+    spec=json.loads(P('matrix.json').read_text())
+    options=['clock32','clock36']
+    result=[]
+    for v in options:
+        refs={(r['hz'],r['width'],r['case']):r['sha'] for r in map(json.loads,P('matrix.jsonl').read_text().splitlines()) if r['v']=='off' and r['part']=='full'}
+        results=[]
+        engines={}
+        for u in map(json.loads,P('extended-'+v+'.jsonl').read_text().splitlines()):
+            if u['part']!='full':continue
+            hz,width,case=u['hz'],u['width'],u['case']
+            old=refs[hz,width,case]
+            if old==u['sha']:continue
+            if (hz,width) not in engines:engines[hz,width]=[Engine(t,hz,width) for t in ('off',v)]
+            n,ev,params=spec['inputs'][str(hz)][case]
+            c=n,ev,{int(k):v for k,v in params.items()}
+            a,b=[e.play(c,[1048576]) for e in engines[hz,width]]
+            assert sha(a)==old and sha(b)==u['sha']
+            results.append(dict(hz=hz,width=width,case=case,diff=diff(a,b)))
+        print(v,len(results),max(results,key=lambda u:u['diff']['peak'],default={}),flush=True)
+        result.append(dict(v=v,results=results))
+    P('deviation.json').write_text(json.dumps(result,indent=1))
+if __name__=='__main__':run()

@@ -1,0 +1,105 @@
+"""Independent C ABI test. All notes and controls generated solely here."""
+import os,sys
+os.environ['OPENBLAS_NUM_THREADS']='1'
+os.environ['OMP_NUM_THREADS']='1'
+from pathlib import Path as P
+import ctypes as C, numpy as np, hashlib,json,time,random,itertools,functools
+os.chdir(P(__file__).resolve().parent)
+U,V,F=C.c_uint32,C.c_void_p,C.c_float
+class Event(C.Structure): _fields_=[('offset',U),('type',U),('key',U),('value',F)]
+def ok(code):
+    if code:raise ValueError(code)
+class Engine:
+    def __init__(self,version,hz,backend):
+        self.dll=d=C.CDLL(str(P(version+'.dll').resolve()))
+        for fn,args in {'create':[V,V],'destroy':[V],'reset':[V],'process':[V,V,U,V,U],'set_parameter':[V,U,F]}.items():
+            f=getattr(d,'atelier_'+fn)
+            f.argtypes=args
+            if fn=='destroy':f.restype=None
+        self.h=V()
+        ok(d.atelier_create((U*4)(16,1,hz,backend),C.byref(self.h)))
+    def __del__(self): self.dll.atelier_destroy(self.h)
+    def play(self,case,partition):
+        n,events,params=case
+        for i in (1,3,4):ok(self.dll.atelier_set_parameter(self.h,i,params.get(i,1)))
+        ok(self.dll.atelier_reset(self.h))
+        out=np.full(n*2,np.nan,np.float32)
+        at=idx=0
+        func=self.dll.atelier_process
+        ptr=out.ctypes.data
+        for size in itertools.cycle(partition):
+            end=min(at+size,n)
+            start=idx
+            while idx<len(events) and events[idx][0]<end:idx+=1
+            args=(Event*(idx-start))(*(Event(t-at,*rest) for t,*rest in events[start:idx])) if idx>start else None
+            ok(func(self.h,ptr+8*at,end-at,args,idx-start))
+            at=end
+            if at==n: break
+        assert idx==len(events) and np.isfinite(out).all()
+        return out
+def diff(a,b):
+    nz=np.flatnonzero(a.view('u4')!=b.view('u4'))
+    if not len(nz):return dict(count=0,peak=0,rms=0)
+    d=(a[nz].astype('d')-b[nz])
+    i=int(nz[np.argmax(abs(d))])
+    return dict(count=int(nz.size),first=int(nz[0]//2),last=int(nz[-1]//2),peak=float(np.max(abs(d))),rms=float(np.sqrt(np.sum(d*d)/a.size)),peak_i=i,ref=float(a[i]),obs=float(b[i]))
+def sha(x):return hashlib.sha256(x).hexdigest()
+def cases(hz):
+    def case(sec,events,params={}):
+        return round(sec*hz),sorted([(round(t*hz),*e) for t,*e in events],key=lambda e:e[0]),params
+    probe=[(0,1,60,80),(2600/48000,2,60,0)]
+    hot={1:2,3:2,4:2}
+    chord=[(0,1,k,100) for k in (21,36,48,60,64,67,71,76,88,89,100,108)]+[(.09,3,123,0)]
+    yield 'probe',case(1,probe)
+    yield 'muted',case(1,probe,{3:0})
+    yield 'bass',case(4,[(0,1,21,127),(.11,2,21,0)],hot)
+    yield 'treble',case(1,[(0,1,89,127),(.08,2,89,0)])
+    yield 'quiet',case(1,[(0,1,88,1),(.035,2,88,0)])
+    yield 'repeat',case(2.6,[(i*.59+t,*e) for i in range(4) for t,*e in probe],hot)
+    yield 'held',case(5,[(0,1,60,80),(4.2,2,60,0)])
+    yield 'sostenuto',case(2,chord+[(.04,3,66,127),(.81,3,66,0)],hot)
+    yield 'pedal',case(5,[(0,3,64,127)]+chord+[(1.4,3,64,0)],hot)
+    yield 'repedal',case(4,[(0,3,64,127)]+chord+[(.19,3,64,0),(.95,3,64,127),(1.27,3,64,0),(2.21,3,64,127),(2.8,3,64,0)],hot)
+    yield 'edge',case(2,[(0,3,64,15)]+probe+[(.69,3,64,16),(.73,3,64,15),(.81,3,64,101),(.85,3,64,102),(.92,3,64,0)],hot)
+    yield 'burst',case(3,[(0,3,64,127)]+[(0,1,k,127) for k in range(21,109)]+[(.078,3,123,0),(.16,3,64,0)],hot)
+    yield 'pedal_only',case(3,[(0,3,64,127),(0,1,60,80),(.05,2,60,0),(.16,3,64,0)],hot)
+    yield 'panic',case(2,probe+[(.65,3,120,0),(.9,1,62,80),(.98,2,62,0)])
+def run(group):
+    rng=random.Random(81225)
+    splits={'full':[1048576],'127':[127],'64':[64],'63':[63],'8':[8],'7':[7],'1':[1],'512':[512],'mixed':[rng.randint(1,257) for _ in range(501)]}
+    versions=['base','off','zero','clock']
+    names=['full','127','mixed','63','64','512']
+    rates=[44100,48000,88200,96000,44101,95999]
+    wanted=None
+    if group=='smoke':
+        rates=[48000]; names=['full','127','mixed'];wanted=['probe','pedal']
+    elif group=='tiny':
+        rates=[48000]; names=['full','1','7','8','127'];wanted=['probe','repedal','quiet','treble','edge']
+    elif group=='threshold':
+        rates=[48000,96000]; names=['full','127','mixed'];wanted=['probe','repedal','pedal_only','quiet','bass']
+        versions+=['t20','t28','t32']
+    elif group=='matrix':
+        names=['full','127','mixed','63','64','512']
+    else:raise ValueError(group)
+    info={'git':'f32ccf6de9d8c4d16df9b05492e1e71bb0553101','partitions':{k:splits[k] for k in names},'dll':{v:sha(P(v+'.dll').read_bytes()) for v in versions},'inputs':{}}
+    for hz in rates:info['inputs'][hz]={k:c for k,c in cases(hz) if wanted==None or k in wanted}
+    P(group+'.json').write_text(json.dumps(info,indent=1))
+    st=time.perf_counter()
+    with open(group+'.jsonl','w') as file:
+        for hz in rates:
+            for width in (1,2):
+                engines={v:Engine(v,hz,width) for v in versions}
+                for k,c in info['inputs'][hz].items():
+                    refs={}
+                    for v in versions:
+                        for part in names:
+                            buf=engines[v].play(c,splits[part])
+                            if part=='full':refs[v]=buf
+                            row=dict(hz=hz,width=width,case=k,v=v,part=part,n=c[0],sha=sha(buf),partition=diff(refs[v],buf),base=diff(refs['base'],buf))
+                            if 'off' in refs:row['continuous']=diff(refs['off'],buf)
+                            if group=='smoke' and k=='probe':
+                                buf.tofile(f'{group}-{width}-{v}-{part}.bin')
+                                assert sha(engines[v].play(c,splits[part]))==row['sha']
+                            print(json.dumps(row),file=file,flush=True)
+                    print(hz,width,k,round(time.perf_counter()-st,2),flush=True)
+if __name__=='__main__':run(sys.argv[1])

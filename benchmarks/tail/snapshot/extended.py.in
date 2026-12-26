@@ -1,0 +1,36 @@
+"""Compare new candidate hashes with the completed matrix using only synthetic inputs."""
+from probe import *
+from datetime import datetime,timezone
+def extend(version):
+    spec=json.loads(P('matrix.json').read_text())
+    refs={}
+    with open('extended-'+version+'.jsonl','w') as out:
+        for key,inputs in spec['inputs'].items():
+            hz=int(key)
+            for width in (1,2):
+                e=Engine(version,hz,width)
+                for k,c in inputs.items():
+                    if os.getenv('TAIL_UTC_DEADLINE') and datetime.now(timezone.utc).isoformat()>os.environ['TAIL_UTC_DEADLINE']:raise RuntimeError('reserve timing window')
+                    c=c[0],c[1],{int(x):y for x,y in c[2].items()}
+                    for part,pat in spec['partitions'].items():
+                        y=e.play(c,pat)
+                        if part=='full':first=y
+                        u=dict(hz=hz,width=width,case=k,v=version,part=part,n=c[0],sha=sha(y),partition=diff(first,y))
+                        print(json.dumps(u),file=out,flush=True)
+                    print(version,hz,width,k,flush=True)
+def compare(versions):
+    ref={(u['hz'],u['width'],u['case'],u['v']):u['sha'] for u in map(json.loads,P('matrix.jsonl').read_text().splitlines()) if u['part']=='full'}
+    summary={}
+    for version in versions:
+        data=list(map(json.loads,P('extended-'+version+'.jsonl').read_text().splitlines()))
+        obs=[u for u in data if u['part']=='full']
+        res={'dll':sha(P(version+'.dll').read_bytes()),'count':len(data),'inputs':len(obs),'changed':sum(bool(u['partition']['count']) for u in data)}
+        for v in ('base','off','clock'):
+            res['vs_'+v]=[f"{u['hz']}-{u['width']}-{u['case']}" for u in obs if u['sha']!=ref[u['hz'],u['width'],u['case'],v]]
+        print(version,len(data),len(obs),res['changed'],*[len(res['vs_'+v]) for v in ('base','off','clock')])
+        summary[version]=res
+    P('extended-summary.json').write_text(json.dumps(summary,indent=1))
+if __name__=='__main__':
+    if sys.argv[1]=='compare':compare(sys.argv[2:])
+    else:extend(sys.argv[1])
+

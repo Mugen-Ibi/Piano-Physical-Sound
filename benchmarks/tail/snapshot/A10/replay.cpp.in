@@ -1,0 +1,27 @@
+#include <windows.h>
+#include <cstdint>
+#include <algorithm>
+struct Event { unsigned offset, kind, key; float value; };
+struct Sample { std::uint64_t ticks,cycles; unsigned cpu,events; };
+using Process = int (__cdecl *)(void*,float*,unsigned,const Event*,unsigned);
+static_assert(sizeof(Event)==16 && sizeof(Sample)==24);
+extern "C" __declspec(dllexport) int run(Process fn,void* engine,float* out,unsigned size,
+    const Event* ev,const unsigned* offsets,unsigned n,Sample* results, unsigned cpu, bool empty) {
+    HANDLE thread=GetCurrentThread();
+    for(unsigned i=0;i<n;++i) {
+        const auto count=offsets[i+1]-offsets[i];
+        const auto* e=count?ev+offsets[i]:nullptr;
+        auto* buf=out+i*size*2;
+        ULONGLONG a{},b{}; LARGE_INTEGER t{},u{};
+        if(!QueryThreadCycleTime(thread,&a)) return -1;
+        QueryPerformanceCounter(&t);
+        const int status=empty?0:fn(engine,buf,size,e,count);
+        QueryPerformanceCounter(&u);
+        if(!QueryThreadCycleTime(thread,&b)) return -2;
+        if(status) return status;
+        unsigned actual=GetCurrentProcessorNumber();
+        if(actual!=cpu || b<a || u.QuadPart<t.QuadPart)return -3;
+        results[i]={std::uint64_t(u.QuadPart-t.QuadPart),b-a,actual,count};
+    }
+    return 0;
+}

@@ -60,3 +60,7 @@ $py = 'artifacts/research-env/Scripts/python.exe'
 & $py -B benchmarks/capacity/report.py formal artifacts/architecture/capacity/recheck.json
 Get-FileHash measurements/architecture/capacity.json,artifacts/architecture/capacity/recheck.json
 ~~~
+
+## 再集計とイベント位置の追試
+
+[独立した点検](../../benchmarks/phase/review.md)で、保存した全10組の生記録から元の集計をバイト単位で再現した。[A11](../../benchmarks/phase/result.md) では、96 kHz の再打鍵を64フレームの末尾に置くと、そのバッファーだけを調べた超過数はゼロになる。直後の2回は毎回超過した。同一バイナリの繰り返しでも超過数が変動した。[手順と対象版](../../benchmarks/phase/README.md)・[集計](../../benchmarks/phase/a11.json)。受動弦の末尾と分割による波形差は別の [A10](tail.md) で扱った。

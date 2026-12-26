@@ -1,0 +1,21 @@
+from pathlib import Path as P
+import json
+from collections import defaultdict
+def run():
+    refs={(u['v'],u['n'],u['case']):u for u in map(json.loads,P('blocks.jsonl').read_text().splitlines())}
+    rows=list(map(json.loads,P('timing.jsonl').read_text().splitlines()))
+    groups=defaultdict(set)
+    for u in rows:
+        groups[u['hz'],u['width'],u['n'],u['case']].add(u['sha'])
+        ref=refs[u['v'],u['n'],u['case']]
+        assert u['blocks']==ref['instrumented_blocks']
+        if u['hz']==96000:assert ref['sha']==u['sha']
+    assert len(rows)==500 and len(groups)==20
+    assert all(len(d)==1 for d in groups.values())
+    summary=json.loads(P('timing-summary.json').read_text())
+    print('All 500 runs agree within their 20 (rate, width, size, schedule) groups.')
+    for k in groups:
+        hz,width,n,case=k
+        rr={u['v']:u for u in summary if u['hz']==hz and u['n']==n and u['case']==case}
+        print(hz,n,case,'base_us',round(rr['base']['median_us'],1),*(v+' %+.1f%%'%rr[v]['relative_pct'] for v in ['clock','clock32','clock36','sample32']))
+if __name__=='__main__':run()

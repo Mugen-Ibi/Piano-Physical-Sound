@@ -1,0 +1,43 @@
+from probe import *
+def cases_more(group,hz):
+    hot={1:2,3:2,4:2}
+    if group=='long':
+        for name,ev in [('hold',[(0,1,21,127),(13,2,21,0)]),('pedal',[(0,3,64,127),(0,1,60,127),(.07,2,60,0),(13,3,64,0)]),('rest',[(0,3,64,127),(0,1,60,127),(.07,2,60,0),(.16,3,64,0),(17,3,64,127),(17.4,3,64,0)])]:
+            yield name,(20*hz,[(round(t*hz),*e) for t,*e in ev],hot)
+    if group=='single':
+        for k in range(21,109):
+            n=round(hz*(4.2 if k<36 else 2.7 if k<54 else 1.1))
+            yield str(k),(n,[(0,1,k,80),(2600,2,k,0)],{})
+    if group=='onset':
+        rng=random.Random(941)
+        for j in range(18):
+            ev=[(0,3,64,127),(0,1,60,127),(.05,2,60,0),(.11,3,64,0)]
+            at=rng.uniform(.68,1.22)
+            keys=rng.sample(range(21,109),[1,4,12,22,9,6][j%6])
+            ev.extend([(at,3,64,127)]+[(at,1,k,127) for k in keys]+[(at+.065,3,123,0),(at+.092,3,64,0)])
+            yield str(j),(round((at+.38)*hz),[(round(t*hz),*e) for t,*e in ev],hot)
+def run_more(group):
+    hz=48000
+    parts={'full':[1048576],'127':[127]}
+    if group!='single':parts['fragment']=[15,1,256,105,477,17,4,64,8,51,61]
+    versions=['base','off','zero','clock']
+    cases=dict(cases_more(group,hz))
+    meta=dict(hz=hz,dll={v:sha(P(v+'.dll').read_bytes()) for v in versions},inputs=cases,partitions=parts)
+    P(group+'.json').write_text(json.dumps(meta,indent=1))
+    st=time.perf_counter()
+    with open(group+'.jsonl','w') as fp:
+        for width in (1,2):
+            engines={v:Engine(v,hz,width) for v in versions}
+            for name,c in cases.items():
+                refs={}
+                for v in versions:
+                    for part,length in parts.items():
+                        if v=='off' and group=='single' and part!='full':continue
+                        a=engines[v].play(c,length)
+                        if part=='full':refs[v]=a
+                        u=dict(hz=hz,width=width,case=name,v=v,part=part,n=c[0],sha=sha(a),partition=diff(refs[v],a),base=diff(refs['base'],a))
+                        if 'off' in refs:u['continuous']=diff(refs['off'],a)
+                        print(json.dumps(u),file=fp,flush=True)
+                print(width,name,round(time.perf_counter()-st,2),flush=True)
+if __name__=='__main__':
+    for group in sys.argv[1:]:run_more(group)

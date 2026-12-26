@@ -1,0 +1,70 @@
+--- a/engine/physics/receivers.h
++++ b/engine/physics/receivers.h
+@@ -47,7 +47,13 @@
+     }
+     bool silent() const {
+         dsp::Vec4 energy = _mm_add_ps(_mm_mul_ps(x, x), _mm_mul_ps(v, v));
+-        return _mm_movemask_ps(_mm_cmpgt_ps(energy, _mm_set1_ps(1.e-24f))) == 0;
++        return _mm_movemask_ps(_mm_cmpgt_ps(energy, _mm_set1_ps(1.e-36f))) == 0;
++    }
++    bool atRest() const {
++        // A closed damper with zero lift receives no force. Keep advancing
++        // even tiny oscillations so buffer boundaries cannot freeze a tail.
++        const auto zero = _mm_setzero_ps();
++        return _mm_movemask_ps(_mm_and_ps(_mm_cmpeq_ps(x, zero), _mm_cmpeq_ps(v, zero))) == 15;
+     }
+     dsp::Vec4 next(dsp::Vec4 input, dsp::Vec4 damper) {
+         dsp::Vec4 q = _mm_add_ps(v, _mm_mul_ps(input, drive));
+@@ -63,6 +69,7 @@
+     std::array<std::array<Passive, 2>, 88> sympathetic{};
+     std::array<ReceiverDamper, 88> receiver{};
+     BridgeLoad load;
++    int phase{};
+ 
+     Receivers(int rate, float dt) : load(rate) {
+         for (int i = 0; i < 88; ++i) {
+@@ -74,6 +81,7 @@
+     }
+     void reset() {
+         load.reset();
++        phase = 0;
+         for (auto &key : receiver)
+             key.remaining = 0;
+         for (auto &bank : sympathetic)
+@@ -93,6 +101,8 @@
+     // the receivers. Never feed it back to the hammer in this model.
+     void block(BridgeField &bridge, const std::array<Damper, 88> &dampers,
+                const float *lift, int n, bool railActive, bool wide, float *sym, float *symBass) {
++        const bool checkpoint = phase == 0;
++        phase = (phase + n) % BridgeField::frames;
+         int openCourses = 0;
+         float excess[BridgeField::frames]{};
+         for (int k = 0; k < firstUndamped - 21; ++k) {
+@@ -132,8 +142,14 @@
+             bool free = key.raised();
+             auto &bank = sympathetic[k];
+             auto &stop = receiver[k];
+-            if (!free && !railActive && stop.remaining == 0 && bank[0].silent() && bank[1].silent())
+-                continue;
++            if (!free && stop.remaining == 0) {
++                // Check at fixed sample times, using only the current lift.
++                // Clear stopped modes so re-pedalling never revives them.
++                if (checkpoint && lift[0] == 0 && bank[0].silent() && bank[1].silent())
++                    this->stop(k);
++                if (!railActive && bank[0].atRest() && bank[1].atRest())
++                    continue;
++            }
+             const float location = 1 - ease((k - 14.f) / 16.f);
+             const auto *support = free ? &held : &onRail;
+             if (!free && stop.remaining > 0) {
+--- a/engine/piano.cpp
++++ b/engine/piano.cpp
+@@ -160,7 +160,7 @@
+     unsigned csr = _mm_getcsr();
+     _mm_setcsr(csr | 0x8040u); // flush denormals locally
+     while (frames > 0) {
+-        int n = std::min(frames, quantum);
++        int n = std::min(frames, quantum - m->receivers.phase);
+         m->block(out, n);
+         out += n * 2;
+         frames -= n;

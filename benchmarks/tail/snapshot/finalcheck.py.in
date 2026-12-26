@@ -1,0 +1,30 @@
+from pathlib import Path as P
+import json,hashlib
+def read(group):return list(map(json.loads,P(group+'.jsonl').read_text().splitlines()))
+def run():
+    main=read('matrix')
+    refs={(u['hz'],u['width'],u['case']):u for u in main if u['part']=='full' and u['v']=='off'}
+    for v in ('clock32','clock36','sample36'):
+        a=read('extended-'+v)
+        assert len(a)==1008
+        assert all(r['partition']['count']==0 for r in a)
+        changes=sum(u['sha']!=refs[u['hz'],u['width'],u['case']]['sha'] for u in a if u['part']=='full')
+        print(v,len(a),changes)
+    for v in ('clock36','sample36'):
+        a=read('supplement-'+v)
+        assert len(a)==404
+        assert all(r['partition']['count']==0 for r in a)
+        l=read('late')
+        for u in a:
+            if u['suite']=='long':
+                expected=next(r for r in l if r['width']==u['width'] and r['case']==u['case'] and r['v']==v)
+                assert expected['sha']==u['sha']
+        print(v,'supplement',len(a),'partitions',sum(u['part']!='full' for u in a),'off deviations',sum(not u['off_equal'] for u in a))
+    for name in ('matrix','stress','tiny','long','onset','single','threshold','rail'):
+        meta=json.loads(P(name+'.json').read_text())
+        for version,h in meta['dll'].items():
+            assert hashlib.sha256(P(version+'.dll').read_bytes()).hexdigest()==h
+    hashes={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(P('.').iterdir()) if p.is_file() and p.suffix in ('.py','.dll','.diff','.json','.jsonl','.bin','.npz','.npy','.tar') and p.name!='hashes.json'}
+    P('hashes.json').write_text(json.dumps(hashes,indent=1))
+    print('verified',len(hashes),'hashed files')
+if __name__=='__main__':run()

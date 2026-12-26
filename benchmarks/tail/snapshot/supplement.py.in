@@ -1,0 +1,25 @@
+from probe import *
+def run(v):
+    with open('supplement-'+v+'.jsonl','w') as out:
+        for group in ('rail','tiny','stress','long'):
+            meta=json.loads(P(group+'.json').read_text())
+            rows=list(map(json.loads,P(group+'.jsonl').read_text().splitlines()))
+            refs=[r for r in rows if r['v']=='off' and r['part']=='full']
+            engines={width:Engine(v,48000,width) for width in [1,2]}
+            for ref in refs:
+                key=ref['case']
+                if group=='rail':
+                    c=(ref['n'],ref['events'],{1:2,3:2,4:2})
+                    parts={'full':[1048576],'cross':[28500]+[1]*420+[1048576]}
+                else:
+                    inputs=meta['inputs'] if group!='tiny' else meta['inputs']['48000']
+                    n,ev,par=inputs[key]
+                    c=(n,ev,{int(i):val for i,val in par.items()})
+                    parts=meta['partitions']
+                for part,pat in parts.items():
+                    y=engines[ref['width']].play(c,pat)
+                    if part=='full':first=y
+                    u=dict(suite=group,width=ref['width'],case=key,v=v,part=part,n=c[0],sha=sha(y),partition=diff(first,y),off_equal=(sha(y)==ref['sha']))
+                    print(json.dumps(u),file=out,flush=True)
+            print(group,len(refs),flush=True)
+if __name__=='__main__':run(sys.argv[1])

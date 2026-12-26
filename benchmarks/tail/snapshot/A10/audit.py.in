@@ -1,0 +1,78 @@
+"""Independent audit and predeclared A10 comparisons. Standard library only."""
+from pathlib import Path
+import json,statistics as s,collections,csv,math,random,hashlib,datetime
+D=Path(__file__).resolve().parent
+F=D/'formal'
+def read(p):return json.loads(p.read_text(encoding='utf8'))
+def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+L=read(D/'lock.json'); M=read(F/'run.json')
+assert M['mode']=='run' and M['cpu']==2 and M['lock']==L
+for name,h in L['files'].items():assert digest(D.parent/name)==h
+assert L['inputs']==digest(D/'inputs.json')
+specs=read(D/'inputs.json');random.Random(910).shuffle(specs)
+V=['base','clock36','sample36','off']; freq=M['qpc']
+assert len(specs)==160
+def p99(z):return sorted(z)[math.ceil(len(z)*.99)-1]
+def metrics(data,spec):
+    t=[x[0] for x in data]; c=[x[1] for x in data]
+    return dict(count=len(data),deadline_us=spec['n']*1e6/spec['hz'],median_us=s.median(t)*1e6/freq,p99_us=p99(t)*1e6/freq,max_us=max(t)*1e6/freq,miss=sum(x*spec['hz']>freq*spec['n'] for x in t),median_cycles=s.median(c),p99_cycles=p99(c),cycles_per_frame=sum(c)/len(c)/spec['n'])
+with (F/'summary.csv').open(newline='') as f:csvrows={(r['id'],r['v'],r['subset']):r for r in csv.DictReader(f)}
+rows=[];misses=[]; num=0;numrows=0;digests={}
+with (F/'raw.jsonl').open() as file:
+    for i,g in enumerate(specs):
+        runs={v:[] for v in V}; expected=[0]*g['calls']
+        for event in g['ev']:expected[event[0]//g['n']]+=1
+        for r in range(4):
+            for j in L['orders'][(i+r)%4]:
+                u=json.loads(next(file));v=V[j];d=g['id']
+                assert (u['id'],u['v'],u['rep'])==(d,v,r)
+                a=u['times'];assert [x[2] for x in a]==expected and all(x[0]>0 and x[1]>=0 for x in a)
+                assert digests.setdefault((d,v),u['sha'])==u['sha']
+                num+=len(a);runs[v].append(a)
+                for q,(t,cy,events) in enumerate(a):
+                    if t*g['hz']>g['n']*freq:
+                        misses.append(dict(id=d,v=v,rep=r,call=q,events=events,us=t*1e6/freq,cycles=cy))
+        for v in V:
+            data=sum(runs[v],[])
+            for sub,selection in [('all',data),('event',[x for x in data if x[2]]),('plain',[x for x in data if not x[2]])]:
+                if not selection:continue
+                m=metrics(selection,g)
+                rec=csvrows[(d,v,sub)]
+                assert rec['sha']==digests[d,v]
+                for key,val in m.items():assert math.isclose(val,float(rec[key]),rel_tol=1e-10),(key,val,rec)
+                numrows+=1
+        base=metrics(sum(runs['base'],[]),g);base_r=[metrics(z,g) for z in runs['base']]
+        for v in V[1:]:
+            a=metrics(sum(runs[v],[]),g);trial=[metrics(z,g) for z in runs[v]]
+            rec={k:g[k] for k in ('id','case','hz','width','n','phase')};rec['v']=v
+            for field in ('median_us','p99_us','median_cycles','p99_cycles','cycles_per_frame'):
+                rec[field]=round(100*(a[field]/base[field]-1),5)
+                rec['pair_'+field]=round(s.median([100*(x[field]/b[field]-1) for x,b in zip(trial,base_r)]),5)
+            rec.update(base_miss=base['miss'],miss=a['miss'],base_runs=[x['miss'] for x in base_r],runs=[x['miss'] for x in trial],
+                extra_runs=sum(x['miss']>b['miss'] for x,b in zip(trial,base_r)),median_flags=sum(x['median_us']>1.05*b['median_us'] for x,b in zip(trial,base_r)),p99_flags=sum(x['p99_us']>1.1*b['p99_us'] for x,b in zip(trial,base_r)),
+                flag_med=a['median_us']>1.05*base['median_us'],flag_p99=a['p99_us']>1.1*base['p99_us'],same_base=digests[d,v]==digests[d,'base'],same_off=digests[d,v]==digests[d,'off'])
+            rows.append(rec)
+    assert not file.read().strip()
+assert num==1001472 and numrows==len(csvrows)
+def write(path,a):
+    if a:
+        with (F/path).open('w',newline='') as fp:
+            w=csv.DictWriter(fp,fieldnames=list(a[0]));w.writeheader();w.writerows(a)
+write('comparison.csv',rows);write('misses.csv',misses)
+def summary(rr):
+    return dict(n=len(rr),base_misses=sum(x['base_miss'] for x in rr),misses=sum(x['miss'] for x in rr),
+        worse=sum(x['miss']>x['base_miss'] for x in rr),repeated_worse=sum(x['miss']>x['base_miss'] and x['extra_runs']>=2 for x in rr),
+        new=sum(x['miss']>0==x['base_miss'] for x in rr),new_repeat=sum(x['base_miss']==0 and x['extra_runs']>=2 for x in rr),better=sum(x['miss']<x['base_miss'] for x in rr),
+        slow=sum(x['flag_med'] for x in rr),tail=sum(x['flag_p99'] for x in rr),repeat_slow=sum(x['flag_med'] and x['median_flags']>=3 for x in rr),repeat_tail=sum(x['flag_p99'] and x['p99_flags']>=3 for x in rr),
+        changed_base=sum(not x['same_base'] for x in rr),changed_off=sum(not x['same_off'] for x in rr))
+result={}
+for v in V[1:]:
+    a=[x for x in rows if x['v']==v]
+    result[v]=summary(a)
+    result[v]['cases']={k:summary([x for x in a if x['case']==k]) for k in sorted({x['case'] for x in a})}
+for z in ('preflight','formal'):
+    records=read(D/z/'overhead.json');assert len(records)==4096
+    print(z,'overhead median ticks/cycles',[s.median(e) for e in zip(*records)])
+print('audit ok',num,numrows,len(misses))
+(F/'audit.json').write_text(json.dumps(result,indent=1))
+for v in V[1:]:print(v,{k:t for k,t in result[v].items() if k!='cases'})

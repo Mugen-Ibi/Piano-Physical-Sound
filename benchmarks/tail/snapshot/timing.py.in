@@ -1,0 +1,83 @@
+"""Indicative, nonexclusive per-call probe, no device or deadline claim."""
+from probe import *
+from collections import Counter
+from datetime import datetime,timezone
+CLOCKS={'clock','clock32','clock36'}
+def split_sizes(phase,length,offset,clock):
+    sizes=[]
+    for span in [offset,length-offset] if offset else [length]:
+        while span:
+            m=min(span,64-phase if clock else 64)
+            sizes.append(m)
+            phase=(phase+m)%64
+            span-=m
+    return phase,sizes
+def profile(version,eng,hz,width,n,case,rep,calls=128):
+    high=case.startswith('high')
+    head=3 if 'shift' in case else 0
+    warmup=8192+head
+    events=[(0,3,64,127)]+[(0,1,k,100) for k in range(21,109)] if high else []
+    eng.play((warmup,events,{}),[warmup])
+    out=np.empty((calls,n*2),np.float32)
+    event=Event(17,3,67,0)
+    func=eng.dll.atelier_process
+    offsets=[17 if ('event' in case and i%4==0) else 0 for i in range(calls)]
+    args=[(eng.h,out[i].ctypes.data,n,C.byref(event) if off else None,1 if off else 0) for i,off in enumerate(offsets)]
+    now=time.perf_counter_ns
+    times=[0]*calls
+    t=now()
+    for i,arg in enumerate(args):
+        start=now()
+        status=func(*arg)
+        times[i]=now()-start
+        assert status==0
+    total=now()-t
+    assert np.isfinite(out).all()
+    phase=warmup%64
+    blocks=[]
+    for off in offsets:
+        phase,sizes=split_sizes(phase,n,off,version in CLOCKS)
+        blocks.extend(sizes)
+    return dict(v=version,hz=hz,width=width,n=n,case=case,rep=rep,frames=n*calls,callbacks=calls,warmup=warmup,offsets=offsets,sha=sha(out),ns=times,total_ns=total,block_hist=dict(Counter(blocks)),blocks=len(blocks),short=sum(x<8 for x in blocks))
+def bench(reps):
+    versions=['base','clock','clock32','clock36','sample32']
+    cases=['silent-aligned','silent-shift-event','high-aligned','high-shift','high-shift-event']
+    st=time.perf_counter()
+    P('timing.json').write_text(json.dumps({'dll':{v:sha(P(v+'.dll').read_bytes()) for v in versions},'reps':reps,'clock':'perf_counter_ns','info':'Windows nonexclusive preliminary ctypes callback durations. Same process, no hardware IO, no affinity, no priority change.'},indent=2))
+    with open('timing.jsonl','w') as file:
+        for hz,width in [(96000,2),(48000,1)]:
+            engines={v:Engine(v,hz,width) for v in versions}
+            for rep in range(reps):
+                for n in (127,192):
+                    for case in cases:
+                        order=versions[rep%len(versions):]+versions[:rep%len(versions)]
+                        hashes=[]
+                        for v in order:
+                            if os.getenv('TAIL_UTC_DEADLINE') and datetime.now(timezone.utc).isoformat()>os.environ['TAIL_UTC_DEADLINE']:raise RuntimeError('benchmark slot')
+                            u=profile(v,engines[v],hz,width,n,case,rep)
+                            print(json.dumps(u),file=file,flush=True)
+                            hashes.append(u['sha'])
+                        print(hz,width,rep,n,case,round(time.perf_counter()-st,2),len(set(hashes)),flush=True)
+def summarize():
+    data=list(map(json.loads,P('timing.jsonl').read_text().splitlines()))
+    result=[]
+    for hz in (96000,48000):
+        for n in (127,192):
+            for case in ['silent-aligned','silent-shift-event','high-aligned','high-shift','high-shift-event']:
+                rr=[u for u in data if u['hz']==hz and u['n']==n and u['case']==case]
+                if not rr: continue
+                for v in ('base','clock','clock32','clock36','sample32'):
+                    rows=[u for u in rr if u['v']==v]
+                    if not rows:continue
+                    medians=[float(np.median(u['ns']))/1000 for u in rows]
+                    middle=float(np.median(medians))
+                    if v=='base':den=middle
+                    result.append(dict(hz=hz,n=n,case=case,v=v,hashes_in_group=len({u['sha'] for u in rr}),blocks=rows[0]['blocks'],short=rows[0]['short'],median_us=middle,relative_pct=(middle/den-1)*100,runs=medians))
+                    print(hz,n,case,v,rows[0]['blocks'],rows[0]['short'],round(middle,2),round((middle/den-1)*100,1),len(set(u['sha'] for u in rr)))
+    P('timing-summary.json').write_text(json.dumps(result,indent=1))
+if __name__=='__main__':
+    if len(sys.argv)>1:bench(int(sys.argv[1]))
+    summarize()
+
+
+

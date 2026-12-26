@@ -1,0 +1,11 @@
+--- a/engine/physics/receivers.h
++++ b/engine/physics/receivers.h
+@@ -132,7 +132,7 @@
+             bool free = key.raised();
+             auto &bank = sympathetic[k];
+             auto &stop = receiver[k];
+-            if (!free && !railActive && stop.remaining == 0 && bank[0].silent() && bank[1].silent())
++            if (false)
+                 continue;
+             const float location = 1 - ease((k - 14.f) / 16.f);
+             const auto *support = free ? &held : &onRail;

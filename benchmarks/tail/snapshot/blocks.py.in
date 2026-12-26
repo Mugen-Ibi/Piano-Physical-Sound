@@ -1,0 +1,23 @@
+"""Cross-check block count simulation with instrumented engine per supported case."""
+from timing import *
+import struct
+def run():
+    with open('blocks.jsonl','w') as fp:
+        for version in ['base','clock','clock32','clock36','sample32']:
+            e=Engine('count-'+version,96000,2)
+            for n in (127,192):
+                for case in ['silent-aligned','silent-shift-event','high-aligned','high-shift','high-shift-event']:
+                    e.dll.tail_counts(None)
+                    rec=profile(version,e,96000,2,n,case,0)
+                    info=C.create_string_buffer((2+88*6)*4)
+                    e.dll.tail_counts(C.byref(info))
+                    frames,calls,*data=struct.unpack('=ii440i88f',info.raw)
+                    assert frames==rec['warmup']+rec['frames']
+                    calls-=(rec['warmup']+63)//64
+                    assert calls==rec['blocks'],(version,n,case,calls,rec['blocks'])
+                    result={k:rec[k] for k in ['v','hz','width','n','case','sha','block_hist','blocks','short']}
+                    result['instrumented_blocks']=calls
+                    print(json.dumps(result),file=fp,flush=True)
+    print('50 instrumented checks passed')
+if __name__=='__main__':run()
+

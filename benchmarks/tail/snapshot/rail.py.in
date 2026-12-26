@@ -1,0 +1,32 @@
+"""Pedal movement starts just after a stopped receiver, covering all 64 phases."""
+from probe import *
+def opening_delay():
+    f=np.float32
+    x=u=f(0)
+    dt=f(1)/f(48000)
+    w=f(310)
+    for t in range(2000):
+        u+=dt*w*(w*(f(1)-x)-f(2)*u)
+        x+=dt*u
+        if x>f(.12):return t
+def run_rail():
+    delay=opening_delay()
+    versions=['base','off','clock','clock32','sample32']
+    P('rail.json').write_text(json.dumps({'delay':delay,'dll':{v:sha(P(v+'.dll').read_bytes()) for v in versions}}))
+    with open('rail.jsonl','w') as file:
+        for width in (1,2):
+            engines={v:Engine(v,48000,width) for v in versions}
+            for phase in range(64):
+                t=64*448+phase
+                ev=[(0,1,60,80),(2600,2,60,0),(t-delay,3,64,127),(t+1600,3,64,0)]
+                c=(36000,ev,{1:2,3:2,4:2})
+                refs={}
+                for v in versions:
+                    for part,pat in [('full',[1048576]),('cross',[28500]+[1]*420+[1048576])]:
+                        y=engines[v].play(c,pat)
+                        if part=='full':refs[v]=y
+                        u=dict(hz=48000,width=width,case=str(phase),v=v,part=part,n=c[0],events=ev,sha=sha(y),partition=diff(refs[v],y),base=diff(refs['base'],y))
+                        if 'off' in refs:u['continuous']=diff(refs['off'],y)
+                        print(json.dumps(u),file=file,flush=True)
+                if phase%8==7:print(width,phase,flush=True)
+if __name__=='__main__':run_rail()

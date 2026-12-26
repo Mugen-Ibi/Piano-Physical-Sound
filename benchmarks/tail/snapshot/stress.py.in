@@ -1,0 +1,40 @@
+from probe import *
+def stress():
+    hz=48000
+    parts={'full':[1048576],'127':[127],'37':[37],'fragment':[1,15,17,31,63,1,8,257]}
+    options=['base','off','zero','clock','clock32','clock36','sample32']
+    cases={}
+    for size in (8,22,44,68,88):
+        order=list(range(21,109))
+        random.Random(246).shuffle(order)
+        for c in (0,1):
+            if size==22:
+                n,ev,hot=json.loads(P('onset.json').read_text())['inputs']['3']
+            else:
+                start=57229
+                n=start+18240
+                ev=[(0,3,64,127),(0,1,60,127),(2400,2,60,0),(5280,3,64,0),(start,3,64,127)]+[(start,1,k,127) for k in order[:size]]+[(start+3120,3,123,0),(start+4416,3,64,0)]
+            cases[f'{size}-'+('max' if c else 'default')]=(n,ev,{1:2,3:2,4:2} if c else {})
+    P('stress.json').write_text(json.dumps(dict(hz=hz,partitions=parts,inputs=cases,dll={v:sha(P(v+'.dll').read_bytes()) for v in options}),indent=1))
+    with open('stress.jsonl','w') as out:
+        for width in [1,2]:
+            engines={v:Engine(v,hz,width) for v in options}
+            for name,c in cases.items():
+                refs={}
+                for v in options:
+                    for part,pat in parts.items():
+                        if name not in ('22-max','88-max') and v not in ('base','clock','clock36','off') and part not in ('full','127'):continue
+                        y=engines[v].play(c,pat)
+                        if part=='full':refs[v]=y
+                        u=dict(hz=hz,width=width,case=name,v=v,part=part,n=c[0],sha=sha(y),partition=diff(refs[v],y),base=diff(refs['base'],y))
+                        if 'off' in refs:u['continuous']=diff(refs['off'],y)
+                        if v=='base':
+                            if name in ('22-max','88-max'):y.tofile(f'stress-{width}-{name}-{part}.bin')
+                            for bits in (16,24):
+                                scale=2**(bits-1)-1
+                                quant=lambda z:np.rint(np.clip(z.astype('d'),-1,1)*scale)
+                                d=np.abs(quant(refs[v])-quant(y))
+                                u[f'q{bits}']={'count':int((d!=0).sum()),'peak':int(d.max())}
+                            if part=='127':print(width,name,u['partition']['peak'],u['q24'],flush=True)
+                        print(json.dumps(u),file=out,flush=True)
+if __name__=='__main__':stress()

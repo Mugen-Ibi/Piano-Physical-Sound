@@ -1,0 +1,109 @@
+from pathlib import Path as P
+import subprocess as sp, shutil, difflib, hashlib, json, sys, tarfile, os
+os.chdir(P(__file__).resolve().parent)
+def build(v):
+    sp.run(['cmake','--build','build','--target','atelier_engine','--config','Release','--parallel','1'],check=True)
+    target = P(v + '.dll')
+    shutil.copyfile('build/Release/atelier_engine.dll',target)
+    print(v,hashlib.sha256(target.read_bytes()).hexdigest(),flush=True)
+if not P('engine.tar').exists():
+    sp.run(['git','-C','../../..','archive','-o',str(P('engine.tar').resolve()),'f32ccf6','--','engine'],check=True)
+    sp.run(['tar','-xf','engine.tar'],check=True)
+if not P('build/CMakeCache.txt').exists():
+    sp.run(['cmake','-S','engine','-B','build','-A','x64'],check=True)
+f=P('engine/physics/receivers.h')
+m=P('engine/piano.cpp')
+with tarfile.open('engine.tar') as archive:
+    fr,mr = [archive.extractfile(str(p.as_posix())).read().decode().replace('\r\n','\n') for p in (f,m)]
+check='if (!free && !railActive && stop.remaining == 0 && bank[0].silent() && bank[1].silent())'
+old=fr[fr.index('    bool silent()'):fr.index('    dsp::Vec4 next')]
+new="""    bool atRest() const {
+        // A closed damper with zero lift receives no force. Keep advancing
+        // even tiny oscillations so buffer boundaries cannot freeze a tail.
+        const auto zero = _mm_setzero_ps();
+        return _mm_movemask_ps(_mm_and_ps(_mm_cmpeq_ps(x, zero), _mm_cmpeq_ps(v, zero))) == 15;
+    }
+"""
+def source(v):
+    a,b=fr,mr
+    if v=='off':
+        a=a.replace(check,'if (false)')
+    elif v=='zero':
+        a=a.replace(old,new).replace('.silent()', '.atRest()')
+    elif v=='clock':
+        a=a.replace(old,old+new).replace('    BridgeLoad load;', '    BridgeLoad load;\n    int phase{};').replace('        load.reset();','        load.reset();\n        phase = 0;')
+        a=a.replace('        int openCourses', '''        const bool checkpoint = phase == 0;
+        phase = (phase + n) % BridgeField::frames;
+        int openCourses''').replace(check+'\n                continue;', '''if (!free && stop.remaining == 0) {
+                // Check at fixed sample times, using only the current lift.
+                // Clear stopped modes so re-pedalling never revives them.
+                if (checkpoint && lift[0] == 0 && bank[0].silent() && bank[1].silent())
+                    this->stop(k);
+                if (!railActive && bank[0].atRest() && bank[1].atRest())
+                    continue;
+            }''')
+        b=b.replace('std::min(frames, quantum)', 'std::min(frames, quantum - m->receivers.phase)')
+    elif v.startswith('clock') and len(v)>5:
+        a,b=source('clock')
+        a=a.replace('1.e-24f','1.e-'+v[5:]+'f')
+    elif v.startswith('sample'):
+        # For the normal constant closed rail, all modes decay by far less than
+        # 1/2 per 64-frame block (f <= 16 kHz, rate >= 44.1 kHz). Only resolve
+        # the final block around threshold per sample. Check any mixed support
+        # block exactly, including a damper in flight and a re-opening rail.
+        a=a.replace('    bool silent() const {','''    static constexpr float cutoff = 1.e-24f;
+    bool silent(float limit = cutoff) const {''').replace('_mm_set1_ps(1.e-24f)','_mm_set1_ps(limit)')
+        a=a.replace('        ReceiverSupport onRail, held, falling[2];','''        ReceiverSupport onRail, held, falling[2];
+        bool touches = false;''').replace('            onRail.set(i, lift[i]);','''            touches |= lift[i] == 0;
+            onRail.set(i, lift[i]);''')
+        a=a.replace(check+'\n                continue;', '''bool check = !free && touches;
+            if (check && !railActive && stop.remaining == 0) {
+                if (bank[0].silent() && bank[1].silent()) {
+                    this->stop(k);
+                    continue;
+                }
+                // At most 64 closed samples with no drive. Even 60/s loss
+                // at 44.1 kHz retains over half of a mode's amplitude.
+                constexpr float margin = 4 * Passive::cutoff;
+                check = bank[0].silent(margin) && bank[1].silent(margin);
+            }''')
+        a=a.replace('                support = &falling[pending];','''                support = &falling[pending];
+                check &= stop.remaining == 0;''')
+        a=a.replace('            if (wide && n >= 8) {','            if (wide && n >= 8 && !check) {')
+        a=a.replace('            const float position = 2 * location - 1;', '''            // Flush any earlier course before the scalar path to keep
+            // summation order unchanged across the threshold.
+            if (pending) {
+                receiveAVX(jobs, pending, bridge, n, sym, symBass);
+                pending = 0;
+            }
+            const float position = 2 * location - 1;''')
+        a=a.replace('                dsp::Vec4 damp =', '''                if (check && support->height[i] == 0 && bank[0].silent() && bank[1].silent()) {
+                    this->stop(k);
+                    continue;
+                }
+                dsp::Vec4 damp =''')
+        a=a.replace('1.e-24f','1.e-'+v[6:]+'f')
+
+    elif v.startswith('t'):
+        a=a.replace('1.e-24f', '1.e-'+v[1:]+'f')
+    elif v=='base':
+        pass
+    else:
+        raise ValueError(v)
+    return a,b
+def write(v):
+    diff=''
+    for p,orig,mod in zip((f,m),(fr,mr),source(v)):
+        name=p.as_posix()
+        diff+=''.join(difflib.unified_diff(orig.splitlines(True),mod.splitlines(True),'a/'+name,'b/'+name))
+        if p.read_text()!=mod: p.write_text(mod,newline='\n')
+    if diff: P(v+'.diff').write_text(diff,newline='\n')
+if __name__=='__main__':
+    try:
+        for v in sys.argv[1:] or ['base','off','zero','clock','t20','t28','t32']:
+            write(v)
+            build(v)
+    finally:
+        write('base')
+
+

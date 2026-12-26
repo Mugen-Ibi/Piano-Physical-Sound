@@ -1,0 +1,50 @@
+"""Reconstruct exactly from a pinned archive and the saved unified diffs. Never edits the evidence."""
+import subprocess as sp, pathlib,tarfile,sys,shutil,hashlib,json,re
+P=pathlib.Path
+tail=P(__file__).resolve().parent.parent; root=tail.parents[2]
+pin='f32ccf6de9d8c4d16df9b05492e1e71bb0553101'
+dst=tail/'A10'/('rebuild-'+sys.argv[1])
+assert dst.resolve().parent==(tail/'A10').resolve() and not dst.exists()
+dst.mkdir()
+archive=dst/'engine.tar'
+sp.run(['git','-C',str(root),'archive','-o',str(archive),pin,'engine'],check=True)
+def files(src):
+    with tarfile.open(src) as t:
+        return {entry.name:t.extractfile(entry).read().replace(b'\r\n',b'\n') for entry in t if entry.isfile()}
+base=files(archive)
+assert len(base)==42 and base==files(tail/'engine.tar')
+def patched(v):
+    result=base.copy()
+    if v=='base':return result
+    patch=(tail/(v+'.diff')).read_text().splitlines(True)
+    while patch:
+        assert patch[0].startswith('--- a/')
+        name=patch.pop(0).strip()[6:]
+        assert patch.pop(0).strip()=='+++ b/'+name
+        assert name in ('engine/physics/receivers.h','engine/piano.cpp')
+        old=base[name].decode().splitlines(True);new=[];pos=0
+        while patch and patch[0].startswith('@@ '):
+            header=patch.pop(0)
+            at,n,to,m=map(int,re.match(r'@@ -(\d+),(\d+) \+(\d+),(\d+) @@',header).groups())
+            new+=old[pos:at-1];pos=at-1
+            assert len(new)==to-1
+            while patch and not patch[0].startswith(('@@ ','--- a/')):
+                line=patch.pop(0)
+                assert line[0] in ' +-'
+                if line[0]!='+':
+                    assert old[pos]==line[1:];pos+=1
+                if line[0]!='-':new.append(line[1:])
+            assert pos==at-1+n and len(new)==to-1+m
+        result[name]=''.join(new+old[pos:]).encode()
+    return result
+for v in ('base','clock36','sample36','off'):
+    sources=patched(v)
+    for path,content in sources.items():
+        target=dst/path; target.parent.mkdir(exist_ok=True,parents=True)
+        if not target.exists() or target.read_bytes()!=content:target.write_bytes(content)
+    (dst/(v+'-source.json')).write_text(json.dumps({k:hashlib.sha256(b).hexdigest() for k,b in sources.items()},indent=1))
+    if '--sources-only' in sys.argv:continue
+    if v=='base':sp.run(['cmake','-S','engine','-B','build','-A','x64'],cwd=dst,check=True)
+    sp.run(['cmake','--build','build','--config','Release','--parallel','1','--target','atelier_engine'],cwd=dst,check=True)
+    shutil.copyfile(dst/'build/Release/atelier_engine.dll',dst/(v+'.dll'))
+print('Restored',dst)

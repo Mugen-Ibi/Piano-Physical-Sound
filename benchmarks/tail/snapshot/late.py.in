@@ -1,0 +1,19 @@
+from probe import *
+def late():
+    inputs=json.loads(P('long.json').read_text())['inputs']
+    options=['off','clock','clock32','clock36','sample36']
+    with open('late.jsonl','w') as out:
+        for width in (1,2):
+            engines={v:Engine(v,48000,width) for v in options}
+            for name,(n,ev,par) in inputs.items():
+                c=n,ev,{int(k):v for k,v in par.items()}
+                for v in options:
+                    y=engines[v].play(c,[1048576])
+                    if v=='off':ref=y
+                    diffv=diff(ref,y)
+                    if diffv['count']:
+                        late_range=ref[2*diffv['first']:]
+                        diffv['reference_max_from_first']=float(np.max(abs(late_range)))
+                    print(json.dumps(dict(width=width,case=name,v=v,sha=sha(y),delta=diffv)),file=out,flush=True)
+                    print(width,name,v,diffv.get('first'),diffv['count'],diffv['peak'],flush=True)
+if __name__=='__main__':late()

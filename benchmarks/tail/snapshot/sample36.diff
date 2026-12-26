@@ -1,0 +1,74 @@
+--- a/engine/physics/receivers.h
++++ b/engine/physics/receivers.h
+@@ -45,9 +45,10 @@
+                                  * (1 + .27f * std::exp(-.5f * std::pow(peak, 2.f))));
+         }
+     }
+-    bool silent() const {
++    static constexpr float cutoff = 1.e-36f;
++    bool silent(float limit = cutoff) const {
+         dsp::Vec4 energy = _mm_add_ps(_mm_mul_ps(x, x), _mm_mul_ps(v, v));
+-        return _mm_movemask_ps(_mm_cmpgt_ps(energy, _mm_set1_ps(1.e-24f))) == 0;
++        return _mm_movemask_ps(_mm_cmpgt_ps(energy, _mm_set1_ps(limit))) == 0;
+     }
+     dsp::Vec4 next(dsp::Vec4 input, dsp::Vec4 damper) {
+         dsp::Vec4 q = _mm_add_ps(v, _mm_mul_ps(input, drive));
+@@ -111,7 +112,9 @@
+         // dampers lifted. An isolated held key retains pitch selectivity.
+         const float opening = openCourses / float(firstUndamped - 21);
+         ReceiverSupport onRail, held, falling[2];
++        bool touches = false;
+         for (int i = 0; i < n; ++i) {
++            touches |= lift[i] == 0;
+             onRail.set(i, lift[i]);
+             held.set(i, 1);
+             const float area = unit(mix(opening, 1.f, lift[i]) + excess[i] / (firstUndamped - 21));
+@@ -132,16 +135,26 @@
+             bool free = key.raised();
+             auto &bank = sympathetic[k];
+             auto &stop = receiver[k];
+-            if (!free && !railActive && stop.remaining == 0 && bank[0].silent() && bank[1].silent())
+-                continue;
++            bool check = !free && touches;
++            if (check && !railActive && stop.remaining == 0) {
++                if (bank[0].silent() && bank[1].silent()) {
++                    this->stop(k);
++                    continue;
++                }
++                // At most 64 closed samples with no drive. Even 60/s loss
++                // at 44.1 kHz retains over half of a mode's amplitude.
++                constexpr float margin = 4 * Passive::cutoff;
++                check = bank[0].silent(margin) && bank[1].silent(margin);
++            }
+             const float location = 1 - ease((k - 14.f) / 16.f);
+             const auto *support = free ? &held : &onRail;
+             if (!free && stop.remaining > 0) {
+                 for (int i = 0; i < n; ++i)
+                     falling[pending].set(i, std::max(lift[i], damperHeight(stop.remaining, stop.step, false)));
+                 support = &falling[pending];
++                check &= stop.remaining == 0;
+             }
+-            if (wide && n >= 8) {
++            if (wide && n >= 8 && !check) {
+                 jobs[pending++] = {&bank[0], &bank[1], support, bridge.local[k].data(), location, stop.loss};
+                 if (pending == 2) {
+                     receiveAVX(jobs, pending, bridge, n, sym, symBass);
+@@ -149,8 +162,18 @@
+                 }
+                 continue;
+             }
++            // Flush any earlier course before the scalar path to keep
++            // summation order unchanged across the threshold.
++            if (pending) {
++                receiveAVX(jobs, pending, bridge, n, sym, symBass);
++                pending = 0;
++            }
+             const float position = 2 * location - 1;
+             for (int i = 0; i < n; ++i) {
++                if (check && support->height[i] == 0 && bank[0].silent() && bank[1].silent()) {
++                    this->stop(k);
++                    continue;
++                }
+                 dsp::Vec4 damp = _mm_set1_ps(1 - stop.loss * support->pressure[i]);
+                 const float own = bridge.local[k][i];
+                 const float remote = bridge.common[i] - own;

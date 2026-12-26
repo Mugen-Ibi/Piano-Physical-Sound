@@ -1,0 +1,24 @@
+"""Late release with silent gaps spanning FTZ threshold. Reads instrumented counters."""
+import probe as t
+from count import *
+import json
+def main():
+    hz=48000
+    c=dict(t.cases(hz))['pedal_only']
+    c=(hz*20,c[1],c[2])
+    with open('idle-extra.jsonl' if len(sys.argv)>1 else 'idle.jsonl','w') as out:
+        for width in [1,2]:
+            for version in sys.argv[1:] or ['base','off','zero','clock']:
+                e=t.Engine('count-'+version,hz,width)
+                e.dll.tail_counts(None)
+                y=e.play(c,[1048576])
+                out_data=C.create_string_buffer((2+88*6)*4)
+                e.dll.tail_counts(C.byref(out_data))
+                frames,calls,*data=struct.unpack('=ii440i88f',out_data.raw)
+                first={k+21:data[88+k]-1 for k in range(68)}
+                active={s:sum(t<0 or t>s*hz for t in first.values()) for s in (1,2,3,4,5,6,10,15,19)}
+                row=dict(width=width,v=version,sha=t.sha(y),n=frames,events=c[1],params=c[2],calls=calls,updated=sum(data[:88]),first_rest=first,closed_courses_processing=active)
+                print(json.dumps(row),file=out,flush=True)
+                print(width,version,active,flush=True)
+if __name__=='__main__':main()
+

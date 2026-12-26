@@ -1,0 +1,32 @@
+from pathlib import Path as P
+import json,math,sys,collections
+def rows(path):
+    return [json.loads(s) for s in P(path+'.jsonl').read_text().splitlines() if s.rstrip().endswith('}')]
+def summarize(group):
+    r=rows(group)
+    def analyze(rows,field):
+        rows=[u for u in rows if field in u]
+        if not rows:return {}
+        worst=max(rows,key=lambda u:u[field]['peak'])
+        most=max(rows,key=lambda u:u[field]['count'])
+        return {'tested':len(rows),'changed':sum(bool(u[field]['count']) for u in rows),'frames':sum(u['n'] for u in rows),'peak':worst[field]['peak'],'worst':{k:worst[k] for k in ('hz','width','case','part',field)},'most':{k:most[k] for k in ('hz','width','case','part',field)}}
+    result={}
+    for v in sorted({u['v'] for u in r}):
+        rr=[u for u in r if u['v']==v]
+        part=[u for u in rr if u['part']!='full']
+        entry={'partition':analyze(part,'partition'),'full_vs_base':analyze([u for u in rr if u['part']=='full'],'base'),'vs_continuous':analyze(rr,'continuous')}
+        if v=='base':
+            for dim in ('hz','width','case','part'):
+                entry[dim]={key:analyze([u for u in part if u[dim]==key],'partition') for key in sorted({u[dim] for u in part})}
+        result[v]=entry
+    return result
+if __name__=='__main__':
+    for group in sys.argv[1:] or ['smoke','tiny','threshold','matrix']:
+        d=summarize(group)
+        P(group+'-summary.json').write_text(json.dumps(d,indent=2))
+        for v,e in d.items():
+            u=e['partition']
+            if not u: continue
+            w=u['worst']
+            print(group,v,u['changed'],u['tested'],'max',u['peak'],w['hz'],w['width'],w['case'],w['part'],'vsBase',e['full_vs_base']['changed'],e['full_vs_base']['peak'],'vsOff',e['vs_continuous'].get('changed','-'),e['vs_continuous'].get('peak','-'))
+

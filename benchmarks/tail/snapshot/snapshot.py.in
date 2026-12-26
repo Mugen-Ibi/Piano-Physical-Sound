@@ -1,0 +1,58 @@
+from build import *
+from probe import Engine, cases, sha
+import ctypes as C, numpy as np
+def make():
+    a,b=source('zero')
+    a=a.replace('namespace piano::physics {','''namespace tail_state {
+float latest[88][16];
+extern "C" __declspec(dllexport) void read_modes(float *dest) {
+    for(int k=0;k<88;++k) for(int i=0;i<16;++i) dest[16*k+i]=latest[k][i];
+}
+}
+namespace piano::physics {''')
+    s='receiveAVX(jobs, pending, bridge, n, sym, symBass);\n    }'
+    a=a.replace(s,'''receiveAVX(jobs, pending, bridge, n, sym, symBass);
+        for(int k=0;k<88;++k) {
+            for(int half=0;half<2;++half) {
+                const auto &p = sympathetic[k][half];
+                _mm_storeu_ps(tail_state::latest[k]+half*4,p.x);
+                _mm_storeu_ps(tail_state::latest[k]+half*4+8,p.v);
+            }
+        }
+    }''')
+    try:
+        f.write_text(a,newline='\n')
+        build('snapshot')
+    finally:
+        write('base')
+def trace():
+    hz=48000
+    c=dict(cases(hz))['pedal_only']
+    c=20*hz,c[1],c[2]
+    res=[]
+    for width in (1,2):
+        e=Engine('snapshot',hz,width)
+        initial=sha(e.play(c,[1048576]))
+        assert initial==next(d['sha'] for d in map(json.loads,P('idle.jsonl').read_text().splitlines()) if d['width']==width and d['v']=='zero')
+        y=np.empty((8193,88,16),np.float32)
+        z=np.empty(2,np.float32)
+        e.dll.read_modes(C.c_void_p(y.ctypes.data))
+        for i in range(1,len(y)):
+            assert e.dll.atelier_process(e.h,z.ctypes.data,1,None,0)==0
+            e.dll.read_modes(C.c_void_p(y[i].ctypes.data))
+        np.savez_compressed(f'modes-{width}.npz',data=y[:,:68])
+        for k in range(68):
+            a=y[:,k,:].astype('d')
+            r2=a[:,:8]**2+a[:,8:]**2
+            j=np.argmax(r2[0])
+            pair=a[:,[j,j+8]]
+            same=np.flatnonzero((pair[1:]==pair[0]).all(axis=1))
+            step=float(np.max(np.diff(r2[:,j])))
+            d=dict(width=width,key=k+21,nonzero=int((r2[0]>0).sum()),peak=float(abs(a).max()),lane=int(j),rmin=float(np.sqrt(r2[:,j].min())),rmax=float(np.sqrt(r2[:,j].max())),largestIncrease=step,period=int(same[0]+1) if len(same) else None)
+            res.append(d)
+        x=[u for u in res if u['width']==width and u['nonzero']]
+        print(width,len(x),sum(u['largestIncrease']>0 for u in x),max(u['peak'] for u in x),sum(bool(u['period']) for u in x),flush=True)
+    P('snapshot.json').write_text(json.dumps(res,indent=1))
+if __name__=='__main__':
+    make()
+    trace()

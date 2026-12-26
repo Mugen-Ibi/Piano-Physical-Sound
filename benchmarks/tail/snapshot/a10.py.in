@@ -1,0 +1,172 @@
+"""A10. No timing unless run is explicitly requested. Invoke from tail."""
+from probe import *
+import argparse, math, platform, subprocess, csv, collections, datetime
+ROOT=P.cwd()
+D=ROOT/'A10'
+VARS=['base','clock36','sample36','off']
+GIT='f32ccf6de9d8c4d16df9b05492e1e71bb0553101'
+NATIVE=D/'native/Release/a10.dll'
+ORDERS=[[0,1,3,2],[1,2,0,3],[2,3,1,0],[3,0,2,1]]
+CASES=['idle','open','sparse','burst','repeat','half','fall','after','idle_cc','open_cc']
+def setup(hz,width,n,phase,name):
+    warm=8192+phase
+    calls=256
+    before=[]; ev=[]
+    def on(k,t=0):return (t,1,k,100)
+    def cc(v,t=0):return (t,3,64,v)
+    if name in ('open','open_cc'):before=[cc(127)]+[on(k) for k in range(21,109)]
+    if name=='sparse':
+        calls=math.ceil(2*hz/n)
+        for i,k in enumerate((60,35,86)):
+            t=17+round(hz*i*.68);ev.extend([on(k,t),(t+round(.054*hz),2,k,0)])
+    if name in ('burst','repeat'):
+        if name=='repeat':before=[cc(127)]+[on(k) for k in range(21,109)]
+        for i in range(0,calls,16):
+            t=i*n+17
+            if name=='burst':ev.append((t,3,120,0))
+            ev.extend(on(k,t) for k in range(21,109))
+    if name in ('half','fall'):
+        before=[cc(127 if name=='half' else 0)]+[on(k) for k in range(21,89)]
+        ev=[(17,3,123,0)]
+        if name=='half':ev.extend([cc(64,17),cc(0,128*n+17)])
+        calls=math.ceil(1.25*hz/n)
+    if name=='after':
+        warm=(7*hz//64)*64+phase
+        before=[cc(127),on(60),(round(hz*.05),2,60,0),cc(0,round(hz*.16))]
+    if name in ('idle_cc','open_cc'):
+        ev.extend((i*n+17,3,67,0) for i in range(0,calls,4))
+    ev.sort(key=lambda a:a[0])
+    return dict(id=f'{hz}-{width}-{n}-{phase}-{name}',hz=hz,width=width,n=n,phase=phase,case=name,warm=warm,before=before,ev=ev,calls=calls)
+def cases_all():
+    for cfg in itertools.product((48000,96000),(1,2),(127,192),(0,3),CASES):
+        yield setup(*cfg)
+def checked():
+    groups=list(cases_all()); assert len({g['id'] for g in groups})==160
+    for g in groups:
+        assert g['warm']%64==g['phase']
+        for events,limit in [(g['before'],g['warm']),(g['ev'],g['calls']*g['n'])]:
+            assert all(0<=x[0]<limit for x in events)
+            assert [x[0] for x in events]==sorted(x[0] for x in events)
+    assert sorted((a,b) for order in ORDERS for a,b in zip(order,order[1:]))==[(a,b) for a in range(4) for b in range(4) if a!=b]
+    return groups
+def encode(g):
+    offsets=[]; vals=[]; j=0
+    for i in range(g['calls']):
+        offsets.append(len(vals))
+        while j<len(g['ev']) and g['ev'][j][0]<(i+1)*g['n']:
+            t,*data=g['ev'][j]
+            vals.append(Event(t-i*g['n'],*data));j+=1
+    assert j==len(g['ev'])
+    offsets.append(j)
+    assert max(np.diff(offsets))<=4096
+    return (Event*max(j,1))(*vals),(U*len(offsets))(*offsets)
+def check_static():
+    for g in checked():
+        ev,offsets=encode(g)
+        assert [(i*g['n']+ev[j].offset,ev[j].type,ev[j].key,int(ev[j].value)) for i in range(g['calls']) for j in range(offsets[i],offsets[i+1])]==g['ev']
+    print('160 input schedules verified, no replay')
+def dump(path,data):path.write_text(json.dumps(data,ensure_ascii=False,indent=1),encoding='utf8')
+def engine_files():
+    return [P(v+'.dll') for v in VARS]+[P(v+'.diff') for v in VARS[1:]]+[P('engine.tar'),P('probe.py'),P('a10.py'),P('A10/replay.cpp'),P('A10/CMakeLists.txt'),NATIVE,P('A10/PLAN.md'),P('A10/restore.py')]
+def manifest():
+    return {str(p.resolve().relative_to(ROOT)):sha(p.read_bytes()) for p in engine_files()}
+def lock():
+    check_static()
+    groups=checked()
+    dump(D/'inputs.json',groups)
+    dump(D/'lock.json',dict(git=GIT,orders=ORDERS,files=manifest(),inputs=sha((D/'inputs.json').read_bytes())))
+class Sample(C.Structure):
+    _fields_=[('ticks',C.c_ulonglong),('cycles',C.c_ulonglong),('cpu',U),('events',U)]
+def measure(args):
+    lockdata=json.loads((D/'lock.json').read_text())
+    if not __debug__:raise RuntimeError('Use Python without -O')
+    assert manifest()==lockdata['files'] and sha((D/'inputs.json').read_bytes())==lockdata['inputs']
+    k=C.WinDLL('kernel32',use_last_error=True)
+    k.GetCurrentThread.restype=V
+    k.SetThreadAffinityMask.argtypes=[V,C.c_size_t];k.SetThreadAffinityMask.restype=C.c_size_t
+    assert 0<=args.cpu<64
+    thread=k.GetCurrentThread();old=k.SetThreadAffinityMask(thread,1<<args.cpu)
+    if not old:raise OSError(C.get_last_error(),'CPU unavailable')
+    freq=C.c_longlong(); assert k.QueryPerformanceFrequency(C.byref(freq))
+    lib=C.CDLL(str(NATIVE))
+    lib.run.argtypes=[V,V,V,U,V,V,U,V,U,C.c_bool]
+    assert C.sizeof(Sample)==24
+    folder=D/args.output
+    assert folder.resolve().parent==D.resolve()
+    folder.mkdir(exist_ok=False)
+    dump(folder/'run.json',dict(cpu=args.cpu,qpc=freq.value,system=platform.platform(),processor=platform.processor(),start=datetime.datetime.now(datetime.timezone.utc).isoformat(),lock=lockdata,mode=args.command))
+    def execute(e,g,empty=False):
+        e.play((g['warm'],g['before'],{}),[g['warm']])
+        calls,n=g['calls'],g['n']
+        buf=np.full(2*calls*n,np.nan,dtype='f')
+        ev,offsets=encode(g)
+        times=(Sample*calls)()
+        ok(lib.run(e.dll.atelier_process,e.h,buf.ctypes.data,n,ev,offsets,calls,times,args.cpu,empty))
+        if not empty: assert np.isfinite(buf).all()
+        assert all(u.events==offsets[i+1]-offsets[i] and u.cpu==args.cpu for i,u in enumerate(times))
+        return buf,[[u.ticks,u.cycles,u.events] for u in times]
+    try:
+        blank=setup(48000,1,127,0,'idle')
+        blank['calls']=4096
+        _,overhead=execute(Engine('base',48000,1),blank,True)
+        dump(folder/'overhead.json',overhead)
+        with open(folder/'raw.jsonl','x') as file:
+            groups=checked(); random.Random(910).shuffle(groups)
+            if args.command=='smoke':groups=[setup(48000,w,127,3,c) for w in (1,2) for c in ('repeat','fall')]
+            for index,g in enumerate(groups):
+                engines={v:Engine(v,g['hz'],g['width']) for v in VARS}
+                # A short independent warm-up. The measured prefix always starts at reset.
+                for e in engines.values():e.play((8192,[(0,1,60,80)],{}),[8192])
+                hashes={}
+                for r in range(4 if args.command=='run' else 1):
+                    for vindex in ORDERS[(index+r)%4]:
+                        v=VARS[vindex];e=engines[v]
+                        y,times=execute(e,g)
+                        digest=sha(y)
+                        assert digest==hashes.setdefault(v,digest)
+                        if args.command=='smoke':
+                            more=[(g['warm']+t,*q) for t,*q in g['ev']]
+                            ref=e.play((g['warm']+g['calls']*g['n'],g['before']+more,{}),[g['warm']]+[g['n']]*g['calls'])
+                            assert sha(ref[g['warm']*2:])==digest
+                        print(json.dumps(dict(id=g['id'],v=v,rep=r,sha=digest,times=times)),file=file,flush=True)
+                print(index+1,len(groups),g['id'],flush=True)
+    finally:
+        assert k.SetThreadAffinityMask(thread,old)
+def report(args):
+    folder=D/args.output
+    assert folder.resolve().parent==D.resolve()
+    meta=json.loads((folder/'run.json').read_text())
+    frequency=meta['qpc']
+    by=collections.defaultdict(list)
+    for line in (folder/'raw.jsonl').read_text().splitlines():
+        row=json.loads(line); by[row['id'],row['v']].append(row)
+    assert meta['mode']=='run' and len(by)==640
+    rows=[]
+    for g in checked():
+        for version in VARS:
+            trials=by[g['id'],version]
+            assert sorted(u['rep'] for u in trials)==list(range(4))
+            assert len({u['sha'] for u in trials})==1
+            a=np.array([t['times'] for t in trials],dtype=np.int64);assert a.shape==(4,g['calls'],3)
+            ticks=a[:,:,0];cycles=a[:,:,1];events=a[:,:,2]
+            for subset,mask in [('all',events>=0),('event',events>0),('plain',events==0)]:
+                if not mask.any():continue
+                us=ticks[mask]*1e6/frequency;cost=cycles[mask]
+                deadline=g['n']*1e6/g['hz']
+                p=lambda x:float(np.quantile(x,.99,method='inverted_cdf'))
+                one=dict(id=g['id'],v=version,subset=subset,count=len(us),deadline_us=deadline,median_us=float(np.median(us)),p99_us=p(us),max_us=float(us.max()),miss=int((ticks[mask]*g['hz']>frequency*g['n']).sum()),median_cycles=float(np.median(cost)),p99_cycles=p(cost),cycles_per_frame=float(cost.mean()/g['n']),sha=trials[0]['sha'])
+                rows.append(one)
+    with open(folder/'summary.csv','w',newline='') as out:
+        writer=csv.DictWriter(out,fieldnames=list(rows[0]));writer.writeheader();writer.writerows(rows)
+    print('complete',len(rows),'summary rows')
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('command',choices=['check','lock','smoke','run','report'])
+    p.add_argument('--cpu',type=int);p.add_argument('--output',default='formal')
+    a=p.parse_args()
+    if a.command=='check':check_static()
+    elif a.command=='lock':lock()
+    elif a.command=='report':report(a)
+    else:
+        if a.cpu is None:p.error('--cpu is required')
+        measure(a)
+

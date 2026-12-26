@@ -1,0 +1,28 @@
+from probe import *
+def try_alternatives():
+    options=['clock28','clock32','clock36','sample24','sample32']
+    with open('alternate.jsonl','w') as out:
+        for suite,match in [('threshold',None),('tiny',{'edge','quiet','probe'}),('long',{'rest'}),('matrix',{'sostenuto','edge','repeat','pedal_only','probe','held','repedal'})]:
+            spec=json.loads(P(suite+'.json').read_text())
+            refs={(u['hz'],u['width'],u['case'],u['v']):u['sha'] for u in map(json.loads,P(suite+'.jsonl').read_text().splitlines()) if u['part']=='full'}
+            for hh,inputs in spec['inputs'].items():
+                hz=int(hh) if suite!='long' else 48000
+                if suite=='matrix' and hz not in (44100,88200):continue
+                for width in [1,2]:
+                    engines={v:Engine(v,hz,width) for v in options+['base','off']}
+                    for k,c in (inputs if suite!='long' else spec['inputs']).items():
+                        if match and k not in match:continue
+                        c=(c[0],c[1],{int(x):y for x,y in c[2].items()})
+                        ref=engines['off'].play(c,[1048576])
+                        base=engines['base'].play(c,[1048576])
+                        assert sha(ref)==refs[hz,width,k,'off'] and sha(base)==refs[hz,width,k,'base']
+                        for v in options:
+                            for part,pat in spec['partitions'].items():
+                                if part in ('63','64','512'):continue
+                                y=engines[v].play(c,pat)
+                                if part=='full':first=y
+                                u=dict(hz=hz,width=width,suite=suite,case=k,v=v,part=part,n=c[0],sha=sha(y),partition=diff(first,y),base=diff(base,y),continuous=diff(ref,y))
+                                print(json.dumps(u),file=out,flush=True)
+                        print(suite,hz,width,k,flush=True)
+                if suite=='long':break
+if __name__=='__main__':try_alternatives()

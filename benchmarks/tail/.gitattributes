@@ -1,0 +1,4 @@
+# Keep the historical byte hashes stable through Git on Windows.
+# These immutable fixtures include patch context and original line endings.
+snapshot/** -text -whitespace
+snapshot-sha256.json text eol=lf
