@@ -47,10 +47,11 @@ def entries(split):
                 layer = second_piano.LAYERS[r['dynamic']]
                 yield ('C5', int(r['midi']), int(r['velocity']),
                        second_piano.CACHE/'reference'/f"{r['key']}v{layer}.flac", r['sha256'])
-    elif split == 'b1':
+    elif split in ('b1', 'b2'):
+        name, folder = (('BiVib', 'bivib') if split == 'b1' else ('BiVib upright', 'bivib-upright'))
         for k in range(21, 109):
             for v in range(12, 112, 11):
-                yield 'BiVib', k, v, ROOT/f'build-rd-ref/bivib/open/{k}-{v}.wav', None
+                yield name, k, v, ROOT/f'build-rd-ref/{folder}/open/{k}-{v}.wav', None
     else:
         raise ValueError(split)
 
@@ -245,7 +246,7 @@ def run(exe, split, folder, workers, options=()):
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('exe', type=Path)
-    p.add_argument('split', choices=('dev','check','b1'))
+    p.add_argument('split', choices=('dev','check','b1','b2'))
     p.add_argument('folder', type=Path)
     p.add_argument('--workers', type=int, default=4, choices=range(1, 13))
     p.add_argument('--room', type=int)

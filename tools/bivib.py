@@ -5,6 +5,7 @@ Read only the relevant solid blocks. No recording enters the instrument or insta
 Requires py7zr 1.1.5 only for reading two pinned archive header regions.
 """
 import argparse
+from dataclasses import dataclass
 from hashlib import sha256
 import io
 import itertools
@@ -16,26 +17,46 @@ import time
 from urllib.request import Request, urlopen
 import zlib
 
-ROOT = Path(__file__).resolve().parents[1] / 'build-rd-ref/bivib'
-BASE = 'https://zenodo.org/records/2573232/files/Grand.7z.'
-SIZE, PART = 17923259216, 700000000
-HEAD = 'f0d51bcf9bedc150e011adc6700cbb4d1fcccd7f42a3e4cf0ad2881244c153b1'
-TAIL = '11d62e92686e7a94856c282027ef161f192a4c6b39e7b156d370e6bdb1c74c7e'
-OPEN = 'Grand/binaural samples/grand-open/'
+ROOT = Path(__file__).resolve().parents[1] / 'build-rd-ref'
+PART = 700000000
 NOTES = 'C C# D D# E F F# G G# A A# B'.split()
 
 
-def part_at(p):
-    v, start = divmod(p, PART)
-    size = min(PART, SIZE-v*PART)
-    return BASE + f'{v+1:03}', start, size
+@dataclass(frozen=True)
+class Archive:
+    name: str
+    root: Path
+    size: int
+    head: str
+    tail: str
+
+    @property
+    def prefix(self):
+        return f'{self.name}/binaural samples/{self.name.lower()}-open/'
+
+    def part_at(self, p):
+        if not 0 <= p < self.size:
+            raise ValueError('Outside the split archive')
+        v, start = divmod(p, PART)
+        size = min(PART, self.size-v*PART)
+        return f'https://zenodo.org/records/2573232/files/{self.name}.7z.{v+1:03}', start, size
 
 
-def get(p, n, path, fetch):
+GRAND = Archive('Grand', ROOT/'bivib', 17923259216,
+                'f0d51bcf9bedc150e011adc6700cbb4d1fcccd7f42a3e4cf0ad2881244c153b1',
+                '11d62e92686e7a94856c282027ef161f192a4c6b39e7b156d370e6bdb1c74c7e')
+UPRIGHT = Archive('Upright', ROOT/'bivib-upright', 15137124376,
+                  '20495dd0295f4d0afb885f1790ad067f378a09fec72adf84f4d26cba3be08498',
+                  '2e3b02439495cbfd6eb1fa2cfca8df211cddbbba5d17425c0ba085ca4a17b9a1')
+
+
+def get(archive, p, n, path, fetch):
+    url, a, size = archive.part_at(p)
+    if n <= 0 or a+n > size:
+        raise ValueError('Read crosses a volume boundary')
     if not path.exists():
         if not fetch:
             raise FileNotFoundError(f'{path} absent. Read docs/rd07/bivib.md before --fetch.')
-        url, a, size = part_at(p)
         expected = f'bytes {a}-{a+n-1}/{size}'
         for attempt in range(5):
             try:
@@ -52,19 +73,36 @@ def get(p, n, path, fetch):
                 return data
             except OSError as err:
                 print(err, url, expected, flush=True)
-                if attempt == 4 or getattr(err, 'code', 0) in (401, 403, 404):
+                code = getattr(err, 'code', 0)
+                if code in (401, 403, 404):
                     raise
-                time.sleep(max(2**(attempt+1), int(getattr(err, 'headers', {}).get('Retry-After', 0))))
+                if (code in (502, 504) or isinstance(err, TimeoutError)) and n > 4*1024*1024:
+                    # A slow large range can hit the repository's gateway
+                    # timeout. Keep the same boundaries in the final cache.
+                    half = n//2
+                    parts = [get(archive, p+offset, count, path.with_suffix(suffix), fetch)
+                             for offset, count, suffix in [(0, half, '.left.bin'),
+                                                           (half, n-half, '.right.bin')]]
+                    data = b''.join(parts)
+                    tmp = path.with_suffix('.tmp')
+                    tmp.write_bytes(data)
+                    tmp.replace(path)
+                    return data
+                if attempt == 4:
+                    raise
+                retry = getattr(err, 'headers', None) or {}
+                time.sleep(max(2**(attempt+1), int(retry.get('Retry-After', 0))))
     if path.stat().st_size != n:
         raise ValueError(f'Incorrect length: {path}')
     return path.read_bytes()
 
 
 class Index(io.RawIOBase):
-    def __init__(self, fetch):
-        self.head = get(0, 64, ROOT/'header.bin', fetch)
-        self.tail = get(SIZE-131072, 131072, ROOT/'tail.bin', fetch)
-        if sha256(self.head).hexdigest() != HEAD or sha256(self.tail).hexdigest() != TAIL:
+    def __init__(self, archive, fetch):
+        self.size = archive.size
+        self.head = get(archive, 0, 64, archive.root/'header.bin', fetch)
+        self.tail = get(archive, self.size-131072, 131072, archive.root/'tail.bin', fetch)
+        if sha256(self.head).hexdigest() != archive.head or sha256(self.tail).hexdigest() != archive.tail:
             raise ValueError('Unexpected archive metadata. Recheck dataset version.')
         self.pos = 0
 
@@ -78,16 +116,16 @@ class Index(io.RawIOBase):
         return True
 
     def seek(self, p, whence=0):
-        self.pos = [0, self.pos, SIZE][whence] + p
+        self.pos = [0, self.pos, self.size][whence] + p
         return self.pos
 
     def read(self, n=-1):
         p = self.pos
-        self.pos = SIZE if n < 0 else min(p+n, SIZE)
+        self.pos = self.size if n < 0 else min(p+n, self.size)
         if 0 <= p <= 64 and self.pos <= 64:
             return self.head[p:self.pos]
-        if p >= SIZE-len(self.tail):
-            return self.tail[p-SIZE+len(self.tail):self.pos-SIZE+len(self.tail)]
+        if p >= self.size-len(self.tail):
+            return self.tail[p-self.size+len(self.tail):self.pos-self.size+len(self.tail)]
         raise ValueError('Unexpected access outside header')
 
 
@@ -103,15 +141,15 @@ def parse(name):
     return key, vel
 
 
-def blocks(fetch):
+def blocks(archive, fetch):
     import py7zr
-    with py7zr.SevenZipFile(Index(fetch), mode='r') as z:
+    with py7zr.SevenZipFile(Index(archive, fetch), mode='r') as z:
         jobs = (f for f in z.files if not f.is_directory)
         folders = itertools.groupby(jobs, key=lambda f: id(f.folder))
         offset = 32
         for i, ((_, files), length) in enumerate(zip(folders, z.header.main_streams.packinfo.packsizes, strict=True)):
             group = list(files)
-            if any(f.filename.startswith(OPEN) for f in group):
+            if any(f.filename.startswith(archive.prefix) for f in group):
                 coders = [(c['method'], c['properties']) for c in group[0].folder.coders]
                 if coders != [(b'!', b'\x18'), (b'\x03', b'\x05')]:
                     raise ValueError(f'Unexpected codecs in block {i}')
@@ -119,23 +157,23 @@ def blocks(fetch):
             offset += length
 
 
-def segments(start, size, fetch):
+def segments(archive, start, size, fetch):
     end = start + size
     while start < end:
-        _, rel, vol = part_at(start)
+        _, rel, vol = archive.part_at(start)
         n = min(end-start, vol-rel, 32*1024*1024)
         print(f'  {start} + {n}', flush=True)
-        yield get(start, n, ROOT/f'chunk-{start}.bin', fetch)
+        yield get(archive, start, n, archive.root/f'chunk-{start}.bin', fetch)
         start += n
 
 
-def extract(job, fetch):
+def extract(archive, job, fetch):
     number, start, length, group = job
     print(f'Block {number} from {start}, {length} bytes', flush=True)
     dec = lzma.LZMADecompressor(format=lzma.FORMAT_RAW, filters=[
         {'id': lzma.FILTER_DELTA, 'dist': 6},
         {'id': lzma.FILTER_LZMA2, 'dict_size': 1 << 24}])
-    packed = iter(segments(start, length, fetch))
+    packed = iter(segments(archive, start, length, fetch))
     checksum = sha256()
     rows = []
     for name, size, crc in group:
@@ -148,12 +186,12 @@ def extract(job, fetch):
             raw.extend(dec.decompress(block, max_length=size-len(raw)))
         if zlib.crc32(raw) != crc:
             raise ValueError(f'Block {number}, CRC mismatch at {name}')
-        if not name.startswith(OPEN):
+        if not name.startswith(archive.prefix):
             continue
-        k, v = parse(name[len(OPEN):])
+        k, v = parse(name[len(archive.prefix):])
         if raw[:4] != b'RIFF' or raw[8:12] != b'WAVE':
             raise ValueError(name)
-        path = ROOT/'open'/f'{k}-{v}.wav'
+        path = archive.root/'open'/f'{k}-{v}.wav'
         if not path.exists():
             tmp = path.with_suffix('.tmp')
             tmp.write_bytes(raw)
@@ -170,26 +208,35 @@ def extract(job, fetch):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--instrument', choices=('grand', 'upright'), default='grand')
     parser.add_argument('--fetch', action='store_true')
     parser.add_argument('--index', action='store_true')
     args = parser.parse_args()
-    ROOT.mkdir(parents=True, exist_ok=True)
-    (ROOT/'open').mkdir(exist_ok=True)
-    jobs = list(blocks(args.fetch))
+    archive = GRAND if args.instrument == 'grand' else UPRIGHT
+    archive.root.mkdir(parents=True, exist_ok=True)
+    (archive.root/'open').mkdir(exist_ok=True)
+    jobs = list(blocks(archive, args.fetch))
     if args.index:
-        print([(i, size, sum(name.startswith(OPEN) for name, *_ in group)) for i, _, size, group in jobs])
+        print([(i, size, sum(name.startswith(archive.prefix) for name, *_ in group))
+               for i, _, size, group in jobs])
         return
     results = []
     for job in jobs:
-        record = ROOT/f'block-{job[0]}.json'
+        record = archive.root/f'block-{job[0]}.json'
         if record.exists():
             info = json.loads(record.read_text(encoding='utf-8'))
-            for row in info['files']:
+            expected = [x for x in job[3] if x[0].startswith(archive.prefix)]
+            if info['block'] != job[0]:
+                raise ValueError('Cached block number changed')
+            for row, (name, size, crc) in zip(info['files'], expected, strict=True):
                 k, v = row['key'], row['velocity']
-                if sha256((ROOT/'open'/f'{k}-{v}.wav').read_bytes()).hexdigest() != row['sha256']:
+                if (name != row['original'] or (k, v) != parse(name[len(archive.prefix):])):
+                    raise ValueError('Cached recording identity changed')
+                raw = (archive.root/'open'/f'{k}-{v}.wav').read_bytes()
+                if (len(raw) != size or zlib.crc32(raw) != crc or sha256(raw).hexdigest() != row['sha256']):
                     raise ValueError('Decoded recording changed')
         else:
-            info = extract(job, args.fetch)
+            info = extract(archive, job, args.fetch)
             record.write_text(json.dumps(info, indent=2)+'\n', encoding='utf-8')
         results.extend(info['files'])
     if sorted((r['key'], r['velocity']) for r in results) != list(itertools.product(range(21, 109), range(12, 112, 11))):
