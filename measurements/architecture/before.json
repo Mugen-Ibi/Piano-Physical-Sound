@@ -1,0 +1,2446 @@
+{
+ "version": 1,
+ "revision": "3d23db6335c78e36b7970b272bfe7355a397a8d8",
+ "tracked": {
+  ".": {
+   "files": 4,
+   "bytes": 13701
+  },
+  "docs": {
+   "files": 75,
+   "bytes": 1091852
+  },
+  "examples": {
+   "files": 9,
+   "bytes": 364774
+  },
+  "measurements": {
+   "files": 249,
+   "bytes": 12485164
+  },
+  "src": {
+   "files": 19,
+   "bytes": 562572,
+   "native_lines": 7393
+  },
+  "tests": {
+   "files": 59,
+   "bytes": 283680,
+   "python_lines": 3894,
+   "native_lines": 2624
+  },
+  "tools": {
+   "files": 73,
+   "bytes": 651616,
+   "python_lines": 14631
+  }
+ },
+ "files": {
+  "CMakeLists.txt": {
+   "lines": 83,
+   "nonempty": 83
+  },
+  "src/app.cpp": {
+   "lines": 1593,
+   "nonempty": 1580,
+   "decision_tokens": 504,
+   "max_braces": 6,
+   "numbers": 968,
+   "local_includes": [
+    "host.h",
+    "render.h"
+   ],
+   "windows_headers": 2,
+   "lane_access": 0
+  },
+  "src/cli.cpp": {
+   "lines": 174,
+   "nonempty": 171,
+   "decision_tokens": 81,
+   "max_braces": 5,
+   "numbers": 63,
+   "local_includes": [
+    "host.h",
+    "render.h"
+   ],
+   "windows_headers": 1,
+   "lane_access": 0
+  },
+  "src/host.cpp": {
+   "lines": 687,
+   "nonempty": 663,
+   "decision_tokens": 153,
+   "max_braces": 6,
+   "numbers": 151,
+   "local_includes": [
+    "host.h"
+   ],
+   "windows_headers": 5,
+   "lane_access": 0
+  },
+  "src/host.h": {
+   "lines": 66,
+   "nonempty": 58,
+   "decision_tokens": 0,
+   "max_braces": 3,
+   "numbers": 3,
+   "local_includes": [
+    "piano.h",
+    "score.h"
+   ],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "src/passive.cpp": {
+   "lines": 85,
+   "nonempty": 84,
+   "decision_tokens": 5,
+   "max_braces": 5,
+   "numbers": 26,
+   "local_includes": [
+    "passive.h"
+   ],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "src/passive.h": {
+   "lines": 31,
+   "nonempty": 30,
+   "decision_tokens": 0,
+   "max_braces": 3,
+   "numbers": 1,
+   "local_includes": [
+    "strings.h"
+   ],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "src/piano.cpp": {
+   "lines": 919,
+   "nonempty": 915,
+   "decision_tokens": 119,
+   "max_braces": 6,
+   "numbers": 755,
+   "local_includes": [
+    "piano.h",
+    "passive.h",
+    "radiation.h",
+    "room.h",
+    "strings.h",
+    "board.inc"
+   ],
+   "windows_headers": 1,
+   "lane_access": 17
+  },
+  "src/piano.h": {
+   "lines": 26,
+   "nonempty": 23,
+   "decision_tokens": 0,
+   "max_braces": 2,
+   "numbers": 6,
+   "local_includes": [],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "src/plate.cu": {
+   "lines": 396,
+   "nonempty": 381,
+   "decision_tokens": 61,
+   "max_braces": 6,
+   "numbers": 243,
+   "local_includes": [],
+   "windows_headers": 1,
+   "lane_access": 0
+  },
+  "src/radiation.cpp": {
+   "lines": 321,
+   "nonempty": 303,
+   "decision_tokens": 50,
+   "max_braces": 7,
+   "numbers": 130,
+   "local_includes": [
+    "radiation.h"
+   ],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "src/radiation.h": {
+   "lines": 18,
+   "nonempty": 16,
+   "decision_tokens": 0,
+   "max_braces": 2,
+   "numbers": 0,
+   "local_includes": [],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "src/render.cpp": {
+   "lines": 199,
+   "nonempty": 198,
+   "decision_tokens": 45,
+   "max_braces": 6,
+   "numbers": 87,
+   "local_includes": [
+    "render.h",
+    "score.h"
+   ],
+   "windows_headers": 1,
+   "lane_access": 0
+  },
+  "src/render.h": {
+   "lines": 10,
+   "nonempty": 10,
+   "decision_tokens": 0,
+   "max_braces": 2,
+   "numbers": 0,
+   "local_includes": [
+    "piano.h"
+   ],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "src/room.h": {
+   "lines": 172,
+   "nonempty": 165,
+   "decision_tokens": 17,
+   "max_braces": 4,
+   "numbers": 145,
+   "local_includes": [],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "src/score.cpp": {
+   "lines": 1386,
+   "nonempty": 1343,
+   "decision_tokens": 394,
+   "max_braces": 8,
+   "numbers": 594,
+   "local_includes": [
+    "score.h"
+   ],
+   "windows_headers": 1,
+   "lane_access": 0
+  },
+  "src/score.h": {
+   "lines": 37,
+   "nonempty": 31,
+   "decision_tokens": 0,
+   "max_braces": 2,
+   "numbers": 1,
+   "local_includes": [],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "src/strings.cpp": {
+   "lines": 1155,
+   "nonempty": 1149,
+   "decision_tokens": 169,
+   "max_braces": 8,
+   "numbers": 1411,
+   "local_includes": [
+    "strings.h"
+   ],
+   "windows_headers": 0,
+   "lane_access": 14
+  },
+  "src/strings.h": {
+   "lines": 118,
+   "nonempty": 111,
+   "decision_tokens": 9,
+   "max_braces": 3,
+   "numbers": 85,
+   "local_includes": [],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "tests/audition_analysis.py": {
+   "lines": 79,
+   "nonempty": 70,
+   "functions": 5,
+   "longest": "test_wrong_csv_key_and_audio",
+   "longest_lines": 18,
+   "calls": {
+    "launch": 0,
+    "temp": 1,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/band_decay_analysis.py": {
+   "lines": 87,
+   "nonempty": 74,
+   "functions": 7,
+   "longest": "test_reject_bad_pairs",
+   "longest_lines": 17,
+   "calls": {
+    "launch": 0,
+    "temp": 1,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/bass_detail_analysis.py": {
+   "lines": 87,
+   "nonempty": 76,
+   "functions": 8,
+   "longest": "test_reference_gate_and_single_key",
+   "longest_lines": 15,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 3
+   }
+  },
+  "tests/bass_study_analysis.py": {
+   "lines": 47,
+   "nonempty": 39,
+   "functions": 4,
+   "longest": "test_partials_and_level",
+   "longest_lines": 21,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 2
+   }
+  },
+  "tests/bivib_analysis.py": {
+   "lines": 78,
+   "nonempty": 69,
+   "functions": 5,
+   "longest": "test_filter_and_integrity",
+   "longest_lines": 19,
+   "calls": {
+    "launch": 0,
+    "temp": 1,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/capture_analysis.py": {
+   "lines": 122,
+   "nonempty": 111,
+   "functions": 6,
+   "longest": "test_bank",
+   "longest_lines": 41,
+   "calls": {
+    "launch": 0,
+    "temp": 1,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/carry_analysis.py": {
+   "lines": 101,
+   "nonempty": 87,
+   "functions": 7,
+   "longest": "test_split_and_new_output_only",
+   "longest_lines": 20,
+   "calls": {
+    "launch": 0,
+    "temp": 2,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/cohort_report_analysis.py": {
+   "lines": 62,
+   "nonempty": 54,
+   "functions": 4,
+   "longest": "test_render_hashes",
+   "longest_lines": 15,
+   "calls": {
+    "launch": 0,
+    "temp": 2,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/contactsolver_analysis.py": {
+   "lines": 68,
+   "nonempty": 55,
+   "functions": 7,
+   "longest": "test_instrumentation",
+   "longest_lines": 16,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/coupling.cpp": {
+   "lines": 58,
+   "nonempty": 57,
+   "decision_tokens": 9,
+   "max_braces": 3,
+   "numbers": 36,
+   "local_includes": [
+    "piano.h"
+   ],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "tests/dynamics.cpp": {
+   "lines": 176,
+   "nonempty": 170,
+   "decision_tokens": 60,
+   "max_braces": 7,
+   "numbers": 100,
+   "local_includes": [
+    "piano.h"
+   ],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "tests/earlyroom_analysis.py": {
+   "lines": 51,
+   "nonempty": 42,
+   "functions": 4,
+   "longest": "test_band_energy",
+   "longest_lines": 9,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/eartrial_analysis.py": {
+   "lines": 204,
+   "nonempty": 187,
+   "functions": 12,
+   "longest": "test_registered_workflow",
+   "longest_lines": 50,
+   "calls": {
+    "launch": 0,
+    "temp": 1,
+    "wav": 1,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/ensemble_analysis.py": {
+   "lines": 62,
+   "nonempty": 53,
+   "functions": 3,
+   "longest": "test_control_and_report",
+   "longest_lines": 32,
+   "calls": {
+    "launch": 0,
+    "temp": 1,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/expression.cpp": {
+   "lines": 305,
+   "nonempty": 302,
+   "decision_tokens": 56,
+   "max_braces": 9,
+   "numbers": 275,
+   "local_includes": [
+    "piano.h"
+   ],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "tests/fastaction.cpp": {
+   "lines": 207,
+   "nonempty": 202,
+   "decision_tokens": 47,
+   "max_braces": 4,
+   "numbers": 118,
+   "local_includes": [
+    "piano.h"
+   ],
+   "windows_headers": 1,
+   "lane_access": 0
+  },
+  "tests/feltband_analysis.py": {
+   "lines": 94,
+   "nonempty": 80,
+   "functions": 8,
+   "longest": "test_development_selection",
+   "longest_lines": 22,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 1
+   }
+  },
+  "tests/field_analysis.py": {
+   "lines": 106,
+   "nonempty": 90,
+   "functions": 8,
+   "longest": "setUp",
+   "longest_lines": 14,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 3
+   }
+  },
+  "tests/flexplate_analysis.py": {
+   "lines": 50,
+   "nonempty": 41,
+   "functions": 4,
+   "longest": "test_linear_combinations",
+   "longest_lines": 9,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 1
+   }
+  },
+  "tests/halo_analysis.py": {
+   "lines": 86,
+   "nonempty": 74,
+   "functions": 6,
+   "longest": "test_real_fit_and_pedal_change",
+   "longest_lines": 21,
+   "calls": {
+    "launch": 0,
+    "temp": 1,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 3
+   }
+  },
+  "tests/hammer.cpp": {
+   "lines": 156,
+   "nonempty": 153,
+   "decision_tokens": 47,
+   "max_braces": 6,
+   "numbers": 124,
+   "local_includes": [
+    "strings.h"
+   ],
+   "windows_headers": 1,
+   "lane_access": 0
+  },
+  "tests/held_floor_analysis.py": {
+   "lines": 106,
+   "nonempty": 95,
+   "functions": 6,
+   "longest": "test_origin_and_digest",
+   "longest_lines": 23,
+   "calls": {
+    "launch": 0,
+    "temp": 1,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 1
+   }
+  },
+  "tests/host_test.cpp": {
+   "lines": 186,
+   "nonempty": 182,
+   "decision_tokens": 45,
+   "max_braces": 4,
+   "numbers": 172,
+   "local_includes": [
+    "host.h"
+   ],
+   "windows_headers": 2,
+   "lane_access": 0
+  },
+  "tests/impact_analysis.py": {
+   "lines": 55,
+   "nonempty": 47,
+   "functions": 3,
+   "longest": "test_band_and_decay",
+   "longest_lines": 21,
+   "calls": {
+    "launch": 0,
+    "temp": 3,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/integration.py": {
+   "lines": 305,
+   "nonempty": 285,
+   "functions": 12,
+   "longest": "test_touch_width",
+   "longest_lines": 39,
+   "calls": {
+    "launch": 1,
+    "temp": 1,
+    "wav": 4,
+    "fft": 0,
+    "onset": 0,
+    "level": 5
+   }
+  },
+  "tests/keybed_analysis.py": {
+   "lines": 57,
+   "nonempty": 49,
+   "functions": 3,
+   "longest": "test_band_energy",
+   "longest_lines": 15,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 1
+   }
+  },
+  "tests/keyoff_analysis.py": {
+   "lines": 85,
+   "nonempty": 72,
+   "functions": 8,
+   "longest": "test_levels",
+   "longest_lines": 13,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 1
+   }
+  },
+  "tests/maps_analysis.py": {
+   "lines": 84,
+   "nonempty": 70,
+   "functions": 6,
+   "longest": "test_constant_latency_and_level",
+   "longest_lines": 17,
+   "calls": {
+    "launch": 0,
+    "temp": 1,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/maps_compare_analysis.py": {
+   "lines": 65,
+   "nonempty": 55,
+   "functions": 5,
+   "longest": "test_keys_and_flags",
+   "longest_lines": 14,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/maps_pilot_analysis.py": {
+   "lines": 101,
+   "nonempty": 89,
+   "functions": 8,
+   "longest": "test_perfect_swap",
+   "longest_lines": 21,
+   "calls": {
+    "launch": 0,
+    "temp": 1,
+    "wav": 1,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/model_test.cpp": {
+   "lines": 387,
+   "nonempty": 385,
+   "decision_tokens": 75,
+   "max_braces": 5,
+   "numbers": 430,
+   "local_includes": [
+    "piano.h",
+    "strings.h"
+   ],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "tests/moonlight_analysis.py": {
+   "lines": 78,
+   "nonempty": 68,
+   "functions": 4,
+   "longest": "test_control_isolation",
+   "longest_lines": 26,
+   "calls": {
+    "launch": 0,
+    "temp": 2,
+    "wav": 1,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/multiplet_analysis.py": {
+   "lines": 83,
+   "nonempty": 68,
+   "functions": 9,
+   "longest": "test_selection",
+   "longest_lines": 11,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/pedal_study_analysis.py": {
+   "lines": 61,
+   "nonempty": 53,
+   "functions": 3,
+   "longest": "test_alignment_and_scale",
+   "longest_lines": 19,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 2
+   }
+  },
+  "tests/performance.cpp": {
+   "lines": 165,
+   "nonempty": 162,
+   "decision_tokens": 68,
+   "max_braces": 5,
+   "numbers": 83,
+   "local_includes": [
+    "piano.h",
+    "radiation.h",
+    "strings.h",
+    "board.inc"
+   ],
+   "windows_headers": 1,
+   "lane_access": 0
+  },
+  "tests/pitch_motion_analysis.py": {
+   "lines": 56,
+   "nonempty": 47,
+   "functions": 5,
+   "longest": "test_glides",
+   "longest_lines": 14,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/plate_bench.py": {
+   "lines": 124,
+   "nonempty": 113,
+   "functions": 4,
+   "longest": "run",
+   "longest_lines": 39,
+   "calls": {
+    "launch": 5,
+    "temp": 3,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/plate_modes.py": {
+   "lines": 116,
+   "nonempty": 99,
+   "functions": 6,
+   "longest": "modes",
+   "longest_lines": 39,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 1,
+    "onset": 0,
+    "level": 2
+   }
+  },
+  "tests/projection_analysis.py": {
+   "lines": 73,
+   "nonempty": 62,
+   "functions": 6,
+   "longest": "test_reference_gate",
+   "longest_lines": 13,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 2
+   }
+  },
+  "tests/radiation_test.cpp": {
+   "lines": 160,
+   "nonempty": 151,
+   "decision_tokens": 31,
+   "max_braces": 6,
+   "numbers": 158,
+   "local_includes": [
+    "radiation.h"
+   ],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "tests/receiver_perf.cpp": {
+   "lines": 97,
+   "nonempty": 93,
+   "decision_tokens": 23,
+   "max_braces": 3,
+   "numbers": 92,
+   "local_includes": [
+    "piano.h"
+   ],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "tests/repeat_texture_analysis.py": {
+   "lines": 78,
+   "nonempty": 67,
+   "functions": 7,
+   "longest": "test_rate_and_time",
+   "longest_lines": 22,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/repertoire.py": {
+   "lines": 164,
+   "nonempty": 150,
+   "functions": 6,
+   "longest": "main",
+   "longest_lines": 99,
+   "calls": {
+    "launch": 1,
+    "temp": 1,
+    "wav": 1,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/restrike_analysis.py": {
+   "lines": 67,
+   "nonempty": 54,
+   "functions": 8,
+   "longest": "test_miss_differs_from_delayed_hit",
+   "longest_lines": 9,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/return_analysis.py": {
+   "lines": 156,
+   "nonempty": 143,
+   "functions": 8,
+   "longest": "test_synthetic_hall_report",
+   "longest_lines": 31,
+   "calls": {
+    "launch": 0,
+    "temp": 4,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 5
+   }
+  },
+  "tests/room.cpp": {
+   "lines": 101,
+   "nonempty": 96,
+   "decision_tokens": 42,
+   "max_braces": 4,
+   "numbers": 71,
+   "local_includes": [
+    "room.h"
+   ],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "tests/room_modes_analysis.py": {
+   "lines": 93,
+   "nonempty": 82,
+   "functions": 6,
+   "longest": "test_direct_simulation",
+   "longest_lines": 20,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/score_test.cpp": {
+   "lines": 400,
+   "nonempty": 386,
+   "decision_tokens": 83,
+   "max_braces": 5,
+   "numbers": 230,
+   "local_includes": [
+    "score.h"
+   ],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "tests/simd.cpp": {
+   "lines": 84,
+   "nonempty": 83,
+   "decision_tokens": 32,
+   "max_braces": 5,
+   "numbers": 72,
+   "local_includes": [
+    "strings.h"
+   ],
+   "windows_headers": 1,
+   "lane_access": 0
+  },
+  "tests/spatial_analysis.py": {
+   "lines": 84,
+   "nonempty": 70,
+   "functions": 7,
+   "longest": "test_phase_and_balance",
+   "longest_lines": 16,
+   "calls": {
+    "launch": 0,
+    "temp": 1,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/spectral_fill_analysis.py": {
+   "lines": 59,
+   "nonempty": 49,
+   "functions": 4,
+   "longest": "test_spectrum",
+   "longest_lines": 12,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/stereo.cpp": {
+   "lines": 74,
+   "nonempty": 73,
+   "decision_tokens": 27,
+   "max_braces": 5,
+   "numbers": 70,
+   "local_includes": [
+    "piano.h"
+   ],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "tests/strain_analysis.py": {
+   "lines": 47,
+   "nonempty": 38,
+   "functions": 3,
+   "longest": "test_mixed_tones",
+   "longest_lines": 24,
+   "calls": {
+    "launch": 0,
+    "temp": 1,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/sustain.cpp": {
+   "lines": 68,
+   "nonempty": 64,
+   "decision_tokens": 16,
+   "max_braces": 3,
+   "numbers": 78,
+   "local_includes": [
+    "piano.h"
+   ],
+   "windows_headers": 0,
+   "lane_access": 0
+  },
+  "tests/treble_field_analysis.py": {
+   "lines": 67,
+   "nonempty": 58,
+   "functions": 4,
+   "longest": "test_mask",
+   "longest_lines": 15,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/valleys_analysis.py": {
+   "lines": 55,
+   "nonempty": 44,
+   "functions": 4,
+   "longest": "probe",
+   "longest_lines": 10,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tests/velocitylaw_analysis.py": {
+   "lines": 91,
+   "nonempty": 76,
+   "functions": 10,
+   "longest": "test_split_checked_before_midi",
+   "longest_lines": 14,
+   "calls": {
+    "launch": 0,
+    "temp": 1,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 2
+   }
+  },
+  "tests/voicing_analysis.py": {
+   "lines": 52,
+   "nonempty": 44,
+   "functions": 3,
+   "longest": "test_channels_decay_and_gain",
+   "longest_lines": 15,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 1
+   }
+  },
+  "tests/wound_analysis.py": {
+   "lines": 48,
+   "nonempty": 38,
+   "functions": 4,
+   "longest": "test_sum_and_neighbours",
+   "longest_lines": 25,
+   "calls": {
+    "launch": 0,
+    "temp": 1,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 1
+   }
+  },
+  "tools/acoustics.py": {
+   "lines": 428,
+   "nonempty": 376,
+   "functions": 23,
+   "longest": "estimate_partials",
+   "longest_lines": 49,
+   "calls": {
+    "launch": 1,
+    "temp": 0,
+    "wav": 2,
+    "fft": 2,
+    "onset": 3,
+    "level": 4
+   }
+  },
+  "tools/aftersound.py": {
+   "lines": 110,
+   "nonempty": 94,
+   "functions": 6,
+   "longest": "analyze",
+   "longest_lines": 52,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 1,
+    "fft": 2,
+    "onset": 1,
+    "level": 1
+   }
+  },
+  "tools/attack.py": {
+   "lines": 41,
+   "nonempty": 34,
+   "functions": 3,
+   "longest": "components",
+   "longest_lines": 15,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 1,
+    "fft": 0,
+    "onset": 1,
+    "level": 1
+   }
+  },
+  "tools/audition.py": {
+   "lines": 90,
+   "nonempty": 78,
+   "functions": 4,
+   "longest": "score",
+   "longest_lines": 26,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/bake_board.py": {
+   "lines": 81,
+   "nonempty": 72,
+   "functions": 3,
+   "longest": "fourier",
+   "longest_lines": 23,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/band_decay.py": {
+   "lines": 212,
+   "nonempty": 179,
+   "functions": 19,
+   "longest": "paired",
+   "longest_lines": 57,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 2,
+    "onset": 0,
+    "level": 1
+   }
+  },
+  "tools/bass_detail.py": {
+   "lines": 242,
+   "nonempty": 220,
+   "functions": 9,
+   "longest": "evaluate",
+   "longest_lines": 61,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 3,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/bass_study.py": {
+   "lines": 188,
+   "nonempty": 163,
+   "functions": 11,
+   "longest": "study",
+   "longest_lines": 70,
+   "calls": {
+    "launch": 1,
+    "temp": 1,
+    "wav": 2,
+    "fft": 2,
+    "onset": 1,
+    "level": 1
+   }
+  },
+  "tools/bivib.py": {
+   "lines": 249,
+   "nonempty": 220,
+   "functions": 14,
+   "longest": "get",
+   "longest_lines": 45,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/capture_plan.py": {
+   "lines": 330,
+   "nonempty": 289,
+   "functions": 18,
+   "longest": "gesture",
+   "longest_lines": 40,
+   "calls": {
+    "launch": 1,
+    "temp": 0,
+    "wav": 1,
+    "fft": 0,
+    "onset": 1,
+    "level": 2
+   }
+  },
+  "tools/carry.py": {
+   "lines": 158,
+   "nonempty": 136,
+   "functions": 7,
+   "longest": "windows",
+   "longest_lines": 35,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 2,
+    "onset": 0,
+    "level": 1
+   }
+  },
+  "tools/cohort_report.py": {
+   "lines": 122,
+   "nonempty": 104,
+   "functions": 7,
+   "longest": "trajectory",
+   "longest_lines": 20,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/compare_listening.py": {
+   "lines": 109,
+   "nonempty": 99,
+   "functions": 3,
+   "longest": "prepare",
+   "longest_lines": 46,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 1,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/contactsolver.py": {
+   "lines": 730,
+   "nonempty": 708,
+   "functions": 7,
+   "longest": "build",
+   "longest_lines": 47,
+   "calls": {
+    "launch": 5,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/dampers.py": {
+   "lines": 130,
+   "nonempty": 111,
+   "functions": 7,
+   "longest": "compare",
+   "longest_lines": 37,
+   "calls": {
+    "launch": 1,
+    "temp": 1,
+    "wav": 2,
+    "fft": 0,
+    "onset": 2,
+    "level": 1
+   }
+  },
+  "tools/decay_grid.py": {
+   "lines": 114,
+   "nonempty": 97,
+   "functions": 6,
+   "longest": "summarize",
+   "longest_lines": 28,
+   "calls": {
+    "launch": 1,
+    "temp": 1,
+    "wav": 1,
+    "fft": 0,
+    "onset": 0,
+    "level": 1
+   }
+  },
+  "tools/earlyroom.py": {
+   "lines": 198,
+   "nonempty": 170,
+   "functions": 12,
+   "longest": "measure",
+   "longest_lines": 29,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 2,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/eartrial.py": {
+   "lines": 501,
+   "nonempty": 438,
+   "functions": 30,
+   "longest": "build",
+   "longest_lines": 59,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 2,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/ensemble.py": {
+   "lines": 225,
+   "nonempty": 196,
+   "functions": 11,
+   "longest": "main",
+   "longest_lines": 47,
+   "calls": {
+    "launch": 2,
+    "temp": 1,
+    "wav": 1,
+    "fft": 2,
+    "onset": 0,
+    "level": 1
+   }
+  },
+  "tools/evolution.py": {
+   "lines": 195,
+   "nonempty": 174,
+   "functions": 9,
+   "longest": "report",
+   "longest_lines": 57,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 1,
+    "fft": 0,
+    "onset": 1,
+    "level": 4
+   }
+  },
+  "tools/fastaction.py": {
+   "lines": 140,
+   "nonempty": 123,
+   "functions": 7,
+   "longest": "compare",
+   "longest_lines": 31,
+   "calls": {
+    "launch": 1,
+    "temp": 1,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/feltband.py": {
+   "lines": 225,
+   "nonempty": 197,
+   "functions": 13,
+   "longest": "compare",
+   "longest_lines": 37,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 2,
+    "onset": 2,
+    "level": 0
+   }
+  },
+  "tools/field_compare.py": {
+   "lines": 144,
+   "nonempty": 126,
+   "functions": 6,
+   "longest": "describe",
+   "longest_lines": 29,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/field_pilot.py": {
+   "lines": 69,
+   "nonempty": 59,
+   "functions": 2,
+   "longest": "setup",
+   "longest_lines": 24,
+   "calls": {
+    "launch": 1,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/field_study.py": {
+   "lines": 259,
+   "nonempty": 227,
+   "functions": 18,
+   "longest": "run",
+   "longest_lines": 38,
+   "calls": {
+    "launch": 1,
+    "temp": 0,
+    "wav": 2,
+    "fft": 2,
+    "onset": 2,
+    "level": 3
+   }
+  },
+  "tools/fit_board.py": {
+   "lines": 61,
+   "nonempty": 49,
+   "functions": 5,
+   "longest": "observations",
+   "longest_lines": 23,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/flexplate.py": {
+   "lines": 187,
+   "nonempty": 164,
+   "functions": 8,
+   "longest": "field",
+   "longest_lines": 57,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 7,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/floor_report.py": {
+   "lines": 142,
+   "nonempty": 126,
+   "functions": 7,
+   "longest": "report",
+   "longest_lines": 37,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/grand.py": {
+   "lines": 158,
+   "nonempty": 145,
+   "functions": 8,
+   "longest": "main",
+   "longest_lines": 50,
+   "calls": {
+    "launch": 1,
+    "temp": 1,
+    "wav": 1,
+    "fft": 0,
+    "onset": 1,
+    "level": 1
+   }
+  },
+  "tools/grand_listen.py": {
+   "lines": 66,
+   "nonempty": 58,
+   "functions": 2,
+   "longest": "main",
+   "longest_lines": 27,
+   "calls": {
+    "launch": 1,
+    "temp": 1,
+    "wav": 1,
+    "fft": 0,
+    "onset": 1,
+    "level": 0
+   }
+  },
+  "tools/halo.py": {
+   "lines": 119,
+   "nonempty": 102,
+   "functions": 5,
+   "longest": "analyze",
+   "longest_lines": 25,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 2,
+    "fft": 1,
+    "onset": 1,
+    "level": 1
+   }
+  },
+  "tools/held_floor.py": {
+   "lines": 166,
+   "nonempty": 138,
+   "functions": 11,
+   "longest": "source_features",
+   "longest_lines": 21,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 1,
+    "fft": 1,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/impact.py": {
+   "lines": 100,
+   "nonempty": 87,
+   "functions": 5,
+   "longest": "analyze",
+   "longest_lines": 51,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 1,
+    "fft": 2,
+    "onset": 1,
+    "level": 1
+   }
+  },
+  "tools/instruments.py": {
+   "lines": 53,
+   "nonempty": 45,
+   "functions": 3,
+   "longest": "main",
+   "longest_lines": 23,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/keybed.py": {
+   "lines": 202,
+   "nonempty": 175,
+   "functions": 10,
+   "longest": "music",
+   "longest_lines": 37,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 3,
+    "fft": 2,
+    "onset": 1,
+    "level": 1
+   }
+  },
+  "tools/keyoff.py": {
+   "lines": 254,
+   "nonempty": 224,
+   "functions": 13,
+   "longest": "measure",
+   "longest_lines": 71,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 2,
+    "onset": 0,
+    "level": 1
+   }
+  },
+  "tools/longitudinal.py": {
+   "lines": 189,
+   "nonempty": 170,
+   "functions": 7,
+   "longest": "evaluate",
+   "longest_lines": 42,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 1,
+    "fft": 2,
+    "onset": 0,
+    "level": 2
+   }
+  },
+  "tools/maps_compare.py": {
+   "lines": 96,
+   "nonempty": 83,
+   "functions": 4,
+   "longest": "compare",
+   "longest_lines": 36,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/maps_notes.py": {
+   "lines": 184,
+   "nonempty": 160,
+   "functions": 12,
+   "longest": "materialize",
+   "longest_lines": 28,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/maps_pilot.py": {
+   "lines": 177,
+   "nonempty": 159,
+   "functions": 6,
+   "longest": "reverse",
+   "longest_lines": 37,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 1,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/maps_study.py": {
+   "lines": 317,
+   "nonempty": 283,
+   "functions": 20,
+   "longest": "parse",
+   "longest_lines": 57,
+   "calls": {
+    "launch": 1,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 1,
+    "level": 0
+   }
+  },
+  "tools/masked.py": {
+   "lines": 68,
+   "nonempty": 61,
+   "functions": 2,
+   "longest": "prepare",
+   "longest_lines": 34,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 1,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/moonlight.py": {
+   "lines": 1620,
+   "nonempty": 1530,
+   "functions": 39,
+   "longest": "singing_theme",
+   "longest_lines": 148,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/moonlight_audit.py": {
+   "lines": 405,
+   "nonempty": 378,
+   "functions": 15,
+   "longest": "read_mxl",
+   "longest_lines": 80,
+   "calls": {
+    "launch": 1,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/moonlight_review.py": {
+   "lines": 344,
+   "nonempty": 293,
+   "functions": 26,
+   "longest": "review",
+   "longest_lines": 79,
+   "calls": {
+    "launch": 1,
+    "temp": 0,
+    "wav": 3,
+    "fft": 2,
+    "onset": 0,
+    "level": 1
+   }
+  },
+  "tools/multiplet.py": {
+   "lines": 297,
+   "nonempty": 266,
+   "functions": 12,
+   "longest": "compare",
+   "longest_lines": 56,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/onset.py": {
+   "lines": 123,
+   "nonempty": 105,
+   "functions": 7,
+   "longest": "report",
+   "longest_lines": 30,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 1,
+    "fft": 0,
+    "onset": 0,
+    "level": 1
+   }
+  },
+  "tools/paired.py": {
+   "lines": 33,
+   "nonempty": 29,
+   "functions": 1,
+   "longest": "paired",
+   "longest_lines": 12,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/partial_motion.py": {
+   "lines": 67,
+   "nonempty": 60,
+   "functions": 2,
+   "longest": "evaluate",
+   "longest_lines": 18,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 1,
+    "fft": 2,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/pedal_study.py": {
+   "lines": 147,
+   "nonempty": 127,
+   "functions": 8,
+   "longest": "compare",
+   "longest_lines": 28,
+   "calls": {
+    "launch": 1,
+    "temp": 1,
+    "wav": 1,
+    "fft": 1,
+    "onset": 1,
+    "level": 1
+   }
+  },
+  "tools/performance.py": {
+   "lines": 154,
+   "nonempty": 138,
+   "functions": 7,
+   "longest": "main",
+   "longest_lines": 31,
+   "calls": {
+    "launch": 1,
+    "temp": 1,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/pitch_motion.py": {
+   "lines": 184,
+   "nonempty": 164,
+   "functions": 7,
+   "longest": "run",
+   "longest_lines": 41,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 1,
+    "fft": 0,
+    "onset": 1,
+    "level": 1
+   }
+  },
+  "tools/projection.py": {
+   "lines": 128,
+   "nonempty": 107,
+   "functions": 8,
+   "longest": "compare",
+   "longest_lines": 29,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 1
+   }
+  },
+  "tools/receiver_perf.py": {
+   "lines": 181,
+   "nonempty": 164,
+   "functions": 6,
+   "longest": "main",
+   "longest_lines": 58,
+   "calls": {
+    "launch": 2,
+    "temp": 1,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/reference_d.py": {
+   "lines": 206,
+   "nonempty": 175,
+   "functions": 14,
+   "longest": "member",
+   "longest_lines": 25,
+   "calls": {
+    "launch": 0,
+    "temp": 1,
+    "wav": 0,
+    "fft": 0,
+    "onset": 1,
+    "level": 0
+   }
+  },
+  "tools/repeat_texture.py": {
+   "lines": 203,
+   "nonempty": 179,
+   "functions": 10,
+   "longest": "extract",
+   "longest_lines": 43,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 1,
+    "level": 0
+   }
+  },
+  "tools/restrike.py": {
+   "lines": 578,
+   "nonempty": 555,
+   "functions": 8,
+   "longest": "main",
+   "longest_lines": 84,
+   "calls": {
+    "launch": 2,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/return_modes.py": {
+   "lines": 232,
+   "nonempty": 204,
+   "functions": 10,
+   "longest": "music",
+   "longest_lines": 42,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 1,
+    "fft": 0,
+    "onset": 1,
+    "level": 1
+   }
+  },
+  "tools/room.py": {
+   "lines": 66,
+   "nonempty": 57,
+   "functions": 3,
+   "longest": "statistics",
+   "longest_lines": 18,
+   "calls": {
+    "launch": 1,
+    "temp": 0,
+    "wav": 0,
+    "fft": 0,
+    "onset": 0,
+    "level": 3
+   }
+  },
+  "tools/room_modes.py": {
+   "lines": 166,
+   "nonempty": 142,
+   "functions": 10,
+   "longest": "matrices",
+   "longest_lines": 32,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 1,
+    "onset": 0,
+    "level": 1
+   }
+  },
+  "tools/second_piano.py": {
+   "lines": 131,
+   "nonempty": 112,
+   "functions": 6,
+   "longest": "measure",
+   "longest_lines": 27,
+   "calls": {
+    "launch": 1,
+    "temp": 0,
+    "wav": 1,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/spatial.py": {
+   "lines": 150,
+   "nonempty": 128,
+   "functions": 8,
+   "longest": "spectrum",
+   "longest_lines": 29,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 1,
+    "fft": 2,
+    "onset": 1,
+    "level": 3
+   }
+  },
+  "tools/spectral_fill.py": {
+   "lines": 143,
+   "nonempty": 119,
+   "functions": 9,
+   "longest": "measure",
+   "longest_lines": 21,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 2,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/strain.py": {
+   "lines": 101,
+   "nonempty": 88,
+   "functions": 4,
+   "longest": "analyze",
+   "longest_lines": 37,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 1,
+    "fft": 1,
+    "onset": 1,
+    "level": 1
+   }
+  },
+  "tools/treble.py": {
+   "lines": 190,
+   "nonempty": 172,
+   "functions": 6,
+   "longest": "prepare",
+   "longest_lines": 40,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 1,
+    "fft": 0,
+    "onset": 0,
+    "level": 1
+   }
+  },
+  "tools/treble_field.py": {
+   "lines": 179,
+   "nonempty": 158,
+   "functions": 9,
+   "longest": "analyze",
+   "longest_lines": 53,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 2,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/valleys.py": {
+   "lines": 154,
+   "nonempty": 138,
+   "functions": 8,
+   "longest": "analyze",
+   "longest_lines": 49,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 0,
+    "fft": 2,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/velocity.py": {
+   "lines": 79,
+   "nonempty": 64,
+   "functions": 5,
+   "longest": "main",
+   "longest_lines": 33,
+   "calls": {
+    "launch": 1,
+    "temp": 1,
+    "wav": 1,
+    "fft": 0,
+    "onset": 0,
+    "level": 0
+   }
+  },
+  "tools/velocitylaw.py": {
+   "lines": 314,
+   "nonempty": 284,
+   "functions": 15,
+   "longest": "paired",
+   "longest_lines": 52,
+   "calls": {
+    "launch": 0,
+    "temp": 1,
+    "wav": 0,
+    "fft": 0,
+    "onset": 1,
+    "level": 0
+   }
+  },
+  "tools/voicing.py": {
+   "lines": 126,
+   "nonempty": 110,
+   "functions": 5,
+   "longest": "analyze",
+   "longest_lines": 33,
+   "calls": {
+    "launch": 1,
+    "temp": 1,
+    "wav": 3,
+    "fft": 2,
+    "onset": 1,
+    "level": 1
+   }
+  },
+  "tools/wound.py": {
+   "lines": 101,
+   "nonempty": 86,
+   "functions": 6,
+   "longest": "analyze",
+   "longest_lines": 54,
+   "calls": {
+    "launch": 0,
+    "temp": 0,
+    "wav": 1,
+    "fft": 2,
+    "onset": 1,
+    "level": 2
+   }
+  }
+ },
+ "same_body": [
+  [
+   [
+    "tools/aftersound.py",
+    95,
+    "main",
+    12
+   ],
+   [
+    "tools/impact.py",
+    85,
+    "main",
+    12
+   ]
+  ]
+ ],
+ "local_snapshot": {
+  "groups": {
+   ".": {
+    "files": 4,
+    "bytes": 13713
+   },
+   "artifacts": {
+    "files": 919,
+    "bytes": 81728915,
+    "audio_bytes": 17236010
+   },
+   "build": {
+    "files": 5848,
+    "bytes": 6865733477,
+    "audio_bytes": 6615402465
+   },
+   "build-convolve": {
+    "files": 145,
+    "bytes": 77170102,
+    "audio_bytes": 46087472
+   },
+   "build-grand": {
+    "files": 32279,
+    "bytes": 28652542136,
+    "audio_bytes": 26877392394
+   },
+   "build-luna": {
+    "files": 360,
+    "bytes": 29041885
+   },
+   "build-moonlight": {
+    "files": 274,
+    "bytes": 20818695
+   },
+   "build-notation": {
+    "files": 215,
+    "bytes": 12939987
+   },
+   "build-plate": {
+    "files": 22,
+    "bytes": 5250936
+   },
+   "build-prism": {
+    "files": 20,
+    "bytes": 52813271,
+    "audio_bytes": 51371552
+   },
+   "build-rd-articulation": {
+    "files": 5515,
+    "bytes": 9122412541,
+    "audio_bytes": 8984633104
+   },
+   "build-rd-b1": {
+    "files": 2,
+    "bytes": 17695
+   },
+   "build-rd-bass": {
+    "files": 2067,
+    "bytes": 1115481864,
+    "audio_bytes": 1066231616
+   },
+   "build-rd-bassdetail": {
+    "files": 5448,
+    "bytes": 11219674149,
+    "audio_bytes": 5550982594
+   },
+   "build-rd-command": {
+    "files": 1067,
+    "bytes": 267790454,
+    "audio_bytes": 146073334
+   },
+   "build-rd-contact": {
+    "files": 637,
+    "bytes": 191683971
+   },
+   "build-rd-contactsolver": {
+    "files": 5576,
+    "bytes": 2019235811
+   },
+   "build-rd-couple": {
+    "files": 7606,
+    "bytes": 5778712508,
+    "audio_bytes": 5740708336
+   },
+   "build-rd-earlyfdn": {
+    "files": 857,
+    "bytes": 215818811,
+    "audio_bytes": 184388336
+   },
+   "build-rd-earlyroom": {
+    "files": 8873,
+    "bytes": 10538283363,
+    "audio_bytes": 10376537234
+   },
+   "build-rd-fastaction": {
+    "files": 2082,
+    "bytes": 73581193
+   },
+   "build-rd-feltband": {
+    "files": 2298,
+    "bytes": 1418780759,
+    "audio_bytes": 987456976
+   },
+   "build-rd-field": {
+    "files": 537,
+    "bytes": 24591645
+   },
+   "build-rd-flexplate": {
+    "files": 4233,
+    "bytes": 2392023900,
+    "audio_bytes": 2250923268
+   },
+   "build-rd-flight": {
+    "files": 386,
+    "bytes": 30872712
+   },
+   "build-rd-floor29": {
+    "files": 4,
+    "bytes": 8787383
+   },
+   "build-rd-high": {
+    "files": 728,
+    "bytes": 34183363
+   },
+   "build-rd-keyoff": {
+    "files": 9312,
+    "bytes": 9838490409,
+    "audio_bytes": 9650113322
+   },
+   "build-rd-loss": {
+    "files": 1051,
+    "bytes": 295419356,
+    "audio_bytes": 250281548
+   },
+   "build-rd-multiplet": {
+    "files": 7575,
+    "bytes": 6164110465,
+    "audio_bytes": 5898917036
+   },
+   "build-rd-pair26": {
+    "files": 1657,
+    "bytes": 1115326533,
+    "audio_bytes": 1057553952
+   },
+   "build-rd-pedal": {
+    "files": 919,
+    "bytes": 252528128,
+    "audio_bytes": 181443960
+   },
+   "build-rd-performance": {
+    "files": 736,
+    "bytes": 39392947
+   },
+   "build-rd-pitch": {
+    "files": 2527,
+    "bytes": 1557822584,
+    "audio_bytes": 1493932076
+   },
+   "build-rd-projection": {
+    "files": 4618,
+    "bytes": 2897190801,
+    "audio_bytes": 2743918060
+   },
+   "build-rd-pulse": {
+    "files": 12393,
+    "bytes": 2234609461,
+    "audio_bytes": 2183826772
+   },
+   "build-rd-rad25": {
+    "files": 736,
+    "bytes": 50543720
+   },
+   "build-rd-receiverperf": {
+    "files": 3485,
+    "bytes": 109666492
+   },
+   "build-rd-ref": {
+    "files": 7087,
+    "bytes": 19744347351,
+    "audio_bytes": 11675208816
+   },
+   "build-rd-restrike": {
+    "files": 5536,
+    "bytes": 546674634
+   },
+   "build-rd-return": {
+    "files": 718,
+    "bytes": 34115951
+   },
+   "build-rd-space": {
+    "files": 718,
+    "bytes": 38563289
+   },
+   "build-rd-treblefield": {
+    "files": 2734,
+    "bytes": 3095978309,
+    "audio_bytes": 3054043958
+   },
+   "build-rd-velocitylaw": {
+    "files": 1643,
+    "bytes": 5768234455
+   },
+   "build-rd-widebank": {
+    "files": 1416,
+    "bytes": 50860725
+   },
+   "build-rd06": {
+    "files": 372,
+    "bytes": 29695614
+   },
+   "build-rd07": {
+    "files": 425,
+    "bytes": 32383477
+   },
+   "build-touch": {
+    "files": 277,
+    "bytes": 25112072
+   },
+   "build-ui04": {
+    "files": 273,
+    "bytes": 18997375
+   },
+   "dist": {
+    "files": 629,
+    "bytes": 1506613498,
+    "audio_bytes": 556870662
+   },
+   "docs": {
+    "files": 77,
+    "bytes": 1108884
+   },
+   "examples": {
+    "files": 9,
+    "bytes": 365094
+   },
+   "measurements": {
+    "files": 249,
+    "bytes": 12615596
+   },
+   "out": {
+    "files": 55131,
+    "bytes": 71189474741,
+    "audio_bytes": 70246697356
+   },
+   "research": {
+    "files": 1,
+    "bytes": 7424
+   },
+   "src": {
+    "files": 19,
+    "bytes": 564337
+   },
+   "tests": {
+    "files": 92,
+    "bytes": 547770
+   },
+   "tools": {
+    "files": 135,
+    "bytes": 1752314
+   }
+  },
+  "errors": 0,
+  "skipped_links": 0
+ }
+}
