@@ -232,13 +232,19 @@ struct Key {
     }
     // Eliminate the linear string modes before solving the unilateral contact.
     // For an impulse F*dt, next compression is freeCompression - compliance*F.
-    template <int S> float hammer() {
+    template <int S, bool uniform>
+#ifdef ATELIER_WIDE
+    ATELIER_FORCE_INLINE
+#endif
+    float hammer() {
         ContactSum projection;
         for (int i = 0; i < count; ++i) {
             const auto &z = g[i];
             V q = zero();
-            for (int j = 0; j < S; ++j)
-                q = add(q, mul(splat(contactWeight[j]), add(mul(z.c[j], z.x[j]), mul(z.s[j], z.v[j]))));
+            for (int j = 0; j < S; ++j) {
+                V predicted = add(mul(z.c[j], z.x[j]), mul(z.s[j], z.v[j]));
+                q = add(q, uniform ? predicted : mul(splat(contactWeight[j]), predicted));
+            }
             V h = add(mul(z.hc, z.hx), mul(z.hs, z.hv));
             projection.accumulate(i, mul(q, z.shape), mul(h, z.hProjection));
         }
@@ -260,11 +266,11 @@ struct Key {
     // Extra amplitude loss from the hammer can outlast the contact even
     // with full damper clearance. It still affects both polarizations.
     enum class Loss { general, blowOnly, none };
-    template <int S, bool impact, Loss loss = Loss::general>
+    template <int S, bool impact, Loss loss = Loss::general, bool uniform = false>
     ATELIER_FORCE_INLINE float step(float damper, float &load, float &upper) {
         constexpr bool open = loss == Loss::none;
         constexpr bool lifted = loss != Loss::general;
-        const float push = impact ? hammer<S>() : 0.f;
+        const float push = impact ? hammer<S, uniform>() : 0.f;
         if constexpr (impact) {
             load += push * contactGain;
             upper += push * transferUpper;
@@ -307,7 +313,7 @@ struct Key {
             for (int j = 0; j < S; ++j) {
                 V x = z.x[j], v = z.v[j];
                 if constexpr (impact)
-                    v = add(v, mul(impulse, splat(contactWeight[j])));
+                    v = add(v, uniform ? impulse : mul(impulse, splat(contactWeight[j])));
                 nx[j] = add(mul(z.c[j], x), mul(z.s[j], v));
                 nv[j] = sub(mul(z.c[j], v), mul(z.s[j], x));
                 tx = j == 0 ? nx[j] : add(tx, nx[j]);
@@ -328,9 +334,14 @@ struct Key {
             z.hv = open ? hv : mul(slide, hv);
             z.hx = open ? h : mul(slide, h);
             if constexpr (impact) {
-                V projected = mul(nx[0], splat(contactWeight[0]));
-                for (int j = 1; j < S; ++j)
-                    projected = add(projected, mul(nx[j], splat(contactWeight[j])));
+                // The wire sum already has the contact projection's order.
+                // Reuse it only when every strike weight is exactly one.
+                V projected = tx;
+                if constexpr (!uniform) {
+                    projected = mul(nx[0], splat(contactWeight[0]));
+                    for (int j = 1; j < S; ++j)
+                        projected = add(projected, mul(nx[j], splat(contactWeight[j])));
+                }
                 y.accumulate(i, mul(projected, z.shape), mul(h, z.hProjection));
             }
             if (i < axial.groups)
@@ -425,19 +436,32 @@ struct Key {
     }
 #endif
     enum class Rail { full, partial, other };
+    enum class Blow { off, weighted, uniform };
     template <int S>
     void run(float *l, float *r, int frames, const float *lift, float *bass, float *longBridge,
              BridgeField &field, Rail rail = Rail::other) {
         // With continuous full clearance both target losses are zero.
         // Wait until the smoothed losses have actually reached zero.
         const bool clear = rail == Rail::full || (rail == Rail::partial && damperState->raised());
-        if (lanes == 8 && clear && !contact && pedalLoss == 0 && slideLoss == 0) {
-            if (extraLoss == 0)
-                render<S, Loss::none>(l, r, frames, lift, bass, longBridge, field);
-            else
-                render<S, Loss::blowOnly>(l, r, frames, lift, bass, longBridge, field);
-        } else {
+        if (lanes != 8 || !clear || pedalLoss != 0 || slideLoss != 0) {
             render<S, Loss::general>(l, r, frames, lift, bass, longBridge, field);
+        } else if constexpr (lanes == 8) {
+            if (contact) {
+                // Weights are frozen at strike time. Colour tracking can
+                // still be active on an unshifted repeated strike.
+                const bool uniform = contactWeight[0] == 1 && (S == 1 || contactWeight[1] == 1) &&
+                                     (S < 3 || contactWeight[2] == 1);
+                if (!uniform)
+                    render<S, Loss::blowOnly, Blow::weighted>(l, r, frames, lift, bass, longBridge, field);
+                else if (extraLoss == 0)
+                    render<S, Loss::none, Blow::uniform>(l, r, frames, lift, bass, longBridge, field);
+                else
+                    render<S, Loss::blowOnly, Blow::uniform>(l, r, frames, lift, bass, longBridge, field);
+            } else if (extraLoss == 0) {
+                render<S, Loss::none>(l, r, frames, lift, bass, longBridge, field);
+            } else {
+                render<S, Loss::blowOnly>(l, r, frames, lift, bass, longBridge, field);
+            }
         }
         if (life <= 0 || quiet > .12f) {
             axial.clear();
@@ -452,7 +476,7 @@ struct Key {
         }
     }
 
-    template <int S, Loss phase>
+    template <int S, Loss phase, Blow blow = Blow::off>
     void render(float *l, float *r, int frames, const float *lift, float *bass, float *longBridge,
                 BridgeField &field) {
         const bool supported = damperState->raised();
@@ -478,7 +502,12 @@ struct Key {
                 const float loss = extraLoss;
                 if constexpr (phase == Loss::blowOnly)
                     extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;
-                a = step<S, false, phase>(loss, field.contact[i], field.upper[i]);
+                // Retire the hammer on the original sample, including
+                // when the contact ends in the middle of this block.
+                if (blow != Blow::off && contact)
+                    a = step<S, true, phase, blow == Blow::uniform>(loss, field.contact[i], field.upper[i]);
+                else
+                    a = step<S, false, phase>(loss, field.contact[i], field.upper[i]);
             }
             float travel = std::abs(simd::get(g[0].x[S - 1], 0)) + .5f * std::abs(simd::get(g[0].x[S - 1], 1));
             motion += (travel - motion) * (90 * dt);
