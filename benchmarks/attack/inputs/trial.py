@@ -195,7 +195,9 @@ def execute(root, action):
             require(not (root / cmd[-1]).exists(), "New file required")
             inputs = {p: ledger.digest(root / p) for p in cmd[2:-1]}
             before = time.perf_counter()
-            done = subprocess.run(cmd, check=True, cwd=root, capture_output=True, text=True)
+            done = subprocess.run(
+                [root / cmd[0], *cmd[1:]], check=True, cwd=root, capture_output=True, text=True
+            )
             elapsed = time.perf_counter() - before
             require(not done.stderr, done.stderr)
             digest = ledger.digest(root / cmd[-1])
