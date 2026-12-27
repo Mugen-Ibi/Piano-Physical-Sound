@@ -878,7 +878,7 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
         return !host.playing() && !stats.sustain && !stats.sostenuto && !stats.soft &&
                std::all_of(stats.keys.begin(), stats.keys.end(), [](int v) { return v == 0; });
     };
-    auto music = [&] { return host.playing() && stats.lastVelocity > 0 && (stats.left > 0 || stats.right > 0); };
+    auto music = [&] { return host.playing() && stats.lastVelocity > 0 && stats.currentSignal; };
     try {
         start();
         stage = 3;
@@ -913,7 +913,7 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
         activate(Play);
         if (!waitFor(music)) return stage;
         activate(Silence);
-        return waitFor(clear) && offset == 0 ? 0 : stage;
+        return waitFor([&] { return clear() && !stats.lastVelocity; }) && offset == 0 ? 0 : stage;
     } catch (const std::exception&) {
         return stage;
     }

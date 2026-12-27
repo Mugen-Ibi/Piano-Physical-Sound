@@ -152,7 +152,7 @@ struct Host::State {
     std::thread worker;
     HMIDIIN midiHandle{};
     std::atomic<bool> alive{}, overflow{}, active{};
-    std::atomic<u64> seen{}, count{}, late{}, gaps{}, drops{}, inputCount{}, empty{}, nonFinite{}, limited{},
+    std::atomic<u64> seen{}, silentSignal{}, count{}, late{}, gaps{}, drops{}, inputCount{}, empty{}, nonFinite{}, limited{},
         total{};
     std::atomic<double> cursor{}, load{}, maxLoad{}, average{}, waitMs{}, maxWait{}, queued{};
     std::atomic<float> peak{}, left{}, right{};
@@ -411,6 +411,10 @@ struct Host::State {
                 nonFinite += invalid;
                 reset();
             }
+            // The decaying UI meters may still show the previous score.
+            // Confirm a raw buffer from this command in silent diagnostics.
+            if (mute && song && std::max(l, r) > 1.e-6f)
+                silentSignal.store(seen.load(std::memory_order_relaxed), std::memory_order_release);
             limited += hot;
             auto elapsed = ticks() - start;
             spent += elapsed;
@@ -500,7 +504,7 @@ void Host::start(const std::wstring& id, bool lowLatency, bool mute) {
     s.lastError.clear();
     s.request = {};
     s.overflow = s.active = false;
-    s.seen = s.inputSamples = s.inputCount = 0;
+    s.seen = s.silentSignal = s.inputSamples = s.inputCount = 0;
     s.count = s.gaps = s.late = s.drops = s.empty = s.nonFinite = s.limited = s.total = 0;
     s.queued = 0;
     s.inputSum = s.cursor = s.load = s.maxLoad = s.average = s.waitMs = s.maxWait = 0;
@@ -562,6 +566,7 @@ HostStats Host::stats() const {
     out.averageLoad = s.average;
     out.inputMs = s.waitMs;
     out.maxInputMs = s.maxWait;
+    out.currentSignal = s.request.playing && s.silentSignal.load(std::memory_order_acquire) == s.request.generation;
     out.peak = s.peak;
     out.left = s.left;
     out.right = s.right;

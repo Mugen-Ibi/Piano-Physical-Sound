@@ -18,6 +18,7 @@ struct HostStats {
     double latencyMs{}, queuedMs{}, load{}, averageLoad{}, maxLoad{}, inputMs{}, maxInputMs{};
     std::uint64_t callbacks{}, overruns{}, gaps{}, drops{}, inputs{}, empty{}, nonFinite{}, limited{}, frames{};
     bool lowLatency{}, mmcss{};
+    bool currentSignal{}; // Silent diagnostics only. A raw nonzero block in this playback generation.
     float peak{}, left{}, right{};
     std::array<int, 128> keys{};
     int sustain{}, soft{}, sostenuto{};
