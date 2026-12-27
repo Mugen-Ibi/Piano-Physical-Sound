@@ -14,7 +14,7 @@
 - [R41k](../benchmarks/attack/trace41/report.md) 急速再打の MIDI 53 の力だけを他環境の値で置換すると出力差は約−80.9 dB。第20部分音の初期回転係数だけで初期の差が消えたが、回転係数を全て揃えても後にべき乗の差が出る。[R41m](rd07/strike-sensitivity.md) 単一環境でも一打に微小な変化を加えると、特定の再打間隔で増幅。[改行を含む原本復元](architecture/source-bytes.md)と検算に成功。
 - [R45b](../research/experiments/velocity/spectra45/README.md)・[R45c](../research/experiments/velocity/frame45/README.md) で弱打低音の2～4 kHz の約87%が frame の3本に集中。実録への同強度の注入は28/70件しか検出できない。2線の背景候補あり。[R45d](rd07/frame-loss-plan.md) d1 の5版ビルド、原本照合まで完了。開発970打の測定へ。
 - [R46b](../benchmarks/attack/cost46/README.md) Split の post1 推定命令は対象ループ等だけで約3%減。音色追跡時に追加計算あり。実時間未検証。元の報告書を再計算し改行を除いて一致、追加試行は --run で分離する。
-- [R41e](rd07/first-step-cost-plan.md) e1 で4案の事前照合完了。専用計時は `artifacts/rd07/contract41/e1/first` に1回。[A10j](architecture/entry-timing-plan.md) は i1 と事前検査済み j2 だけが対象。続いて別の専用時間で計時。各原本の開始・終了記録を調べ、未実行のものだけを単独で実施。中断・失敗も保存し再試行と混ぜない。
+- [R41e](rd07/first-step-cost-plan.md) e1 で4案の事前照合完了。専用計時は `artifacts/rd07/contract41/e1/sample1` に1回。[A10j](architecture/entry-timing-plan.md) は i1 と事前検査済み j2 だけが対象。続いて別の専用時間で計時。各原本の開始・終了記録を調べ、未実行のものだけを単独で実施。中断・失敗も保存し再試行と混ぜない。
 
 ## 前回までの到達点
 
