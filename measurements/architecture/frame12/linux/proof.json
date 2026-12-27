@@ -1,0 +1,212 @@
+{
+ "build_log": "3b3779ac4f8d4c6e5a4a57ad061c82568b25c856c088a9295e2a2dd79c4afccc",
+ "changed": [],
+ "equal": true,
+ "first_word": null,
+ "schema": 1,
+ "start": "ea72ada36c73d49f468b973066dc6efd102f071de811e0ec6f05317646c1bf98",
+ "trials": {
+  "after": {
+   "binary": {
+    "binary_subdirectory": ".",
+    "bytes": 51016,
+    "cache_sha256": "380b3a7cdd9f58eabd93a1b86a0b7d49fe54263a09262af88021b014e8f94ffa",
+    "file": "after",
+    "observed_cmake": {
+     "CMAKE_BUILD_TYPE": "Release",
+     "CMAKE_CXX_COMPILER_ID": "GNU",
+     "CMAKE_CXX_COMPILER_VERSION": "15.2.0",
+     "CMAKE_CXX_FLAGS": "--sysroot=/mnt/d/Work/Experiments/Piano-Physical-Sound/artifacts/architecture/ubuntu/root",
+     "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+     "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O2 -g -DNDEBUG",
+     "CMAKE_GENERATOR": "Ninja",
+     "CMAKE_GENERATOR_PLATFORM": "",
+     "CMAKE_GENERATOR_TOOLSET": ""
+    },
+    "sha256": "949054b5aba5bece4910745093b603990452016d706d74ad90f8785c0810266d"
+   },
+   "fields": [
+    {
+     "end": 448856,
+     "max_radius": 0.9999282073184187,
+     "max_state_error": 1.6937100614233813e-06,
+     "maxima": {
+      "case": 0.13161616027355194,
+      "caseSide": 0.06736313551664352,
+      "nearL": 1.41884446144104,
+      "nearR": 2.54215669631958,
+      "pressure": 0.4162628948688507,
+      "rail": 0.1425255835056305
+     },
+     "rate": 44100,
+     "sections": {
+      "history": "838ff967991be22ca222a58ac7f0eec2ec6e514be311c049df842efa86c2a429",
+      "keys": "138227908fbbeddf1aa6159516d5bb2ed18ab875aee78318aa83ac631402bcc8",
+      "poles": "7c25ef668162403839d3d4e0c4540ea055147d589955fd93e8cd40d74051d0cf"
+     }
+    },
+    {
+     "end": 911752,
+     "max_radius": 0.999934100165677,
+     "max_state_error": 1.7071443512151063e-06,
+     "maxima": {
+      "case": 0.1316167116165161,
+      "caseSide": 0.0673627182841301,
+      "nearL": 1.4195539951324463,
+      "nearR": 2.5437796115875244,
+      "pressure": 0.4147329032421112,
+      "rail": 0.14250467717647552
+     },
+     "rate": 48000,
+     "sections": {
+      "history": "54174d7f4aa56302d7522c8f55a9f8402b945c5b0a1ffbede03dc8dc53291183",
+      "keys": "138227908fbbeddf1aa6159516d5bb2ed18ab875aee78318aa83ac631402bcc8",
+      "poles": "92a7227fdc36bd108376334db325220b5b23270cf7beb898cd7fa8b0a56b2bfb"
+     }
+    },
+    {
+     "end": 1519368,
+     "max_radius": 0.9999641640018809,
+     "max_state_error": 1.905513494881994e-06,
+     "maxima": {
+      "case": 0.13162104785442352,
+      "caseSide": 0.06736598908901215,
+      "nearL": 1.4188294410705566,
+      "nearR": 2.54213285446167,
+      "pressure": 0.4233473837375641,
+      "rail": 0.14258255064487457
+     },
+     "rate": 88200,
+     "sections": {
+      "history": "dc810792ae70fc17877424a659ff1ffa798d544d004bd39211bcc6186649d05b",
+      "keys": "138227908fbbeddf1aa6159516d5bb2ed18ab875aee78318aa83ac631402bcc8",
+      "poles": "caff49552968ef910a962e4447fdd5c842fe29c349f7e6ee0558e5b2d515f8a4"
+     }
+    },
+    {
+     "end": 2155064,
+     "max_radius": 0.9999670149915137,
+     "max_state_error": 1.8030349931974499e-06,
+     "maxima": {
+      "case": 0.13161499798297882,
+      "caseSide": 0.06736116856336594,
+      "nearL": 1.4195539951324463,
+      "nearR": 2.5437910556793213,
+      "pressure": 0.415372759103775,
+      "rail": 0.14258795976638794
+     },
+     "rate": 96000,
+     "sections": {
+      "history": "328eff427d058b04231f4227b443d6d99c196a0a9a6ca19bf3c2378d613007e8",
+      "keys": "138227908fbbeddf1aa6159516d5bb2ed18ab875aee78318aa83ac631402bcc8",
+      "poles": "c1fc9d34552adaa170929a40633eb08c36e8773282c4c7351f467a9a7f57ad02"
+     }
+    }
+   ],
+   "index": "447c100433238e880cc76cff4580398aad77f821f12c2108b80afcc01d855a98",
+   "trace": "963c2de1cc40ce54ecd1886ba2662bb69f0ef7d8bee2a9c51b224c7319b8963d",
+   "words": 2155064
+  },
+  "before": {
+   "binary": {
+    "binary_subdirectory": ".",
+    "bytes": 50952,
+    "cache_sha256": "380b3a7cdd9f58eabd93a1b86a0b7d49fe54263a09262af88021b014e8f94ffa",
+    "file": "before",
+    "observed_cmake": {
+     "CMAKE_BUILD_TYPE": "Release",
+     "CMAKE_CXX_COMPILER_ID": "GNU",
+     "CMAKE_CXX_COMPILER_VERSION": "15.2.0",
+     "CMAKE_CXX_FLAGS": "--sysroot=/mnt/d/Work/Experiments/Piano-Physical-Sound/artifacts/architecture/ubuntu/root",
+     "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+     "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O2 -g -DNDEBUG",
+     "CMAKE_GENERATOR": "Ninja",
+     "CMAKE_GENERATOR_PLATFORM": "",
+     "CMAKE_GENERATOR_TOOLSET": ""
+    },
+    "sha256": "37938f6f795db74f6382a29bf935e8453aa9330bffa47b2fbd3c0ae2e62ccf15"
+   },
+   "fields": [
+    {
+     "end": 448856,
+     "max_radius": 0.9999282073184187,
+     "max_state_error": 1.6937100614233813e-06,
+     "maxima": {
+      "case": 0.13161616027355194,
+      "caseSide": 0.06736313551664352,
+      "nearL": 1.41884446144104,
+      "nearR": 2.54215669631958,
+      "pressure": 0.4162628948688507,
+      "rail": 0.1425255835056305
+     },
+     "rate": 44100,
+     "sections": {
+      "history": "838ff967991be22ca222a58ac7f0eec2ec6e514be311c049df842efa86c2a429",
+      "keys": "138227908fbbeddf1aa6159516d5bb2ed18ab875aee78318aa83ac631402bcc8",
+      "poles": "7c25ef668162403839d3d4e0c4540ea055147d589955fd93e8cd40d74051d0cf"
+     }
+    },
+    {
+     "end": 911752,
+     "max_radius": 0.999934100165677,
+     "max_state_error": 1.7071443512151063e-06,
+     "maxima": {
+      "case": 0.1316167116165161,
+      "caseSide": 0.0673627182841301,
+      "nearL": 1.4195539951324463,
+      "nearR": 2.5437796115875244,
+      "pressure": 0.4147329032421112,
+      "rail": 0.14250467717647552
+     },
+     "rate": 48000,
+     "sections": {
+      "history": "54174d7f4aa56302d7522c8f55a9f8402b945c5b0a1ffbede03dc8dc53291183",
+      "keys": "138227908fbbeddf1aa6159516d5bb2ed18ab875aee78318aa83ac631402bcc8",
+      "poles": "92a7227fdc36bd108376334db325220b5b23270cf7beb898cd7fa8b0a56b2bfb"
+     }
+    },
+    {
+     "end": 1519368,
+     "max_radius": 0.9999641640018809,
+     "max_state_error": 1.905513494881994e-06,
+     "maxima": {
+      "case": 0.13162104785442352,
+      "caseSide": 0.06736598908901215,
+      "nearL": 1.4188294410705566,
+      "nearR": 2.54213285446167,
+      "pressure": 0.4233473837375641,
+      "rail": 0.14258255064487457
+     },
+     "rate": 88200,
+     "sections": {
+      "history": "dc810792ae70fc17877424a659ff1ffa798d544d004bd39211bcc6186649d05b",
+      "keys": "138227908fbbeddf1aa6159516d5bb2ed18ab875aee78318aa83ac631402bcc8",
+      "poles": "caff49552968ef910a962e4447fdd5c842fe29c349f7e6ee0558e5b2d515f8a4"
+     }
+    },
+    {
+     "end": 2155064,
+     "max_radius": 0.9999670149915137,
+     "max_state_error": 1.8030349931974499e-06,
+     "maxima": {
+      "case": 0.13161499798297882,
+      "caseSide": 0.06736116856336594,
+      "nearL": 1.4195539951324463,
+      "nearR": 2.5437910556793213,
+      "pressure": 0.415372759103775,
+      "rail": 0.14258795976638794
+     },
+     "rate": 96000,
+     "sections": {
+      "history": "328eff427d058b04231f4227b443d6d99c196a0a9a6ca19bf3c2378d613007e8",
+      "keys": "138227908fbbeddf1aa6159516d5bb2ed18ab875aee78318aa83ac631402bcc8",
+      "poles": "c1fc9d34552adaa170929a40633eb08c36e8773282c4c7351f467a9a7f57ad02"
+     }
+    }
+   ],
+   "index": "447c100433238e880cc76cff4580398aad77f821f12c2108b80afcc01d855a98",
+   "trace": "963c2de1cc40ce54ecd1886ba2662bb69f0ef7d8bee2a9c51b224c7319b8963d",
+   "words": 2155064
+  }
+ }
+}

@@ -53,3 +53,33 @@ $env:OMP_NUM_THREADS='1'
 artifacts/research-env/Scripts/python.exe -B -m unittest discover -s tests -p frame_report_analysis.py
 artifacts/research-env/Scripts/python.exe -B -m research.experiments.frame_report --verify measurements/rd07/r33bc.json
 ```
+
+### A12 以降に旧試験を再現する場合
+
+`frame_trace.cpp` の引数を共通の回転型でも使用できるようにしたため、新版を使うと旧 R33c の保存ハッシュ検査が正しく失敗する。逆に、現行ソースや保存値を上書きして通過させてはいけない。2026-12-27 に旧プローブを含む 9bba692 で次の手順を検査した。5テスト成功、R33b/c は `d0fdec66752ccfa97e0b1378123ab92b7db046141b77b130e686a106bc6e3578` に一致。旧開発・反復の既知の個票4本をコピーした。この復元手順は未使用データを必要としない。
+
+~~~powershell
+$ErrorActionPreference = 'Stop'
+$py = (Resolve-Path artifacts/research-env/Scripts/python.exe).Path
+$old = 'artifacts/recovery/r33-prior'
+if (Test-Path -LiteralPath $old) { throw 'Choose an unused directory' }
+git worktree add --detach $old 9bba692529d84fd36135f8cb374e3213f2c48745
+if ($LASTEXITCODE) { throw 'Checkout' }
+$dst = Join-Path $old 'artifacts/rd07/r33'
+New-Item -ItemType Directory -Path $dst -ErrorAction Stop | Out-Null
+foreach ($name in 'port','dev','check','trace') {
+    $from = "artifacts/rd07/r33/$name.json"
+    $to = Join-Path $dst "$name.json"
+    Copy-Item -LiteralPath $from -Destination $to
+    if ((Get-FileHash $from).Hash -ne (Get-FileHash $to).Hash) { throw 'Copy' }
+}
+$env:OPENBLAS_NUM_THREADS = '1'
+$env:OMP_NUM_THREADS = '1'
+Push-Location $old
+try {
+    & $py -B -X utf8 -m unittest discover -s tests -p frame_report_analysis.py
+    if ($LASTEXITCODE) { throw 'Tests' }
+    & $py -B -X utf8 -m research.experiments.frame_report --verify measurements/rd07/r33bc.json
+    if ($LASTEXITCODE) { throw 'Mismatch' }
+} finally { Pop-Location }
+~~~
