@@ -1,0 +1,152 @@
+{
+ "protocol": {
+  "proof": "76508cae80a64edcd647011ec37698822a630381d28eab8d0cc54d1fbb32e119",
+  "regression": "c0bdc770e9d7878dcfa95edebe92fe3a2ee1c940e431141a5624d00850873175",
+  "regression_summary": "04fbb593d11f57261a1ba1676038061a8461d8a990c4c9123751c073c4607234",
+  "report": "8e06e3aab9e3b76c1f15f3d1bba106ddd7924c14d9a0b61fd769c7559e8fd1a3",
+  "variant": "6e6fa77df5e713ba29157731f5c5337a9507e260fc7d43d3859ba9b8f6d4cb60"
+ },
+ "results": {
+  "control": {
+   "cli": {
+    "binary_subdirectory": "Release",
+    "bytes": 1087488,
+    "cache_sha256": "c0a39c5c8970e1b910ee9e44d3104a9445092424ca69daad3a0cb1fadd9eb113",
+    "file": "atelier.exe",
+    "observed_cmake": {
+     "ATELIER_BUILD_APPS": "ON",
+     "ATELIER_BUILD_BENCHMARKS": "OFF",
+     "ATELIER_BUILD_SHARED": "ON",
+     "CMAKE_BUILD_TYPE": "Release",
+     "CMAKE_CXX_COMPILER_ID": "MSVC",
+     "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+     "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+     "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+     "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+     "CMAKE_GENERATOR": "Visual Studio 18 2026",
+     "CMAKE_GENERATOR_PLATFORM": "x64",
+     "CMAKE_GENERATOR_TOOLSET": ""
+    },
+    "sha256": "e072961be1ce72e2eaa2ae11e5f8882cef123c4364101489b6b346737c097ed2"
+   },
+   "command": "b854229e22818155ad3f5e22cfe4ac3dc9e154d899564d922d63d50293556ec1",
+   "engine": {
+    "finish_sha256": "fb4df92d34bf81cdd6634db093c11113cf3615b6e0765ea6bb6e329a0175fb84",
+    "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source": {
+     "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+     "commit": "343395634626770e59993156249754617a36f763",
+     "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+    }
+   },
+   "harness": "4113f33cc470c7e0d085214113f45086ba93e7d2c74476492524d913e0891c80",
+   "suite": {
+    "cases": 24,
+    "files": {
+     "check.log": "87170a1fec3799c7469c2048d3ff61cf5fd15bca3b6807997cc7fbab885490bd",
+     "start.json": "3bbc4063f487bffc87663b5b20994f95049097f8cb5efcee0a1ce64a77e0c829",
+     "tests.xml": "e8b3bcc30ca6bd7072cd1463787c81cff3028356f065a0c0ea3837ee8e7116b9"
+    },
+    "inputs": "a9208f3165ded6e522e812dc979c3a0803de09e00341552ad6bbc0c408706de8",
+    "issues": [],
+    "messages": {},
+    "record": "467f9ac5facb2181f2a8efde6e14d980fc884cff8704b3d5f51e834e8a7b5a94"
+   },
+   "workers": 2
+  },
+  "curve": {
+   "cli": {
+    "binary_subdirectory": "Release",
+    "bytes": 1088000,
+    "cache_sha256": "b21efd9f9db7c1ef211fad117cd128cadd1d31b270b6559fe1b62525e413dbea",
+    "file": "atelier.exe",
+    "observed_cmake": {
+     "ATELIER_BUILD_APPS": "ON",
+     "ATELIER_BUILD_BENCHMARKS": "OFF",
+     "ATELIER_BUILD_SHARED": "ON",
+     "CMAKE_BUILD_TYPE": "Release",
+     "CMAKE_CXX_COMPILER_ID": "MSVC",
+     "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+     "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+     "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+     "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+     "CMAKE_GENERATOR": "Visual Studio 18 2026",
+     "CMAKE_GENERATOR_PLATFORM": "x64",
+     "CMAKE_GENERATOR_TOOLSET": ""
+    },
+    "sha256": "fea8c1a70b5772e4374fbb45a9ebe08f5e6b665f09935e7ce5b4cd97bdf7e69b"
+   },
+   "command": "b854229e22818155ad3f5e22cfe4ac3dc9e154d899564d922d63d50293556ec1",
+   "engine": {
+    "finish_sha256": "2c407920608cd26379297eb4db4f94bc82638afbe2b34b92f16be123c4b6c48c",
+    "patch_sha256": "0f8ea7c893786127178265e1008ce66739dc2fe32f3f504e83c077c6430de0f9",
+    "source": {
+     "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+     "commit": "343395634626770e59993156249754617a36f763",
+     "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+    }
+   },
+   "harness": "4113f33cc470c7e0d085214113f45086ba93e7d2c74476492524d913e0891c80",
+   "suite": {
+    "cases": 24,
+    "files": {
+     "check.log": "358f9d5d746fd66f2197420a02941efc3b44e7e56fb16d3e558b763841103db4",
+     "start.json": "2ae54a7a96f77d3d1c0159d0b652fb770d2c946537453b75606bbc7c83025e82",
+     "tests.xml": "46727ffbf09e2cf81182478f4115a97d4f558d4c1c8280b090e4e8e2cc330b66"
+    },
+    "inputs": "a9208f3165ded6e522e812dc979c3a0803de09e00341552ad6bbc0c408706de8",
+    "issues": [],
+    "messages": {},
+    "record": "7f61e69aa3f0044531c4f0655ab72930e221305c09a32b5084e1c824c8d8719e"
+   },
+   "workers": 2
+  },
+  "joint": {
+   "cli": {
+    "binary_subdirectory": "Release",
+    "bytes": 1087488,
+    "cache_sha256": "02e25549865b0655b6dc03a0c4f35de4d7feea4965ca5817c54bfb4d3a7c12db",
+    "file": "atelier.exe",
+    "observed_cmake": {
+     "ATELIER_BUILD_APPS": "ON",
+     "ATELIER_BUILD_BENCHMARKS": "OFF",
+     "ATELIER_BUILD_SHARED": "ON",
+     "CMAKE_BUILD_TYPE": "Release",
+     "CMAKE_CXX_COMPILER_ID": "MSVC",
+     "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+     "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+     "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+     "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+     "CMAKE_GENERATOR": "Visual Studio 18 2026",
+     "CMAKE_GENERATOR_PLATFORM": "x64",
+     "CMAKE_GENERATOR_TOOLSET": ""
+    },
+    "sha256": "ff38d9a6316d2f53bedc340d7f809f84e4f59dc09efb2ecc6f91162cca453a90"
+   },
+   "command": "b854229e22818155ad3f5e22cfe4ac3dc9e154d899564d922d63d50293556ec1",
+   "engine": {
+    "finish_sha256": "6d075206b52342320843e0206729bb66474da366ce26e8831f122534d9dabaa2",
+    "patch_sha256": "1036ca7c0a00ed21e8bb81a7c790a60462fbef7070e6670055c8d621eb4eefa1",
+    "source": {
+     "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+     "commit": "343395634626770e59993156249754617a36f763",
+     "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+    }
+   },
+   "harness": "4113f33cc470c7e0d085214113f45086ba93e7d2c74476492524d913e0891c80",
+   "suite": {
+    "cases": 24,
+    "files": {
+     "check.log": "2ade93ab6f0e754d55d072178172fad5d8b91ca22a55d18e05fef7f3c03cf083",
+     "start.json": "bb06980007d5d3969f1e9342e2bc162d955a3175efa4d7f3a220501808004b57",
+     "tests.xml": "a865d458185ae13596ab9ab302d9a1f093dbcdb7ab036a48840b2a73be80e836"
+    },
+    "inputs": "a9208f3165ded6e522e812dc979c3a0803de09e00341552ad6bbc0c408706de8",
+    "issues": [],
+    "messages": {},
+    "record": "f146519c86cf21f583fb36d5feb67cf1e4d3b4e5c91d75cc633053f84506abac"
+   },
+   "workers": 2
+  }
+ }
+}
