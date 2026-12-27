@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.24)
+project(Replay46 LANGUAGES C CXX)
+if(NOT MSVC OR MSVC_VERSION LESS 1943 OR NOT (BANK MATCHES "^(base|vl|meter)$"))
+    message(FATAL_ERROR "Use the MSVC x64 reference toolchain and a named bank")
+endif()
+
+set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
+set(ATELIER_BUILD_SHARED OFF CACHE BOOL "")
+add_subdirectory(engine)
+add_executable(capacity capacity.cpp)
+target_compile_definitions(capacity PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00 NOMINMAX WIN32_LEAN_AND_MEAN)
+target_compile_options(capacity PRIVATE /utf-8 /W4 /permissive- /EHsc /fp:precise)
+target_link_libraries(capacity PRIVATE Atelier::Core psapi)
