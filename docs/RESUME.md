@@ -1,8 +1,29 @@
-# Atelier 再開メモ　2026-12-27 08:04 JST
+# Atelier 再開メモ　2026-12-27 09:46 JST
 
-**再開済み。** 同じブランチ `research/atelier-acoustics-07`。音源の採用基準は `28792b5`。試験中の `3433956` で処理時間の追加確認が必要。アーキテクチャ、実機との聴覚的同等性はそれぞれ継続審査中。全作業と独立評価は GPT 6.3 Astra 限定、Fast 設定。外部公開なし。既知の録音は最終判定に再利用しない。
+**再開済み。** 同じブランチ `research/atelier-acoustics-07`。元の音響対照は R32（`28792b5`）、現在の統合研究版は出力一致を確認した R31p（`3433956`）。アーキテクチャ、実機との聴覚的同等性はそれぞれ継続審査中。全作業と独立評価は GPT 6.3 Astra 限定、Fast 設定。外部公開なし。既知の録音は最終判定に再利用しない。
 
-## 直近の作業と未決事項
+## 09:46 JST 時点
+
+1. [R39q の本体比較](rd07/sse-plan.md)の cold・short と [R39r](rd07/sse-repeat-plan.md) の short までを記録。SSE2 の主比較では初回が約11%、保持が約4.6%短縮。自己対照の超過変動が大きく、期限達成の保証はできない。専用計時中の long は32対のうち16対までログ確認。完成は capacity/r39q-long と done.json を確認してから linked.py replay、report_linked.py で判断。警報があれば long 全体の1回限りの追試。計時終了までビルド、転送、他の測定は再開しない。統合の採否は独立検証後。
+2. [R38c/d](rd07/coupled-engine.md) の4案はすべて保留。単精度で弦状態を保存した後の位置差、強弱の幅と Iowa の5窓の悪化、旧 hammer の再打鍵回帰を確認。R38e では [精度と引き継ぎ](rd07/precision-plan.md) を分け、別に [R40c](rd07/velocity-coupling-plan.md) ではソフトペダルの圧密と初速を切り分ける。双方とも計時後にビルドして検査する。
+3. [R33b/c](rd07/frame-result.md)・[A10b/c/d](../benchmarks/receiver/README.md) を再現して保存。B2 は fill-b2.9 で停止、未完39ブロック。再開は専用計時の外で .10 の新しいログと停止用ファイルを使う。未使用群であるため分析しない。録音の評価は MAPS 既知群、B1 グランド既知群、Iowa・Plath の開発群だけを予定する。
+
+## 09:05 JST 時点
+
+以下は新しい段階を先に記載。古い節の実行指示は当時の履歴であり、実行中のジョブや書込み先の存在を再確認してから再開する。
+
+1. [R38a/b](rd07/coupled.md) の倍精度打撃は単発3,432条件×8、再打鍵792条件×4を測定。単発の6案が仕事等の判定を通過。離脱直後の再接触を含めて評価。[R38c](rd07/coupled-engine-plan.md) の音源内試験と [R38d](rd07/coupled-audio-plan.md) の発音検証へ進む。R37d の既知970件で測定方法の移植を確認する。
+2. SSE2 の高速化 [R39](../benchmarks/sse/README.md) から選んだ案は別の worktree `artifacts/rd07/r39q-source` (9508a84)。統合前の [R39q](rd07/sse-plan.md) 専用計時を開始。出力先は `artifacts/architecture/capacity/r39q-{cold,short,long}`、一式の終了は done.json と再集計で確認する。進行中のバイナリや固定したスクリプトを変更しない。
+3. A10d の原本は `artifacts/architecture/receiver-c`。direct は現行との比較で遅延が悪化する条件があり未統合。R34 両案とも不採用。[R37](rd07/release.md) は4段階を再現済み。B2 は fill-b2.8 までで40ブロック残。専用枠の外で .9 へ進める。評価に使わない。
+
+## 08:32 JST 時点
+
+- [R31q](rd07/attack-result.md) で初打改善と再打鍵時の限界を確認。96 kHz、64鍵、64フレームの初回AVX2超過は96対で59→14。88鍵の連打には毎回超過が残る。再現確認を含む詳細は同報告。次は R39 の SSE2 2案を隔離計測する。`artifacts/rd07/r39` の専用枠が終わるまでビルドや転送を重ねない。
+- A10b は全160条件を完走。余韻の位相を固定した案は clock36 と全波形が一致し、96 kHz 半踏みなどの一部で処理時間が悪化。統合保留。生記録を `artifacts/architecture/receiver-phase` 周辺に保管。
+- [R35a](rd07/material.md)、[R36a](rd07/hereditary.md)、[R36b](rd07/fixture.md) を実行。剛壁の試験機質量仮説は最大力の差に有効、離脱位置は逆方向。[R35k](../research/experiments/kinematics/report.md) のハンマー単体の中点化は不採用。[R38a](rd07/coupled-plan.md) で弦の更新2種類と材料4種類を独立な倍精度系で検査する。
+- R37a～c の移植版は開発群各208行で[個別記録の一致](../measurements/rd07/release-port.json)を確認。d は `artifacts/rd07/dynamic37/pack`、初速だけの変更は高音の弱打で問題が残る。B2（接触禁止の検証用）は fill-b2.7 まで、41ブロック残り。計時後に新しいログと停止用ファイル名 .8 で続きから取得する。
+
+## 08:04 JST までの経過
 
 1. [R31p](rd07/attack.md) は18条件で初回の処理量減、9条件は候補の全試行で期限超過。独立点検で後続の集計区間を訂正した。統合試験版で Windows 24・Ubuntu 20・Python 291件、SDK と全鍵4,928バッファー、デモ9組を照合済み。新たな [R31q](rd07/attack-confirm.md) は `artifacts/architecture/capacity/q3129,q3131,q3133,q3135,q3137` に原本。q3139 は追試中。まず done.json または capacity.json とプロセスの有無を確認。SSE2・96 kHz・88鍵保持で3%超の処理時間増のため [R31s](rd07/attack-guard-plan.md) を次に実行。過去の予約枠を再利用しない。R34 の軸振動並べ替えは両案とも悪化して終了、`artifacts/rd07/r34/RESULTS.md`。
 2. [A11](../benchmarks/phase/result.md) は打鍵の位相で負荷集中が直後にずれることを確認。独立再計算あり。[A10](architecture/tail.md) 両案は保留。受動弦だけで時刻を固定する A10b は `artifacts/architecture/receiver-phase`。初回試作の1,176分割照合で差なし。速度と長い減衰を要検証。
