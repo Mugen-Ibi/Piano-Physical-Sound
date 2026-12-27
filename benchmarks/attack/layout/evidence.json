@@ -1,0 +1,385 @@
+{
+  "archive": {
+    "size": [
+      724992,
+      791040
+    ],
+    "sha256": [
+      "af7279136e22a12c0852888d5fee3af94cb23a1fe9d0405f80a90769c6065f2e",
+      "6b85ae3f452e90206158e628746d22497c084b0054ff23356d8f8f0a073537a9"
+    ],
+    "text": [
+      433096,
+      497240
+    ],
+    "rdata": [
+      438272,
+      503808
+    ],
+    "rva": {
+      "64144": 18
+    },
+    "identical": 0,
+    "shifts": {
+      "65536": 383,
+      "64144": 72
+    }
+  },
+  "order": {
+    "size": [
+      724992,
+      791040
+    ],
+    "sha256": [
+      "bbdad0c041f7658c493f44294fdff4d392b1619a7971002b4757f20e8bfe7e4c",
+      "22eac477941e7be80aa794676d7c989b30c839dd934dd40b6927b2674d688f5e"
+    ],
+    "text": [
+      433080,
+      497224
+    ],
+    "rdata": [
+      438272,
+      503808
+    ],
+    "rva": {
+      "0": 18
+    },
+    "identical": 0,
+    "shifts": {
+      "65536": 383,
+      "0": 54,
+      "64144": 18
+    },
+    "map_rva": {
+      "?render@Piano@": 47552,
+      "?block@Model@": 28512,
+      "?block@Receivers@": 31280,
+      "?makeAVX@": 193472,
+      "?receiveAVX@": 214576,
+      "?block@Bank@": 177728,
+      "?strike@Bank@": 207008
+    },
+    "different_bytes_before_receiveAVX": 3477
+  },
+  "pad": {
+    "size": [
+      789504,
+      791040
+    ],
+    "sha256": [
+      "b5ae75d3c253522b666eff37830b1d178a1138464f1ed9cca9d3a205a4652e4d",
+      "22eac477941e7be80aa794676d7c989b30c839dd934dd40b6927b2674d688f5e"
+    ],
+    "text": [
+      497224,
+      497224
+    ],
+    "rdata": [
+      503808,
+      503808
+    ],
+    "rva": {
+      "0": 18
+    },
+    "identical": 18,
+    "shifts": {
+      "0": 455
+    },
+    "map_rva": {
+      "?render@Piano@": 47552,
+      "?block@Model@": 28512,
+      "?block@Receivers@": 31280,
+      "?makeAVX@": 193472,
+      "?receiveAVX@": 214576,
+      "?block@Bank@": 177728,
+      "?strike@Bank@": 207008
+    },
+    "different_bytes_before_receiveAVX": 17,
+    "target_32byte_match": 455,
+    "first_difference_rva_after_render_start": 216619
+  },
+  "pair": {
+    "size": [
+      793088,
+      793088
+    ],
+    "sha256": [
+      "f9449797819a5354322abb18e99cc4e37ac8fca1969502834c288bccdc84a051",
+      "bbbfce02205bc5f1074e16091537042b84479bdc0e92f6f9da10698ad3a2fd52"
+    ],
+    "text": [
+      498760,
+      498760
+    ],
+    "rdata": [
+      503808,
+      503808
+    ],
+    "rva": {
+      "0": 18
+    },
+    "identical": 18,
+    "shifts": {
+      "0": 455
+    },
+    "map_rva": {
+      "?render@Piano@": 47552,
+      "?block@Model@": 28512,
+      "?block@Receivers@": 31280,
+      "?makeAVX@": 193472,
+      "?receiveAVX@": 214576,
+      "?block@Bank@": 177728,
+      "?strike@Bank@": 207008
+    },
+    "different_bytes_before_receiveAVX": 0,
+    "target_32byte_match": 455,
+    "first_difference_rva_after_render_start": null
+  },
+  "cli": {
+    "size": [
+      1087488,
+      1153536
+    ],
+    "sha256": [
+      "af4847c0b85e7ba407fa0ede2373c7adc033d69a59ff4dc24e5bd5759113f5e2",
+      "2b6a45deb7ff99b7e80daaeeb6bea886382a18f6ea9f4c6fb6100164ddcee99b"
+    ],
+    "text": [
+      712844,
+      776988
+    ],
+    "rdata": [
+      720896,
+      782336
+    ],
+    "rva": {
+      "0": 18
+    },
+    "identical": 0,
+    "shifts": {
+      "61440": 383,
+      "0": 54,
+      "64144": 18
+    },
+    "map_rva": {
+      "?render@Piano@": 117904,
+      "?block@Model@": 99024,
+      "?block@Receivers@": 101792,
+      "?makeAVX@": 264032,
+      "?receiveAVX@": 285136,
+      "?block@Bank@": 248288,
+      "?strike@Bank@": 277568
+    },
+    "different_bytes_before_receiveAVX": 8087
+  },
+  "padcli": {
+    "size": [
+      1151488,
+      1153536
+    ],
+    "sha256": [
+      "a3d21e5e7a519f245703897ef22be5064289aeb29351b5730b790fc23c916275",
+      "ab943c95cc6dfb0148d4adc01001d114c2ed24df0791791f1fd15315eadcb103"
+    ],
+    "text": [
+      776972,
+      776988
+    ],
+    "rdata": [
+      782336,
+      782336
+    ],
+    "rva": {
+      "0": 18
+    },
+    "identical": 0,
+    "shifts": {
+      "0": 437,
+      "16": 18
+    },
+    "map_rva": {
+      "?render@Piano@": 117904,
+      "?block@Model@": 99024,
+      "?block@Receivers@": 101792,
+      "?makeAVX@": 264032,
+      "?receiveAVX@": 285136,
+      "?block@Bank@": 248288,
+      "?strike@Bank@": 277568
+    },
+    "different_bytes_before_receiveAVX": 1369
+  },
+  "dll": {
+    "size": [
+      659968,
+      726016
+    ],
+    "sha256": [
+      "399f15b30274f80d91875f26186b0a3df596bf87d3199d5c708265e03d88a331",
+      "6a5e1c98699d6d069d517a21cc6e7942136422a20a9163cb368eacfcb47f93df"
+    ],
+    "text": [
+      374056,
+      438200
+    ],
+    "rdata": [
+      380928,
+      442368
+    ],
+    "rva": {
+      "0": 18
+    },
+    "identical": 0,
+    "shifts": {
+      "61440": 383,
+      "0": 54,
+      "64144": 18
+    },
+    "map_rva": {
+      "?render@Piano@": 43920,
+      "?block@Model@": 24848,
+      "?block@Receivers@": 27616,
+      "?makeAVX@": 190416,
+      "?receiveAVX@": 211520,
+      "?block@Bank@": 174672,
+      "?strike@Bank@": 203952
+    },
+    "different_bytes_before_receiveAVX": 5054
+  },
+  "paddll": {
+    "size": [
+      723968,
+      726016
+    ],
+    "sha256": [
+      "aa4373882e26563dc67a0eb622243be320e1fa5410656a0e8b14f8da8f90cbe5",
+      "87d99e37313b6dd7ad049131be67a4500689dfcb8387c199775e4b9d2000e45c"
+    ],
+    "text": [
+      438184,
+      438200
+    ],
+    "rdata": [
+      442368,
+      442368
+    ],
+    "rva": {
+      "0": 18
+    },
+    "identical": 0,
+    "shifts": {
+      "0": 437,
+      "16": 18
+    },
+    "map_rva": {
+      "?render@Piano@": 43920,
+      "?block@Model@": 24848,
+      "?block@Receivers@": 27616,
+      "?makeAVX@": 190416,
+      "?receiveAVX@": 211520,
+      "?block@Bank@": 174672,
+      "?strike@Bank@": 203952
+    },
+    "different_bytes_before_receiveAVX": 570
+  },
+  "adjustedcli": {
+    "size": [
+      1151488,
+      1153536
+    ],
+    "sha256": [
+      "73c828bd224d879d36ef3a834ecc3387f1f51a4f8a0c8208944495c6a9cf8da3",
+      "85eeaecf1aa935216672ca004504b0cd18e196ac0c1132d74b2df53aa0ba63ed"
+    ],
+    "text": [
+      776988,
+      776988
+    ],
+    "rdata": [
+      782336,
+      782336
+    ],
+    "rva": {
+      "0": 18
+    },
+    "identical": 18,
+    "shifts": {
+      "0": 455
+    },
+    "map_rva": {
+      "?render@Piano@": 117904,
+      "?block@Model@": 99024,
+      "?block@Receivers@": 101792,
+      "?makeAVX@": 264032,
+      "?receiveAVX@": 285136,
+      "?block@Bank@": 248288,
+      "?strike@Bank@": 277568
+    },
+    "different_bytes_before_receiveAVX": 129,
+    "target_32byte_match": 455,
+    "first_difference_rva_after_render_start": 287179
+  },
+  "adjusteddll": {
+    "size": [
+      723968,
+      726016
+    ],
+    "sha256": [
+      "d172e329e2852288379249a36003fc5c56e8ed0d1b17c36a602b24a1d44fed58",
+      "b1e6c3f900e52a5fb1e4c97553f931713866007fcd5324a852579503599e4ee6"
+    ],
+    "text": [
+      438200,
+      438200
+    ],
+    "rdata": [
+      442368,
+      442368
+    ],
+    "rva": {
+      "0": 18
+    },
+    "identical": 18,
+    "shifts": {
+      "0": 455
+    },
+    "map_rva": {
+      "?render@Piano@": 43920,
+      "?block@Model@": 24848,
+      "?block@Receivers@": 27616,
+      "?makeAVX@": 190416,
+      "?receiveAVX@": 211520,
+      "?block@Bank@": 174672,
+      "?strike@Bank@": 203952
+    },
+    "different_bytes_before_receiveAVX": 19,
+    "target_32byte_match": 455,
+    "first_difference_rva_after_render_start": 213563
+  },
+  "pcm_sse_avx": [
+    "e03c6ea294692fb89ee9ed8be3e192ae8cdaed25ff3ba92c5f545efbca861ed8",
+    "68ac3e742d6d8414c61eba0072b36dafd4d8ce42f57955a0d661bbb9e78652c5"
+  ],
+  "inputs": {
+    "artifacts/architecture/capacity/r39base/bin/tree/engine/atelier_core.dir/Release/piano.obj": "f8b2cdd877177e8c2a3b74ff298f01e2cdb1b346a075f563af85fcecc13d6b22",
+    "artifacts/architecture/capacity/r39base/bin/tree/engine/atelier_core.dir/Release/cpu.obj": "99dbb840fd5a391aa924109e32a636c3607838038fb5aec3c533b1e34c0a0439",
+    "artifacts/architecture/capacity/r39base/bin/tree/engine/atelier_core.dir/Release/radiation.obj": "75e008aa4ae9fbc31de6049d1820fa7ff423e0c5554c69a7f23cd3f2f54d8f41",
+    "artifacts/architecture/capacity/r39base/bin/tree/engine/atelier_core.dir/Release/plate.obj": "431d0b1c1c9b0767192e00c62a7cb2f1d7704e2e80aa86adf5789abc34bb90e1",
+    "artifacts/architecture/capacity/r39base/bin/tree/engine/atelier_wide.dir/Release/strings.obj": "412898c0e1a7cbeee3ac25f6348edf1531eb327a1487e08fa4c10256bb3cfc1c",
+    "artifacts/architecture/capacity/r39base/bin/tree/engine/atelier_wide.dir/Release/passive.obj": "76aa7e05ad67302a7c857b353708c96da6704405dea962b373dc71b6032cfe45",
+    "artifacts/architecture/capacity/r39base/bin/tree/engine/atelier_core.dir/Release/strings.obj": "ae80d21ceb220f3356a41bc2502eae5e818479a8b0f395e85d9593bb24d2dbe2",
+    "artifacts/architecture/capacity/r39base/bin/probe/capacity.dir/Release/capacity.obj": "d4d02b9d61315c9772da558491e02d6432ad258245eb926c680ed3abb6455df1",
+    "artifacts/architecture/capacity/r39base/bin/tree/engine/Release/atelier_core.lib": "788ce01cae2aa3e6041c64058d280a0dd91133b91b58e8fcb3a6a8b8479ae311",
+    "artifacts/architecture/capacity/r39base/build.json": "4e50bd658910137b03d8f05df6456fbae7e4812a1ca7d68ba2d000fbcc73979a",
+    "artifacts/architecture/capacity/r39q/bin/tree/engine/atelier_core.dir/Release/piano.obj": "edb3e729164d20a7cc11283cdbb49dd61c4aa91a46b0cf42d06c024de41d4c31",
+    "artifacts/architecture/capacity/r39q/bin/tree/engine/atelier_core.dir/Release/cpu.obj": "86706a9ebd7605020bfa7f61ce870cf0230eda2c42d24c78766a5d0821b69571",
+    "artifacts/architecture/capacity/r39q/bin/tree/engine/atelier_core.dir/Release/radiation.obj": "724909b5d6e4eefa7220bcfaea09a8c65a113bdf6254cadc4b921d99a0ec445f",
+    "artifacts/architecture/capacity/r39q/bin/tree/engine/atelier_core.dir/Release/plate.obj": "994de1614abae49d0b68cfd247c01f684dd0c9e90041cfdf15c24efa966423dd",
+    "artifacts/architecture/capacity/r39q/bin/tree/engine/atelier_wide.dir/Release/strings.obj": "c92a020f5d6c875183af3a54085915a98750745d5b6340b936669a046a568833",
+    "artifacts/architecture/capacity/r39q/bin/tree/engine/atelier_wide.dir/Release/passive.obj": "183015cbcdab2c93d22ec17c603bb1edee66c08c1090aa5da1a1460043cdc25b",
+    "artifacts/architecture/capacity/r39q/bin/tree/engine/atelier_core.dir/Release/strings.obj": "612487d4bc42b29de9e40c31aa63420e9d8408f3e9e304242f9e1068b88ef0fc",
+    "artifacts/architecture/capacity/r39q/bin/probe/capacity.dir/Release/capacity.obj": "a9105233b36a37d164cc6d25f9bf76f801cb1e0c9459afdc1c0e4d7212ac8edf",
+    "artifacts/architecture/capacity/r39q/bin/tree/engine/Release/atelier_core.lib": "97e1c304f735611491b8817968ed658d30f892175528d9364a611ce9fdbf5e91",
+    "artifacts/architecture/capacity/r39q/build.json": "2495a02d4279c08d9b15fb403f82b17faa7676467bd0abdf0e92917321eaf2d8"
+  }
+}
