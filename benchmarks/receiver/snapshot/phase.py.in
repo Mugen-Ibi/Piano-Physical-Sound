@@ -1,0 +1,110 @@
+"""A10b. A fixed clock only on passive modes, without splitting the engine."""
+from dataclasses import asdict
+from pathlib import Path
+import difflib
+import os
+import sys
+import argparse
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT))
+from research.framework import variant as v
+from research.framework import provenance as ledger
+
+target = 'physics/receivers.h'
+shared = 'physics/passive.h'
+wide = 'physics/passive.cpp'
+edits = [
+ v.Edit(shared,'struct PassiveModes {', '''// Squared peak of a receiver mode. Test only at the shared sample clock.
+constexpr float receiverFloor = 1.e-36f;
+struct PassiveModes {'''),
+ v.Edit(shared,'    float location, loss;', '''    float location, loss;
+    int checkpoint; // positive offset of the shared check, or -1 for no check'''),
+ v.Edit(target,'_mm_set1_ps(1.e-24f))) == 0;', '''_mm_set1_ps(receiverFloor))) == 0;
+    }
+    static bool atRest(const Passive &a, const Passive &b) {
+        const auto state = _mm_or_ps(_mm_or_ps(a.x, a.v), _mm_or_ps(b.x, b.v));
+        const auto nonSign = _mm_slli_epi32(_mm_castps_si128(state), 1);
+        return _mm_movemask_epi8(_mm_cmpeq_epi32(nonSign, _mm_setzero_si128())) == 0xffff;'''),
+ v.Edit(target,'    BridgeLoad load;', '''    BridgeLoad load;
+    int phase{};'''),
+ v.Edit(target,'        load.reset();', '''        load.reset();
+        phase = 0;'''),
+ v.Edit(target,'        int openCourses = 0;', '''        // One decision per 64 samples, including when the caller splits
+        // a block across the decision. Do not subdivide the primary bank.
+        const int time = (BridgeField::frames - phase) % BridgeField::frames;
+        const int check = time < n && lift[time] == 0 ? time : -1;
+        phase = (phase + n) % BridgeField::frames;
+        int openCourses = 0;'''),
+ v.Edit(target,'''            if (!free && !railActive && stop.remaining == 0 && bank[0].silent() && bank[1].silent())
+                continue;''','''            int checkpoint = free ? -1 : check;
+            if (!free && stop.remaining == 0) {
+                if (!railActive && Passive::atRest(bank[0], bank[1]))
+                    continue;
+                if (checkpoint == 0 && bank[0].silent() && bank[1].silent()) {
+                    this->stop(k);
+                    if (!railActive)
+                        continue;
+                }
+            }'''),
+ v.Edit(target,'''                for (int i = 0; i < n; ++i)
+                    falling[pending].set(i, std::max(lift[i], damperHeight(stop.remaining, stop.step, false)));''',
+ '''                for (int i = 0; i < n; ++i) {
+                    if (i == checkpoint && stop.remaining > 0)
+                        checkpoint = -1;
+                    falling[pending].set(i, std::max(lift[i], damperHeight(stop.remaining, stop.step, false)));
+                }'''),
+ v.Edit(target,'bridge.local[k].data(), location, stop.loss};',
+        'bridge.local[k].data(), location, stop.loss,\\n                                   checkpoint > 0 ? checkpoint : -1};'.replace('\\n','\n')),
+ v.Edit(target,'                dsp::Vec4 damp = _mm_set1_ps(1 - stop.loss * support->pressure[i]);',
+ '''                if (i == checkpoint && i > 0 && bank[0].silent() && bank[1].silent())
+                    this->stop(k);
+                dsp::Vec4 damp = _mm_set1_ps(1 - stop.loss * support->pressure[i]);'''),
+ v.Edit(wide,'    void save(const ReceiverInput &j) const {', '''    void retire() {
+        W energy = _mm256_add_ps(_mm256_mul_ps(x, x), _mm256_mul_ps(v, v));
+        if (!_mm256_movemask_ps(_mm256_cmp_ps(energy, _mm256_set1_ps(receiverFloor), _CMP_GT_OQ)))
+            x = v = _mm256_setzero_ps();
+    }
+    void save(const ReceiverInput &j) const {'''),
+ v.Edit(wide,'''        for (int i = 0; i < n; ++i) {
+            const float p = first.step(a, i), q = second.step(b, i);
+            sym[i] = sym[i] + p + q;
+            symBass[i] = symBass[i] + jobs[0].location * p + jobs[1].location * q;
+        }''',
+ '''        auto run = [&](int begin, int end) {
+            for (int i = begin; i < end; ++i) {
+                const float p = first.step(a, i), q = second.step(b, i);
+                sym[i] = sym[i] + p + q;
+                symBass[i] = symBass[i] + jobs[0].location * p + jobs[1].location * q;
+            }
+        };
+        const int cut = std::max(jobs[0].checkpoint, jobs[1].checkpoint);
+        if (cut > 0) {
+            run(0, cut);
+            if (jobs[0].checkpoint > 0)
+                first.retire();
+            if (jobs[1].checkpoint > 0)
+                second.retire();
+        }
+        run(std::max(0, cut), n);'''),
+ v.Edit(wide,'''        for (int i = 0; i < n; ++i) {
+            const float p = first.step(a, i);
+            sym[i] += p;
+            symBass[i] += jobs[0].location * p;
+        }''',
+ '''        for (int i = 0; i < n; ++i) {
+            if (i == jobs[0].checkpoint)
+                first.retire();
+            const float p = first.step(a, i);
+            sym[i] += p;
+            symBass[i] += jobs[0].location * p;
+        }''')]
+
+
+if __name__ == '__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('out', type=Path)
+    parser.add_argument('--revision',default='f32ccf6')
+    a=parser.parse_args()
+    v.build(a.out, a.revision, edits, jobs=2)
+    print(v.verify(a.out))
