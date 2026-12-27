@@ -1,0 +1,1340 @@
+{
+ "end": {
+  "captured": {
+   "base-0.json": "bed2e9ebf78fc03142742fac6b2bf340919ff7962d04f14b144aebc58f50eb2e",
+   "base-1.json": "c73fc058546f0d5ddd6655cc78c0a8f485d010eaebe636694425eb4f8fcfb5eb",
+   "base.bin": "99fbb4b0bc94c1b413304a5216af4dc9a18cc54c5eb78f0a51f20a280010566f",
+   "direct36-0.json": "b78139c725b243fb0bfa79bdf91b6430da9e1fa525f277f400604c797c1d0477",
+   "direct36-1.json": "a631adc1c6c041922963cb442131c9c287e458cebc8bd16e9110d4898510128e",
+   "direct36.bin": "99fbb4b0bc94c1b413304a5216af4dc9a18cc54c5eb78f0a51f20a280010566f",
+   "entry.bin": "99fbb4b0bc94c1b413304a5216af4dc9a18cc54c5eb78f0a51f20a280010566f",
+   "entry36.bin": "99fbb4b0bc94c1b413304a5216af4dc9a18cc54c5eb78f0a51f20a280010566f",
+   "lab.bin": "99fbb4b0bc94c1b413304a5216af4dc9a18cc54c5eb78f0a51f20a280010566f",
+   "lab36.bin": "99fbb4b0bc94c1b413304a5216af4dc9a18cc54c5eb78f0a51f20a280010566f",
+   "off-0.json": "b18a186c6384c52860688b6d8d200fe6f3458a773df37123118e6958aeab4e6a",
+   "off.bin": "99fbb4b0bc94c1b413304a5216af4dc9a18cc54c5eb78f0a51f20a280010566f",
+   "zero.bin": "99fbb4b0bc94c1b413304a5216af4dc9a18cc54c5eb78f0a51f20a280010566f"
+  },
+  "ended": "2026-12-27T04:04:35+00:00",
+  "start": "8e5954a893919d99f2c371b5b4772ffed087eb365486a56f7502037f290ae34e"
+ },
+ "fp": {
+  "entry": {
+   "bytes": 4665344,
+   "first_difference": {},
+   "groups": {
+    "1/0-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/0-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/0-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/0-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    }
+   },
+   "histories": 512,
+   "input": "a2cba913688b3f8e7381077bcc4a9e299049ffc45a09f102f38d06c3ac05282b",
+   "sha256": "99fbb4b0bc94c1b413304a5216af4dc9a18cc54c5eb78f0a51f20a280010566f",
+   "state": "ba3f73fc777faffa47a145ed35738c6945e04970e86eb69d7580be6a496bdf10",
+   "stereo": "ba81f20e7013d2b80b1245316d63709911685dfe8b99f9ab746c10404aeb0918"
+  },
+  "entry36": {
+   "bytes": 4665344,
+   "first_difference": {},
+   "groups": {
+    "1/0-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/0-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/0-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/0-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    }
+   },
+   "histories": 512,
+   "input": "a2cba913688b3f8e7381077bcc4a9e299049ffc45a09f102f38d06c3ac05282b",
+   "sha256": "99fbb4b0bc94c1b413304a5216af4dc9a18cc54c5eb78f0a51f20a280010566f",
+   "state": "ba3f73fc777faffa47a145ed35738c6945e04970e86eb69d7580be6a496bdf10",
+   "stereo": "ba81f20e7013d2b80b1245316d63709911685dfe8b99f9ab746c10404aeb0918"
+  },
+  "lab": {
+   "bytes": 4665344,
+   "first_difference": {},
+   "groups": {
+    "1/0-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/0-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/0-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/0-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    }
+   },
+   "histories": 512,
+   "input": "a2cba913688b3f8e7381077bcc4a9e299049ffc45a09f102f38d06c3ac05282b",
+   "sha256": "99fbb4b0bc94c1b413304a5216af4dc9a18cc54c5eb78f0a51f20a280010566f",
+   "state": "ba3f73fc777faffa47a145ed35738c6945e04970e86eb69d7580be6a496bdf10",
+   "stereo": "ba81f20e7013d2b80b1245316d63709911685dfe8b99f9ab746c10404aeb0918"
+  },
+  "lab36": {
+   "bytes": 4665344,
+   "first_difference": {},
+   "groups": {
+    "1/0-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/0-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/0-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/0-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    }
+   },
+   "histories": 512,
+   "input": "a2cba913688b3f8e7381077bcc4a9e299049ffc45a09f102f38d06c3ac05282b",
+   "sha256": "99fbb4b0bc94c1b413304a5216af4dc9a18cc54c5eb78f0a51f20a280010566f",
+   "state": "ba3f73fc777faffa47a145ed35738c6945e04970e86eb69d7580be6a496bdf10",
+   "stereo": "ba81f20e7013d2b80b1245316d63709911685dfe8b99f9ab746c10404aeb0918"
+  },
+  "zero": {
+   "bytes": 4665344,
+   "first_difference": {},
+   "groups": {
+    "1/0-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/0-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/0-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/0-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/1-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/2-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "1/3-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/0-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/1-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/2-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-0": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-1": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-2": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    },
+    "2/3-3": {
+     "calls": 128,
+     "events": 240,
+     "frames": 16464,
+     "output": 0,
+     "state": 0
+    }
+   },
+   "histories": 512,
+   "input": "a2cba913688b3f8e7381077bcc4a9e299049ffc45a09f102f38d06c3ac05282b",
+   "sha256": "99fbb4b0bc94c1b413304a5216af4dc9a18cc54c5eb78f0a51f20a280010566f",
+   "state": "ba3f73fc777faffa47a145ed35738c6945e04970e86eb69d7580be6a496bdf10",
+   "stereo": "ba81f20e7013d2b80b1245316d63709911685dfe8b99f9ab746c10404aeb0918"
+  }
+ },
+ "holds": [],
+ "id": "A10i",
+ "panels": {
+  "base/0": {
+   "cases": 264,
+   "different": 0,
+   "first": null,
+   "group": [
+    "base",
+    "entry",
+    "lab"
+   ],
+   "order": [
+    0,
+    1,
+    1,
+    0
+   ]
+  },
+  "base/1": {
+   "cases": 264,
+   "different": 0,
+   "first": null,
+   "group": [
+    "base",
+    "entry",
+    "lab"
+   ],
+   "order": [
+    1,
+    0,
+    0,
+    1
+   ]
+  },
+  "direct36/0": {
+   "cases": 264,
+   "different": 0,
+   "first": null,
+   "group": [
+    "direct36",
+    "entry36",
+    "lab36"
+   ],
+   "order": [
+    0,
+    1,
+    1,
+    0
+   ]
+  },
+  "direct36/1": {
+   "cases": 264,
+   "different": 0,
+   "first": null,
+   "group": [
+    "direct36",
+    "entry36",
+    "lab36"
+   ],
+   "order": [
+    1,
+    0,
+    0,
+    1
+   ]
+  },
+  "off/0": {
+   "cases": 264,
+   "different": 0,
+   "first": null,
+   "group": [
+    "off",
+    "zero"
+   ],
+   "order": []
+  }
+ },
+ "start": {
+  "clock": "2026-12-27T04:02:46+00:00",
+  "host": {
+   "arch": "AMD64",
+   "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+   "libraries": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "soundfile": "0.14.0"
+   },
+   "logical_cpus": 16,
+   "os": "Windows-11-10.0.26300-SP0",
+   "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+   "threads": {
+    "MKL_NUM_THREADS": null,
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+   }
+  },
+  "probe": {
+   "binary_subdirectory": "Release",
+   "bytes": 29696,
+   "cache_sha256": "973021ac3a9a8287debf5cbf108c57bf2120829bdec4f21daade3074cce604e1",
+   "file": "host_probe.exe",
+   "observed_cmake": {
+    "CMAKE_BUILD_TYPE": "Release",
+    "CMAKE_CXX_COMPILER_ID": "MSVC",
+    "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+    "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+    "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+    "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+    "CMAKE_GENERATOR": "Visual Studio 18 2026",
+    "CMAKE_GENERATOR_PLATFORM": "x64",
+    "CMAKE_GENERATOR_TOOLSET": ""
+   },
+   "sha256": "d5042dd6fa4d23d8364c486da7695a92672d75f8b992dc8d5b7de56643a02ab1"
+  },
+  "tag": {
+   "host": {
+    "CMakeLists.txt": "d01a38c7eb3fa32a257929d2e5f18521c2e258e52e680dede702c400f54dfa0b",
+    "contract.cpp": "88b0c56fe4583662320e50970454f68c319140d78bb645ee5f486403ead0e37c",
+    "signals.py": "b1943d4bf2719c0d0327487be80d785b0fd53867afdd37bfbb14ed2fcccea3d9"
+   },
+   "scripts": {
+    "docs/architecture/entry-plan.md": "5ea7658852739552de8646333f6d2bfdeb285f9559048eb67e1cbd8d97ed131a",
+    "research/experiments/partition.py": "853bad5c07f060207694f9788dec0732ff005961bd5d0436a2311487708d39f1",
+    "research/experiments/prefix.py": "cbd7e4e79b4bf607ccd649a4e2ef1a0e21eec0a2f78e717a1bae3de7c0b40435",
+    "research/experiments/receiver/entry/models.py": "e814e27a6cc61598785e86183d964d278ca6ab3605a2bf8f53b5d0af9c86bfb7",
+    "research/experiments/receiver/entry/proof.py": "768492c9658f565458bd2e9f2d9d521c4dfac4bb70ecfc9075e69da283ea16ab",
+    "research/experiments/receiver/prelude.py": "08a888afb85f5e97c31579fceeb693e650b2e4060fb909b0030d8490e34999a3",
+    "research/framework/native.py": "23eaea505a105c1dc31c6f10b7cf6c16c2ea9e46ea88886c3c52593b2f5130d8"
+   },
+   "variants": {
+    "base": "b88264beb67b22c79882fab5a50b08431f4c7d4c01e6bc62b15a19861cce697b",
+    "direct36": "9371152b4195cacdd24f0fb1c373b0afc1d50930c76c3843b3abc6285eeb7d91",
+    "entry": "69de63ee520e9139ffcf2980e46b686edde8eaf8fe4c2aa69c589b6e254464d0",
+    "entry36": "b2490fa81f5ca9a13a9a33b73545803f3f79d28a7e68c2c887b253d795a69689",
+    "lab": "309aab8691369b25d9b30bda200061ed993d48d76abea4101421f0463aa57b3c",
+    "lab36": "5222dbf9638d7eb937d235c5c64f7499f8434a27abb58843eb129bc0348cddbf",
+    "off": "55d706875f0876beae0fe2760a78d743a2ef731687d575af2bece5f93ae1d9d0",
+    "zero": "93580d953f76ae34c70ec6b39f89706a2f881b4bcf099a67727e1c5a5205f4a0"
+   }
+  }
+ }
+}
