@@ -1,0 +1,27 @@
+{
+ "host": {
+  "arch": "AMD64",
+  "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+  "libraries": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "soundfile": "0.14.0"
+  },
+  "logical_cpus": 16,
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "threads": {
+   "MKL_NUM_THREADS": null,
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  }
+ },
+ "inputs": "2b74ae3d942be0053745c00775f7b61a411eff413880ab0cd6b0f9d9205c99b3",
+ "rules": {
+  "model.py": "56d53d15f426e8923f3b5a2bc896dfb25c170349f0d6432997abf643a4a6614e",
+  "plan.md": "fb6d160d742e739b6772e0ba582580313094b16df192ae37b2d59e1e7ede6c0f",
+  "study.py": "a5e7f10630d085855d51b5399bb7d6a9a328a39c9f639a91fd98e21090665d3b",
+  "test_model.py": "ed789ac8cff3ffed2197180f1b6eb1fc2be58155678aa506597b683cafcbcd73"
+ },
+ "started": "2026-12-27T06:24:54+00:00"
+}
