@@ -1,0 +1,844 @@
+{
+ "design": "91fbc0f46a744bc03f6bf3017b959aa67aebdc2be388dd6f59bb3b6242851ac0",
+ "experiment": "A10f",
+ "grid": 1152,
+ "host": {
+  "arch": "AMD64",
+  "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+  "libraries": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "soundfile": "0.14.0"
+  },
+  "logical_cpus": 16,
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "threads": {
+   "MKL_NUM_THREADS": null,
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  }
+ },
+ "keys": [
+  21,
+  60,
+  88,
+  89
+ ],
+ "models": "78db5c39b7aef6b2160b04eadccabace730c351efd040ad7843b845dd1247363",
+ "numeric": "1dc0400f93e4f6e9f1d77d959dd9383aeb6a59a9e4c337ec6c22a001107e8dc0",
+ "phases": [
+  0,
+  13,
+  63
+ ],
+ "schema": 1,
+ "source": "5772ea1e20d0c184e3f99647f5614e2ef0361b947906565dcfe6bf7e5b6b2a0a",
+ "versions": {
+  "base": {
+   "against_off": {
+    "closed": {
+     "different": 432,
+     "peak": 4.968808567720751e-13
+    },
+    "full": {
+     "different": 0,
+     "peak": 0.0
+    },
+    "split": {
+     "different": 432,
+     "peak": 9.75607236056858e-13
+    }
+   },
+   "comparisons": {
+    "final": {
+     "by_key": [
+      144,
+      144,
+      144,
+      0
+     ],
+     "by_phase": [
+      144,
+      144,
+      144
+     ],
+     "by_width": [
+      216,
+      216
+     ],
+     "by_x": [
+      0,
+      216,
+      216,
+      0
+     ],
+     "different": 432,
+     "first": [
+      44100,
+      1,
+      21,
+      0,
+      1,
+      "5e-19"
+     ],
+     "floats": 864,
+     "negative": [],
+     "numeric": 432,
+     "peak": 8.456810284603739e-13
+    },
+    "future": {
+     "by_key": [
+      144,
+      144,
+      144,
+      0
+     ],
+     "by_phase": [
+      144,
+      144,
+      144
+     ],
+     "by_width": [
+      216,
+      216
+     ],
+     "by_x": [
+      0,
+      216,
+      216,
+      0
+     ],
+     "different": 432,
+     "first": [
+      44100,
+      1,
+      21,
+      0,
+      1,
+      "5e-19"
+     ],
+     "floats": 15456,
+     "negative": [],
+     "numeric": 432,
+     "peak": 4.968808567720751e-13
+    },
+    "prefix": {
+     "by_key": [
+      144,
+      144,
+      144,
+      0
+     ],
+     "by_phase": [
+      144,
+      144,
+      144
+     ],
+     "by_width": [
+      216,
+      216
+     ],
+     "by_x": [
+      0,
+      216,
+      216,
+      0
+     ],
+     "different": 432,
+     "first": [
+      44100,
+      1,
+      21,
+      0,
+      1,
+      "5e-19"
+     ],
+     "floats": 15456,
+     "negative": [],
+     "numeric": 432,
+     "peak": 4.968808567720751e-13
+    },
+    "suffix": {
+     "by_key": [
+      144,
+      144,
+      144,
+      0
+     ],
+     "by_phase": [
+      144,
+      144,
+      144
+     ],
+     "by_width": [
+      216,
+      216
+     ],
+     "by_x": [
+      0,
+      216,
+      216,
+      0
+     ],
+     "different": 432,
+     "first": [
+      44100,
+      1,
+      21,
+      0,
+      1,
+      "5e-19"
+     ],
+     "floats": 21408,
+     "negative": [],
+     "numeric": 432,
+     "peak": 9.75607236056858e-13
+    }
+   },
+   "engine": {
+    "finish_sha256": "74bf1444aa7249fd988d4d7a54cb914ddf0efdb580349c122f39f9d062bd7465",
+    "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source": {
+     "archive_sha256": "3846a8c2d8237c4e810d935705b403c76b7f1986e6694e90bc97ad39ccc3f1db",
+     "commit": "9508a84c37f7f6d518bffc552e02bc65a8e7d9af",
+     "engine_tree": "abeb94b4880121e291d4f71b0f854226b1c9b1b0"
+    }
+   },
+   "executable": "abddd15fd89e53e1c776706bdd9258a0c3f84e7c70f1382d37c87b07e3c5a5b6",
+   "proof": "0a0d344a565ef04ff80aeffa52fff5955964bf37480b374ef1dc8901e970e21d",
+   "raw": "95d9689ba172c5b7a293c0d93ce79552e2d83fce25eba8a1e72cf099f38a3227",
+   "seconds": 10.262943900001119,
+   "widths": [
+    0,
+    0.0
+   ]
+  },
+  "direct24": {
+   "against_off": {
+    "closed": {
+     "different": 432,
+     "peak": 4.968808567720751e-13
+    },
+    "full": {
+     "different": 288,
+     "peak": 4.995929342964389e-13
+    },
+    "split": {
+     "different": 288,
+     "peak": 4.995929342964389e-13
+    }
+   },
+   "comparisons": {
+    "final": {
+     "by_key": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "by_phase": [
+      0,
+      0,
+      0
+     ],
+     "by_width": [
+      0,
+      0
+     ],
+     "by_x": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "different": 0,
+     "floats": 0,
+     "negative": [],
+     "numeric": 0,
+     "peak": 0.0
+    },
+    "future": {
+     "by_key": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "by_phase": [
+      0,
+      0,
+      0
+     ],
+     "by_width": [
+      0,
+      0
+     ],
+     "by_x": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "different": 0,
+     "floats": 0,
+     "negative": [],
+     "numeric": 0,
+     "peak": 0.0
+    },
+    "prefix": {
+     "by_key": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "by_phase": [
+      0,
+      0,
+      0
+     ],
+     "by_width": [
+      0,
+      0
+     ],
+     "by_x": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "different": 0,
+     "floats": 0,
+     "negative": [],
+     "numeric": 0,
+     "peak": 0.0
+    },
+    "suffix": {
+     "by_key": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "by_phase": [
+      0,
+      0,
+      0
+     ],
+     "by_width": [
+      0,
+      0
+     ],
+     "by_x": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "different": 0,
+     "floats": 0,
+     "negative": [],
+     "numeric": 0,
+     "peak": 0.0
+    }
+   },
+   "engine": {
+    "finish_sha256": "86f56b1fa1ce9e9462fc90d88832245750ef6fef7480b56de3f6f785a51b9692",
+    "patch_sha256": "ea36c0667a756c07cf56f8c41226d7e003d4532ee2c716b9aace37cc109d5c88",
+    "source": {
+     "archive_sha256": "3846a8c2d8237c4e810d935705b403c76b7f1986e6694e90bc97ad39ccc3f1db",
+     "commit": "9508a84c37f7f6d518bffc552e02bc65a8e7d9af",
+     "engine_tree": "abeb94b4880121e291d4f71b0f854226b1c9b1b0"
+    }
+   },
+   "executable": "757bba82dbd137ba2eaf9daa667f11651af040cd08c3e5c8c953ee41ee22e5ea",
+   "proof": "b0d8d10f6b9e2981af473b6ecb540c74c7771914ad1b14b94dd4ea71af4570e6",
+   "raw": "4764508bd871b771675eef1104328bb92b079ef35d9ffd85d9361ae38b08ef4c",
+   "seconds": 9.825520200000028,
+   "widths": [
+    0,
+    0.0
+   ]
+  },
+  "direct36": {
+   "against_off": {
+    "closed": {
+     "different": 216,
+     "peak": 4.968808282144916e-19
+    },
+    "full": {
+     "different": 144,
+     "peak": 4.995928949491115e-19
+    },
+    "split": {
+     "different": 144,
+     "peak": 4.995928949491115e-19
+    }
+   },
+   "comparisons": {
+    "final": {
+     "by_key": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "by_phase": [
+      0,
+      0,
+      0
+     ],
+     "by_width": [
+      0,
+      0
+     ],
+     "by_x": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "different": 0,
+     "floats": 0,
+     "negative": [],
+     "numeric": 0,
+     "peak": 0.0
+    },
+    "future": {
+     "by_key": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "by_phase": [
+      0,
+      0,
+      0
+     ],
+     "by_width": [
+      0,
+      0
+     ],
+     "by_x": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "different": 0,
+     "floats": 0,
+     "negative": [],
+     "numeric": 0,
+     "peak": 0.0
+    },
+    "prefix": {
+     "by_key": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "by_phase": [
+      0,
+      0,
+      0
+     ],
+     "by_width": [
+      0,
+      0
+     ],
+     "by_x": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "different": 0,
+     "floats": 0,
+     "negative": [],
+     "numeric": 0,
+     "peak": 0.0
+    },
+    "suffix": {
+     "by_key": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "by_phase": [
+      0,
+      0,
+      0
+     ],
+     "by_width": [
+      0,
+      0
+     ],
+     "by_x": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "different": 0,
+     "floats": 0,
+     "negative": [],
+     "numeric": 0,
+     "peak": 0.0
+    }
+   },
+   "engine": {
+    "finish_sha256": "2f4932e52e2c77797dfd1d11e8499250563faf7fa346af44e54adaf85a9456ad",
+    "patch_sha256": "4c1e49301bcb8726032160eb6fd41882a3b668bfe8913f978661254fa56d8dae",
+    "source": {
+     "archive_sha256": "3846a8c2d8237c4e810d935705b403c76b7f1986e6694e90bc97ad39ccc3f1db",
+     "commit": "9508a84c37f7f6d518bffc552e02bc65a8e7d9af",
+     "engine_tree": "abeb94b4880121e291d4f71b0f854226b1c9b1b0"
+    }
+   },
+   "executable": "25df92c03b0901878da7c3a9938cd249331b5002cc456c0a13ec3a7e8134abed",
+   "proof": "57928be49167607dea31c596fbcf6171c0b9623d167a805d43669bbd7ed91735",
+   "raw": "ddce962f59891ae3104ae0531c68d68d9ed0f931d4eb5805ac093e71bad23642",
+   "seconds": 11.489644500004943,
+   "widths": [
+    0,
+    0.0
+   ]
+  },
+  "low": {
+   "against_off": {
+    "closed": {
+     "different": 216,
+     "peak": 4.968808282144916e-19
+    },
+    "full": {
+     "different": 0,
+     "peak": 0.0
+    },
+    "split": {
+     "different": 216,
+     "peak": 9.75607006537399e-19
+    }
+   },
+   "comparisons": {
+    "final": {
+     "by_key": [
+      72,
+      72,
+      72,
+      0
+     ],
+     "by_phase": [
+      72,
+      72,
+      72
+     ],
+     "by_width": [
+      108,
+      108
+     ],
+     "by_x": [
+      0,
+      216,
+      0,
+      0
+     ],
+     "different": 216,
+     "first": [
+      44100,
+      1,
+      21,
+      0,
+      1,
+      "5e-19"
+     ],
+     "floats": 432,
+     "negative": [],
+     "numeric": 216,
+     "peak": 8.456810756394473e-19
+    },
+    "future": {
+     "by_key": [
+      72,
+      72,
+      72,
+      0
+     ],
+     "by_phase": [
+      72,
+      72,
+      72
+     ],
+     "by_width": [
+      108,
+      108
+     ],
+     "by_x": [
+      0,
+      216,
+      0,
+      0
+     ],
+     "different": 216,
+     "first": [
+      44100,
+      1,
+      21,
+      0,
+      1,
+      "5e-19"
+     ],
+     "floats": 7728,
+     "negative": [],
+     "numeric": 216,
+     "peak": 4.968808282144916e-19
+    },
+    "prefix": {
+     "by_key": [
+      72,
+      72,
+      72,
+      0
+     ],
+     "by_phase": [
+      72,
+      72,
+      72
+     ],
+     "by_width": [
+      108,
+      108
+     ],
+     "by_x": [
+      0,
+      216,
+      0,
+      0
+     ],
+     "different": 216,
+     "first": [
+      44100,
+      1,
+      21,
+      0,
+      1,
+      "5e-19"
+     ],
+     "floats": 7728,
+     "negative": [],
+     "numeric": 216,
+     "peak": 4.968808282144916e-19
+    },
+    "suffix": {
+     "by_key": [
+      72,
+      72,
+      72,
+      0
+     ],
+     "by_phase": [
+      72,
+      72,
+      72
+     ],
+     "by_width": [
+      108,
+      108
+     ],
+     "by_x": [
+      0,
+      216,
+      0,
+      0
+     ],
+     "different": 216,
+     "first": [
+      44100,
+      1,
+      21,
+      0,
+      1,
+      "5e-19"
+     ],
+     "floats": 10704,
+     "negative": [],
+     "numeric": 216,
+     "peak": 9.75607006537399e-19
+    }
+   },
+   "engine": {
+    "finish_sha256": "431e7a926f9096f0ed4513ec1ab424419d5fb119031001d15edf5eb9c10e833a",
+    "patch_sha256": "fc17258554f93bda6369ff673dd4d3bbb9b5f71659eaab3e16c44e9c28e73dad",
+    "source": {
+     "archive_sha256": "3846a8c2d8237c4e810d935705b403c76b7f1986e6694e90bc97ad39ccc3f1db",
+     "commit": "9508a84c37f7f6d518bffc552e02bc65a8e7d9af",
+     "engine_tree": "abeb94b4880121e291d4f71b0f854226b1c9b1b0"
+    }
+   },
+   "executable": "94de485294c33e5d8182a65476e3610d6fc24aa300c1bbae7b84fd310d7ede8c",
+   "proof": "b165a2e70e895e6356684fa55d2d462b6f17cb6fd0a3292f1791dd394061da8b",
+   "raw": "372adb5c72af33d98f4f4425998d245a541442d3a85ee78c0c66b7ee0d81aef3",
+   "seconds": 10.00571409999975,
+   "widths": [
+    0,
+    0.0
+   ]
+  },
+  "off": {
+   "against_off": {
+    "closed": {
+     "different": 0,
+     "peak": 0.0
+    },
+    "full": {
+     "different": 0,
+     "peak": 0.0
+    },
+    "split": {
+     "different": 0,
+     "peak": 0.0
+    }
+   },
+   "comparisons": {
+    "final": {
+     "by_key": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "by_phase": [
+      0,
+      0,
+      0
+     ],
+     "by_width": [
+      0,
+      0
+     ],
+     "by_x": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "different": 0,
+     "floats": 0,
+     "negative": [],
+     "numeric": 0,
+     "peak": 0.0
+    },
+    "future": {
+     "by_key": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "by_phase": [
+      0,
+      0,
+      0
+     ],
+     "by_width": [
+      0,
+      0
+     ],
+     "by_x": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "different": 0,
+     "floats": 0,
+     "negative": [],
+     "numeric": 0,
+     "peak": 0.0
+    },
+    "prefix": {
+     "by_key": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "by_phase": [
+      0,
+      0,
+      0
+     ],
+     "by_width": [
+      0,
+      0
+     ],
+     "by_x": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "different": 0,
+     "floats": 0,
+     "negative": [],
+     "numeric": 0,
+     "peak": 0.0
+    },
+    "suffix": {
+     "by_key": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "by_phase": [
+      0,
+      0,
+      0
+     ],
+     "by_width": [
+      0,
+      0
+     ],
+     "by_x": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "different": 0,
+     "floats": 0,
+     "negative": [],
+     "numeric": 0,
+     "peak": 0.0
+    }
+   },
+   "engine": {
+    "finish_sha256": "219f4dbf5a8b9ee728c02686c00c60cb1bb0bedc6e3f05ffaf3fc0119f10994d",
+    "patch_sha256": "a3c4e0f0b2675ddde0b8f088bc2ff9573a5fc7166a5cd0957b108ab1770b2b87",
+    "source": {
+     "archive_sha256": "3846a8c2d8237c4e810d935705b403c76b7f1986e6694e90bc97ad39ccc3f1db",
+     "commit": "9508a84c37f7f6d518bffc552e02bc65a8e7d9af",
+     "engine_tree": "abeb94b4880121e291d4f71b0f854226b1c9b1b0"
+    }
+   },
+   "executable": "33df6ad97fb066a83f89cdb50ae4997978ab00d00e425ef4f63d14f47a9e6b64",
+   "proof": "d0ed8c57a62120269eb6e9a42641823cd504438c7fa8036ac5f68daed1e952c5",
+   "raw": "459d27b319bcb06a8d49aa1c06e25a0d998da00d7bf879819e9f1c2fb19c89ef",
+   "seconds": 10.958167300006608,
+   "widths": [
+    0,
+    0.0
+   ]
+  }
+ },
+ "x": [
+  "0",
+  "5e-19",
+  "5e-13",
+  "2e-12"
+ ]
+}

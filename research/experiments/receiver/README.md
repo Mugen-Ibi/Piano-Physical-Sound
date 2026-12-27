@@ -27,7 +27,7 @@ $m = 'research.experiments.receiver'
 $run = "$here/q1"
 & $py -B -m unittest discover -s tests -p receiver_analysis.py
 & $py -B -m "$m.models" "$run/engines" --jobs 2 --parallel 2
-& $py -B -m "$m.isolate" $run --jobs 2 --parallel 2
+& $py -B -m "$m.isolate" $run --jobs 1 --parallel 2
 & $py -B -m "$m.isolate" $run --out "$run/replay.json"
 & $py -B -m "$m.prelude" $run
 ~~~

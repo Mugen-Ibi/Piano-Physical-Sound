@@ -1,0 +1,2261 @@
+{
+ "audit": "a8cd32d03bc429efb40f8a77b40973db637b1ca43f8617e4d6b50d90004deaf4",
+ "different": {
+  "base-direct": {
+   "full": [
+    "44100-avx2-2-1-0",
+    "44100-avx2-2-1-127",
+    "44100-avx2-7-1-0",
+    "44100-avx2-7-1-127",
+    "44100-sse2-2-1-0",
+    "44100-sse2-2-1-127",
+    "44100-sse2-7-1-0",
+    "44100-sse2-7-1-127",
+    "48000-avx2-2-1-0",
+    "48000-avx2-2-1-127",
+    "48000-avx2-7-1-0",
+    "48000-avx2-7-1-127",
+    "48000-sse2-2-1-0",
+    "48000-sse2-2-1-127",
+    "48000-sse2-7-1-0",
+    "48000-sse2-7-1-127",
+    "88200-avx2-2-1-0",
+    "88200-avx2-2-1-127",
+    "88200-avx2-7-1-0",
+    "88200-avx2-7-1-127",
+    "88200-sse2-2-1-0",
+    "88200-sse2-2-1-127",
+    "88200-sse2-7-1-0",
+    "88200-sse2-7-1-127",
+    "96000-avx2-2-1-0",
+    "96000-avx2-2-1-127",
+    "96000-avx2-7-1-0",
+    "96000-avx2-7-1-127",
+    "96000-sse2-2-1-0",
+    "96000-sse2-2-1-127",
+    "96000-sse2-7-1-0",
+    "96000-sse2-7-1-127"
+   ],
+   "packet": [
+    "44100-avx2-2-1-0",
+    "44100-avx2-2-1-127",
+    "44100-avx2-7-1-0",
+    "44100-avx2-7-1-127",
+    "44100-sse2-2-1-0",
+    "44100-sse2-2-1-127",
+    "44100-sse2-7-1-0",
+    "44100-sse2-7-1-127",
+    "48000-avx2-2-1-0",
+    "48000-avx2-2-1-127",
+    "48000-avx2-7-1-0",
+    "48000-avx2-7-1-127",
+    "48000-sse2-2-1-0",
+    "48000-sse2-2-1-127",
+    "48000-sse2-7-1-0",
+    "48000-sse2-7-1-127",
+    "88200-avx2-2-1-0",
+    "88200-avx2-2-1-127",
+    "88200-avx2-7-1-0",
+    "88200-avx2-7-1-127",
+    "88200-sse2-2-1-0",
+    "88200-sse2-2-1-127",
+    "88200-sse2-7-1-0",
+    "88200-sse2-7-1-127",
+    "96000-avx2-2-1-0",
+    "96000-avx2-2-1-127",
+    "96000-avx2-7-1-0",
+    "96000-avx2-7-1-127",
+    "96000-sse2-2-1-0",
+    "96000-sse2-2-1-127",
+    "96000-sse2-7-1-0",
+    "96000-sse2-7-1-127"
+   ],
+   "split": [
+    "44100-avx2-2-1-0",
+    "44100-avx2-2-1-127",
+    "44100-avx2-7-1-0",
+    "44100-avx2-7-1-127",
+    "44100-sse2-2-1-0",
+    "44100-sse2-2-1-127",
+    "44100-sse2-7-1-0",
+    "44100-sse2-7-1-127",
+    "48000-avx2-2-1-0",
+    "48000-avx2-2-1-127",
+    "48000-avx2-7-1-0",
+    "48000-avx2-7-1-127",
+    "48000-sse2-2-1-0",
+    "48000-sse2-2-1-127",
+    "48000-sse2-7-1-0",
+    "48000-sse2-7-1-127",
+    "88200-avx2-2-1-0",
+    "88200-avx2-2-1-127",
+    "88200-avx2-7-1-0",
+    "88200-avx2-7-1-127",
+    "88200-sse2-2-1-0",
+    "88200-sse2-2-1-127",
+    "88200-sse2-7-1-0",
+    "88200-sse2-7-1-127",
+    "96000-avx2-2-1-0",
+    "96000-avx2-2-1-127",
+    "96000-avx2-7-1-0",
+    "96000-avx2-7-1-127",
+    "96000-sse2-2-1-0",
+    "96000-sse2-2-1-127",
+    "96000-sse2-7-1-0",
+    "96000-sse2-7-1-127"
+   ]
+  },
+  "r31p-base": {
+   "full": [],
+   "packet": [],
+   "split": []
+  },
+  "r31p-r39q": {
+   "full": [],
+   "packet": [],
+   "split": []
+  }
+ },
+ "host": {
+  "arch": "AMD64",
+  "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+  "libraries": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "soundfile": "0.14.0"
+  },
+  "logical_cpus": 16,
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "threads": {
+   "MKL_NUM_THREADS": null,
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  }
+ },
+ "id": "A10e",
+ "levels": {
+  "44100-avx2": {
+   "after": 0.12047584354877472,
+   "before": 0.11816845834255219,
+   "offset": 83,
+   "phase": 19
+  },
+  "44100-sse2": {
+   "after": 0.12047584354877472,
+   "before": 0.11816845834255219,
+   "offset": 83,
+   "phase": 19
+  },
+  "48000-avx2": {
+   "after": 0.12155250459909439,
+   "before": 0.11942781507968903,
+   "offset": 91,
+   "phase": 27
+  },
+  "48000-sse2": {
+   "after": 0.12155250459909439,
+   "before": 0.11942781507968903,
+   "offset": 91,
+   "phase": 27
+  },
+  "88200-avx2": {
+   "after": 0.12077885866165161,
+   "before": 0.1196242943406105,
+   "offset": 168,
+   "phase": 40
+  },
+  "88200-sse2": {
+   "after": 0.12077885866165161,
+   "before": 0.1196242943406105,
+   "offset": 168,
+   "phase": 40
+  },
+  "96000-avx2": {
+   "after": 0.12076731771230698,
+   "before": 0.11970657855272293,
+   "offset": 183,
+   "phase": 55
+  },
+  "96000-sse2": {
+   "after": 0.12076731771230698,
+   "before": 0.11970657855272293,
+   "offset": 183,
+   "phase": 55
+  }
+ },
+ "records": {
+  "base": {
+   "binary": {
+    "bytes": 659968,
+    "file": "base.dll",
+    "sha256": "843011081da99f1699ae428c1461d25f2b54decd680773996c0ea8fbb2db537d"
+   },
+   "changed": {
+    "44100-avx2-2-1-127": {
+     "cut_prefix": {
+      "count": 6,
+      "first": 88272,
+      "last": 88278,
+      "peak": 1.8189894035458565e-12,
+      "rms": 5.204242311345113e-15
+     },
+     "cut_suffix": {
+      "count": 30,
+      "first": 88287,
+      "last": 88389,
+      "peak": 1.4551915228366852e-11,
+      "rms": 1.0618948417282973e-12
+     },
+     "packet_prefix": {
+      "count": 6,
+      "first": 88272,
+      "last": 88278,
+      "peak": 1.8189894035458565e-12,
+      "rms": 5.204242311345113e-15
+     },
+     "packet_suffix": {
+      "count": 30,
+      "first": 88287,
+      "last": 88389,
+      "peak": 1.4551915228366852e-11,
+      "rms": 1.0618948417282973e-12
+     }
+    },
+    "44100-avx2-7-1-127": {
+     "cut_prefix": {
+      "count": 25,
+      "first": 308764,
+      "last": 308777,
+      "peak": 2.2737367544323206e-13,
+      "rms": 7.567097577260397e-16
+     },
+     "cut_suffix": {
+      "count": 41,
+      "first": 308789,
+      "last": 308900,
+      "peak": 7.275957614183426e-12,
+      "rms": 5.882517717461109e-13
+     },
+     "packet_prefix": {
+      "count": 25,
+      "first": 308764,
+      "last": 308777,
+      "peak": 2.2737367544323206e-13,
+      "rms": 7.567097577260397e-16
+     },
+     "packet_suffix": {
+      "count": 41,
+      "first": 308789,
+      "last": 308900,
+      "peak": 7.275957614183426e-12,
+      "rms": 5.882517717461109e-13
+     }
+    },
+    "44100-sse2-2-1-127": {
+     "cut_prefix": {
+      "count": 18,
+      "first": 88265,
+      "last": 88282,
+      "peak": 1.8189894035458565e-12,
+      "rms": 9.279113040659942e-15
+     },
+     "cut_suffix": {
+      "count": 65,
+      "first": 88283,
+      "last": 88387,
+      "peak": 7.275957614183426e-12,
+      "rms": 8.129312266706388e-13
+     },
+     "packet_prefix": {
+      "count": 18,
+      "first": 88265,
+      "last": 88282,
+      "peak": 1.8189894035458565e-12,
+      "rms": 9.279113040659942e-15
+     },
+     "packet_suffix": {
+      "count": 65,
+      "first": 88283,
+      "last": 88387,
+      "peak": 7.275957614183426e-12,
+      "rms": 8.129312266706388e-13
+     }
+    },
+    "44100-sse2-7-1-127": {
+     "cut_prefix": {
+      "count": 34,
+      "first": 308764,
+      "last": 308782,
+      "peak": 6.821210263296962e-13,
+      "rms": 1.6517816822512097e-15
+     },
+     "cut_suffix": {
+      "count": 73,
+      "first": 308783,
+      "last": 308910,
+      "peak": 3.637978807091713e-12,
+      "rms": 4.3414484590232226e-13
+     },
+     "packet_prefix": {
+      "count": 34,
+      "first": 308764,
+      "last": 308782,
+      "peak": 6.821210263296962e-13,
+      "rms": 1.6517816822512097e-15
+     },
+     "packet_suffix": {
+      "count": 73,
+      "first": 308783,
+      "last": 308910,
+      "peak": 3.637978807091713e-12,
+      "rms": 4.3414484590232226e-13
+     }
+    },
+    "48000-avx2-2-1-127": {
+     "cut_prefix": {
+      "count": 14,
+      "first": 96067,
+      "last": 96080,
+      "peak": 2.7284841053187847e-12,
+      "rms": 8.916081960618472e-15
+     },
+     "cut_suffix": {
+      "count": 62,
+      "first": 96107,
+      "last": 96217,
+      "peak": 3.637978807091713e-12,
+      "rms": 6.839354919544977e-13
+     },
+     "packet_prefix": {
+      "count": 14,
+      "first": 96067,
+      "last": 96080,
+      "peak": 2.7284841053187847e-12,
+      "rms": 8.916081960618472e-15
+     },
+     "packet_suffix": {
+      "count": 62,
+      "first": 96107,
+      "last": 96217,
+      "peak": 3.637978807091713e-12,
+      "rms": 6.839354919544977e-13
+     }
+    },
+    "48000-avx2-7-1-127": {
+     "cut_prefix": {
+      "count": 40,
+      "first": 336064,
+      "last": 336089,
+      "peak": 3.410605131648481e-13,
+      "rms": 1.4191492537930242e-15
+     },
+     "cut_suffix": {
+      "count": 80,
+      "first": 336091,
+      "last": 336214,
+      "peak": 3.637978807091713e-12,
+      "rms": 5.340075343376464e-13
+     },
+     "packet_prefix": {
+      "count": 40,
+      "first": 336064,
+      "last": 336089,
+      "peak": 3.410605131648481e-13,
+      "rms": 1.4191492537930242e-15
+     },
+     "packet_suffix": {
+      "count": 80,
+      "first": 336091,
+      "last": 336214,
+      "peak": 3.637978807091713e-12,
+      "rms": 5.340075343376464e-13
+     }
+    },
+    "48000-sse2-2-1-127": {
+     "cut_prefix": {
+      "count": 17,
+      "first": 96064,
+      "last": 96090,
+      "peak": 1.3642420526593924e-12,
+      "rms": 7.5122702935312e-15
+     },
+     "cut_suffix": {
+      "count": 180,
+      "first": 96091,
+      "last": 96218,
+      "peak": 5.4569682106375694e-12,
+      "rms": 1.7466984975457777e-12
+     },
+     "packet_prefix": {
+      "count": 17,
+      "first": 96064,
+      "last": 96090,
+      "peak": 1.3642420526593924e-12,
+      "rms": 7.5122702935312e-15
+     },
+     "packet_suffix": {
+      "count": 180,
+      "first": 96091,
+      "last": 96218,
+      "peak": 5.4569682106375694e-12,
+      "rms": 1.7466984975457777e-12
+     }
+    },
+    "48000-sse2-7-1-127": {
+     "cut_prefix": {
+      "count": 45,
+      "first": 336065,
+      "last": 336089,
+      "peak": 4.547473508864641e-13,
+      "rms": 1.6789269391358676e-15
+     },
+     "cut_suffix": {
+      "count": 180,
+      "first": 336091,
+      "last": 336216,
+      "peak": 9.094947017729282e-12,
+      "rms": 2.3563542388895865e-12
+     },
+     "packet_prefix": {
+      "count": 45,
+      "first": 336065,
+      "last": 336089,
+      "peak": 4.547473508864641e-13,
+      "rms": 1.6789269391358676e-15
+     },
+     "packet_suffix": {
+      "count": 180,
+      "first": 336091,
+      "last": 336216,
+      "peak": 9.094947017729282e-12,
+      "rms": 2.3563542388895865e-12
+     }
+    },
+    "88200-avx2-2-1-127": {
+     "cut_prefix": {
+      "count": 20,
+      "first": 176533,
+      "last": 176567,
+      "peak": 3.183231456205249e-12,
+      "rms": 8.83557092622418e-15
+     },
+     "cut_suffix": {
+      "count": 77,
+      "first": 176568,
+      "last": 176695,
+      "peak": 3.183231456205249e-12,
+      "rms": 6.4520033896995e-13
+     },
+     "packet_prefix": {
+      "count": 20,
+      "first": 176533,
+      "last": 176567,
+      "peak": 3.183231456205249e-12,
+      "rms": 8.83557092622418e-15
+     },
+     "packet_suffix": {
+      "count": 77,
+      "first": 176568,
+      "last": 176695,
+      "peak": 3.183231456205249e-12,
+      "rms": 6.4520033896995e-13
+     }
+    },
+    "88200-avx2-7-1-127": {
+     "cut_prefix": {
+      "count": 43,
+      "first": 617530,
+      "last": 617567,
+      "peak": 5.684341886080801e-13,
+      "rms": 1.3016361353996848e-15
+     },
+     "cut_suffix": {
+      "count": 84,
+      "first": 617569,
+      "last": 617663,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.0799879476822925e-13
+     },
+     "packet_prefix": {
+      "count": 43,
+      "first": 617530,
+      "last": 617567,
+      "peak": 5.684341886080801e-13,
+      "rms": 1.3016361353996848e-15
+     },
+     "packet_suffix": {
+      "count": 84,
+      "first": 617569,
+      "last": 617663,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.0799879476822925e-13
+     }
+    },
+    "88200-sse2-2-1-127": {
+     "cut_prefix": {
+      "count": 16,
+      "first": 176545,
+      "last": 176567,
+      "peak": 1.8189894035458565e-12,
+      "rms": 7.522183689020213e-15
+     },
+     "cut_suffix": {
+      "count": 58,
+      "first": 176569,
+      "last": 176694,
+      "peak": 3.183231456205249e-12,
+      "rms": 5.080809492382537e-13
+     },
+     "packet_prefix": {
+      "count": 16,
+      "first": 176545,
+      "last": 176567,
+      "peak": 1.8189894035458565e-12,
+      "rms": 7.522183689020213e-15
+     },
+     "packet_suffix": {
+      "count": 58,
+      "first": 176569,
+      "last": 176694,
+      "peak": 3.183231456205249e-12,
+      "rms": 5.080809492382537e-13
+     }
+    },
+    "88200-sse2-7-1-127": {
+     "cut_prefix": {
+      "count": 67,
+      "first": 617528,
+      "last": 617567,
+      "peak": 4.547473508864641e-13,
+      "rms": 1.603859732003371e-15
+     },
+     "cut_suffix": {
+      "count": 126,
+      "first": 617569,
+      "last": 617667,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.4642829974328454e-13
+     },
+     "packet_prefix": {
+      "count": 67,
+      "first": 617528,
+      "last": 617567,
+      "peak": 4.547473508864641e-13,
+      "rms": 1.603859732003371e-15
+     },
+     "packet_suffix": {
+      "count": 126,
+      "first": 617569,
+      "last": 617667,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.4642829974328454e-13
+     }
+    },
+    "96000-avx2-2-1-127": {
+     "cut_prefix": {
+      "count": 35,
+      "first": 192131,
+      "last": 192181,
+      "peak": 2.2737367544323206e-12,
+      "rms": 9.617475898443613e-15
+     },
+     "cut_suffix": {
+      "count": 60,
+      "first": 192187,
+      "last": 192310,
+      "peak": 2.7284841053187847e-12,
+      "rms": 5.770651787308444e-13
+     },
+     "packet_prefix": {
+      "count": 35,
+      "first": 192131,
+      "last": 192181,
+      "peak": 2.2737367544323206e-12,
+      "rms": 9.617475898443613e-15
+     },
+     "packet_suffix": {
+      "count": 60,
+      "first": 192187,
+      "last": 192310,
+      "peak": 2.7284841053187847e-12,
+      "rms": 5.770651787308444e-13
+     }
+    },
+    "96000-avx2-7-1-127": {
+     "cut_prefix": {
+      "count": 69,
+      "first": 672128,
+      "last": 672181,
+      "peak": 9.094947017729282e-13,
+      "rms": 1.95557096431844e-15
+     },
+     "cut_suffix": {
+      "count": 178,
+      "first": 672186,
+      "last": 672310,
+      "peak": 1.8189894035458565e-12,
+      "rms": 4.47142388637167e-13
+     },
+     "packet_prefix": {
+      "count": 69,
+      "first": 672128,
+      "last": 672181,
+      "peak": 9.094947017729282e-13,
+      "rms": 1.95557096431844e-15
+     },
+     "packet_suffix": {
+      "count": 178,
+      "first": 672186,
+      "last": 672310,
+      "peak": 1.8189894035458565e-12,
+      "rms": 4.47142388637167e-13
+     }
+    },
+    "96000-sse2-2-1-127": {
+     "cut_prefix": {
+      "count": 42,
+      "first": 192129,
+      "last": 192182,
+      "peak": 2.7284841053187847e-12,
+      "rms": 1.0303165983654514e-14
+     },
+     "cut_suffix": {
+      "count": 95,
+      "first": 192183,
+      "last": 192310,
+      "peak": 3.637978807091713e-12,
+      "rms": 6.612033492936236e-13
+     },
+     "packet_prefix": {
+      "count": 42,
+      "first": 192129,
+      "last": 192182,
+      "peak": 2.7284841053187847e-12,
+      "rms": 1.0303165983654514e-14
+     },
+     "packet_suffix": {
+      "count": 95,
+      "first": 192183,
+      "last": 192310,
+      "peak": 3.637978807091713e-12,
+      "rms": 6.612033492936236e-13
+     }
+    },
+    "96000-sse2-7-1-127": {
+     "cut_prefix": {
+      "count": 79,
+      "first": 672128,
+      "last": 672182,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.4106109590681026e-15
+     },
+     "cut_suffix": {
+      "count": 113,
+      "first": 672188,
+      "last": 672310,
+      "peak": 1.8189894035458565e-12,
+      "rms": 3.0685423629294196e-13
+     },
+     "packet_prefix": {
+      "count": 79,
+      "first": 672128,
+      "last": 672182,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.4106109590681026e-15
+     },
+     "packet_suffix": {
+      "count": 113,
+      "first": 672188,
+      "last": 672310,
+      "peak": 1.8189894035458565e-12,
+      "rms": 3.0685423629294196e-13
+     }
+    }
+   },
+   "early": [],
+   "original": true,
+   "record": "2720a676300cb8a3740de8a55155e3cecadc93b201762f6e3cde9d0cfd4e31f9",
+   "seconds": 29.669409900001483,
+   "started": "2026-12-27T01:41:02+00:00",
+   "summary": {
+    "silent-0": {
+     "cases": 16,
+     "cut_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_vs_packet": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     }
+    },
+    "silent-127": {
+     "cases": 16,
+     "cut_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_vs_packet": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     }
+    },
+    "strike-0": {
+     "cases": 16,
+     "cut_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_vs_packet": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     }
+    },
+    "strike-127": {
+     "cases": 16,
+     "cut_prefix": {
+      "changed": 16,
+      "floats": 570,
+      "peak": 3.183231456205249e-12,
+      "rms_max": 1.0303165983654514e-14
+     },
+     "cut_suffix": {
+      "changed": 16,
+      "floats": 1502,
+      "peak": 1.4551915228366852e-11,
+      "rms_max": 2.3563542388895865e-12
+     },
+     "cut_vs_packet": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_prefix": {
+      "changed": 16,
+      "floats": 570,
+      "peak": 3.183231456205249e-12,
+      "rms_max": 1.0303165983654514e-14
+     },
+     "packet_suffix": {
+      "changed": 16,
+      "floats": 1502,
+      "peak": 1.4551915228366852e-11,
+      "rms_max": 2.3563542388895865e-12
+     }
+    }
+   },
+   "version": "0.6.0"
+  },
+  "direct": {
+   "binary": {
+    "bytes": 660480,
+    "file": "direct.dll",
+    "sha256": "fe61920ba5a571c84f44787908e79846c43938cc720d3534b417c5fa86df469b"
+   },
+   "changed": {},
+   "early": [],
+   "original": true,
+   "record": "330e1bc722c3c6723204b0fe46e8fe5c3101726bd2736a34a8dc9717289ac0d8",
+   "seconds": 30.939512199998717,
+   "started": "2026-12-27T01:41:32+00:00",
+   "summary": {
+    "silent-0": {
+     "cases": 16,
+     "cut_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_vs_packet": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     }
+    },
+    "silent-127": {
+     "cases": 16,
+     "cut_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_vs_packet": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     }
+    },
+    "strike-0": {
+     "cases": 16,
+     "cut_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_vs_packet": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     }
+    },
+    "strike-127": {
+     "cases": 16,
+     "cut_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_vs_packet": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     }
+    }
+   },
+   "version": "0.6.0"
+  },
+  "r31p": {
+   "binary": {
+    "binary_subdirectory": "Release",
+    "bytes": 659968,
+    "cache_sha256": "c77dabb8ea92a4830f89d7ca196b8947371b3c20ccca03bec8101df6d0135b80",
+    "file": "atelier_engine.dll",
+    "observed_cmake": {
+     "ATELIER_BUILD_APPS": "ON",
+     "ATELIER_BUILD_BENCHMARKS": "ON",
+     "ATELIER_BUILD_SHARED": "ON",
+     "CMAKE_CXX_COMPILER_ID": "MSVC",
+     "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+     "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+     "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+     "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+     "CMAKE_GENERATOR": "Visual Studio 18 2026",
+     "CMAKE_GENERATOR_PLATFORM": "x64",
+     "CMAKE_GENERATOR_TOOLSET": ""
+    },
+    "sha256": "a0b3cc6bdbdae4d2db09412b3de96d078b68d8bdbfba4637436549543ee29d06"
+   },
+   "changed": {
+    "44100-avx2-2-1-127": {
+     "cut_prefix": {
+      "count": 6,
+      "first": 88272,
+      "last": 88278,
+      "peak": 1.8189894035458565e-12,
+      "rms": 5.204242311345113e-15
+     },
+     "cut_suffix": {
+      "count": 30,
+      "first": 88287,
+      "last": 88389,
+      "peak": 1.4551915228366852e-11,
+      "rms": 1.0618948417282973e-12
+     },
+     "packet_prefix": {
+      "count": 6,
+      "first": 88272,
+      "last": 88278,
+      "peak": 1.8189894035458565e-12,
+      "rms": 5.204242311345113e-15
+     },
+     "packet_suffix": {
+      "count": 30,
+      "first": 88287,
+      "last": 88389,
+      "peak": 1.4551915228366852e-11,
+      "rms": 1.0618948417282973e-12
+     }
+    },
+    "44100-avx2-7-1-127": {
+     "cut_prefix": {
+      "count": 25,
+      "first": 308764,
+      "last": 308777,
+      "peak": 2.2737367544323206e-13,
+      "rms": 7.567097577260397e-16
+     },
+     "cut_suffix": {
+      "count": 41,
+      "first": 308789,
+      "last": 308900,
+      "peak": 7.275957614183426e-12,
+      "rms": 5.882517717461109e-13
+     },
+     "packet_prefix": {
+      "count": 25,
+      "first": 308764,
+      "last": 308777,
+      "peak": 2.2737367544323206e-13,
+      "rms": 7.567097577260397e-16
+     },
+     "packet_suffix": {
+      "count": 41,
+      "first": 308789,
+      "last": 308900,
+      "peak": 7.275957614183426e-12,
+      "rms": 5.882517717461109e-13
+     }
+    },
+    "44100-sse2-2-1-127": {
+     "cut_prefix": {
+      "count": 18,
+      "first": 88265,
+      "last": 88282,
+      "peak": 1.8189894035458565e-12,
+      "rms": 9.279113040659942e-15
+     },
+     "cut_suffix": {
+      "count": 65,
+      "first": 88283,
+      "last": 88387,
+      "peak": 7.275957614183426e-12,
+      "rms": 8.129312266706388e-13
+     },
+     "packet_prefix": {
+      "count": 18,
+      "first": 88265,
+      "last": 88282,
+      "peak": 1.8189894035458565e-12,
+      "rms": 9.279113040659942e-15
+     },
+     "packet_suffix": {
+      "count": 65,
+      "first": 88283,
+      "last": 88387,
+      "peak": 7.275957614183426e-12,
+      "rms": 8.129312266706388e-13
+     }
+    },
+    "44100-sse2-7-1-127": {
+     "cut_prefix": {
+      "count": 34,
+      "first": 308764,
+      "last": 308782,
+      "peak": 6.821210263296962e-13,
+      "rms": 1.6517816822512097e-15
+     },
+     "cut_suffix": {
+      "count": 73,
+      "first": 308783,
+      "last": 308910,
+      "peak": 3.637978807091713e-12,
+      "rms": 4.3414484590232226e-13
+     },
+     "packet_prefix": {
+      "count": 34,
+      "first": 308764,
+      "last": 308782,
+      "peak": 6.821210263296962e-13,
+      "rms": 1.6517816822512097e-15
+     },
+     "packet_suffix": {
+      "count": 73,
+      "first": 308783,
+      "last": 308910,
+      "peak": 3.637978807091713e-12,
+      "rms": 4.3414484590232226e-13
+     }
+    },
+    "48000-avx2-2-1-127": {
+     "cut_prefix": {
+      "count": 14,
+      "first": 96067,
+      "last": 96080,
+      "peak": 2.7284841053187847e-12,
+      "rms": 8.916081960618472e-15
+     },
+     "cut_suffix": {
+      "count": 62,
+      "first": 96107,
+      "last": 96217,
+      "peak": 3.637978807091713e-12,
+      "rms": 6.839354919544977e-13
+     },
+     "packet_prefix": {
+      "count": 14,
+      "first": 96067,
+      "last": 96080,
+      "peak": 2.7284841053187847e-12,
+      "rms": 8.916081960618472e-15
+     },
+     "packet_suffix": {
+      "count": 62,
+      "first": 96107,
+      "last": 96217,
+      "peak": 3.637978807091713e-12,
+      "rms": 6.839354919544977e-13
+     }
+    },
+    "48000-avx2-7-1-127": {
+     "cut_prefix": {
+      "count": 40,
+      "first": 336064,
+      "last": 336089,
+      "peak": 3.410605131648481e-13,
+      "rms": 1.4191492537930242e-15
+     },
+     "cut_suffix": {
+      "count": 80,
+      "first": 336091,
+      "last": 336214,
+      "peak": 3.637978807091713e-12,
+      "rms": 5.340075343376464e-13
+     },
+     "packet_prefix": {
+      "count": 40,
+      "first": 336064,
+      "last": 336089,
+      "peak": 3.410605131648481e-13,
+      "rms": 1.4191492537930242e-15
+     },
+     "packet_suffix": {
+      "count": 80,
+      "first": 336091,
+      "last": 336214,
+      "peak": 3.637978807091713e-12,
+      "rms": 5.340075343376464e-13
+     }
+    },
+    "48000-sse2-2-1-127": {
+     "cut_prefix": {
+      "count": 17,
+      "first": 96064,
+      "last": 96090,
+      "peak": 1.3642420526593924e-12,
+      "rms": 7.5122702935312e-15
+     },
+     "cut_suffix": {
+      "count": 180,
+      "first": 96091,
+      "last": 96218,
+      "peak": 5.4569682106375694e-12,
+      "rms": 1.7466984975457777e-12
+     },
+     "packet_prefix": {
+      "count": 17,
+      "first": 96064,
+      "last": 96090,
+      "peak": 1.3642420526593924e-12,
+      "rms": 7.5122702935312e-15
+     },
+     "packet_suffix": {
+      "count": 180,
+      "first": 96091,
+      "last": 96218,
+      "peak": 5.4569682106375694e-12,
+      "rms": 1.7466984975457777e-12
+     }
+    },
+    "48000-sse2-7-1-127": {
+     "cut_prefix": {
+      "count": 45,
+      "first": 336065,
+      "last": 336089,
+      "peak": 4.547473508864641e-13,
+      "rms": 1.6789269391358676e-15
+     },
+     "cut_suffix": {
+      "count": 180,
+      "first": 336091,
+      "last": 336216,
+      "peak": 9.094947017729282e-12,
+      "rms": 2.3563542388895865e-12
+     },
+     "packet_prefix": {
+      "count": 45,
+      "first": 336065,
+      "last": 336089,
+      "peak": 4.547473508864641e-13,
+      "rms": 1.6789269391358676e-15
+     },
+     "packet_suffix": {
+      "count": 180,
+      "first": 336091,
+      "last": 336216,
+      "peak": 9.094947017729282e-12,
+      "rms": 2.3563542388895865e-12
+     }
+    },
+    "88200-avx2-2-1-127": {
+     "cut_prefix": {
+      "count": 20,
+      "first": 176533,
+      "last": 176567,
+      "peak": 3.183231456205249e-12,
+      "rms": 8.83557092622418e-15
+     },
+     "cut_suffix": {
+      "count": 77,
+      "first": 176568,
+      "last": 176695,
+      "peak": 3.183231456205249e-12,
+      "rms": 6.4520033896995e-13
+     },
+     "packet_prefix": {
+      "count": 20,
+      "first": 176533,
+      "last": 176567,
+      "peak": 3.183231456205249e-12,
+      "rms": 8.83557092622418e-15
+     },
+     "packet_suffix": {
+      "count": 77,
+      "first": 176568,
+      "last": 176695,
+      "peak": 3.183231456205249e-12,
+      "rms": 6.4520033896995e-13
+     }
+    },
+    "88200-avx2-7-1-127": {
+     "cut_prefix": {
+      "count": 43,
+      "first": 617530,
+      "last": 617567,
+      "peak": 5.684341886080801e-13,
+      "rms": 1.3016361353996848e-15
+     },
+     "cut_suffix": {
+      "count": 84,
+      "first": 617569,
+      "last": 617663,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.0799879476822925e-13
+     },
+     "packet_prefix": {
+      "count": 43,
+      "first": 617530,
+      "last": 617567,
+      "peak": 5.684341886080801e-13,
+      "rms": 1.3016361353996848e-15
+     },
+     "packet_suffix": {
+      "count": 84,
+      "first": 617569,
+      "last": 617663,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.0799879476822925e-13
+     }
+    },
+    "88200-sse2-2-1-127": {
+     "cut_prefix": {
+      "count": 16,
+      "first": 176545,
+      "last": 176567,
+      "peak": 1.8189894035458565e-12,
+      "rms": 7.522183689020213e-15
+     },
+     "cut_suffix": {
+      "count": 58,
+      "first": 176569,
+      "last": 176694,
+      "peak": 3.183231456205249e-12,
+      "rms": 5.080809492382537e-13
+     },
+     "packet_prefix": {
+      "count": 16,
+      "first": 176545,
+      "last": 176567,
+      "peak": 1.8189894035458565e-12,
+      "rms": 7.522183689020213e-15
+     },
+     "packet_suffix": {
+      "count": 58,
+      "first": 176569,
+      "last": 176694,
+      "peak": 3.183231456205249e-12,
+      "rms": 5.080809492382537e-13
+     }
+    },
+    "88200-sse2-7-1-127": {
+     "cut_prefix": {
+      "count": 67,
+      "first": 617528,
+      "last": 617567,
+      "peak": 4.547473508864641e-13,
+      "rms": 1.603859732003371e-15
+     },
+     "cut_suffix": {
+      "count": 126,
+      "first": 617569,
+      "last": 617667,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.4642829974328454e-13
+     },
+     "packet_prefix": {
+      "count": 67,
+      "first": 617528,
+      "last": 617567,
+      "peak": 4.547473508864641e-13,
+      "rms": 1.603859732003371e-15
+     },
+     "packet_suffix": {
+      "count": 126,
+      "first": 617569,
+      "last": 617667,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.4642829974328454e-13
+     }
+    },
+    "96000-avx2-2-1-127": {
+     "cut_prefix": {
+      "count": 35,
+      "first": 192131,
+      "last": 192181,
+      "peak": 2.2737367544323206e-12,
+      "rms": 9.617475898443613e-15
+     },
+     "cut_suffix": {
+      "count": 60,
+      "first": 192187,
+      "last": 192310,
+      "peak": 2.7284841053187847e-12,
+      "rms": 5.770651787308444e-13
+     },
+     "packet_prefix": {
+      "count": 35,
+      "first": 192131,
+      "last": 192181,
+      "peak": 2.2737367544323206e-12,
+      "rms": 9.617475898443613e-15
+     },
+     "packet_suffix": {
+      "count": 60,
+      "first": 192187,
+      "last": 192310,
+      "peak": 2.7284841053187847e-12,
+      "rms": 5.770651787308444e-13
+     }
+    },
+    "96000-avx2-7-1-127": {
+     "cut_prefix": {
+      "count": 69,
+      "first": 672128,
+      "last": 672181,
+      "peak": 9.094947017729282e-13,
+      "rms": 1.95557096431844e-15
+     },
+     "cut_suffix": {
+      "count": 178,
+      "first": 672186,
+      "last": 672310,
+      "peak": 1.8189894035458565e-12,
+      "rms": 4.47142388637167e-13
+     },
+     "packet_prefix": {
+      "count": 69,
+      "first": 672128,
+      "last": 672181,
+      "peak": 9.094947017729282e-13,
+      "rms": 1.95557096431844e-15
+     },
+     "packet_suffix": {
+      "count": 178,
+      "first": 672186,
+      "last": 672310,
+      "peak": 1.8189894035458565e-12,
+      "rms": 4.47142388637167e-13
+     }
+    },
+    "96000-sse2-2-1-127": {
+     "cut_prefix": {
+      "count": 42,
+      "first": 192129,
+      "last": 192182,
+      "peak": 2.7284841053187847e-12,
+      "rms": 1.0303165983654514e-14
+     },
+     "cut_suffix": {
+      "count": 95,
+      "first": 192183,
+      "last": 192310,
+      "peak": 3.637978807091713e-12,
+      "rms": 6.612033492936236e-13
+     },
+     "packet_prefix": {
+      "count": 42,
+      "first": 192129,
+      "last": 192182,
+      "peak": 2.7284841053187847e-12,
+      "rms": 1.0303165983654514e-14
+     },
+     "packet_suffix": {
+      "count": 95,
+      "first": 192183,
+      "last": 192310,
+      "peak": 3.637978807091713e-12,
+      "rms": 6.612033492936236e-13
+     }
+    },
+    "96000-sse2-7-1-127": {
+     "cut_prefix": {
+      "count": 79,
+      "first": 672128,
+      "last": 672182,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.4106109590681026e-15
+     },
+     "cut_suffix": {
+      "count": 113,
+      "first": 672188,
+      "last": 672310,
+      "peak": 1.8189894035458565e-12,
+      "rms": 3.0685423629294196e-13
+     },
+     "packet_prefix": {
+      "count": 79,
+      "first": 672128,
+      "last": 672182,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.4106109590681026e-15
+     },
+     "packet_suffix": {
+      "count": 113,
+      "first": 672188,
+      "last": 672310,
+      "peak": 1.8189894035458565e-12,
+      "rms": 3.0685423629294196e-13
+     }
+    }
+   },
+   "early": [],
+   "original": true,
+   "record": "34940dc351f431c1d68d6239c0634d0e19cb6c5a24a8cbb2f280bb18d1f44ca5",
+   "seconds": 27.93579290001071,
+   "started": "2026-12-27T01:40:05+00:00",
+   "summary": {
+    "silent-0": {
+     "cases": 16,
+     "cut_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_vs_packet": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     }
+    },
+    "silent-127": {
+     "cases": 16,
+     "cut_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_vs_packet": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     }
+    },
+    "strike-0": {
+     "cases": 16,
+     "cut_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_vs_packet": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     }
+    },
+    "strike-127": {
+     "cases": 16,
+     "cut_prefix": {
+      "changed": 16,
+      "floats": 570,
+      "peak": 3.183231456205249e-12,
+      "rms_max": 1.0303165983654514e-14
+     },
+     "cut_suffix": {
+      "changed": 16,
+      "floats": 1502,
+      "peak": 1.4551915228366852e-11,
+      "rms_max": 2.3563542388895865e-12
+     },
+     "cut_vs_packet": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_prefix": {
+      "changed": 16,
+      "floats": 570,
+      "peak": 3.183231456205249e-12,
+      "rms_max": 1.0303165983654514e-14
+     },
+     "packet_suffix": {
+      "changed": 16,
+      "floats": 1502,
+      "peak": 1.4551915228366852e-11,
+      "rms_max": 2.3563542388895865e-12
+     }
+    }
+   },
+   "version": "0.6.0"
+  },
+  "r39q": {
+   "binary": {
+    "binary_subdirectory": "Release",
+    "bytes": 726016,
+    "cache_sha256": "6d88013c80d498e4644b12dc8cdf8705e8cd15c7387c788d9d28938668462bd0",
+    "file": "atelier_engine.dll",
+    "observed_cmake": {
+     "ATELIER_BUILD_APPS": "ON",
+     "ATELIER_BUILD_BENCHMARKS": "ON",
+     "ATELIER_BUILD_SHARED": "ON",
+     "CMAKE_CXX_COMPILER_ID": "MSVC",
+     "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+     "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+     "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+     "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+     "CMAKE_GENERATOR": "Visual Studio 18 2026",
+     "CMAKE_GENERATOR_PLATFORM": "x64",
+     "CMAKE_GENERATOR_TOOLSET": ""
+    },
+    "sha256": "cd455a444c1f651a8fb7f045db4583d543caa237fa80e871f92962c7f3181b81"
+   },
+   "changed": {
+    "44100-avx2-2-1-127": {
+     "cut_prefix": {
+      "count": 6,
+      "first": 88272,
+      "last": 88278,
+      "peak": 1.8189894035458565e-12,
+      "rms": 5.204242311345113e-15
+     },
+     "cut_suffix": {
+      "count": 30,
+      "first": 88287,
+      "last": 88389,
+      "peak": 1.4551915228366852e-11,
+      "rms": 1.0618948417282973e-12
+     },
+     "packet_prefix": {
+      "count": 6,
+      "first": 88272,
+      "last": 88278,
+      "peak": 1.8189894035458565e-12,
+      "rms": 5.204242311345113e-15
+     },
+     "packet_suffix": {
+      "count": 30,
+      "first": 88287,
+      "last": 88389,
+      "peak": 1.4551915228366852e-11,
+      "rms": 1.0618948417282973e-12
+     }
+    },
+    "44100-avx2-7-1-127": {
+     "cut_prefix": {
+      "count": 25,
+      "first": 308764,
+      "last": 308777,
+      "peak": 2.2737367544323206e-13,
+      "rms": 7.567097577260397e-16
+     },
+     "cut_suffix": {
+      "count": 41,
+      "first": 308789,
+      "last": 308900,
+      "peak": 7.275957614183426e-12,
+      "rms": 5.882517717461109e-13
+     },
+     "packet_prefix": {
+      "count": 25,
+      "first": 308764,
+      "last": 308777,
+      "peak": 2.2737367544323206e-13,
+      "rms": 7.567097577260397e-16
+     },
+     "packet_suffix": {
+      "count": 41,
+      "first": 308789,
+      "last": 308900,
+      "peak": 7.275957614183426e-12,
+      "rms": 5.882517717461109e-13
+     }
+    },
+    "44100-sse2-2-1-127": {
+     "cut_prefix": {
+      "count": 18,
+      "first": 88265,
+      "last": 88282,
+      "peak": 1.8189894035458565e-12,
+      "rms": 9.279113040659942e-15
+     },
+     "cut_suffix": {
+      "count": 65,
+      "first": 88283,
+      "last": 88387,
+      "peak": 7.275957614183426e-12,
+      "rms": 8.129312266706388e-13
+     },
+     "packet_prefix": {
+      "count": 18,
+      "first": 88265,
+      "last": 88282,
+      "peak": 1.8189894035458565e-12,
+      "rms": 9.279113040659942e-15
+     },
+     "packet_suffix": {
+      "count": 65,
+      "first": 88283,
+      "last": 88387,
+      "peak": 7.275957614183426e-12,
+      "rms": 8.129312266706388e-13
+     }
+    },
+    "44100-sse2-7-1-127": {
+     "cut_prefix": {
+      "count": 34,
+      "first": 308764,
+      "last": 308782,
+      "peak": 6.821210263296962e-13,
+      "rms": 1.6517816822512097e-15
+     },
+     "cut_suffix": {
+      "count": 73,
+      "first": 308783,
+      "last": 308910,
+      "peak": 3.637978807091713e-12,
+      "rms": 4.3414484590232226e-13
+     },
+     "packet_prefix": {
+      "count": 34,
+      "first": 308764,
+      "last": 308782,
+      "peak": 6.821210263296962e-13,
+      "rms": 1.6517816822512097e-15
+     },
+     "packet_suffix": {
+      "count": 73,
+      "first": 308783,
+      "last": 308910,
+      "peak": 3.637978807091713e-12,
+      "rms": 4.3414484590232226e-13
+     }
+    },
+    "48000-avx2-2-1-127": {
+     "cut_prefix": {
+      "count": 14,
+      "first": 96067,
+      "last": 96080,
+      "peak": 2.7284841053187847e-12,
+      "rms": 8.916081960618472e-15
+     },
+     "cut_suffix": {
+      "count": 62,
+      "first": 96107,
+      "last": 96217,
+      "peak": 3.637978807091713e-12,
+      "rms": 6.839354919544977e-13
+     },
+     "packet_prefix": {
+      "count": 14,
+      "first": 96067,
+      "last": 96080,
+      "peak": 2.7284841053187847e-12,
+      "rms": 8.916081960618472e-15
+     },
+     "packet_suffix": {
+      "count": 62,
+      "first": 96107,
+      "last": 96217,
+      "peak": 3.637978807091713e-12,
+      "rms": 6.839354919544977e-13
+     }
+    },
+    "48000-avx2-7-1-127": {
+     "cut_prefix": {
+      "count": 40,
+      "first": 336064,
+      "last": 336089,
+      "peak": 3.410605131648481e-13,
+      "rms": 1.4191492537930242e-15
+     },
+     "cut_suffix": {
+      "count": 80,
+      "first": 336091,
+      "last": 336214,
+      "peak": 3.637978807091713e-12,
+      "rms": 5.340075343376464e-13
+     },
+     "packet_prefix": {
+      "count": 40,
+      "first": 336064,
+      "last": 336089,
+      "peak": 3.410605131648481e-13,
+      "rms": 1.4191492537930242e-15
+     },
+     "packet_suffix": {
+      "count": 80,
+      "first": 336091,
+      "last": 336214,
+      "peak": 3.637978807091713e-12,
+      "rms": 5.340075343376464e-13
+     }
+    },
+    "48000-sse2-2-1-127": {
+     "cut_prefix": {
+      "count": 17,
+      "first": 96064,
+      "last": 96090,
+      "peak": 1.3642420526593924e-12,
+      "rms": 7.5122702935312e-15
+     },
+     "cut_suffix": {
+      "count": 180,
+      "first": 96091,
+      "last": 96218,
+      "peak": 5.4569682106375694e-12,
+      "rms": 1.7466984975457777e-12
+     },
+     "packet_prefix": {
+      "count": 17,
+      "first": 96064,
+      "last": 96090,
+      "peak": 1.3642420526593924e-12,
+      "rms": 7.5122702935312e-15
+     },
+     "packet_suffix": {
+      "count": 180,
+      "first": 96091,
+      "last": 96218,
+      "peak": 5.4569682106375694e-12,
+      "rms": 1.7466984975457777e-12
+     }
+    },
+    "48000-sse2-7-1-127": {
+     "cut_prefix": {
+      "count": 45,
+      "first": 336065,
+      "last": 336089,
+      "peak": 4.547473508864641e-13,
+      "rms": 1.6789269391358676e-15
+     },
+     "cut_suffix": {
+      "count": 180,
+      "first": 336091,
+      "last": 336216,
+      "peak": 9.094947017729282e-12,
+      "rms": 2.3563542388895865e-12
+     },
+     "packet_prefix": {
+      "count": 45,
+      "first": 336065,
+      "last": 336089,
+      "peak": 4.547473508864641e-13,
+      "rms": 1.6789269391358676e-15
+     },
+     "packet_suffix": {
+      "count": 180,
+      "first": 336091,
+      "last": 336216,
+      "peak": 9.094947017729282e-12,
+      "rms": 2.3563542388895865e-12
+     }
+    },
+    "88200-avx2-2-1-127": {
+     "cut_prefix": {
+      "count": 20,
+      "first": 176533,
+      "last": 176567,
+      "peak": 3.183231456205249e-12,
+      "rms": 8.83557092622418e-15
+     },
+     "cut_suffix": {
+      "count": 77,
+      "first": 176568,
+      "last": 176695,
+      "peak": 3.183231456205249e-12,
+      "rms": 6.4520033896995e-13
+     },
+     "packet_prefix": {
+      "count": 20,
+      "first": 176533,
+      "last": 176567,
+      "peak": 3.183231456205249e-12,
+      "rms": 8.83557092622418e-15
+     },
+     "packet_suffix": {
+      "count": 77,
+      "first": 176568,
+      "last": 176695,
+      "peak": 3.183231456205249e-12,
+      "rms": 6.4520033896995e-13
+     }
+    },
+    "88200-avx2-7-1-127": {
+     "cut_prefix": {
+      "count": 43,
+      "first": 617530,
+      "last": 617567,
+      "peak": 5.684341886080801e-13,
+      "rms": 1.3016361353996848e-15
+     },
+     "cut_suffix": {
+      "count": 84,
+      "first": 617569,
+      "last": 617663,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.0799879476822925e-13
+     },
+     "packet_prefix": {
+      "count": 43,
+      "first": 617530,
+      "last": 617567,
+      "peak": 5.684341886080801e-13,
+      "rms": 1.3016361353996848e-15
+     },
+     "packet_suffix": {
+      "count": 84,
+      "first": 617569,
+      "last": 617663,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.0799879476822925e-13
+     }
+    },
+    "88200-sse2-2-1-127": {
+     "cut_prefix": {
+      "count": 16,
+      "first": 176545,
+      "last": 176567,
+      "peak": 1.8189894035458565e-12,
+      "rms": 7.522183689020213e-15
+     },
+     "cut_suffix": {
+      "count": 58,
+      "first": 176569,
+      "last": 176694,
+      "peak": 3.183231456205249e-12,
+      "rms": 5.080809492382537e-13
+     },
+     "packet_prefix": {
+      "count": 16,
+      "first": 176545,
+      "last": 176567,
+      "peak": 1.8189894035458565e-12,
+      "rms": 7.522183689020213e-15
+     },
+     "packet_suffix": {
+      "count": 58,
+      "first": 176569,
+      "last": 176694,
+      "peak": 3.183231456205249e-12,
+      "rms": 5.080809492382537e-13
+     }
+    },
+    "88200-sse2-7-1-127": {
+     "cut_prefix": {
+      "count": 67,
+      "first": 617528,
+      "last": 617567,
+      "peak": 4.547473508864641e-13,
+      "rms": 1.603859732003371e-15
+     },
+     "cut_suffix": {
+      "count": 126,
+      "first": 617569,
+      "last": 617667,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.4642829974328454e-13
+     },
+     "packet_prefix": {
+      "count": 67,
+      "first": 617528,
+      "last": 617567,
+      "peak": 4.547473508864641e-13,
+      "rms": 1.603859732003371e-15
+     },
+     "packet_suffix": {
+      "count": 126,
+      "first": 617569,
+      "last": 617667,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.4642829974328454e-13
+     }
+    },
+    "96000-avx2-2-1-127": {
+     "cut_prefix": {
+      "count": 35,
+      "first": 192131,
+      "last": 192181,
+      "peak": 2.2737367544323206e-12,
+      "rms": 9.617475898443613e-15
+     },
+     "cut_suffix": {
+      "count": 60,
+      "first": 192187,
+      "last": 192310,
+      "peak": 2.7284841053187847e-12,
+      "rms": 5.770651787308444e-13
+     },
+     "packet_prefix": {
+      "count": 35,
+      "first": 192131,
+      "last": 192181,
+      "peak": 2.2737367544323206e-12,
+      "rms": 9.617475898443613e-15
+     },
+     "packet_suffix": {
+      "count": 60,
+      "first": 192187,
+      "last": 192310,
+      "peak": 2.7284841053187847e-12,
+      "rms": 5.770651787308444e-13
+     }
+    },
+    "96000-avx2-7-1-127": {
+     "cut_prefix": {
+      "count": 69,
+      "first": 672128,
+      "last": 672181,
+      "peak": 9.094947017729282e-13,
+      "rms": 1.95557096431844e-15
+     },
+     "cut_suffix": {
+      "count": 178,
+      "first": 672186,
+      "last": 672310,
+      "peak": 1.8189894035458565e-12,
+      "rms": 4.47142388637167e-13
+     },
+     "packet_prefix": {
+      "count": 69,
+      "first": 672128,
+      "last": 672181,
+      "peak": 9.094947017729282e-13,
+      "rms": 1.95557096431844e-15
+     },
+     "packet_suffix": {
+      "count": 178,
+      "first": 672186,
+      "last": 672310,
+      "peak": 1.8189894035458565e-12,
+      "rms": 4.47142388637167e-13
+     }
+    },
+    "96000-sse2-2-1-127": {
+     "cut_prefix": {
+      "count": 42,
+      "first": 192129,
+      "last": 192182,
+      "peak": 2.7284841053187847e-12,
+      "rms": 1.0303165983654514e-14
+     },
+     "cut_suffix": {
+      "count": 95,
+      "first": 192183,
+      "last": 192310,
+      "peak": 3.637978807091713e-12,
+      "rms": 6.612033492936236e-13
+     },
+     "packet_prefix": {
+      "count": 42,
+      "first": 192129,
+      "last": 192182,
+      "peak": 2.7284841053187847e-12,
+      "rms": 1.0303165983654514e-14
+     },
+     "packet_suffix": {
+      "count": 95,
+      "first": 192183,
+      "last": 192310,
+      "peak": 3.637978807091713e-12,
+      "rms": 6.612033492936236e-13
+     }
+    },
+    "96000-sse2-7-1-127": {
+     "cut_prefix": {
+      "count": 79,
+      "first": 672128,
+      "last": 672182,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.4106109590681026e-15
+     },
+     "cut_suffix": {
+      "count": 113,
+      "first": 672188,
+      "last": 672310,
+      "peak": 1.8189894035458565e-12,
+      "rms": 3.0685423629294196e-13
+     },
+     "packet_prefix": {
+      "count": 79,
+      "first": 672128,
+      "last": 672182,
+      "peak": 9.094947017729282e-13,
+      "rms": 2.4106109590681026e-15
+     },
+     "packet_suffix": {
+      "count": 113,
+      "first": 672188,
+      "last": 672310,
+      "peak": 1.8189894035458565e-12,
+      "rms": 3.0685423629294196e-13
+     }
+    }
+   },
+   "early": [],
+   "original": true,
+   "record": "6240a0a51d228c94d0c26ba412706815cbec0c58f102d6a1d09c59f7d6382b6a",
+   "seconds": 29.41698140000517,
+   "started": "2026-12-27T01:40:33+00:00",
+   "summary": {
+    "silent-0": {
+     "cases": 16,
+     "cut_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_vs_packet": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     }
+    },
+    "silent-127": {
+     "cases": 16,
+     "cut_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_vs_packet": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     }
+    },
+    "strike-0": {
+     "cases": 16,
+     "cut_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "cut_vs_packet": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_prefix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_suffix": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     }
+    },
+    "strike-127": {
+     "cases": 16,
+     "cut_prefix": {
+      "changed": 16,
+      "floats": 570,
+      "peak": 3.183231456205249e-12,
+      "rms_max": 1.0303165983654514e-14
+     },
+     "cut_suffix": {
+      "changed": 16,
+      "floats": 1502,
+      "peak": 1.4551915228366852e-11,
+      "rms_max": 2.3563542388895865e-12
+     },
+     "cut_vs_packet": {
+      "changed": 0,
+      "floats": 0,
+      "peak": 0.0,
+      "rms_max": 0.0
+     },
+     "packet_prefix": {
+      "changed": 16,
+      "floats": 570,
+      "peak": 3.183231456205249e-12,
+      "rms_max": 1.0303165983654514e-14
+     },
+     "packet_suffix": {
+      "changed": 16,
+      "floats": 1502,
+      "peak": 1.4551915228366852e-11,
+      "rms_max": 2.3563542388895865e-12
+     }
+    }
+   },
+   "version": "0.6.0"
+  }
+ },
+ "schema": 1,
+ "sources": {
+  "native.py": "23eaea505a105c1dc31c6f10b7cf6c16c2ea9e46ea88886c3c52593b2f5130d8",
+  "partition.py": "853bad5c07f060207694f9788dec0732ff005961bd5d0436a2311487708d39f1",
+  "prefix.py": "cbd7e4e79b4bf607ccd649a4e2ef1a0e21eec0a2f78e717a1bae3de7c0b40435",
+  "provenance.py": "8305374aa07988f880b699e03a7bd344dec6dd297dd4fc3b23118352a78656b5"
+ }
+}

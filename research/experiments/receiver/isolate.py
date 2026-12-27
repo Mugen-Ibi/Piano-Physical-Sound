@@ -23,7 +23,7 @@ def config(root, name):
     models.verify(folder.parent, name)
     return {
         "folder": folder,
-        "target": root / "isolated" / name,
+        "target": root / "capture" / ("probe_" + name),
         "scripts": [__file__, models.__file__],
         "sources": {s: (HERE / s).read_bytes() for s in ("isolate.cpp", "CMakeLists.txt")},
         "stimulus": "".join(" ".join(map(str, row)) + "\n" for row in GRID).encode(),
@@ -129,6 +129,8 @@ def main():
     p.add_argument("--out", type=Path, help="Reanalyze and verify the raw observations only")
     a = p.parse_args()
     if a.out is None:
+        # Resolve the common parent before independent MSBuild processes start.
+        (a.root / "capture").mkdir(parents=True)
 
         def sample(name):
             observation.run(**config(a.root, name), jobs=a.parallel)

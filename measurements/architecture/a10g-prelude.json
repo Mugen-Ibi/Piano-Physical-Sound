@@ -1,0 +1,67 @@
+{
+ "binaries": {
+  "base": "c86be2fdbdcec881318bbf782386c3ce21f70de7974740811937beec4e944bd9",
+  "clock": "a6f5de4374636346ea7d7dcfee6f99d532fd2e92a8269c90d86aa7aa15bc3e4a",
+  "direct36": "94a21244b7686cb5d96df5eceecb82740f51433aaf4f5cccfdaf5ebd5e199a2f",
+  "rest": "875811d01fca711156851e85f9ff1ef53371165060b784053de4fd5c9c5ac47d"
+ },
+ "environment": {
+  "arch": "AMD64",
+  "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+  "libraries": {
+   "numpy": "2.4.6",
+   "scipy": "1.17.1",
+   "soundfile": "0.14.0"
+  },
+  "logical_cpus": 16,
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "threads": {
+   "MKL_NUM_THREADS": null,
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  }
+ },
+ "evidence": {
+  "base.json": "f38a4b28bff8e09fda3209322b690b1220b9f97427f39ef8d037d867fe0f7840",
+  "clock-jobs.json": "04e370178468ddcfac8effd3faa173a2c921b53c4e2f08b3f76277e1be58b0f8",
+  "clock.json": "318874432e4584bd51e272ab1fd41bef0f92d8dad81ac9b679efe64c62416e71",
+  "direct36.json": "af40e2539a2bfc7c1f0aad48af2f42b78a0c69a741c3bf1623074f59a2c7a19b",
+  "rest-jobs.json": "8c9cc2e655952c03f6e5117b7cff8ebd2a3946a3dcc93917004b77af00a63754",
+  "rest.json": "9d3f2a7b0dcd76f031dba4dbebbe4694d92df97ded7f2f0132398dc45ed13b33"
+ },
+ "id": "A10g",
+ "models": "78db5c39b7aef6b2160b04eadccabace730c351efd040ad7843b845dd1247363",
+ "results": {
+  "clock": {
+   "cases": 264,
+   "changed": {},
+   "frames": 1661164,
+   "parent": "direct36",
+   "prefix": {
+    "full": [],
+    "packet": [],
+    "split": []
+   },
+   "variant": "clock",
+   "version": "0.6.0"
+  },
+  "rest": {
+   "cases": 264,
+   "changed": {},
+   "frames": 1661164,
+   "parent": "base",
+   "prefix": {
+    "full": [],
+    "packet": [],
+    "split": []
+   },
+   "variant": "rest",
+   "version": "0.6.0"
+  }
+ },
+ "schema": 1,
+ "script": "08a888afb85f5e97c31579fceeb693e650b2e4060fb909b0030d8490e34999a3",
+ "seconds": 118.6782058999961,
+ "started": "2026-12-27T01:45:57+00:00"
+}
