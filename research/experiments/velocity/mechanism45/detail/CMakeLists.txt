@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.24)
+project(action45 LANGUAGES CXX)
+set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
+add_executable(action45 action.cpp "${ENGINE}/acoustics/plate.cpp" "${ENGINE}/acoustics/radiation.cpp")
+target_include_directories(action45 PRIVATE "${ENGINE}" "${ENGINE}/include")
+target_compile_features(action45 PRIVATE cxx_std_20)
+target_compile_options(action45 PRIVATE /utf-8 /W4 /permissive- /EHsc /fp:precise)

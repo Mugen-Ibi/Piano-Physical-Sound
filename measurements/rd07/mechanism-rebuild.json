@@ -1,0 +1,26 @@
+{
+ "hashes": {
+  "control": "fdea669dd24abbe50411b90873cd83bf22def55125db69fed4133ef75d1ccaeb",
+  "curve": "493867178b1a9b485c20bd57572ce02dadd5488c593ddf50aa1fb70c995ba057"
+ },
+ "max_pre_gain_peak": 1.6956797634198085e-06,
+ "max_pre_gain_rms": 7.826801709237085e-07,
+ "paired_rebuild": true,
+ "rejections": [
+  "nonfinite",
+  "output stage",
+  "near support",
+  "contact force",
+  "decomposition",
+  "decomposition",
+  "nonlinear limiter",
+  "nonfinite",
+  "output stage",
+  "near support",
+  "contact force",
+  "decomposition",
+  "decomposition",
+  "nonlinear limiter"
+ ],
+ "script": "d3b90361da4632f59cf9f3e5dbcd9b6ba136605c69a68de5794c704341363da3"
+}
