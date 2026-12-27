@@ -1,9 +1,11 @@
-# Atelier 配布準備の再開メモ　2026-12-27 21:30 JST
+# Atelier 公開記録　2026-12-27 21:49 JST
 
-**0.7.0-beta.1 は [検証済みのWindows x64候補](validation-0.7.md) として固定した。製品ソースは bfca398、試聴集は f1244aa。** [9曲の演奏判断](performances-07.md)・[手順](distribution-07.md)・[公開文案](release-notes-0.7.md)。ローカルの `dist/0.7.0-beta.1` と `dist/Atelier-0.7.0-beta.1-*.zip` を保全する。GitHub Releaseとタグは未作成。公開には別途承認が必要。mainのv0.6.0も維持。
+**[v0.7.0-beta.1](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0-beta.1) は GitHub Pre-release として公開済み。** 製品とタグは bfca398、試聴集は f1244aa。[検証](validation-0.7.md)・[9曲の演奏判断](performances-07.md)・[再現手順](distribution-07.md)。安定版 v0.6.0 と main は維持した。公開物、`dist/0.7.0-beta.1`、`dist/Atelier-0.7.0-beta.1-*.zip` は上書きしない。
+
+**本人の試聴結果待ち。** `Listening/index.html` から演奏と音源を別々に比較できる。本人の感想と希望を受けて課題を決めるまで自律作業・監視を行わない。以後は研究側の[再開メモ](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/research/atelier-acoustics-07/docs/RESUME.md)と[半自律型の方針](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/research/atelier-acoustics-07/docs/rd07/listen-first.md)を優先する。新規 GitHub Release に別途承認は不要。
 
 - 研究と製品は別管理。公開準備は `release/0.7.0-beta.1`、8曲の試作だけは `research/atelier-performances-07` の0489b4f。Echoだけ改訂を採用。選定後の検証98b0928でリモート一致、未送信・変更・ステージ・未追跡0、+0/−0を確認。現在値は照合し直すこと。
-- 最新の比較は音源e107、演奏j113、分割全曲確認w117・f118。配布音響3433956。実録への近さが聴覚的に最良と確かめられたモデルはない。研究は `research/atelier-acoustics-07` のfd9faa9から再開し、《月光》164・166小節で低音の残り方と重なり方を切り分ける。今後の認識はそちらの `docs/RESUME.md` を優先。
+- 最新の比較は音源e107、演奏j113、分割全曲確認w117・f118。配布音響3433956。実録への近さが聴覚的に最良と確かめられたモデルはない。研究側で実施した[再打直前の低音の検査](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/2aceed6/research/experiments/carry60/README.md)は未採用。以下は配布時点の背景記録。
 
 ---
 

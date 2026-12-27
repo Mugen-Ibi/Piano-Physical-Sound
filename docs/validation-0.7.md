@@ -1,6 +1,8 @@
 # 0.7.0-beta.1　Windows x64 配布候補の検証
 
-2026-12-27 UTC。**配布マイルストーンは検証済み候補として固定。公開は未承認。** GitHub Release やタグを作成していない。今回必要な静かな実行試験と直接聴取は完了。スピーカーから出した音を人が審査したものではない。実ピアノとの[識別試験](rd07/eartrial.md)は別の未達目標。
+**2026-12-27 12:43:57 UTC、[v0.7.0-beta.1](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0-beta.1) を公開。** プレリリースのタグは下記の製品コミットに一致。Windows x64 版と試聴集の ZIP、各照合ファイルの計4点について GitHub 上のバイト数と SHA-256 を手元と照合した。安定版の Latest は v0.6.0 のまま。公開前の記録は [647cfad](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/647cfad/docs/validation-0.7.md)。
+
+今回必要な静かな実行試験と直接聴取は完了。スピーカーから出した音を人が審査したものではない。実ピアノとの[識別試験](rd07/eartrial.md)は別の未達目標。
 
 - 製品コミット `bfca398034f326cbc231181e447322a07e958836`。音響計算は 3433956 と同じ。engine 以下の差は CMake と版文字列だけ。
 - 準備ブランチ `release/0.7.0-beta.1`。製品の後の差分は試聴ガイド、検証記録、再開・公開用の文書に限定。試作8曲の保管先は `research/atelier-performances-07` の 0489b4f。研究の分岐点は fd9faa9。
