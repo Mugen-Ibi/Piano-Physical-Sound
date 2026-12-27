@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.21)
+project(Stroke55 LANGUAGES CXX)
+enable_testing()
+add_executable(stroke test.cpp)
+target_compile_features(stroke PRIVATE cxx_std_20)
+add_test(NAME onset55 COMMAND stroke)
