@@ -43,9 +43,9 @@ def prepare(root, out, seed):
         code = f"j{n}"
         tasks = []
 
-        def add(tag, window, side, pair, kind):
+        def add(tag, window, side, pair, kind, queue=tasks):
             r = {"kind": kind, "window": window, "key": side, "id": tag, "mode": "A"}
-            tasks.append((r, l.QUESTION, "AB", pair if side == "A" else pair[::-1]))
+            queue.append((r, l.QUESTION, "AB", pair if side == "A" else pair[::-1]))
 
         for tag, w, side in group:
             add(tag, mapping[w], side, pairs[tag][mapping[w]], "primary")
