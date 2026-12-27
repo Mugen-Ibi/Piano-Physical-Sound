@@ -1,4 +1,13 @@
-# Atelier 再開メモ　2026-12-27 20:23 JST
+# Atelier 配布準備の再開メモ　2026-12-27 21:30 JST
+
+**0.7.0-beta.1 は [検証済みのWindows x64候補](validation-0.7.md) として固定した。製品ソースは bfca398、試聴集は f1244aa。** [9曲の演奏判断](performances-07.md)・[手順](distribution-07.md)・[公開文案](release-notes-0.7.md)。ローカルの `dist/0.7.0-beta.1` と `dist/Atelier-0.7.0-beta.1-*.zip` を保全する。GitHub Releaseとタグは未作成。公開には別途承認が必要。mainのv0.6.0も維持。
+
+- 研究と製品は別管理。公開準備は `release/0.7.0-beta.1`、8曲の試作だけは `research/atelier-performances-07` の0489b4f。Echoだけ改訂を採用。選定後の検証98b0928でリモート一致、未送信・変更・ステージ・未追跡0、+0/−0を確認。現在値は照合し直すこと。
+- 最新の比較は音源e107、演奏j113、分割全曲確認w117・f118。配布音響3433956。実録への近さが聴覚的に最良と確かめられたモデルはない。研究は `research/atelier-acoustics-07` のfd9faa9から再開し、《月光》164・166小節で低音の残り方と重なり方を切り分ける。今後の認識はそちらの `docs/RESUME.md` を優先。
+
+---
+
+## 分岐時点　Atelier 再開メモ　2026-12-27 20:23 JST
 
 **[聴覚的な自然さを最優先する方針](rd07/listen-first.md)。鍵盤機構に加え、音を聞き分ける先行音と低音の部分音の干渉を再検討。** GPT 6.3 Astra のみ、Fast、Persistent。自前の物理音源を実用条件で実ピアノと識別できない目標は未達。[最終評価](rd07/eartrial.md)は未実施。聴感で最良と確認した版はない。
 
