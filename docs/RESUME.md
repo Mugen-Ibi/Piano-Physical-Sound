@@ -1,4 +1,4 @@
-# Atelier 再開メモ　2026-12-27 20:23 JST
+# Atelier 再開メモ　2026-12-27 21:35 JST
 
 **[聴覚的な自然さを最優先する方針](rd07/listen-first.md)。鍵盤機構に加え、音を聞き分ける先行音と低音の部分音の干渉を再検討。** GPT 6.3 Astra のみ、Fast、Persistent。自前の物理音源を実用条件で実ピアノと識別できない目標は未達。[最終評価](rd07/eartrial.md)は未実施。聴感で最良と確認した版はない。
 
@@ -21,7 +21,9 @@
 - [R57k](../research/experiments/wound57/horizon.md) 試聴した区間で動きを再測定。上音の強度比には退行。[R58a〜c](../research/experiments/twin58/README.md) 2本巻線の各弦に第2偏極を与えた試作は、部分音の回復量で36・39の誤差をわずかに縮め、30・33で拡大。97/402演奏に音の変化。採用しない。
 - [R58d〜i](../research/experiments/twin58/ears.md) 12件を両順で比較。H2〜4限定では現行とのABX 13/24、H5以上では24/24。高次の揺れは実録への近さで15対6・同票3、自然さでは1対22・同票1。単純な間隔拡大は棄却。
 - [R59a〜e](../research/experiments/contact59/README.md) 7f918eb。打弦の定荷重・台形・差商と速度減衰。仕事の誤差は縮小したが、反復28件の立上りは7.689→7.676 dB、高域に退行。未採用。別の聴感やB1検査は配布後に再判断する。
-- **現在の分岐点**　2026-12-27 11:18 UTC の追加指示で9曲の演奏と配布を優先。release/0.7.0-beta.1 へ分岐、製品に採用したエンジン3433956だけを使用。DEMO-B0 は v0.6.0 の8曲、DEMO-B1 は artifacts/architecture/p31/win-signal の9曲。入力・CLI・WAV・MIDI のSHAを検査、Prismのローカル改行のみCRLF、GitのLFと一致。Echoは旧版にない。デモ変更版はDEMO-B2、音源自体に追加採用があればDEMO-B3。GitHub Releaseは公開しない。配布確定後に当ブランチで新旧の聴取から生じた課題を反映し研究を継続。候補はR58の実録・合成の二本の周波数成分の時間推定（ローカル poles58-proto の陰性対照を先に再検査）と反復の再励振。
+- **配布候補は固定済み、音響研究へ復帰。** Windows 0.7.0-beta.1 本体 bfca398、[9曲の比較と選定](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/647cfad/docs/performances-07.md)、[全検証・ハッシュ](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/647cfad/docs/validation-0.7.md)。release/0.7.0-beta.1 の647cfadと研究側fd9faa9が各リモートと一致し未送信・差分は0。ローカルは dist/0.7.0-beta.1 と artifacts/demo07/release-records。今後の試作で上書きしない。mainとv0.6.0を維持、GitHub Releaseには別途承認が必要。
+- DEMO07は音響3433956。音源比較 e107 は8曲22区間の両順で自然さの優劣保留、演奏選定はEchoだけ改訂、j113で《月光》の従来演奏を維持。9曲の分割聴取w117・f118で硬い強打、均質な反復、低音の重なり。96 kHzの無音出力で《月光》全曲に期限超過なし。配布で修正したシーク直後の再開不具合0e66ea1と診断05e61bf・702eeedは開発側にも引き継ぐ。
+- **次の実験**　[R60](../research/experiments/carry60/plan.md) で《月光》の最低音の再打直前の状態を変え、後続音の分離への寄与と実録の減衰を確認。その次はR58の陰性対照と長い窓での周波数・減衰の同定、強打と弱い再励振。R59の接触解法更新だけでは音が改善していない。
 - 打弦 [R45f](../research/experiments/velocity/compliance45/plan.md) は curve-noL だけ次の検査に残した。未聴取。[R45g](../research/experiments/velocity/shockaudit45/README.md) は検算済み。R41p p1 の Win・Linux 集計 1ed94cf2 を検算、257標本ごとの再設定で効果が逆転し統合しない。
 - **後回し**　[A12b](architecture/frame-performance-plan.md) b1 初回976対完走。短時間の SSE2 held・one、長時間の AVX2 repeat0・SSE2 repeat127 で期限超過の警報。short と long 両方で予定の再検査が必要。[A12c](../benchmarks/mechanism/layout12/README.md) は相対アドレスの移動を特定、速度への因果は不明。採用せず待機。R41n n1 は未計時。R46e e1 は6本ビルド後に MSBuild が短縮した tlog 名に対応できず停止、性能・音響結論なし。
 
