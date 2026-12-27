@@ -40,6 +40,11 @@ static void work(int rate) {
             size += std::abs(w);
             order = std::max(order, std::abs(delta - rev[n - 1 - i].displacement));
         }
+        // Iteration zero drives a silent board with sin(0). Demand exact silence.
+        if (size + before == 0.) {
+            check(a.energy() == 0. && b.energy() == 0. && moved == 0., "Spontaneous motion");
+            continue;
+        }
         const double error = std::abs(a.energy() - before - moved) / (size + before);
         check(std::isfinite(error) && error < 1e-11, "Unbalanced work");
         worst = std::max(worst, error);
