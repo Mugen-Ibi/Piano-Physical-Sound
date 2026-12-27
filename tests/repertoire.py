@@ -78,8 +78,9 @@ def main():
     work.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=work) as folder:
         paths = sorted((root / "examples").glob("*.piano"))
-        if not paths:
-            raise RuntimeError("examples missing")
+        expected = {"moonlight-iii", "echo", "platform", "prism", "spindle", "steps", "tide", "touch", "tram"}
+        if {p.stem for p in paths} != expected:
+            raise RuntimeError(f"unexpected examples inventory: {paths}")
         for path in paths:
             name = path.stem
             result = json.loads(run("analyze", path))

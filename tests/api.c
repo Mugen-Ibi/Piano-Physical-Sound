@@ -135,7 +135,7 @@ int main(void) {
     atelier_engine *p = NULL;
     CHECK(sizeof(atelier_event) == 16 && sizeof(atelier_config) == 16 && sizeof(atelier_state) == 56);
     CHECK(offsetof(atelier_state, frames) == 40);
-    CHECK(atelier_abi_version() == 1 && strlen(atelier_version()) >= 5);
+    CHECK(atelier_abi_version() == 1 && strcmp(atelier_version(), EXPECTED_ATELIER_VERSION) == 0);
     for (int i = -1; i < 11; ++i)
         CHECK(atelier_error(i) && *atelier_error(i));
     CHECK(atelier_create(&config, NULL) == ATELIER_INVALID_ARGUMENT);

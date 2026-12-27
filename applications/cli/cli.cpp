@@ -80,6 +80,10 @@ void velocities(Score &score, const fs::path &dest, int count, wchar_t **changes
 int wmain(int argc, wchar_t **argv) {
     try {
         std::wstring cmd = argc > 1 ? argv[1] : L"";
+        if (argc == 2 && cmd == L"--version") {
+            std::cout << "Atelier " << ATELIER_VERSION_TEXT << "\n";
+            return 0;
+        }
         Params settings;
         if (cmd == L"render" || cmd == L"analyze" || cmd == L"play" || cmd == L"tone") {
             bool dynamics = false, plate = false, room = false;
@@ -161,7 +165,8 @@ int wmain(int argc, wchar_t **argv) {
             return 0;
         }
 
-        std::cerr << "atelier check|analyze|events|notes|play score.piano|file.mid\n"
+        std::cerr << "atelier --version\n"
+                     "atelier check|analyze|events|notes|play score.piano|file.mid\n"
                      "atelier velocity input output.piano|output.mid NOTE=VELOCITY [NOTE=VELOCITY ...]\n"
                      "atelier render input output.wav\natelier midi input output.mid\n"
                      "atelier tone MIDI VELOCITY SECONDS output.wav\n"

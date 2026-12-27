@@ -30,5 +30,14 @@ target_link_libraries(atelier_view PUBLIC atelier_session Atelier::Core PRIVATE 
 add_executable(Piano WIN32 desktop/app.cpp)
 target_link_libraries(Piano PRIVATE host repertoire atelier_view shell32 comdlg32 shlwapi)
 set_target_properties(atelier Piano PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
+function(atelier_describe app description)
+  configure_file(windows/version.rc.in "${CMAKE_CURRENT_BINARY_DIR}/${app}-version.rc" @ONLY)
+  target_sources(${app} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/${app}-version.rc")
+endfunction()
+atelier_describe(Piano "Physical Piano")
+atelier_describe(atelier "Command Line Renderer")
+target_compile_definitions(atelier PRIVATE ATELIER_VERSION_TEXT="${ATELIER_VERSION_TEXT}")
+
 install(TARGETS Piano atelier RUNTIME DESTINATION . COMPONENT Runtime)
-install(DIRECTORY "${PROJECT_SOURCE_DIR}/examples" DESTINATION . COMPONENT Runtime)
+install(DIRECTORY "${PROJECT_SOURCE_DIR}/examples" DESTINATION . COMPONENT Runtime
+  FILES_MATCHING PATTERN "*.piano")

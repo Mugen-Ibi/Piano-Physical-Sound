@@ -51,7 +51,7 @@ function(atelier_c_api target type export_name)
   add_library(${target} ${type} api/atelier.cpp)
   atelier_native(${target})
   target_link_libraries(${target} PRIVATE atelier_core)
-  target_compile_definitions(${target} PRIVATE ATELIER_VERSION_TEXT="${ATELIER_VERSION}")
+  target_compile_definitions(${target} PRIVATE ATELIER_VERSION_TEXT="${ATELIER_VERSION_TEXT}")
   target_include_directories(${target} INTERFACE
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
     "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
