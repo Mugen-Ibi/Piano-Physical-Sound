@@ -1,0 +1,1643 @@
+{
+ "arms": {
+  "control": {
+   "archive": "285a34e6a75b5626d0748ad24558bd4bc350fd23b934180dc845088332f8b3aa",
+   "comparison": {
+    "positive": {
+     "both_right": 2
+    },
+    "target": {
+     "both_right": 9,
+     "both_wrong": 3
+    }
+   },
+   "sessions": [
+    {
+     "checks_met": true,
+     "listener": "j11",
+     "model": "gpt-6.3-astra",
+     "screen": {
+      "commitment": {
+       "design": "43783c283756909c6d8c10c6dca1945cfba706369e44703e9ed50313d8be6539",
+       "key": "9cc22cdb8ab397daecbc7d1ccf931d8ceffbb9c47704a15383345b9265a346a1",
+       "mode": "screen",
+       "n": 4,
+       "questions": "9331aadb96821130719b45556e307b8d0576b2a0de3b784437190c2f53673840",
+       "run": "eed5e79375bc81ccd4d1bfeebdc9ca38",
+       "tool": "817e1299c10f9176eb216b282d1cff445e3638ed6534df20e88049b8f3959a3d"
+      },
+      "scores": {
+       "A_choices": 1,
+       "commitment_sha256": "3fe4dba7e99a2bf90f0c082c1ee2c2e62eadfdc91b3669bdd9be8cecf4b603af",
+       "decision": "screen_only",
+       "mode": "screen",
+       "observed": {
+        "accuracy": 1.0,
+        "hits": 4,
+        "n": 4
+       },
+       "responses_sha256": "ba4052a33f547cee956b8f7918f29e186339d0c982265601ebfd94c820eeacd7",
+       "run": "eed5e79375bc81ccd4d1bfeebdc9ca38",
+       "sessions": 1,
+       "strata": {
+        "count": {
+         "accuracy": 1.0,
+         "hits": 1,
+         "n": 1
+        },
+        "modulation": {
+         "accuracy": 1.0,
+         "hits": 1,
+         "n": 1
+        },
+        "noise": {
+         "accuracy": 1.0,
+         "hits": 1,
+         "n": 1
+        },
+        "sweep": {
+         "accuracy": 1.0,
+         "hits": 1,
+         "n": 1
+        }
+       }
+      },
+      "trials": [
+       {
+        "audio_sha256": "45084533b2c9af11b4d87c3e79b83fe34ec787a7b1c557c6a98949ea3803bb04",
+        "choice": "B",
+        "comment": "前半は二つ、後半は四つの短い音が聞こえた。",
+        "correct": "B",
+        "kind": "screen",
+        "stratum": "count",
+        "trial": "001"
+       },
+       {
+        "audio_sha256": "2d9957f9f6b0cb5e2ae7d5528b7c14ee4613efcaf888c1014e555a72ec035556",
+        "choice": "A",
+        "comment": "前半の音は強弱が波のように繰り返されていた。",
+        "correct": "A",
+        "kind": "screen",
+        "stratum": "modulation",
+        "trial": "002"
+       },
+       {
+        "audio_sha256": "2609628cea6ce32dd1413cab4edbf0ad5cd772af8cd1638693a6837d8ad0578b",
+        "choice": "B",
+        "comment": "後半は高さの定まらないザーッという音だった。",
+        "correct": "B",
+        "kind": "screen",
+        "stratum": "noise",
+        "trial": "003"
+       },
+       {
+        "audio_sha256": "cbf26f946deadf3a594569a4447b9cb1b7da3fda0619f0ce0efc1f2c9376be32",
+        "choice": "B",
+        "comment": "後半は低い音から滑らかに高い音に移った。",
+        "correct": "B",
+        "kind": "screen",
+        "stratum": "sweep",
+        "trial": "004"
+       }
+      ]
+     },
+     "task": {
+      "commitment": {
+       "design": "43783c283756909c6d8c10c6dca1945cfba706369e44703e9ed50313d8be6539",
+       "key": "617dd7dc362dbe64dae72276956fb556fbdc4312b7391b9610c11739dc263d94",
+       "mode": "pilot",
+       "n": 14,
+       "run": "1e48a6dbe23ccfae040d1251b01ec798",
+       "tool": "817e1299c10f9176eb216b282d1cff445e3638ed6534df20e88049b8f3959a3d"
+      },
+      "scores": {
+       "A_choices": 7,
+       "commitment_sha256": "d2a81063c73f672a6a08387132a8a54b3d226910ff40d87c143bc37ec520aa3a",
+       "decision": "pilot_only",
+       "mode": "pilot",
+       "observed": {
+        "accuracy": 0.75,
+        "hits": 9,
+        "n": 12
+       },
+       "positive": {
+        "accuracy": 1.0,
+        "hits": 2,
+        "n": 2
+       },
+       "responses_sha256": "3d17ba5350ae12c90fedf629141d6a6d0934b8f3bae10c49b77ae7754084c831",
+       "run": "1e48a6dbe23ccfae040d1251b01ec798",
+       "sessions": 1,
+       "strata": {
+        "b1-bass": {
+         "accuracy": 0.0,
+         "hits": 0,
+         "n": 2
+        },
+        "b1-high": {
+         "accuracy": 1.0,
+         "hits": 2,
+         "n": 2
+        },
+        "b1-mid": {
+         "accuracy": 0.5,
+         "hits": 1,
+         "n": 2
+        },
+        "maps-bass": {
+         "accuracy": 1.0,
+         "hits": 2,
+         "n": 2
+        },
+        "maps-high": {
+         "accuracy": 1.0,
+         "hits": 2,
+         "n": 2
+        },
+        "maps-mid": {
+         "accuracy": 1.0,
+         "hits": 2,
+         "n": 2
+        }
+       }
+      },
+      "trials": [
+       {
+        "audio_sha256": "747cdbfac677fd4a4e7508e8a298a9ba5d4b977afee811e82bd045fdc42bd437",
+        "choice": "B",
+        "comment": "強音の立ち上がりに弦がびりっと震えた後、低い響きが残った。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "b1-bass",
+        "trial": "001",
+        "unit": "b1-39"
+       },
+       {
+        "audio_sha256": "f0f93bd3d25c8708ef8d8f2b699a5eddd6d30c00d3a464ff3dd08e7509b50c6f",
+        "choice": "A",
+        "comment": "強く打った瞬間の硬い音の奥で低音が揺れて響いた。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "b1-bass",
+        "trial": "002",
+        "unit": "b1-30"
+       },
+       {
+        "audio_sha256": "15fe0cf0684f8b73c8bf577c01d8401c03c91ee5ce1fffcb0bbf6f4b4c11cc78",
+        "choice": "A",
+        "comment": "弱い音にもわずかにざらつきがあり、強い音では高い響きが重なって聞こえた。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "b1-mid",
+        "trial": "003",
+        "unit": "b1-52"
+       },
+       {
+        "audio_sha256": "575b0ad028d7ef0e37708528c971ec758ab70c5680474bd62f8783830b75c768",
+        "choice": "A",
+        "comment": "コツッという打音の後ろに細かく揺れる金属的な余韻があった。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "maps-high",
+        "trial": "004",
+        "unit": "maps-99"
+       },
+       {
+        "audio_sha256": "5938501fef43d584360ce9f07fd82811822edc961355993f686fd26f1619c7e6",
+        "choice": "B",
+        "comment": "強音の最初に明るく広がる響きがあり、次第に丸い音に変わった。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "b1-mid",
+        "trial": "005",
+        "unit": "b1-69"
+       },
+       {
+        "audio_sha256": "a8ee50e32aa2add5646227a846c477cff6fa98a4683b73b332cf0cdff2c6d6de",
+        "choice": "B",
+        "comment": "弱音にも弦のうなりがあり、強音で打撃の硬さが際立った。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "maps-bass",
+        "trial": "006",
+        "unit": "maps-42"
+       },
+       {
+        "audio_sha256": "bd506025c19cb0aba7d0cd8824e6aa4272b101d90215372d6ac36d919ad7b901",
+        "choice": "A",
+        "comment": "高い音に低めのカタッという音が混じり、余韻が広がっていた。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "b1-high",
+        "trial": "007",
+        "unit": "b1-99"
+       },
+       {
+        "audio_sha256": "4cb27d0ade04138e13bbb7f216e89ea986430e67197397869c5c5cee37e98a2d",
+        "choice": "A",
+        "comment": "弱音の響きに厚みがあり、強音は打った直後に音色が柔らかくなった。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "maps-mid",
+        "trial": "008",
+        "unit": "maps-54"
+       },
+       {
+        "audio_sha256": "c62007bbe843bf2cf1c262cdc1d07dbb92ca7b27c50bd15bc1530cd72bbe610e",
+        "choice": "A",
+        "comment": "弱音の出だしに小さな打音があり、続く響きに揺らぎがあった。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "maps-mid",
+        "trial": "009",
+        "unit": "maps-69"
+       },
+       {
+        "audio_sha256": "4fecd000f951d05deb0e3dd3a31e77f712c7971dc8e8a51e23c1089f1bdabe9e",
+        "choice": "B",
+        "comment": "強く打つと鋭い金属音が広がり、奥にかすかな響きが残った。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "b1-high",
+        "trial": "010",
+        "unit": "b1-82"
+       },
+       {
+        "audio_sha256": "f72c11e25a1603adeb9659fd8e0c18645e44594421d0b5cc2913ea67073d1ad1",
+        "choice": "A",
+        "comment": "打鍵後に細かく途切れる感じがなく、響きが滑らかに減衰した。",
+        "correct": "A",
+        "kind": "positive",
+        "stratum": "b1-check",
+        "trial": "011",
+        "unit": "b1-60"
+       },
+       {
+        "audio_sha256": "b86f561ef44f2ef9cfefc16f629eb14ecc772d05bce35add1525fd8ed7ec73e2",
+        "choice": "A",
+        "comment": "硬い打音の後に高い響きがわずかに揺れながら伸びた。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "maps-high",
+        "trial": "012",
+        "unit": "maps-81"
+       },
+       {
+        "audio_sha256": "bcc8d523188472dfd170640b23ceb5df12158a0b4887944f1c08e1fdb8520720",
+        "choice": "B",
+        "comment": "低音と重なって金属的な高い音が一瞬強く鳴り、複雑なうなりが残った。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "maps-bass",
+        "trial": "013",
+        "unit": "maps-27"
+       },
+       {
+        "audio_sha256": "1b4188aeeb994da3e00c5a320256b0bb34d4e64d2726eb75abeeabff9c35065b",
+        "choice": "A",
+        "comment": "打鍵に続く音が途切れず、弦の震えが滑らかに続いた。",
+        "correct": "A",
+        "kind": "positive",
+        "stratum": "maps-check",
+        "trial": "014",
+        "unit": "maps-60"
+       }
+      ]
+     }
+    },
+    {
+     "checks_met": true,
+     "listener": "j12",
+     "model": "gpt-6.3-astra",
+     "screen": {
+      "commitment": {
+       "design": "43783c283756909c6d8c10c6dca1945cfba706369e44703e9ed50313d8be6539",
+       "key": "2df46b49eddd777980d09c98d58f5309dc6d2f219d70ebace4ca9889dad87ca6",
+       "mode": "screen",
+       "n": 4,
+       "questions": "61813d0c71c304884ed25eaa97f46b02d359bc0276444699476915022220c43b",
+       "run": "74b1a7b87b507a8fc77816cff88ad0bf",
+       "tool": "817e1299c10f9176eb216b282d1cff445e3638ed6534df20e88049b8f3959a3d"
+      },
+      "scores": {
+       "A_choices": 4,
+       "commitment_sha256": "b7eb7854f7bc42340a528dad7d812642a281526cfb2d00ffc08fbe16e45e88bf",
+       "decision": "screen_only",
+       "mode": "screen",
+       "observed": {
+        "accuracy": 1.0,
+        "hits": 4,
+        "n": 4
+       },
+       "responses_sha256": "c8bb8965ef364b10f1234c02b5e470f8d7f0dd885ffda63a96f64cbe59b664a8",
+       "run": "74b1a7b87b507a8fc77816cff88ad0bf",
+       "sessions": 1,
+       "strata": {
+        "count": {
+         "accuracy": 1.0,
+         "hits": 1,
+         "n": 1
+        },
+        "modulation": {
+         "accuracy": 1.0,
+         "hits": 1,
+         "n": 1
+        },
+        "noise": {
+         "accuracy": 1.0,
+         "hits": 1,
+         "n": 1
+        },
+        "sweep": {
+         "accuracy": 1.0,
+         "hits": 1,
+         "n": 1
+        }
+       }
+      },
+      "trials": [
+       {
+        "audio_sha256": "e81ea2be2bc7d4e4f9311c0778164ec7aa567a97f55a6e98b5675281b20af554",
+        "choice": "A",
+        "comment": "前半では短い笛のような音が四回、後半では二回聞こえた。",
+        "correct": "A",
+        "kind": "screen",
+        "stratum": "count",
+        "trial": "001"
+       },
+       {
+        "audio_sha256": "d1f11c316c222dfb9f7cea44bcbbdeacd9956886e26b3a21ee8175761e048a89",
+        "choice": "A",
+        "comment": "前半は高さが定まらないざらざらした音が続いていた。",
+        "correct": "A",
+        "kind": "screen",
+        "stratum": "noise",
+        "trial": "002"
+       },
+       {
+        "audio_sha256": "a713545f637f597f34dc00e9880227cc69e3860318b18f8ca0ccfbaa491266e4",
+        "choice": "A",
+        "comment": "前半の音は同じ高さのまま規則的に脈打って聞こえた。",
+        "correct": "A",
+        "kind": "screen",
+        "stratum": "modulation",
+        "trial": "003"
+       },
+       {
+        "audio_sha256": "6da5a6910dd983f157236ee5a61ee737e7f607880432b4bce7030dedcc2a598a",
+        "choice": "A",
+        "comment": "前半は低い音から滑らかに高い音へ移った。",
+        "correct": "A",
+        "kind": "screen",
+        "stratum": "sweep",
+        "trial": "004"
+       }
+      ]
+     },
+     "task": {
+      "commitment": {
+       "design": "43783c283756909c6d8c10c6dca1945cfba706369e44703e9ed50313d8be6539",
+       "key": "6a18bf46a2d098271873f121b4194785203985735f8169fa7bb29e7033f86c84",
+       "mode": "pilot",
+       "n": 14,
+       "run": "b6d362e8cfa2a3adfb99b21e9a1497e3",
+       "tool": "a6321f1af610d835c8e0b32551f07ef2abd8a75429aad8ea8ca2773f0a85f1c7"
+      },
+      "scores": {
+       "A_choices": 5,
+       "commitment_sha256": "d31e17078c4ed0646e67f2b6903b22f1f43f5a5192aedc1f42e89acdf8ab1234",
+       "decision": "pilot_only",
+       "mode": "pilot",
+       "observed": {
+        "accuracy": 0.75,
+        "hits": 9,
+        "n": 12
+       },
+       "positive": {
+        "accuracy": 1.0,
+        "hits": 2,
+        "n": 2
+       },
+       "responses_sha256": "6a5f8b748ad4717876e71c006e40c769dab96b9f8c19d3ae1890fc86350e98de",
+       "run": "b6d362e8cfa2a3adfb99b21e9a1497e3",
+       "sessions": 1,
+       "strata": {
+        "b1-bass": {
+         "accuracy": 0.0,
+         "hits": 0,
+         "n": 2
+        },
+        "b1-high": {
+         "accuracy": 1.0,
+         "hits": 2,
+         "n": 2
+        },
+        "b1-mid": {
+         "accuracy": 0.5,
+         "hits": 1,
+         "n": 2
+        },
+        "maps-bass": {
+         "accuracy": 1.0,
+         "hits": 2,
+         "n": 2
+        },
+        "maps-high": {
+         "accuracy": 1.0,
+         "hits": 2,
+         "n": 2
+        },
+        "maps-mid": {
+         "accuracy": 1.0,
+         "hits": 2,
+         "n": 2
+        }
+       }
+      },
+      "trials": [
+       {
+        "audio_sha256": "545d9082a3b2a6a640bdf52d080082fdd712ca0cce65912bcf393eee3ac2a146",
+        "choice": "B",
+        "comment": "後半は強く鳴った瞬間にコツッという打音が混じり、そのあと低い響きが残った。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "b1-mid",
+        "trial": "001",
+        "unit": "b1-52"
+       },
+       {
+        "audio_sha256": "77ad3f3c6358de1a9b81ae974f8e6f2adb755f9c7a6e62e9554a2848efc866a9",
+        "choice": "B",
+        "comment": "後半は強い音の頭で硬い音と丸い響きが重なり、余韻にわずかな揺れが聞こえた。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "maps-mid",
+        "trial": "002",
+        "unit": "maps-69"
+       },
+       {
+        "audio_sha256": "92219a6572d4f184c2658138b69681a4c0565015d367d6c286a0754632056b5a",
+        "choice": "A",
+        "comment": "前半は強打の直後に金属的な響きが広がり、低音と重なって聞こえた。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "b1-bass",
+        "trial": "003",
+        "unit": "b1-39"
+       },
+       {
+        "audio_sha256": "fbaa5ed656808be1fe4db6aeb7db385676550f8b53aa67e2db433f89ca916d1c",
+        "choice": "B",
+        "comment": "後半は音が途切れず打鍵の鋭さがすっと薄れて響きが続いた。",
+        "correct": "B",
+        "kind": "positive",
+        "stratum": "b1-check",
+        "trial": "004",
+        "unit": "b1-60"
+       },
+       {
+        "audio_sha256": "a30e2778633e932468a39a32f89c20102d4c11f456b6c245c217756c6ce3cb12",
+        "choice": "B",
+        "comment": "後半は弱い音にもふくらみがあり、強い音の出だしに弦の震えるような響きがあった。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "maps-mid",
+        "trial": "005",
+        "unit": "maps-54"
+       },
+       {
+        "audio_sha256": "bda2bd1eddececd37fca30228ae1cb051cd6096863c1199faf1560c8a742ff57",
+        "choice": "A",
+        "comment": "前半は高い音の立ち上がりに低い打音が混じり、澄んだ余韻が残った。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "b1-high",
+        "trial": "006",
+        "unit": "b1-82"
+       },
+       {
+        "audio_sha256": "4c020a03b07e4ca120281f989ccee4c595771806f98bb9c865a88c558541aee2",
+        "choice": "A",
+        "comment": "前半では低くうなる音に何層もの明るい響きが重なって聞こえた。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "maps-bass",
+        "trial": "007",
+        "unit": "maps-27"
+       },
+       {
+        "audio_sha256": "95392a0c023d4a4137448e1ad557e75d14a28a843a3f141438b34095c217f622",
+        "choice": "A",
+        "comment": "前半は強く鳴ると打音のあとに細かく揺れる明るい響きが続いた。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "b1-mid",
+        "trial": "008",
+        "unit": "b1-69"
+       },
+       {
+        "audio_sha256": "02abb523340b1fbe77a049478b156be31d071d6cc5c091dc979481f15bd4984f",
+        "choice": "B",
+        "comment": "後半は強い音の頭でガンと硬い響きが出てから低い音がうねった。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "b1-bass",
+        "trial": "009",
+        "unit": "b1-30"
+       },
+       {
+        "audio_sha256": "4da0091a86deb6c238c5ea80deed55946736a879be0cbf4df2c5080c19d18536",
+        "choice": "B",
+        "comment": "後半は弱い音でも木を叩くような音と細い高音の両方が聞こえた。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "b1-high",
+        "trial": "010",
+        "unit": "b1-99"
+       },
+       {
+        "audio_sha256": "3672ba40360e9f63476a5c69f2661a6924ec6d730cb94e8436ca3b3ef1d234e8",
+        "choice": "B",
+        "comment": "後半は高音の奥でかすかに別の音が響き、余韻に広がりがあった。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "maps-high",
+        "trial": "011",
+        "unit": "maps-81"
+       },
+       {
+        "audio_sha256": "21587aa831ba4069047c6ad4d406b67ea0c1ea6bc3a4911546e087365b683ac3",
+        "choice": "A",
+        "comment": "前半は強打すると低音の上に弦がびりびり震えるような響きが重なった。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "maps-bass",
+        "trial": "012",
+        "unit": "maps-42"
+       },
+       {
+        "audio_sha256": "e31be354780e1d47d20de5480eabd6af134557bd10d22da1b7173e5f59fbe89f",
+        "choice": "B",
+        "comment": "後半は打鍵から余韻まで滑らかにつながり、響きが少しずつ柔らかくなった。",
+        "correct": "B",
+        "kind": "positive",
+        "stratum": "maps-check",
+        "trial": "013",
+        "unit": "maps-60"
+       },
+       {
+        "audio_sha256": "165f1c7315cad73cd68d2ef82c71446195843d2990a24d3215da4657bcc27000",
+        "choice": "B",
+        "comment": "後半はコトッという低い打音に高い金属音が重なって細く響いた。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "maps-high",
+        "trial": "014",
+        "unit": "maps-99"
+       }
+      ]
+     }
+    }
+   ],
+   "stimulus": {
+    "arm": "control",
+    "engine": "00a4dfab913c504649871100a3ee4dfbbd6cc7cda25722f205f162af2f479b59",
+    "observed": "a4b6c65714a87e61e22e3a281a80271b984f6199329bd4674330c550abfe1f97",
+    "scripts": {
+     "docs/rd07/weak-listening-plan.md": "2cb7783da9cbb8367beb9e54b5df61dadc72d150005cc2f23898995f11f146be",
+     "research/experiments/listen_pairs.py": "285a34e6a75b5626d0748ad24558bd4bc350fd23b934180dc845088332f8b3aa",
+     "research/experiments/listening/SESSION.md": "25985c5bdf1f6edc2b492b84c7de65c7253dd3fcdc072e6ad0b0bdbd72cf3468",
+     "research/experiments/listening/present.py": "48abf438a44ee7971589d8b1d7c725399a49147819c9fc61ff3dfdf755af99e6",
+     "research/experiments/velocity/weak_detail/measure.py": "7541c1f8edad954a0480721203d382dbc9994973153ce5425512a98f78238bab",
+     "research/experiments/velocity/weak_detail/pilot.py": "0698fc810ab3ab9a401e87bf0683f7665cf8cae81eb7a11dc29e2beb5aa773d7",
+     "tools/eartrial.py": "817e1299c10f9176eb216b282d1cff445e3638ed6534df20e88049b8f3959a3d",
+     "tools/maps_pilot.py": "a6321f1af610d835c8e0b32551f07ef2abd8a75429aad8ea8ca2773f0a85f1c7"
+    },
+    "sets": {
+     "b1": "5f831dacd70de032e31acd5328ea34a2b25b35dfa906c6ad04314670522dcda0",
+     "maps": "5b4a80c819b539d2c52743ba75c3c9b2e958a03eecff9abf4747434de20f5890"
+    },
+    "study": "R44d"
+   },
+   "type": "unregistered development pilot, shared filesystem, one session per batch"
+  },
+  "curve": {
+   "archive": "285a34e6a75b5626d0748ad24558bd4bc350fd23b934180dc845088332f8b3aa",
+   "comparison": {
+    "positive": {
+     "both_right": 2
+    },
+    "target": {
+     "both_right": 8,
+     "same_position_A": 3,
+     "same_position_B": 1
+    }
+   },
+   "sessions": [
+    {
+     "checks_met": true,
+     "listener": "j13",
+     "model": "gpt-6.3-astra",
+     "screen": {
+      "commitment": {
+       "design": "43783c283756909c6d8c10c6dca1945cfba706369e44703e9ed50313d8be6539",
+       "key": "9164a85ef9f639ac8a4a2bdf0aacff70661a53a03b4ae46ad372a5d89a92c781",
+       "mode": "screen",
+       "n": 4,
+       "questions": "507777621ec8ab624d2519ca2bd4c81d904a70a684b184dd7ef8c489138bee24",
+       "run": "1fac2e457f2dfa4166ed029ddd3803ec",
+       "tool": "817e1299c10f9176eb216b282d1cff445e3638ed6534df20e88049b8f3959a3d"
+      },
+      "scores": {
+       "A_choices": 1,
+       "commitment_sha256": "bdff5c13f7f93199772c870e15396217ca49839c25b88a83aaf0af91e56ae1a0",
+       "decision": "screen_only",
+       "mode": "screen",
+       "observed": {
+        "accuracy": 1.0,
+        "hits": 4,
+        "n": 4
+       },
+       "responses_sha256": "f040f2c092d26044d7dafaca21719b95e5e42ac76b854ba5b860dacc40b8d984",
+       "run": "1fac2e457f2dfa4166ed029ddd3803ec",
+       "sessions": 1,
+       "strata": {
+        "count": {
+         "accuracy": 1.0,
+         "hits": 1,
+         "n": 1
+        },
+        "modulation": {
+         "accuracy": 1.0,
+         "hits": 1,
+         "n": 1
+        },
+        "noise": {
+         "accuracy": 1.0,
+         "hits": 1,
+         "n": 1
+        },
+        "sweep": {
+         "accuracy": 1.0,
+         "hits": 1,
+         "n": 1
+        }
+       }
+      },
+      "trials": [
+       {
+        "audio_sha256": "e219a862710491073d2b2d90e4d06e2094f17439c17a3927d9efde04bf678582",
+        "choice": "B",
+        "comment": "後半は音程が定まらずザーッと耳に広がった。",
+        "correct": "B",
+        "kind": "screen",
+        "stratum": "noise",
+        "trial": "001"
+       },
+       {
+        "audio_sha256": "dffffa60e65dfcf1890c9eea254c4cd6ce4471096a4d4c74e0fa6bd32bd705b9",
+        "choice": "B",
+        "comment": "後半は同じ高さの音が規則的に脈打って聞こえた。",
+        "correct": "B",
+        "kind": "screen",
+        "stratum": "modulation",
+        "trial": "002"
+       },
+       {
+        "audio_sha256": "91708a851b2f3e4c7b66a86219f8c03b08e0cb3185635b3bbf85b6c5ce8b6eda",
+        "choice": "A",
+        "comment": "前半は短い音が四回、後半は二回聞こえた。",
+        "correct": "A",
+        "kind": "screen",
+        "stratum": "count",
+        "trial": "003"
+       },
+       {
+        "audio_sha256": "82be824519f66d2b5c820512bac01b9aa421718712d1222bd705b0f35cbef3bd",
+        "choice": "B",
+        "comment": "後半は低い音から滑らかに高くなった。",
+        "correct": "B",
+        "kind": "screen",
+        "stratum": "sweep",
+        "trial": "004"
+       }
+      ]
+     },
+     "task": {
+      "commitment": {
+       "design": "43783c283756909c6d8c10c6dca1945cfba706369e44703e9ed50313d8be6539",
+       "key": "b76e9db8ffd301f25dfeed34ea86cd3e3f5e6b1b6a569bde86bbd3064647f1a4",
+       "mode": "pilot",
+       "n": 14,
+       "run": "b0b5066686918465015661e2ce3153c4",
+       "tool": "817e1299c10f9176eb216b282d1cff445e3638ed6534df20e88049b8f3959a3d"
+      },
+      "scores": {
+       "A_choices": 8,
+       "commitment_sha256": "4d4d1ca4b31b9901afd326e163e875e2e7f0fdcf0c78d869583f23bb79cb0ba7",
+       "decision": "pilot_only",
+       "mode": "pilot",
+       "observed": {
+        "accuracy": 0.8333333333333334,
+        "hits": 10,
+        "n": 12
+       },
+       "positive": {
+        "accuracy": 1.0,
+        "hits": 2,
+        "n": 2
+       },
+       "responses_sha256": "dc11093d59ba06b6bf3f16ff8f648e64fbf9adcbd12210e43125a4672d84d710",
+       "run": "b0b5066686918465015661e2ce3153c4",
+       "sessions": 1,
+       "strata": {
+        "b1-bass": {
+         "accuracy": 0.0,
+         "hits": 0,
+         "n": 2
+        },
+        "b1-high": {
+         "accuracy": 1.0,
+         "hits": 2,
+         "n": 2
+        },
+        "b1-mid": {
+         "accuracy": 1.0,
+         "hits": 2,
+         "n": 2
+        },
+        "maps-bass": {
+         "accuracy": 1.0,
+         "hits": 2,
+         "n": 2
+        },
+        "maps-high": {
+         "accuracy": 1.0,
+         "hits": 2,
+         "n": 2
+        },
+        "maps-mid": {
+         "accuracy": 1.0,
+         "hits": 2,
+         "n": 2
+        }
+       }
+      },
+      "trials": [
+       {
+        "audio_sha256": "48300ee2852e0b33f17a758ead2979727a8aee8b8efc0eb4cf5be9b4de42c721",
+        "choice": "A",
+        "comment": "強く弾いた瞬間に硬い打音と低い弦の唸りが重なって聞こえた。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "b1-bass",
+        "trial": "001",
+        "unit": "b1-30"
+       },
+       {
+        "audio_sha256": "999cf07310a980c8a63dd031ce1420862246231443619bc8c65dbd027d33bdba",
+        "choice": "A",
+        "comment": "強音の頭に弦がびりっと鳴る明るい成分が立ち、その後に低い響きが残った。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "b1-bass",
+        "trial": "002",
+        "unit": "b1-39"
+       },
+       {
+        "audio_sha256": "4a57b046f387eec1766c65a94755eef7dfcf8b311b4f81d96cec57ac26aa5278",
+        "choice": "A",
+        "comment": "高音の打ち始めに細かい響きが重なり、丸みのある余韻に移った。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "maps-high",
+        "trial": "003",
+        "unit": "maps-81"
+       },
+       {
+        "audio_sha256": "edea422b7901c0903c657cbfc92586036e29f036d6a2d07bd66201eda2acdadc",
+        "choice": "A",
+        "comment": "強い打鍵で金属的な響きがふくらみ、伸びる音にわずかな揺れが聞こえた。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "b1-mid",
+        "trial": "004",
+        "unit": "b1-69"
+       },
+       {
+        "audio_sha256": "21587aa831ba4069047c6ad4d406b67ea0c1ea6bc3a4911546e087365b683ac3",
+        "choice": "A",
+        "comment": "弱く弾いた音にも奥行きがあり、強音では低音の上に明るい弦の響きが重なった。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "maps-bass",
+        "trial": "005",
+        "unit": "maps-42"
+       },
+       {
+        "audio_sha256": "e31be354780e1d47d20de5480eabd6af134557bd10d22da1b7173e5f59fbe89f",
+        "choice": "B",
+        "comment": "打音から弦の余韻まで音が滑らかにつながって聞こえた。",
+        "correct": "B",
+        "kind": "positive",
+        "stratum": "maps-check",
+        "trial": "006",
+        "unit": "maps-60"
+       },
+       {
+        "audio_sha256": "aa5a272e8a3464f5c635fbaa99504f87326aaf0dede0b558b28ccbfc6eb9ac4e",
+        "choice": "B",
+        "comment": "高音の芯の周りにかすかな打鍵の雑音と広がりのある残響が聞こえた。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "b1-high",
+        "trial": "007",
+        "unit": "b1-82"
+       },
+       {
+        "audio_sha256": "c62007bbe843bf2cf1c262cdc1d07dbb92ca7b27c50bd15bc1530cd72bbe610e",
+        "choice": "A",
+        "comment": "強音の立ち上がりから余韻にかけて倍音が細かく揺れて聞こえた。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "maps-mid",
+        "trial": "008",
+        "unit": "maps-69"
+       },
+       {
+        "audio_sha256": "db432b84f9cbb2e03f971e211c41f49b33f50cdc59387a64cc90b4380fbe80cb",
+        "choice": "A",
+        "comment": "硬い打音のすぐ後に細く長い金属の響きが広がった。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "maps-high",
+        "trial": "009",
+        "unit": "maps-99"
+       },
+       {
+        "audio_sha256": "53bb6c7b40a4f0473d16b999bc450efe89f39ed001aa41f165769d75d5d6134b",
+        "choice": "B",
+        "comment": "強く鳴らした時に低い唸りの上で高い弦の響きがざわっと広がった。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "maps-bass",
+        "trial": "010",
+        "unit": "maps-27"
+       },
+       {
+        "audio_sha256": "4cb27d0ade04138e13bbb7f216e89ea986430e67197397869c5c5cee37e98a2d",
+        "choice": "A",
+        "comment": "打ち始めに丸い打音があり、伸びる音の中で明るさが微妙に変わった。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "maps-mid",
+        "trial": "011",
+        "unit": "maps-54"
+       },
+       {
+        "audio_sha256": "b651ec0eb3c7902c56826f634978d17b159846e399dd5e0c4b9a7b8e99dab363",
+        "choice": "B",
+        "comment": "強音で少しざらついた明るい響きが低い音にかぶさり、揺れながら伸びた。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "b1-mid",
+        "trial": "012",
+        "unit": "b1-52"
+       },
+       {
+        "audio_sha256": "f72c11e25a1603adeb9659fd8e0c18645e44594421d0b5cc2913ea67073d1ad1",
+        "choice": "A",
+        "comment": "打鍵直後の明るい響きが途切れずに柔らかく減衰した。",
+        "correct": "A",
+        "kind": "positive",
+        "stratum": "b1-check",
+        "trial": "013",
+        "unit": "b1-60"
+       },
+       {
+        "audio_sha256": "1b5d30236b0b114a3d7bc746fc790e0e98f54a81015d73d0019539e550f18194",
+        "choice": "B",
+        "comment": "鋭い高音の下にコツッという低い打鍵音が重なり、空間に余韻が残った。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "b1-high",
+        "trial": "014",
+        "unit": "b1-99"
+       }
+      ]
+     }
+    },
+    {
+     "checks_met": true,
+     "listener": "j14",
+     "model": "gpt-6.3-astra",
+     "screen": {
+      "commitment": {
+       "design": "43783c283756909c6d8c10c6dca1945cfba706369e44703e9ed50313d8be6539",
+       "key": "a4029884ecd2bca006a9d63533f3492843cc0c095673079ead78ddf618a410a7",
+       "mode": "screen",
+       "n": 4,
+       "questions": "97ee960e38c6cebec558566250d4dec00ec9ff06684e302118382503271c5395",
+       "run": "ebc0ba93ca6fa02f3061f128b5bcf881",
+       "tool": "817e1299c10f9176eb216b282d1cff445e3638ed6534df20e88049b8f3959a3d"
+      },
+      "scores": {
+       "A_choices": 4,
+       "commitment_sha256": "6c71754aee5f441f9b4fb8902a9bf1d6ae9ca7f97c1665a1a4c2e6ee7de71458",
+       "decision": "screen_only",
+       "mode": "screen",
+       "observed": {
+        "accuracy": 1.0,
+        "hits": 4,
+        "n": 4
+       },
+       "responses_sha256": "33f0985f6722bfe9848e97e7d1c41341bbe25e5b7229ed2a85752c3bf94a3e7e",
+       "run": "ebc0ba93ca6fa02f3061f128b5bcf881",
+       "sessions": 1,
+       "strata": {
+        "count": {
+         "accuracy": 1.0,
+         "hits": 1,
+         "n": 1
+        },
+        "modulation": {
+         "accuracy": 1.0,
+         "hits": 1,
+         "n": 1
+        },
+        "noise": {
+         "accuracy": 1.0,
+         "hits": 1,
+         "n": 1
+        },
+        "sweep": {
+         "accuracy": 1.0,
+         "hits": 1,
+         "n": 1
+        }
+       }
+      },
+      "trials": [
+       {
+        "audio_sha256": "548207dd895aa0a80c537d781c58ac3142d49b91ac6749f9f3f74f4deddee980",
+        "choice": "A",
+        "comment": "前半はザーッと広がる音で音程がつかめません。",
+        "correct": "A",
+        "kind": "screen",
+        "stratum": "noise",
+        "trial": "001"
+       },
+       {
+        "audio_sha256": "e5004f184aa3a67385d66178512eb0884b90435d97fad07d799ca53af2a9233a",
+        "choice": "A",
+        "comment": "前半には短い笛のような音が四つ聞こえました。",
+        "correct": "A",
+        "kind": "screen",
+        "stratum": "count",
+        "trial": "002"
+       },
+       {
+        "audio_sha256": "e153039683ddcc302bbecdc3029d5dd09f63d1a89de269fbad8313bf4095c8d3",
+        "choice": "A",
+        "comment": "前半の高い音に規則的な強弱の波が聞こえます。",
+        "correct": "A",
+        "kind": "screen",
+        "stratum": "modulation",
+        "trial": "003"
+       },
+       {
+        "audio_sha256": "52432f42904bc6b6ab77098b00c30fd2b71455e0f1733a02ac17da6adcc8a680",
+        "choice": "A",
+        "comment": "前半は低い音から鋭い高音へ滑らかに上がります。",
+        "correct": "A",
+        "kind": "screen",
+        "stratum": "sweep",
+        "trial": "004"
+       }
+      ]
+     },
+     "task": {
+      "commitment": {
+       "design": "43783c283756909c6d8c10c6dca1945cfba706369e44703e9ed50313d8be6539",
+       "key": "46cbaf061a1775288e925622fc2490d2c47d37e3d490f7f8c3dee7d885eaf6f5",
+       "mode": "pilot",
+       "n": 14,
+       "run": "44892d0bd292f8c269221e5c32dd4ac7",
+       "tool": "a6321f1af610d835c8e0b32551f07ef2abd8a75429aad8ea8ca2773f0a85f1c7"
+      },
+      "scores": {
+       "A_choices": 6,
+       "commitment_sha256": "3d11ffcc8864f2702455fafb34b7669d6978c9a3c57ff235839919f5374335f7",
+       "decision": "pilot_only",
+       "mode": "pilot",
+       "observed": {
+        "accuracy": 0.8333333333333334,
+        "hits": 10,
+        "n": 12
+       },
+       "positive": {
+        "accuracy": 1.0,
+        "hits": 2,
+        "n": 2
+       },
+       "responses_sha256": "2fa0763c28fc20f69d9f1b190ad6bc42dee7e9b8a68a6e2923fc8313f3b278c9",
+       "run": "44892d0bd292f8c269221e5c32dd4ac7",
+       "sessions": 1,
+       "strata": {
+        "b1-bass": {
+         "accuracy": 1.0,
+         "hits": 2,
+         "n": 2
+        },
+        "b1-high": {
+         "accuracy": 1.0,
+         "hits": 2,
+         "n": 2
+        },
+        "b1-mid": {
+         "accuracy": 0.5,
+         "hits": 1,
+         "n": 2
+        },
+        "maps-bass": {
+         "accuracy": 1.0,
+         "hits": 2,
+         "n": 2
+        },
+        "maps-high": {
+         "accuracy": 0.5,
+         "hits": 1,
+         "n": 2
+        },
+        "maps-mid": {
+         "accuracy": 1.0,
+         "hits": 2,
+         "n": 2
+        }
+       }
+      },
+      "trials": [
+       {
+        "audio_sha256": "fbaa5ed656808be1fe4db6aeb7db385676550f8b53aa67e2db433f89ca916d1c",
+        "choice": "B",
+        "comment": "後半は打音の直後に柔らかい響きが残って自然に薄れます。",
+        "correct": "B",
+        "kind": "positive",
+        "stratum": "b1-check",
+        "trial": "001",
+        "unit": "b1-60"
+       },
+       {
+        "audio_sha256": "1b4188aeeb994da3e00c5a320256b0bb34d4e64d2726eb75abeeabff9c35065b",
+        "choice": "A",
+        "comment": "前半は強く弾いた瞬間の硬い音から弦の響きが滑らかに続きます。",
+        "correct": "A",
+        "kind": "positive",
+        "stratum": "maps-check",
+        "trial": "002",
+        "unit": "maps-60"
+       },
+       {
+        "audio_sha256": "394b763b9e5fc23840bffb80d768d985f2f260afef9574a8c588fde4ac4e6fd6",
+        "choice": "A",
+        "comment": "前半は強音の頭でコツッと鳴り、明るい余韻が広がります。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "maps-high",
+        "trial": "003",
+        "unit": "maps-81"
+       },
+       {
+        "audio_sha256": "1656ef3997c3595eba1d77c9556bb6d338baa01d7b4213183f218d37bfdd84d6",
+        "choice": "A",
+        "comment": "前半の低音には金属的な倍音が重なり、響きに厚みがあります。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "maps-bass",
+        "trial": "004",
+        "unit": "maps-27"
+       },
+       {
+        "audio_sha256": "77ad3f3c6358de1a9b81ae974f8e6f2adb755f9c7a6e62e9554a2848efc866a9",
+        "choice": "B",
+        "comment": "後半は丸みのある打鍵音の奥にかすかな共鳴が聞こえます。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "maps-mid",
+        "trial": "005",
+        "unit": "maps-69"
+       },
+       {
+        "audio_sha256": "c62234ce16e5faa529267f58958e93c63ad295b77bc05d6a823e37074b98fff5",
+        "choice": "A",
+        "comment": "前半は低い芯の音に明るい響きが重なり、強打で厚みが増します。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "b1-bass",
+        "trial": "006",
+        "unit": "b1-30"
+       },
+       {
+        "audio_sha256": "cc746fd2b6cf19bcff46a6c1f88ea962b7a399236bf6f30af6826496464e9344",
+        "choice": "A",
+        "comment": "前半では高く澄んだ音の下に軽い打撃の響きが残ります。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "b1-high",
+        "trial": "007",
+        "unit": "b1-82"
+       },
+       {
+        "audio_sha256": "98abb9d433b84638385e98caf06631cb4697a4848475805736d9952265905759",
+        "choice": "B",
+        "comment": "後半では強く鳴らした瞬間に低音のふくらみと弦のきらめきが聞こえます。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "b1-mid",
+        "trial": "008",
+        "unit": "b1-52"
+       },
+       {
+        "audio_sha256": "24c16beeb6e0e80bdfba3890fda3a61e25cdf1e10fb39f0d3400dd690db0e302",
+        "choice": "B",
+        "comment": "後半には甲高い響きと同時に木が鳴るような低い打音が聞こえました。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "maps-high",
+        "trial": "009",
+        "unit": "maps-99"
+       },
+       {
+        "audio_sha256": "a8ee50e32aa2add5646227a846c477cff6fa98a4683b73b332cf0cdff2c6d6de",
+        "choice": "B",
+        "comment": "後半は弱く鳴らした音にも弦の細かな揺れと奥行きがあります。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "maps-bass",
+        "trial": "010",
+        "unit": "maps-42"
+       },
+       {
+        "audio_sha256": "1ae41a9d1fbe7407b5d99fb104b0ede1d6c0da5cfe50822563246a52e1e72e3d",
+        "choice": "A",
+        "comment": "前半の高音には打鍵のカタッという音が混じり余韻に広がりがあります。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "b1-high",
+        "trial": "011",
+        "unit": "b1-99"
+       },
+       {
+        "audio_sha256": "9c834372e03392689d8153897045c7369d3bd133ba298227e80ef450249ad475",
+        "choice": "B",
+        "comment": "後半は強く弾くと弦の明るい響きが一瞬立ってすぐに丸くなります。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "b1-mid",
+        "trial": "012",
+        "unit": "b1-69"
+       },
+       {
+        "audio_sha256": "a30e2778633e932468a39a32f89c20102d4c11f456b6c245c217756c6ce3cb12",
+        "choice": "B",
+        "comment": "後半は音の出だしに軽い打撃があり、その後に柔らかな共鳴が続きます。",
+        "correct": "B",
+        "kind": "target",
+        "stratum": "maps-mid",
+        "trial": "013",
+        "unit": "maps-54"
+       },
+       {
+        "audio_sha256": "0bfb4a840b67e35760bf7511f1d6bda2fbc22307d8f52bc2289150eac168092b",
+        "choice": "A",
+        "comment": "前半は低音の響きに細かいうなりがあり、強音では高い倍音も浮き上がります。",
+        "correct": "A",
+        "kind": "target",
+        "stratum": "b1-bass",
+        "trial": "014",
+        "unit": "b1-39"
+       }
+      ]
+     }
+    }
+   ],
+   "stimulus": {
+    "arm": "curve",
+    "engine": "3d6adde5388f959f7876649da359ac3bf3ad42fbec5b48b453c8abfefafc24f1",
+    "observed": "a4b6c65714a87e61e22e3a281a80271b984f6199329bd4674330c550abfe1f97",
+    "scripts": {
+     "docs/rd07/weak-listening-plan.md": "2cb7783da9cbb8367beb9e54b5df61dadc72d150005cc2f23898995f11f146be",
+     "research/experiments/listen_pairs.py": "285a34e6a75b5626d0748ad24558bd4bc350fd23b934180dc845088332f8b3aa",
+     "research/experiments/listening/SESSION.md": "25985c5bdf1f6edc2b492b84c7de65c7253dd3fcdc072e6ad0b0bdbd72cf3468",
+     "research/experiments/listening/present.py": "48abf438a44ee7971589d8b1d7c725399a49147819c9fc61ff3dfdf755af99e6",
+     "research/experiments/velocity/weak_detail/measure.py": "7541c1f8edad954a0480721203d382dbc9994973153ce5425512a98f78238bab",
+     "research/experiments/velocity/weak_detail/pilot.py": "0698fc810ab3ab9a401e87bf0683f7665cf8cae81eb7a11dc29e2beb5aa773d7",
+     "tools/eartrial.py": "817e1299c10f9176eb216b282d1cff445e3638ed6534df20e88049b8f3959a3d",
+     "tools/maps_pilot.py": "a6321f1af610d835c8e0b32551f07ef2abd8a75429aad8ea8ca2773f0a85f1c7"
+    },
+    "sets": {
+     "b1": "5f831dacd70de032e31acd5328ea34a2b25b35dfa906c6ad04314670522dcda0",
+     "maps": "5b4a80c819b539d2c52743ba75c3c9b2e958a03eecff9abf4747434de20f5890"
+    },
+    "study": "R44d"
+   },
+   "type": "unregistered development pilot, shared filesystem, one session per batch"
+  }
+ },
+ "checks": {
+  "j11": {
+   "receipts": {
+    "001-answer.json": "3c06ecbe4c3e2a43228c83f657d78ed0c43499f6501778147e45c1ee9589f414",
+    "001-stimulus.json": "6cda21453c87ecfe3dd96574868d31d0f393d46cb383b883546af135b7f168c3",
+    "002-answer.json": "7c7f9eb091ed795395f7eb4448912cb5e13384c8bc29cd1c6d31083bc33f35cc",
+    "002-stimulus.json": "3780d89fe5c74cdaf670795f170f78d2a2fa5ac01e4277ea8404c65786790201",
+    "003-answer.json": "e334c20926260fdb01bc5f20c68aa280c484b5b4cadf86a119984a80dd16be66",
+    "003-stimulus.json": "8b006b3e77e69b21ab90613289b119b7435348a198b3319118b84c13c3bda7f3",
+    "004-answer.json": "b787044b08a966e22b9bc261801f46b5617fcb056c4d4cc1cdf35dfb43661eb6",
+    "004-stimulus.json": "b56dca16bf7c1079489b903a0cc26a1b29c63ffe41653b6a6da442908720fc8b",
+    "005-answer.json": "b600abe34714d7e671225d622d8aa1a9fa182da461a19daf6ad65639b05592c0",
+    "005-stimulus.json": "f0c7d5846187e6fe07c95d5d9472ca58984ce69ac97eaa31c16b99e32d60ebf1",
+    "006-answer.json": "3d8362f15d35d3a49d2b05bd77d9c273c6f30b630c706d9c3b10e0a7b6d94138",
+    "006-stimulus.json": "5011a97d440e5eeb44ff29a1685d98520855a7ff0eccd84e97f15d191ec79469",
+    "007-answer.json": "216452fabba3504b1d4dbdbf9aafdc348f646b04241a3a95fb9d80ff6381d7b8",
+    "007-stimulus.json": "a169e15c1a78aebeccb8b4db838d654b358f87f89b11f2b6076d84d1b3c93358",
+    "008-answer.json": "0cd9d1d510bd821eb79d948575685fa85bf07e3ce8934809839e66baf7d6589f",
+    "008-stimulus.json": "75f1b3219791abaf82598416d21b4d7663072f01db7f19655c117014ddf4a57d",
+    "009-answer.json": "37bcd12bbbc6194337941dac09448299dffb689bb5f21b0d93909811ed231765",
+    "009-stimulus.json": "814796dccbe2bc644feb8f1969e03b9ca1bf99646bcb114012e82cd1dbc5e262",
+    "010-answer.json": "cf248722ca10762cc4c29f3b142bee471e6ee33d167992e14ceaf9640774e520",
+    "010-stimulus.json": "0768f769f2e211c7d4f8e76fbd8f7dc07ebbb5c82892839b922bdfb1e7aeb1cf",
+    "011-answer.json": "9b0580b6b740bb64e53176a44b28f4ed7167d02ca74e9a2422073f9a61ec78d6",
+    "011-stimulus.json": "2cea105aa2e2518bf49205baafb225727b9a12966a178a2cef7eae1a5ff06eb0",
+    "012-answer.json": "1510d45f7b1b5f4bb90ea5b0528b4b907e049beea2cb69fbfcba9f98019962d1",
+    "012-stimulus.json": "090f64cd5fb66808625c8008c06779d2a05d66842faa936adf76bed31c9ac1d8",
+    "013-answer.json": "edec7380d6362a9e459434f0b25dda4f5185a3abf5c7edc470fea9df912b4df9",
+    "013-stimulus.json": "411755a67fd5a34bf4fe1c5b534de3b17d2aa56e6b63dfa47769d2f5a84f86e9",
+    "014-answer.json": "87b818054daf027d6c605a4d2c747dc88cab97af353f3a50be3c80f1fc802826",
+    "014-stimulus.json": "6b60370a3bde94e8ce1f23bf085639f81f94436e90db55cf8054dfe6c18ac317",
+    "015-answer.json": "e774a4c4762e61baa51f1552e61da2b7b3f58dede9db5df12328287d034b9df2",
+    "015-stimulus.json": "ef4f6b979c964285b0ed14bd7227f7b3863e91090875d1895419b11ed2ff6763",
+    "016-answer.json": "e10eb47b056cfc948f7c54d8b184bbf8fbe1b1b3b684462ce86ce34c7c069c72",
+    "016-stimulus.json": "442ededaba709b661e72591459bc323cd45c9a2d5d34b811c7536bb6ae32ebe5",
+    "017-answer.json": "4423bd71ed3241ecc176d7a6835a12fcec8a4f5a45fff3f0ae2178e003066bce",
+    "017-stimulus.json": "3724d3cd54430cf2afbc78f69bfc1fb597219720ab4d333905729da99f357d34",
+    "018-answer.json": "a4e3e13b4be54cba1659bd731413ba0d23865f9ed9ad488bc66573838a24b172",
+    "018-stimulus.json": "80db4d4b7a456503ba09b44a2e8168f27a9081e4205ec09f3eacad5db80cda00"
+   },
+   "screen": "ba4052a33f547cee956b8f7918f29e186339d0c982265601ebfd94c820eeacd7",
+   "session": "j11",
+   "task": "3d17ba5350ae12c90fedf629141d6a6d0934b8f3bae10c49b77ae7754084c831"
+  },
+  "j12": {
+   "receipts": {
+    "001-answer.json": "35bfb58d82615d513448f4cb902422c56cd644f241f23aab3ba7aa6d30b32c1c",
+    "001-stimulus.json": "f2fc27a4cbfe9751f6c2d9d857291814c21cc30ff338fe3fc01327ef7a14df51",
+    "002-answer.json": "bb979a3c5812f4ceddea8bf127c5f7533bc0fd0f7f6e71b89c3933f24c4a5613",
+    "002-stimulus.json": "3ad8c9903df045373fdcd26adac27962bdaf0c531a2af351da99f84bcf4eb6ec",
+    "003-answer.json": "5b71ab4d3d2933182f9b19e2da2a1247fcf276d22670ed6cc1958952766710a4",
+    "003-stimulus.json": "6e2bc63f295493e490d484c5b18ac8b289320e60e91d14ddfd56ca3013e83946",
+    "004-answer.json": "dbb74ba7a4a8b71ddc810f916228cc62831a565ef37f89f3bbdf8e79f5c3791e",
+    "004-stimulus.json": "672c5acf8bd0a01e574d18e4e4966e03836303521bb69603e4a08026e07e72a3",
+    "005-answer.json": "f81e7149b63c5fbbdfd3269ade74dff9f282915ffec61d1ee01aeb45ced34e4e",
+    "005-stimulus.json": "11dc22bb1c3d183477846b5f3b4fa51e54ca3e40e2c04819acceacb3dc237d5f",
+    "006-answer.json": "ad8d42e73d20a5cdfdcf01186f48e8b16a4c9dac23507c1c0d6a2a7af57c0a22",
+    "006-stimulus.json": "3541ba58e17c3f8fca6381b4f5e3ae1ffbd5a35c3b9b13cc7baa68d1b2814260",
+    "007-answer.json": "a4cdea82c420123a44bfd1ffdd09812b10a6a9657e09f2127585565068b08abc",
+    "007-stimulus.json": "ee9ba4e31c00bcedc98d2298d233060605e50fc39ebda954e906b32782a7461e",
+    "008-answer.json": "ef0d56821cffa2a92bc8b57a0062c07d19d73239ec6b8c78d077706693d3c4df",
+    "008-stimulus.json": "2bfb48fca6453dc5cedd0ec4904bc81b8ccafd40f15376a9fef6df516834e44d",
+    "009-answer.json": "28314db39b36895b76e2b9e653a7f1ee991c374f30b2006341bfa5c192b0dc30",
+    "009-stimulus.json": "e037acad1377b20b9e939ac2697466530ce47c5393cb8011afdb38ad940bc17d",
+    "010-answer.json": "96747348af91b66786d995eea3ad602db0cec03058673f5e25fe0e38cecf417d",
+    "010-stimulus.json": "38cc2e4f429240f7f7eac45f3f3def440365b9f14830577c59e5b44210ba32ed",
+    "011-answer.json": "105eb25a1605fa0466c448029fd65e3da9703b424429251bda5b2f846611c624",
+    "011-stimulus.json": "3e454f54e99ed97d77aeefda07cf592fd077b52104dc102b7d00cd981a7129e9",
+    "012-answer.json": "33c4eaecc10a8e1a6881a9aa55e6f73fac6a64cf0a32989c47df00eb6da50689",
+    "012-stimulus.json": "5c1039cb65cd1d5d8ca2d865afb89fa1f8bf6ab6a4c69999ebc78b8de54f5f65",
+    "013-answer.json": "73c8abc7cd76ca32e531afca484da65cc07d68f72b28a9dabc55dc06c3d414f2",
+    "013-stimulus.json": "1cd2372cf4a9c801fce9015c68665164f9696fcf6d7acd60c198ee5df0550b82",
+    "014-answer.json": "e070ec814374ce3383b64a85a53242e9295373398c107af75533f453a65a63bb",
+    "014-stimulus.json": "8c125eb8bd5598d1e193a7035ddf649d4b89a3c4fd924ee66ffed3e1c2b0fd43",
+    "015-answer.json": "da10c95b83b3817e0ab40c7725da69728b15774c829e85cec5bcfc0b2908f543",
+    "015-stimulus.json": "563b3ac707e08be2c720a08a0da61cbe10e9152dc5ed3c1cb657aa8fcf2107c8",
+    "016-answer.json": "87e0dc5ed5209d3625935573669db59358f0c9efad89053e93bed416e62826f5",
+    "016-stimulus.json": "cea526ae17d67839a61a2a70169f366558b3f9ca5fc1461576e05182a5b63460",
+    "017-answer.json": "bd6549a38c9c6933590c5f85c96f2c09d4e1639fcc5681e1cb7edbeb6bcaae0c",
+    "017-stimulus.json": "ef33e4d01f17ec2e1fe7a16d943b330ebc32771b9e856a3768ee544f5d1bc306",
+    "018-answer.json": "93e4eca7918c986f3378b915b327b30abfd1852a38d8c5b608b5f3a2b3618c72",
+    "018-stimulus.json": "0ef821c7359df07e31d4624d4346206042f4a8cbcac0154af805078703e84223"
+   },
+   "screen": "c8bb8965ef364b10f1234c02b5e470f8d7f0dd885ffda63a96f64cbe59b664a8",
+   "session": "j12",
+   "task": "6a5f8b748ad4717876e71c006e40c769dab96b9f8c19d3ae1890fc86350e98de"
+  },
+  "j13": {
+   "receipts": {
+    "001-answer.json": "36772c15066d8229bc29ed5470d9526ef635223a587d8146299c82977a8940de",
+    "001-stimulus.json": "14199cc33c8d606b863fdb432255d0af8b44572484095144ff67111dc5df9eef",
+    "002-answer.json": "27e6d49422c0ebf3ee14c9fcde2825f9b302462b54cdc844e22f1d52ea9f3eff",
+    "002-stimulus.json": "08eaa2b1c4547e3163e003bdb2055689eea920cb666b4d97a1a2006583b79903",
+    "003-answer.json": "944612bbe786e6cfc390a0b23352a3d34c81e4c3ca9d8b0ed9549b5c6e2cc936",
+    "003-stimulus.json": "9d8e43e79822be95460dc2062668d7a202826567e3f215904485a1fc6e826735",
+    "004-answer.json": "ed202d1b06cad953cf7240ac859bbb4a0c0200577ab5fb32f678bafdea2d1b25",
+    "004-stimulus.json": "fbf37060018dee45e45085a11a2c81d5a4e017924f8fff956be80985ee700c07",
+    "005-answer.json": "7ae721b914f959c88d14d4235458660b13aa06c10c8c140231cc8382c3e29fa4",
+    "005-stimulus.json": "00ca065fce7fa7570601620cd5badac09b6c86da535f6406ceaa4a8afa3401ab",
+    "006-answer.json": "1bfc76608c7518b94b0754efdb03cefedfb14b3c41cd213cc2e47b18d2c42048",
+    "006-stimulus.json": "73f859f5d500babee7ac048b56658fb781243a0a8e5a87df8dc94a17338d151a",
+    "007-answer.json": "fa384ec4d9fd2acf434190ce2e3196560e24e1f717b4f6904d86ddc4c3add55e",
+    "007-stimulus.json": "17a7fd4a896b0758651271f6fee0dabb95d46df7e390a7c0b94df9d1403278e2",
+    "008-answer.json": "63f1c224ab4cc2a4168df7bfccaec161da8a7fd8511615a552e1e17e8a215325",
+    "008-stimulus.json": "93fabf5325377c2a24e964f9a6fd47de4a85c7ea5d669097ec44986b06065376",
+    "009-answer.json": "76a5722520e4a5f86531cbdfe414bb812e807ba2ce2d51b99058fdb400194a1e",
+    "009-stimulus.json": "7f619c967734e1d4cae009800559c9e4785127055e12ea73ce932b81982f20b9",
+    "010-answer.json": "960f0b8f187328d976944b6dd2432344a9bab2f1b3b3b253beb19c57db9a0e76",
+    "010-stimulus.json": "0d4f572eb67ff7ba507cee47a594999d0d35ad2cc2ee93aa9582bc816562e109",
+    "011-answer.json": "4d8aacab2882defd3927d2c93942759d015b1ff44e63cdf925da996a0b215167",
+    "011-stimulus.json": "95d3bea4182777d0ab86fc2f38a052c2943f6f2f60d42f6156a12101301ef27f",
+    "012-answer.json": "aa4557ff5411d2194d510995929086991aedc3d5f747003bc7ccd8f26e96ad41",
+    "012-stimulus.json": "8d285aceeaa07164fd6927e0bc92a4620d7f4ae5c8e2cc1a2b1abc2af71d967f",
+    "013-answer.json": "bfd690125bc0317d74a3d25b69d44a5576614aa75635cc4e2d124c199482d9fb",
+    "013-stimulus.json": "3d3a975e736574941e66bc418345de765046ea0f5cf143a765944bebb885f770",
+    "014-answer.json": "11f3e6d7b468d0843bd9fa65c7b367881380eb8bd42a61f4afed9877ee7ec5e6",
+    "014-stimulus.json": "e3b7804ad9c4d64edf428cdc2a174a1da70e148341edcf724ff0ec0f695ca334",
+    "015-answer.json": "5055482feefbf84e873e6180a2aa03bde03a8711b23bfb3ec4ca75c096d4c3b1",
+    "015-stimulus.json": "48e56ed338b99f8defaaffc9235e4ecbe5cd2f28aa60ba2501a4f57bd49fc992",
+    "016-answer.json": "9297af9bec27f4c45951c95c23cac301da249b88f32864225b42bdd6e1c6c86b",
+    "016-stimulus.json": "047ca67d1924fb001986d328db2bf200f6e42fa5458e0b3440e0f4fc9512d71e",
+    "017-answer.json": "315c539f89cb488fc4031aa922d3af22faf3494efe509dbe58649354297361a1",
+    "017-stimulus.json": "0204f07edba7e47fbf9bd3159ce4244c0065ed5a902273761c4c27668d8a1e75",
+    "018-answer.json": "76eb4bc508cbe02675422940f220819f5dad251774219051e8fa9b59ab0684ca",
+    "018-stimulus.json": "35812779badc6bd184a3c97b15baedc3f8a9f862095bbec7ad4bf3de741ab30f"
+   },
+   "screen": "f040f2c092d26044d7dafaca21719b95e5e42ac76b854ba5b860dacc40b8d984",
+   "session": "j13",
+   "task": "dc11093d59ba06b6bf3f16ff8f648e64fbf9adcbd12210e43125a4672d84d710"
+  },
+  "j14": {
+   "receipts": {
+    "001-answer.json": "0abba035d76d691bdf6d8158745666586fec44146f987ee7d90b5745c429050e",
+    "001-stimulus.json": "0bc17090bcc7f357cdc57df73280294e354eec2056d26d415d93ddd9a7f7116e",
+    "002-answer.json": "f5a792946c94877468abd8d4e0ce3dc6a4b282ec6e22bc1d547460105b48b0a9",
+    "002-stimulus.json": "aa3d834ee7e4f25025da59ea69673b95338c090f5d01e67da33d9ea387608f36",
+    "003-answer.json": "e9b13d334b7ddc03cb9e5dc116242f2f1a0f72b6c02c36a43d88b23f81d53d5c",
+    "003-stimulus.json": "dacea039fd7de1ec19358432ba5ca9f8ffa45dfcba5ae8e7c50b90a6b2251f5d",
+    "004-answer.json": "2be47e7fe6903a4b2fea55fb81af00ea7646ac67320056ca17278e23bd141e44",
+    "004-stimulus.json": "edc211399b3e8746803be99692354e45f361c562716efcb936742340aa7afabb",
+    "005-answer.json": "a9b8d142cb6ef5fdf9ec24b34785f9af5a016fe581e8964b15cfd55593e2a507",
+    "005-stimulus.json": "ac5716c9bd118212f8410ac79c5ec496cbfa1dc0f14ed2216aad4ee937fae6b7",
+    "006-answer.json": "af2c70244d2e37e2bf3de4c73d2cb8a0830c0d71033aa7429fadc30724c5c548",
+    "006-stimulus.json": "3121d44b4c3fafa5bb7c2e5edea5aaa565bed60b4283093d90b555bfa1b8c756",
+    "007-answer.json": "3a76f60430f5fe4eb4b4414a276d306b69c0a4a6433df99957b9a615668eaf1d",
+    "007-stimulus.json": "c44e22a91eb4752a206a34bc77d2ac0678caa26b5e1e78179bfbb9b5d3e56aeb",
+    "008-answer.json": "a543e3105a6a1829950ad97e7520f06d9ec73f0fcb86a846e8e07c3505df9369",
+    "008-stimulus.json": "024bfc513508e18f6bd73a842501318ec51379a25a82af0e12a69ca9cf604685",
+    "009-answer.json": "924b229fd5c83623f184d83bf48fb06b15d1139781a23daf6322cc8553afb3bd",
+    "009-stimulus.json": "e433d339ed58acb5f6153ca8e767703482597e04fa5989360be7cf1d995aea79",
+    "010-answer.json": "70d02de35c2bd8a274df55ab76a93110418d8805ade9d48fcf78b60f47b8b32b",
+    "010-stimulus.json": "ea8808f81fd7db18bb58ce0b3946ca1c7eca682d023ea6c6c469f06d99d8d707",
+    "011-answer.json": "9177113a1e0bc38f1b1bcd87d78c42bf20371d7cfca59b8b49f507661b29a4f9",
+    "011-stimulus.json": "2bd231f1163492e617518a347cbc9642063f100dd6b5cdf0ff8aa93144aa7867",
+    "012-answer.json": "3169696623e7ba99f9b4a181f9281df32985c44afe69531bd200a8b28624ecf4",
+    "012-stimulus.json": "b49b9c1c7cf312ec69d7688d1f7ddad34da009041b4c303c0c143ae20843b04d",
+    "013-answer.json": "063b925ec0b3d3c8237343a3232b188c2123b5bd395cf94188319fbeb3032248",
+    "013-stimulus.json": "7968d8cdf6b9b706870cc549cbf36fd27adfaee41f97c0a4ebd3c25c983e9100",
+    "014-answer.json": "ada7705f9ada05aebcb5968d630c694861dd12eeae6d331df69ab3e937ec8d53",
+    "014-stimulus.json": "6b796426ec7eca5646ffd8cf5e7112a5660f726ee04947100a2205b6901c9c7f",
+    "015-answer.json": "1f65e2c1691dcf08f48689b971aeb98bbc3518022911c88471e8d91dd41e3139",
+    "015-stimulus.json": "ca874e6c3c74d73a4f01c2c660663e2266836d2ef8354ab4378f1020059776e7",
+    "016-answer.json": "47e2f1e8f4dcbd65dc2bcaa5fb7c8366c96b9d4e29ee5253da67e44ec9f6d9ca",
+    "016-stimulus.json": "a69cc494e83a428769d7d8d0e2ef68dbdc5cf1963b878754b07e6fe4ded0aa2d",
+    "017-answer.json": "48fd1544b9caffd9702d19fc1dcacb2172519b974ded450c61fc9464616beef7",
+    "017-stimulus.json": "b7a989c816f894ebfb0bd416f9caf2050262f8469278a9e7f3969065b502b84a",
+    "018-answer.json": "d37dbc9bca466e66c77eb58c4f68aaf18b68c45e1b0393a8d0f400ce88d0211f",
+    "018-stimulus.json": "239a950f555ec23c8ebd0bfbdd96e601607d1f17d386bc55671c825b82315419"
+   },
+   "screen": "33f0985f6722bfe9848e97e7d1c41341bbe25e5b7229ed2a85752c3bf94a3e7e",
+   "session": "j14",
+   "task": "2fa0763c28fc20f69d9f1b190ad6bc42dee7e9b8a68a6e2923fc8313f3b278c9"
+  }
+ },
+ "plan": "2cb7783da9cbb8367beb9e54b5df61dadc72d150005cc2f23898995f11f146be",
+ "script": "0698fc810ab3ab9a401e87bf0683f7665cf8cae81eb7a11dc29e2beb5aa773d7",
+ "stimulus": {
+  "b1-30": {
+   "control": {
+    "control_quantization_db": 3.8030087004869984e-05,
+    "input": "72ff1745813509433354c31f2c910eb4dcee898acfcd6de42c6eb79783379e19",
+    "span": 33.937667153226975
+   },
+   "curve": {
+    "curve_quantization_db": 4.972476304487827e-06,
+    "input": "05aaf5cad03171f9fed570ffd913b7fe2ed878da4d04fc9fbb8f461ae71aa7a9",
+    "span": 32.257294174411165
+   },
+   "real": {
+    "control_quantization_db": -2.151477394463086e-05,
+    "curve_quantization_db": 7.31502757389535e-06,
+    "input": "9660ceb70b4246f4aab5e2946bd5096b90cad0531f64679705701476b2312e06",
+    "span": 17.6486618166022
+   }
+  },
+  "b1-39": {
+   "control": {
+    "control_quantization_db": -2.8487783907849007e-05,
+    "input": "ff1f1c983788dfabb8a425d991e9035310cb62692e956a2c93464b160fcc4523",
+    "span": 35.89809099581256
+   },
+   "curve": {
+    "curve_quantization_db": -7.473857449724619e-05,
+    "input": "21249f007c1c19bc8cdc09828eaf9d0c7fe1fd7d35de59e92dc4088d08d1ee24",
+    "span": 33.915102837705916
+   },
+   "real": {
+    "control_quantization_db": 2.85935197545939e-05,
+    "curve_quantization_db": 5.5124713185250585e-06,
+    "input": "f3856d14c52ffa418264c08655cf7b79adfa455fa77798c7a54669ee801a0c97",
+    "span": 24.448162049375284
+   }
+  },
+  "b1-52": {
+   "control": {
+    "control_quantization_db": -2.799135868514213e-05,
+    "input": "a521ea6e6b42a551f60eccd018365e4e6d7229fe6c41f127f418909a5df6901b",
+    "span": 33.958487535878284
+   },
+   "curve": {
+    "curve_quantization_db": -2.5713235970670212e-05,
+    "input": "1ab625dc7b5d894279d6c786ad08facd931671b0041e40ddd215e5a91d31c54d",
+    "span": 31.941545411290193
+   },
+   "real": {
+    "control_quantization_db": -3.688151474889878e-05,
+    "curve_quantization_db": -3.5703430519617996e-05,
+    "input": "f1b6e04cd109d761bf84b20c1d0c406f140189bd85fbf64267e7f24c4c085bc2",
+    "span": 21.03081288912186
+   }
+  },
+  "b1-69": {
+   "control": {
+    "control_quantization_db": 0.0001432669039544976,
+    "input": "88e1e560989c5f851a14cdc9a5a060e4900831bbba76cc5f94939322d2744c15",
+    "span": 38.81075983453093
+   },
+   "curve": {
+    "curve_quantization_db": 0.00013067746755268672,
+    "input": "dae66e4e9c8d5e54f041974542219994cdb9a6e5c580b87da0ea531ab130dca3",
+    "span": 37.645003845072054
+   },
+   "real": {
+    "control_quantization_db": 1.421030784953814e-05,
+    "curve_quantization_db": 2.367628205490746e-05,
+    "input": "ecac84200f5d761885a306bf946abf2bc6e1fb9c87c53fa11598eb307f6fda5b",
+    "span": 28.06383158021734
+   }
+  },
+  "b1-82": {
+   "control": {
+    "control_quantization_db": -0.0003129099657144252,
+    "input": "31fbfac687fadd3913c9219de16e8fd856a473461d7c9e8607056bcccbeaf697",
+    "span": 36.70533707208544
+   },
+   "curve": {
+    "curve_quantization_db": 0.00017260865252666235,
+    "input": "7ff94b43ba4c7f5d77dc795df5cb96c6e4b82765fb7d761750866541d7497396",
+    "span": 36.50633570220024
+   },
+   "real": {
+    "control_quantization_db": -0.00021018233157832356,
+    "curve_quantization_db": -0.00022623321650172556,
+    "input": "89b10dab5b7f43e013fbe669581514151e476f72cadffa9c83c51880b1f702d0",
+    "span": 38.96070893555922
+   }
+  },
+  "b1-99": {
+   "control": {
+    "control_quantization_db": -0.0005116045180244555,
+    "input": "80a73cd7b0af9bb845e252ea42b81a57248dd1e73a2c37bd3369cdb00eb1c9ea",
+    "span": 40.799175417901736
+   },
+   "curve": {
+    "curve_quantization_db": -0.0017720020848912554,
+    "input": "e7347f67ba9dcadaba33507bd0238a40bd1304878f43a3ea2474d3b2d791fb71",
+    "span": 40.56736698573118
+   },
+   "real": {
+    "control_quantization_db": -0.00029507937588135746,
+    "curve_quantization_db": -0.0002743611817166425,
+    "input": "3fa8efcc1d5fadb0244d61e7966889cb805c2d53e90e57bd6c13725286ca1308",
+    "span": 32.47963057156629
+   }
+  },
+  "maps-27": {
+   "control": {
+    "control_quantization_db": -4.6921967694402156e-05,
+    "input": "a1577dc72661e9274f026091fc2513e0317be77ae8898992c6568d21320aebcf",
+    "span": 27.745346940132958
+   },
+   "curve": {
+    "curve_quantization_db": -4.0505243852351214e-05,
+    "input": "d4e1dc3fb4a578ed765b4d07aa921b60539ac53d482d7f98ea27deb0d5f82612",
+    "span": 26.035372554011026
+   },
+   "real": {
+    "control_quantization_db": -1.2218590832446807e-06,
+    "curve_quantization_db": -1.2218590832446807e-06,
+    "input": "2be2fd4c4dd0de8cce25eac7c9aa9ff9f59e2c8abb96acf7b2c8f5b2c162ff45",
+    "span": 14.663361081018198
+   }
+  },
+  "maps-42": {
+   "control": {
+    "control_quantization_db": -6.190270483585891e-05,
+    "input": "c32ca0bb265969c25f52604a729d5d7661ffb89925962e248b02c9a24235a6db",
+    "span": 26.907944554663224
+   },
+   "curve": {
+    "curve_quantization_db": -6.190270483585891e-05,
+    "input": "c32ca0bb265969c25f52604a729d5d7661ffb89925962e248b02c9a24235a6db",
+    "span": 26.907944554663224
+   },
+   "real": {
+    "control_quantization_db": -1.2295385776184276e-06,
+    "curve_quantization_db": -1.2295385776184276e-06,
+    "input": "e564cf01cd7e9fb1751e93c343e2d1c5d9699f5684268e886aa96f9e8b636ffd",
+    "span": 14.32995731888319
+   }
+  },
+  "maps-54": {
+   "control": {
+    "control_quantization_db": 5.5275060429238465e-05,
+    "input": "2d6b50b9da693a07393f15ae681384ffa55c9935c423d874b8b9fb7ed85f3f6b",
+    "span": 29.633059630844613
+   },
+   "curve": {
+    "curve_quantization_db": 5.5275060429238465e-05,
+    "input": "2d6b50b9da693a07393f15ae681384ffa55c9935c423d874b8b9fb7ed85f3f6b",
+    "span": 29.633059630844613
+   },
+   "real": {
+    "control_quantization_db": -1.222810367629279e-05,
+    "curve_quantization_db": -1.222810367629279e-05,
+    "input": "c4762c0f5e0b8de82cc409fda29be5eab9d5d9c76695e0f980ba61675ac0ee58",
+    "span": 15.768312728835232
+   }
+  },
+  "maps-69": {
+   "control": {
+    "control_quantization_db": -3.5034581269854925e-05,
+    "input": "10ba2fd1a10d9fbb6c1de0fe1a61a83fd224d83fe7cbeef0ff0624bc57727c60",
+    "span": 25.54295287262548
+   },
+   "curve": {
+    "curve_quantization_db": -3.5034581269854925e-05,
+    "input": "10ba2fd1a10d9fbb6c1de0fe1a61a83fd224d83fe7cbeef0ff0624bc57727c60",
+    "span": 25.54295287262548
+   },
+   "real": {
+    "control_quantization_db": 7.98092136378159e-06,
+    "curve_quantization_db": 7.98092136378159e-06,
+    "input": "30d41f32efa78a023538b3edb8975ee484e3a4d71a8af9a8b68cafbf27ff6acd",
+    "span": 15.913811868987004
+   }
+  },
+  "maps-81": {
+   "control": {
+    "control_quantization_db": -1.0537946032229684e-05,
+    "input": "8d486562dd7808127c98106470aa14af83941bdccbeec8b987dfdcbb2496db5f",
+    "span": 23.5539070764875
+   },
+   "curve": {
+    "curve_quantization_db": -2.0530830948217726e-05,
+    "input": "339e40a5ef7a0fcae3167eca9c7871a1453cc4487bbca110ae44761e8d6947ba",
+    "span": 23.54150703783707
+   },
+   "real": {
+    "control_quantization_db": -1.1859474966513517e-05,
+    "curve_quantization_db": -1.2817690453914565e-05,
+    "input": "ef228b8cbe16e47493069e3ce2315e2b6d0fc2b90f9e6dab09eaeb909eb73054",
+    "span": 20.489273185583134
+   }
+  },
+  "maps-99": {
+   "control": {
+    "control_quantization_db": -0.00048642909630558506,
+    "input": "bff0afb489e14c3d18e6b09ee521e4c4565ba0bcea3965d76dda841b450a58e4",
+    "span": 36.663394343649486
+   },
+   "curve": {
+    "curve_quantization_db": -0.00017569002135076062,
+    "input": "c4ad850c74b40e6e5a8399e130d9d5409c9018d761b732c4d40da28921134716",
+    "span": 36.62864280929439
+   },
+   "real": {
+    "control_quantization_db": 0.00012132517350949001,
+    "curve_quantization_db": 0.00011485491588203445,
+    "input": "06cb99a1003f613994b4da8e162798700bfdbb6e643c722aa3d626b70bab0c9b",
+    "span": 24.512082394844448
+   }
+  }
+ },
+ "study": "R44d",
+ "type": "paired development pilot only"
+}
