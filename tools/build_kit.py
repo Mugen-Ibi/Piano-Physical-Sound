@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 import zipfile
+import zlib
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -240,6 +241,7 @@ def make(out, ref, generator, parallel):
     write(root / "SHA256SUMS.txt", sums(files))
     packed = out / f"Atelier-{tag}-Windows-x64.zip"
     archive(root, packed, datetime.fromtimestamp(epoch, UTC).timetuple()[:6])
+    configure = (out / "configure.log").read_text(encoding="utf8", errors="replace").splitlines()
     receipt = {
         "source": commit,
         "source_zip_sha256": digest(code),
@@ -251,6 +253,13 @@ def make(out, ref, generator, parallel):
         "python": sys.version.split()[0],
         "cmake": text(["cmake", "--version"], source).splitlines()[0],
         "generator": generator,
+        "toolchain": [
+            line
+            for line in configure
+            if line.startswith(("-- The CXX compiler identification is ", "-- Selecting Windows SDK version "))
+        ],
+        "git": text(["git", "--version"], ROOT),
+        "zlib": zlib.ZLIB_RUNTIME_VERSION,
     }
     write(out / "receipt.json", json.dumps(receipt, sort_keys=True, indent=2) + "\n")
     print(packed, receipt["zip_bytes"], receipt["zip_sha256"])
