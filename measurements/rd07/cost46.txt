@@ -1,0 +1,53 @@
+post 1 epochs (0,) {'samples': 5632, 'modes': 35200, 'impacts': 5275, 'predicted': 34843, 'positive': 5252, 'iterations': 15747, 'open': 3072, 'capture': 13824, 'ongoing': 21019, 'blow': 2203, 'oneGroup': 795, 'recheck': 17, 'blowPredicted': 4443, 'blowCapture': 896}
+post 1 epochs (1,) {'samples': 670208, 'modes': 4188800, 'impacts': 627844, 'predicted': 4146436, 'positive': 625226, 'iterations': 1874826, 'open': 365568, 'capture': 1645056, 'ongoing': 2501380, 'blow': 262276, 'oneGroup': 94724, 'recheck': 2023, 'blowPredicted': 528836, 'blowCapture': 106624}
+post 1 epochs (0, 1) {'samples': 675840, 'modes': 4224000, 'impacts': 633119, 'predicted': 4181279, 'positive': 630478, 'iterations': 1890573, 'open': 368640, 'capture': 1658880, 'ongoing': 2522399, 'blow': 264479, 'oneGroup': 95519, 'recheck': 2040, 'blowPredicted': 533279, 'blowCapture': 107520}
+post 2 epochs (0,) {'samples': 5632, 'modes': 35200, 'impacts': 4083, 'predicted': 33246, 'positive': 3929, 'iterations': 11768, 'open': 3072, 'capture': 13824, 'ongoing': 19422, 'blow': 1011, 'oneGroup': 5, 'recheck': 18, 'blowPredicted': 2846, 'blowCapture': 896}
+post 2 epochs (1,) {'samples': 670208, 'modes': 4188800, 'impacts': 485758, 'predicted': 3956036, 'positive': 467434, 'iterations': 1399742, 'open': 365568, 'capture': 1645056, 'ongoing': 2310980, 'blow': 120190, 'oneGroup': 595, 'recheck': 2142, 'blowPredicted': 338436, 'blowCapture': 106624}
+post 2 epochs (0, 1) {'samples': 675840, 'modes': 4224000, 'impacts': 489841, 'predicted': 3989282, 'positive': 471363, 'iterations': 1411510, 'open': 368640, 'capture': 1658880, 'ongoing': 2330402, 'blow': 121201, 'oneGroup': 600, 'recheck': 2160, 'blowPredicted': 341282, 'blowCapture': 107520}
+strings all render static 16358 helper 0
+1 2 fn 907 loop [19, 56, 64] vaddps [4, 10, 10] imulq [1, 1, 1] stack [0, 2, 2]
+2 2 fn 956 loop [25, 74, 82] vaddps [6, 14, 14] imulq [1, 1, 1] stack [0, 4, 4]
+3 2 fn 1043 loop [31, 93, 106] vaddps [8, 18, 20] imulq [1, 1, 1] stack [0, 8, 8]
+3 1 fn 1078 loop [31, 102, 115] vaddps [8, 18, 20] imulq [1, 1, 1] stack [0, 9, 9]
+weighted loop instructions [477228827, 451693226]
+update setup {(1, 2): 12, (2, 2): 13, (3, 2): 17, (3, 1): 22} weighted [11409578, 8257462]
+Direct all render static 16372 helper 0
+1 2 fn 908 loop [19, 56, 64] vaddps [4, 10, 10] imulq [1, 1, 1] stack [0, 2, 2]
+2 2 fn 956 loop [25, 74, 82] vaddps [6, 14, 14] imulq [1, 1, 1] stack [0, 4, 4]
+3 2 fn 1043 loop [31, 93, 106] vaddps [8, 18, 20] imulq [1, 1, 1] stack [0, 8, 8]
+3 1 fn 1078 loop [31, 102, 115] vaddps [8, 18, 20] imulq [1, 1, 1] stack [0, 9, 9]
+weighted loop instructions [477228827, 451693226]
+Plain all render static 21967 helper 0
+1 2 fn 855 loop [19, 53, 61] vaddps [4, 10, 10] imulq [1, 1, 1] stack [0, 0, 0]
+2 2 fn 908 loop [25, 70, 78] vaddps [6, 14, 14] imulq [1, 1, 1] stack [0, 2, 2]
+3 2 fn 1003 loop [31, 89, 102] vaddps [8, 18, 20] imulq [1, 1, 1] stack [0, 7, 7]
+3 1 fn 1029 loop [31, 98, 111] vaddps [8, 18, 20] imulq [1, 1, 1] stack [0, 8, 8]
+weighted loop instructions [461240991, 436473378]
+Both all render static 21979 helper 0
+1 2 fn 855 loop [19, 53, 61] vaddps [4, 10, 10] imulq [1, 1, 1] stack [0, 0, 0]
+2 2 fn 908 loop [25, 70, 78] vaddps [6, 14, 14] imulq [1, 1, 1] stack [0, 2, 2]
+3 2 fn 1003 loop [31, 89, 102] vaddps [8, 18, 20] imulq [1, 1, 1] stack [0, 7, 7]
+3 1 fn 1029 loop [31, 98, 111] vaddps [8, 18, 20] imulq [1, 1, 1] stack [0, 8, 8]
+weighted loop instructions [461240991, 436473378]
+Cursor all render static 16437 helper 0
+1 2 fn 912 loop [19, 57, 66] vaddps [4, 10, 10] imulq [0, 0, 0] stack [0, 2, 2]
+2 2 fn 961 loop [25, 75, 84] vaddps [6, 14, 14] imulq [0, 0, 0] stack [0, 4, 4]
+3 2 fn 1045 loop [31, 94, 108] vaddps [8, 18, 20] imulq [0, 0, 0] stack [0, 8, 8]
+3 1 fn 1080 loop [31, 103, 117] vaddps [8, 18, 20] imulq [0, 0, 0] stack [0, 10, 10]
+weighted loop instructions [483068986, 457341388]
+Lean all render static 22064 helper 0
+1 2 fn 858 loop [19, 54, 63] vaddps [4, 10, 10] imulq [0, 0, 0] stack [0, 0, 0]
+2 2 fn 912 loop [25, 71, 80] vaddps [6, 14, 14] imulq [0, 0, 0] stack [0, 2, 2]
+3 2 fn 1003 loop [31, 90, 104] vaddps [8, 18, 20] imulq [0, 0, 0] stack [0, 7, 7]
+3 1 fn 1031 loop [31, 99, 113] vaddps [8, 18, 20] imulq [0, 0, 0] stack [0, 8, 8]
+weighted loop instructions [467081150, 442121540]
+Split all render static 16101 helper 72
+1 2 fn 865 loop [19, 53, 61] vaddps [4, 10, 10] imulq [1, 1, 1] stack [0, 0, 0]
+2 2 fn 914 loop [25, 70, 78] vaddps [6, 14, 14] imulq [1, 1, 1] stack [0, 2, 2]
+3 2 fn 1010 loop [31, 89, 102] vaddps [8, 18, 20] imulq [1, 1, 1] stack [0, 7, 7]
+3 1 fn 1035 loop [31, 98, 111] vaddps [8, 18, 20] imulq [1, 1, 1] stack [0, 8, 8]
+weighted loop instructions [461240991, 436473378]
+update setup {(1, 2): 15, (2, 2): 16, (3, 2): 19, (3, 1): 24} weighted [12829416, 9390744]
+post1 loops and update setup 488638405 -> 474070407 (-2.98%)
+post2 loops and update setup 459950688 -> 445864122 (-3.06%)
+trace {'contacts': 279279, 'tracked': 111092, 'groups': 1093555, 'unloaded': 64793, 'fallback': 83638}
