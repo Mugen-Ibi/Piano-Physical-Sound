@@ -26,7 +26,13 @@ $commit = git rev-parse HEAD
 
 ## 展開後の確認
 
-ZIP と同じフォルダーで `Get-FileHash -Algorithm SHA256` により ZIP のハッシュを確認し、既存の展開先に重ねず展開する。以下を展開した `Atelier` で実行。出力先には新しい名前を使う。
+作成したローカルキットの展開試験には次を使う。信頼できる手元のビルドに限る。ZIP の収録物を検証後に、新規ディレクトリに展開したプログラムを実行する。全曲の MIDI と譜面、今回の聴取に使った原音との一致、Echo の再書出しを確認する。異なる実装で出力バイトが違う場合はエラーとして止め、別途差異を調べる。
+
+~~~powershell
+& $py -B -X utf8 tools/check_kit.py artifacts/kit-a "artifacts/試奏 A" --device
+~~~
+
+音声機器が利用できない場合は `--device` を省略し、GUI の実行・再生を未確認として扱う。手動で行う場合は ZIP と同じフォルダーで `Get-FileHash -Algorithm SHA256` により ZIP のハッシュを確認し、既存の展開先に重ねず展開する。以下を展開した `Atelier` で実行。出力先には新しい名前を使う。
 
 ~~~powershell
 .\atelier.exe --version
