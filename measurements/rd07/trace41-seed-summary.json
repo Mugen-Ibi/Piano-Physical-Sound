@@ -1,0 +1,3688 @@
+{
+ "base": "4d40f77a7e9ccf2c47275b17535cae5ad83c33f937eb9dd922eca56a85f0d024",
+ "changes": {
+  "avx2": {
+   "baseSide-48": [
+    0.00021412702335510403,
+    0.00021412697969935834,
+    -3
+   ],
+   "c0-34": [
+    0.6590871810913086,
+    0.6590872406959534,
+    1
+   ],
+   "c1-32": [
+    0.7013818621635437,
+    0.7013818025588989,
+    -1
+   ],
+   "c1-33": [
+    0.6806247234344482,
+    0.680624783039093,
+    1
+   ],
+   "c2-54": [
+    0.05590266361832619,
+    0.055902667343616486,
+    1
+   ],
+   "c2-61": [
+    -0.2165149301290512,
+    -0.2165149450302124,
+    1
+   ],
+   "hc-20": [
+    0.8903520107269287,
+    0.8903519511222839,
+    -1
+   ],
+   "hc-32": [
+    0.701296865940094,
+    0.7012968063354492,
+    -1
+   ],
+   "hs-28": [
+    0.6303035616874695,
+    0.6303036212921143,
+    1
+   ],
+   "s1-22": [
+    0.4996553957462311,
+    0.4996553659439087,
+    -1
+   ],
+   "s1-66": [
+    0.9093172550201416,
+    0.9093171954154968,
+    -1
+   ],
+   "s2-15": [
+    0.3422085642814636,
+    0.342208594083786,
+    1
+   ]
+  },
+  "sse2": {
+   "baseSide-48": [
+    0.00021412702335510403,
+    0.00021412697969935834,
+    -3
+   ],
+   "c0-34": [
+    0.6590871810913086,
+    0.6590872406959534,
+    1
+   ],
+   "c1-32": [
+    0.7013818621635437,
+    0.7013818025588989,
+    -1
+   ],
+   "c1-33": [
+    0.6806247234344482,
+    0.680624783039093,
+    1
+   ],
+   "c2-54": [
+    0.05590266361832619,
+    0.055902667343616486,
+    1
+   ],
+   "c2-61": [
+    -0.2165149301290512,
+    -0.2165149450302124,
+    1
+   ],
+   "hc-20": [
+    0.8903520107269287,
+    0.8903519511222839,
+    -1
+   ],
+   "hc-32": [
+    0.701296865940094,
+    0.7012968063354492,
+    -1
+   ],
+   "hs-28": [
+    0.6303035616874695,
+    0.6303036212921143,
+    1
+   ],
+   "s1-22": [
+    0.4996553957462311,
+    0.4996553659439087,
+    -1
+   ],
+   "s1-66": [
+    0.9093172550201416,
+    0.9093171954154968,
+    -1
+   ],
+   "s2-15": [
+    0.3422085642814636,
+    0.342208594083786,
+    1
+   ]
+  }
+ },
+ "code": "ecf0f2fbd0cb1a6d065d384a8717a7204562695a89ae8f1afe4cf9bede9e61b1",
+ "evidence": {
+  "linux": {
+   "base": "5564a3daa4e36ca5ba0c5a28028b1a9ccc9b1fef592399676bdf3a2f5f1fb415",
+   "cross": "36d0040f69eaee4485311c5da55d360a7c4b25ae345b69c68df6844c09e5c1d2",
+   "output": "d0dd8ce592b20955251c764aecce59ec064c61b754a79e9e91b4d9c14dd0980f",
+   "rotation": "7d13f1cb9eec55f8480a9563d6441785d825343d7d34a9daeed601850973aee3",
+   "self": "a2d3412a8314000202a17def7472e8d0be1cb0ae912949eefca05b311f30b316"
+  },
+  "win": {
+   "base": "ce91f4835356b6e3682ab4f1924d2e35eff908ae983ec6079213b03524bbf94f",
+   "cross": "591b183f88028cb4c1f544a6231c0250e2f06f1e3cf94ecc057b9075f7d557ee",
+   "output": "2f33fdb07c7ac49f3430f8e7a90f0d5a0bda45b1af7803799bb109724de90399",
+   "rotation": "c8dd1412289e6dc702fa6a75eb777f045739caf7772517b3cf338c51e7b80541",
+   "self": "26475037a35d4feb51cbe55cd35b3afe23e0b498731aa518614f563a59e4e3a0"
+  }
+ },
+ "runs": {
+  "linux": {
+   "cross": {
+    "avx2": {
+     "linux": {
+      "active_different": 87,
+      "active_first": 28483,
+      "fields": {
+       "F": {
+        "at": 29047,
+        "first": 173,
+        "maximum": 181.55813598632812,
+        "squared": 2958418.335019225
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 29543,
+        "first": 213,
+        "maximum": 0.004641910782083869,
+        "squared": 0.00936652857014273
+       },
+       "drive": {
+        "at": 31746,
+        "first": 2,
+        "maximum": 1.9145304076373577,
+        "squared": 740.7688031176401
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 29542,
+        "first": 173,
+        "maximum": 0.004641910782083869,
+        "squared": 0.0096261357998222
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 31472,
+        "first": 3,
+        "maximum": 0.37591018807142973,
+        "squared": 71.42359190457958
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 31205,
+        "first": 4,
+        "maximum": 1.4133416414260864,
+        "squared": 531.6722343674668
+       },
+       "vh": {
+        "at": 29879,
+        "first": 369,
+        "maximum": 3.6717556715011597,
+        "squared": 7391.029201364554
+       },
+       "xh": {
+        "at": 29040,
+        "first": 257,
+        "maximum": 0.004883603076450527,
+        "squared": 0.012082858961642375
+       }
+      },
+      "first_input_bits": 173,
+      "first_over_N": {
+       "0": 173,
+       "0.001": 17987,
+       "0.1": 23125,
+       "1": 23636,
+       "10": 26000
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -20.412583756671005,
+       "first": 103,
+       "frame": 31770,
+       "maximum": 0.7877023965120316,
+       "reference": 60750.5727563024,
+       "squared": 552.4487575005451
+      },
+      "positive_different": 1620,
+      "positive_first": 23680,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     },
+     "win": {
+      "active_different": 59,
+      "active_first": 28483,
+      "fields": {
+       "F": {
+        "at": 31869,
+        "first": 2668,
+        "maximum": 217.89005851745605,
+        "squared": 2224835.394434251
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 32349,
+        "first": 2717,
+        "maximum": 0.0046278166701085865,
+        "squared": 0.006808721310193972
+       },
+       "drive": {
+        "at": 32260,
+        "first": 2669,
+        "maximum": 1.4075183048844337,
+        "squared": 781.5765718700619
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 32350,
+        "first": 2702,
+        "maximum": 0.004784119315445423,
+        "squared": 0.006982872092042906
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 31758,
+        "first": 2671,
+        "maximum": 0.40104837715625763,
+        "squared": 67.02689761348356
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 31261,
+        "first": 2677,
+        "maximum": 1.107269048690796,
+        "squared": 554.6257880292147
+       },
+       "vh": {
+        "at": 31661,
+        "first": 2877,
+        "maximum": 4.180813431739807,
+        "squared": 4817.278486188823
+       },
+       "xh": {
+        "at": 31596,
+        "first": 2986,
+        "maximum": 0.00481144359218888,
+        "squared": 0.009488253869067036
+       }
+      },
+      "first_input_bits": 2702,
+      "first_over_N": {
+       "0": 2668,
+       "0.001": 18497,
+       "0.1": 23636,
+       "1": 24924,
+       "10": 27488
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -19.030311535539198,
+       "first": 3,
+       "frame": 33551,
+       "maximum": 0.9502555131912231,
+       "reference": 60827.32190129899,
+       "squared": 760.4445334472668
+      },
+      "positive_different": 1223,
+      "positive_first": 24012,
+      "same_input_diff_force": {
+       "at": 2668,
+       "first": 2668,
+       "maximum": 1.4901161193847656e-08,
+       "squared": 2.220446049250313e-16
+      }
+     }
+    },
+    "sse2": {
+     "linux": {
+      "active_different": 87,
+      "active_first": 28483,
+      "fields": {
+       "F": {
+        "at": 29047,
+        "first": 173,
+        "maximum": 181.55813598632812,
+        "squared": 2958418.335019225
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 29543,
+        "first": 213,
+        "maximum": 0.004641910782083869,
+        "squared": 0.00936652857014273
+       },
+       "drive": {
+        "at": 31746,
+        "first": 2,
+        "maximum": 1.9145307466387749,
+        "squared": 740.7687859110353
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 29542,
+        "first": 173,
+        "maximum": 0.004641910782083869,
+        "squared": 0.0096261357998222
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 31472,
+        "first": 9,
+        "maximum": 0.3759101564064622,
+        "squared": 71.42359191709785
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 31205,
+        "first": 4,
+        "maximum": 1.4133416414260864,
+        "squared": 531.6722216832851
+       },
+       "vh": {
+        "at": 29879,
+        "first": 369,
+        "maximum": 3.6717556715011597,
+        "squared": 7391.029201364554
+       },
+       "xh": {
+        "at": 29040,
+        "first": 257,
+        "maximum": 0.004883603076450527,
+        "squared": 0.012082858961642375
+       }
+      },
+      "first_input_bits": 173,
+      "first_over_N": {
+       "0": 173,
+       "0.001": 17987,
+       "0.1": 23125,
+       "1": 23636,
+       "10": 26000
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -20.41258375920201,
+       "first": 128,
+       "frame": 31770,
+       "maximum": 0.787703201174736,
+       "reference": 60750.559881446585,
+       "squared": 552.4486400982399
+      },
+      "positive_different": 1620,
+      "positive_first": 23680,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     },
+     "win": {
+      "active_different": 59,
+      "active_first": 28483,
+      "fields": {
+       "F": {
+        "at": 31869,
+        "first": 2668,
+        "maximum": 217.89005851745605,
+        "squared": 2224835.394434251
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 32349,
+        "first": 2717,
+        "maximum": 0.0046278166701085865,
+        "squared": 0.006808721310193972
+       },
+       "drive": {
+        "at": 32260,
+        "first": 2670,
+        "maximum": 1.4075184911489487,
+        "squared": 781.576399634233
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 32350,
+        "first": 2702,
+        "maximum": 0.004784119315445423,
+        "squared": 0.006982872092042906
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 31758,
+        "first": 2671,
+        "maximum": 0.4010484144091606,
+        "squared": 67.02689726652338
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 31261,
+        "first": 2676,
+        "maximum": 1.1072689592838287,
+        "squared": 554.6256259720719
+       },
+       "vh": {
+        "at": 31661,
+        "first": 2877,
+        "maximum": 4.180813431739807,
+        "squared": 4817.278486188823
+       },
+       "xh": {
+        "at": 31596,
+        "first": 2986,
+        "maximum": 0.00481144359218888,
+        "squared": 0.009488253869067036
+       }
+      },
+      "first_input_bits": 2702,
+      "first_over_N": {
+       "0": 2668,
+       "0.001": 18497,
+       "0.1": 23636,
+       "1": 24924,
+       "10": 27488
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -19.030306458973453,
+       "first": 10,
+       "frame": 33551,
+       "maximum": 0.9502520561218262,
+       "reference": 60827.32817649128,
+       "squared": 760.445500799104
+      },
+      "positive_different": 1223,
+      "positive_first": 24012,
+      "same_input_diff_force": {
+       "at": 2668,
+       "first": 2668,
+       "maximum": 1.4901161193847656e-08,
+       "squared": 2.220446049250313e-16
+      }
+     }
+    }
+   },
+   "output": {
+    "avx2": {
+     "linux": {
+      "active_different": 0,
+      "active_first": null,
+      "fields": {
+       "F": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "drive": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 23558,
+        "first": 377,
+        "maximum": 1.4901161193847656e-08,
+        "squared": 1.0597646366825074e-15
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "vh": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "xh": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       }
+      },
+      "first_input_bits": null,
+      "first_over_N": {
+       "0": null,
+       "0.001": null,
+       "0.1": null,
+       "1": null,
+       "10": null
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -139.57685366360582,
+       "first": 14054,
+       "frame": 31398,
+       "maximum": 1.0132789611816406e-06,
+       "reference": 60711.62864238632,
+       "squared": 6.692471293262093e-10
+      },
+      "positive_different": 0,
+      "positive_first": null,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     },
+     "win": {
+      "active_different": 48,
+      "active_first": 28505,
+      "fields": {
+       "F": {
+        "at": 31869,
+        "first": 173,
+        "maximum": 214.1106414794922,
+        "squared": 2375053.882166313
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 29602,
+        "first": 213,
+        "maximum": 0.004037770442664623,
+        "squared": 0.006997022522739083
+       },
+       "drive": {
+        "at": 31751,
+        "first": 2,
+        "maximum": 1.7188809514045715,
+        "squared": 900.450265822014
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 29601,
+        "first": 173,
+        "maximum": 0.00406045321142301,
+        "squared": 0.007175818785280773
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 33002,
+        "first": 3,
+        "maximum": 0.4056558310985565,
+        "squared": 75.41145920308614
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 32738,
+        "first": 4,
+        "maximum": 1.332665115594864,
+        "squared": 604.0516069941945
+       },
+       "vh": {
+        "at": 31926,
+        "first": 369,
+        "maximum": 3.2405261397361755,
+        "squared": 5207.869480323264
+       },
+       "xh": {
+        "at": 29040,
+        "first": 257,
+        "maximum": 0.004277067957445979,
+        "squared": 0.008163313146478002
+       }
+      },
+      "first_input_bits": 173,
+      "first_over_N": {
+       "0": 173,
+       "0.001": 18497,
+       "0.1": 23636,
+       "1": 24924,
+       "10": 27749
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -19.333820211272073,
+       "first": 3,
+       "frame": 33552,
+       "maximum": 0.988958865404129,
+       "reference": 60788.37778738291,
+       "squared": 708.6609999958278
+      },
+      "positive_different": 1109,
+      "positive_first": 23680,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     }
+    },
+    "sse2": {
+     "linux": {
+      "active_different": 0,
+      "active_first": null,
+      "fields": {
+       "F": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "drive": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 32288,
+        "first": 3375,
+        "maximum": 1.4901161193847656e-08,
+        "squared": 4.87650737898812e-16
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "vh": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "xh": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       }
+      },
+      "first_input_bits": null,
+      "first_over_N": {
+       "0": null,
+       "0.001": null,
+       "0.1": null,
+       "1": null,
+       "10": null
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -139.71370817845357,
+       "first": 15061,
+       "frame": 28965,
+       "maximum": 6.705522537231445e-07,
+       "reference": 60711.60114215664,
+       "squared": 6.484863944187187e-10
+      },
+      "positive_different": 0,
+      "positive_first": null,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     },
+     "win": {
+      "active_different": 48,
+      "active_first": 28505,
+      "fields": {
+       "F": {
+        "at": 31869,
+        "first": 173,
+        "maximum": 214.1106414794922,
+        "squared": 2375053.882166313
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 29602,
+        "first": 213,
+        "maximum": 0.004037770442664623,
+        "squared": 0.006997022522739083
+       },
+       "drive": {
+        "at": 31751,
+        "first": 2,
+        "maximum": 1.7188811302185059,
+        "squared": 900.450228646403
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 29601,
+        "first": 173,
+        "maximum": 0.00406045321142301,
+        "squared": 0.007175818785280773
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 33002,
+        "first": 9,
+        "maximum": 0.40565580129623413,
+        "squared": 75.41145915723028
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 32738,
+        "first": 4,
+        "maximum": 1.3326650261878967,
+        "squared": 604.0515646646836
+       },
+       "vh": {
+        "at": 31926,
+        "first": 369,
+        "maximum": 3.2405261397361755,
+        "squared": 5207.869480323264
+       },
+       "xh": {
+        "at": 29040,
+        "first": 257,
+        "maximum": 0.004277067957445979,
+        "squared": 0.008163313146478002
+       }
+      },
+      "first_input_bits": 173,
+      "first_over_N": {
+       "0": 173,
+       "0.001": 18497,
+       "0.1": 23636,
+       "1": 24924,
+       "10": 27749
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -19.33380945614036,
+       "first": 10,
+       "frame": 33552,
+       "maximum": 0.988955557346344,
+       "reference": 60788.36943720133,
+       "squared": 708.6626576237459
+      },
+      "positive_different": 1109,
+      "positive_first": 23680,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     }
+    }
+   },
+   "rotation": {
+    "avx2": {
+     "linux": {
+      "active_different": 87,
+      "active_first": 28483,
+      "fields": {
+       "F": {
+        "at": 29047,
+        "first": 173,
+        "maximum": 181.55813598632812,
+        "squared": 2958418.335019225
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 29543,
+        "first": 213,
+        "maximum": 0.004641910782083869,
+        "squared": 0.00936652857014273
+       },
+       "drive": {
+        "at": 31746,
+        "first": 2,
+        "maximum": 1.9145304076373577,
+        "squared": 740.7688031176401
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 29542,
+        "first": 173,
+        "maximum": 0.004641910782083869,
+        "squared": 0.0096261357998222
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 31472,
+        "first": 3,
+        "maximum": 0.37591018807142973,
+        "squared": 71.42359191024163
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 31205,
+        "first": 4,
+        "maximum": 1.4133416414260864,
+        "squared": 531.6722343674668
+       },
+       "vh": {
+        "at": 29879,
+        "first": 369,
+        "maximum": 3.6717556715011597,
+        "squared": 7391.029201364554
+       },
+       "xh": {
+        "at": 29040,
+        "first": 257,
+        "maximum": 0.004883603076450527,
+        "squared": 0.012082858961642375
+       }
+      },
+      "first_input_bits": 173,
+      "first_over_N": {
+       "0": 173,
+       "0.001": 17987,
+       "0.1": 23125,
+       "1": 23636,
+       "10": 26000
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -20.412583866246262,
+       "first": 103,
+       "frame": 31770,
+       "maximum": 0.7877022325992584,
+       "reference": 60750.57280136403,
+       "squared": 552.4487439716904
+      },
+      "positive_different": 1620,
+      "positive_first": 23680,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     },
+     "win": {
+      "active_different": 59,
+      "active_first": 28483,
+      "fields": {
+       "F": {
+        "at": 31869,
+        "first": 2668,
+        "maximum": 217.89005851745605,
+        "squared": 2224835.394434251
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 32349,
+        "first": 2717,
+        "maximum": 0.0046278166701085865,
+        "squared": 0.006808721310193972
+       },
+       "drive": {
+        "at": 32260,
+        "first": 2669,
+        "maximum": 1.4075183048844337,
+        "squared": 781.5765718700619
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 32350,
+        "first": 2702,
+        "maximum": 0.004784119315445423,
+        "squared": 0.006982872092042906
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 31758,
+        "first": 2367,
+        "maximum": 0.40104837715625763,
+        "squared": 67.02689762190762
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 31261,
+        "first": 2677,
+        "maximum": 1.107269048690796,
+        "squared": 554.6257880292147
+       },
+       "vh": {
+        "at": 31661,
+        "first": 2877,
+        "maximum": 4.180813431739807,
+        "squared": 4817.278486188823
+       },
+       "xh": {
+        "at": 31596,
+        "first": 2986,
+        "maximum": 0.00481144359218888,
+        "squared": 0.009488253869067036
+       }
+      },
+      "first_input_bits": 2702,
+      "first_over_N": {
+       "0": 2668,
+       "0.001": 18497,
+       "0.1": 23636,
+       "1": 24924,
+       "10": 27488
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -19.030311387437465,
+       "first": 3,
+       "frame": 33551,
+       "maximum": 0.9502558708190918,
+       "reference": 60827.321946360615,
+       "squared": 760.4445599430535
+      },
+      "positive_different": 1223,
+      "positive_first": 24012,
+      "same_input_diff_force": {
+       "at": 2668,
+       "first": 2668,
+       "maximum": 1.4901161193847656e-08,
+       "squared": 2.220446049250313e-16
+      }
+     }
+    },
+    "sse2": {
+     "linux": {
+      "active_different": 87,
+      "active_first": 28483,
+      "fields": {
+       "F": {
+        "at": 29047,
+        "first": 173,
+        "maximum": 181.55813598632812,
+        "squared": 2958418.335019225
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 29543,
+        "first": 213,
+        "maximum": 0.004641910782083869,
+        "squared": 0.00936652857014273
+       },
+       "drive": {
+        "at": 31746,
+        "first": 2,
+        "maximum": 1.9145307466387749,
+        "squared": 740.7687859110353
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 29542,
+        "first": 173,
+        "maximum": 0.004641910782083869,
+        "squared": 0.0096261357998222
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 31472,
+        "first": 9,
+        "maximum": 0.3759101564064622,
+        "squared": 71.42359192432527
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 31205,
+        "first": 4,
+        "maximum": 1.4133416414260864,
+        "squared": 531.6722216832851
+       },
+       "vh": {
+        "at": 29879,
+        "first": 369,
+        "maximum": 3.6717556715011597,
+        "squared": 7391.029201364554
+       },
+       "xh": {
+        "at": 29040,
+        "first": 257,
+        "maximum": 0.004883603076450527,
+        "squared": 0.012082858961642375
+       }
+      },
+      "first_input_bits": 173,
+      "first_over_N": {
+       "0": 173,
+       "0.001": 17987,
+       "0.1": 23125,
+       "1": 23636,
+       "10": 26000
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -20.412583786055606,
+       "first": 128,
+       "frame": 31770,
+       "maximum": 0.7877032905817032,
+       "reference": 60750.559858327855,
+       "squared": 552.4486364720664
+      },
+      "positive_different": 1620,
+      "positive_first": 23680,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     },
+     "win": {
+      "active_different": 59,
+      "active_first": 28483,
+      "fields": {
+       "F": {
+        "at": 31869,
+        "first": 2668,
+        "maximum": 217.89005851745605,
+        "squared": 2224835.394434251
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 32349,
+        "first": 2717,
+        "maximum": 0.0046278166701085865,
+        "squared": 0.006808721310193972
+       },
+       "drive": {
+        "at": 32260,
+        "first": 2670,
+        "maximum": 1.4075184911489487,
+        "squared": 781.576399634233
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 32350,
+        "first": 2702,
+        "maximum": 0.004784119315445423,
+        "squared": 0.006982872092042906
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 31758,
+        "first": 2671,
+        "maximum": 0.4010484144091606,
+        "squared": 67.0268972745291
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 31261,
+        "first": 2676,
+        "maximum": 1.1072689592838287,
+        "squared": 554.6256259720719
+       },
+       "vh": {
+        "at": 31661,
+        "first": 2877,
+        "maximum": 4.180813431739807,
+        "squared": 4817.278486188823
+       },
+       "xh": {
+        "at": 31596,
+        "first": 2986,
+        "maximum": 0.00481144359218888,
+        "squared": 0.009488253869067036
+       }
+      },
+      "first_input_bits": 2702,
+      "first_over_N": {
+       "0": 2668,
+       "0.001": 18497,
+       "0.1": 23636,
+       "1": 24924,
+       "10": 27488
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -19.03030650211041,
+       "first": 10,
+       "frame": 33551,
+       "maximum": 0.9502522349357605,
+       "reference": 60827.32815337255,
+       "squared": 760.4454929568407
+      },
+      "positive_different": 1223,
+      "positive_first": 24012,
+      "same_input_diff_force": {
+       "at": 2668,
+       "first": 2668,
+       "maximum": 1.4901161193847656e-08,
+       "squared": 2.220446049250313e-16
+      }
+     }
+    }
+   },
+   "self": {
+    "avx2": {
+     "linux": {
+      "active_different": 0,
+      "active_first": null,
+      "fields": {
+       "F": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "drive": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "vh": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "xh": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       }
+      },
+      "first_input_bits": null,
+      "first_over_N": {
+       "0": null,
+       "0.001": null,
+       "0.1": null,
+       "1": null,
+       "10": null
+      },
+      "midi": 53,
+      "pcm": {
+       "db": null,
+       "first": null,
+       "frame": 0,
+       "maximum": 0.0,
+       "reference": 60711.62870703518,
+       "squared": 0.0
+      },
+      "positive_different": 0,
+      "positive_first": null,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     },
+     "win": {
+      "active_different": 48,
+      "active_first": 28505,
+      "fields": {
+       "F": {
+        "at": 31869,
+        "first": 173,
+        "maximum": 214.1106414794922,
+        "squared": 2375053.882166313
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 29602,
+        "first": 213,
+        "maximum": 0.004037770442664623,
+        "squared": 0.006997022522739083
+       },
+       "drive": {
+        "at": 31751,
+        "first": 2,
+        "maximum": 1.7188809514045715,
+        "squared": 900.450265822014
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 29601,
+        "first": 173,
+        "maximum": 0.00406045321142301,
+        "squared": 0.007175818785280773
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 33002,
+        "first": 3,
+        "maximum": 0.4056558310985565,
+        "squared": 75.41145919819732
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 32738,
+        "first": 4,
+        "maximum": 1.332665115594864,
+        "squared": 604.0516069941945
+       },
+       "vh": {
+        "at": 31926,
+        "first": 369,
+        "maximum": 3.2405261397361755,
+        "squared": 5207.869480323264
+       },
+       "xh": {
+        "at": 29040,
+        "first": 257,
+        "maximum": 0.004277067957445979,
+        "squared": 0.008163313146478002
+       }
+      },
+      "first_input_bits": 173,
+      "first_over_N": {
+       "0": 173,
+       "0.001": 18497,
+       "0.1": 23636,
+       "1": 24924,
+       "10": 27749
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -19.333820342876564,
+       "first": 3,
+       "frame": 33552,
+       "maximum": 0.988958865404129,
+       "reference": 60788.37785203176,
+       "squared": 708.6609792749016
+      },
+      "positive_different": 1109,
+      "positive_first": 23680,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     }
+    },
+    "sse2": {
+     "linux": {
+      "active_different": 0,
+      "active_first": null,
+      "fields": {
+       "F": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "drive": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "vh": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "xh": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       }
+      },
+      "first_input_bits": null,
+      "first_over_N": {
+       "0": null,
+       "0.001": null,
+       "0.1": null,
+       "1": null,
+       "10": null
+      },
+      "midi": 53,
+      "pcm": {
+       "db": null,
+       "first": null,
+       "frame": 0,
+       "maximum": 0.0,
+       "reference": 60711.60116943902,
+       "squared": 0.0
+      },
+      "positive_different": 0,
+      "positive_first": null,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     },
+     "win": {
+      "active_different": 48,
+      "active_first": 28505,
+      "fields": {
+       "F": {
+        "at": 31869,
+        "first": 173,
+        "maximum": 214.1106414794922,
+        "squared": 2375053.882166313
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 29602,
+        "first": 213,
+        "maximum": 0.004037770442664623,
+        "squared": 0.006997022522739083
+       },
+       "drive": {
+        "at": 31751,
+        "first": 2,
+        "maximum": 1.7188811302185059,
+        "squared": 900.450228646403
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 29601,
+        "first": 173,
+        "maximum": 0.00406045321142301,
+        "squared": 0.007175818785280773
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 33002,
+        "first": 9,
+        "maximum": 0.40565580129623413,
+        "squared": 75.41145915911308
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 32738,
+        "first": 4,
+        "maximum": 1.3326650261878967,
+        "squared": 604.0515646646836
+       },
+       "vh": {
+        "at": 31926,
+        "first": 369,
+        "maximum": 3.2405261397361755,
+        "squared": 5207.869480323264
+       },
+       "xh": {
+        "at": 29040,
+        "first": 257,
+        "maximum": 0.004277067957445979,
+        "squared": 0.008163313146478002
+       }
+      },
+      "first_input_bits": 173,
+      "first_over_N": {
+       "0": 173,
+       "0.001": 18497,
+       "0.1": 23636,
+       "1": 24924,
+       "10": 27749
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -19.33380942491754,
+       "first": 10,
+       "frame": 33552,
+       "maximum": 0.9889553785324097,
+       "reference": 60788.36946448371,
+       "squared": 708.662663036603
+      },
+      "positive_different": 1109,
+      "positive_first": 23680,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     }
+    }
+   }
+  },
+  "win": {
+   "cross": {
+    "avx2": {
+     "linux": {
+      "active_different": 2,
+      "active_first": 29040,
+      "fields": {
+       "F": {
+        "at": 32605,
+        "first": 500,
+        "maximum": 34.41487169265747,
+        "squared": 16658.177489081085
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 32643,
+        "first": 619,
+        "maximum": 0.00028962839860469103,
+        "squared": 7.591590975761146e-06
+       },
+       "drive": {
+        "at": 32753,
+        "first": 514,
+        "maximum": 0.26349135860800743,
+        "squared": 13.923950020967236
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 32643,
+        "first": 655,
+        "maximum": 0.0003016761038452387,
+        "squared": 8.02901085044554e-06
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 32757,
+        "first": 559,
+        "maximum": 0.057979173958301544,
+        "squared": 0.9853774397074666
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 34100,
+        "first": 516,
+        "maximum": 0.15366889722645283,
+        "squared": 5.8951230658539355
+       },
+       "vh": {
+        "at": 32188,
+        "first": 863,
+        "maximum": 0.2528665065765381,
+        "squared": 4.781173348252521
+       },
+       "xh": {
+        "at": 29554,
+        "first": 1285,
+        "maximum": 0.00011211773380637169,
+        "squared": 4.360211269207241e-06
+       }
+      },
+      "first_input_bits": 619,
+      "first_over_N": {
+       "0": 500,
+       "0.001": 23636,
+       "0.1": 26000,
+       "1": 28265,
+       "10": 31420
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -36.59795633488036,
+       "first": 3,
+       "frame": 34161,
+       "maximum": 0.12542200088500977,
+       "reference": 60709.008165381616,
+       "squared": 13.287935278999832
+      },
+      "positive_different": 47,
+      "positive_first": 24799,
+      "same_input_diff_force": {
+       "at": 500,
+       "first": 500,
+       "maximum": 4.656612873077393e-10,
+       "squared": 2.168404344971009e-19
+      }
+     },
+     "win": {
+      "active_different": 50,
+      "active_first": 28505,
+      "fields": {
+       "F": {
+        "at": 31869,
+        "first": 173,
+        "maximum": 213.4588737487793,
+        "squared": 2365885.7172446325
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 29602,
+        "first": 213,
+        "maximum": 0.004019969550427049,
+        "squared": 0.006918238711076928
+       },
+       "drive": {
+        "at": 31751,
+        "first": 2,
+        "maximum": 1.734453558921814,
+        "squared": 900.5178172632351
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 29602,
+        "first": 173,
+        "maximum": 0.004044516303110868,
+        "squared": 0.007095708403587576
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 33001,
+        "first": 3,
+        "maximum": 0.4102421700954437,
+        "squared": 72.76595999200967
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 32738,
+        "first": 4,
+        "maximum": 1.3710147142410278,
+        "squared": 603.8143165035214
+       },
+       "vh": {
+        "at": 31925,
+        "first": 369,
+        "maximum": 3.202264904975891,
+        "squared": 5172.289421588466
+       },
+       "xh": {
+        "at": 29039,
+        "first": 257,
+        "maximum": 0.004280954832211137,
+        "squared": 0.008103647085432587
+       }
+      },
+      "first_input_bits": 173,
+      "first_over_N": {
+       "0": 173,
+       "0.001": 17989,
+       "0.1": 23636,
+       "1": 24924,
+       "10": 27749
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -19.379171108446528,
+       "first": 173,
+       "frame": 33552,
+       "maximum": 1.0221138298511505,
+       "reference": 60785.75731037819,
+       "squared": 701.2691289744689
+      },
+      "positive_different": 1100,
+      "positive_first": 23680,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     }
+    },
+    "sse2": {
+     "linux": {
+      "active_different": 2,
+      "active_first": 29040,
+      "fields": {
+       "F": {
+        "at": 32605,
+        "first": 500,
+        "maximum": 34.41487169265747,
+        "squared": 16658.177489081085
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 32643,
+        "first": 619,
+        "maximum": 0.00028962839860469103,
+        "squared": 7.591590975761146e-06
+       },
+       "drive": {
+        "at": 32753,
+        "first": 510,
+        "maximum": 0.26349160075187683,
+        "squared": 13.923942743655923
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 32643,
+        "first": 655,
+        "maximum": 0.0003016761038452387,
+        "squared": 8.02901085044554e-06
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 32757,
+        "first": 542,
+        "maximum": 0.05797916650772095,
+        "squared": 0.9853774532208965
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 34100,
+        "first": 505,
+        "maximum": 0.1536689940840006,
+        "squared": 5.895114657890738
+       },
+       "vh": {
+        "at": 32188,
+        "first": 863,
+        "maximum": 0.2528665065765381,
+        "squared": 4.781173348252521
+       },
+       "xh": {
+        "at": 29554,
+        "first": 1285,
+        "maximum": 0.00011211773380637169,
+        "squared": 4.360211269207241e-06
+       }
+      },
+      "first_input_bits": 619,
+      "first_over_N": {
+       "0": 500,
+       "0.001": 23636,
+       "0.1": 26000,
+       "1": 28265,
+       "10": 31420
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -36.59795769051753,
+       "first": 10,
+       "frame": 34161,
+       "maximum": 0.12542080879211426,
+       "reference": 60708.99513627749,
+       "squared": 13.287928279413254
+      },
+      "positive_different": 47,
+      "positive_first": 24799,
+      "same_input_diff_force": {
+       "at": 500,
+       "first": 500,
+       "maximum": 4.656612873077393e-10,
+       "squared": 2.168404344971009e-19
+      }
+     },
+     "win": {
+      "active_different": 50,
+      "active_first": 28505,
+      "fields": {
+       "F": {
+        "at": 31869,
+        "first": 173,
+        "maximum": 213.4588737487793,
+        "squared": 2365885.7172446325
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 29602,
+        "first": 213,
+        "maximum": 0.004019969550427049,
+        "squared": 0.006918238711076928
+       },
+       "drive": {
+        "at": 31751,
+        "first": 2,
+        "maximum": 1.734453797340393,
+        "squared": 900.5178147721914
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 29602,
+        "first": 173,
+        "maximum": 0.004044516303110868,
+        "squared": 0.007095708403587576
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 33001,
+        "first": 9,
+        "maximum": 0.4102421700954437,
+        "squared": 72.7659596690697
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 32738,
+        "first": 4,
+        "maximum": 1.3710146844387054,
+        "squared": 603.8143135084904
+       },
+       "vh": {
+        "at": 31925,
+        "first": 369,
+        "maximum": 3.202264904975891,
+        "squared": 5172.289421588466
+       },
+       "xh": {
+        "at": 29039,
+        "first": 257,
+        "maximum": 0.004280954832211137,
+        "squared": 0.008103647085432587
+       }
+      },
+      "first_input_bits": 173,
+      "first_over_N": {
+       "0": 173,
+       "0.001": 17989,
+       "0.1": 23636,
+       "1": 24924,
+       "10": 27749
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -19.379155830324958,
+       "first": 162,
+       "frame": 33552,
+       "maximum": 1.0221103429794312,
+       "reference": 60785.763431322186,
+       "squared": 701.2716666017005
+      },
+      "positive_different": 1100,
+      "positive_first": 23680,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     }
+    }
+   },
+   "output": {
+    "avx2": {
+     "linux": {
+      "active_different": 48,
+      "active_first": 28505,
+      "fields": {
+       "F": {
+        "at": 31869,
+        "first": 173,
+        "maximum": 214.1106414794922,
+        "squared": 2375053.882166313
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 29602,
+        "first": 213,
+        "maximum": 0.004037770442664623,
+        "squared": 0.006997022522739083
+       },
+       "drive": {
+        "at": 31751,
+        "first": 2,
+        "maximum": 1.7188809514045715,
+        "squared": 900.450265822014
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 29601,
+        "first": 173,
+        "maximum": 0.00406045321142301,
+        "squared": 0.007175818785280773
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 33002,
+        "first": 3,
+        "maximum": 0.4056558310985565,
+        "squared": 75.41145920119334
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 32738,
+        "first": 4,
+        "maximum": 1.332665115594864,
+        "squared": 604.0516069941945
+       },
+       "vh": {
+        "at": 31926,
+        "first": 369,
+        "maximum": 3.2405261397361755,
+        "squared": 5207.869480323264
+       },
+       "xh": {
+        "at": 29040,
+        "first": 257,
+        "maximum": 0.004277067957445979,
+        "squared": 0.008163313146478002
+       }
+      },
+      "first_input_bits": 173,
+      "first_over_N": {
+       "0": 173,
+       "0.001": 18497,
+       "0.1": 23636,
+       "1": 24924,
+       "10": 27749
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -19.333820375419492,
+       "first": 3,
+       "frame": 33552,
+       "maximum": 0.9889585673809052,
+       "reference": 60788.37784385146,
+       "squared": 708.6609738693369
+      },
+      "positive_different": 1109,
+      "positive_first": 23680,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     },
+     "win": {
+      "active_different": 0,
+      "active_first": null,
+      "fields": {
+       "F": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "drive": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 29153,
+        "first": 2367,
+        "maximum": 7.450580596923828e-09,
+        "squared": 4.1455317097930516e-16
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "vh": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "xh": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       }
+      },
+      "first_input_bits": null,
+      "first_over_N": {
+       "0": null,
+       "0.001": null,
+       "0.1": null,
+       "1": null,
+       "10": null
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -139.555865397428,
+       "first": 9057,
+       "frame": 55383,
+       "maximum": 8.344650268554688e-07,
+       "reference": 60865.12698884803,
+       "squared": 6.741895128815656e-10
+      },
+      "positive_different": 0,
+      "positive_first": null,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     }
+    },
+    "sse2": {
+     "linux": {
+      "active_different": 48,
+      "active_first": 28505,
+      "fields": {
+       "F": {
+        "at": 31869,
+        "first": 173,
+        "maximum": 214.1106414794922,
+        "squared": 2375053.882166313
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 29602,
+        "first": 213,
+        "maximum": 0.004037770442664623,
+        "squared": 0.006997022522739083
+       },
+       "drive": {
+        "at": 31751,
+        "first": 2,
+        "maximum": 1.7188811302185059,
+        "squared": 900.450228646403
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 29601,
+        "first": 173,
+        "maximum": 0.00406045321142301,
+        "squared": 0.007175818785280773
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 33002,
+        "first": 9,
+        "maximum": 0.40565580129623413,
+        "squared": 75.41145915488312
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 32738,
+        "first": 4,
+        "maximum": 1.3326650261878967,
+        "squared": 604.0515646646836
+       },
+       "vh": {
+        "at": 31926,
+        "first": 369,
+        "maximum": 3.2405261397361755,
+        "squared": 5207.869480323264
+       },
+       "xh": {
+        "at": 29040,
+        "first": 257,
+        "maximum": 0.004277067957445979,
+        "squared": 0.008163313146478002
+       }
+      },
+      "first_input_bits": 173,
+      "first_over_N": {
+       "0": 173,
+       "0.001": 18497,
+       "0.1": 23636,
+       "1": 24924,
+       "10": 27749
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -19.333809464840762,
+       "first": 10,
+       "frame": 33552,
+       "maximum": 0.9889553785324097,
+       "reference": 60788.369434610104,
+       "squared": 708.6626561738444
+      },
+      "positive_different": 1109,
+      "positive_first": 23680,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     },
+     "win": {
+      "active_different": 0,
+      "active_first": null,
+      "fields": {
+       "F": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "drive": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 30733,
+        "first": 4652,
+        "maximum": 2.9802322387695312e-08,
+        "squared": 1.149748983310721e-15
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "vh": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "xh": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       }
+      },
+      "first_input_bits": null,
+      "first_over_N": {
+       "0": null,
+       "0.001": null,
+       "0.1": null,
+       "1": null,
+       "10": null
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -141.75720858261508,
+       "first": 41962,
+       "frame": 59140,
+       "maximum": 5.960464477539062e-07,
+       "reference": 60865.137729654794,
+       "squared": 4.06113803277499e-10
+      },
+      "positive_different": 0,
+      "positive_first": null,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     }
+    }
+   },
+   "rotation": {
+    "avx2": {
+     "linux": {
+      "active_different": 2,
+      "active_first": 29040,
+      "fields": {
+       "F": {
+        "at": 32605,
+        "first": 500,
+        "maximum": 34.41487169265747,
+        "squared": 16658.177489081085
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 32643,
+        "first": 619,
+        "maximum": 0.00028962839860469103,
+        "squared": 7.591590975761146e-06
+       },
+       "drive": {
+        "at": 32753,
+        "first": 514,
+        "maximum": 0.26349135860800743,
+        "squared": 13.923950020967236
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 32643,
+        "first": 655,
+        "maximum": 0.0003016761038452387,
+        "squared": 8.02901085044554e-06
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 32757,
+        "first": 377,
+        "maximum": 0.057979173958301544,
+        "squared": 0.9853774400354853
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 34100,
+        "first": 516,
+        "maximum": 0.15366889722645283,
+        "squared": 5.8951230658539355
+       },
+       "vh": {
+        "at": 32188,
+        "first": 863,
+        "maximum": 0.2528665065765381,
+        "squared": 4.781173348252521
+       },
+       "xh": {
+        "at": 29554,
+        "first": 1285,
+        "maximum": 0.00011211773380637169,
+        "squared": 4.360211269207241e-06
+       }
+      },
+      "first_input_bits": 619,
+      "first_over_N": {
+       "0": 500,
+       "0.001": 23636,
+       "0.1": 26000,
+       "1": 28265,
+       "10": 31420
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -36.59795615777884,
+       "first": 3,
+       "frame": 34161,
+       "maximum": 0.12542200088500977,
+       "reference": 60709.00821489458,
+       "squared": 13.28793583170764
+      },
+      "positive_different": 47,
+      "positive_first": 24799,
+      "same_input_diff_force": {
+       "at": 500,
+       "first": 500,
+       "maximum": 4.656612873077393e-10,
+       "squared": 2.168404344971009e-19
+      }
+     },
+     "win": {
+      "active_different": 50,
+      "active_first": 28505,
+      "fields": {
+       "F": {
+        "at": 31869,
+        "first": 173,
+        "maximum": 213.4588737487793,
+        "squared": 2365885.7172446325
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 29602,
+        "first": 213,
+        "maximum": 0.004019969550427049,
+        "squared": 0.006918238711076928
+       },
+       "drive": {
+        "at": 31751,
+        "first": 2,
+        "maximum": 1.734453558921814,
+        "squared": 900.5178172632351
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 29602,
+        "first": 173,
+        "maximum": 0.004044516303110868,
+        "squared": 0.007095708403587576
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 33001,
+        "first": 3,
+        "maximum": 0.4102421700954437,
+        "squared": 72.76595999397404
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 32738,
+        "first": 4,
+        "maximum": 1.3710147142410278,
+        "squared": 603.8143165035214
+       },
+       "vh": {
+        "at": 31925,
+        "first": 369,
+        "maximum": 3.202264904975891,
+        "squared": 5172.289421588466
+       },
+       "xh": {
+        "at": 29039,
+        "first": 257,
+        "maximum": 0.004280954832211137,
+        "squared": 0.008103647085432587
+       }
+      },
+      "first_input_bits": 173,
+      "first_over_N": {
+       "0": 173,
+       "0.001": 17989,
+       "0.1": 23636,
+       "1": 24924,
+       "10": 27749
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -19.379171182167422,
+       "first": 173,
+       "frame": 33552,
+       "maximum": 1.0221138298511505,
+       "reference": 60785.757359891155,
+       "squared": 701.2691176417392
+      },
+      "positive_different": 1100,
+      "positive_first": 23680,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     }
+    },
+    "sse2": {
+     "linux": {
+      "active_different": 2,
+      "active_first": 29040,
+      "fields": {
+       "F": {
+        "at": 32605,
+        "first": 500,
+        "maximum": 34.41487169265747,
+        "squared": 16658.177489081085
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 32643,
+        "first": 619,
+        "maximum": 0.00028962839860469103,
+        "squared": 7.591590975761146e-06
+       },
+       "drive": {
+        "at": 32753,
+        "first": 510,
+        "maximum": 0.26349160075187683,
+        "squared": 13.923942743655923
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 32643,
+        "first": 655,
+        "maximum": 0.0003016761038452387,
+        "squared": 8.02901085044554e-06
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 32757,
+        "first": 542,
+        "maximum": 0.05797916650772095,
+        "squared": 0.9853774529704129
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 34100,
+        "first": 505,
+        "maximum": 0.1536689940840006,
+        "squared": 5.895114657890738
+       },
+       "vh": {
+        "at": 32188,
+        "first": 863,
+        "maximum": 0.2528665065765381,
+        "squared": 4.781173348252521
+       },
+       "xh": {
+        "at": 29554,
+        "first": 1285,
+        "maximum": 0.00011211773380637169,
+        "squared": 4.360211269207241e-06
+       }
+      },
+      "first_input_bits": 619,
+      "first_over_N": {
+       "0": 500,
+       "0.001": 23636,
+       "0.1": 26000,
+       "1": 28265,
+       "10": 31420
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -36.59795704701746,
+       "first": 10,
+       "frame": 34161,
+       "maximum": 0.1254209280014038,
+       "reference": 60708.99512497995,
+       "squared": 13.287930245831086
+      },
+      "positive_different": 47,
+      "positive_first": 24799,
+      "same_input_diff_force": {
+       "at": 500,
+       "first": 500,
+       "maximum": 4.656612873077393e-10,
+       "squared": 2.168404344971009e-19
+      }
+     },
+     "win": {
+      "active_different": 50,
+      "active_first": 28505,
+      "fields": {
+       "F": {
+        "at": 31869,
+        "first": 173,
+        "maximum": 213.4588737487793,
+        "squared": 2365885.7172446325
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 29602,
+        "first": 213,
+        "maximum": 0.004019969550427049,
+        "squared": 0.006918238711076928
+       },
+       "drive": {
+        "at": 31751,
+        "first": 2,
+        "maximum": 1.734453797340393,
+        "squared": 900.5178147721914
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 29602,
+        "first": 173,
+        "maximum": 0.004044516303110868,
+        "squared": 0.007095708403587576
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 33001,
+        "first": 9,
+        "maximum": 0.4102421700954437,
+        "squared": 72.76595967026702
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 32738,
+        "first": 4,
+        "maximum": 1.3710146844387054,
+        "squared": 603.8143135084904
+       },
+       "vh": {
+        "at": 31925,
+        "first": 369,
+        "maximum": 3.202264904975891,
+        "squared": 5172.289421588466
+       },
+       "xh": {
+        "at": 29039,
+        "first": 257,
+        "maximum": 0.004280954832211137,
+        "squared": 0.008103647085432587
+       }
+      },
+      "first_input_bits": 173,
+      "first_over_N": {
+       "0": 173,
+       "0.001": 17989,
+       "0.1": 23636,
+       "1": 24924,
+       "10": 27749
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -19.379155853994384,
+       "first": 162,
+       "frame": 33552,
+       "maximum": 1.0221103429794312,
+       "reference": 60785.76342002463,
+       "squared": 701.2716626493715
+      },
+      "positive_different": 1100,
+      "positive_first": 23680,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     }
+    }
+   },
+   "self": {
+    "avx2": {
+     "linux": {
+      "active_different": 48,
+      "active_first": 28505,
+      "fields": {
+       "F": {
+        "at": 31869,
+        "first": 173,
+        "maximum": 214.1106414794922,
+        "squared": 2375053.882166313
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 29602,
+        "first": 213,
+        "maximum": 0.004037770442664623,
+        "squared": 0.006997022522739083
+       },
+       "drive": {
+        "at": 31751,
+        "first": 2,
+        "maximum": 1.7188809514045715,
+        "squared": 900.450265822014
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 29601,
+        "first": 173,
+        "maximum": 0.00406045321142301,
+        "squared": 0.007175818785280773
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 33002,
+        "first": 3,
+        "maximum": 0.4056558310985565,
+        "squared": 75.41145919819732
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 32738,
+        "first": 4,
+        "maximum": 1.332665115594864,
+        "squared": 604.0516069941945
+       },
+       "vh": {
+        "at": 31926,
+        "first": 369,
+        "maximum": 3.2405261397361755,
+        "squared": 5207.869480323264
+       },
+       "xh": {
+        "at": 29040,
+        "first": 257,
+        "maximum": 0.004277067957445979,
+        "squared": 0.008163313146478002
+       }
+      },
+      "first_input_bits": 173,
+      "first_over_N": {
+       "0": 173,
+       "0.001": 18497,
+       "0.1": 23636,
+       "1": 24924,
+       "10": 27749
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -19.333820342876564,
+       "first": 3,
+       "frame": 33552,
+       "maximum": 0.988958865404129,
+       "reference": 60788.37785203176,
+       "squared": 708.6609792749016
+      },
+      "positive_different": 1109,
+      "positive_first": 23680,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     },
+     "win": {
+      "active_different": 0,
+      "active_first": null,
+      "fields": {
+       "F": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "drive": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "vh": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "xh": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       }
+      },
+      "first_input_bits": null,
+      "first_over_N": {
+       "0": null,
+       "0.001": null,
+       "0.1": null,
+       "1": null,
+       "10": null
+      },
+      "midi": 53,
+      "pcm": {
+       "db": null,
+       "first": null,
+       "frame": 0,
+       "maximum": 0.0,
+       "reference": 60865.12699702834,
+       "squared": 0.0
+      },
+      "positive_different": 0,
+      "positive_first": null,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     }
+    },
+    "sse2": {
+     "linux": {
+      "active_different": 48,
+      "active_first": 28505,
+      "fields": {
+       "F": {
+        "at": 31869,
+        "first": 173,
+        "maximum": 214.1106414794922,
+        "squared": 2375053.882166313
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": 29602,
+        "first": 213,
+        "maximum": 0.004037770442664623,
+        "squared": 0.006997022522739083
+       },
+       "drive": {
+        "at": 31751,
+        "first": 2,
+        "maximum": 1.7188811302185059,
+        "squared": 900.450228646403
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": 29601,
+        "first": 173,
+        "maximum": 0.00406045321142301,
+        "squared": 0.007175818785280773
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": 33002,
+        "first": 9,
+        "maximum": 0.40565580129623413,
+        "squared": 75.41145915911308
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": 32738,
+        "first": 4,
+        "maximum": 1.3326650261878967,
+        "squared": 604.0515646646836
+       },
+       "vh": {
+        "at": 31926,
+        "first": 369,
+        "maximum": 3.2405261397361755,
+        "squared": 5207.869480323264
+       },
+       "xh": {
+        "at": 29040,
+        "first": 257,
+        "maximum": 0.004277067957445979,
+        "squared": 0.008163313146478002
+       }
+      },
+      "first_input_bits": 173,
+      "first_over_N": {
+       "0": 173,
+       "0.001": 18497,
+       "0.1": 23636,
+       "1": 24924,
+       "10": 27749
+      },
+      "midi": 53,
+      "pcm": {
+       "db": -19.33380942491754,
+       "first": 10,
+       "frame": 33552,
+       "maximum": 0.9889553785324097,
+       "reference": 60788.36946448371,
+       "squared": 708.662663036603
+      },
+      "positive_different": 1109,
+      "positive_first": 23680,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     },
+     "win": {
+      "active_different": 0,
+      "active_first": null,
+      "fields": {
+       "F": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compliance": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "compression": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "drive": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "dt": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "free": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "hysteresis": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "power": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "side": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "stiffness": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "tone": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "vh": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       },
+       "xh": {
+        "at": null,
+        "first": null,
+        "maximum": 0.0,
+        "squared": 0.0
+       }
+      },
+      "first_input_bits": null,
+      "first_over_N": {
+       "0": null,
+       "0.001": null,
+       "0.1": null,
+       "1": null,
+       "10": null
+      },
+      "midi": 53,
+      "pcm": {
+       "db": null,
+       "first": null,
+       "frame": 0,
+       "maximum": 0.0,
+       "reference": 60865.13775952841,
+       "squared": 0.0
+      },
+      "positive_different": 0,
+      "positive_first": null,
+      "same_input_diff_force": {
+       "at": null,
+       "first": null,
+       "maximum": 0.0,
+       "squared": 0.0
+      }
+     }
+    }
+   }
+  }
+ }
+}
