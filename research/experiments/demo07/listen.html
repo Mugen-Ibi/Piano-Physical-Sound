@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Atelier ｜ 演奏の聴き比べ</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#19372f;--muted:#50675c;--paper:#f1f2ec;--line:#c9d4cb;--accent:#145743;--lit:#e1eee6;--gold:#94611c}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 "Yu Gothic UI",Meiryo,sans-serif;letter-spacing:.014em}
+body>header,main,footer{width:min(1120px,94%);margin:auto}
+body>header,footer,.bar,.track,.actions,.flags{display:flex;align-items:center;gap:12px}
+body>header,footer,.bar{justify-content:space-between}
+body>header{border-bottom:1px solid #98afa1;padding:18px 0 14px}
+.brand{font:italic 39px/1.1 Georgia,serif;letter-spacing:-1px}
+.brand span{font:600 15px "Yu Gothic UI",sans-serif;letter-spacing:.06em;padding-left:16px}
+.tag,small,.credit,.num{font-size:13px;color:var(--muted)}
+.tag,.num,.code{font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:210px minmax(0,1fr);gap:5%;padding:28px 0}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,3.4vw,38px);font-weight:600;line-height:1.5}
+h2{font-size:21px;line-height:1.5;margin-bottom:5px}
+button,select,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button,select{border:1px solid var(--line);background:#fff;min-height:42px;border-radius:7px;padding:6px 12px;cursor:pointer;font-weight:600;max-width:100%}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #bd7e28;outline-offset:3px}
+button:hover:enabled,select:hover:enabled{background:#e6f4ee;border-color:var(--accent)}
+button:disabled,select:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true],button[aria-current=true],.main,.main:hover:enabled,button[aria-current=true]:hover:enabled,button[aria-pressed=true]:hover:enabled{background:var(--accent);color:white;border-color:var(--accent)}
+button.main:hover:enabled{background:#0d4636}
+nav{display:grid;gap:3px;margin-top:12px}
+nav button{display:flex;align-items:baseline;text-align:left;gap:13px;background:none;border-color:transparent;min-height:48px}
+nav .num{font:italic 15px Georgia,serif;color:inherit}
+#choose{display:none}
+select{min-width:0}
+.track select{flex:1}
+.track button{font-size:21px;line-height:1;padding:6px 14px}
+.track{margin:20px 0 16px}
+#hint{max-width:47em}
+#hint,#note{font-size:15px}
+.mode{display:flex;gap:8px;margin:22px 0 12px}
+.mode button{flex:1}
+#typeText{color:var(--muted);font-size:14px}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 18px}
+.player{padding:18px 20px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;display:flex;flex-direction:column;min-width:0}
+.player.live{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.letter{display:grid;place-items:center;background:var(--lit);color:var(--accent);width:35px;height:35px;border-radius:50%;font:italic 24px Georgia,serif}
+.live .letter{background:var(--accent);color:white}
+.code{font-size:13px;color:var(--muted)}
+h3,#version{font-size:18px;font-weight:600;min-height:40px;line-height:1.5;padding:6px 0;margin:11px 0 2px}
+#version{padding-left:9px;width:100%}
+audio{display:block;margin-top:12px;width:100%;height:46px}
+.player a,.file{font-size:13px;color:var(--muted);text-underline-offset:4px}
+.note{font-size:14px;color:var(--muted);flex:1;min-height:3.5em;margin-top:3px}
+.actions,.flags{flex-wrap:wrap}
+.actions{justify-content:space-between;margin-bottom:12px}
+.actions label{font-size:14px}
+#status{color:var(--accent);font-size:14px;min-height:24px}
+#note{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+#note b{white-space:nowrap;color:var(--gold)}
+footer{padding:16px 0 28px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+a{color:var(--accent)}
+@media(max-width:920px){main{grid-template-columns:minmax(0,1fr);gap:12px}nav,aside small{display:none}#choose{display:block;width:100%}#title{font-size:23px}}
+@media(max-width:660px){body>header,main,footer{width:91%}body>header{padding:14px 0}.brand{font-size:29px}.brand span{padding-left:9px;font-size:12px}.tag{font-size:11px}main{padding:18px 0}.mode{margin:16px 0 8px}.mode button{font-size:14px;padding:6px}
+.track{gap:5px;margin:12px 0}.track select{font-size:14px}.track button{padding:6px 11px}
+.players{grid-template-columns:minmax(0,1fr);gap:10px}.player{padding:12px 14px}.note{min-height:auto}h3,#version{margin:4px 0;min-height:35px;font-size:17px}audio{margin-top:7px}.letter{width:30px;height:30px;font-size:21px}.flags{gap:6px}.flags button{font-size:14px;padding:6px 10px}footer{display:block}}
+</style>
+<header><div class="brand">Atelier<span>演奏の聴き比べ</span></div><div class="tag">0.7.0-beta.1</div></header>
+<main>
+<aside>
+<small>収録曲　 /　9曲・54区間</small>
+<nav id="nav" aria-label="収録曲"></nav>
+<select id="choose" aria-label="曲を選ぶ"></select>
+</aside>
+<article>
+<div class="bar"><h1 id="title"></h1><div class="code" id="counter"></div></div>
+<div class="track">
+<button id="prev" aria-label="前の区間">‹</button>
+<select id="scene" aria-label="聴きどころ"></select>
+<button id="next" aria-label="次の区間">›</button>
+</div>
+<h2 id="focus"></h2>
+<p id="hint"></p>
+<div class="mode" aria-label="比べる対象">
+<button id="timbre">音源を比べる</button><button id="take">演奏を比べる</button>
+</div>
+<p id="typeText"></p>
+<div class="players">
+<section class="player" id="cardA">
+<div class="bar"><span class="letter">A</span><a id="fileA" download>WAV を保存</a></div>
+<h3 id="nameA"></h3>
+<p class="note" id="aboutA"></p>
+<small id="timeA" class="code"></small>
+<audio id="soundA" controls preload="metadata" aria-label="Aを再生"></audio>
+</section>
+<section class="player" id="cardB">
+<div class="bar"><span class="letter">B</span><a id="fileB" download>WAV を保存</a></div>
+<h3 id="nameB"></h3>
+<select id="version" aria-label="解釈を選ぶ"></select>
+<p class="note" id="aboutB"></p>
+<small id="timeB" class="code"></small>
+<audio id="soundB" controls preload="metadata" aria-label="Bを再生"></audio>
+</section>
+</div>
+<div class="actions"><div class="flags">
+<button class="main" id="ab">A → B で聴く</button>
+<button id="ba">B → A</button>
+<button id="stop">停止</button>
+</div><label><input id="balance" type="checkbox" checked> 全曲の平均レベルを揃える</label></div>
+<div role="status" aria-live="polite" id="status"></div>
+<p id="note"></p>
+</article>
+</main>
+<footer>
+<div>48 kHz / 24 bit PCM ステレオ　・　保存した WAV は原音量です。<br>選定時の比較は GPT 6.3 Astra の別セッションで、版名を伏せて行いました。</div>
+<a href="README.txt">聴取条件と出典</a>
+</footer>
+<noscript>操作には JavaScript が必要です。音声は audio フォルダーからも直接開けます。</noscript>
+<script>
+"use strict";
+const scores = __SCORES__;
+const $ = id => document.getElementById(id);
+const names = Object.keys(scores);
+const media = [$('soundA'), $('soundB')];
+const options = {
+  pulse: ['拍の推進力','アクセントの位置と和音を離す時刻を軸に、細かな音の列に拍を通します。'],
+  arc: ['劇的な対比','頂点までのためとそこから抜く時間を長い単位で変えます。'],
+  clarity: ['声部の透明さ','主旋律の前後で内声の強さと左右の入りを変え、受け渡しを際立たせます。'],
+  motion: ['腕の移動と支え','腕を移す距離と着地の重みから、粒の並びと次の打鍵までの間を組み立てます。']
+};
+const decisions = {
+ 'moonlight-iii':'冒頭と左手の歌では声部を分ける案、第21小節とカデンツァ付近では劇的な対比をつける案が支持されました。17区間を通した4案の比較はこの2案に2票ずつで、配布には従来の演奏を選びました。',
+ echo:'第10・18小節から始まる区間で、低音の切れと上の声の返事が明瞭だという判断が一致し、Bを採用しました。冒頭ではAが支持されました。',
+ platform:'低い音を支えながら歌を前に出す案を試しました。五拍の足取りを保つ従来演奏を選びました。',
+ prism:'主旋律が和音の中へ移るたびに、目立たせる声を変えた試作です。従来の受け渡しが支持されました。',
+ spindle:'左右の応答を強調するか、回転を保つかで評価が分かれ、従来演奏を選びました。',
+ steps:'上昇と下降の距離感をつけた試作です。頂点と戻りの評価がそろわず、従来演奏を選びました。',
+ tide:'歌と低声の距離を変えた案は支持を集めましたが、第16小節の戻りで従来演奏を支持する意見がそろったため、全体も従来のままです。',
+ touch:'同じ音を等間隔で弾く条件を守り、音の強さだけを再配分しました。はっきりした差は認められず、従来演奏を選びました。',
+ tram:'終止の間に試作の利点がありました。裏拍と歩く低音の両方で十分な支持を得られず、従来演奏を選びました。'
+};
+let song=names[0], index=0, mode='take', compare, follow=null;
+const pad=n=>String(n).padStart(2,'0');
+const clock=t=>Math.floor(t/60)+'分'+pad(Math.floor(t)%60)+'秒';
+const set=(id,txt)=>$(id).textContent=txt;
+for (const [k,[label]] of Object.entries(options)) $('version').add(new Option('試作 ・ '+label,k));
+$('version').value='clarity';
+function stop() {
+  follow=null;
+  for (const a of media) {a.pause();a.currentTime=0}
+  set('status','');
+}
+function trim() {
+  media.forEach((a,i)=>{
+    const db=$('balance').checked?scores[song].versions[compare[i]].trim_db:0;
+    a.volume=Math.pow(10,db/20);
+    $('time'+'AB'[i]).textContent=clock(scores[song].scenes[index].tracks[compare[i]].start)+' から　'+
+      (scores[song].scenes[index].tracks[compare[i]].frames/48000).toFixed(1)+'秒　'+(db===0?'原音量':db.toFixed(2)+' dB');
+  });
+}
+function render() {
+  stop();
+  const s=scores[song], scene=s.scenes[index], model=mode==='timbre', chose=s.selected==='take';
+  const moon=song==='moonlight-iii' && !model;
+  compare=model?['old','base']:['base',moon?$('version').value:'take'];
+  set('counter',pad(index+1)+' / '+pad(s.scenes.length));
+  $('scene').value=index;
+  $('prev').disabled=index===0;
+  $('next').disabled=index===s.scenes.length-1;
+  set('focus',scene.title);
+  set('hint',model?'演奏データは共通です。同じ音を打った直後の輪郭と、その響きに次の音が重なる瞬間を比べてください。':scene.focus);
+  $('timbre').disabled=!s.versions.old;
+  for (const id of ['take','timbre']) $(id).setAttribute('aria-pressed',id===mode);
+  set('typeText',model?'同じ演奏で、物理モデルだけを切り替えます。':chose?'同じ音源で、開発時の演奏と今回の配布演奏を比べます。v0.6.0には未収録です。':'同じ音源で、配布演奏と今回の試作を比べます。');
+  set('nameA',model?'v0.6.0':chose?'開発時の演奏':'配布演奏');
+  set('aboutA',model?'旧版の音源と演奏です。':'0.7.0-beta.1 の音源で、従来の演奏を再生します。');
+  $('version').hidden=!moon;
+  $('nameB').hidden=moon;
+  set('nameB',model?'0.7.0-beta.1':chose?'配布演奏':'試作演奏');
+  set('aboutB',model?'新しい音源で、Aと同じ演奏を再生します。':moon?options[compare[1]][1]:chose?'低い声に返事が移る位置で、音の入り方と離し方を変えました。':'今回の比較のために用意した、もう一つの演奏です。');
+  const lead=document.createElement('b');
+  lead.textContent=model?'音源の比較　':'演奏の選定　';
+  $('note').replaceChildren(lead,model?'旧版と共通の8曲を音量を揃えて比較したところ、22区間を聴いた2回の独立評価で、一方がより自然だという判断はありませんでした。波形は異なります。聴き分けられないことを示す試験ではありません。':compare[1]==='motion'?'腕の移動と支えを重視した試作は別に比較しました。17区間を通した2回の評価では、どちらも従来の演奏が選ばれました。':decisions[song]);
+  media.forEach((a,i)=>{const url=scene.tracks[compare[i]].url; $('file'+'AB'[i]).href=url; a.src=url});
+  trim();
+}
+function select(k) {
+  song=k; index=0;
+  if (!scores[k].versions.old) mode='take';
+  set('title',scores[k].name); $('choose').value=k;
+  Array.from($('nav').children).forEach((b,i)=>b.setAttribute('aria-current',names[i]===k));
+  $('scene').replaceChildren(...scores[k].scenes.map((s,i)=>new Option(s.bars+'　'+s.title,i)));
+  render();
+}
+names.forEach((k,i)=>{
+  const b=document.createElement('button'), n=document.createElement('span');
+  n.className='num'; n.textContent=pad(i+1);
+  b.append(n,scores[k].name);
+  b.onclick=()=>select(k);
+  $('nav').append(b); $('choose').add(new Option(pad(i+1)+'　'+scores[k].name,k));
+});
+function play(i) {
+  media[i].play().catch(e=>{if(e.name!=='AbortError'){follow=null;set('status','再生できません。WAV を直接開いてください。')}});
+}
+media.forEach((a,i)=>{
+  const mark=$('card'+'AB'[i]);
+  a.onplay=()=>{
+    if (follow===i) follow=null;
+    media[1-i].pause();
+    mark.classList.add('live');
+    set('status','AB'[i]+' を再生中'+(follow===null?'':'　続けて '+'AB'[follow]+' を再生'));
+  };
+  a.onpause=()=>{mark.classList.remove('live');if(media.every(m=>m.paused))set('status','')};
+  a.onended=()=>{
+    const next=follow;follow=null;
+    if(next!==null && next!==i) play(next);
+    else set('status','再生が終わりました');
+  };
+  a.onerror=()=>set('status','音声が見つかりません。ZIP 全体を展開してから開いてください。');
+});
+$('ab').onclick=()=>{stop();follow=1;play(0)};
+$('ba').onclick=()=>{stop();follow=0;play(1)};
+$('stop').onclick=stop;
+$('balance').onchange=trim;
+$('choose').onchange=e=>select(e.target.value);
+$('scene').onchange=e=>{index=Number(e.target.value);render()};
+$('prev').onclick=()=>{index--;render()};
+$('next').onclick=()=>{index++;render()};
+$('version').onchange=render;
+for(const id of ['take','timbre']) $(id).onclick=()=>{mode=id;render()};
+select(song);
+</script>
+</html>
