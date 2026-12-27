@@ -1,6 +1,12 @@
-# Atelier 再開メモ　2026-12-27 11:33 JST
+# Atelier 再開メモ　2026-12-27 11:43 JST
 
 **再開済み。** 同じブランチ `research/atelier-acoustics-07`。元の音響対照は R32（`28792b5`）、現在の統合研究版は出力一致を確認した R31p（`3433956`）。アーキテクチャ、実機との聴覚的同等性はそれぞれ継続審査中。全作業と独立評価は GPT 6.3 Astra 限定、Fast 設定。外部公開なし。既知の録音は最終判定に再利用しない。
+
+## 11:43 JST 時点
+
+- [A10h](architecture/prelude-result.md) と [R44a](rd07/velocity-factors.md) を独立検算まで保存。前者は初打前の負荷を減らしたが初打後の超過増を確認した。後者は強打の高域を抑えすぎた。[R38i](../research/experiments/coupled/precision_restrike/README.md) は再コンパイルでも全1,300観測と失敗を再現。R38h の CTest と開発録音比較は完了。対照24/24、4案は各22/24、全案の音響警報を維持。
+- [R38j](rd07/timeout-plan.md) で時間切れのあった解析1件を同じ上限で分離する。計時前の照合は通過。原本は `artifacts/rd07/r38j/first`。次は [R39u](rd07/link-trial-plan.md) の専用計時。開始記録と done.json を確認し終了・再検算まで再試行しない。これら2試験中は他の実験、ビルド、転送を重ねない。 .11 は2/26ブロックと次の一部を確保して停止済み。専用枠の後に .12 を使う。
+- [R44b](rd07/weak-response-plan.md) で弱打の仕事と整音の切り分けを事前登録、試作用の5案を作成。計時終了後の計測先は `artifacts/rd07/weak44/full1`。R41c と A10i は現行 3433956 を母体に戻して検査する。いずれも本体未統合。
 
 ## 11:33 JST 時点
 
