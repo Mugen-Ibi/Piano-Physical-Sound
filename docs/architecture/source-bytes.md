@@ -4,6 +4,8 @@
 
 2026-12-27 05:00 UTC。6de8663 から以下を再構築。CMakeLists.txt と applications、benchmarks、docs、engine、research、tests、tools の計1,018ファイルのうち109件に改行差があり、復元と作業場所の全バイト照合に成功した。R41k の6検算は復元した trace41 ディレクトリを読み込ませても全て成功。Git への保存時には元の改行を表現する差分だけを追加し、既存の計測ハッシュは維持した。演奏例、録音、ビルド、測定結果、未追跡の作業はこの復元の範囲外。
 
+[R45c と R46b の記録時の追加台帳](../../measurements/rd07/byte-map-fbc7479.json)は fbc7479 の1,042ファイル、改行差120件。以下の $m を差し替えて使用する。R46b の新規試行先を分離する前の実装を含むため、原本のある作業場所で古い check.py は実行しない。
+
 ~~~powershell
 $p = 'artifacts/research-env/Scripts/python.exe'
 $m = 'measurements/rd07/byte-map-6de8663.json'

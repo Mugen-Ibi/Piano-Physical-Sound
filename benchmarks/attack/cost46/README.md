@@ -41,8 +41,12 @@ MSVC 19.52.37032、x64、/O2 /fp:precise /arch:AVX2。観測コードなしの�
 Windows x64、AVX2、MSVC、LLVM の llvm-objdump、Python。リポジトリ直下で実行する。[計画](plan.md)と[集計器](report.py)を参照。生成物は `artifacts/rd07/cost46/`。コンパイラが異なり命令の並びが変わると集計は停止しうる。
 
 ~~~powershell
-artifacts/research-env/Scripts/python.exe -B benchmarks/attack/cost46/check.py
+# 既存の初回結果を検査するときはこの1行だけを使用
 artifacts/research-env/Scripts/python.exe -B benchmarks/attack/cost46/report.py
+# 新規試行は studies 以下の未使用名を指定
+artifacts/research-env/Scripts/python.exe -B benchmarks/attack/cost46/check.py --run next
+if ($LASTEXITCODE) { throw 'compile or probe' }
+artifacts/research-env/Scripts/python.exe -B benchmarks/attack/cost46/report.py --run next
 ~~~
 
 合成入力のみ。楽器全体の出力、別環境、実行時間、聴感は未検証。次に比較する場合は同一速度の再打に加え、速度の異なる均等打鍵で音色追跡が続く場合も独立に扱う。

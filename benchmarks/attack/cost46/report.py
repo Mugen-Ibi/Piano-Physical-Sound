@@ -4,7 +4,7 @@ import csv
 import re
 import subprocess
 
-from check import OUT
+from check import OUT, destination
 
 
 def require(test, detail):
@@ -184,5 +184,6 @@ def trace():
 
 
 if __name__ == "__main__":
+    OUT = destination(required=False)
     instructions(workload())
     trace()

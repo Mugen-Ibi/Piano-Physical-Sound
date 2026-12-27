@@ -125,8 +125,20 @@ def meter(source):
         const float push = impact ?""")
 
 
+def destination(*, required):
+    import argparse
+    import re
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run", required=required)
+    name = parser.parse_args().run
+    if name is None:
+        return OUT
+    if not re.fullmatch("[a-z][a-z0-9_-]{0,36}", name):
+        parser.error("Use a simple new trial name")
+    return OUT / "studies" / name
+
+
 def prepare(target="probe"):
-    OUT.mkdir(exist_ok=True, parents=True)
     archive = subprocess.check_output(["git", "archive", REV, "engine"], cwd=ROOT)
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(OUT, filter="data")
@@ -167,6 +179,8 @@ cl /std:c++20 /O2 /cgthreads1 /DNDEBUG /MT /EHsc /fp:precise /arch:AVX2 /DATELIE
 
 
 if __name__ == "__main__":
+    OUT = destination(required=True)
+    OUT.mkdir(parents=True, exist_ok=False)
     prepare()
     prepare("address")
     prepare("split")
