@@ -93,7 +93,8 @@ def summarize(rows):
         metrics=metrics,
         modes=modes,
         identity=v.identity(work / "probe"),
-        frozen={p.name: fs.sha(p) for p in [here / "plan.md", here / "study.py", here / "model.py"]},
+        frozen={p.name: fs.sha(p) for p in [here / "plan.md", here / "study.py", here / "model.py",
+                                           here / "observations.py"]},
     )
     for dataset in ("maps", "b1"):
         g = [a for a in rows if a["set"] == dataset]
