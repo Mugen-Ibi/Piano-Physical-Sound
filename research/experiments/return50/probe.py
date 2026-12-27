@@ -65,10 +65,11 @@ def build(folder, parent, cases, expected):
             "Changed inputs",
         )
         data = cases.setdefault(
-            name, {"key": row["keys"][0], "pedal": row["pedal"], "flags": parent[name]["flags"]}
+            name, {"midi": row["keys"][0], "pedal": row["pedal"], "flags": parent[name]["flags"]}
         )
         (ref, real), (model, synth) = evaluate(folder, row)
         require(data.setdefault("real", ref) == ref, "Different reference")
+        require(folder.name not in data, "Duplicate or reserved model name")
         data[folder.name] = model
         for v in real + (synth if folder.name == "control" else []):
             a = expected[name, v["src"], v["n"]]
@@ -108,7 +109,18 @@ def run(root, labels):
             ),
             flush=True,
         )
-    path = root / "returns.json"
+    # The first experiment had a treatment literally named "key".
+    # Keep the old output as evidence and compare every signal field.
+    legacy = root / "returns.json"
+    if legacy.exists():
+        old = json.loads(legacy.read_bytes())
+        require(old["meta"]["runs"] == meta["runs"] and set(old["cases"]) == set(cases), "Wrong archive")
+        for name, row in cases.items():
+            before = old["cases"][name]
+            expected_key = int(name.rsplit("_M", 1)[1])
+            require(row["midi"] == expected_key, "Inconsistent MIDI key")
+            require(dict(before, midi=expected_key) == row, "Changed measurement")
+    path = root / "returns-v2.json"
     payload = json.dumps(
         {"meta": meta, "cases": cases}, sort_keys=True, allow_nan=False, separators=(",", ":")
     ).encode()
