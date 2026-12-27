@@ -70,3 +70,9 @@ $d='artifacts/rd07'
 & $p -B -X utf8 -m unittest discover -s tests -p coupled_evidence_analysis.py
 & $p -B -X utf8 -m research.experiments.coupled.evidence "$d/r38e/full1" "$d/r38g/full1" "$d/r38/full1" "$d/r38/dynamic" "$d/r38e/full1/recheck-1.json"
 ~~~
+
+## R38i　過密な再打による反例
+
+[独立の求根と原観測](../../research/experiments/coupled/precision_restrike/README.md)。過去の R38e/f における F の残差の合格は当時の入力範囲に限る。旧 hammer の第4打で対照 203.147554 N に対して D1/F1 は 287.208780 N、D3/F3 は 293.370756 N。いずれも旧試験が失敗した。内部解はその状態から独立に再計算した根と 7.40×10⁻¹³ N 未満の差。旧方式からの変化と丸めによる残差を区別する。
+
+F3 で実座標から測った第4打の残差は 2.677227×10⁻⁵ N で、比較基準 2×10⁻⁵ N を超えた。950 N 到達を含む過密打鍵では両幅それぞれ F1 で14点、F3 で8点の非飽和標本が同基準を超えた。D1/D3 にこの超過はなかった。力だけ単精度に戻す F を一般用に推さない。D の音響上の合否と旧回帰は別に審査する。
