@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.24)
+project(coeff LANGUAGES CXX)
+add_executable(coeff coeff.cpp)
+target_compile_features(coeff PRIVATE cxx_std_20)
+target_include_directories(coeff PRIVATE "${REF}" "${REF}/include")
+target_compile_options(coeff PRIVATE /fp:precise /utf-8 /EHsc /permissive-)
