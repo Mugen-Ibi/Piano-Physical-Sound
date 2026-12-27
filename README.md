@@ -2,7 +2,9 @@
 
 Windows 11 x64 用の物理モデリングピアノ。88 鍵の手弾きと、GPT が書いた演奏の両方を同じ音源で鳴らせます。DAW、サンプルライブラリ、API キーは不要です。
 
-**[Atelier 0.6.0 をダウンロード](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.6.0)**　Windows x64 用の `Atelier-0.6.0-Windows-x64.zip` を展開し、`Atelier/Piano.exe` を起動してください。8曲のステレオ WAV と MIDI は `Atelier/Recordings` にあります。GitHub のソースアーカイブには実行ファイルと録音は入りません。
+**このブランチは 0.7.0-beta.1 の配布候補です。** [9曲の譜面](examples)・[操作ガイド](distribution/windows/MANUAL.md)・[主な変更と制約](distribution/windows/CHANGELOG.md)・[配布用ビルドの再現](docs/distribution-07.md)。下の公開版とは別です。音源を更新し、石段のこだまを改訂しました。《月光》第3楽章は4つの別解釈を試した上で従来の演奏を維持しました。[選定条件](research/experiments/demo07/plan.md)・[比較記録](measurements/demo07)。
+
+**[公開済みの Atelier 0.6.0 をダウンロード](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.6.0)**　Windows x64 用の `Atelier-0.6.0-Windows-x64.zip` を展開し、`Atelier/Piano.exe` を起動してください。8曲のステレオ WAV と MIDI は `Atelier/Recordings` にあります。GitHub のソースアーカイブには実行ファイルと録音は入りません。
 
 **ベートーヴェン《月光》第3楽章**　[全曲を聴く（WAV・7分10秒）](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii.wav) ・ [11か所を聴き比べる](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii-comparison.wav) ・ [聴きどころと再生方法](docs/moonlight.md)
 
@@ -58,11 +60,11 @@ CMake 3.24 以上と、MSVC の x64 C++ ビルドツール、Windows SDK が必�
 cmake -S . -B build -A x64
 cmake --build build --config Release -j 8
 ctest --test-dir build -C Release --output-on-failure
-cmake --install build --config Release --prefix dist/Atelier
-.\dist\Atelier\Piano.exe examples\tide.piano
+cmake --install build --config Release --component Runtime --prefix build/installed
+.\build\installed\Piano.exe examples\tide.piano
 ~~~
 
-開発中は build/Release/atelier.exe または build/Release/Piano.exe を直接使用できます。build を作成した場所で上記の CLI 例を実行する場合は実行ファイルのパスを変更してください。Python 3.10 以上が検出されると標準ライブラリだけで CLI と全楽曲の統合試験も走ります。実録音との比較には NumPy と SciPy を使い、別個体の FLAC の取得・解析時だけ SoundFile も使用します。
+このインストールは実行ファイルと譜面だけです。WAV と MIDI 付きの ZIP には[配布手順](docs/distribution-07.md)を使います。開発中は build/Release/atelier.exe または build/Release/Piano.exe を直接使用できます。build を作成した場所で上記の CLI 例を実行する場合は実行ファイルのパスを変更してください。Python 3.10 以上が検出されると標準ライブラリだけで CLI と全楽曲の統合試験も走ります。実録音との比較には NumPy と SciPy を使い、別個体の FLAC の取得・解析時だけ SoundFile も使用します。
 
 ## 文書
 
