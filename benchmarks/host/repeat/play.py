@@ -42,7 +42,12 @@ def source(prior, platform):
     trace = record / "3-base.bin"
     require(ledger.digest(trace) == summary["end"]["files"][trace.name], "Changed R41d trace")
     directory = base / "engines/base"
-    binary = directory / load(directory / "finish.json")["path"]
+    manifest = directory / "finish.json"
+    require(ledger.digest(manifest) == inputs["models"]["models"]["base"]["manifest"], "Changed build record")
+    finish = load(manifest)
+    # The .so link belongs to WSL. Offline verification on Windows reads its
+    # recorded, versioned target directly. A local run checks the link too.
+    binary = (directory / finish["path"]).with_name(finish["binary"]["file"])
     require(
         binary.resolve().is_relative_to(directory.resolve())
         and ledger.digest(binary) == inputs["models"]["models"]["base"]["binary"],
@@ -69,7 +74,7 @@ def scripts():
 def collect(prior, folder, platform):
     binary, _ = source(prior, platform)
     base = prior / (platform + "1") / "engines/base"
-    require(binary.resolve() == variant.verify(base), "R41d model not verified")
+    require(binary.resolve() == variant.verify(base).resolve(), "R41d model not verified")
     data = folder / platform
     data.mkdir(parents=True)
     src = data / "src"
