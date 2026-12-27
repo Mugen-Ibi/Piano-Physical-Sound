@@ -26,7 +26,9 @@ def main(root):
             z.require(abs(normalized(x) - normalized(y)).max() < 1e-10, "Pre-echo")
     data = json.loads((root / "sealed.json").read_bytes())
     pairs = {}
-    for code, r in data["sessions"].items():
+    # A sorted JSON map puts j100 before j99. Reassemble in experimental order.
+    for code in sorted(data["sessions"], key=lambda k: int(k[1:])):
+        r = data["sessions"][code]
         counts = Counter()
         for i, item in enumerate(r, 1):
             if item["kind"] != "primary":
