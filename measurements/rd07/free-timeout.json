@@ -1,0 +1,404 @@
+{
+ "checks": {
+  "V1": {
+   "length": true,
+   "signal": true
+  },
+  "V3": {
+   "length": true,
+   "signal": true
+  },
+  "control": {
+   "length": true,
+   "same_output": true,
+   "signal": true
+  }
+ },
+ "done": {
+  "files": {
+   "L1": "f5178b10870ae776c0af0ca37527ec56564806172c75b78d5bcd7419016ed2b8",
+   "V1": "d1280c08d59831d99193b4c7d88b7a364e4fa8276f447f2965a8dcbea1f0c74d",
+   "V3": "45d524f330f6faa2667091e5199026e890463c800a48ef022b7eba9a4c27f717",
+   "control": "f4052c9d1a6b6fda677b875aba0ddc6e10577acb051a8b8bde8e95f696001178",
+   "start": "4fe5933c135b6303c815dcb48c89c496f5da79d530fbe6dd8b7d930e2d38d7b2"
+  },
+  "time": "2026-12-27T04:28:53+00:00"
+ },
+ "results": {
+  "L1": {
+   "code": null,
+   "seconds": 150.0283036000037,
+   "started": "2026-12-27T04:24:20+00:00",
+   "status": "timeout",
+   "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "stdout": {
+    "bytes": 65536,
+    "sha256": "1619b42689b7f50ee38e9e6d48cb967e1153ceaf4743fec58ee447413b15a7bd"
+   }
+  },
+  "V1": {
+   "checks": true,
+   "code": 0,
+   "frames": 20664219,
+   "limited": 0,
+   "notes": 6532,
+   "peak": -4.08838,
+   "rms": -29.459,
+   "seconds": 61.323514999996405,
+   "started": "2026-12-27T04:26:50+00:00",
+   "status": "finished",
+   "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "stdout": {
+    "bytes": 70004,
+    "sha256": "a3447b24d4d41690325ca017a375bd733fa9e41d28980a9997dd4d61307c5b8b"
+   }
+  },
+  "V3": {
+   "checks": true,
+   "code": 0,
+   "frames": 20664219,
+   "limited": 0,
+   "notes": 6532,
+   "peak": -4.15403,
+   "rms": -29.5285,
+   "seconds": 61.651880799996434,
+   "started": "2026-12-27T04:27:51+00:00",
+   "status": "finished",
+   "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "stdout": {
+    "bytes": 70000,
+    "sha256": "0e7a428df3c99f9695ed3c1eac58fc9b958fe59a4412fe85913e8b8ccb98ad10"
+   }
+  },
+  "control": {
+   "checks": true,
+   "code": 0,
+   "frames": 20664219,
+   "limited": 0,
+   "notes": 6532,
+   "peak": -4.28328,
+   "rms": -29.5436,
+   "seconds": 19.109711800003424,
+   "started": "2026-12-27T04:24:01+00:00",
+   "status": "finished",
+   "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "stdout": {
+    "bytes": 70016,
+    "sha256": "3787280a50fbcd56964507a8b87a405af4d48147457fd07133ac42e26455e915"
+   }
+  }
+ },
+ "start": {
+  "host": {
+   "arch": "AMD64",
+   "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+   "libraries": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "soundfile": "0.14.0"
+   },
+   "logical_cpus": 16,
+   "os": "Windows-11-10.0.26300-SP0",
+   "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+   "threads": {
+    "MKL_NUM_THREADS": null,
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+   }
+  },
+  "plan": {
+   "analyze": "eb7f82a2f35b6cbba638630ab67a33e894fcd0435d0c26198a9e0e408f15ff5b",
+   "evidence": {
+    "protocol": {
+     "proof": "76508cae80a64edcd647011ec37698822a630381d28eab8d0cc54d1fbb32e119",
+     "regression": "c0bdc770e9d7878dcfa95edebe92fe3a2ee1c940e431141a5624d00850873175",
+     "regression_summary": "04fbb593d11f57261a1ba1676038061a8461d8a990c4c9123751c073c4607234",
+     "report": "8e06e3aab9e3b76c1f15f3d1bba106ddd7924c14d9a0b61fd769c7559e8fd1a3",
+     "variant": "6e6fa77df5e713ba29157731f5c5337a9507e260fc7d43d3859ba9b8f6d4cb60"
+    },
+    "results": {
+     "L1": {
+      "cli": {
+       "binary_subdirectory": "Release",
+       "bytes": 1127424,
+       "cache_sha256": "042cee930ef3de5ad186dc0d0326ced2b1402f6dcdbfd641db95e11b6a31cd68",
+       "file": "atelier.exe",
+       "observed_cmake": {
+        "ATELIER_BUILD_APPS": "ON",
+        "ATELIER_BUILD_BENCHMARKS": "OFF",
+        "ATELIER_BUILD_SHARED": "ON",
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER_ID": "MSVC",
+        "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+        "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+        "CMAKE_GENERATOR": "Visual Studio 18 2026",
+        "CMAKE_GENERATOR_PLATFORM": "x64",
+        "CMAKE_GENERATOR_TOOLSET": ""
+       },
+       "sha256": "f5ed11fac21c620257c174930a4a061761e6d64facb8a8993e06d1cea0126a95"
+      },
+      "command": "b854229e22818155ad3f5e22cfe4ac3dc9e154d899564d922d63d50293556ec1",
+      "engine": {
+       "finish_sha256": "bd397d3aea02750eec8ceec2b52f29144e541302d241832831ff5707857a13cc",
+       "patch_sha256": "df1844a3c54e2e08bffe4c4abfd67a1d3e4b11f6742ed9c4b75e25730c0926fe",
+       "source": {
+        "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+        "commit": "343395634626770e59993156249754617a36f763",
+        "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+       }
+      },
+      "harness": "4113f33cc470c7e0d085214113f45086ba93e7d2c74476492524d913e0891c80",
+      "suite": {
+       "cases": 24,
+       "files": {
+        "check.log": "2af1f37a44831d81cbf72372bce95efe72689d3038a186603512e91708ee35c2",
+        "start.json": "c4576aab15c998a72cc723771f6c28c367aaccbe9d7132b87907325bfe03011f",
+        "tests.xml": "d5e191ead0f2c3166b66eeab936002bb96c59f5d5a42918c91c01fd09824d588"
+       },
+       "inputs": "a9208f3165ded6e522e812dc979c3a0803de09e00341552ad6bbc0c408706de8",
+       "issues": [
+        "hammer",
+        "repertoire"
+       ],
+       "messages": {
+        "hammer": [
+         {
+          "attributes": {
+           "message": "Failed"
+          },
+          "tag": "failure",
+          "text": null
+         },
+         {
+          "attributes": {},
+          "tag": "system-out",
+          "text": "contact force left the root on a hard restrike\n"
+         }
+        ],
+        "repertoire": [
+         {
+          "attributes": {
+           "message": "Failed"
+          },
+          "tag": "failure",
+          "text": null
+         },
+         {
+          "attributes": {},
+          "tag": "system-out",
+          "text": "{\"name\": \"echo\", \"notes\": 236, \"events\": 1752, \"seconds\": 55.847085, \"max_event_error_ms\": 0.0936, \"peak_dbfs\": -9.41703, \"rms_dbfs\": -35.9376}\nTraceback (most recent call last):\n  File \"repertoire.py\", line 164, in <module>\n    main()\n    ~~~~^^\n  File \"repertoire.py\", line 85, in main\n    result = json.loads(run(\"analyze\", path))\n                        ~~~^^^^^^^^^^^^^^^^^\n  File \"repertoire.py\", line 67, in run\n    return subprocess.run([exe, *args], cwd=root, text=True, encoding=\"utf-8\",\n           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                          capture_output=True, timeout=150, check=True).stdout\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"subprocess.py\", line 556, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"subprocess.py\", line 1222, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"subprocess.py\", line 1665, in _communicate\n    raise TimeoutExpired(self.args, orig_timeout)\nsubprocess.TimeoutExpired: Command '[WindowsPath('atelier.exe'), 'analyze', WindowsPath('moonlight-iii.piano')]' timed out after 150 seconds\n"
+         }
+        ]
+       },
+       "record": "cd9b1001ac0f75175a94fbeaf84bcba78470cdd9d3bc4d5940a5a145b8f00386"
+      },
+      "workers": 2
+     },
+     "V1": {
+      "cli": {
+       "binary_subdirectory": "Release",
+       "bytes": 1135104,
+       "cache_sha256": "9f79e939c17dd569702aecb55a6cca62cd6ae8f48ed3624d1cf6c6f3b3838c85",
+       "file": "atelier.exe",
+       "observed_cmake": {
+        "ATELIER_BUILD_APPS": "ON",
+        "ATELIER_BUILD_BENCHMARKS": "OFF",
+        "ATELIER_BUILD_SHARED": "ON",
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER_ID": "MSVC",
+        "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+        "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+        "CMAKE_GENERATOR": "Visual Studio 18 2026",
+        "CMAKE_GENERATOR_PLATFORM": "x64",
+        "CMAKE_GENERATOR_TOOLSET": ""
+       },
+       "sha256": "d36483c1209ca13fedc20279dd1406554dbf10adffd5586e72d774ab3fdbef11"
+      },
+      "command": "b854229e22818155ad3f5e22cfe4ac3dc9e154d899564d922d63d50293556ec1",
+      "engine": {
+       "finish_sha256": "d4953d2d2e24a9e9a3a3dc23e7a98b61bee2a257143828eab9e461f9a3b53816",
+       "patch_sha256": "62c7cbc404744a227499e04fcb448f8911cd02fad9f284b9152d915066d3f70e",
+       "source": {
+        "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+        "commit": "343395634626770e59993156249754617a36f763",
+        "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+       }
+      },
+      "harness": "4113f33cc470c7e0d085214113f45086ba93e7d2c74476492524d913e0891c80",
+      "suite": {
+       "cases": 24,
+       "files": {
+        "check.log": "fd2a5150052dc8882cff9035bba71a6384ea4d07e1b0720f854bd21b0d7b4025",
+        "start.json": "81a6c3e14eaac79b783b7594a128b35d9ee7f0f5b81dc45f69bc9ac6d53ecc84",
+        "tests.xml": "ed87b00d46eeae19de37a4e1799789bd541972ae023e61fca1e7efd1c94fdb7c"
+       },
+       "inputs": "a9208f3165ded6e522e812dc979c3a0803de09e00341552ad6bbc0c408706de8",
+       "issues": [
+        "hammer"
+       ],
+       "messages": {
+        "hammer": [
+         {
+          "attributes": {
+           "message": "Failed"
+          },
+          "tag": "failure",
+          "text": null
+         },
+         {
+          "attributes": {},
+          "tag": "system-out",
+          "text": "contact force left the root on a hard restrike\n"
+         }
+        ]
+       },
+       "record": "2f6d578b6f451a0a747283421eb7247f6e246b3c40aa934056cca44dd2e8de78"
+      },
+      "workers": 2
+     },
+     "V3": {
+      "cli": {
+       "binary_subdirectory": "Release",
+       "bytes": 1135104,
+       "cache_sha256": "a03e637de587c4b515d97b8888234566cd4d6a6952ab974abb76ab51643145ac",
+       "file": "atelier.exe",
+       "observed_cmake": {
+        "ATELIER_BUILD_APPS": "ON",
+        "ATELIER_BUILD_BENCHMARKS": "OFF",
+        "ATELIER_BUILD_SHARED": "ON",
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER_ID": "MSVC",
+        "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+        "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+        "CMAKE_GENERATOR": "Visual Studio 18 2026",
+        "CMAKE_GENERATOR_PLATFORM": "x64",
+        "CMAKE_GENERATOR_TOOLSET": ""
+       },
+       "sha256": "577238f61003b7a21aa49fda9373a103704cdde9d3ccc885cb3a53db83df2d57"
+      },
+      "command": "b854229e22818155ad3f5e22cfe4ac3dc9e154d899564d922d63d50293556ec1",
+      "engine": {
+       "finish_sha256": "74f9d14843d45eeb4a161a259281c901cfc70107452025fb9dd0147a028aa374",
+       "patch_sha256": "91bc60d3b4808c55b441fc23f8edea78c6e2389d73853e3559b4f0225ce549a7",
+       "source": {
+        "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+        "commit": "343395634626770e59993156249754617a36f763",
+        "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+       }
+      },
+      "harness": "4113f33cc470c7e0d085214113f45086ba93e7d2c74476492524d913e0891c80",
+      "suite": {
+       "cases": 24,
+       "files": {
+        "check.log": "d55c17d6fbb0472f39fd39d834036a07db14f17d062b0a8fb685d97198f7c1d1",
+        "start.json": "c898b0c9a0c9a73c542e9833712a5cad82656fe06bb78a1d3fd3be2e3332a59e",
+        "tests.xml": "671c055509cb8377bd4879c370e6a496c0583ad832f3b2436de8aeba8a299a15"
+       },
+       "inputs": "a9208f3165ded6e522e812dc979c3a0803de09e00341552ad6bbc0c408706de8",
+       "issues": [
+        "hammer"
+       ],
+       "messages": {
+        "hammer": [
+         {
+          "attributes": {
+           "message": "Failed"
+          },
+          "tag": "failure",
+          "text": null
+         },
+         {
+          "attributes": {},
+          "tag": "system-out",
+          "text": "contact force left the root on a hard restrike\n"
+         }
+        ]
+       },
+       "record": "412e00b9edfc7cb19d756a278716ea9cc2a73798caf49141d7208a15ef9ed933"
+      },
+      "workers": 2
+     },
+     "control": {
+      "cli": {
+       "binary_subdirectory": "Release",
+       "bytes": 1087488,
+       "cache_sha256": "d632bb2e694e51c994333f779c53677eadb66af857f962d37135f42729efae3d",
+       "file": "atelier.exe",
+       "observed_cmake": {
+        "ATELIER_BUILD_APPS": "ON",
+        "ATELIER_BUILD_BENCHMARKS": "OFF",
+        "ATELIER_BUILD_SHARED": "ON",
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER_ID": "MSVC",
+        "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+        "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+        "CMAKE_GENERATOR": "Visual Studio 18 2026",
+        "CMAKE_GENERATOR_PLATFORM": "x64",
+        "CMAKE_GENERATOR_TOOLSET": ""
+       },
+       "sha256": "a354c80dcaa9141f5d4f9ad404bd503a9e7179a54670babfcb13d193f4dac3b2"
+      },
+      "command": "b0becbc1c2c02b87a4c67212a62c85eccc630b0a246713bcfd4f4d3ab5759e24",
+      "engine": {
+       "finish_sha256": "dcfab7378b1f741cfd3d943c18d1ce21391f34be36674a69892b940f4ca0d538",
+       "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+       "source": {
+        "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+        "commit": "343395634626770e59993156249754617a36f763",
+        "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+       }
+      },
+      "harness": "4113f33cc470c7e0d085214113f45086ba93e7d2c74476492524d913e0891c80",
+      "suite": {
+       "cases": 24,
+       "files": {
+        "check.log": "fa395623564d886ed9b860e0834975d8561af0c9cf2a2f381d053ba082954a9b",
+        "start.json": "8ad32b009c68f259413fa26dc50a01cdf27a19648b23f21b8c2ada7522e51ef2",
+        "tests.xml": "741df5755808c6f9ecb5c4f5a37f87309235dcdf4776a0b5e511d5d17b19d623"
+       },
+       "inputs": "a9208f3165ded6e522e812dc979c3a0803de09e00341552ad6bbc0c408706de8",
+       "issues": [],
+       "messages": {},
+       "record": "6bcce6bc88de7da72a572ec174de35767770353aea38b53c25ce3f29cdd65a57"
+      },
+      "workers": 3
+     }
+    }
+   },
+   "id": "R38m",
+   "limit": 150,
+   "order": [
+    "control",
+    "L1",
+    "V1",
+    "V3"
+   ],
+   "previous": "3f1b795c829272389d1373e4c70efc5a3c6bfd985b9d4213188a86d41975057b",
+   "protocol": "bf35c4ce72fc9b2d57f06ddfe79ee143a06426964d42b0709783e4a4167fcec8",
+   "score": "7dc3740c30fa3c390bca85ce04cc2760aa67dce6c0a20abf054b6a4e570247b5",
+   "script": "78c10ed24ebb725c5119b46d74fa12f03f21f0cf9ddbb4adb9c7dc608ff2b541",
+   "test": "ce8da42415021add40e1957119ee921a816a2cb72feec96952c070f87110fb76"
+  },
+  "time": "2026-12-27T04:24:01+00:00"
+ }
+}
