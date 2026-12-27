@@ -1,0 +1,140 @@
+{
+ "after": {
+  "grid": {
+   "buffers": 4928,
+   "fixture": "241abc57864b25902ec5f280350b2919816aec97ceb39f257e5baac213071a4b",
+   "frames": 68080320,
+   "groups": 56,
+   "library": "cd455a444c1f651a8fb7f045db4583d543caa237fa80e871f92962c7f3181b81",
+   "sweep_records": "87a41f371d2bfefa0c342c1ac3319699b69f7961c352f94148e347c85f15090a",
+   "version": "0.6.0"
+  },
+  "grid_record": "49782c56fa098dd00a805f1614cd5cd952cb6815fb4c8e04c0cb41737b360df6",
+  "revision": "9508a84c37f7f6d518bffc552e02bc65a8e7d9af",
+  "signal": {
+   "buffer_records": "f52bec15da13cf6a1e78632a0697f9c5d5a1f3ba9341329ff9fdae5a83d1e79d",
+   "captures": 76,
+   "cli": "1bcef20b28549a29c4d34bea8b2888eb612a109eb3fe77359e7f72c250d24043",
+   "example_records": "ab7d181733b71fcf691c5e548aa5f5dc871b42c652dada5504000413794afe83",
+   "fixture": "d10fae2232fa369707ab80698099c30fddb89d8e161b2e88305d48ffe961c7bc",
+   "frames": 38141103,
+   "new_calls": 0,
+   "pairs": 9,
+   "probe": "341de622c2f7f076e049b389fe7dbbe2b21183903eeff80fdd5e6c9de63b4ae6",
+   "record": "4a067939e3d9ace92b04eb62320f8589a3f7c2fc10ac47b482371b001495312f",
+   "signal_bytes": 38180928
+  },
+  "tests": {
+   "linux-sdk2.log": {
+    "groups": [
+     3,
+     1
+    ],
+    "sha256": "5d21fc32e72ccaf32ed888d1183a717fa35dc810d2e7a4597e06f7303029a3db"
+   },
+   "linux.log": {
+    "groups": [
+     20
+    ],
+    "sha256": "1d401e88157bdcf47ec374c7a7c1ced2bf68dcb3e185896443610f0c16dc936c"
+   },
+   "win-sdk2.log": {
+    "groups": [
+     3,
+     1
+    ],
+    "sha256": "b8a1161ac67cdfb2d383b08eab2dc825d53b9b7bd9e65bb2fc70ef7c6c2d53d8"
+   },
+   "win.log": {
+    "groups": [
+     24
+    ],
+    "sha256": "e2feb7eedb708b555aec48d239af771bac364fa076c9510c7cbf8d04dd89d94e"
+   }
+  },
+  "tree": "abeb94b4880121e291d4f71b0f854226b1c9b1b0"
+ },
+ "before": {
+  "grid": {
+   "buffers": 4928,
+   "fixture": "241abc57864b25902ec5f280350b2919816aec97ceb39f257e5baac213071a4b",
+   "frames": 68080320,
+   "groups": 56,
+   "library": "a0b3cc6bdbdae4d2db09412b3de96d078b68d8bdbfba4637436549543ee29d06",
+   "sweep_records": "87a41f371d2bfefa0c342c1ac3319699b69f7961c352f94148e347c85f15090a",
+   "version": "0.6.0"
+  },
+  "grid_record": "0db9e9610b31aafad5ab804f165f50a0c5c578d49f701ac3a6d50958dff5ed7a",
+  "revision": "343395634626770e59993156249754617a36f763",
+  "signal": {
+   "buffer_records": "f52bec15da13cf6a1e78632a0697f9c5d5a1f3ba9341329ff9fdae5a83d1e79d",
+   "captures": 76,
+   "cli": "235a07e967f703b3b442a763c851a641fc768b3e72c98a5c0685e72ed2be8c69",
+   "example_records": "ab7d181733b71fcf691c5e548aa5f5dc871b42c652dada5504000413794afe83",
+   "fixture": "d10fae2232fa369707ab80698099c30fddb89d8e161b2e88305d48ffe961c7bc",
+   "frames": 38141103,
+   "new_calls": 0,
+   "pairs": 9,
+   "probe": "53d6d6cc41824ea822608c6439a3881f3cd10af60b0146611b8bd5e8f3344e58",
+   "record": "6ab66baf89e37b2304725a7baa44251f17d41f100c4a11aaf056a87c55253fa9",
+   "signal_bytes": 38180928
+  },
+  "tests": {
+   "linux-sdk2.log": {
+    "groups": [
+     3,
+     1
+    ],
+    "sha256": "3676f0021cb6ce59e5659ba450ded9951a5e16614114b4a321f5fbbc7b74885f"
+   },
+   "linux.log": {
+    "groups": [
+     20
+    ],
+    "sha256": "ad53e878dd7b2087f6a017ee6020384212584f4aa64f99cd900407f3d49963ef"
+   },
+   "win-sdk2.log": {
+    "groups": [
+     3,
+     1
+    ],
+    "sha256": "a7d0adf6c5512d119f282152a1594769ace42ed45b5867f4b5d288a7c7e2d430"
+   },
+   "win.log": {
+    "groups": [
+     24
+    ],
+    "sha256": "5ae8866ab33d65648b7c3c81c6a43e485fecb21a1eeeb6efcaf15e3c279327cf"
+   }
+  },
+  "tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+ },
+ "extra": {
+  "capture": {
+   "buffer_records": "f52bec15da13cf6a1e78632a0697f9c5d5a1f3ba9341329ff9fdae5a83d1e79d",
+   "captures": 76,
+   "cli": "1bcef20b28549a29c4d34bea8b2888eb612a109eb3fe77359e7f72c250d24043",
+   "example_records": "110c33dee139979b46c98371e957a46f739c4f8e9ede88e1952aed6dc1364430",
+   "fixture": "d10fae2232fa369707ab80698099c30fddb89d8e161b2e88305d48ffe961c7bc",
+   "frames": 38141103,
+   "new_calls": 0,
+   "pairs": 9,
+   "probe": "341de622c2f7f076e049b389fe7dbbe2b21183903eeff80fdd5e6c9de63b4ae6",
+   "record": "9e5ed23aa8303acadcb716c4d6c19907ec7da08b4311727078466e244c2ac0e4",
+   "signal_bytes": 38180928
+  },
+  "changed_inputs": {
+   "prism.piano": {
+    "crlf": [
+     0,
+     320
+    ],
+    "extra": "2584f9e00b55d03dd4499f2d75f752eaa6837f891811e772731a844c5893e406",
+    "primary": "e32a9ec8f0270292d9e09b41c19b1745a8fece67daeb26fd895d81a0146cca72"
+   }
+  }
+ },
+ "method": "587ca165a6547f18d1be38f5e0e87b4d1eda600326a0b605808b6964d9beec80",
+ "schema": 1,
+ "verifier": "81916637ee529e653db39701cb06f5a36197c71d7a693d59ef9f571e9e15fe61"
+}
