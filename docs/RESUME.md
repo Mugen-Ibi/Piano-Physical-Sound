@@ -1,4 +1,4 @@
-# Atelier 再開メモ　2026-12-27 19:16 JST
+# Atelier 再開メモ　2026-12-27 19:49 JST
 
 **[聴覚的な自然さを最優先する方針](rd07/listen-first.md)。鍵盤機構に加え、音を聞き分ける先行音と低音の部分音の干渉を再検討。** GPT 6.3 Astra のみ、Fast、Persistent。自前の物理音源を実用条件で実ピアノと識別できない目標は未達。[最終評価](rd07/eartrial.md)は未実施。聴感で最良と確認した版はない。
 
@@ -14,12 +14,15 @@
 - [R54b](../research/experiments/sources54/README.md) 全90開発単音で7経路を分離、強打の最初5 msが合成で強い28/30。[R54d](../research/experiments/onset54/matched-results.md) 同じ16鍵で強弱を比較。1.5 kHz以上の実録判別は弱打4→逆順1、強打15→12正解。弱打の背景と音の弱さを分ける。
 - [R54c](../research/experiments/path54/README.md) 局所放射の空気遅延で強打の初動は近づくが幅やスペクトルで悪化。[R54e〜g](../research/experiments/path54/abx.md) 自然さ2対2・差なし20、近さ24件全て同票、現行とのABXは16/24。不採用。
 - [R55a](../research/experiments/bottom55/README.md) 12案×402演奏。レールの力を1 msに広げて弱打の3.5〜8.5 kHzの量が改善、1.5〜3.5 kHzで退行。[R55b〜f](../research/experiments/bottom55/ears.md) 同じ12弱打の両順で自然さ1対1・差なし22、近さ全同票、現行とのABX 13/24。底付きの遅延も順序によらない支持なし。現行維持。
-- **現在の分岐点**　数msの単経路介入を続けても聴覚的に支持されない。R55g で残る雑音位相と再打の対照を取る。R56 は発音前だけで実録を選べるかを背景のみ・初動と区別。R57 は36の低音の中盤の揺れが欠けるという両順の指摘を検証。予備観測は基音より第5〜12部分音で谷の後の回復不足。弦間の周波数差と偏極ごとの出力・損失を分けて試す。録音雑音の追加や鍵ごとの微調整は行わない。
+- [R55g](../research/experiments/phase55/README.md) 底付きの時刻を乱数位相を含めて移しても強弱と帯域で結果が異なり不採用。
+- [R56a](../research/experiments/precursor56/README.md) 16鍵×同ペダル強弱、16セッションで発音240 ms前の35 msだけで実録64/64識別、発音後120 msでも56/64。背景だけの合成は全32件が書出しディザと完全一致。環境の手掛かりをピアノの差と混同しない。背景の追加は行わない。
+- [R57a](../research/experiments/beats57/README.md)・[b,c](../research/experiments/wound57/README.md) 第5〜12部分音の回復不足に着目。偏極差と2本の調律差を分離。[R57d〜i](../research/experiments/wound57/ears.md) wide は実録との近さで36・39が両順とも支持、30で両順とも過剰、自然さ11対11・同票2。full の近さは j110 が対照で失敗し片順のみ。採用見送り。[R57j](../research/experiments/grand57/README.md) 既知グランドB1の400件で36・39は逆に揺れず35・40が大きい。同じ鍵への一律補正は避ける。
+- **現在の分岐点**　[R56b〜e](../research/experiments/mute56/plan.md) 機構からの放射を取り除く診断。2cc26b4 で全402、反復28件再測定。3accb63 の j119〜124 を c56,d56,e56 で準備し直接聴取中。R57の再検討は試聴範囲を越える回復と低次の影響。次は第2偏極を弦ごとに独立させる物理試作と、低次・高次の切り分け。研究候補は wide の36・39に限った支持を手掛かりとする。採用・聴感最良の指定は保留。
 - 打弦 [R45f](../research/experiments/velocity/compliance45/plan.md) は curve-noL だけ次の検査に残した。未聴取。[R45g](../research/experiments/velocity/shockaudit45/README.md) は検算済み。R41p p1 の Win・Linux 集計 1ed94cf2 を検算、257標本ごとの再設定で効果が逆転し統合しない。
 - **後回し**　[A12b](architecture/frame-performance-plan.md) b1 初回976対完走。短時間の SSE2 held・one、長時間の AVX2 repeat0・SSE2 repeat127 で期限超過の警報。short と long 両方で予定の再検査が必要。[A12c](../benchmarks/mechanism/layout12/README.md) は相対アドレスの移動を特定、速度への因果は不明。採用せず待機。R41n n1 は未計時。R46e e1 は6本ビルド後に MSBuild が短縮した tlog 名に対応できず停止、性能・音響結論なし。
 
 ## 研究と保存の再開
 
-1. `git status --short --branch -uall`、`git log -5 --oneline`、`git rev-list --left-right --count HEAD...@{u}`（PowerShell では末尾を引用）とリモートを照合。ブランチは `research/atelier-acoustics-07`。方針転換時の未確定1件は 88f6a73 に保存、同名リモートまで照合済み。`git show 88f6a73:docs/RESUME.md` に16:16時点の全実験と[さらに前の履歴](RESUME-20261227-1210.md)。本体への統合、mainへの反映、リリースは別の判断。
+1. `git status --short --branch -uall`、`git log -5 --oneline`、`git rev-list --left-right --count HEAD...@{u}`（PowerShell では末尾を引用）とリモートを照合。ブランチは `research/atelier-acoustics-07`。R57d〜j 比較保存時に HEAD・リモートが a577dc4 で一致、未送信・未追跡・ステージ・変更は全て0、差分+0/−0。`git show 88f6a73:docs/RESUME.md` に16:16時点の全実験と[さらに前の履歴](RESUME-20261227-1210.md)。本体への統合、mainへの反映、リリースは別の判断。
 2. Windows は `artifacts/research-env/Scripts/python.exe -X utf8 -B`、Ubuntu は `artifacts/architecture/linux-env.sh`。BLAS・OMP 各1スレッド。既存計測器のバイトは固定。復元は `research/reproduce.py`。原本・失敗例・他者の変更を保持、再試行は新規の名前に記録する。
 3. 開発・既知反復の MAPS、B1、Iowa、Plath を最終評価に使わない。[B2](rd07/bivib-upright.md) は .15 分割転送完了。CRC と一覧、880件の順序付き SHA-256 を2回照合（93810a9d0e910d2f）。候補固定まで波形・特徴量は未使用で維持。試験待ちの資料は聴取・解析対象から除く。
