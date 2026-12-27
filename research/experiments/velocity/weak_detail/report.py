@@ -57,7 +57,13 @@ def matched(pairs, feature):
     return errors([[value(h, k) - value(l, k) for k in SOURCES] for h, l in pairs])
 
 
-def spans(group, source):
+def over_limit(change, band):
+    require(band in BANDS, "Unknown register")
+    limits = [0.50 if band == "high" else 0.10, 0.10, 0.10]
+    return (np.asarray(change) > limits).tolist()
+
+
+def spans(group, source, band):
     windows = features.WINDOWS[source]
     result = {}
     for a, b in (
@@ -68,7 +74,7 @@ def spans(group, source):
     ):
         outcome = matched(group, lambda r, k, real=a, synth=b: r["level"][real if k == "real" else synth])
         require(outcome["common"] == len(group), "Missing onset comparison")
-        outcome["over"] = (np.asarray(outcome["change"]) > [0.50, 0.10, 0.10]).tolist()
+        outcome["over"] = over_limit(outcome["change"], band)
         result[a + "/" + b] = outcome
     return {
         "windows": result,
@@ -169,7 +175,7 @@ def compare_source(selected, source, legacy, old):
     out = {"paired": {}, "single": {}, "tone": {}, "pre_event": {}}
     for band, (a, b) in BANDS.items():
         group = [(h, l) for h, l in pairs if a <= h["key"] <= b]
-        entry = out["paired"][band] = spans(group, source)
+        entry = out["paired"][band] = spans(group, source, band)
         verify_main(entry, old[band], band)
     for level in LEVELS[source]:
         group = [r for r in selected if r.get("dyn", r["v"]) == level]

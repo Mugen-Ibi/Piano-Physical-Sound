@@ -62,6 +62,14 @@ class Onset(unittest.TestCase):
 
 
 class Comparisons(unittest.TestCase):
+    def test_thresholds_are_specific_to_the_high_attack(self):
+        changes = [[0.10, 0.10, 0.10], [0.50, 0.11, 0.09], [0.51, 0.10, 0.12]]
+        for band in ("all", "bass", "mid", "high"):
+            alerts = report.over_limit(changes, band)
+            self.assertEqual(alerts, [[False] * 3, [band != "high", True, False], [True, False, True]])
+        with self.assertRaises(ValueError):
+            report.over_limit(changes, "unknown")
+
     def test_common_keys(self):
         stats = report.errors(
             [[[x] for x in row] for row in ([0, 2, 1, 3, -4], [1, 2, None, 2, 3], [-1, -3, 0, -4, 1])]
