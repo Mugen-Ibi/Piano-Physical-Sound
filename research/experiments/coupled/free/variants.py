@@ -66,7 +66,9 @@ def edits(name):
     if packed:
         auxiliary = "        if constexpr (!impact) freeActive = true;\n" + auxiliary
     edit(old.text("secondary.inc"), auxiliary)
-    # D1 declares these two local terms for the old M/H branch.
+    # D1 declares these local terms for the old M/H branch.
+    edit("        constexpr bool open = loss == Loss::none;\n", "")
+    edit("        constexpr bool lifted = loss != Loss::general;\n", "")
     edit("        V freeDecay = splat(1 - (damper - pedalLoss));\n", "")
     return changes
 

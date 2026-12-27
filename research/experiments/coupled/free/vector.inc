@@ -40,15 +40,15 @@
             const int at = b * half;
             const D gain = up(damp, b), other = up(slide, b), leak = up(z.commonLoss, b);
             State q[S];
-            D ax = zero64(), av0 = zero64(), special = zero64();
+            D sumX = zero64(), sumV = zero64(), special = zero64();
             for (int j = 0; j < S; ++j) {
                 q[j] = block.normal[j].predict(at, up(z.c[j], b), up(z.s[j], b));
-                ax = plus(ax, q[j].x);
-                av0 = plus(av0, q[j].v);
+                sumX = plus(sumX, q[j].x);
+                sumV = plus(sumV, q[j].v);
                 special = combine(special, q[j].zeros());
             }
-            sum[b] = {ax, av0};
-            const D dx = times(leak, ax), dv = times(leak, av0);
+            sum[b] = {sumX, sumV};
+            const D dx = times(leak, sumX), dv = times(leak, sumV);
             for (auto &m : q) {
                 m = {times(gain, minus(m.x, dx)), times(gain, minus(m.v, dv))};
                 special = combine(special, m.zeros());
