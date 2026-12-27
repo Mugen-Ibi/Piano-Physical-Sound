@@ -28,8 +28,8 @@ def measure(path):
     for x in trials:
         alt = entries[x["window"], x["id"], 1 - x["order"]]
         require(x["key"] != alt["key"] and x["midi"] == alt["midi"], "Reversal")
-    stimuli = sorted(set(r["id"] for r in trials))
-    keys = sorted(set(r["midi"] for r in trials))
+    stimuli = sorted({r["id"] for r in trials})
+    keys = sorted({r["midi"] for r in trials})
     require(len(stimuli) == 32 and len(keys) == 16, "Strata")
 
     # Equal number of physical keys in each draw. Only available pairs for the contrast.
@@ -38,7 +38,8 @@ def measure(path):
         if not len(pairs):
             return "missing"
         labels = np.unique(pairs[:, 0])
-        obs = np.array([[x[:, 1].sum(), len(x)] for k in labels if len(x := pairs[pairs[:, 0] == k])])
+        values = [pairs[pairs[:, 0] == k, 1] for k in labels]
+        obs = np.array([[v.sum(), len(v)] for v in values])
         sample = np.random.default_rng(5601).integers(len(labels), size=(20000, len(labels)))
         boot = obs[sample].sum(1)
         return [
