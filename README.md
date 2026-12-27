@@ -54,7 +54,7 @@ Windows 11 x64 用の物理モデリングピアノ。88 鍵の手弾きと、GP
 
 ## ソースからビルド
 
-CMake 3.24 以上と、MSVC の x64 C++ ビルドツール、Windows SDK が必要です。確認環境は CMake 4.4.4、Visual Studio 18 2026 Build Tools、MSVC 19.52、Windows SDK 10.0.26100.0。CMake と Visual Studio ジェネレーターは互いに対応する組合せを使います。追加パッケージの取得はありません。
+CMake 3.24 以上と、MSVC の x64 C++ ビルドツール、Windows SDK が必要です。今回の確認環境は CMake 4.5.2、Visual Studio 18 2026 Build Tools、MSVC 19.52、Windows SDK 10.0.26100.0。CMake と Visual Studio ジェネレーターは互いに対応する組合せを使います。追加パッケージの取得はありません。
 
 ~~~powershell
 cmake -S . -B build -A x64
