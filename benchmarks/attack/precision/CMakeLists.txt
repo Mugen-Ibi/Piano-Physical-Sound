@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.24)
+project(FP41 LANGUAGES C CXX)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
+add_subdirectory("${CMAKE_BINARY_DIR}/../tree/engine" core EXCLUDE_FROM_ALL)
+add_executable(probe probe.cpp)
+target_compile_options(probe PRIVATE /fp:precise /utf-8 /W4 /EHsc /permissive-)
+target_link_libraries(probe PRIVATE Atelier::Core)
