@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = next(p for p in (Path.cwd(), *Path(__file__).resolve().parents) if (p / "tools/moonlight.py").is_file())
 sys.path.insert(0, str(ROOT / "tools"))
-import moonlight as score  # noqa: E402
+import moonlight as score
 
 # Deviations in quarters/minute. A long breath over several local accelerations.
 # In the repeat let the bass pull the chords ahead, then broaden into C# major.

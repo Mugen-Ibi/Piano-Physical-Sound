@@ -10,7 +10,7 @@ root = next(
     if (p / "tools/moonlight.py").is_file()
 )
 sys.path.insert(0, str(root / "tools"))
-import moonlight as score  # noqa: E402
+import moonlight as score
 
 # Printed bar, pulse change in percent, weight in velocity units.
 # Shape the whole phrase across the local accent and articulation patterns.
