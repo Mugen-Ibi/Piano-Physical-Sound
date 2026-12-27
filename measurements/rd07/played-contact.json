@@ -1,0 +1,2641 @@
+{
+ "build": {
+  "files": {
+   "CMakeLists.txt": "d01a38c7eb3fa32a257929d2e5f18521c2e258e52e680dede702c400f54dfa0b",
+   "contract.cpp": "2f0e5ac280e6197080e87b41af0d1c3b24f8458eff20a4289b48b80b53cf959a",
+   "played.h": "fc0cd5df240d28f0471bd03e256da86e16ccbda68f371b11597f269e50f1ef4f",
+   "shadow.h": "bb8eff11548d5916793bf474ef20143335eb02e0750795fe7c0d5913af31696e"
+  },
+  "host": {
+   "binary_subdirectory": "Release",
+   "bytes": 38400,
+   "cache_sha256": "f4084de6e0e826e7d5f4da452e6170f33fe5812f0cb3e55d3ac193c407601a7c",
+   "file": "host_probe.exe",
+   "observed_cmake": {
+    "CMAKE_BUILD_TYPE": "Release",
+    "CMAKE_CXX_COMPILER_ID": "MSVC",
+    "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+    "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+    "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+    "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+    "CMAKE_GENERATOR": "Visual Studio 18 2026",
+    "CMAKE_GENERATOR_PLATFORM": "x64",
+    "CMAKE_GENERATOR_TOOLSET": ""
+   },
+   "sha256": "ba43d53febe9a2003b5466e1da4026fe509aeb4fc88428fbe7da7a5a1b8df043"
+  },
+  "library": {
+   "binary_subdirectory": "Release",
+   "bytes": 660992,
+   "cache_sha256": "32261dc6af20d7b59c944944bd8c7cf8cc6839332ed6a164010af08eef399664",
+   "file": "atelier_engine.dll",
+   "observed_cmake": {
+    "ATELIER_BUILD_SHARED": "ON",
+    "CMAKE_BUILD_TYPE": "Release",
+    "CMAKE_CXX_COMPILER_ID": "MSVC",
+    "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+    "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+    "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+    "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+    "CMAKE_GENERATOR": "Visual Studio 18 2026",
+    "CMAKE_GENERATOR_PLATFORM": "x64",
+    "CMAKE_GENERATOR_TOOLSET": ""
+   },
+   "sha256": "f34962e794d8f3d1b1706ab81d3ab8ca4fbccc6d94608d448504f5375b26c89e"
+  },
+  "manifest": "54e6a9b76f2cd9c73da032d4977cf93faa4b643f6ae0e0cc4e9a99430372fe9c",
+  "patch": "3b7e181eea4a0f734e74c6b89dbedf5a6c5ffef2a8817ca04f9faf2cb3bea0cd",
+  "source": {
+   "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+   "commit": "343395634626770e59993156249754617a36f763",
+   "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+  },
+  "start": "64d9608f885f42adf0be3624ab0e839e61ca0bf5f212bf8f81d54ee7229f4680"
+ },
+ "extrema_checked": 1620,
+ "finished": "2026-12-27T04:30:37+00:00",
+ "groups": 810,
+ "id": "R41i",
+ "levels": [
+  2e-05,
+  0.001,
+  0.1,
+  1.0
+ ],
+ "manifest": {
+  "runs": {
+   "2": {
+    "abi.bin": "0da09eafdc53818926c06e41a4d5ab7f1109b25060ce4216a2650f2fda725448",
+    "played.txt": "60bb074a8367bf0168ec47effcce0b9bc0e744e129225326f609c7715aef7626",
+    "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "3": {
+    "abi.bin": "d4b4a3ec322aad0b9294750e881e13ac9ad6d08b1b649e5621396fe592648db2",
+    "played.txt": "68eb1998ddbc26305a7aa7a40ea3a09aefc1b85cae8bb65ab8a29c9f74709820",
+    "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  },
+  "start": "19819e181bf0986b79eba3db8b132f91c97e4595a4d218ce12400f0702bf4e06"
+ },
+ "reference": "c74a4f73731887ff929cacf661c07a897a9b4cdad26bd8dff8ae98daf5315297",
+ "results": {
+  "decay": {
+   "all": {
+    "count": 14480542,
+    "error": {
+     "exceeded": [
+      4668,
+      0,
+      0,
+      0
+     ],
+     "worst": {
+      "call": 123,
+      "case": [
+       1,
+       88200
+      ],
+      "decimal_error": 7.076405830737839e-05,
+      "decimal_residual": 8.826564473397072e-05,
+      "decimal_root": 236.98778323984794,
+      "double_root": 236.98778323984777,
+      "id": 2,
+      "iterations": 4,
+      "key": 29,
+      "observed": 7.076405847783462e-05,
+      "reason": "threshold",
+      "row": 521,
+      "words": [
+       "3a91016c",
+       "3a88c68b",
+       "33fcc007",
+       "373e37c6",
+       "43160615",
+       "401a8500",
+       "3df5c28f",
+       "436cfce4"
+      ]
+     }
+    },
+    "histories": 8,
+    "iterations": [
+     2662880,
+     20058,
+     2818370,
+     7576476,
+     1320092,
+     76628,
+     4518,
+     1520
+    ],
+    "limit": 0,
+    "positive": 11797604,
+    "residual": {
+     "exceeded": [
+      26552,
+      0,
+      0,
+      0
+     ],
+     "worst": {
+      "call": 123,
+      "case": [
+       1,
+       88200
+      ],
+      "decimal_error": 7.076405830737839e-05,
+      "decimal_residual": 8.826564473397072e-05,
+      "decimal_root": 236.98778323984794,
+      "double_root": 236.98778323984777,
+      "id": 2,
+      "iterations": 4,
+      "key": 29,
+      "observed": 8.826564479136323e-05,
+      "reason": "threshold",
+      "row": 521,
+      "words": [
+       "3a91016c",
+       "3a88c68b",
+       "33fcc007",
+       "373e37c6",
+       "43160615",
+       "401a8500",
+       "3df5c28f",
+       "436cfce4"
+      ]
+     }
+    },
+    "seven": 1520
+   },
+   "by_width_rate": {
+    "1/44100": {
+     "count": 1530824,
+     "error": {
+      "exceeded": [
+       236,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 115,
+       "case": [
+        1,
+        44100
+       ],
+       "decimal_error": 5.6084520626514095e-05,
+       "decimal_residual": 7.393650467092215e-05,
+       "decimal_root": 171.07906073676844,
+       "double_root": 171.0790607367682,
+       "id": 0,
+       "iterations": 5,
+       "key": 21,
+       "observed": 5.60845208497085e-05,
+       "reason": "threshold",
+       "row": 6,
+       "words": [
+        "3ab1d819",
+        "3aa11d82",
+        "34cba4f8",
+        "37be37c6",
+        "429510e5",
+        "40166666",
+        "3df5c28f",
+        "432b1441"
+       ]
+      }
+     },
+     "histories": 1,
+     "iterations": [
+      383727,
+      2265,
+      251939,
+      681450,
+      193308,
+      17483,
+      516,
+      136
+     ],
+     "limit": 0,
+     "positive": 1144832,
+     "residual": {
+      "exceeded": [
+       2086,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 115,
+       "case": [
+        1,
+        44100
+       ],
+       "decimal_error": 5.6084520626514095e-05,
+       "decimal_residual": 7.393650467092215e-05,
+       "decimal_root": 171.07906073676844,
+       "double_root": 171.0790607367682,
+       "id": 0,
+       "iterations": 5,
+       "key": 21,
+       "observed": 7.393650466269719e-05,
+       "reason": "threshold",
+       "row": 6,
+       "words": [
+        "3ab1d819",
+        "3aa11d82",
+        "34cba4f8",
+        "37be37c6",
+        "429510e5",
+        "40166666",
+        "3df5c28f",
+        "432b1441"
+       ]
+      }
+     },
+     "seven": 136
+    },
+    "1/48000": {
+     "count": 1606682,
+     "error": {
+      "exceeded": [
+       201,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 118,
+       "case": [
+        1,
+        48000
+       ],
+       "decimal_error": 3.214712961859397e-05,
+       "decimal_residual": 3.888147685096048e-05,
+       "decimal_root": 130.93643351431712,
+       "double_root": 130.93643351431706,
+       "id": 1,
+       "iterations": 4,
+       "key": 21,
+       "observed": 3.21471295592346e-05,
+       "reason": "threshold",
+       "row": 4,
+       "words": [
+        "3a71887c",
+        "3a4a7fc4",
+        "34ac3779",
+        "37aec33e",
+        "42fe0afc",
+        "40166666",
+        "3df5c28f",
+        "4302efb8"
+       ]
+      }
+     },
+     "histories": 1,
+     "iterations": [
+      383611,
+      2307,
+      277917,
+      735987,
+      190941,
+      15057,
+      652,
+      210
+     ],
+     "limit": 0,
+     "positive": 1220764,
+     "residual": {
+      "exceeded": [
+       2335,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 126,
+       "case": [
+        1,
+        48000
+       ],
+       "decimal_error": 2.1382529128277793e-05,
+       "decimal_residual": 7.703585895104176e-05,
+       "decimal_root": 168.70978696708025,
+       "double_root": 168.70978696708025,
+       "id": 1,
+       "iterations": 7,
+       "key": 52,
+       "observed": 7.703585896479126e-05,
+       "reason": "truncated",
+       "row": 2009,
+       "words": [
+        "3a86003f",
+        "3a270619",
+        "3610e16f",
+        "37aec33e",
+        "43e8d0ca",
+        "40265cfc",
+        "3df5c28f",
+        "4328b5b6"
+       ]
+      }
+     },
+     "seven": 210
+    },
+    "1/88200": {
+     "count": 2032511,
+     "error": {
+      "exceeded": [
+       774,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 123,
+       "case": [
+        1,
+        88200
+       ],
+       "decimal_error": 7.076405830737839e-05,
+       "decimal_residual": 8.826564473397072e-05,
+       "decimal_root": 236.98778323984794,
+       "double_root": 236.98778323984777,
+       "id": 2,
+       "iterations": 4,
+       "key": 29,
+       "observed": 7.076405847783462e-05,
+       "reason": "threshold",
+       "row": 521,
+       "words": [
+        "3a91016c",
+        "3a88c68b",
+        "33fcc007",
+        "373e37c6",
+        "43160615",
+        "401a8500",
+        "3df5c28f",
+        "436cfce4"
+       ]
+      }
+     },
+     "histories": 1,
+     "iterations": [
+      278198,
+      2629,
+      427795,
+      1175296,
+      145018,
+      2809,
+      556,
+      210
+     ],
+     "limit": 0,
+     "positive": 1751684,
+     "residual": {
+      "exceeded": [
+       4019,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 123,
+       "case": [
+        1,
+        88200
+       ],
+       "decimal_error": 7.076405830737839e-05,
+       "decimal_residual": 8.826564473397072e-05,
+       "decimal_root": 236.98778323984794,
+       "double_root": 236.98778323984777,
+       "id": 2,
+       "iterations": 4,
+       "key": 29,
+       "observed": 8.826564479136323e-05,
+       "reason": "threshold",
+       "row": 521,
+       "words": [
+        "3a91016c",
+        "3a88c68b",
+        "33fcc007",
+        "373e37c6",
+        "43160615",
+        "401a8500",
+        "3df5c28f",
+        "436cfce4"
+       ]
+      }
+     },
+     "seven": 210
+    },
+    "1/96000": {
+     "count": 2070254,
+     "error": {
+      "exceeded": [
+       1123,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 123,
+       "case": [
+        1,
+        96000
+       ],
+       "decimal_error": 5.313777060210471e-05,
+       "decimal_residual": 6.805633910837666e-05,
+       "decimal_root": 202.69596073054404,
+       "double_root": 202.69596073054396,
+       "id": 3,
+       "iterations": 3,
+       "key": 31,
+       "observed": 5.313777052151636e-05,
+       "reason": "threshold",
+       "row": 670,
+       "words": [
+        "3a8c84ea",
+        "3a88239c",
+        "3400656c",
+        "372ec33e",
+        "432562c7",
+        "401b8ca7",
+        "3df5c28f",
+        "434ab227"
+       ]
+      }
+     },
+     "histories": 1,
+     "iterations": [
+      285904,
+      2828,
+      451534,
+      1195505,
+      130779,
+      2965,
+      535,
+      204
+     ],
+     "limit": 0,
+     "positive": 1781522,
+     "residual": {
+      "exceeded": [
+       4836,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 118,
+       "case": [
+        1,
+        96000
+       ],
+       "decimal_error": 4.3278210549463194e-05,
+       "decimal_residual": 7.320696089446624e-05,
+       "decimal_root": 167.84616338682852,
+       "double_root": 167.84616338682807,
+       "id": 3,
+       "iterations": 5,
+       "key": 46,
+       "observed": 7.320696084889278e-05,
+       "reason": "threshold",
+       "row": 1629,
+       "words": [
+        "3a219d0a",
+        "3a124399",
+        "34a90d2d",
+        "372ec33e",
+        "442c3478",
+        "40234608",
+        "3df5c28f",
+        "4327d8a1"
+       ]
+      }
+     },
+     "seven": 204
+    },
+    "2/44100": {
+     "count": 1530824,
+     "error": {
+      "exceeded": [
+       236,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 115,
+       "case": [
+        2,
+        44100
+       ],
+       "decimal_error": 5.6084520626514095e-05,
+       "decimal_residual": 7.393650467092215e-05,
+       "decimal_root": 171.07906073676844,
+       "double_root": 171.0790607367682,
+       "id": 4,
+       "iterations": 5,
+       "key": 21,
+       "observed": 5.60845208497085e-05,
+       "reason": "threshold",
+       "row": 6,
+       "words": [
+        "3ab1d819",
+        "3aa11d82",
+        "34cba4f8",
+        "37be37c6",
+        "429510e5",
+        "40166666",
+        "3df5c28f",
+        "432b1441"
+       ]
+      }
+     },
+     "histories": 1,
+     "iterations": [
+      383727,
+      2265,
+      251939,
+      681450,
+      193308,
+      17483,
+      516,
+      136
+     ],
+     "limit": 0,
+     "positive": 1144832,
+     "residual": {
+      "exceeded": [
+       2086,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 115,
+       "case": [
+        2,
+        44100
+       ],
+       "decimal_error": 5.6084520626514095e-05,
+       "decimal_residual": 7.393650467092215e-05,
+       "decimal_root": 171.07906073676844,
+       "double_root": 171.0790607367682,
+       "id": 4,
+       "iterations": 5,
+       "key": 21,
+       "observed": 7.393650466269719e-05,
+       "reason": "threshold",
+       "row": 6,
+       "words": [
+        "3ab1d819",
+        "3aa11d82",
+        "34cba4f8",
+        "37be37c6",
+        "429510e5",
+        "40166666",
+        "3df5c28f",
+        "432b1441"
+       ]
+      }
+     },
+     "seven": 136
+    },
+    "2/48000": {
+     "count": 1606682,
+     "error": {
+      "exceeded": [
+       201,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 118,
+       "case": [
+        2,
+        48000
+       ],
+       "decimal_error": 3.214712961859397e-05,
+       "decimal_residual": 3.888147685096048e-05,
+       "decimal_root": 130.93643351431712,
+       "double_root": 130.93643351431706,
+       "id": 5,
+       "iterations": 4,
+       "key": 21,
+       "observed": 3.21471295592346e-05,
+       "reason": "threshold",
+       "row": 4,
+       "words": [
+        "3a71887c",
+        "3a4a7fc4",
+        "34ac3779",
+        "37aec33e",
+        "42fe0afc",
+        "40166666",
+        "3df5c28f",
+        "4302efb8"
+       ]
+      }
+     },
+     "histories": 1,
+     "iterations": [
+      383611,
+      2307,
+      277917,
+      735987,
+      190941,
+      15057,
+      652,
+      210
+     ],
+     "limit": 0,
+     "positive": 1220764,
+     "residual": {
+      "exceeded": [
+       2335,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 126,
+       "case": [
+        2,
+        48000
+       ],
+       "decimal_error": 2.1382529128277793e-05,
+       "decimal_residual": 7.703585895104176e-05,
+       "decimal_root": 168.70978696708025,
+       "double_root": 168.70978696708025,
+       "id": 5,
+       "iterations": 7,
+       "key": 52,
+       "observed": 7.703585896479126e-05,
+       "reason": "truncated",
+       "row": 2009,
+       "words": [
+        "3a86003f",
+        "3a270619",
+        "3610e16f",
+        "37aec33e",
+        "43e8d0ca",
+        "40265cfc",
+        "3df5c28f",
+        "4328b5b6"
+       ]
+      }
+     },
+     "seven": 210
+    },
+    "2/88200": {
+     "count": 2032511,
+     "error": {
+      "exceeded": [
+       774,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 123,
+       "case": [
+        2,
+        88200
+       ],
+       "decimal_error": 7.076405830737839e-05,
+       "decimal_residual": 8.826564473397072e-05,
+       "decimal_root": 236.98778323984794,
+       "double_root": 236.98778323984777,
+       "id": 6,
+       "iterations": 4,
+       "key": 29,
+       "observed": 7.076405847783462e-05,
+       "reason": "threshold",
+       "row": 521,
+       "words": [
+        "3a91016c",
+        "3a88c68b",
+        "33fcc007",
+        "373e37c6",
+        "43160615",
+        "401a8500",
+        "3df5c28f",
+        "436cfce4"
+       ]
+      }
+     },
+     "histories": 1,
+     "iterations": [
+      278198,
+      2629,
+      427795,
+      1175296,
+      145018,
+      2809,
+      556,
+      210
+     ],
+     "limit": 0,
+     "positive": 1751684,
+     "residual": {
+      "exceeded": [
+       4019,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 123,
+       "case": [
+        2,
+        88200
+       ],
+       "decimal_error": 7.076405830737839e-05,
+       "decimal_residual": 8.826564473397072e-05,
+       "decimal_root": 236.98778323984794,
+       "double_root": 236.98778323984777,
+       "id": 6,
+       "iterations": 4,
+       "key": 29,
+       "observed": 8.826564479136323e-05,
+       "reason": "threshold",
+       "row": 521,
+       "words": [
+        "3a91016c",
+        "3a88c68b",
+        "33fcc007",
+        "373e37c6",
+        "43160615",
+        "401a8500",
+        "3df5c28f",
+        "436cfce4"
+       ]
+      }
+     },
+     "seven": 210
+    },
+    "2/96000": {
+     "count": 2070254,
+     "error": {
+      "exceeded": [
+       1123,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 123,
+       "case": [
+        2,
+        96000
+       ],
+       "decimal_error": 5.313777060210471e-05,
+       "decimal_residual": 6.805633910837666e-05,
+       "decimal_root": 202.69596073054404,
+       "double_root": 202.69596073054396,
+       "id": 7,
+       "iterations": 3,
+       "key": 31,
+       "observed": 5.313777052151636e-05,
+       "reason": "threshold",
+       "row": 670,
+       "words": [
+        "3a8c84ea",
+        "3a88239c",
+        "3400656c",
+        "372ec33e",
+        "432562c7",
+        "401b8ca7",
+        "3df5c28f",
+        "434ab227"
+       ]
+      }
+     },
+     "histories": 1,
+     "iterations": [
+      285904,
+      2828,
+      451534,
+      1195505,
+      130779,
+      2965,
+      535,
+      204
+     ],
+     "limit": 0,
+     "positive": 1781522,
+     "residual": {
+      "exceeded": [
+       4836,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 118,
+       "case": [
+        2,
+        96000
+       ],
+       "decimal_error": 4.3278210549463194e-05,
+       "decimal_residual": 7.320696089446624e-05,
+       "decimal_root": 167.84616338682852,
+       "double_root": 167.84616338682807,
+       "id": 7,
+       "iterations": 5,
+       "key": 46,
+       "observed": 7.320696084889278e-05,
+       "reason": "threshold",
+       "row": 1629,
+       "words": [
+        "3a219d0a",
+        "3a124399",
+        "34a90d2d",
+        "372ec33e",
+        "442c3478",
+        "40234608",
+        "3df5c28f",
+        "4327d8a1"
+       ]
+      }
+     },
+     "seven": 204
+    }
+   },
+   "iterations_only": {
+    "count": 11817662,
+    "error": {
+     "exceeded": [
+      4668,
+      0,
+      0,
+      0
+     ],
+     "worst": {
+      "call": 123,
+      "case": [
+       1,
+       88200
+      ],
+      "decimal_error": 7.076405830737839e-05,
+      "decimal_residual": 8.826564473397072e-05,
+      "decimal_root": 236.98778323984794,
+      "double_root": 236.98778323984777,
+      "id": 2,
+      "iterations": 4,
+      "key": 29,
+      "observed": 7.076405847783462e-05,
+      "reason": "threshold",
+      "row": 521,
+      "words": [
+       "3a91016c",
+       "3a88c68b",
+       "33fcc007",
+       "373e37c6",
+       "43160615",
+       "401a8500",
+       "3df5c28f",
+       "436cfce4"
+      ]
+     }
+    },
+    "histories": 8,
+    "iterations": [
+     0,
+     20058,
+     2818370,
+     7576476,
+     1320092,
+     76628,
+     4518,
+     1520
+    ],
+    "limit": 0,
+    "positive": 11797604,
+    "residual": {
+     "exceeded": [
+      26552,
+      0,
+      0,
+      0
+     ],
+     "worst": {
+      "call": 123,
+      "case": [
+       1,
+       88200
+      ],
+      "decimal_error": 7.076405830737839e-05,
+      "decimal_residual": 8.826564473397072e-05,
+      "decimal_root": 236.98778323984794,
+      "double_root": 236.98778323984777,
+      "id": 2,
+      "iterations": 4,
+      "key": 29,
+      "observed": 8.826564479136323e-05,
+      "reason": "threshold",
+      "row": 521,
+      "words": [
+       "3a91016c",
+       "3a88c68b",
+       "33fcc007",
+       "373e37c6",
+       "43160615",
+       "401a8500",
+       "3df5c28f",
+       "436cfce4"
+      ]
+     }
+    },
+    "seven": 1520
+   },
+   "reasons": {
+    "bracket": {
+     "count": 0,
+     "error": {
+      "exceeded": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "worst": null
+     },
+     "histories": 0,
+     "iterations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "limit": 0,
+     "positive": 0,
+     "residual": {
+      "exceeded": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "worst": null
+     },
+     "seven": 0
+    },
+    "inactive": {
+     "count": 2662880,
+     "error": {
+      "exceeded": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 0,
+       "case": [
+        1,
+        44100
+       ],
+       "decimal_error": 0.0,
+       "decimal_residual": 0.0,
+       "decimal_root": 0.0,
+       "double_root": 0.0,
+       "id": 0,
+       "iterations": 0,
+       "key": 78,
+       "observed": 0.0,
+       "reason": "inactive",
+       "row": 3711,
+       "words": [
+        "b5a19b10",
+        "b4b6f8c4",
+        "36a08a1f",
+        "37be37c6",
+        "429fde0c",
+        "3f9eb852",
+        "3cf5c290",
+        "00000000"
+       ]
+      }
+     },
+     "histories": 8,
+     "iterations": [
+      2662880,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "limit": 0,
+     "positive": 0,
+     "residual": {
+      "exceeded": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 0,
+       "case": [
+        1,
+        44100
+       ],
+       "decimal_error": 0.0,
+       "decimal_residual": 0.0,
+       "decimal_root": 0.0,
+       "double_root": 0.0,
+       "id": 0,
+       "iterations": 0,
+       "key": 78,
+       "observed": 0.0,
+       "reason": "inactive",
+       "row": 3711,
+       "words": [
+        "b5a19b10",
+        "b4b6f8c4",
+        "36a08a1f",
+        "37be37c6",
+        "429fde0c",
+        "3f9eb852",
+        "3cf5c290",
+        "00000000"
+       ]
+      }
+     },
+     "seven": 0
+    },
+    "stalled": {
+     "count": 8,
+     "error": {
+      "exceeded": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 122,
+       "case": [
+        1,
+        48000
+       ],
+       "decimal_error": 1.6845286980298e-05,
+       "decimal_residual": 6.751180411356508e-05,
+       "decimal_root": 241.8104537357677,
+       "double_root": 241.81045373576768,
+       "id": 1,
+       "iterations": 5,
+       "key": 53,
+       "observed": 1.684528700707233e-05,
+       "reason": "stalled",
+       "row": 2055,
+       "words": [
+        "3a8e558c",
+        "3a2650df",
+        "35ecbf9f",
+        "37aec33e",
+        "44248e45",
+        "4026e0cf",
+        "3df5c28f",
+        "4371cf7b"
+       ]
+      }
+     },
+     "histories": 2,
+     "iterations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      2,
+      0
+     ],
+     "limit": 0,
+     "positive": 8,
+     "residual": {
+      "exceeded": [
+       2,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 122,
+       "case": [
+        1,
+        48000
+       ],
+       "decimal_error": 1.6845286980298e-05,
+       "decimal_residual": 6.751180411356508e-05,
+       "decimal_root": 241.8104537357677,
+       "double_root": 241.81045373576768,
+       "id": 1,
+       "iterations": 5,
+       "key": 53,
+       "observed": 6.751180413289148e-05,
+       "reason": "stalled",
+       "row": 2055,
+       "words": [
+        "3a8e558c",
+        "3a2650df",
+        "35ecbf9f",
+        "37aec33e",
+        "44248e45",
+        "4026e0cf",
+        "3df5c28f",
+        "4371cf7b"
+       ]
+      }
+     },
+     "seven": 0
+    },
+    "threshold": {
+     "count": 11816774,
+     "error": {
+      "exceeded": [
+       4640,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 123,
+       "case": [
+        1,
+        88200
+       ],
+       "decimal_error": 7.076405830737839e-05,
+       "decimal_residual": 8.826564473397072e-05,
+       "decimal_root": 236.98778323984794,
+       "double_root": 236.98778323984777,
+       "id": 2,
+       "iterations": 4,
+       "key": 29,
+       "observed": 7.076405847783462e-05,
+       "reason": "threshold",
+       "row": 521,
+       "words": [
+        "3a91016c",
+        "3a88c68b",
+        "33fcc007",
+        "373e37c6",
+        "43160615",
+        "401a8500",
+        "3df5c28f",
+        "436cfce4"
+       ]
+      }
+     },
+     "histories": 8,
+     "iterations": [
+      0,
+      20058,
+      2818370,
+      7576476,
+      1320092,
+      76622,
+      4516,
+      640
+     ],
+     "limit": 0,
+     "positive": 11796716,
+     "residual": {
+      "exceeded": [
+       26306,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 123,
+       "case": [
+        1,
+        88200
+       ],
+       "decimal_error": 7.076405830737839e-05,
+       "decimal_residual": 8.826564473397072e-05,
+       "decimal_root": 236.98778323984794,
+       "double_root": 236.98778323984777,
+       "id": 2,
+       "iterations": 4,
+       "key": 29,
+       "observed": 8.826564479136323e-05,
+       "reason": "threshold",
+       "row": 521,
+       "words": [
+        "3a91016c",
+        "3a88c68b",
+        "33fcc007",
+        "373e37c6",
+        "43160615",
+        "401a8500",
+        "3df5c28f",
+        "436cfce4"
+       ]
+      }
+     },
+     "seven": 640
+    },
+    "truncated": {
+     "count": 880,
+     "error": {
+      "exceeded": [
+       28,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 121,
+       "case": [
+        1,
+        44100
+       ],
+       "decimal_error": 4.295274268636373e-05,
+       "decimal_residual": 6.201852995044148e-05,
+       "decimal_root": 143.90028663710106,
+       "double_root": 143.90028663710075,
+       "id": 0,
+       "iterations": 7,
+       "key": 24,
+       "observed": 4.2952743001478666e-05,
+       "reason": "truncated",
+       "row": 209,
+       "words": [
+        "3a8f81d5",
+        "3a849a2e",
+        "350658a3",
+        "37be37c6",
+        "430273d2",
+        "4017f1e0",
+        "3df5c28f",
+        "430fe67c"
+       ]
+      }
+     },
+     "histories": 8,
+     "iterations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      880
+     ],
+     "limit": 0,
+     "positive": 880,
+     "residual": {
+      "exceeded": [
+       244,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 126,
+       "case": [
+        1,
+        48000
+       ],
+       "decimal_error": 2.1382529128277793e-05,
+       "decimal_residual": 7.703585895104176e-05,
+       "decimal_root": 168.70978696708025,
+       "double_root": 168.70978696708025,
+       "id": 1,
+       "iterations": 7,
+       "key": 52,
+       "observed": 7.703585896479126e-05,
+       "reason": "truncated",
+       "row": 2009,
+       "words": [
+        "3a86003f",
+        "3a270619",
+        "3610e16f",
+        "37aec33e",
+        "43e8d0ca",
+        "40265cfc",
+        "3df5c28f",
+        "4328b5b6"
+       ]
+      }
+     },
+     "seven": 880
+    }
+   }
+  },
+  "scheduled": {
+   "all": {
+    "count": 13186936,
+    "error": {
+     "exceeded": [
+      2674,
+      0,
+      0,
+      0
+     ],
+     "worst": {
+      "call": 32,
+      "case": [
+       1,
+       96000,
+       32,
+       16
+      ],
+      "decimal_error": 3.556043732412472e-05,
+      "decimal_residual": 3.966406724235664e-05,
+      "decimal_root": 96.50239304334748,
+      "double_root": 96.50239304334744,
+      "id": 128,
+      "iterations": 4,
+      "key": 22,
+      "observed": 3.556043728281111e-05,
+      "reason": "threshold",
+      "row": 11,
+      "words": [
+       "3a0539a5",
+       "3a022dbc",
+       "33be5029",
+       "372ec33e",
+       "43f10c41",
+       "4016ea39",
+       "3df5c28f",
+       "42c10135"
+      ]
+     }
+    },
+    "histories": 336,
+    "iterations": [
+     6173398,
+     10752,
+     946078,
+     4029578,
+     1832110,
+     192318,
+     2184,
+     518
+    ],
+    "limit": 0,
+    "positive": 7002786,
+    "residual": {
+     "exceeded": [
+      20622,
+      0,
+      0,
+      0
+     ],
+     "worst": {
+      "call": 32,
+      "case": [
+       1,
+       96000,
+       32,
+       64
+      ],
+      "decimal_error": 3.44300274243705e-05,
+      "decimal_residual": 4.141815000360015e-05,
+      "decimal_root": 76.5683632874493,
+      "double_root": 76.56836328744919,
+      "id": 130,
+      "iterations": 3,
+      "key": 36,
+      "observed": 4.1418150004801646e-05,
+      "reason": "threshold",
+      "row": 327,
+      "words": [
+       "39aaec2e",
+       "39a1f337",
+       "343d4d83",
+       "372ec33e",
+       "44a50197",
+       "401e1fc7",
+       "3df5c28f",
+       "429922fc"
+      ]
+     }
+    },
+    "seven": 518
+   },
+   "by_width_rate": {
+    "1/44100": {
+     "count": 1244488,
+     "error": {
+      "exceeded": [
+       154,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 32,
+       "case": [
+        1,
+        44100,
+        32,
+        8
+       ],
+       "decimal_error": 2.4973799782389953e-05,
+       "decimal_residual": 2.9461665650899524e-05,
+       "decimal_root": 41.220777689864235,
+       "double_root": 41.22077768986411,
+       "id": 1,
+       "iterations": 3,
+       "key": 24,
+       "observed": 2.497379965404889e-05,
+       "reason": "threshold",
+       "row": 22,
+       "words": [
+        "39bab410",
+        "39ad0560",
+        "350658a3",
+        "37be37c6",
+        "440888ed",
+        "4017f1e0",
+        "3df5c28f",
+        "4224e20d"
+       ]
+      }
+     },
+     "histories": 42,
+     "iterations": [
+      605955,
+      644,
+      70469,
+      306348,
+      209895,
+      50729,
+      322,
+      126
+     ],
+     "limit": 0,
+     "positive": 637889,
+     "residual": {
+      "exceeded": [
+       1883,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 33,
+       "case": [
+        1,
+        44100,
+        32,
+        88
+       ],
+       "decimal_error": 8.86224382383115e-06,
+       "decimal_residual": 3.0474859322686166e-05,
+       "decimal_root": 72.477349560486,
+       "double_root": 72.477349560486,
+       "id": 5,
+       "iterations": 4,
+       "key": 62,
+       "observed": 3.0474859300966273e-05,
+       "reason": "threshold",
+       "row": 1321,
+       "words": [
+        "3a019be7",
+        "3989b1f3",
+        "365809ea",
+        "37be37c6",
+        "45259e3f",
+        "402b833c",
+        "3df5c28f",
+        "4290f466"
+       ]
+      }
+     },
+     "seven": 126
+    },
+    "1/48000": {
+     "count": 1285291,
+     "error": {
+      "exceeded": [
+       175,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 32,
+       "case": [
+        1,
+        48000,
+        32,
+        88
+       ],
+       "decimal_error": 2.571637145012293e-05,
+       "decimal_residual": 3.535803165627791e-05,
+       "decimal_root": 126.45234200055114,
+       "double_root": 126.45234200055101,
+       "id": 47,
+       "iterations": 5,
+       "key": 29,
+       "observed": 2.571637132575688e-05,
+       "reason": "threshold",
+       "row": 261,
+       "words": [
+        "3a0bc6a2",
+        "3a00358b",
+        "34c07124",
+        "37aec33e",
+        "44338710",
+        "401a8500",
+        "3df5c28f",
+        "42fce796"
+       ]
+      }
+     },
+     "histories": 42,
+     "iterations": [
+      608181,
+      672,
+      72688,
+      339178,
+      220514,
+      43505,
+      518,
+      35
+     ],
+     "limit": 0,
+     "positive": 676438,
+     "residual": {
+      "exceeded": [
+       2226,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 32,
+       "case": [
+        1,
+        48000,
+        32,
+        88
+       ],
+       "decimal_error": 2.571637145012293e-05,
+       "decimal_residual": 3.535803165627791e-05,
+       "decimal_root": 126.45234200055114,
+       "double_root": 126.45234200055101,
+       "id": 47,
+       "iterations": 5,
+       "key": 29,
+       "observed": 3.53580316669877e-05,
+       "reason": "threshold",
+       "row": 261,
+       "words": [
+        "3a0bc6a2",
+        "3a00358b",
+        "34c07124",
+        "37aec33e",
+        "44338710",
+        "401a8500",
+        "3df5c28f",
+        "42fce796"
+       ]
+      }
+     },
+     "seven": 35
+    },
+    "1/88200": {
+     "count": 1986089,
+     "error": {
+      "exceeded": [
+       322,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 32,
+       "case": [
+        1,
+        88200,
+        32,
+        32
+       ],
+       "decimal_error": 2.5482923683243774e-05,
+       "decimal_residual": 2.8368251766234e-05,
+       "decimal_root": 102.7828343193224,
+       "double_root": 102.7828343193224,
+       "id": 87,
+       "iterations": 3,
+       "key": 21,
+       "observed": 2.5482923689423842e-05,
+       "reason": "threshold",
+       "row": 9,
+       "words": [
+        "3a07ea88",
+        "3a018442",
+        "33cd7ad8",
+        "373e37c6",
+        "43e18b96",
+        "40166666",
+        "3df5c28f",
+        "42cd90d3"
+       ]
+      }
+     },
+     "histories": 42,
+     "iterations": [
+      920283,
+      1939,
+      159250,
+      658539,
+      244797,
+      1078,
+      154,
+      49
+     ],
+     "limit": 0,
+     "positive": 1063867,
+     "residual": {
+      "exceeded": [
+       2688,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 34,
+       "case": [
+        1,
+        88200,
+        32,
+        88
+       ],
+       "decimal_error": 1.822060093023095e-05,
+       "decimal_residual": 3.5630735104707455e-05,
+       "decimal_root": 65.78462515419469,
+       "double_root": 65.78462515419467,
+       "id": 89,
+       "iterations": 4,
+       "key": 63,
+       "observed": 3.563073509837977e-05,
+       "reason": "threshold",
+       "row": 1357,
+       "words": [
+        "39b172a8",
+        "398e4d41",
+        "35875aa8",
+        "373e37c6",
+        "44e064e7",
+        "4022c2c6",
+        "3de353f8",
+        "428391b8"
+       ]
+      }
+     },
+     "seven": 49
+    },
+    "1/96000": {
+     "count": 2077600,
+     "error": {
+      "exceeded": [
+       686,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 32,
+       "case": [
+        1,
+        96000,
+        32,
+        16
+       ],
+       "decimal_error": 3.556043732412472e-05,
+       "decimal_residual": 3.966406724235664e-05,
+       "decimal_root": 96.50239304334748,
+       "double_root": 96.50239304334744,
+       "id": 128,
+       "iterations": 4,
+       "key": 22,
+       "observed": 3.556043728281111e-05,
+       "reason": "threshold",
+       "row": 11,
+       "words": [
+        "3a0539a5",
+        "3a022dbc",
+        "33be5029",
+        "372ec33e",
+        "43f10c41",
+        "4016ea39",
+        "3df5c28f",
+        "42c10135"
+       ]
+      }
+     },
+     "histories": 42,
+     "iterations": [
+      952280,
+      2121,
+      170632,
+      710724,
+      240849,
+      847,
+      98,
+      49
+     ],
+     "limit": 0,
+     "positive": 1123199,
+     "residual": {
+      "exceeded": [
+       3514,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 32,
+       "case": [
+        1,
+        96000,
+        32,
+        64
+       ],
+       "decimal_error": 3.44300274243705e-05,
+       "decimal_residual": 4.141815000360015e-05,
+       "decimal_root": 76.5683632874493,
+       "double_root": 76.56836328744919,
+       "id": 130,
+       "iterations": 3,
+       "key": 36,
+       "observed": 4.1418150004801646e-05,
+       "reason": "threshold",
+       "row": 327,
+       "words": [
+        "39aaec2e",
+        "39a1f337",
+        "343d4d83",
+        "372ec33e",
+        "44a50197",
+        "401e1fc7",
+        "3df5c28f",
+        "429922fc"
+       ]
+      }
+     },
+     "seven": 49
+    },
+    "2/44100": {
+     "count": 1244488,
+     "error": {
+      "exceeded": [
+       154,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 32,
+       "case": [
+        2,
+        44100,
+        32,
+        8
+       ],
+       "decimal_error": 2.4973799782389953e-05,
+       "decimal_residual": 2.9461665650899524e-05,
+       "decimal_root": 41.220777689864235,
+       "double_root": 41.22077768986411,
+       "id": 169,
+       "iterations": 3,
+       "key": 24,
+       "observed": 2.497379965404889e-05,
+       "reason": "threshold",
+       "row": 22,
+       "words": [
+        "39bab410",
+        "39ad0560",
+        "350658a3",
+        "37be37c6",
+        "440888ed",
+        "4017f1e0",
+        "3df5c28f",
+        "4224e20d"
+       ]
+      }
+     },
+     "histories": 42,
+     "iterations": [
+      605955,
+      644,
+      70469,
+      306348,
+      209895,
+      50729,
+      322,
+      126
+     ],
+     "limit": 0,
+     "positive": 637889,
+     "residual": {
+      "exceeded": [
+       1883,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 33,
+       "case": [
+        2,
+        44100,
+        32,
+        88
+       ],
+       "decimal_error": 8.86224382383115e-06,
+       "decimal_residual": 3.0474859322686166e-05,
+       "decimal_root": 72.477349560486,
+       "double_root": 72.477349560486,
+       "id": 173,
+       "iterations": 4,
+       "key": 62,
+       "observed": 3.0474859300966273e-05,
+       "reason": "threshold",
+       "row": 1321,
+       "words": [
+        "3a019be7",
+        "3989b1f3",
+        "365809ea",
+        "37be37c6",
+        "45259e3f",
+        "402b833c",
+        "3df5c28f",
+        "4290f466"
+       ]
+      }
+     },
+     "seven": 126
+    },
+    "2/48000": {
+     "count": 1285291,
+     "error": {
+      "exceeded": [
+       175,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 32,
+       "case": [
+        2,
+        48000,
+        32,
+        88
+       ],
+       "decimal_error": 2.571637145012293e-05,
+       "decimal_residual": 3.535803165627791e-05,
+       "decimal_root": 126.45234200055114,
+       "double_root": 126.45234200055101,
+       "id": 215,
+       "iterations": 5,
+       "key": 29,
+       "observed": 2.571637132575688e-05,
+       "reason": "threshold",
+       "row": 261,
+       "words": [
+        "3a0bc6a2",
+        "3a00358b",
+        "34c07124",
+        "37aec33e",
+        "44338710",
+        "401a8500",
+        "3df5c28f",
+        "42fce796"
+       ]
+      }
+     },
+     "histories": 42,
+     "iterations": [
+      608181,
+      672,
+      72688,
+      339178,
+      220514,
+      43505,
+      518,
+      35
+     ],
+     "limit": 0,
+     "positive": 676438,
+     "residual": {
+      "exceeded": [
+       2226,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 32,
+       "case": [
+        2,
+        48000,
+        32,
+        88
+       ],
+       "decimal_error": 2.571637145012293e-05,
+       "decimal_residual": 3.535803165627791e-05,
+       "decimal_root": 126.45234200055114,
+       "double_root": 126.45234200055101,
+       "id": 215,
+       "iterations": 5,
+       "key": 29,
+       "observed": 3.53580316669877e-05,
+       "reason": "threshold",
+       "row": 261,
+       "words": [
+        "3a0bc6a2",
+        "3a00358b",
+        "34c07124",
+        "37aec33e",
+        "44338710",
+        "401a8500",
+        "3df5c28f",
+        "42fce796"
+       ]
+      }
+     },
+     "seven": 35
+    },
+    "2/88200": {
+     "count": 1986089,
+     "error": {
+      "exceeded": [
+       322,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 32,
+       "case": [
+        2,
+        88200,
+        32,
+        32
+       ],
+       "decimal_error": 2.5482923683243774e-05,
+       "decimal_residual": 2.8368251766234e-05,
+       "decimal_root": 102.7828343193224,
+       "double_root": 102.7828343193224,
+       "id": 255,
+       "iterations": 3,
+       "key": 21,
+       "observed": 2.5482923689423842e-05,
+       "reason": "threshold",
+       "row": 9,
+       "words": [
+        "3a07ea88",
+        "3a018442",
+        "33cd7ad8",
+        "373e37c6",
+        "43e18b96",
+        "40166666",
+        "3df5c28f",
+        "42cd90d3"
+       ]
+      }
+     },
+     "histories": 42,
+     "iterations": [
+      920283,
+      1939,
+      159250,
+      658539,
+      244797,
+      1078,
+      154,
+      49
+     ],
+     "limit": 0,
+     "positive": 1063867,
+     "residual": {
+      "exceeded": [
+       2688,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 34,
+       "case": [
+        2,
+        88200,
+        32,
+        88
+       ],
+       "decimal_error": 1.822060093023095e-05,
+       "decimal_residual": 3.5630735104707455e-05,
+       "decimal_root": 65.78462515419469,
+       "double_root": 65.78462515419467,
+       "id": 257,
+       "iterations": 4,
+       "key": 63,
+       "observed": 3.563073509837977e-05,
+       "reason": "threshold",
+       "row": 1357,
+       "words": [
+        "39b172a8",
+        "398e4d41",
+        "35875aa8",
+        "373e37c6",
+        "44e064e7",
+        "4022c2c6",
+        "3de353f8",
+        "428391b8"
+       ]
+      }
+     },
+     "seven": 49
+    },
+    "2/96000": {
+     "count": 2077600,
+     "error": {
+      "exceeded": [
+       686,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 32,
+       "case": [
+        2,
+        96000,
+        32,
+        16
+       ],
+       "decimal_error": 3.556043732412472e-05,
+       "decimal_residual": 3.966406724235664e-05,
+       "decimal_root": 96.50239304334748,
+       "double_root": 96.50239304334744,
+       "id": 296,
+       "iterations": 4,
+       "key": 22,
+       "observed": 3.556043728281111e-05,
+       "reason": "threshold",
+       "row": 11,
+       "words": [
+        "3a0539a5",
+        "3a022dbc",
+        "33be5029",
+        "372ec33e",
+        "43f10c41",
+        "4016ea39",
+        "3df5c28f",
+        "42c10135"
+       ]
+      }
+     },
+     "histories": 42,
+     "iterations": [
+      952280,
+      2121,
+      170632,
+      710724,
+      240849,
+      847,
+      98,
+      49
+     ],
+     "limit": 0,
+     "positive": 1123199,
+     "residual": {
+      "exceeded": [
+       3514,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 32,
+       "case": [
+        2,
+        96000,
+        32,
+        64
+       ],
+       "decimal_error": 3.44300274243705e-05,
+       "decimal_residual": 4.141815000360015e-05,
+       "decimal_root": 76.5683632874493,
+       "double_root": 76.56836328744919,
+       "id": 298,
+       "iterations": 3,
+       "key": 36,
+       "observed": 4.1418150004801646e-05,
+       "reason": "threshold",
+       "row": 327,
+       "words": [
+        "39aaec2e",
+        "39a1f337",
+        "343d4d83",
+        "372ec33e",
+        "44a50197",
+        "401e1fc7",
+        "3df5c28f",
+        "429922fc"
+       ]
+      }
+     },
+     "seven": 49
+    }
+   },
+   "iterations_only": {
+    "count": 7013538,
+    "error": {
+     "exceeded": [
+      2674,
+      0,
+      0,
+      0
+     ],
+     "worst": {
+      "call": 32,
+      "case": [
+       1,
+       96000,
+       32,
+       16
+      ],
+      "decimal_error": 3.556043732412472e-05,
+      "decimal_residual": 3.966406724235664e-05,
+      "decimal_root": 96.50239304334748,
+      "double_root": 96.50239304334744,
+      "id": 128,
+      "iterations": 4,
+      "key": 22,
+      "observed": 3.556043728281111e-05,
+      "reason": "threshold",
+      "row": 11,
+      "words": [
+       "3a0539a5",
+       "3a022dbc",
+       "33be5029",
+       "372ec33e",
+       "43f10c41",
+       "4016ea39",
+       "3df5c28f",
+       "42c10135"
+      ]
+     }
+    },
+    "histories": 336,
+    "iterations": [
+     0,
+     10752,
+     946078,
+     4029578,
+     1832110,
+     192318,
+     2184,
+     518
+    ],
+    "limit": 0,
+    "positive": 7002786,
+    "residual": {
+     "exceeded": [
+      20622,
+      0,
+      0,
+      0
+     ],
+     "worst": {
+      "call": 32,
+      "case": [
+       1,
+       96000,
+       32,
+       64
+      ],
+      "decimal_error": 3.44300274243705e-05,
+      "decimal_residual": 4.141815000360015e-05,
+      "decimal_root": 76.5683632874493,
+      "double_root": 76.56836328744919,
+      "id": 130,
+      "iterations": 3,
+      "key": 36,
+      "observed": 4.1418150004801646e-05,
+      "reason": "threshold",
+      "row": 327,
+      "words": [
+       "39aaec2e",
+       "39a1f337",
+       "343d4d83",
+       "372ec33e",
+       "44a50197",
+       "401e1fc7",
+       "3df5c28f",
+       "429922fc"
+      ]
+     }
+    },
+    "seven": 518
+   },
+   "reasons": {
+    "bracket": {
+     "count": 0,
+     "error": {
+      "exceeded": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "worst": null
+     },
+     "histories": 0,
+     "iterations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "limit": 0,
+     "positive": 0,
+     "residual": {
+      "exceeded": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "worst": null
+     },
+     "seven": 0
+    },
+    "inactive": {
+     "count": 6173398,
+     "error": {
+      "exceeded": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 5,
+       "case": [
+        1,
+        44100,
+        32,
+        1
+       ],
+       "decimal_error": 0.0,
+       "decimal_residual": 0.0,
+       "decimal_root": 0.0,
+       "double_root": 0.0,
+       "id": 0,
+       "iterations": 0,
+       "key": 60,
+       "observed": 0.0,
+       "reason": "inactive",
+       "row": 25,
+       "words": [
+        "b818f95c",
+        "37088ef4",
+        "36802b1e",
+        "37be37c6",
+        "43e6f5f9",
+        "402a7b96",
+        "3df5c28f",
+        "00000000"
+       ]
+      }
+     },
+     "histories": 336,
+     "iterations": [
+      6173398,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "limit": 0,
+     "positive": 0,
+     "residual": {
+      "exceeded": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 5,
+       "case": [
+        1,
+        44100,
+        32,
+        1
+       ],
+       "decimal_error": 0.0,
+       "decimal_residual": 0.0,
+       "decimal_root": 0.0,
+       "double_root": 0.0,
+       "id": 0,
+       "iterations": 0,
+       "key": 60,
+       "observed": 0.0,
+       "reason": "inactive",
+       "row": 25,
+       "words": [
+        "b818f95c",
+        "37088ef4",
+        "36802b1e",
+        "37be37c6",
+        "43e6f5f9",
+        "402a7b96",
+        "3df5c28f",
+        "00000000"
+       ]
+      }
+     },
+     "seven": 0
+    },
+    "stalled": {
+     "count": 0,
+     "error": {
+      "exceeded": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "worst": null
+     },
+     "histories": 0,
+     "iterations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "limit": 0,
+     "positive": 0,
+     "residual": {
+      "exceeded": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "worst": null
+     },
+     "seven": 0
+    },
+    "threshold": {
+     "count": 7013328,
+     "error": {
+      "exceeded": [
+       2674,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 32,
+       "case": [
+        1,
+        96000,
+        32,
+        16
+       ],
+       "decimal_error": 3.556043732412472e-05,
+       "decimal_residual": 3.966406724235664e-05,
+       "decimal_root": 96.50239304334748,
+       "double_root": 96.50239304334744,
+       "id": 128,
+       "iterations": 4,
+       "key": 22,
+       "observed": 3.556043728281111e-05,
+       "reason": "threshold",
+       "row": 11,
+       "words": [
+        "3a0539a5",
+        "3a022dbc",
+        "33be5029",
+        "372ec33e",
+        "43f10c41",
+        "4016ea39",
+        "3df5c28f",
+        "42c10135"
+       ]
+      }
+     },
+     "histories": 336,
+     "iterations": [
+      0,
+      10752,
+      946078,
+      4029578,
+      1832110,
+      192318,
+      2184,
+      308
+     ],
+     "limit": 0,
+     "positive": 7002576,
+     "residual": {
+      "exceeded": [
+       20552,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 32,
+       "case": [
+        1,
+        96000,
+        32,
+        64
+       ],
+       "decimal_error": 3.44300274243705e-05,
+       "decimal_residual": 4.141815000360015e-05,
+       "decimal_root": 76.5683632874493,
+       "double_root": 76.56836328744919,
+       "id": 130,
+       "iterations": 3,
+       "key": 36,
+       "observed": 4.1418150004801646e-05,
+       "reason": "threshold",
+       "row": 327,
+       "words": [
+        "39aaec2e",
+        "39a1f337",
+        "343d4d83",
+        "372ec33e",
+        "44a50197",
+        "401e1fc7",
+        "3df5c28f",
+        "429922fc"
+       ]
+      }
+     },
+     "seven": 308
+    },
+    "truncated": {
+     "count": 210,
+     "error": {
+      "exceeded": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 32,
+       "case": [
+        1,
+        44100,
+        32,
+        32
+       ],
+       "decimal_error": 1.2078252194131615e-05,
+       "decimal_residual": 2.9306358562150816e-05,
+       "decimal_root": 103.29230054381811,
+       "double_root": 103.29230054381786,
+       "id": 3,
+       "iterations": 7,
+       "key": 108,
+       "observed": 1.2078252453306959e-05,
+       "reason": "truncated",
+       "row": 944,
+       "words": [
+        "39c16bb8",
+        "39044b3e",
+        "3618928c",
+        "37be37c6",
+        "44a0315a",
+        "3f9eb852",
+        "3cf5c290",
+        "42ce95aa"
+       ]
+      }
+     },
+     "histories": 112,
+     "iterations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      210
+     ],
+     "limit": 0,
+     "positive": 210,
+     "residual": {
+      "exceeded": [
+       70,
+       0,
+       0,
+       0
+      ],
+      "worst": {
+       "call": 32,
+       "case": [
+        1,
+        44100,
+        32,
+        32
+       ],
+       "decimal_error": 1.2078252194131615e-05,
+       "decimal_residual": 2.9306358562150816e-05,
+       "decimal_root": 103.29230054381811,
+       "double_root": 103.29230054381786,
+       "id": 3,
+       "iterations": 7,
+       "key": 108,
+       "observed": 2.9306358541703048e-05,
+       "reason": "truncated",
+       "row": 944,
+       "words": [
+        "39c16bb8",
+        "39044b3e",
+        "3618928c",
+        "37be37c6",
+        "44a0315a",
+        "3f9eb852",
+        "3cf5c290",
+        "42ce95aa"
+       ]
+      }
+     },
+     "seven": 210
+    }
+   }
+  }
+ },
+ "rows": "88a0e8afae6264078a0cfe8e0ac3f24f00833d75807933838dfe31f2b4e97a21",
+ "script": "bf56d381a632f85aeef6c8e5769e1fd1c2c6cbbeefb2945e339797d906805d77",
+ "source": "343395634626770e59993156249754617a36f763",
+ "started": {
+  "compiled": "0b6b3dea21fed2b00cea2ffaa3ffdfea182331955eb1fef4a4ea15f9ef600998",
+  "prior": "bb9d6301ee8f97ddbdc93c1aa9f6c9fc80e4ffc40d1a59b0dea285137dcd094c",
+  "started": "2026-12-27T04:30:14+00:00",
+  "system": {
+   "arch": "AMD64",
+   "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+   "libraries": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "soundfile": "0.14.0"
+   },
+   "logical_cpus": 16,
+   "os": "Windows-11-10.0.26300-SP0",
+   "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+   "threads": {
+    "MKL_NUM_THREADS": null,
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+   }
+  }
+ },
+ "tools": {
+  "builder": "6e6fa77df5e713ba29157731f5c5337a9507e260fc7d43d3859ba9b8f6d4cb60",
+  "host": {
+   "CMakeLists.txt": "d01a38c7eb3fa32a257929d2e5f18521c2e258e52e680dede702c400f54dfa0b",
+   "contract.cpp": "88b0c56fe4583662320e50970454f68c319140d78bb645ee5f486403ead0e37c",
+   "signals.py": "b1943d4bf2719c0d0327487be80d785b0fd53867afdd37bfbb14ed2fcccea3d9"
+  },
+  "plan": "c7fed6a5b00fbbff922c64a95153a635fbaa4dd7caea93b757e15e0059488158",
+  "source": "343395634626770e59993156249754617a36f763",
+  "sources": {
+   "capture.inc": "717713f00ac01064b5a84d6b130e20e307a89de5ac703f27d856aa3013642657",
+   "collect.py": "e6c2bb46a0b313186ce07fe4d737ba0a5bf0a870d98be0490821f8bc376276b8",
+   "played.h": "fc0cd5df240d28f0471bd03e256da86e16ccbda68f371b11597f269e50f1ef4f"
+  }
+ }
+}
