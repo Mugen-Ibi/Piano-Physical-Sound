@@ -1,0 +1,363 @@
+{
+ "done": {
+  "files": {
+   "D1": "d6a6730e2a0de99593da922c7f34196146bcf52d8e319520196288c5315b6860",
+   "D3": "066640b970ead7381d6cc04721ffa892a2ba2892327a4262b3bf907460950778",
+   "F1": "0b6b8800fc1a848ecfb44ae0285be58510d4d466e33a59e045efcd4280c8a0ab",
+   "F3": "db37076f785240c542d90a353451d04e09b9e3845d8dee6bda64be1dc7490fa5",
+   "control": "1b25d027b330bdc93500cf8c6ca4b705bd9d6f7f9076ba1681d1a3a78ddadbe8",
+   "start": "fd258ca7ddda8acc460b10f8c9628bb580d9a09600bf844652f16cee14803c72"
+  },
+  "time": "2026-12-27T02:53:54+00:00"
+ },
+ "results": {
+  "D1": {
+   "code": null,
+   "seconds": 150.31865370000014,
+   "started": "2026-12-27T02:43:53+00:00",
+   "status": "timeout",
+   "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "stdout": {
+    "bytes": 65536,
+    "sha256": "1619b42689b7f50ee38e9e6d48cb967e1153ceaf4743fec58ee447413b15a7bd"
+   }
+  },
+  "D3": {
+   "code": null,
+   "seconds": 150.3601895999891,
+   "started": "2026-12-27T02:51:23+00:00",
+   "status": "timeout",
+   "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "stdout": {
+    "bytes": 65536,
+    "sha256": "1619b42689b7f50ee38e9e6d48cb967e1153ceaf4743fec58ee447413b15a7bd"
+   }
+  },
+  "F1": {
+   "code": null,
+   "seconds": 150.0261748000048,
+   "started": "2026-12-27T02:46:23+00:00",
+   "status": "timeout",
+   "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "stdout": {
+    "bytes": 65536,
+    "sha256": "1619b42689b7f50ee38e9e6d48cb967e1153ceaf4743fec58ee447413b15a7bd"
+   }
+  },
+  "F3": {
+   "code": null,
+   "seconds": 150.0146437999938,
+   "started": "2026-12-27T02:48:53+00:00",
+   "status": "timeout",
+   "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "stdout": {
+    "bytes": 65536,
+    "sha256": "1619b42689b7f50ee38e9e6d48cb967e1153ceaf4743fec58ee447413b15a7bd"
+   }
+  },
+  "control": {
+   "checks": true,
+   "code": 0,
+   "frames": 20664219,
+   "limited": 0,
+   "notes": 6532,
+   "peak": -4.28328,
+   "rms": -29.5436,
+   "seconds": 20.177367899988894,
+   "started": "2026-12-27T02:43:33+00:00",
+   "status": "finished",
+   "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "stdout": {
+    "bytes": 70016,
+    "sha256": "3787280a50fbcd56964507a8b87a405af4d48147457fd07133ac42e26455e915"
+   }
+  }
+ },
+ "start": {
+  "host": {
+   "arch": "AMD64",
+   "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+   "libraries": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "soundfile": "0.14.0"
+   },
+   "logical_cpus": 16,
+   "os": "Windows-11-10.0.26300-SP0",
+   "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+   "threads": {
+    "MKL_NUM_THREADS": null,
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+   }
+  },
+  "plan": {
+   "details": {
+    "D1": {
+     "exe": {
+      "binary_subdirectory": "Release",
+      "bytes": 1118208,
+      "cache_sha256": "2750bb6acebe58b8629264e3858034319c8b0ffc999d66841614b1b6fcd29d76",
+      "file": "atelier.exe",
+      "observed_cmake": {
+       "ATELIER_BUILD_APPS": "ON",
+       "ATELIER_BUILD_BENCHMARKS": "OFF",
+       "ATELIER_BUILD_SHARED": "ON",
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER_ID": "MSVC",
+       "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+       "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+       "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+       "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+       "CMAKE_GENERATOR": "Visual Studio 18 2026",
+       "CMAKE_GENERATOR_PLATFORM": "x64",
+       "CMAKE_GENERATOR_TOOLSET": ""
+      },
+      "sha256": "8be98e61e3019cd4c70369dd280885d9d6f05be6986497bc281d30bb15d40286"
+     },
+     "original": {
+      "cases": 24,
+      "files": {
+       "check.log": "4ca7f848cb101fff43a2d812baad50453b42cd5cfd32c0483a2c73db9af077a0",
+       "start.json": "adefb0084e23ba2bd6c5720562f317c9fbc9aab2e85230066f47d122819cc5d5",
+       "tests.xml": "af948fe0906e8ba46fec21fd561192d005ef4c169cb9428841314941842512a5"
+      },
+      "inputs": "a9208f3165ded6e522e812dc979c3a0803de09e00341552ad6bbc0c408706de8",
+      "issues": [
+       "hammer",
+       "repertoire"
+      ],
+      "record": "756d07d131abce833dd9ca1067e41a4a43a157182feb05c71252d3252ccc0e51"
+     },
+     "score": "7dc3740c30fa3c390bca85ce04cc2760aa67dce6c0a20abf054b6a4e570247b5",
+     "source": {
+      "finish_sha256": "ef9b67b1bec77b4354cd0a923b42665399cf4db1b4283411865abda8300de04a",
+      "patch_sha256": "f873e0172f42ba9f2d6f518d81f28e628050e043b75aaef8176b20eb548535fe",
+      "source": {
+       "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+       "commit": "343395634626770e59993156249754617a36f763",
+       "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+      }
+     },
+     "test": "ce8da42415021add40e1957119ee921a816a2cb72feec96952c070f87110fb76"
+    },
+    "D3": {
+     "exe": {
+      "binary_subdirectory": "Release",
+      "bytes": 1118208,
+      "cache_sha256": "9c01ef6ac41e83f4c7d981231a957523420e414b2da85672a1c93a236e48d29b",
+      "file": "atelier.exe",
+      "observed_cmake": {
+       "ATELIER_BUILD_APPS": "ON",
+       "ATELIER_BUILD_BENCHMARKS": "OFF",
+       "ATELIER_BUILD_SHARED": "ON",
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER_ID": "MSVC",
+       "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+       "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+       "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+       "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+       "CMAKE_GENERATOR": "Visual Studio 18 2026",
+       "CMAKE_GENERATOR_PLATFORM": "x64",
+       "CMAKE_GENERATOR_TOOLSET": ""
+      },
+      "sha256": "d998debf15c22efc072b23e757729cd431c422cd935cb542cc667da9b2a2d7d7"
+     },
+     "original": {
+      "cases": 24,
+      "files": {
+       "check.log": "ad90e0c28e0f16038172854eade94df61f1999c844a015c9a7fad5380934567d",
+       "start.json": "8ffefbf139b8bdba4534fd0b1f8b03d09e7d4a8b724c6c0783a6d6399219b2e8",
+       "tests.xml": "3c5111d759357e9fa157f8ea2f962ed902b45048ccde38ee69b42d03a76e074c"
+      },
+      "inputs": "a9208f3165ded6e522e812dc979c3a0803de09e00341552ad6bbc0c408706de8",
+      "issues": [
+       "hammer",
+       "repertoire"
+      ],
+      "record": "6a1d2a77c0ab66bb03961c31c116aa9bb35840cb1c78e1c30c56457508f1aca2"
+     },
+     "score": "7dc3740c30fa3c390bca85ce04cc2760aa67dce6c0a20abf054b6a4e570247b5",
+     "source": {
+      "finish_sha256": "788cb2877ff7ce062aafd2b215ea891b2a1484a74dfafefb15b806d3e458d539",
+      "patch_sha256": "aa01f59e0d0c95bbfd0c4198d8a982b077571ede8114fecc11a57d44f4796ee8",
+      "source": {
+       "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+       "commit": "343395634626770e59993156249754617a36f763",
+       "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+      }
+     },
+     "test": "ce8da42415021add40e1957119ee921a816a2cb72feec96952c070f87110fb76"
+    },
+    "F1": {
+     "exe": {
+      "binary_subdirectory": "Release",
+      "bytes": 1118208,
+      "cache_sha256": "47ea10fff75809522c4dafe010b54940a84f4aaae4e0a3ae7cb9b9bbb97db840",
+      "file": "atelier.exe",
+      "observed_cmake": {
+       "ATELIER_BUILD_APPS": "ON",
+       "ATELIER_BUILD_BENCHMARKS": "OFF",
+       "ATELIER_BUILD_SHARED": "ON",
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER_ID": "MSVC",
+       "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+       "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+       "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+       "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+       "CMAKE_GENERATOR": "Visual Studio 18 2026",
+       "CMAKE_GENERATOR_PLATFORM": "x64",
+       "CMAKE_GENERATOR_TOOLSET": ""
+      },
+      "sha256": "a0dfa74c7f6edab4b8a19349e3da70dcbbc23c441f7d8e4df8016c92cac20206"
+     },
+     "original": {
+      "cases": 24,
+      "files": {
+       "check.log": "c013dc1f5a31c14783ef73932c36b2531d977dcbecc38b5c9efd9051fb131b94",
+       "start.json": "47f352f62a7463e83abb9e79ab8e19b77dd58e4d820044da7f97ff9128ee46b9",
+       "tests.xml": "af480546d5ec642bde207cabcb8f190cda729f37399828ca967fa5fd8ea89707"
+      },
+      "inputs": "a9208f3165ded6e522e812dc979c3a0803de09e00341552ad6bbc0c408706de8",
+      "issues": [
+       "hammer",
+       "repertoire"
+      ],
+      "record": "6defcd1232c69fce18e2fad8a4b2e27616acb19d8edf4e418403eab618624aa5"
+     },
+     "score": "7dc3740c30fa3c390bca85ce04cc2760aa67dce6c0a20abf054b6a4e570247b5",
+     "source": {
+      "finish_sha256": "6225c23b8e689292581ee2b2b8345394a0a33fbb10a81ddc4dbee5aca296fdba",
+      "patch_sha256": "1bb847ddccb31041e905161d3e99482c5080a6f39e91792c8f0725d838a8adf2",
+      "source": {
+       "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+       "commit": "343395634626770e59993156249754617a36f763",
+       "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+      }
+     },
+     "test": "ce8da42415021add40e1957119ee921a816a2cb72feec96952c070f87110fb76"
+    },
+    "F3": {
+     "exe": {
+      "binary_subdirectory": "Release",
+      "bytes": 1118208,
+      "cache_sha256": "aac496798e8cc9a0ceebb78def439035a547c2da04441644f8e1fc26f7436a86",
+      "file": "atelier.exe",
+      "observed_cmake": {
+       "ATELIER_BUILD_APPS": "ON",
+       "ATELIER_BUILD_BENCHMARKS": "OFF",
+       "ATELIER_BUILD_SHARED": "ON",
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER_ID": "MSVC",
+       "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+       "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+       "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+       "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+       "CMAKE_GENERATOR": "Visual Studio 18 2026",
+       "CMAKE_GENERATOR_PLATFORM": "x64",
+       "CMAKE_GENERATOR_TOOLSET": ""
+      },
+      "sha256": "6d45203a7808bdee96cb90b8195527c78af6b7bd501f864c1f4e5f9e08325ad5"
+     },
+     "original": {
+      "cases": 24,
+      "files": {
+       "check.log": "3500eb252a016dd92054866848be35ca21aaac3dce2bfd830d053df0c5322699",
+       "start.json": "e787f7ee236f328936e9351cf8958238722fac5e7287166a74c966307503e0c6",
+       "tests.xml": "ba10edd55db5682bb169fd7fe4f7fd7f8be4338d9fef9709e3578c08d40ec667"
+      },
+      "inputs": "a9208f3165ded6e522e812dc979c3a0803de09e00341552ad6bbc0c408706de8",
+      "issues": [
+       "hammer",
+       "repertoire"
+      ],
+      "record": "b92df33ee76a2cf46296effb6c0919cb65916df0460f102a5dfb72c8c1aa8c37"
+     },
+     "score": "7dc3740c30fa3c390bca85ce04cc2760aa67dce6c0a20abf054b6a4e570247b5",
+     "source": {
+      "finish_sha256": "a9c9d6a6d932527186c98285d1311b5b42de377c9263d978934629fbfefddc6a",
+      "patch_sha256": "09b7fca122eb0eedbb0473a35fd6ddb24270e2bd3fc8b9f16ebd5cbb857dff0f",
+      "source": {
+       "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+       "commit": "343395634626770e59993156249754617a36f763",
+       "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+      }
+     },
+     "test": "ce8da42415021add40e1957119ee921a816a2cb72feec96952c070f87110fb76"
+    },
+    "control": {
+     "exe": {
+      "binary_subdirectory": "Release",
+      "bytes": 1087488,
+      "cache_sha256": "d632bb2e694e51c994333f779c53677eadb66af857f962d37135f42729efae3d",
+      "file": "atelier.exe",
+      "observed_cmake": {
+       "ATELIER_BUILD_APPS": "ON",
+       "ATELIER_BUILD_BENCHMARKS": "OFF",
+       "ATELIER_BUILD_SHARED": "ON",
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER_ID": "MSVC",
+       "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+       "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+       "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+       "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+       "CMAKE_GENERATOR": "Visual Studio 18 2026",
+       "CMAKE_GENERATOR_PLATFORM": "x64",
+       "CMAKE_GENERATOR_TOOLSET": ""
+      },
+      "sha256": "a354c80dcaa9141f5d4f9ad404bd503a9e7179a54670babfcb13d193f4dac3b2"
+     },
+     "original": {
+      "cases": 24,
+      "files": {
+       "check.log": "fa395623564d886ed9b860e0834975d8561af0c9cf2a2f381d053ba082954a9b",
+       "start.json": "8ad32b009c68f259413fa26dc50a01cdf27a19648b23f21b8c2ada7522e51ef2",
+       "tests.xml": "741df5755808c6f9ecb5c4f5a37f87309235dcdf4776a0b5e511d5d17b19d623"
+      },
+      "inputs": "a9208f3165ded6e522e812dc979c3a0803de09e00341552ad6bbc0c408706de8",
+      "issues": [],
+      "record": "6bcce6bc88de7da72a572ec174de35767770353aea38b53c25ce3f29cdd65a57"
+     },
+     "score": "7dc3740c30fa3c390bca85ce04cc2760aa67dce6c0a20abf054b6a4e570247b5",
+     "source": {
+      "finish_sha256": "dcfab7378b1f741cfd3d943c18d1ce21391f34be36674a69892b940f4ca0d538",
+      "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": {
+       "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+       "commit": "343395634626770e59993156249754617a36f763",
+       "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+      }
+     },
+     "test": "ce8da42415021add40e1957119ee921a816a2cb72feec96952c070f87110fb76"
+    }
+   },
+   "limit": 150,
+   "order": [
+    "control",
+    "D1",
+    "F1",
+    "F3",
+    "D3"
+   ],
+   "protocol": "aa74d8d4bccc867bb2f637ca47ae5f62019e1efeea604f3376b3dd2a505b6bbb",
+   "script": "eb7f82a2f35b6cbba638630ab67a33e894fcd0435d0c26198a9e0e408f15ff5b",
+   "version": "R38j"
+  },
+  "time": "2026-12-27T02:43:33+00:00"
+ }
+}
