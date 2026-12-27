@@ -23,6 +23,7 @@ namespace fs = std::filesystem;
 constexpr wchar_t title[] = L"Atelier   |   Piano Physical Sound";
 
 struct Window {
+    bool diagnostic{};
     HWND wnd{};
     PianoView view;
     Layout layout;
@@ -50,7 +51,7 @@ struct Window {
     }
 
     void alert(const std::exception& e) const {
-        MessageBoxW(wnd, wide(e.what()).c_str(), title, MB_OK | MB_ICONERROR);
+        if (!diagnostic) MessageBoxW(wnd, wide(e.what()).c_str(), title, MB_OK | MB_ICONERROR);
     }
     void say(const wstring& status) {
         ui.notice = status;
@@ -224,7 +225,7 @@ struct Window {
         releaseLocal();
         offset = 0;
         wasPlaying = false;
-        host.start(deviceId, preferFast);
+        host.start(deviceId, preferFast, diagnostic);
         stats = host.stats();
         host.params(ui.settings);
         if (midiIndex >= 0) {
@@ -808,7 +809,8 @@ struct Window {
             return 0;
         }
     }
-    int run(HINSTANCE app, int show) {
+    int checkPlayback(const fs::path& first, const fs::path& second);
+    int run(HINSTANCE app, int show, int count, LPWSTR* args) {
         WNDCLASSW wc{};
         wc.lpfnWndProc = dispatch;
         wc.hInstance = app;
@@ -825,6 +827,11 @@ struct Window {
                              (work.left + work.right - winWidth) / 2, (work.top + work.bottom - winHeight) / 2,
                              winWidth, winHeight, nullptr, nullptr, app, this))
             throw std::runtime_error("ウィンドウを作成できません");
+        if (diagnostic) {
+            const int result = checkPlayback(args[2], args[3]);
+            DestroyWindow(wnd);
+            return result;
+        }
         try {
             start();
         } catch (const std::exception& e) {
@@ -832,12 +839,9 @@ struct Window {
         }
         ShowWindow(wnd, show);
         SetTimer(wnd, 1, 33, nullptr);
-        int count{};
-        LPWSTR* args = CommandLineToArgvW(GetCommandLineW(), &count);
         if (args) {
             bool play = count == 3 && wstring(args[1]) == L"--play";
             fs::path file = play ? args[2] : count == 2 ? args[1] : L"";
-            LocalFree(args);
             if (!file.empty()) {
                 try {
                     load(file, play);
@@ -854,18 +858,84 @@ struct Window {
         return int(msg.wParam);
     }
 };
+
+// Hidden, opt-in diagnostic for the installed application. Only the UI
+// thread waits. The actual callback writes WASAPI silent packets throughout.
+int Window::checkPlayback(const fs::path& first, const fs::path& second) {
+    int stage = 2;
+    auto waitFor = [&](auto ready) {
+        const auto limit = GetTickCount64() + 4000;
+        const auto before = host.stats().callbacks;
+        do {
+            Sleep(5);
+            update();
+            if (!host.running() || stats.drops || stats.nonFinite) return false;
+            if (stats.callbacks > before + 1 && ready()) return true;
+        } while (GetTickCount64() < limit);
+        return false;
+    };
+    auto clear = [&] {
+        return !host.playing() && !stats.sustain && !stats.sostenuto && !stats.soft &&
+               std::all_of(stats.keys.begin(), stats.keys.end(), [](int v) { return v == 0; });
+    };
+    auto music = [&] { return host.playing() && stats.lastVelocity > 0 && (stats.left > 0 || stats.right > 0); };
+    try {
+        start();
+        stage = 3;
+        load(first, true);
+        draw();
+        if (!waitFor(music) || !layout.targets.count(Timeline)) return stage;
+        stage = 4;
+        activate(Play);
+        const double pause = offset;
+        if (!waitFor(clear) || offset != pause) return stage;
+        activate(Play);
+        if (!waitFor([&] { return host.position() > pause && music(); })) return stage;
+        const auto area = layout.progress();
+        ui.mx = (area.left + area.right) / 2;
+        ui.my = (area.top + area.bottom) / 2;
+        activate(Timeline);
+        const double middle = (editor.score()->duration + 4.) / 2.;
+        if (!waitFor([&] { return host.position() >= middle - .001 && host.position() < middle + 1.; }))
+            return stage;
+        activate(Rewind);
+        if (!waitFor([&] { return host.playing() && host.position() > 0 && host.position() < middle; }))
+            return stage;
+        stage = 5;
+        for (auto pedal : {Sustain, Sostenuto, Soft}) activate(pedal);
+        if (!waitFor([&] { return stats.sustain && stats.soft && stats.sostenuto; })) return stage;
+        load(second);
+        draw();
+        if (ui.source != second || offset != 0 || sentDamper || sentSoft || sentSostenuto ||
+            !waitFor([&] { return clear() && !stats.lastVelocity; }))
+            return stage;
+        stage = 6;
+        activate(Play);
+        if (!waitFor(music)) return stage;
+        activate(Silence);
+        return waitFor(clear) && offset == 0 ? 0 : stage;
+    } catch (const std::exception&) {
+        return stage;
+    }
+}
 } // namespace
 
 int WINAPI wWinMain(HINSTANCE app, HINSTANCE, PWSTR, int show) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     HRESULT com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
-    int result = 1;
-    try {
-        Window main;
-        result = main.run(app, show);
-    } catch (const std::exception& e) {
-        MessageBoxW(nullptr, wide(e.what()).c_str(), title, MB_ICONERROR);
+    int result = 1, count{};
+    LPWSTR* args = CommandLineToArgvW(GetCommandLineW(), &count);
+    const bool diagnostic = args && count > 1 && wstring(args[1]) == L"--check-playback";
+    if (!diagnostic || count == 4) {
+        try {
+            Window main;
+            main.diagnostic = diagnostic;
+            result = main.run(app, show, count, args);
+        } catch (const std::exception& e) {
+            if (!diagnostic) MessageBoxW(nullptr, wide(e.what()).c_str(), title, MB_ICONERROR);
+        }
     }
+    if (args) LocalFree(args);
     if (SUCCEEDED(com)) CoUninitialize();
     return result;
 }
