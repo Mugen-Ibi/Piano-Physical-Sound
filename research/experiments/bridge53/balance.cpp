@@ -111,7 +111,7 @@ static double ring(int rate, double loss) {
     return wire[0].x;
 }
 
-int main() {
+int main() try {
     for (int rate : {44100, 48000, 88200, 96000})
         work(rate);
     for (double eta : {0., .02}) {
@@ -119,4 +119,7 @@ int main() {
         std::printf("convergence %.12g\n", std::abs((a - b) / (b - c)));
         check(std::abs(a - b) > std::abs(b - c), "Refinement");
     }
+} catch (const std::exception &e) {
+    std::fprintf(stderr, "R53b failed at %s\n", e.what());
+    return 1;
 }
