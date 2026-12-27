@@ -80,12 +80,17 @@ def one(row, trials):
     z = {"real": list(measure(h.c.highpass(sr, x), sr, on + 0.001 * a, key))}
     for name, (mapping, batch, _) in trials.items():
         d = mapping[row["id"]]
-        require(
-            all(d[k] == row[k] for k in ("midi", "real", "keys", "velocities", "offsets_ms", "flags")), "Pair"
-        )
+        require(all(d[k] == row[k] for k in ("midi", "real", "keys", "velocities", "pedal", "flags")), "Pair")
+        # R53g1 stopped before saving data. Exactly one key triggered the M1
+        # onset 2 ms later in these builds. Keep the fixed anchor as well.
+        shifted = row["id"] == "MAPS_ISOL_NO_P_S0_M45_ENSTDkCl" and name in ("matched", "unload")
+        require(d["offsets_ms"] == [a, b + 2 * int(shifted)], "Unexpected timing")
         digest, y = batch.performance(*gesture)
         require(digest == d["synth"], "Changed render")
-        z[name] = list(measure(h.c.highpass(h.pcm.RATE, y), h.pcm.RATE, on + 0.001 * b, key))
+        wave = h.c.highpass(h.pcm.RATE, y)
+        z[name] = list(measure(wave, h.pcm.RATE, on + 0.001 * d["offsets_ms"][1], key))
+        if shifted:
+            z[name + "_fixed"] = list(measure(wave, h.pcm.RATE, on + 0.001 * b, key))
     out = []
     for j in range(3):
         freq = z["control"][j]["hz"][0]
