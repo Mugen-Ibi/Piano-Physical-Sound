@@ -1,0 +1,3874 @@
+{
+ "comparisons": {
+  "clock": {
+   "48000-1-127": {
+    "both": 0,
+    "calls": 34096,
+    "change_by_round": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -72.783004,
+      -6.917523
+     ],
+     "n": 2,
+     "plain": 2,
+     "repetitions": [
+      8522,
+      2,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     2,
+     3
+    ],
+    "neither": 34091,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     2,
+     8519,
+     3,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      264.454849,
+      11.752882
+     ],
+     "n": 3,
+     "plain": 3,
+     "repetitions": [
+      8521,
+      3,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "48000-1-192": {
+    "both": 0,
+    "calls": 29488,
+    "change_by_round": [
+     -1,
+     -1,
+     1,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -80.936989,
+      -26.822847
+     ],
+     "n": 2,
+     "plain": 2,
+     "repetitions": [
+      7370,
+      2,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     2,
+     1
+    ],
+    "neither": 29485,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     2,
+     7369,
+     1,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 1,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      121.138564,
+      39.080003
+     ],
+     "n": 1,
+     "plain": 0,
+     "repetitions": [
+      7371,
+      1,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "48000-2-127": {
+    "both": 0,
+    "calls": 34096,
+    "change_by_round": [
+     -1,
+     0,
+     -1,
+     0
+    ],
+    "left": {
+     "event": 1,
+     "longer_but_fewer_cycles": 1,
+     "median_percent": [
+      -76.348764,
+      -9.724627
+     ],
+     "n": 2,
+     "plain": 1,
+     "repetitions": [
+      8522,
+      2,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     2,
+     0
+    ],
+    "neither": 34094,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     2,
+     8522,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      8524,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "48000-2-192": {
+    "both": 0,
+    "calls": 29488,
+    "change_by_round": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      7372,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     0,
+     0
+    ],
+    "neither": 29488,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     0,
+     7372,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      7372,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "96000-1-127": {
+    "both": 512,
+    "calls": 47696,
+    "change_by_round": [
+     -1,
+     -11,
+     23,
+     -15
+    ],
+    "left": {
+     "event": 4,
+     "longer_but_fewer_cycles": 4,
+     "median_percent": [
+      -35.363674,
+      -15.800601
+     ],
+     "n": 79,
+     "plain": 75,
+     "repetitions": [
+      11846,
+      77,
+      1,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     591,
+     587
+    ],
+    "neither": 47030,
+    "net_by_index": [
+     0,
+     0,
+     1,
+     67,
+     11794,
+     59,
+     3,
+     0,
+     0
+    ],
+    "right": {
+     "event": 2,
+     "longer_but_fewer_cycles": 2,
+     "median_percent": [
+      52.321981,
+      42.503274
+     ],
+     "n": 75,
+     "plain": 73,
+     "repetitions": [
+      11852,
+      69,
+      3,
+      0,
+      0
+     ]
+    }
+   },
+   "96000-1-192": {
+    "both": 329,
+    "calls": 38480,
+    "change_by_round": [
+     12,
+     8,
+     12,
+     16
+    ],
+    "left": {
+     "event": 1,
+     "longer_but_fewer_cycles": 2,
+     "median_percent": [
+      -2.816094,
+      -1.422753
+     ],
+     "n": 52,
+     "plain": 51,
+     "repetitions": [
+      9577,
+      34,
+      9,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     381,
+     429
+    ],
+    "neither": 37999,
+    "net_by_index": [
+     0,
+     0,
+     6,
+     24,
+     9523,
+     54,
+     9,
+     4,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 3,
+     "median_percent": [
+      5.664505,
+      2.719438
+     ],
+     "n": 100,
+     "plain": 100,
+     "repetitions": [
+      9542,
+      61,
+      12,
+      5,
+      0
+     ]
+    }
+   },
+   "96000-2-127": {
+    "both": 225,
+    "calls": 47696,
+    "change_by_round": [
+     -3,
+     -2,
+     9,
+     1
+    ],
+    "left": {
+     "event": 11,
+     "longer_but_fewer_cycles": 1,
+     "median_percent": [
+      -17.296855,
+      -3.965857
+     ],
+     "n": 22,
+     "plain": 11,
+     "repetitions": [
+      11905,
+      17,
+      1,
+      1,
+      0
+     ]
+    },
+    "misses": [
+     247,
+     252
+    ],
+    "neither": 47422,
+    "net_by_index": [
+     0,
+     0,
+     2,
+     13,
+     11890,
+     17,
+     1,
+     1,
+     0
+    ],
+    "right": {
+     "event": 16,
+     "longer_but_fewer_cycles": 3,
+     "median_percent": [
+      5.492252,
+      2.764453
+     ],
+     "n": 27,
+     "plain": 11,
+     "repetitions": [
+      11902,
+      18,
+      3,
+      1,
+      0
+     ]
+    }
+   },
+   "96000-2-192": {
+    "both": 59,
+    "calls": 38480,
+    "change_by_round": [
+     3,
+     18,
+     -4,
+     -5
+    ],
+    "left": {
+     "event": 26,
+     "longer_but_fewer_cycles": 5,
+     "median_percent": [
+      -14.245696,
+      -4.820224
+     ],
+     "n": 46,
+     "plain": 20,
+     "repetitions": [
+      9577,
+      41,
+      1,
+      1,
+      0
+     ]
+    },
+    "misses": [
+     105,
+     117
+    ],
+    "neither": 38317,
+    "net_by_index": [
+     0,
+     1,
+     1,
+     30,
+     9548,
+     34,
+     5,
+     1,
+     0
+    ],
+    "right": {
+     "event": 46,
+     "longer_but_fewer_cycles": 3,
+     "median_percent": [
+      7.153441,
+      4.82593
+     ],
+     "n": 58,
+     "plain": 12,
+     "repetitions": [
+      9572,
+      39,
+      8,
+      1,
+      0
+     ]
+    }
+   },
+   "after": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     0,
+     0
+    ],
+    "neither": 16384,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     0,
+     4096,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "all": {
+    "both": 1125,
+    "calls": 299520,
+    "change_by_round": [
+     9,
+     12,
+     40,
+     -2
+    ],
+    "left": {
+     "event": 43,
+     "longer_but_fewer_cycles": 13,
+     "median_percent": [
+      -32.499816,
+      -5.364449
+     ],
+     "n": 205,
+     "plain": 162,
+     "repetitions": [
+      74691,
+      175,
+      12,
+      2,
+      0
+     ]
+    },
+    "misses": [
+     1330,
+     1389
+    ],
+    "neither": 297926,
+    "net_by_index": [
+     0,
+     1,
+     10,
+     140,
+     74537,
+     168,
+     18,
+     6,
+     0
+    ],
+    "right": {
+     "event": 65,
+     "longer_but_fewer_cycles": 11,
+     "median_percent": [
+      14.907409,
+      4.993465
+     ],
+     "n": 264,
+     "plain": 199,
+     "repetitions": [
+      74656,
+      191,
+      26,
+      7,
+      0
+     ]
+    }
+   },
+   "burst": {
+    "both": 623,
+    "calls": 16384,
+    "change_by_round": [
+     1,
+     17,
+     2,
+     10
+    ],
+    "left": {
+     "event": 16,
+     "longer_but_fewer_cycles": 1,
+     "median_percent": [
+      -2.674228,
+      -1.937272
+     ],
+     "n": 56,
+     "plain": 40,
+     "repetitions": [
+      4049,
+      39,
+      7,
+      1,
+      0
+     ]
+    },
+    "misses": [
+     679,
+     709
+    ],
+    "neither": 15619,
+    "net_by_index": [
+     0,
+     1,
+     5,
+     19,
+     4025,
+     33,
+     10,
+     3,
+     0
+    ],
+    "right": {
+     "event": 35,
+     "longer_but_fewer_cycles": 1,
+     "median_percent": [
+      3.29348,
+      2.585487
+     ],
+     "n": 86,
+     "plain": 51,
+     "repetitions": [
+      4034,
+      42,
+      16,
+      4,
+      0
+     ]
+    }
+   },
+   "charged": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     0,
+     0,
+     1
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     0,
+     1
+    ],
+    "neither": 16383,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     0,
+     4095,
+     1,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 1,
+     "median_percent": [
+      16218.231541,
+      -22.463683
+     ],
+     "n": 1,
+     "plain": 1,
+     "repetitions": [
+      4095,
+      1,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "entry": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     0,
+     0,
+     -1
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -97.382903,
+      -69.913207
+     ],
+     "n": 2,
+     "plain": 2,
+     "repetitions": [
+      4094,
+      2,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     2,
+     1
+    ],
+    "neither": 16381,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     2,
+     4093,
+     1,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      5709.439319,
+      13.892984
+     ],
+     "n": 1,
+     "plain": 1,
+     "repetitions": [
+      4095,
+      1,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "fall": {
+    "both": 0,
+    "calls": 37696,
+    "change_by_round": [
+     -1,
+     1,
+     -1,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 1,
+     "median_percent": [
+      -69.104616,
+      -7.778385
+     ],
+     "n": 23,
+     "plain": 23,
+     "repetitions": [
+      9401,
+      23,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     23,
+     22
+    ],
+    "neither": 37651,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     23,
+     9379,
+     22,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 2,
+     "median_percent": [
+      119.304284,
+      18.375694
+     ],
+     "n": 22,
+     "plain": 22,
+     "repetitions": [
+      9402,
+      22,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "half": {
+    "both": 0,
+    "calls": 37696,
+    "change_by_round": [
+     1,
+     -1,
+     22,
+     -10
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 2,
+     "median_percent": [
+      -36.961372,
+      -27.576706
+     ],
+     "n": 41,
+     "plain": 41,
+     "repetitions": [
+      9383,
+      41,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     41,
+     53
+    ],
+    "neither": 37602,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     35,
+     9343,
+     45,
+     1,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 4,
+     "median_percent": [
+      61.726701,
+      46.313275
+     ],
+     "n": 53,
+     "plain": 53,
+     "repetitions": [
+      9372,
+      51,
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   "idle": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     0,
+     0
+    ],
+    "neither": 16384,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     0,
+     4096,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "idle_cc": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     -1,
+     -1,
+     0,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -99.096963,
+      -62.321025
+     ],
+     "n": 2,
+     "plain": 2,
+     "repetitions": [
+      4094,
+      2,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     2,
+     0
+    ],
+    "neither": 16382,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     2,
+     4094,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "open": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     3,
+     -3,
+     3,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 2,
+     "median_percent": [
+      -63.020984,
+      -2.533249
+     ],
+     "n": 9,
+     "plain": 9,
+     "repetitions": [
+      4087,
+      9,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     9,
+     12
+    ],
+    "neither": 16363,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     9,
+     4075,
+     12,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 2,
+     "median_percent": [
+      170.306655,
+      9.206439
+     ],
+     "n": 12,
+     "plain": 12,
+     "repetitions": [
+      4084,
+      12,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "open_cc": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     -1,
+     -1,
+     -1,
+     -5
+    ],
+    "left": {
+     "event": 7,
+     "longer_but_fewer_cycles": 3,
+     "median_percent": [
+      -58.34732,
+      -5.222988
+     ],
+     "n": 16,
+     "plain": 9,
+     "repetitions": [
+      4080,
+      16,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     16,
+     8
+    ],
+    "neither": 16360,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     16,
+     4072,
+     8,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 2,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      173.13901,
+      9.831402
+     ],
+     "n": 8,
+     "plain": 6,
+     "repetitions": [
+      4088,
+      8,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "repeat": {
+    "both": 502,
+    "calls": 16384,
+    "change_by_round": [
+     7,
+     0,
+     17,
+     3
+    ],
+    "left": {
+     "event": 20,
+     "longer_but_fewer_cycles": 4,
+     "median_percent": [
+      -11.806161,
+      -4.556066
+     ],
+     "n": 54,
+     "plain": 34,
+     "repetitions": [
+      4049,
+      41,
+      5,
+      1,
+      0
+     ]
+    },
+    "misses": [
+     556,
+     583
+    ],
+    "neither": 15747,
+    "net_by_index": [
+     0,
+     0,
+     5,
+     32,
+     4003,
+     46,
+     7,
+     3,
+     0
+    ],
+    "right": {
+     "event": 28,
+     "longer_but_fewer_cycles": 1,
+     "median_percent": [
+      6.823445,
+      4.338681
+     ],
+     "n": 81,
+     "plain": 53,
+     "repetitions": [
+      4030,
+      54,
+      9,
+      3,
+      0
+     ]
+    }
+   },
+   "sparse": {
+    "both": 0,
+    "calls": 60288,
+    "change_by_round": [
+     0,
+     0,
+     -2,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -95.768501,
+      -20.15527
+     ],
+     "n": 2,
+     "plain": 2,
+     "repetitions": [
+      15070,
+      2,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     2,
+     0
+    ],
+    "neither": 60286,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     2,
+     15070,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      15072,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "sweep": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     0,
+     0
+    ],
+    "neither": 16384,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     0,
+     4096,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "direct36": {
+   "48000-1-127": {
+    "both": 0,
+    "calls": 34096,
+    "change_by_round": [
+     0,
+     -1,
+     1,
+     0
+    ],
+    "left": {
+     "event": 1,
+     "longer_but_fewer_cycles": 1,
+     "median_percent": [
+      -64.302014,
+      -1.85917
+     ],
+     "n": 2,
+     "plain": 1,
+     "repetitions": [
+      8522,
+      2,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     2,
+     2
+    ],
+    "neither": 34092,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     2,
+     8520,
+     2,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      284.58655,
+      9.027285
+     ],
+     "n": 2,
+     "plain": 2,
+     "repetitions": [
+      8522,
+      2,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "48000-1-192": {
+    "both": 0,
+    "calls": 29488,
+    "change_by_round": [
+     0,
+     1,
+     -1,
+     -1
+    ],
+    "left": {
+     "event": 2,
+     "longer_but_fewer_cycles": 1,
+     "median_percent": [
+      -44.245807,
+      -8.776433
+     ],
+     "n": 3,
+     "plain": 1,
+     "repetitions": [
+      7369,
+      3,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     3,
+     2
+    ],
+    "neither": 29483,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     3,
+     7367,
+     2,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      446.075506,
+      38.536688
+     ],
+     "n": 2,
+     "plain": 2,
+     "repetitions": [
+      7370,
+      2,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "48000-2-127": {
+    "both": 0,
+    "calls": 34096,
+    "change_by_round": [
+     1,
+     0,
+     1,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      8524,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     0,
+     2
+    ],
+    "neither": 34094,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     0,
+     8522,
+     2,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 1,
+     "longer_but_fewer_cycles": 1,
+     "median_percent": [
+      1197.09384,
+      3.096472
+     ],
+     "n": 2,
+     "plain": 1,
+     "repetitions": [
+      8522,
+      2,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "48000-2-192": {
+    "both": 0,
+    "calls": 29488,
+    "change_by_round": [
+     0,
+     0,
+     0,
+     -2
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -92.892388,
+      -33.2999
+     ],
+     "n": 2,
+     "plain": 2,
+     "repetitions": [
+      7370,
+      2,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     2,
+     0
+    ],
+    "neither": 29486,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     2,
+     7370,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      7372,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "96000-1-127": {
+    "both": 513,
+    "calls": 47696,
+    "change_by_round": [
+     0,
+     16,
+     -8,
+     20
+    ],
+    "left": {
+     "event": 2,
+     "longer_but_fewer_cycles": 1,
+     "median_percent": [
+      -40.216351,
+      -19.096497
+     ],
+     "n": 50,
+     "plain": 48,
+     "repetitions": [
+      11874,
+      50,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     563,
+     591
+    ],
+    "neither": 47055,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     49,
+     11799,
+     75,
+     1,
+     0,
+     0
+    ],
+    "right": {
+     "event": 4,
+     "longer_but_fewer_cycles": 6,
+     "median_percent": [
+      60.962151,
+      25.865027
+     ],
+     "n": 78,
+     "plain": 74,
+     "repetitions": [
+      11847,
+      76,
+      1,
+      0,
+      0
+     ]
+    }
+   },
+   "96000-1-192": {
+    "both": 304,
+    "calls": 38480,
+    "change_by_round": [
+     3,
+     -6,
+     8,
+     -1
+    ],
+    "left": {
+     "event": 1,
+     "longer_but_fewer_cycles": 5,
+     "median_percent": [
+      -3.601488,
+      -2.29576
+     ],
+     "n": 73,
+     "plain": 72,
+     "repetitions": [
+      9561,
+      47,
+      10,
+      2,
+      0
+     ]
+    },
+    "misses": [
+     377,
+     381
+    ],
+    "neither": 38026,
+    "net_by_index": [
+     0,
+     1,
+     6,
+     39,
+     9531,
+     31,
+     9,
+     3,
+     0
+    ],
+    "right": {
+     "event": 1,
+     "longer_but_fewer_cycles": 4,
+     "median_percent": [
+      4.760659,
+      2.417998
+     ],
+     "n": 77,
+     "plain": 76,
+     "repetitions": [
+      9563,
+      41,
+      12,
+      4,
+      0
+     ]
+    }
+   },
+   "96000-2-127": {
+    "both": 222,
+    "calls": 47696,
+    "change_by_round": [
+     -2,
+     -1,
+     -2,
+     -2
+    ],
+    "left": {
+     "event": 11,
+     "longer_but_fewer_cycles": 3,
+     "median_percent": [
+      -71.794277,
+      -3.005035
+     ],
+     "n": 32,
+     "plain": 21,
+     "repetitions": [
+      11893,
+      30,
+      1,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     254,
+     247
+    ],
+    "neither": 47417,
+    "net_by_index": [
+     0,
+     0,
+     1,
+     24,
+     11883,
+     13,
+     3,
+     0,
+     0
+    ],
+    "right": {
+     "event": 14,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      10.889664,
+      3.050351
+     ],
+     "n": 25,
+     "plain": 11,
+     "repetitions": [
+      11905,
+      14,
+      4,
+      1,
+      0
+     ]
+    }
+   },
+   "96000-2-192": {
+    "both": 52,
+    "calls": 38480,
+    "change_by_round": [
+     -1,
+     -11,
+     7,
+     -11
+    ],
+    "left": {
+     "event": 59,
+     "longer_but_fewer_cycles": 1,
+     "median_percent": [
+      -6.342337,
+      -5.896838
+     ],
+     "n": 69,
+     "plain": 10,
+     "repetitions": [
+      9571,
+      34,
+      11,
+      3,
+      1
+     ]
+    },
+    "misses": [
+     121,
+     105
+    ],
+    "neither": 38306,
+    "net_by_index": [
+     1,
+     3,
+     6,
+     29,
+     9547,
+     30,
+     4,
+     0,
+     0
+    ],
+    "right": {
+     "event": 33,
+     "longer_but_fewer_cycles": 5,
+     "median_percent": [
+      10.94452,
+      5.742467
+     ],
+     "n": 53,
+     "plain": 20,
+     "repetitions": [
+      9574,
+      39,
+      7,
+      0,
+      0
+     ]
+    }
+   },
+   "after": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     0,
+     0
+    ],
+    "neither": 16384,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     0,
+     4096,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "all": {
+    "both": 1091,
+    "calls": 299520,
+    "change_by_round": [
+     1,
+     -2,
+     6,
+     3
+    ],
+    "left": {
+     "event": 76,
+     "longer_but_fewer_cycles": 12,
+     "median_percent": [
+      -15.562381,
+      -4.608529
+     ],
+     "n": 231,
+     "plain": 155,
+     "repetitions": [
+      74684,
+      168,
+      22,
+      5,
+      1
+     ]
+    },
+    "misses": [
+     1322,
+     1330
+    ],
+    "neither": 297959,
+    "net_by_index": [
+     1,
+     4,
+     13,
+     148,
+     74539,
+     155,
+     17,
+     3,
+     0
+    ],
+    "right": {
+     "event": 53,
+     "longer_but_fewer_cycles": 16,
+     "median_percent": [
+      37.37752,
+      6.138204
+     ],
+     "n": 239,
+     "plain": 186,
+     "repetitions": [
+      74675,
+      176,
+      24,
+      5,
+      0
+     ]
+    }
+   },
+   "burst": {
+    "both": 606,
+    "calls": 16384,
+    "change_by_round": [
+     -8,
+     -17,
+     11,
+     -6
+    ],
+    "left": {
+     "event": 32,
+     "longer_but_fewer_cycles": 3,
+     "median_percent": [
+      -3.511925,
+      -2.555183
+     ],
+     "n": 93,
+     "plain": 61,
+     "repetitions": [
+      4027,
+      51,
+      13,
+      4,
+      1
+     ]
+    },
+    "misses": [
+     699,
+     679
+    ],
+    "neither": 15612,
+    "net_by_index": [
+     1,
+     3,
+     7,
+     40,
+     4010,
+     25,
+     8,
+     2,
+     0
+    ],
+    "right": {
+     "event": 26,
+     "longer_but_fewer_cycles": 3,
+     "median_percent": [
+      3.276028,
+      2.680436
+     ],
+     "n": 73,
+     "plain": 47,
+     "repetitions": [
+      4042,
+      37,
+      15,
+      2,
+      0
+     ]
+    }
+   },
+   "charged": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     0,
+     -1,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -98.233005,
+      -49.661247
+     ],
+     "n": 1,
+     "plain": 1,
+     "repetitions": [
+      4095,
+      1,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     1,
+     0
+    ],
+    "neither": 16383,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     1,
+     4095,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "entry": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     0,
+     0,
+     2
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     0,
+     2
+    ],
+    "neither": 16382,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     0,
+     4094,
+     2,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      1411.916963,
+      33.632178
+     ],
+     "n": 2,
+     "plain": 2,
+     "repetitions": [
+      4094,
+      2,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "fall": {
+    "both": 0,
+    "calls": 37696,
+    "change_by_round": [
+     4,
+     -2,
+     -5,
+     -1
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 2,
+     "median_percent": [
+      -68.60067,
+      -24.930151
+     ],
+     "n": 27,
+     "plain": 27,
+     "repetitions": [
+      9397,
+      27,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     27,
+     23
+    ],
+    "neither": 37646,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     27,
+     9374,
+     23,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 3,
+     "median_percent": [
+      229.309331,
+      10.633067
+     ],
+     "n": 23,
+     "plain": 23,
+     "repetitions": [
+      9401,
+      23,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "half": {
+    "both": 0,
+    "calls": 37696,
+    "change_by_round": [
+     0,
+     1,
+     3,
+     11
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 6,
+     "median_percent": [
+      -61.082517,
+      -3.84769
+     ],
+     "n": 26,
+     "plain": 26,
+     "repetitions": [
+      9398,
+      26,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     26,
+     41
+    ],
+    "neither": 37629,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     26,
+     9357,
+     41,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 3,
+     "median_percent": [
+      65.937753,
+      49.289926
+     ],
+     "n": 41,
+     "plain": 41,
+     "repetitions": [
+      9383,
+      41,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "idle": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     0,
+     0
+    ],
+    "neither": 16384,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     0,
+     4096,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "idle_cc": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     1,
+     0,
+     0
+    ],
+    "left": {
+     "event": 1,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -98.04466,
+      -21.788794
+     ],
+     "n": 1,
+     "plain": 0,
+     "repetitions": [
+      4095,
+      1,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     1,
+     2
+    ],
+    "neither": 16381,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     1,
+     4093,
+     2,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      9139.333333,
+      67.442395
+     ],
+     "n": 2,
+     "plain": 2,
+     "repetitions": [
+      4094,
+      2,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "open": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     2,
+     1,
+     1,
+     -2
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -60.231012,
+      -18.87261
+     ],
+     "n": 7,
+     "plain": 7,
+     "repetitions": [
+      4089,
+      7,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     7,
+     9
+    ],
+    "neither": 16368,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     7,
+     4080,
+     9,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      177.103116,
+      5.534013
+     ],
+     "n": 9,
+     "plain": 9,
+     "repetitions": [
+      4087,
+      9,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "open_cc": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     1,
+     0,
+     3
+    ],
+    "left": {
+     "event": 3,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -62.292017,
+      -15.596087
+     ],
+     "n": 12,
+     "plain": 9,
+     "repetitions": [
+      4084,
+      12,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     12,
+     16
+    ],
+    "neither": 16356,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     12,
+     4068,
+     16,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 7,
+     "longer_but_fewer_cycles": 3,
+     "median_percent": [
+      140.470419,
+      6.043286
+     ],
+     "n": 16,
+     "plain": 9,
+     "repetitions": [
+      4080,
+      16,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "repeat": {
+    "both": 485,
+    "calls": 16384,
+    "change_by_round": [
+     4,
+     14,
+     -5,
+     -3
+    ],
+    "left": {
+     "event": 40,
+     "longer_but_fewer_cycles": 1,
+     "median_percent": [
+      -6.602367,
+      -5.912699
+     ],
+     "n": 61,
+     "plain": 21,
+     "repetitions": [
+      4046,
+      40,
+      9,
+      1,
+      0
+     ]
+    },
+    "misses": [
+     546,
+     556
+    ],
+    "neither": 15767,
+    "net_by_index": [
+     0,
+     1,
+     6,
+     31,
+     4013,
+     35,
+     9,
+     1,
+     0
+    ],
+    "right": {
+     "event": 20,
+     "longer_but_fewer_cycles": 4,
+     "median_percent": [
+      7.166782,
+      5.242937
+     ],
+     "n": 71,
+     "plain": 51,
+     "repetitions": [
+      4040,
+      44,
+      9,
+      3,
+      0
+     ]
+    }
+   },
+   "sparse": {
+    "both": 0,
+    "calls": 60288,
+    "change_by_round": [
+     -1,
+     0,
+     2,
+     -1
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -96.690166,
+      -15.438794
+     ],
+     "n": 2,
+     "plain": 2,
+     "repetitions": [
+      15070,
+      2,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     2,
+     2
+    ],
+    "neither": 60284,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     2,
+     15068,
+     2,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      2297.062193,
+      26.47756
+     ],
+     "n": 2,
+     "plain": 2,
+     "repetitions": [
+      15070,
+      2,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "sweep": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     -1,
+     0,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -94.609164,
+      -6.878987
+     ],
+     "n": 1,
+     "plain": 1,
+     "repetitions": [
+      4095,
+      1,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     1,
+     0
+    ],
+    "neither": 16383,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     1,
+     4095,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "rest": {
+   "48000-1-127": {
+    "both": 0,
+    "calls": 34096,
+    "change_by_round": [
+     1,
+     0,
+     2,
+     -1
+    ],
+    "left": {
+     "event": 1,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -66.28754,
+      -9.135847
+     ],
+     "n": 2,
+     "plain": 1,
+     "repetitions": [
+      8522,
+      2,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     2,
+     4
+    ],
+    "neither": 34090,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     2,
+     8518,
+     4,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      280.030101,
+      8.719958
+     ],
+     "n": 4,
+     "plain": 4,
+     "repetitions": [
+      8520,
+      4,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "48000-1-192": {
+    "both": 0,
+    "calls": 29488,
+    "change_by_round": [
+     0,
+     0,
+     1,
+     0
+    ],
+    "left": {
+     "event": 2,
+     "longer_but_fewer_cycles": 1,
+     "median_percent": [
+      -43.113192,
+      -1.157959
+     ],
+     "n": 3,
+     "plain": 1,
+     "repetitions": [
+      7369,
+      3,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     3,
+     4
+    ],
+    "neither": 29481,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     3,
+     7365,
+     4,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      481.308561,
+      22.153449
+     ],
+     "n": 4,
+     "plain": 4,
+     "repetitions": [
+      7368,
+      4,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "48000-2-127": {
+    "both": 0,
+    "calls": 34096,
+    "change_by_round": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      8524,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     0,
+     0
+    ],
+    "neither": 34096,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     0,
+     8524,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      8524,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "48000-2-192": {
+    "both": 0,
+    "calls": 29488,
+    "change_by_round": [
+     0,
+     0,
+     0,
+     -2
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -93.013891,
+      -32.10708
+     ],
+     "n": 2,
+     "plain": 2,
+     "repetitions": [
+      7370,
+      2,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     2,
+     0
+    ],
+    "neither": 29486,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     2,
+     7370,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      7372,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "96000-1-127": {
+    "both": 513,
+    "calls": 47696,
+    "change_by_round": [
+     6,
+     16,
+     20,
+     23
+    ],
+    "left": {
+     "event": 2,
+     "longer_but_fewer_cycles": 2,
+     "median_percent": [
+      -40.038917,
+      -17.371617
+     ],
+     "n": 50,
+     "plain": 48,
+     "repetitions": [
+      11874,
+      50,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     563,
+     628
+    ],
+    "neither": 47018,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     49,
+     11766,
+     104,
+     5,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 4,
+     "median_percent": [
+      62.435524,
+      47.895343
+     ],
+     "n": 115,
+     "plain": 115,
+     "repetitions": [
+      11814,
+      105,
+      5,
+      0,
+      0
+     ]
+    }
+   },
+   "96000-1-192": {
+    "both": 300,
+    "calls": 38480,
+    "change_by_round": [
+     3,
+     -9,
+     3,
+     16
+    ],
+    "left": {
+     "event": 1,
+     "longer_but_fewer_cycles": 5,
+     "median_percent": [
+      -5.690195,
+      -2.271937
+     ],
+     "n": 77,
+     "plain": 76,
+     "repetitions": [
+      9557,
+      52,
+      8,
+      3,
+      0
+     ]
+    },
+    "misses": [
+     377,
+     390
+    ],
+    "neither": 38013,
+    "net_by_index": [
+     0,
+     3,
+     3,
+     46,
+     9499,
+     65,
+     3,
+     1,
+     0
+    ],
+    "right": {
+     "event": 3,
+     "longer_but_fewer_cycles": 5,
+     "median_percent": [
+      45.696878,
+      7.941575
+     ],
+     "n": 90,
+     "plain": 87,
+     "repetitions": [
+      9540,
+      72,
+      6,
+      2,
+      0
+     ]
+    }
+   },
+   "96000-2-127": {
+    "both": 228,
+    "calls": 47696,
+    "change_by_round": [
+     -2,
+     7,
+     4,
+     -2
+    ],
+    "left": {
+     "event": 5,
+     "longer_but_fewer_cycles": 4,
+     "median_percent": [
+      -73.922745,
+      -5.308031
+     ],
+     "n": 26,
+     "plain": 21,
+     "repetitions": [
+      11898,
+      26,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     254,
+     261
+    ],
+    "neither": 47409,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     21,
+     11880,
+     19,
+     3,
+     1,
+     0
+    ],
+    "right": {
+     "event": 19,
+     "longer_but_fewer_cycles": 2,
+     "median_percent": [
+      5.91725,
+      3.716975
+     ],
+     "n": 33,
+     "plain": 14,
+     "repetitions": [
+      11898,
+      20,
+      5,
+      1,
+      0
+     ]
+    }
+   },
+   "96000-2-192": {
+    "both": 62,
+    "calls": 38480,
+    "change_by_round": [
+     6,
+     -7,
+     -1,
+     -7
+    ],
+    "left": {
+     "event": 49,
+     "longer_but_fewer_cycles": 1,
+     "median_percent": [
+      -5.592073,
+      -4.268203
+     ],
+     "n": 59,
+     "plain": 10,
+     "repetitions": [
+      9572,
+      40,
+      5,
+      3,
+      0
+     ]
+    },
+    "misses": [
+     121,
+     112
+    ],
+    "neither": 38309,
+    "net_by_index": [
+     0,
+     3,
+     2,
+     26,
+     9563,
+     23,
+     2,
+     1,
+     0
+    ],
+    "right": {
+     "event": 41,
+     "longer_but_fewer_cycles": 3,
+     "median_percent": [
+      4.990415,
+      3.784475
+     ],
+     "n": 50,
+     "plain": 9,
+     "repetitions": [
+      9577,
+      38,
+      3,
+      2,
+      0
+     ]
+    }
+   },
+   "after": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     0,
+     0
+    ],
+    "neither": 16384,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     0,
+     4096,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "all": {
+    "both": 1103,
+    "calls": 299520,
+    "change_by_round": [
+     14,
+     7,
+     29,
+     27
+    ],
+    "left": {
+     "event": 60,
+     "longer_but_fewer_cycles": 13,
+     "median_percent": [
+      -23.14661,
+      -4.268203
+     ],
+     "n": 219,
+     "plain": 159,
+     "repetitions": [
+      74686,
+      175,
+      13,
+      6,
+      0
+     ]
+    },
+    "misses": [
+     1322,
+     1399
+    ],
+    "neither": 297902,
+    "net_by_index": [
+     0,
+     6,
+     5,
+     149,
+     74485,
+     219,
+     13,
+     3,
+     0
+    ],
+    "right": {
+     "event": 63,
+     "longer_but_fewer_cycles": 14,
+     "median_percent": [
+      51.895459,
+      9.179052
+     ],
+     "n": 296,
+     "plain": 233,
+     "repetitions": [
+      74613,
+      243,
+      19,
+      5,
+      0
+     ]
+    }
+   },
+   "burst": {
+    "both": 609,
+    "calls": 16384,
+    "change_by_round": [
+     5,
+     -16,
+     11,
+     -6
+    ],
+    "left": {
+     "event": 25,
+     "longer_but_fewer_cycles": 6,
+     "median_percent": [
+      -3.82846,
+      -2.526079
+     ],
+     "n": 90,
+     "plain": 65,
+     "repetitions": [
+      4024,
+      58,
+      10,
+      4,
+      0
+     ]
+    },
+    "misses": [
+     699,
+     693
+    ],
+    "neither": 15601,
+    "net_by_index": [
+     0,
+     4,
+     4,
+     42,
+     3999,
+     40,
+     5,
+     2,
+     0
+    ],
+    "right": {
+     "event": 30,
+     "longer_but_fewer_cycles": 4,
+     "median_percent": [
+      4.425656,
+      3.399612
+     ],
+     "n": 84,
+     "plain": 54,
+     "repetitions": [
+      4027,
+      58,
+      7,
+      4,
+      0
+     ]
+    }
+   },
+   "charged": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     0,
+     -1,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -98.636548,
+      -60.975588
+     ],
+     "n": 1,
+     "plain": 1,
+     "repetitions": [
+      4095,
+      1,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     1,
+     0
+    ],
+    "neither": 16383,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     1,
+     4095,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "entry": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     0,
+     0
+    ],
+    "neither": 16384,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     0,
+     4096,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "fall": {
+    "both": 0,
+    "calls": 37696,
+    "change_by_round": [
+     3,
+     1,
+     -1,
+     21
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 3,
+     "median_percent": [
+      -68.365055,
+      -26.408384
+     ],
+     "n": 27,
+     "plain": 27,
+     "repetitions": [
+      9397,
+      27,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     27,
+     51
+    ],
+    "neither": 37618,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     27,
+     9348,
+     47,
+     2,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 1,
+     "median_percent": [
+      97.891963,
+      36.382218
+     ],
+     "n": 51,
+     "plain": 51,
+     "repetitions": [
+      9375,
+      47,
+      2,
+      0,
+      0
+     ]
+    }
+   },
+   "half": {
+    "both": 0,
+    "calls": 37696,
+    "change_by_round": [
+     5,
+     1,
+     23,
+     12
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 2,
+     "median_percent": [
+      -62.941785,
+      -4.612905
+     ],
+     "n": 26,
+     "plain": 26,
+     "repetitions": [
+      9398,
+      26,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     26,
+     67
+    ],
+    "neither": 37603,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     26,
+     9331,
+     67,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 2,
+     "median_percent": [
+      63.104506,
+      49.82572
+     ],
+     "n": 67,
+     "plain": 67,
+     "repetitions": [
+      9357,
+      67,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "idle": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     0,
+     0
+    ],
+    "neither": 16384,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     0,
+     4096,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "idle_cc": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     -1,
+     0,
+     0,
+     0
+    ],
+    "left": {
+     "event": 1,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -98.97605,
+      -58.715397
+     ],
+     "n": 1,
+     "plain": 0,
+     "repetitions": [
+      4095,
+      1,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     1,
+     0
+    ],
+    "neither": 16383,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     1,
+     4095,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "open": {
+    "both": 1,
+    "calls": 16384,
+    "change_by_round": [
+     2,
+     12,
+     0,
+     -2
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -64.601225,
+      -16.309461
+     ],
+     "n": 6,
+     "plain": 6,
+     "repetitions": [
+      4090,
+      6,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     7,
+     19
+    ],
+    "neither": 16359,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     6,
+     4072,
+     18,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 2,
+     "median_percent": [
+      99.857684,
+      43.796549
+     ],
+     "n": 18,
+     "plain": 18,
+     "repetitions": [
+      4078,
+      18,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "open_cc": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     1,
+     -1,
+     1
+    ],
+    "left": {
+     "event": 3,
+     "longer_but_fewer_cycles": 2,
+     "median_percent": [
+      -59.632612,
+      -17.956842
+     ],
+     "n": 12,
+     "plain": 9,
+     "repetitions": [
+      4084,
+      12,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     12,
+     13
+    ],
+    "neither": 16359,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     10,
+     4075,
+     11,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 4,
+     "longer_but_fewer_cycles": 2,
+     "median_percent": [
+      117.568729,
+      9.176986
+     ],
+     "n": 13,
+     "plain": 9,
+     "repetitions": [
+      4083,
+      13,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "repeat": {
+    "both": 493,
+    "calls": 16384,
+    "change_by_round": [
+     1,
+     8,
+     -3,
+     2
+    ],
+    "left": {
+     "event": 31,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -6.223452,
+      -5.360341
+     ],
+     "n": 53,
+     "plain": 22,
+     "repetitions": [
+      4050,
+      41,
+      3,
+      2,
+      0
+     ]
+    },
+    "misses": [
+     546,
+     554
+    ],
+    "neither": 15777,
+    "net_by_index": [
+     0,
+     2,
+     1,
+     33,
+     4019,
+     34,
+     6,
+     1,
+     0
+    ],
+    "right": {
+     "event": 29,
+     "longer_but_fewer_cycles": 3,
+     "median_percent": [
+      8.365961,
+      5.26556
+     ],
+     "n": 61,
+     "plain": 32,
+     "repetitions": [
+      4047,
+      38,
+      10,
+      1,
+      0
+     ]
+    }
+   },
+   "sparse": {
+    "both": 0,
+    "calls": 60288,
+    "change_by_round": [
+     -1,
+     1,
+     1,
+     -1
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -96.791782,
+      -17.966609
+     ],
+     "n": 2,
+     "plain": 2,
+     "repetitions": [
+      15070,
+      2,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     2,
+     2
+    ],
+    "neither": 60284,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     2,
+     15068,
+     2,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      1942.716786,
+      11.106926
+     ],
+     "n": 2,
+     "plain": 2,
+     "repetitions": [
+      15070,
+      2,
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "sweep": {
+    "both": 0,
+    "calls": 16384,
+    "change_by_round": [
+     0,
+     -1,
+     0,
+     0
+    ],
+    "left": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": [
+      -96.456025,
+      -38.693253
+     ],
+     "n": 1,
+     "plain": 1,
+     "repetitions": [
+      4095,
+      1,
+      0,
+      0,
+      0
+     ]
+    },
+    "misses": [
+     1,
+     0
+    ],
+    "neither": 16383,
+    "net_by_index": [
+     0,
+     0,
+     0,
+     1,
+     4095,
+     0,
+     0,
+     0,
+     0
+    ],
+    "right": {
+     "event": 0,
+     "longer_but_fewer_cycles": 0,
+     "median_percent": null,
+     "n": 0,
+     "plain": 0,
+     "repetitions": [
+      4096,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  }
+ },
+ "id": "A10h-recount",
+ "records": "304a20b5d25528d1c4924f3991387d33fb6e0f4067a804ca940f3b74b6e5ea5d",
+ "script": "04705aa2c7ee0ce41ba3ba4f32414de4474cd40c5a2cc793a3d9b88451f943fe"
+}
