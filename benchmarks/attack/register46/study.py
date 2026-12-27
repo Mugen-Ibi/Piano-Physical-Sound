@@ -97,17 +97,35 @@ def compiler(root, name):
     entries = [s for s in chunks if re.search(r"==.Release\|x64", s)]
     require(len(entries) == 1, ("Release settings", name))
     text = entries[0]
-    if name in ("vl", "localvl"):
+    extended = name in ("vl", "localvl")
+    if extended:
         require(
-            "/vlen=256" in text and ("AdvancedVectorExtensions512" in text or "/arch:AVX512" in text),
+            ("/vlen=256" in text or "<EnableVectorLength>VectorLength256</EnableVectorLength>" in text)
+            and ("AdvancedVectorExtensions512" in text or "/arch:AVX512" in text),
             "missing 256-bit override or ISA",
         )
     else:
         require(
-            "/vlen" not in text and ("AdvancedVectorExtensions2" in text or "/arch:AVX2" in text),
+            "/vlen" not in text
+            and "<EnableVectorLength>" not in text
+            and ("AdvancedVectorExtensions2" in text or "/arch:AVX2" in text),
             "parent options changed",
         )
-    return p.digest(proj)
+    # CMake may map flags to typed project properties. Inspect the actual CL
+    # command too and reject a missing /vlen or a second, contradictory flag.
+    log = root / f"{name}.dir/Release/{name}.tlog/CL.command.1.tlog"
+    lines = log.read_text(encoding="utf-16").splitlines()
+    verify_flags(lines, extended)
+    return {"vcxproj": p.digest(proj), "compiler_log": p.digest(log)}
+
+
+def verify_flags(lines, extended):
+    cmds = [line.split() for line in lines if line.strip() and not line.startswith("^")]
+    require(len(cmds) == 1, "expected one source per comparison")
+    options = [s.lower() for s in cmds[0]]
+    target = (["/arch:avx512", "/vlen=256"] if extended else ["/arch:avx2"]) + ["/fp:precise"]
+    flags = [s for s in options if s.startswith(("/arch:", "/vlen", "/fp:"))]
+    require(sorted(flags) == sorted(target) and "/o2" in options, "unexpected CL command")
 
 
 def build(root):

@@ -1,9 +1,27 @@
 import unittest
 
 import static_sites as s
+import study
 
 
 class Sites(unittest.TestCase):
+    def test_release_commands(self):
+        base = "/O2 /arch:AVX2 /fp:precise"
+        newer = "/O2 /arch:AVX512 /vlen=256 /fp:precise"
+        study.verify_flags(["^STRINGS.CPP", base], False)
+        study.verify_flags(["^STRINGS.CPP", newer], True)
+        for cmd in (
+            base,
+            newer.replace("/vlen=256", ""),
+            newer + " /vlen=512",
+            newer.replace("/fp:precise", "/fp:fast"),
+            newer.replace("/O2", "/Od"),
+        ):
+            with self.assertRaises(ValueError):
+                study.verify_flags([cmd], True)
+        with self.assertRaises(ValueError):
+            study.verify_flags([newer, newer], True)
+
     def test_spill_proxy(self):
         result = s.counts(
             [
