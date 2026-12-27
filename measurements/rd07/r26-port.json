@@ -1,0 +1,390 @@
+{
+ "experiment": "R26-port",
+ "original": "617348b7989f2dbfa14d3edc167b838f02c7550733b21e0186ee3e9e27baa260",
+ "outputs": 270,
+ "records": {
+  "R26-port-base-check": {
+   "distinct_outputs": 18,
+   "engines": [
+    "9d52dc3a8341d96ce03fb4d529efc597ed68fb73f742a4c6a9f0305c4636e11d",
+    "75fdecba0ff520647203acfdd5e7ffc8139fdffa2972d773d58cd10feeb08fe8"
+   ],
+   "input_reports": [
+    "c054a0dc8b5a849984d4b75307705ef44c4b54981ae3232e067349fdd9568b8f",
+    "e3b99d4922a052fb92839039645f2dee18df1f1dec2ba3066cc224193cc16e5a"
+   ],
+   "metric": "54606ba2d58415a6aa266fc8494ae6a8bcb2efb51540a8483d0146cd636e8742",
+   "outputs": 18,
+   "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "payload": "Every field except top-level engine and render matched",
+   "routes": [
+    null,
+    {
+     "api": 1,
+     "backend": "avx2",
+     "encoding": "cli-pcm24-v1",
+     "parameters": {
+      "brightness": 1.0,
+      "dynamics": 1.0,
+      "gain": 1.0,
+      "plate": 1.0,
+      "resonance": 1.0,
+      "room": 1.0
+     },
+     "rate": 48000,
+     "version": "0.6.0"
+    }
+   ],
+   "seconds": 1.3937166999967303,
+   "split": "check",
+   "trace": "119d61faf8b0c361dbed49ed3c96ba83e7139572a92d2b113cc1481496e615ce",
+   "version": 1,
+   "wav_hash_list_sha256": "4a235cf7635bcc61478fbde043b93b95b7f3c88864d0f167e8621087d9eae2fe"
+  },
+  "R26-port-base-dev": {
+   "distinct_outputs": 36,
+   "engines": [
+    "9d52dc3a8341d96ce03fb4d529efc597ed68fb73f742a4c6a9f0305c4636e11d",
+    "75fdecba0ff520647203acfdd5e7ffc8139fdffa2972d773d58cd10feeb08fe8"
+   ],
+   "input_reports": [
+    "afc836346313d3ae7cd23ba82bd47dc5819cba9ef5cf8817557afe47d2160029",
+    "2e8ede58a66b6d1c4397ad0bb511f9d13ac89a0392ef67dce4806b803a10e806"
+   ],
+   "metric": "54606ba2d58415a6aa266fc8494ae6a8bcb2efb51540a8483d0146cd636e8742",
+   "outputs": 36,
+   "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "payload": "Every field except top-level engine and render matched",
+   "routes": [
+    null,
+    {
+     "api": 1,
+     "backend": "avx2",
+     "encoding": "cli-pcm24-v1",
+     "parameters": {
+      "brightness": 1.0,
+      "dynamics": 1.0,
+      "gain": 1.0,
+      "plate": 1.0,
+      "resonance": 1.0,
+      "room": 1.0
+     },
+     "rate": 48000,
+     "version": "0.6.0"
+    }
+   ],
+   "seconds": 2.6435313999973005,
+   "split": "dev",
+   "trace": "67524bdc1d5fc9e081b3bfbf515dc872f98d4681337aa48bff6aefe13e45bc24",
+   "version": 1,
+   "wav_hash_list_sha256": "9c1977bc4bdee5fe9a2c793c581ed2c2e41376c4e9298a93ad80847b08425419"
+  },
+  "R26-port-bottom-check": {
+   "distinct_outputs": 18,
+   "engines": [
+    "b45dc76f54bd03d4e3d760cc8136514b8846caa282b275a0fe3d00bc325209ac",
+    "dbd063b450894f18f367bd3d568d194b66ba6eebf9ecf9266b7bc18deb444c87"
+   ],
+   "input_reports": [
+    "b03d1e077b8d6aaa1f5659a577bbb662bcfd0836ebf46a51d2157d1019595ec8",
+    "79dcd20509daca903a750a19ddc58c514a8fba9ba1b30ae143da1ec5582b3b47"
+   ],
+   "metric": "54606ba2d58415a6aa266fc8494ae6a8bcb2efb51540a8483d0146cd636e8742",
+   "outputs": 18,
+   "patch": "06cec7c8cfd8d4f47421bdb853bded176db096e08fccc0abf033288b40e26d09",
+   "payload": "Every field except top-level engine and render matched",
+   "routes": [
+    null,
+    {
+     "api": 1,
+     "backend": "avx2",
+     "encoding": "cli-pcm24-v1",
+     "parameters": {
+      "brightness": 1.0,
+      "dynamics": 1.0,
+      "gain": 1.0,
+      "plate": 1.0,
+      "resonance": 1.0,
+      "room": 1.0
+     },
+     "rate": 48000,
+     "version": "0.6.0"
+    }
+   ],
+   "seconds": 1.434880400003749,
+   "split": "check",
+   "trace": "fd0b9f8bbfa654a140c379a32788facb1feb099dc771db53df008f8016f68814",
+   "version": 1,
+   "wav_hash_list_sha256": "960a7baf759e59c72955a5a6cda6d5855c845f20f13297b1c704ec813eeb5aa3"
+  },
+  "R26-port-bottom-dev": {
+   "distinct_outputs": 36,
+   "engines": [
+    "b45dc76f54bd03d4e3d760cc8136514b8846caa282b275a0fe3d00bc325209ac",
+    "dbd063b450894f18f367bd3d568d194b66ba6eebf9ecf9266b7bc18deb444c87"
+   ],
+   "input_reports": [
+    "b37b548948bcf18d18cfca0ae9150db06f787ae8e950b07e7dcd43530c983364",
+    "479ecea1ea0d359ccb5146dadaef5e2ea4f8286651c81793a26d728792d2c9a1"
+   ],
+   "metric": "54606ba2d58415a6aa266fc8494ae6a8bcb2efb51540a8483d0146cd636e8742",
+   "outputs": 36,
+   "patch": "06cec7c8cfd8d4f47421bdb853bded176db096e08fccc0abf033288b40e26d09",
+   "payload": "Every field except top-level engine and render matched",
+   "routes": [
+    null,
+    {
+     "api": 1,
+     "backend": "avx2",
+     "encoding": "cli-pcm24-v1",
+     "parameters": {
+      "brightness": 1.0,
+      "dynamics": 1.0,
+      "gain": 1.0,
+      "plate": 1.0,
+      "resonance": 1.0,
+      "room": 1.0
+     },
+     "rate": 48000,
+     "version": "0.6.0"
+    }
+   ],
+   "seconds": 2.651347999999416,
+   "split": "dev",
+   "trace": "0ae825128d19915ad0c5c6e881190a9bde86d23ad5a298cc78ad1817be21cd3c",
+   "version": 1,
+   "wav_hash_list_sha256": "b3d7fc26cb06aeef7ea3d369d3164bcd7aa86b70c7a55eb2817a1b06c19b5e94"
+  },
+  "R26-port-even-check": {
+   "distinct_outputs": 18,
+   "engines": [
+    "62969fec5dadaf909f16d42e6c6a07cf186401d475eea936c95a90cacee93b5b",
+    "01b128ed984b356afec87d8cbb3c9d14f5eb0a211bdea279c60599926881208b"
+   ],
+   "input_reports": [
+    "741e89caf66663ea0ae6996f622bb9f4f4313cfbffffe115ea90c307b577ac3a",
+    "58c1e091ec8dbb0ebdf6e36469ba5ae5109239b5ddbb73de6b701ba7eb61b49f"
+   ],
+   "metric": "54606ba2d58415a6aa266fc8494ae6a8bcb2efb51540a8483d0146cd636e8742",
+   "outputs": 18,
+   "patch": "886881e7705649f2b55f5c76696447e9f5cda24f68f73c4558bebe50212d152f",
+   "payload": "Every field except top-level engine and render matched",
+   "routes": [
+    null,
+    {
+     "api": 1,
+     "backend": "avx2",
+     "encoding": "cli-pcm24-v1",
+     "parameters": {
+      "brightness": 1.0,
+      "dynamics": 1.0,
+      "gain": 1.0,
+      "plate": 1.0,
+      "resonance": 1.0,
+      "room": 1.0
+     },
+     "rate": 48000,
+     "version": "0.6.0"
+    }
+   ],
+   "seconds": 1.3229048000066541,
+   "split": "check",
+   "trace": "70b84ae05a9899b08a48dd0bc56f80a3112ece7b36bbdc3152c11de932e24fc6",
+   "version": 1,
+   "wav_hash_list_sha256": "a077df6a2f4494dfc77505c89a75366333aa868eea25fd027e9968e97b14b23e"
+  },
+  "R26-port-even-dev": {
+   "distinct_outputs": 36,
+   "engines": [
+    "62969fec5dadaf909f16d42e6c6a07cf186401d475eea936c95a90cacee93b5b",
+    "01b128ed984b356afec87d8cbb3c9d14f5eb0a211bdea279c60599926881208b"
+   ],
+   "input_reports": [
+    "377a4c7f2eefd46d664a5b417cfb53b69c266c51a047557734786de63db26104",
+    "1e6d833266198ae6ea2df009a9e19daeeb29f0b7db4eefbe890a4260c0a8d526"
+   ],
+   "metric": "54606ba2d58415a6aa266fc8494ae6a8bcb2efb51540a8483d0146cd636e8742",
+   "outputs": 36,
+   "patch": "886881e7705649f2b55f5c76696447e9f5cda24f68f73c4558bebe50212d152f",
+   "payload": "Every field except top-level engine and render matched",
+   "routes": [
+    null,
+    {
+     "api": 1,
+     "backend": "avx2",
+     "encoding": "cli-pcm24-v1",
+     "parameters": {
+      "brightness": 1.0,
+      "dynamics": 1.0,
+      "gain": 1.0,
+      "plate": 1.0,
+      "resonance": 1.0,
+      "room": 1.0
+     },
+     "rate": 48000,
+     "version": "0.6.0"
+    }
+   ],
+   "seconds": 2.554131099997903,
+   "split": "dev",
+   "trace": "2bf21f2dea52696f2670e8b2e59e843ad90abff53d33b7eaa146f926e86d32af",
+   "version": 1,
+   "wav_hash_list_sha256": "5f0c1af0ac129f3e1fd389cc043bf69f2bd32ce1d2c7687c6b8524e4bee17c43"
+  },
+  "R26-port-flash-check": {
+   "distinct_outputs": 18,
+   "engines": [
+    "62969fec5dadaf909f16d42e6c6a07cf186401d475eea936c95a90cacee93b5b",
+    "a817331e71fa2ef96f0f43709d7a1584f7a2925a010d6ea65266b7f6fa6b2f0b"
+   ],
+   "input_reports": [
+    "fc831f06a50074168b565fd5869a64f9c5c6f2b96dfc8094a7f5853e0afd1035",
+    "01b2ab30f78e6b867ef0b894f191bb69f69c2ba0dd266628e58ddc08810fd73b"
+   ],
+   "metric": "54606ba2d58415a6aa266fc8494ae6a8bcb2efb51540a8483d0146cd636e8742",
+   "outputs": 18,
+   "patch": "80750d7b4f6bc9e92885799ab2096d41b594439f0b89c3f69aa5bc66f6b835b9",
+   "payload": "Every field except top-level engine and render matched",
+   "routes": [
+    null,
+    {
+     "api": 1,
+     "backend": "avx2",
+     "encoding": "cli-pcm24-v1",
+     "parameters": {
+      "brightness": 1.0,
+      "dynamics": 1.0,
+      "gain": 1.0,
+      "plate": 1.0,
+      "resonance": 1.0,
+      "room": 1.0
+     },
+     "rate": 48000,
+     "version": "0.6.0"
+    }
+   ],
+   "seconds": 1.3102997000096366,
+   "split": "check",
+   "trace": "7975ee0e6a63bf6819b5def3fb9c0124488e9c84647af139584935b1a60afa1c",
+   "version": 1,
+   "wav_hash_list_sha256": "81b0b598a16515f38f85c1fd7046908229820a5bff83c0b5a4fe0ecaed6819f3"
+  },
+  "R26-port-flash-dev": {
+   "distinct_outputs": 36,
+   "engines": [
+    "62969fec5dadaf909f16d42e6c6a07cf186401d475eea936c95a90cacee93b5b",
+    "a817331e71fa2ef96f0f43709d7a1584f7a2925a010d6ea65266b7f6fa6b2f0b"
+   ],
+   "input_reports": [
+    "e1032fb5fdfb14278cce58ec58cc63820f4f5273d5e4a946798a50ea0d9a5f22",
+    "0600e47d06f55d08a77075988ff83de3a2e9f4985cd73dd9e75f401071df24f6"
+   ],
+   "metric": "54606ba2d58415a6aa266fc8494ae6a8bcb2efb51540a8483d0146cd636e8742",
+   "outputs": 36,
+   "patch": "80750d7b4f6bc9e92885799ab2096d41b594439f0b89c3f69aa5bc66f6b835b9",
+   "payload": "Every field except top-level engine and render matched",
+   "routes": [
+    null,
+    {
+     "api": 1,
+     "backend": "avx2",
+     "encoding": "cli-pcm24-v1",
+     "parameters": {
+      "brightness": 1.0,
+      "dynamics": 1.0,
+      "gain": 1.0,
+      "plate": 1.0,
+      "resonance": 1.0,
+      "room": 1.0
+     },
+     "rate": 48000,
+     "version": "0.6.0"
+    }
+   ],
+   "seconds": 2.6581177999905776,
+   "split": "dev",
+   "trace": "808ebbd3c42727c66140e5d51bce884f55644f0f28ed56fd69e5f510041b6717",
+   "version": 1,
+   "wav_hash_list_sha256": "d5c85479f9de10f1e3c4329cf76120859a83fe507958335dd240700df82dc2f3"
+  },
+  "R26-port-wood-check": {
+   "distinct_outputs": 18,
+   "engines": [
+    "b45dc76f54bd03d4e3d760cc8136514b8846caa282b275a0fe3d00bc325209ac",
+    "82f1583289d10a4d3e9f209bfd792608ea8d46d249b1707cf14bc5a431a12dab"
+   ],
+   "input_reports": [
+    "265b79f0376f042fa150a9f45fb78372c91dc975e37cfb6d82371b3a2f10d99f",
+    "a0c0d2c77766708bfc10e31e2042d6599e526fb7cbff9d7ea6aa8b4b7d696859"
+   ],
+   "metric": "54606ba2d58415a6aa266fc8494ae6a8bcb2efb51540a8483d0146cd636e8742",
+   "outputs": 18,
+   "patch": "3463753ba9ac39e7f900cdc9291bb56d4e27d2332b36bac68eb11b39d509ed51",
+   "payload": "Every field except top-level engine and render matched",
+   "routes": [
+    null,
+    {
+     "api": 1,
+     "backend": "avx2",
+     "encoding": "cli-pcm24-v1",
+     "parameters": {
+      "brightness": 1.0,
+      "dynamics": 1.0,
+      "gain": 1.0,
+      "plate": 1.0,
+      "resonance": 1.0,
+      "room": 1.0
+     },
+     "rate": 48000,
+     "version": "0.6.0"
+    }
+   ],
+   "seconds": 1.4144264000060502,
+   "split": "check",
+   "trace": "8d4b01cc797603695e2323d6361237e61372c22348011aee7dded619cd4f8129",
+   "version": 1,
+   "wav_hash_list_sha256": "59286261f57d869b573f094769ea13892c9b66a8a4357a56cd17dff779c95959"
+  },
+  "R26-port-wood-dev": {
+   "distinct_outputs": 36,
+   "engines": [
+    "b45dc76f54bd03d4e3d760cc8136514b8846caa282b275a0fe3d00bc325209ac",
+    "82f1583289d10a4d3e9f209bfd792608ea8d46d249b1707cf14bc5a431a12dab"
+   ],
+   "input_reports": [
+    "2ca436514971f3e08e3ca33a88d0b8520217c68c399216f6bd668bdd76466e24",
+    "aca2db353ca39453d7b49a510e1681d18bd83c657f9d7e466252be22fcf48860"
+   ],
+   "metric": "54606ba2d58415a6aa266fc8494ae6a8bcb2efb51540a8483d0146cd636e8742",
+   "outputs": 36,
+   "patch": "3463753ba9ac39e7f900cdc9291bb56d4e27d2332b36bac68eb11b39d509ed51",
+   "payload": "Every field except top-level engine and render matched",
+   "routes": [
+    null,
+    {
+     "api": 1,
+     "backend": "avx2",
+     "encoding": "cli-pcm24-v1",
+     "parameters": {
+      "brightness": 1.0,
+      "dynamics": 1.0,
+      "gain": 1.0,
+      "plate": 1.0,
+      "resonance": 1.0,
+      "room": 1.0
+     },
+     "rate": 48000,
+     "version": "0.6.0"
+    }
+   ],
+   "seconds": 2.744178099994315,
+   "split": "dev",
+   "trace": "b9764f8613e73f8093bb673a5000ccd3159b481e1d59d2ad68aba73361b434da",
+   "version": 1,
+   "wav_hash_list_sha256": "42ba46f12378cab6c17b262867f9da37f3e194784d2019cae484a29ac02aa59d"
+  }
+ },
+ "revision": "aaebd9c90c5055c981a6099324854b6dfb72583a",
+ "schema": 1,
+ "script": "4d3b479ee8988e82c97a44947b96167510445b9b17f6363ee671de666c49f8e0"
+}
