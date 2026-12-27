@@ -47,7 +47,7 @@ def probe(rng):
     for f in rng.sample((2500, 5000, 8000, 12000), 4):
         side = rng.choice("AB")
 
-        def pulses(n):
+        def pulses(n, f=f):
             x = np.sin(2 * np.pi * f * t) * np.sin(np.pi * np.minimum(1.0, t * n / st.SECONDS % 1 * 2)) ** 4
             return np.column_stack((x, x))
 
