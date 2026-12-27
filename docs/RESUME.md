@@ -1,14 +1,17 @@
-# Atelier 再開メモ　2026-12-27 13:20 JST
+# Atelier 再開メモ　2026-12-27 13:46 JST
 
 作業中のブランチは `research/atelier-acoustics-07`。**音源本体は 3433956 の研究統合版。アーキテクチャの受入れと聴覚上の同等性は、別々に未達。** GPT 6.3 Astra のみ、Fast。外部公開と課金なし。[移動前から12:10までの履歴](RESUME-20261227-1210.md)は当時の状態をそのまま保存した。古いコマンドはそのまま再実行しない。
 
-## 13:20 JST 時点
+## 13:46 JST 時点
 
 - [R39u](rd07/link-trial.md) 全60対を固定。96 kHz、64 frames、88鍵の再打直後の次の呼出しが14,400/14,400回で超過。SSE2 案の統合保留。[R46a](../benchmarks/attack/path46/README.md) は水平和をまとめても組込み後の静的命令削減がほとんど残らない。
 - [R44c・e](rd07/weak-components.md) 全3案の製品回帰が各24件成功。curve の本体の強弱誤差が縮んだが、高音の初動と joint の持続線に課題あり。両案保留。[R44d](rd07/weak-listening.md) 既知の録音で j11～14 は全回答を先に固定。主問で対照18/24、curve 20/24を識別。優劣や正式な同等性は未判定。[R45a](../research/experiments/velocity/mechanism45/README.md) では初速を変えた影響は弦系に残る。
-- [R41d](rd07/first-step-abi.md) 通常の ABI 各25,900回、4案とも Windows と Ubuntu の各親と一致。旧 both は棄却。[R41f](rd07/contact-environments.md)・[R41g](../benchmarks/attack/power/README.md) で数学関数の丸め、入力と打切りの影響を区別した。次は **現行版の実打での打切りと誤差**、環境差の PCM への波及、現行版に対する費用の順に調べる。
+- [R41d](rd07/first-step-abi.md) 通常の ABI 各25,900回、4案とも Windows と Ubuntu の各親と一致。旧 both は棄却。[R41f](rd07/contact-environments.md)・[R41g](../benchmarks/attack/power/README.md) で数学関数の丸め、入力と打切りの影響を区別した。[R41e](rd07/first-step-cost-plan.md) は現行版での性能比較の計画を固定。
 - [A10i・k](architecture/entry.md) は公開出力に差0。初打前の一部省略は分割依存を保持し、全内部状態には符号付きゼロの相違あり。ペダル復帰後は初打後も残る。
-- [R38m](rd07/free-timeout-plan.md) 3案目 V3 の CTest 実行中。L1 は hammer と repertoire、V1 は hammer に失敗。終了後に check で全結果を固定。[R38l](rd07/precision-cost-plan.md) の prep1、[A10j](architecture/entry-timing-plan.md) の j2 の事前検査は完了。実測は3件とも未開始。各原本の開始・終了記録を調べ、未実行のものだけを単独で実施。人手のなかった中断も失敗として残す。
+- [R41h](rd07/abi-platform.md) は現行版で全88鍵を257標本間隔で再打したとき48 kHz の Windows・Ubuntu 間の誤差電力比 −19.33 dB。通常の時刻付き入力の全体は −107.57 dB。[R41i](rd07/played-contact.md) で Windows の実打約2,767万回の荷重と同じ入力の数値参照の差は最大70.76 µN。これだけから環境差の原因を判断できない。
+- [R41j](rd07/repeat-platform.md) j2 の558件を再検算した。急速再打で MIDI 53 のみでも環境差を再現。ソフト固定0の全鍵再打で誤差が縮小。離鍵あり100・200 ms の368件は絶対差0.000014未満。R41k で鍵ごとの力の変化、[R41l](../benchmarks/host/peer41/README.md) で独立検算。
+- [R38l](rd07/precision-cost.md) 計672起動を再集計。AVX2・88鍵ではベクトル化で倍精度の親から約73%短縮、96 kHz ではそれでも全コールが超過。手元の結果は [R38m](rd07/free-timeout.md) L1 22/24、V1 V3 は23/24。単独測定は L1 が150秒で打切り、V1 61.324秒、V3 61.652秒。全案で再打の荷重検査失敗を維持する。
+- [A10j](architecture/entry-timing-plan.md) は事前検査済み j2 だけが対象。計時は未実施。各原本の開始・終了記録を調べ、未実行のものだけを単独で実施。中断・失敗も保存し再試行と混ぜない。
 
 ## 前回までの到達点
 
@@ -23,4 +26,4 @@
 
 1. `git status --short --branch` と `git log -6 --oneline`、各処理のプロセスとログ、start・done・finish の実在を確認。原本、失敗例、未追跡の試作、過去の配布物は消さない。既存測定器のハッシュが再集計の前提。新しい計測は空の名前へ、集計は上書きせず照合する。計時は1件ずつ。
 2. Windows Python は `artifacts/research-env/Scripts/python.exe`、Ubuntu は `artifacts/architecture/linux-env.sh`。数値計算のスレッド数を1に固定。アーカイブ・実験の復元は `research/reproduce.py`、各実験の報告書とローカル原本を参照。
-3. 分割取得の .12 を実行中（out/rd07/fill-b2.12.log）。専用の測定開始前に .12.pause を用意し、プロセスの終了を確認する。[B2](rd07/bivib-upright.md) は候補と評価計画の凍結まで未開封。既知の MAPS、B1、Iowa、Plath は最終評価に使用しない。[本試験](rd07/eartrial.md) は未実施。
+3. 分割取得の .13 を実行中（out/rd07/fill-b2.13.log）。専用の測定開始前に .13.pause を用意し、プロセスの終了を確認する。[B2](rd07/bivib-upright.md) は候補と評価計画の凍結まで未開封。既知の MAPS、B1、Iowa、Plath は最終評価に使用しない。[本試験](rd07/eartrial.md) は未実施。
