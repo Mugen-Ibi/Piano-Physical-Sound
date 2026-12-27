@@ -1,0 +1,3184 @@
+{
+ "audit": "a5fa84f04ebf359c36cd918c76d61e5b87a97adc97bee7bd63541233abc8034a",
+ "blocks": "6cc8bb8fdcfb83c7c6c0301649b12a79b10539eb06c58357f0de302d73fd03e9",
+ "control_grid": "0db9e9610b31aafad5ab804f165f50a0c5c578d49f701ac3a6d50958dff5ed7a",
+ "id": "R38c",
+ "instruments": {
+  "A1": {
+   "acquisition": {
+    "code": {
+     "CMakeLists.txt": "fc73d1bba0a86802edbc754804c869a60a15bb553b4bf8009aa1952336223291",
+     "capture.py": "cc094e651ddb6efc21e908a623eb0402e5bffcdc800fcc63fadd97cc61211203",
+     "coupled-engine-plan.md": "c677dc944e8de56289295fef8f9d10e0ff902a68df31a652751bf334ca5eca45",
+     "probe.cpp": "9d831dd95bf282d7782934240c78ea6dff26e6596f0f6c4f1151ec04c8a3c056",
+     "variants.py": "ff1e84bdb0464b1d17afbe021a3f58943e0ba31ecb30b0d68d11ec6455ec45ed"
+    },
+    "commands": [
+     [
+      "cmake",
+      "-S",
+      "D:\\Work\\Experiments\\Piano-Physical-Sound\\research\\experiments\\coupled\\instrument",
+      "-B",
+      "build",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DREF=D:\\Work\\Experiments\\Piano-Physical-Sound\\artifacts\\rd07\\r38\\full1\\engines\\A1\\source\\engine",
+      "-A",
+      "x64"
+     ],
+     [
+      "cmake",
+      "--build",
+      "build",
+      "--config",
+      "Release",
+      "--parallel",
+      "2"
+     ]
+    ],
+    "data": {
+     "avx2": {
+      "binary": {
+       "binary_subdirectory": "Release",
+       "bytes": 197632,
+       "cache_sha256": "598c6d8409e3c2eab8a5f79c1323db7d479ed48aa3b084612c81d9bf277bc558",
+       "file": "probe_avx2.exe",
+       "observed_cmake": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER_ID": "MSVC",
+        "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+        "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+        "CMAKE_GENERATOR": "Visual Studio 18 2026",
+        "CMAKE_GENERATOR_PLATFORM": "x64",
+        "CMAKE_GENERATOR_TOOLSET": ""
+       },
+       "sha256": "0124b5b81d52f6188c018a61b0e0b4f46836b975507e6f4b5b8a7a2bf6b78913"
+      },
+      "sha256": {
+       "avx2.csv": "6ed3a4a2d31c860c9323d123df0f2ac8286d08b381f4d4711083b74e3d4a31ee",
+       "avx2.f64": "235999f1f80c571fd7e5ef0023f72799a8002903c2395d3e4212f97904b9f467"
+      }
+     },
+     "sse2": {
+      "binary": {
+       "binary_subdirectory": "Release",
+       "bytes": 140800,
+       "cache_sha256": "598c6d8409e3c2eab8a5f79c1323db7d479ed48aa3b084612c81d9bf277bc558",
+       "file": "probe_sse2.exe",
+       "observed_cmake": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER_ID": "MSVC",
+        "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+        "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+        "CMAKE_GENERATOR": "Visual Studio 18 2026",
+        "CMAKE_GENERATOR_PLATFORM": "x64",
+        "CMAKE_GENERATOR_TOOLSET": ""
+       },
+       "sha256": "1cc5f75bb04b701b71e0dd07e47ffce25dd3cd16b6b07b25b816be5c29692c33"
+      },
+      "sha256": {
+       "sse2.csv": "6ed3a4a2d31c860c9323d123df0f2ac8286d08b381f4d4711083b74e3d4a31ee",
+       "sse2.f64": "235999f1f80c571fd7e5ef0023f72799a8002903c2395d3e4212f97904b9f467"
+      }
+     }
+    },
+    "elapsed": 13.804785999993328,
+    "environment": {
+     "arch": "AMD64",
+     "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+     "libraries": {
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "soundfile": "0.14.0"
+     },
+     "logical_cpus": 16,
+     "os": "Windows-11-10.0.26300-SP0",
+     "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+     "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+     }
+    },
+    "grid": "287c80754398456c17230db722768a46267e95b405ae10c99b32d13ea0ee9e2d",
+    "id": "R38c",
+    "instrument": {
+     "finish_sha256": "4450dd99f0ce2dea10592f11f9ced53a8e8556b540335a85e518079b1aa0f71f",
+     "patch_sha256": "f3fbd86213dc5cf8433ac33c9974fd5c29c72667071d61bb0fb051d6cd05d0b5",
+     "source": {
+      "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+      "commit": "343395634626770e59993156249754617a36f763",
+      "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+     }
+    },
+    "name": "A1",
+    "started": "2026-12-27T00:07:01+00:00"
+   },
+   "blocks": {
+    "checks": 216,
+    "hash": "5c87745fbbc1a9ddfd5bf120f5b0767d94cb72074676cb7bd7356d0f2efbebd2",
+    "max_level": 0.8934756517410278,
+    "peak": 0.0,
+    "unequal": 0
+   },
+   "by_rate": {
+    "192000": {
+     "failed": 62,
+     "n": 66,
+     "violations": {
+      "actual": 32,
+      "dx": 62,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 61,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    },
+    "44100": {
+     "failed": 2863,
+     "n": 3168,
+     "violations": {
+      "actual": 695,
+      "dx": 2841,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 2813,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    },
+    "48000": {
+     "failed": 61,
+     "n": 66,
+     "violations": {
+      "actual": 15,
+      "dx": 60,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 61,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    },
+    "88200": {
+     "failed": 62,
+     "n": 66,
+     "violations": {
+      "actual": 24,
+      "dx": 61,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 61,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    },
+    "96000": {
+     "failed": 62,
+     "n": 66,
+     "violations": {
+      "actual": 26,
+      "dx": 61,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 61,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    }
+   },
+   "ctest": {
+    "cases": 24,
+    "files": {
+     "check.log": "a72043145b97159f8738ba1028e80656443314dbbb844462504be292eb4b2453",
+     "start.json": "ec17c17f75eb3c2086012830c0b0c675da775adbee23f36c6c0030bf12c31f17",
+     "tests.xml": "fdb78e8206adcdef46b10c7d712c4b1bc15c7cb52417b80bd9b86cebd8c0ea0b"
+    },
+    "inputs": "a9208f3165ded6e522e812dc979c3a0803de09e00341552ad6bbc0c408706de8",
+    "issues": [
+     "hammer"
+    ],
+    "record": "c6895dff7cd93643bb61377e85c61be1ae1dafe7733b85347b75979fb8b4d21f",
+    "seconds": 140.16741019999608
+   },
+   "digest": "002e0a9392ce827ad025aea738aedeb1a41b7d5c227e430d6677e15505480d73",
+   "engine": "5ad7191c8455bfe8df98e5a3b87ec819e183b27363a1eba91de1d3365626dc7d",
+   "grid": {
+    "buffers": 4928,
+    "frames": 68080320,
+    "peak": 0.8398678302764893,
+    "schedule": "725a0515cef75a27a8f358971a57d9aeb6f21d5d63295d1e4200a6262111256b",
+    "sweeps": "1fb74af17800469b86b526ec6a7bcc589f3c87c44f0ae779fd88a6e9a0e4cb53"
+   },
+   "grid_record": "a667a016dde7d0ef27753f869999a32490501beae5326fe06c49b5400d56eca8",
+   "numerical": {
+    "changed_runs": 0,
+    "delta_earlier": 0,
+    "diagnostics": true,
+    "failed": 3110,
+    "missed_late": 0,
+    "n": 3432,
+    "retired_gain": 0,
+    "solver_failed": 3085,
+    "stats": {
+     "active": {
+      "max": 2551.0,
+      "median": 154.0,
+      "min": 12.0,
+      "p95": 538.4499999999998
+     },
+     "actual": {
+      "max": 0.0016793076897130277,
+      "median": 1.2285273857104428e-06,
+      "min": 1.0917963533252362e-08,
+      "p95": 0.00024250040604520949
+     },
+     "area_l1": {
+      "max": 9.157568911422001e-06,
+      "median": 1.0987287869556136e-07,
+      "min": 2.1246452202541118e-08,
+      "p95": 1.5552521090377317e-06
+     },
+     "bounce": {
+      "max": 0.9963573243891714,
+      "median": 0.8342826417364111,
+      "min": 0.3284679765654402,
+      "p95": 0.9918151240772354
+     },
+     "bounce_abs": {
+      "max": 1.8339675962320001e-06,
+      "median": 2.4006686194510962e-08,
+      "min": 8.959499808725013e-14,
+      "p95": 1.5875714483026825e-07
+     },
+     "contacts": {
+      "max": 3.0,
+      "median": 1.0,
+      "min": 1.0,
+      "p95": 2.0
+     },
+     "dx": {
+      "max": 1.8626208422856116e-09,
+      "median": 2.6439181139564782e-11,
+      "min": 9.85586433599223e-14,
+      "p95": 7.708787881118134e-10
+     },
+     "felt_error": {
+      "max": 6.058332988539078e-14,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "felt_work": {
+      "max": 0.09805781315651936,
+      "median": 0.007521510259262833,
+      "min": 0.00037608909947413,
+      "p95": 0.04047404871147481
+     },
+     "first": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "first_diff": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "force": {
+      "max": 155.28916931152344,
+      "median": 5.875236511230469,
+      "min": 0.14738646149635315,
+      "p95": 76.72384872436521
+     },
+     "force_abs": {
+      "max": 0.0022028702668706046,
+      "median": 1.6000439608809813e-06,
+      "min": 1.7068518598506444e-08,
+      "p95": 0.00023363694913172106
+     },
+     "free_gain": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "gap": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "hammer_error": {
+      "max": 4.775459892114522e-16,
+      "median": 2.487988853690381e-16,
+      "min": 7.787925801859497e-17,
+      "p95": 3.4857135997797704e-16
+     },
+     "impulse": {
+      "max": 0.11666945258550684,
+      "median": 0.005926187534191369,
+      "min": 0.00014922647406116798,
+      "p95": 0.08491827865429806
+     },
+     "impulse_rel": {
+      "max": 1.3072037102768164e-06,
+      "median": 1.3236202911492967e-08,
+      "min": 4.851674617611934e-14,
+      "p95": 1.0449465193129724e-07
+     },
+     "iterations": {
+      "max": 10.0,
+      "median": 4.0,
+      "min": 3.0,
+      "p95": 5.0
+     },
+     "last": {
+      "max": 2115.0,
+      "median": 124.0,
+      "min": 10.0,
+      "p95": 429.0
+     },
+     "last_diff": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "limited": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "min_cs": {
+      "max": 4.442210419974306e-06,
+      "median": 1.7966258772449482e-06,
+      "min": 9.527228783667852e-09,
+      "p95": 3.7537775198819373e-06
+     },
+     "peak_rel": {
+      "max": 7.957519469803387e-06,
+      "median": 6.705517929805893e-08,
+      "min": 3.746358778755621e-11,
+      "p95": 9.252303205420356e-07
+     },
+     "potential": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "projection": {
+      "max": 1.5932014822001017e-09,
+      "median": 2.5617882652446272e-11,
+      "min": 8.814209560183551e-14,
+      "p95": 7.614363586481638e-10
+     },
+     "residual": {
+      "max": 9.99946792035189e-11,
+      "median": 8.113347342054988e-11,
+      "min": 1.1102230246251565e-15,
+      "p95": 9.926172717979186e-11
+     },
+     "rise": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "rounded": {
+      "max": 1.343737378078913e-05,
+      "median": 2.4674544807368193e-07,
+      "min": 7.02800137530879e-09,
+      "p95": 4.74442021030085e-06
+     },
+     "step": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "total": {
+      "max": 0.9974671659100331,
+      "median": 0.9675982461137826,
+      "min": 0.8271771583910166,
+      "p95": 0.9945691514304134
+     },
+     "wire_error": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "wire_work": {
+      "max": 0.8836410806597907,
+      "median": 0.29653906178392336,
+      "min": 0.004840278402791939,
+      "p95": 0.8032562339117562
+     },
+     "work_error": {
+      "max": 5.293965155358844e-16,
+      "median": 4.819236609203326e-17,
+      "min": 2.1175153232681875e-18,
+      "p95": 3.0705544251297433e-16
+     }
+    },
+    "violations": {
+     "actual": 792,
+     "dx": 3085,
+     "felt_error": 0,
+     "gap": 0,
+     "hammer_error": 0,
+     "limited": 0,
+     "projection": 3057,
+     "residual": 0,
+     "rise": 0,
+     "rounded": 0,
+     "step": 0,
+     "wire_error": 0,
+     "work_error": 0
+    },
+    "worst": {
+     "active": [
+      192000.0,
+      21.0,
+      1.0,
+      1.0,
+      1.0,
+      null
+     ],
+     "actual": [
+      192000.0,
+      33.0,
+      127.0,
+      0.0,
+      1.0,
+      468.0
+     ],
+     "area_l1": [
+      192000.0,
+      21.0,
+      127.0,
+      0.0,
+      1.0,
+      null
+     ],
+     "bounce": [
+      44100.0,
+      66.0,
+      1.0,
+      1.0,
+      0.5,
+      null
+     ],
+     "bounce_abs": [
+      192000.0,
+      21.0,
+      76.0,
+      0.0,
+      1.0,
+      null
+     ],
+     "contacts": [
+      44100.0,
+      21.0,
+      127.0,
+      0.0,
+      1.5,
+      null
+     ],
+     "dx": [
+      44100.0,
+      27.0,
+      127.0,
+      0.0,
+      0.5,
+      188.0
+     ],
+     "felt_error": [
+      192000.0,
+      69.0,
+      127.0,
+      0.0,
+      1.0,
+      128.0
+     ],
+     "felt_work": [
+      44100.0,
+      29.0,
+      127.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "first": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "first_diff": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "force": [
+      44100.0,
+      29.0,
+      127.0,
+      0.0,
+      1.5,
+      null
+     ],
+     "force_abs": [
+      192000.0,
+      21.0,
+      127.0,
+      0.0,
+      1.0,
+      null
+     ],
+     "free_gain": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "gap": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      -1.0
+     ],
+     "hammer_error": [
+      44100.0,
+      49.0,
+      32.0,
+      1.0,
+      1.0,
+      5.0
+     ],
+     "impulse": [
+      44100.0,
+      21.0,
+      127.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "impulse_rel": [
+      192000.0,
+      21.0,
+      76.0,
+      0.0,
+      1.0,
+      null
+     ],
+     "iterations": [
+      192000.0,
+      96.0,
+      127.0,
+      0.0,
+      1.0,
+      null
+     ],
+     "last": [
+      192000.0,
+      21.0,
+      1.0,
+      1.0,
+      1.0,
+      null
+     ],
+     "last_diff": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "limited": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "min_cs": [
+      44100.0,
+      95.0,
+      127.0,
+      1.0,
+      0.5,
+      null
+     ],
+     "peak_rel": [
+      192000.0,
+      45.0,
+      127.0,
+      1.0,
+      1.0,
+      null
+     ],
+     "potential": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "projection": [
+      44100.0,
+      31.0,
+      127.0,
+      1.0,
+      1.5,
+      162.0
+     ],
+     "residual": [
+      96000.0,
+      69.0,
+      76.0,
+      1.0,
+      1.0,
+      68.0
+     ],
+     "rise": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      -1.0
+     ],
+     "rounded": [
+      44100.0,
+      107.0,
+      127.0,
+      0.0,
+      1.5,
+      3.0
+     ],
+     "step": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      -1.0
+     ],
+     "total": [
+      44100.0,
+      68.0,
+      1.0,
+      1.0,
+      0.5,
+      null
+     ],
+     "wire_error": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      -1.0
+     ],
+     "wire_work": [
+      44100.0,
+      21.0,
+      8.0,
+      0.0,
+      1.5,
+      null
+     ],
+     "work_error": [
+      44100.0,
+      23.0,
+      1.0,
+      1.0,
+      0.5,
+      332.0
+     ]
+    }
+   },
+   "variant": {
+    "finish_sha256": "4450dd99f0ce2dea10592f11f9ced53a8e8556b540335a85e518079b1aa0f71f",
+    "patch_sha256": "f3fbd86213dc5cf8433ac33c9974fd5c29c72667071d61bb0fb051d6cd05d0b5",
+    "source": {
+     "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+     "commit": "343395634626770e59993156249754617a36f763",
+     "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+    }
+   }
+  },
+  "A3": {
+   "acquisition": {
+    "code": {
+     "CMakeLists.txt": "fc73d1bba0a86802edbc754804c869a60a15bb553b4bf8009aa1952336223291",
+     "capture.py": "cc094e651ddb6efc21e908a623eb0402e5bffcdc800fcc63fadd97cc61211203",
+     "coupled-engine-plan.md": "c677dc944e8de56289295fef8f9d10e0ff902a68df31a652751bf334ca5eca45",
+     "probe.cpp": "9d831dd95bf282d7782934240c78ea6dff26e6596f0f6c4f1151ec04c8a3c056",
+     "variants.py": "ff1e84bdb0464b1d17afbe021a3f58943e0ba31ecb30b0d68d11ec6455ec45ed"
+    },
+    "commands": [
+     [
+      "cmake",
+      "-S",
+      "D:\\Work\\Experiments\\Piano-Physical-Sound\\research\\experiments\\coupled\\instrument",
+      "-B",
+      "build",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DREF=D:\\Work\\Experiments\\Piano-Physical-Sound\\artifacts\\rd07\\r38\\full1\\engines\\A3\\source\\engine",
+      "-A",
+      "x64"
+     ],
+     [
+      "cmake",
+      "--build",
+      "build",
+      "--config",
+      "Release",
+      "--parallel",
+      "2"
+     ]
+    ],
+    "data": {
+     "avx2": {
+      "binary": {
+       "binary_subdirectory": "Release",
+       "bytes": 197120,
+       "cache_sha256": "1e0c9008411dafe9bc194e1ab27503c1ab55e2efcfe9adbbf8010e8668ed1c38",
+       "file": "probe_avx2.exe",
+       "observed_cmake": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER_ID": "MSVC",
+        "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+        "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+        "CMAKE_GENERATOR": "Visual Studio 18 2026",
+        "CMAKE_GENERATOR_PLATFORM": "x64",
+        "CMAKE_GENERATOR_TOOLSET": ""
+       },
+       "sha256": "5f948a2f6131ff64982b338be68a4c057de6947aedcbd0f1bf4d345f9c678d16"
+      },
+      "sha256": {
+       "avx2.csv": "0895def7589e845ffea80321be3c14fb3d398997905f7247430e25c842e6e3c4",
+       "avx2.f64": "3743b45d5381d0811aea4bad63dde17b6ac4e41216929a9c60389d7143b76dcd"
+      }
+     },
+     "sse2": {
+      "binary": {
+       "binary_subdirectory": "Release",
+       "bytes": 140288,
+       "cache_sha256": "1e0c9008411dafe9bc194e1ab27503c1ab55e2efcfe9adbbf8010e8668ed1c38",
+       "file": "probe_sse2.exe",
+       "observed_cmake": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER_ID": "MSVC",
+        "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+        "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+        "CMAKE_GENERATOR": "Visual Studio 18 2026",
+        "CMAKE_GENERATOR_PLATFORM": "x64",
+        "CMAKE_GENERATOR_TOOLSET": ""
+       },
+       "sha256": "1c7bb02779d16fa24cf9295a4399ea8a128aa73014c1546b4167849fdf43a891"
+      },
+      "sha256": {
+       "sse2.csv": "0895def7589e845ffea80321be3c14fb3d398997905f7247430e25c842e6e3c4",
+       "sse2.f64": "3743b45d5381d0811aea4bad63dde17b6ac4e41216929a9c60389d7143b76dcd"
+      }
+     }
+    },
+    "elapsed": 13.6279685000045,
+    "environment": {
+     "arch": "AMD64",
+     "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+     "libraries": {
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "soundfile": "0.14.0"
+     },
+     "logical_cpus": 16,
+     "os": "Windows-11-10.0.26300-SP0",
+     "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+     "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+     }
+    },
+    "grid": "287c80754398456c17230db722768a46267e95b405ae10c99b32d13ea0ee9e2d",
+    "id": "R38c",
+    "instrument": {
+     "finish_sha256": "e0f535e4aca971bf7b2a2565d0b1c1413fac1047f8e0d95188948125d15f5af1",
+     "patch_sha256": "15a21d2b5f4ec093f18a08fcbffc6f8b210ca6b4fb62ac0a1143467b24bc3940",
+     "source": {
+      "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+      "commit": "343395634626770e59993156249754617a36f763",
+      "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+     }
+    },
+    "name": "A3",
+    "started": "2026-12-27T00:07:38+00:00"
+   },
+   "blocks": {
+    "checks": 216,
+    "hash": "e53e61387693f31fce03e9ca18917dde07c12d638e4688ceb081e4cfab2c7154",
+    "max_level": 0.8944635391235352,
+    "peak": 0.0,
+    "unequal": 0
+   },
+   "by_rate": {
+    "192000": {
+     "failed": 62,
+     "n": 66,
+     "violations": {
+      "actual": 15,
+      "dx": 62,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 60,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    },
+    "44100": {
+     "failed": 2863,
+     "n": 3168,
+     "violations": {
+      "actual": 566,
+      "dx": 2830,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 2814,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    },
+    "48000": {
+     "failed": 61,
+     "n": 66,
+     "violations": {
+      "actual": 12,
+      "dx": 61,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 60,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    },
+    "88200": {
+     "failed": 62,
+     "n": 66,
+     "violations": {
+      "actual": 13,
+      "dx": 62,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 61,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    },
+    "96000": {
+     "failed": 62,
+     "n": 66,
+     "violations": {
+      "actual": 11,
+      "dx": 61,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 61,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    }
+   },
+   "ctest": {
+    "cases": 24,
+    "files": {
+     "check.log": "b6dd616bdad2d78a64588928facfd8be235663a6269893b04be448f3ff0c1ef2",
+     "start.json": "a4b414137c599b5bf97131c260c505e376cb5c05ee216fd34ffc883475761ab9",
+     "tests.xml": "be39b3db92a1926f6f18a7649b505a5423ea03fd7c906d312bdd5fcb8164aaea"
+    },
+    "inputs": "a9208f3165ded6e522e812dc979c3a0803de09e00341552ad6bbc0c408706de8",
+    "issues": [
+     "hammer"
+    ],
+    "record": "081385d907aa5236cf44539835abc8a9b05f2ba820c294ce9ad73d90a6e4bc06",
+    "seconds": 148.57961230000365
+   },
+   "digest": "b62b43c3af7db26375aa737f1773bc4a2af2b6dec5364b0a12e29fd4f0218cfb",
+   "engine": "742e3d45f823e823e0502b4177976c9a6a8d90f88855317f54af6af1994cbefb",
+   "grid": {
+    "buffers": 4928,
+    "frames": 68080320,
+    "peak": 0.8411116003990173,
+    "schedule": "725a0515cef75a27a8f358971a57d9aeb6f21d5d63295d1e4200a6262111256b",
+    "sweeps": "9d2ab2861b92710e41ceaa59cd2e9c55e54ff30fc8f13d14c9748589f0b99fed"
+   },
+   "grid_record": "d836c34559b66bf69c9fc12c2859d94507c9c7a6689483ef4f929266eefcd445",
+   "numerical": {
+    "changed_runs": 0,
+    "delta_earlier": 0,
+    "diagnostics": true,
+    "failed": 3110,
+    "missed_late": 0,
+    "n": 3432,
+    "retired_gain": 0,
+    "solver_failed": 3076,
+    "stats": {
+     "active": {
+      "max": 2562.0,
+      "median": 154.0,
+      "min": 12.0,
+      "p95": 538.4499999999998
+     },
+     "actual": {
+      "max": 0.0005131293891764699,
+      "median": 1.2041145172059231e-06,
+      "min": 1.1752551126731348e-08,
+      "p95": 0.00012755135838311553
+     },
+     "area_l1": {
+      "max": 4.53346641642207e-06,
+      "median": 1.0915467229888815e-07,
+      "min": 2.3197023962005593e-08,
+      "p95": 1.324300288734007e-06
+     },
+     "bounce": {
+      "max": 0.9826394826643003,
+      "median": 0.8270971246342094,
+      "min": 0.3335062521054206,
+      "p95": 0.9790424344043391
+     },
+     "bounce_abs": {
+      "max": 1.629960145466125e-06,
+      "median": 2.2957002132617532e-08,
+      "min": 1.843725172534505e-11,
+      "p95": 1.5557111094632867e-07
+     },
+     "contacts": {
+      "max": 3.0,
+      "median": 1.0,
+      "min": 1.0,
+      "p95": 2.0
+     },
+     "dx": {
+      "max": 2.3352601351148486e-09,
+      "median": 2.6358794121450653e-11,
+      "min": 7.31432482533852e-14,
+      "p95": 7.895279087195137e-10
+     },
+     "felt_error": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "felt_work": {
+      "max": 0.08812240406136491,
+      "median": 0.024582161270466037,
+      "min": 0.013399178972159179,
+      "p95": 0.053474424650351286
+     },
+     "first": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "first_diff": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "force": {
+      "max": 171.88150024414062,
+      "median": 5.84852409362793,
+      "min": 0.14464430510997772,
+      "p95": 77.62558403015132
+     },
+     "force_abs": {
+      "max": 0.001003688808530967,
+      "median": 1.6569282517142625e-06,
+      "min": 2.160011317031696e-08,
+      "p95": 0.0001708350844339176
+     },
+     "free_gain": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "gap": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "hammer_error": {
+      "max": 4.57000487364132e-16,
+      "median": 2.4704534510002134e-16,
+      "min": 7.787925801859497e-17,
+      "p95": 3.451418256433762e-16
+     },
+     "impulse": {
+      "max": 0.11634268210235313,
+      "median": 0.005904901923761838,
+      "min": 0.00014811209214515836,
+      "p95": 0.08471311322957678
+     },
+     "impulse_rel": {
+      "max": 1.1416818294085473e-06,
+      "median": 1.2796235127066069e-08,
+      "min": 9.339196083146817e-12,
+      "p95": 1.0124110185749654e-07
+     },
+     "iterations": {
+      "max": 8.0,
+      "median": 4.0,
+      "min": 2.0,
+      "p95": 5.0
+     },
+     "last": {
+      "max": 2104.0,
+      "median": 123.0,
+      "min": 10.0,
+      "p95": 424.0
+     },
+     "last_diff": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "limited": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "min_cs": {
+      "max": 4.442210419974306e-06,
+      "median": 1.7966258772449482e-06,
+      "min": 9.527228783667852e-09,
+      "p95": 3.7537775198819373e-06
+     },
+     "peak_rel": {
+      "max": 5.451180506654829e-06,
+      "median": 6.189769030662262e-08,
+      "min": 8.523515226954714e-12,
+      "p95": 6.937297930331708e-07
+     },
+     "potential": {
+      "max": 3.687007296116974e-05,
+      "median": 2.2541141785881688e-11,
+      "min": 1.1312699614729319e-115,
+      "p95": 2.0473076328406328e-06
+     },
+     "projection": {
+      "max": 2.1520275474834483e-09,
+      "median": 2.4986104460130495e-11,
+      "min": 9.103680401753925e-14,
+      "p95": 7.806370561254376e-10
+     },
+     "residual": {
+      "max": 9.99907656673571e-11,
+      "median": 7.45227183998956e-11,
+      "min": 7.771561172376096e-16,
+      "p95": 9.910283357839056e-11
+     },
+     "rise": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "rounded": {
+      "max": 1.152501042156473e-05,
+      "median": 2.4539374843257633e-07,
+      "min": 7.0010223174321595e-09,
+      "p95": 4.234039495543129e-06
+     },
+     "step": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "total": {
+      "max": 0.976300940135003,
+      "median": 0.9517464565655558,
+      "min": 0.8280762486608517,
+      "p95": 0.9710955377117274
+     },
+     "wire_error": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "wire_work": {
+      "max": 0.8537497267678734,
+      "median": 0.2925522625102248,
+      "min": 0.004545699025798742,
+      "p95": 0.792208559379885
+     },
+     "work_error": {
+      "max": 5.207920899046886e-16,
+      "median": 4.5303567445161486e-17,
+      "min": 2.3862121032992347e-18,
+      "p95": 3.0172540250205445e-16
+     }
+    },
+    "violations": {
+     "actual": 617,
+     "dx": 3076,
+     "felt_error": 0,
+     "gap": 0,
+     "hammer_error": 0,
+     "limited": 0,
+     "projection": 3056,
+     "residual": 0,
+     "rise": 0,
+     "rounded": 0,
+     "step": 0,
+     "wire_error": 0,
+     "work_error": 0
+    },
+    "worst": {
+     "active": [
+      192000.0,
+      21.0,
+      1.0,
+      1.0,
+      1.0,
+      null
+     ],
+     "actual": [
+      44100.0,
+      46.0,
+      127.0,
+      0.0,
+      1.5,
+      57.0
+     ],
+     "area_l1": [
+      192000.0,
+      21.0,
+      127.0,
+      0.0,
+      1.0,
+      null
+     ],
+     "bounce": [
+      44100.0,
+      97.0,
+      1.0,
+      1.0,
+      1.5,
+      null
+     ],
+     "bounce_abs": [
+      192000.0,
+      33.0,
+      76.0,
+      1.0,
+      1.0,
+      null
+     ],
+     "contacts": [
+      44100.0,
+      21.0,
+      127.0,
+      0.0,
+      1.0,
+      null
+     ],
+     "dx": [
+      44100.0,
+      28.0,
+      127.0,
+      0.0,
+      1.0,
+      145.0
+     ],
+     "felt_error": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      -1.0
+     ],
+     "felt_work": [
+      44100.0,
+      21.0,
+      127.0,
+      1.0,
+      0.5,
+      null
+     ],
+     "first": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "first_diff": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "force": [
+      44100.0,
+      29.0,
+      127.0,
+      0.0,
+      1.5,
+      null
+     ],
+     "force_abs": [
+      192000.0,
+      21.0,
+      127.0,
+      0.0,
+      1.0,
+      null
+     ],
+     "free_gain": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "gap": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      -1.0
+     ],
+     "hammer_error": [
+      44100.0,
+      93.0,
+      8.0,
+      1.0,
+      1.5,
+      2.0
+     ],
+     "impulse": [
+      44100.0,
+      21.0,
+      127.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "impulse_rel": [
+      192000.0,
+      21.0,
+      127.0,
+      1.0,
+      1.0,
+      null
+     ],
+     "iterations": [
+      96000.0,
+      76.0,
+      127.0,
+      0.0,
+      1.0,
+      null
+     ],
+     "last": [
+      192000.0,
+      21.0,
+      1.0,
+      1.0,
+      1.0,
+      null
+     ],
+     "last_diff": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "limited": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "min_cs": [
+      44100.0,
+      95.0,
+      127.0,
+      1.0,
+      0.5,
+      null
+     ],
+     "peak_rel": [
+      44100.0,
+      40.0,
+      127.0,
+      1.0,
+      1.0,
+      null
+     ],
+     "potential": [
+      44100.0,
+      63.0,
+      76.0,
+      1.0,
+      0.5,
+      null
+     ],
+     "projection": [
+      44100.0,
+      27.0,
+      127.0,
+      0.0,
+      0.5,
+      152.0
+     ],
+     "residual": [
+      192000.0,
+      21.0,
+      1.0,
+      0.0,
+      1.0,
+      399.0
+     ],
+     "rise": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      -1.0
+     ],
+     "rounded": [
+      48000.0,
+      108.0,
+      127.0,
+      0.0,
+      1.0,
+      5.0
+     ],
+     "step": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      -1.0
+     ],
+     "total": [
+      44100.0,
+      62.0,
+      1.0,
+      1.0,
+      1.5,
+      null
+     ],
+     "wire_error": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      -1.0
+     ],
+     "wire_work": [
+      44100.0,
+      21.0,
+      8.0,
+      0.0,
+      1.5,
+      null
+     ],
+     "work_error": [
+      44100.0,
+      24.0,
+      1.0,
+      1.0,
+      0.5,
+      342.0
+     ]
+    }
+   },
+   "variant": {
+    "finish_sha256": "e0f535e4aca971bf7b2a2565d0b1c1413fac1047f8e0d95188948125d15f5af1",
+    "patch_sha256": "15a21d2b5f4ec093f18a08fcbffc6f8b210ca6b4fb62ac0a1143467b24bc3940",
+    "source": {
+     "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+     "commit": "343395634626770e59993156249754617a36f763",
+     "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+    }
+   }
+  },
+  "B1": {
+   "acquisition": {
+    "code": {
+     "CMakeLists.txt": "fc73d1bba0a86802edbc754804c869a60a15bb553b4bf8009aa1952336223291",
+     "capture.py": "cc094e651ddb6efc21e908a623eb0402e5bffcdc800fcc63fadd97cc61211203",
+     "coupled-engine-plan.md": "c677dc944e8de56289295fef8f9d10e0ff902a68df31a652751bf334ca5eca45",
+     "probe.cpp": "9d831dd95bf282d7782934240c78ea6dff26e6596f0f6c4f1151ec04c8a3c056",
+     "variants.py": "ff1e84bdb0464b1d17afbe021a3f58943e0ba31ecb30b0d68d11ec6455ec45ed"
+    },
+    "commands": [
+     [
+      "cmake",
+      "-S",
+      "D:\\Work\\Experiments\\Piano-Physical-Sound\\research\\experiments\\coupled\\instrument",
+      "-B",
+      "build",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DREF=D:\\Work\\Experiments\\Piano-Physical-Sound\\artifacts\\rd07\\r38\\full1\\engines\\B1\\source\\engine",
+      "-A",
+      "x64"
+     ],
+     [
+      "cmake",
+      "--build",
+      "build",
+      "--config",
+      "Release",
+      "--parallel",
+      "2"
+     ]
+    ],
+    "data": {
+     "avx2": {
+      "binary": {
+       "binary_subdirectory": "Release",
+       "bytes": 199168,
+       "cache_sha256": "b66ce5c0a5d2f90b588561d960889fde976d7d7ef64224f382fde0b1d44b172a",
+       "file": "probe_avx2.exe",
+       "observed_cmake": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER_ID": "MSVC",
+        "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+        "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+        "CMAKE_GENERATOR": "Visual Studio 18 2026",
+        "CMAKE_GENERATOR_PLATFORM": "x64",
+        "CMAKE_GENERATOR_TOOLSET": ""
+       },
+       "sha256": "b1cf1636fafcdf6bbf14396db39b03acc42370e9ae4c80c13dbe7346a99e1543"
+      },
+      "sha256": {
+       "avx2.csv": "b6a0f88fdb63410217f160fed5f4a3da19fe031bab48675bb3ecd8e4861c2520",
+       "avx2.f64": "ab0d81d5b4d8f8df4e7dbc3c6a803c6cc4616c97fdee20d0c07983e8d0187e67"
+      }
+     },
+     "sse2": {
+      "binary": {
+       "binary_subdirectory": "Release",
+       "bytes": 140800,
+       "cache_sha256": "b66ce5c0a5d2f90b588561d960889fde976d7d7ef64224f382fde0b1d44b172a",
+       "file": "probe_sse2.exe",
+       "observed_cmake": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER_ID": "MSVC",
+        "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+        "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+        "CMAKE_GENERATOR": "Visual Studio 18 2026",
+        "CMAKE_GENERATOR_PLATFORM": "x64",
+        "CMAKE_GENERATOR_TOOLSET": ""
+       },
+       "sha256": "b73f2fb4967d62870d3a8996104704fc9b4afb9ef4822fba05db24e95028ffd2"
+      },
+      "sha256": {
+       "sse2.csv": "b6a0f88fdb63410217f160fed5f4a3da19fe031bab48675bb3ecd8e4861c2520",
+       "sse2.f64": "ab0d81d5b4d8f8df4e7dbc3c6a803c6cc4616c97fdee20d0c07983e8d0187e67"
+      }
+     }
+    },
+    "elapsed": 13.33376639999915,
+    "environment": {
+     "arch": "AMD64",
+     "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+     "libraries": {
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "soundfile": "0.14.0"
+     },
+     "logical_cpus": 16,
+     "os": "Windows-11-10.0.26300-SP0",
+     "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+     "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+     }
+    },
+    "grid": "287c80754398456c17230db722768a46267e95b405ae10c99b32d13ea0ee9e2d",
+    "id": "R38c",
+    "instrument": {
+     "finish_sha256": "27f8065cb6944e1ef5ea7600725fdf1e692ee4ae0946ac054ca65fc4e9ed1c11",
+     "patch_sha256": "4d615c5c0e25f5c07008b274ff20214982fbf90cd0507cb7b53e954d3987bb03",
+     "source": {
+      "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+      "commit": "343395634626770e59993156249754617a36f763",
+      "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+     }
+    },
+    "name": "B1",
+    "started": "2026-12-27T00:07:24+00:00"
+   },
+   "blocks": {
+    "checks": 216,
+    "hash": "0cdd12f18348179e02deda816384cb9e0f0d67f1128e94bc2ca17adf880b6b80",
+    "max_level": 0.8935075998306274,
+    "peak": 0.0,
+    "unequal": 0
+   },
+   "by_rate": {
+    "192000": {
+     "failed": 62,
+     "n": 66,
+     "violations": {
+      "actual": 31,
+      "dx": 62,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 61,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    },
+    "44100": {
+     "failed": 2850,
+     "n": 3168,
+     "violations": {
+      "actual": 666,
+      "dx": 2791,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 2828,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    },
+    "48000": {
+     "failed": 61,
+     "n": 66,
+     "violations": {
+      "actual": 15,
+      "dx": 60,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 61,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    },
+    "88200": {
+     "failed": 61,
+     "n": 66,
+     "violations": {
+      "actual": 23,
+      "dx": 60,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 61,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    },
+    "96000": {
+     "failed": 62,
+     "n": 66,
+     "violations": {
+      "actual": 25,
+      "dx": 62,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 61,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    }
+   },
+   "ctest": {
+    "cases": 24,
+    "files": {
+     "check.log": "a61487b53add7e72f7e0eee9c3b8a40ec252780867a190343c3b2e075c49635b",
+     "start.json": "c340426e67d26a51c650950cc9e6bff9fc221a6a751f087112c8c746c2c017dc",
+     "tests.xml": "45939a589f782c2f557dd855afc5bdee53374e57c0d43544a3dfe828ea1d3081"
+    },
+    "inputs": "a9208f3165ded6e522e812dc979c3a0803de09e00341552ad6bbc0c408706de8",
+    "issues": [
+     "hammer"
+    ],
+    "record": "2788ea71502f4a534360c5ef39987db8f53fb9c6291c8f0b326758a793a2749f",
+    "seconds": 155.13283380000212
+   },
+   "digest": "5800831a16d0e9cf29d202981794148f7b772c325d5b555ff6d84adaca86a8ea",
+   "engine": "5eea1c8f6b5e15347e5091b29616c4ba2e0d3bc6f311268bee5bec20f0189e76",
+   "grid": {
+    "buffers": 4928,
+    "frames": 68080320,
+    "peak": 0.8398874402046204,
+    "schedule": "725a0515cef75a27a8f358971a57d9aeb6f21d5d63295d1e4200a6262111256b",
+    "sweeps": "768512991550d37507b600e4c77552eb8ff611e8f9f395a5ab8aa9cc2bbbaa31"
+   },
+   "grid_record": "f6b484f3efa9e5417db4d0f9da48dbf1517bd8ba2ec17bba55e7a1540aa04c6e",
+   "numerical": {
+    "changed_runs": 0,
+    "delta_earlier": 0,
+    "diagnostics": true,
+    "failed": 3096,
+    "missed_late": 0,
+    "n": 3432,
+    "retired_gain": 0,
+    "solver_failed": 3035,
+    "stats": {
+     "active": {
+      "max": 2551.0,
+      "median": 154.0,
+      "min": 12.0,
+      "p95": 538.4499999999998
+     },
+     "actual": {
+      "max": 0.001891246742786734,
+      "median": 1.133941908815217e-06,
+      "min": 1.1696173751740702e-08,
+      "p95": 0.00023239377871604413
+     },
+     "area_l1": {
+      "max": 7.714117672423496e-06,
+      "median": 1.23146536075638e-07,
+      "min": 1.6533687589911838e-08,
+      "p95": 1.6505881962183893e-06
+     },
+     "bounce": {
+      "max": 0.9963154831067385,
+      "median": 0.8341361680620868,
+      "min": 0.3281088861996968,
+      "p95": 0.9917867922782416
+     },
+     "bounce_abs": {
+      "max": 2.168562319493361e-06,
+      "median": 4.07184385098347e-08,
+      "min": 1.3751333405309651e-11,
+      "p95": 2.819206767062928e-07
+     },
+     "contacts": {
+      "max": 3.0,
+      "median": 1.0,
+      "min": 1.0,
+      "p95": 2.0
+     },
+     "dx": {
+      "max": 2.1484480421931837e-09,
+      "median": 2.4026701282839e-11,
+      "min": 6.202176283066018e-14,
+      "p95": 7.74042841965533e-10
+     },
+     "felt_error": {
+      "max": 3.930574768411917e-14,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "felt_work": {
+      "max": 0.09823038824538036,
+      "median": 0.007522822721795252,
+      "min": 0.00037616966933940257,
+      "p95": 0.04054104782659358
+     },
+     "first": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "first_diff": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "force": {
+      "max": 155.53695678710938,
+      "median": 5.8750669956207275,
+      "min": 0.14740382134914398,
+      "p95": 76.74294776916501
+     },
+     "force_abs": {
+      "max": 0.002328079151794782,
+      "median": 1.622892400632292e-06,
+      "min": 1.5157099492180137e-08,
+      "p95": 0.0002355216449974051
+     },
+     "free_gain": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "gap": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "hammer_error": {
+      "max": 4.835420255678037e-16,
+      "median": 2.48553311981089e-16,
+      "min": 7.328025201841403e-17,
+      "p95": 3.4789220301007417e-16
+     },
+     "impulse": {
+      "max": 0.11667768566447306,
+      "median": 0.005925723021109931,
+      "min": 0.00014922479765944597,
+      "p95": 0.08491679173366803
+     },
+     "impulse_rel": {
+      "max": 1.565342304221673e-06,
+      "median": 2.2054312098784834e-08,
+      "min": 7.37232497272089e-12,
+      "p95": 1.8856619551366184e-07
+     },
+     "iterations": {
+      "max": 11.0,
+      "median": 4.0,
+      "min": 3.0,
+      "p95": 5.0
+     },
+     "last": {
+      "max": 2115.0,
+      "median": 124.0,
+      "min": 10.0,
+      "p95": 429.0
+     },
+     "last_diff": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "limited": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "min_cs": {
+      "max": 4.4407647936044025e-06,
+      "median": 1.796406812711126e-06,
+      "min": 8.992794953144312e-09,
+      "p95": 3.7490487156814937e-06
+     },
+     "peak_rel": {
+      "max": 1.295516155819243e-05,
+      "median": 6.754797449159966e-08,
+      "min": 2.83657541899629e-11,
+      "p95": 8.841026349515333e-07
+     },
+     "potential": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "projection": {
+      "max": 1.7773501533382974e-09,
+      "median": 2.4436155057977818e-11,
+      "min": 9.488140355589769e-14,
+      "p95": 7.551471131782629e-10
+     },
+     "residual": {
+      "max": 9.99991200956174e-11,
+      "median": 8.166105638918175e-11,
+      "min": 8.881784197001252e-16,
+      "p95": 9.919775244282558e-11
+     },
+     "rise": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "rounded": {
+      "max": 1.212664577110445e-05,
+      "median": 2.474246634243116e-07,
+      "min": 6.883245251554371e-09,
+      "p95": 4.7924333422599825e-06
+     },
+     "step": {
+      "max": 4.14811748903746e-09,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "total": {
+      "max": 0.9973786445225336,
+      "median": 0.9675768767841308,
+      "min": 0.8263201828693773,
+      "p95": 0.9944783596288743
+     },
+     "wire_error": {
+      "max": 4.14811748903746e-09,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "wire_work": {
+      "max": 0.8838467370220043,
+      "median": 0.2967507562415941,
+      "min": 0.004923775893001912,
+      "p95": 0.8030989063083829
+     },
+     "work_error": {
+      "max": 5.011694859164597e-16,
+      "median": 4.762157128571825e-17,
+      "min": 2.752410011587975e-18,
+      "p95": 3.097024663931223e-16
+     }
+    },
+    "violations": {
+     "actual": 760,
+     "dx": 3035,
+     "felt_error": 0,
+     "gap": 0,
+     "hammer_error": 0,
+     "limited": 0,
+     "projection": 3072,
+     "residual": 0,
+     "rise": 0,
+     "rounded": 0,
+     "step": 0,
+     "wire_error": 0,
+     "work_error": 0
+    },
+    "worst": {
+     "active": [
+      192000.0,
+      21.0,
+      1.0,
+      1.0,
+      1.0,
+      null
+     ],
+     "actual": [
+      192000.0,
+      33.0,
+      127.0,
+      0.0,
+      1.0,
+      481.0
+     ],
+     "area_l1": [
+      192000.0,
+      21.0,
+      127.0,
+      0.0,
+      1.0,
+      null
+     ],
+     "bounce": [
+      44100.0,
+      66.0,
+      1.0,
+      1.0,
+      0.5,
+      null
+     ],
+     "bounce_abs": [
+      192000.0,
+      21.0,
+      76.0,
+      1.0,
+      1.0,
+      null
+     ],
+     "contacts": [
+      44100.0,
+      21.0,
+      127.0,
+      0.0,
+      1.5,
+      null
+     ],
+     "dx": [
+      44100.0,
+      28.0,
+      127.0,
+      0.0,
+      1.0,
+      135.0
+     ],
+     "felt_error": [
+      44100.0,
+      108.0,
+      1.0,
+      1.0,
+      0.5,
+      7.0
+     ],
+     "felt_work": [
+      44100.0,
+      29.0,
+      127.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "first": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "first_diff": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "force": [
+      44100.0,
+      29.0,
+      127.0,
+      0.0,
+      1.5,
+      null
+     ],
+     "force_abs": [
+      192000.0,
+      45.0,
+      127.0,
+      0.0,
+      1.0,
+      null
+     ],
+     "free_gain": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "gap": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      -1.0
+     ],
+     "hammer_error": [
+      44100.0,
+      95.0,
+      8.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "impulse": [
+      44100.0,
+      21.0,
+      127.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "impulse_rel": [
+      192000.0,
+      21.0,
+      76.0,
+      1.0,
+      1.0,
+      null
+     ],
+     "iterations": [
+      44100.0,
+      30.0,
+      127.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "last": [
+      192000.0,
+      21.0,
+      1.0,
+      1.0,
+      1.0,
+      null
+     ],
+     "last_diff": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "limited": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "min_cs": [
+      44100.0,
+      95.0,
+      1.0,
+      1.0,
+      0.5,
+      null
+     ],
+     "peak_rel": [
+      192000.0,
+      50.0,
+      127.0,
+      0.0,
+      1.0,
+      null
+     ],
+     "potential": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "projection": [
+      44100.0,
+      24.0,
+      127.0,
+      0.0,
+      1.5,
+      177.0
+     ],
+     "residual": [
+      44100.0,
+      32.0,
+      76.0,
+      1.0,
+      1.5,
+      51.0
+     ],
+     "rise": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      -1.0
+     ],
+     "rounded": [
+      44100.0,
+      107.0,
+      127.0,
+      0.0,
+      1.0,
+      4.0
+     ],
+     "step": [
+      44100.0,
+      52.0,
+      1.0,
+      1.0,
+      1.0,
+      467.0
+     ],
+     "total": [
+      44100.0,
+      68.0,
+      1.0,
+      1.0,
+      0.5,
+      null
+     ],
+     "wire_error": [
+      44100.0,
+      52.0,
+      1.0,
+      1.0,
+      1.0,
+      467.0
+     ],
+     "wire_work": [
+      44100.0,
+      21.0,
+      8.0,
+      0.0,
+      1.5,
+      null
+     ],
+     "work_error": [
+      44100.0,
+      44.0,
+      1.0,
+      0.0,
+      0.5,
+      152.0
+     ]
+    }
+   },
+   "variant": {
+    "finish_sha256": "27f8065cb6944e1ef5ea7600725fdf1e692ee4ae0946ac054ca65fc4e9ed1c11",
+    "patch_sha256": "4d615c5c0e25f5c07008b274ff20214982fbf90cd0507cb7b53e954d3987bb03",
+    "source": {
+     "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+     "commit": "343395634626770e59993156249754617a36f763",
+     "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+    }
+   }
+  },
+  "B3": {
+   "acquisition": {
+    "code": {
+     "CMakeLists.txt": "fc73d1bba0a86802edbc754804c869a60a15bb553b4bf8009aa1952336223291",
+     "capture.py": "cc094e651ddb6efc21e908a623eb0402e5bffcdc800fcc63fadd97cc61211203",
+     "coupled-engine-plan.md": "c677dc944e8de56289295fef8f9d10e0ff902a68df31a652751bf334ca5eca45",
+     "probe.cpp": "9d831dd95bf282d7782934240c78ea6dff26e6596f0f6c4f1151ec04c8a3c056",
+     "variants.py": "ff1e84bdb0464b1d17afbe021a3f58943e0ba31ecb30b0d68d11ec6455ec45ed"
+    },
+    "commands": [
+     [
+      "cmake",
+      "-S",
+      "D:\\Work\\Experiments\\Piano-Physical-Sound\\research\\experiments\\coupled\\instrument",
+      "-B",
+      "build",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DREF=D:\\Work\\Experiments\\Piano-Physical-Sound\\artifacts\\rd07\\r38\\full1\\engines\\B3\\source\\engine",
+      "-A",
+      "x64"
+     ],
+     [
+      "cmake",
+      "--build",
+      "build",
+      "--config",
+      "Release",
+      "--parallel",
+      "2"
+     ]
+    ],
+    "data": {
+     "avx2": {
+      "binary": {
+       "binary_subdirectory": "Release",
+       "bytes": 198656,
+       "cache_sha256": "3cb5af9830241a3a6e504cdacf04767a6b62d805836b869c6531bf4484dd91f3",
+       "file": "probe_avx2.exe",
+       "observed_cmake": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER_ID": "MSVC",
+        "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+        "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+        "CMAKE_GENERATOR": "Visual Studio 18 2026",
+        "CMAKE_GENERATOR_PLATFORM": "x64",
+        "CMAKE_GENERATOR_TOOLSET": ""
+       },
+       "sha256": "2b6fb841f725b532292278daaba73abf9c2a92f6f0a34cfab4a9f312f6d5798d"
+      },
+      "sha256": {
+       "avx2.csv": "10b095af57a861aaa00f16f4180084aa945414750624a046b0bf1b6ee1792989",
+       "avx2.f64": "1b8d30521ffb761228e9abb1c0b6f7834289c923872f07839de7b50879f7d6be"
+      }
+     },
+     "sse2": {
+      "binary": {
+       "binary_subdirectory": "Release",
+       "bytes": 140288,
+       "cache_sha256": "3cb5af9830241a3a6e504cdacf04767a6b62d805836b869c6531bf4484dd91f3",
+       "file": "probe_sse2.exe",
+       "observed_cmake": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER_ID": "MSVC",
+        "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+        "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+        "CMAKE_GENERATOR": "Visual Studio 18 2026",
+        "CMAKE_GENERATOR_PLATFORM": "x64",
+        "CMAKE_GENERATOR_TOOLSET": ""
+       },
+       "sha256": "c3d2cf9e82ed76988cbee4249c56d4653ee71cb5ed1a16c2665fbbb153023fff"
+      },
+      "sha256": {
+       "sse2.csv": "10b095af57a861aaa00f16f4180084aa945414750624a046b0bf1b6ee1792989",
+       "sse2.f64": "1b8d30521ffb761228e9abb1c0b6f7834289c923872f07839de7b50879f7d6be"
+      }
+     }
+    },
+    "elapsed": 12.91431370000646,
+    "environment": {
+     "arch": "AMD64",
+     "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+     "libraries": {
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "soundfile": "0.14.0"
+     },
+     "logical_cpus": 16,
+     "os": "Windows-11-10.0.26300-SP0",
+     "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+     "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+     }
+    },
+    "grid": "287c80754398456c17230db722768a46267e95b405ae10c99b32d13ea0ee9e2d",
+    "id": "R38c",
+    "instrument": {
+     "finish_sha256": "0549006cbacccc83aa5eeffe0d54e6df27787bedc2c13a1cd2ac6217d5a821b1",
+     "patch_sha256": "e1e562daf03a76832b11081c87f1771d2a5509df2d169083fe0123fb956f44f9",
+     "source": {
+      "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+      "commit": "343395634626770e59993156249754617a36f763",
+      "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+     }
+    },
+    "name": "B3",
+    "started": "2026-12-27T00:07:52+00:00"
+   },
+   "blocks": {
+    "checks": 216,
+    "hash": "3befec41564702d1b306d11b21b0717424fe1d94284aec941f80d628c92860e3",
+    "max_level": 0.8944968581199646,
+    "peak": 0.0,
+    "unequal": 0
+   },
+   "by_rate": {
+    "192000": {
+     "failed": 62,
+     "n": 66,
+     "violations": {
+      "actual": 16,
+      "dx": 62,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 62,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    },
+    "44100": {
+     "failed": 2857,
+     "n": 3168,
+     "violations": {
+      "actual": 550,
+      "dx": 2802,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 2834,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    },
+    "48000": {
+     "failed": 60,
+     "n": 66,
+     "violations": {
+      "actual": 11,
+      "dx": 59,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 60,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    },
+    "88200": {
+     "failed": 62,
+     "n": 66,
+     "violations": {
+      "actual": 14,
+      "dx": 62,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 61,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    },
+    "96000": {
+     "failed": 61,
+     "n": 66,
+     "violations": {
+      "actual": 12,
+      "dx": 61,
+      "felt_error": 0,
+      "gap": 0,
+      "hammer_error": 0,
+      "limited": 0,
+      "projection": 60,
+      "residual": 0,
+      "rise": 0,
+      "rounded": 0,
+      "step": 0,
+      "wire_error": 0,
+      "work_error": 0
+     }
+    }
+   },
+   "ctest": {
+    "cases": 24,
+    "files": {
+     "check.log": "29b10e9dacea9577a4c2239dc9adc5d21d8e47a59198fcaceedde989635f7503",
+     "start.json": "7ca036ac9ac84881b3c6d781c372a57438b296b3a715c9eb29a23bed11e4c542",
+     "tests.xml": "9958e5efc3061f3a0ec0dba5ec7a7e959ce46fedc6ecacb89306d9252a8e7078"
+    },
+    "inputs": "a9208f3165ded6e522e812dc979c3a0803de09e00341552ad6bbc0c408706de8",
+    "issues": [
+     "hammer"
+    ],
+    "record": "1e0a52d44a627e7e49e1834c539f78b9744af5dab11f731499aae8f889205f87",
+    "seconds": 148.3987546999997
+   },
+   "digest": "1bf51fad9f01f24b48a31f93718437d21824b44f76ee1fd087f7d11d5f55dbd3",
+   "engine": "bd59fb97cbef09d0c398187ebf0aa913705c501c09650b42c68434f5e583af1c",
+   "grid": {
+    "buffers": 4928,
+    "frames": 68080320,
+    "peak": 0.8411053419113159,
+    "schedule": "725a0515cef75a27a8f358971a57d9aeb6f21d5d63295d1e4200a6262111256b",
+    "sweeps": "c93a91fb08ffb31c9af9dde404ea0afcdfc55d8cbe9dbaa92b77102a2464367d"
+   },
+   "grid_record": "80a336ad112280a9e005b16a1b5beba7e6b26b562da5c9b3faf8698834409892",
+   "numerical": {
+    "changed_runs": 0,
+    "delta_earlier": 0,
+    "diagnostics": true,
+    "failed": 3102,
+    "missed_late": 0,
+    "n": 3432,
+    "retired_gain": 0,
+    "solver_failed": 3046,
+    "stats": {
+     "active": {
+      "max": 2562.0,
+      "median": 154.0,
+      "min": 12.0,
+      "p95": 538.4499999999998
+     },
+     "actual": {
+      "max": 0.0005587482490483353,
+      "median": 1.106969597319818e-06,
+      "min": 1.132179153207069e-08,
+      "p95": 0.00012360803612327938
+     },
+     "area_l1": {
+      "max": 3.686001438125313e-06,
+      "median": 1.221257712613439e-07,
+      "min": 2.1129877683132653e-08,
+      "p95": 1.4610377721031342e-06
+     },
+     "bounce": {
+      "max": 0.98260544430298,
+      "median": 0.8267718660660441,
+      "min": 0.3331509625198915,
+      "p95": 0.9790143892113791
+     },
+     "bounce_abs": {
+      "max": 1.6711541802050256e-06,
+      "median": 4.0004621171263466e-08,
+      "min": 4.152600485696212e-11,
+      "p95": 2.7062310277714553e-07
+     },
+     "contacts": {
+      "max": 3.0,
+      "median": 1.0,
+      "min": 1.0,
+      "p95": 2.0
+     },
+     "dx": {
+      "max": 1.7330989143804487e-09,
+      "median": 2.399606038774437e-11,
+      "min": 5.3228234808081615e-14,
+      "p95": 7.808437316983614e-10
+     },
+     "felt_error": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "felt_work": {
+      "max": 0.08827679758389591,
+      "median": 0.024587202353564222,
+      "min": 0.0134108357594636,
+      "p95": 0.05357685387634284
+     },
+     "first": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "first_diff": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "force": {
+      "max": 172.17147827148438,
+      "median": 5.848430871963501,
+      "min": 0.14466071128845215,
+      "p95": 77.64396781921381
+     },
+     "force_abs": {
+      "max": 0.0013010416785803613,
+      "median": 1.6197045726862314e-06,
+      "min": 1.6825436655043546e-08,
+      "p95": 0.00017607816739744197
+     },
+     "free_gain": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "gap": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "hammer_error": {
+      "max": 4.626745611748083e-16,
+      "median": 2.4881659650155107e-16,
+      "min": 7.787925801859497e-17,
+      "p95": 3.480389319809904e-16
+     },
+     "impulse": {
+      "max": 0.11635095775407073,
+      "median": 0.005904267012122846,
+      "min": 0.00014811030151078714,
+      "p95": 0.08471157327064635
+     },
+     "impulse_rel": {
+      "max": 1.1595819418008801e-06,
+      "median": 2.191788361916025e-08,
+      "min": 2.105782215267027e-11,
+      "p95": 1.8081580713813483e-07
+     },
+     "iterations": {
+      "max": 7.0,
+      "median": 4.0,
+      "min": 2.0,
+      "p95": 5.0
+     },
+     "last": {
+      "max": 2103.0,
+      "median": 123.0,
+      "min": 10.0,
+      "p95": 424.0
+     },
+     "last_diff": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "limited": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "min_cs": {
+      "max": 4.4407647936044025e-06,
+      "median": 1.796406812711126e-06,
+      "min": 8.992794953144312e-09,
+      "p95": 3.7490487156814937e-06
+     },
+     "peak_rel": {
+      "max": 3.591195236740674e-06,
+      "median": 6.08022880932424e-08,
+      "min": 9.122036459530136e-12,
+      "p95": 6.693166624938127e-07
+     },
+     "potential": {
+      "max": 3.689481232229943e-05,
+      "median": 2.2609805640471072e-11,
+      "min": 1.0212548191158764e-115,
+      "p95": 2.046047337388903e-06
+     },
+     "projection": {
+      "max": 2.0038957828164006e-09,
+      "median": 2.606268536219352e-11,
+      "min": 9.824708261906554e-14,
+      "p95": 7.581623634130875e-10
+     },
+     "residual": {
+      "max": 9.997872560223164e-11,
+      "median": 7.462796084768165e-11,
+      "min": 1.3322676295501878e-15,
+      "p95": 9.909832960740967e-11
+     },
+     "rise": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "rounded": {
+      "max": 1.25869310068083e-05,
+      "median": 2.4732874503996527e-07,
+      "min": 7.207642260809166e-09,
+      "p95": 4.2920467343776616e-06
+     },
+     "step": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "total": {
+      "max": 0.9760896880165281,
+      "median": 0.9517932980750694,
+      "min": 0.8272187488240632,
+      "p95": 0.9710165561790274
+     },
+     "wire_error": {
+      "max": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "p95": 0.0
+     },
+     "wire_work": {
+      "max": 0.8539361436602354,
+      "median": 0.29281143677104654,
+      "min": 0.004627265070846473,
+      "p95": 0.792140022015408
+     },
+     "work_error": {
+      "max": 5.225437555423752e-16,
+      "median": 4.5269258334859666e-17,
+      "min": 2.2527857782715227e-18,
+      "p95": 3.0673274678269943e-16
+     }
+    },
+    "violations": {
+     "actual": 603,
+     "dx": 3046,
+     "felt_error": 0,
+     "gap": 0,
+     "hammer_error": 0,
+     "limited": 0,
+     "projection": 3077,
+     "residual": 0,
+     "rise": 0,
+     "rounded": 0,
+     "step": 0,
+     "wire_error": 0,
+     "work_error": 0
+    },
+    "worst": {
+     "active": [
+      192000.0,
+      21.0,
+      1.0,
+      1.0,
+      1.0,
+      null
+     ],
+     "actual": [
+      44100.0,
+      46.0,
+      127.0,
+      0.0,
+      1.5,
+      53.0
+     ],
+     "area_l1": [
+      44100.0,
+      40.0,
+      127.0,
+      1.0,
+      1.5,
+      null
+     ],
+     "bounce": [
+      44100.0,
+      97.0,
+      1.0,
+      1.0,
+      1.5,
+      null
+     ],
+     "bounce_abs": [
+      192000.0,
+      33.0,
+      76.0,
+      0.0,
+      1.0,
+      null
+     ],
+     "contacts": [
+      44100.0,
+      21.0,
+      127.0,
+      0.0,
+      1.0,
+      null
+     ],
+     "dx": [
+      44100.0,
+      28.0,
+      127.0,
+      0.0,
+      1.5,
+      460.0
+     ],
+     "felt_error": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      -1.0
+     ],
+     "felt_work": [
+      44100.0,
+      21.0,
+      127.0,
+      1.0,
+      0.5,
+      null
+     ],
+     "first": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "first_diff": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "force": [
+      44100.0,
+      29.0,
+      127.0,
+      0.0,
+      1.5,
+      null
+     ],
+     "force_abs": [
+      44100.0,
+      23.0,
+      127.0,
+      0.0,
+      1.5,
+      null
+     ],
+     "free_gain": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "gap": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      -1.0
+     ],
+     "hammer_error": [
+      44100.0,
+      42.0,
+      8.0,
+      1.0,
+      0.5,
+      6.0
+     ],
+     "impulse": [
+      44100.0,
+      21.0,
+      127.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "impulse_rel": [
+      192000.0,
+      33.0,
+      76.0,
+      0.0,
+      1.0,
+      null
+     ],
+     "iterations": [
+      44100.0,
+      65.0,
+      102.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "last": [
+      192000.0,
+      21.0,
+      1.0,
+      1.0,
+      1.0,
+      null
+     ],
+     "last_diff": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "limited": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      null
+     ],
+     "min_cs": [
+      44100.0,
+      95.0,
+      1.0,
+      1.0,
+      0.5,
+      null
+     ],
+     "peak_rel": [
+      44100.0,
+      40.0,
+      102.0,
+      1.0,
+      1.5,
+      null
+     ],
+     "potential": [
+      44100.0,
+      63.0,
+      76.0,
+      1.0,
+      0.5,
+      null
+     ],
+     "projection": [
+      44100.0,
+      27.0,
+      127.0,
+      0.0,
+      1.5,
+      159.0
+     ],
+     "residual": [
+      44100.0,
+      65.0,
+      1.0,
+      1.0,
+      1.5,
+      183.0
+     ],
+     "rise": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      -1.0
+     ],
+     "rounded": [
+      44100.0,
+      106.0,
+      127.0,
+      0.0,
+      1.5,
+      4.0
+     ],
+     "step": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      -1.0
+     ],
+     "total": [
+      44100.0,
+      62.0,
+      1.0,
+      1.0,
+      1.5,
+      null
+     ],
+     "wire_error": [
+      44100.0,
+      21.0,
+      1.0,
+      0.0,
+      0.5,
+      -1.0
+     ],
+     "wire_work": [
+      44100.0,
+      21.0,
+      8.0,
+      0.0,
+      1.5,
+      null
+     ],
+     "work_error": [
+      44100.0,
+      24.0,
+      1.0,
+      1.0,
+      0.5,
+      339.0
+     ]
+    }
+   },
+   "variant": {
+    "finish_sha256": "0549006cbacccc83aa5eeffe0d54e6df27787bedc2c13a1cd2ac6217d5a821b1",
+    "patch_sha256": "e1e562daf03a76832b11081c87f1771d2a5509df2d169083fe0123fb956f44f9",
+    "source": {
+     "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+     "commit": "343395634626770e59993156249754617a36f763",
+     "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+    }
+   }
+  },
+  "control": {
+   "blocks": {
+    "checks": 216,
+    "hash": "10fe43526538d97b32cc3dc64550e4e85c196c806e790ef8dcdee2f3b1c163be",
+    "max_level": 0.8899335861206055,
+    "peak": 0.0,
+    "unequal": 0
+   },
+   "ctest": {
+    "cases": 24,
+    "files": {
+     "check.log": "3ffa243d2b32bb73f9e171c944f1c40ce1916c5f25b24e02498d2ce3ad74378a",
+     "start.json": "362de0a47f505bda2928aec853cb171784cd688518abb0bd587b02504b9e78dd",
+     "tests.xml": "53acc3e5ca0f76e616eef7a79c9f686ef9877268057b31d3bf7277c78ee3b714"
+    },
+    "inputs": "a9208f3165ded6e522e812dc979c3a0803de09e00341552ad6bbc0c408706de8",
+    "issues": [],
+    "record": "f589e2be2abb6c01df31d72caa6b84f49175a9a65e36bf8ceca2d63a864b51f9",
+    "seconds": 142.85794780000288
+   },
+   "engine": "6dfd62bc1195cb01d916e343f0769c8e2259173c0b2bf710b148543a5011bb5e",
+   "grid": {
+    "buffers": 4928,
+    "frames": 68080320,
+    "peak": 0.8461912274360657,
+    "schedule": "725a0515cef75a27a8f358971a57d9aeb6f21d5d63295d1e4200a6262111256b",
+    "sweeps": "87a41f371d2bfefa0c342c1ac3319699b69f7961c352f94148e347c85f15090a"
+   },
+   "grid_record": "c1896c26798dc8d11864da4cb70779894645b025233ecadd34175cd31f876958",
+   "variant": {
+    "finish_sha256": "b44539f5286d21a601eec0e45397f12ddabd2e575383cf3b8043d42e7a8c0192",
+    "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source": {
+     "archive_sha256": "985172e473c004b64ac74253914eba2cab19fe975a6838f9aa3a151281b7e9ff",
+     "commit": "343395634626770e59993156249754617a36f763",
+     "engine_tree": "3810c9132c875455335fa9fff13b930e68a8db35"
+    }
+   }
+  }
+ },
+ "methods": {
+  "analyze": "90df78296e795743d302d792f2c8229103c02eb6bcfb7a278a59eade241782d2",
+  "elapsed": 7.696945700008655,
+  "gates": {
+   "actual": 2e-05,
+   "dx": 1e-12,
+   "felt_error": 1e-08,
+   "gap": 0.0,
+   "hammer_error": 1e-08,
+   "limited": 0,
+   "projection": 1e-12,
+   "residual": 2e-05,
+   "rise": 1e-08,
+   "rounded": 2e-05,
+   "step": 1e-08,
+   "wire_error": 1e-08,
+   "work_error": 1e-08
+  },
+  "id": "R38c",
+  "reference": {
+   "build": "01e060c2be8e9805a310e467be31acb764b7ce73da3af35c63bd61d9ec4dbe36",
+   "runs": [
+    {
+     "name": "A0",
+     "seconds": 4.744529999996303,
+     "sha256": {
+      "A0.csv": "0f931bd9cb9a351deb9f06b4702d583f1e07c83cac706e37b0ae4edf8d292c47",
+      "A0.f64": "2cf9e7e79f9560cb9fa6bbfac32c0a50c80724c3c7ea5e6864024be85757f0d0"
+     },
+     "started": "2026-12-26T23:36:33+00:00"
+    },
+    {
+     "name": "A1",
+     "seconds": 4.805171400003019,
+     "sha256": {
+      "A1.csv": "eeacbe16421cbe367f62289b223a1922e7e5a05eeaf5a5e3f923efd878eb04c5",
+      "A1.f64": "e307a76a5b8cc8f13752a2ade3c67121e87aaab3fbe54bd49c9a16f53bf070d9"
+     },
+     "started": "2026-12-26T23:36:33+00:00"
+    },
+    {
+     "name": "A2",
+     "seconds": 4.800681099994108,
+     "sha256": {
+      "A2.csv": "b36b7ad98039bf7c0695220adbbdc09bc361c2abacd183992eab6780bef56188",
+      "A2.f64": "eb7b1cfff300ab580da9f8b1c23b4cec97dc5ed31d13f41515f29f120ad79e9c"
+     },
+     "started": "2026-12-26T23:36:33+00:00"
+    },
+    {
+     "name": "A3",
+     "seconds": 4.799380500000552,
+     "sha256": {
+      "A3.csv": "69967562f4095fc84b5d20625bb36498ea19f7806e648e13d08aa4499772b481",
+      "A3.f64": "6ccb0a3bac1d52b3b5628fbce350a4232390bf3f681ad3cfc387f4aaca6594e0"
+     },
+     "started": "2026-12-26T23:36:33+00:00"
+    },
+    {
+     "name": "B0",
+     "seconds": 4.001268699998036,
+     "sha256": {
+      "B0.csv": "c5c3e63512ebf535b2cee43baf44af2fd1960ae4798756191b0f6288b1e5d5b8",
+      "B0.f64": "987eff849377d77cd0c4e13479c4d0785a81b94144933bb46a9a13890b8c591d"
+     },
+     "started": "2026-12-26T23:36:38+00:00"
+    },
+    {
+     "name": "B1",
+     "seconds": 4.087295299992547,
+     "sha256": {
+      "B1.csv": "3cc34b1ca1088d8e22590bb945722710a0c03875fc6d3c879531447b9182d873",
+      "B1.f64": "ea3a0c623e7081fad299840ba0c800edcda05b7cd157da897f7e4cead235701b"
+     },
+     "started": "2026-12-26T23:36:38+00:00"
+    },
+    {
+     "name": "B2",
+     "seconds": 4.058604699996067,
+     "sha256": {
+      "B2.csv": "ca15febe7de22bac366a1576235f3bec9cc9b5abf05ba9ae2f440032412cd6c8",
+      "B2.f64": "812ce33381291e4a6a28701b7ccc5663cc49c27e4e5f045deda38098f6ec90cd"
+     },
+     "started": "2026-12-26T23:36:38+00:00"
+    },
+    {
+     "name": "B3",
+     "seconds": 4.069568699997035,
+     "sha256": {
+      "B3.csv": "c8ab70c93ef598c351d68acccd9887977629c7ee25065709f21e751afbcc39fd",
+      "B3.f64": "89a90b6af12faf4085f352217d782d1f445d7867d3217de972fb217e2207f25a"
+     },
+     "started": "2026-12-26T23:36:38+00:00"
+    }
+   ],
+   "wall": 20.82458929999848
+  },
+  "script": "44cfbea1bb0aaf50f9205f0674ea5fab6f2dabecbfe800e90b06bb7677c53e82",
+  "start": "2026-12-27T00:08:06+00:00"
+ },
+ "parts": [
+  1,
+  7,
+  32,
+  64,
+  128,
+  192,
+  256,
+  512,
+  1024
+ ],
+ "regression": "c0bdc770e9d7878dcfa95edebe92fe3a2ee1c940e431141a5624d00850873175",
+ "version": "76508cae80a64edcd647011ec37698822a630381d28eab8d0cc54d1fbb32e119"
+}
