@@ -1,0 +1,989 @@
+{
+ "binaries": {
+  "same_parent": {
+   "binary_subdirectory": "Release",
+   "bytes": 580608,
+   "cache_sha256": "4443c6929239f8cd7ecd2e0580ae4bd6307f9f5b1beb386713c2d2d7b8c007fe",
+   "file": "same_parent.exe",
+   "observed_cmake": {
+    "CMAKE_CXX_COMPILER_ID": "MSVC",
+    "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+    "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+    "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+    "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+    "CMAKE_GENERATOR": "Visual Studio 18 2026",
+    "CMAKE_GENERATOR_PLATFORM": "x64",
+    "CMAKE_GENERATOR_TOOLSET": ""
+   },
+   "sha256": "8bf9cc1d9dbb106ed45f84a9ec42eef6173483cfa2e1125f32f8209cf8603c92"
+  },
+  "same_source": {
+   "binary_subdirectory": "Release",
+   "bytes": 571392,
+   "cache_sha256": "4443c6929239f8cd7ecd2e0580ae4bd6307f9f5b1beb386713c2d2d7b8c007fe",
+   "file": "same_source.exe",
+   "observed_cmake": {
+    "CMAKE_CXX_COMPILER_ID": "MSVC",
+    "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+    "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+    "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+    "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+    "CMAKE_GENERATOR": "Visual Studio 18 2026",
+    "CMAKE_GENERATOR_PLATFORM": "x64",
+    "CMAKE_GENERATOR_TOOLSET": ""
+   },
+   "sha256": "a7954ce45e3047a1da94edec3cfc59dc3183fd5a69b3b714c63769b3038e90b2"
+  }
+ },
+ "comparisons": {
+  "base": {
+   "hold_width_or_fusion": false,
+   "register_hypothesis": false,
+   "stack_change": {
+    "1.2.2": 0,
+    "2.2.2": 0,
+    "3.1.2": 0,
+    "3.2.2": 0
+   }
+  },
+  "local": {
+   "hold_width_or_fusion": false,
+   "register_hypothesis": false,
+   "stack_change": {
+    "1.2.2": 0,
+    "2.2.2": 0,
+    "3.1.2": 0,
+    "3.2.2": 0
+   }
+  }
+ },
+ "inputs": "df9bc31925159d4b05f6c25ba789eca9e465dcfb8b97261f4fff9c3cc6b70215",
+ "log": "5ac5960c808b140d2e789e17598a5a1593c4a4e2bacc6ffe550e360126280d49",
+ "programs": {
+  "base": {
+   "all": {
+    "calls": 72,
+    "fused": 0,
+    "high": 0,
+    "ins": 16358,
+    "stack": 129,
+    "vector_rbp": 528,
+    "vector_stack": 0,
+    "ymm": 5034,
+    "zmm": 0
+   },
+   "by_path": {
+    "1.0.0": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1338,
+     "stack": 8,
+     "vector_rbp": 33,
+     "vector_stack": 0,
+     "ymm": 364,
+     "zmm": 0
+    },
+    "1.1.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 0,
+     "ins": 440,
+     "stack": 7,
+     "vector_rbp": 5,
+     "vector_stack": 0,
+     "ymm": 92,
+     "zmm": 0
+    },
+    "1.1.1": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1023,
+     "stack": 7,
+     "vector_rbp": 28,
+     "vector_stack": 0,
+     "ymm": 321,
+     "zmm": 0
+    },
+    "1.1.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 935,
+     "stack": 7,
+     "vector_rbp": 28,
+     "vector_stack": 0,
+     "ymm": 254,
+     "zmm": 0
+    },
+    "1.2.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 0,
+     "ins": 423,
+     "stack": 7,
+     "vector_rbp": 5,
+     "vector_stack": 0,
+     "ymm": 87,
+     "zmm": 0
+    },
+    "1.2.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 907,
+     "stack": 7,
+     "vector_rbp": 23,
+     "vector_stack": 0,
+     "ymm": 241,
+     "zmm": 0
+    },
+    "2.0.0": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1424,
+     "stack": 8,
+     "vector_rbp": 47,
+     "vector_stack": 0,
+     "ymm": 445,
+     "zmm": 0
+    },
+    "2.1.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 0,
+     "ins": 464,
+     "stack": 7,
+     "vector_rbp": 9,
+     "vector_stack": 0,
+     "ymm": 113,
+     "zmm": 0
+    },
+    "2.1.1": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1111,
+     "stack": 7,
+     "vector_rbp": 35,
+     "vector_stack": 0,
+     "ymm": 406,
+     "zmm": 0
+    },
+    "2.1.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 985,
+     "stack": 7,
+     "vector_rbp": 32,
+     "vector_stack": 0,
+     "ymm": 301,
+     "zmm": 0
+    },
+    "2.2.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 0,
+     "ins": 440,
+     "stack": 7,
+     "vector_rbp": 5,
+     "vector_stack": 0,
+     "ymm": 103,
+     "zmm": 0
+    },
+    "2.2.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 956,
+     "stack": 7,
+     "vector_rbp": 29,
+     "vector_stack": 0,
+     "ymm": 285,
+     "zmm": 0
+    },
+    "3.0.0": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1557,
+     "stack": 8,
+     "vector_rbp": 74,
+     "vector_stack": 0,
+     "ymm": 539,
+     "zmm": 0
+    },
+    "3.1.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 0,
+     "ins": 510,
+     "stack": 7,
+     "vector_rbp": 17,
+     "vector_stack": 0,
+     "ymm": 143,
+     "zmm": 0
+    },
+    "3.1.1": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1236,
+     "stack": 7,
+     "vector_rbp": 52,
+     "vector_stack": 0,
+     "ymm": 504,
+     "zmm": 0
+    },
+    "3.1.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1078,
+     "stack": 7,
+     "vector_rbp": 49,
+     "vector_stack": 0,
+     "ymm": 363,
+     "zmm": 0
+    },
+    "3.2.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 0,
+     "ins": 488,
+     "stack": 7,
+     "vector_rbp": 15,
+     "vector_stack": 0,
+     "ymm": 132,
+     "zmm": 0
+    },
+    "3.2.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1043,
+     "stack": 7,
+     "vector_rbp": 42,
+     "vector_stack": 0,
+     "ymm": 341,
+     "zmm": 0
+    }
+   },
+   "listing": "bf74587e88171b3aa063f3f30ab04efb45e022edcb7cccdb6ae6186832aebf79",
+   "object": "1252bc18950563ecbf8512fa8bcafdc8056c813ac3b37dd14d612e4b71c5dc2f",
+   "project": {
+    "compiler_log": "b6f0390a532bb29283796838afaff593c7cde84e908c5cbc72221f20d2bdeb36",
+    "vcxproj": "debe39cd8d7a2a4c07f97bad5b139d4b634f034f32e5599e04561323a6b09415"
+   },
+   "size": 397100,
+   "uniform": {
+    "calls": 20,
+    "fused": 0,
+    "high": 0,
+    "ins": 3984,
+    "stack": 28,
+    "vector_rbp": 143,
+    "vector_stack": 0,
+    "ymm": 1230,
+    "zmm": 0
+   }
+  },
+  "local": {
+   "all": {
+    "calls": 72,
+    "fused": 0,
+    "high": 0,
+    "ins": 17457,
+    "stack": 129,
+    "vector_rbp": 686,
+    "vector_stack": 0,
+    "ymm": 5965,
+    "zmm": 0
+   },
+   "by_path": {
+    "1.0.0": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1380,
+     "stack": 8,
+     "vector_rbp": 51,
+     "vector_stack": 0,
+     "ymm": 394,
+     "zmm": 0
+    },
+    "1.1.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 0,
+     "ins": 441,
+     "stack": 7,
+     "vector_rbp": 5,
+     "vector_stack": 0,
+     "ymm": 92,
+     "zmm": 0
+    },
+    "1.1.1": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1056,
+     "stack": 7,
+     "vector_rbp": 42,
+     "vector_stack": 0,
+     "ymm": 347,
+     "zmm": 0
+    },
+    "1.1.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1051,
+     "stack": 7,
+     "vector_rbp": 42,
+     "vector_stack": 0,
+     "ymm": 342,
+     "zmm": 0
+    },
+    "1.2.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 0,
+     "ins": 423,
+     "stack": 7,
+     "vector_rbp": 5,
+     "vector_stack": 0,
+     "ymm": 87,
+     "zmm": 0
+    },
+    "1.2.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1019,
+     "stack": 7,
+     "vector_rbp": 32,
+     "vector_stack": 0,
+     "ymm": 326,
+     "zmm": 0
+    },
+    "2.0.0": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1465,
+     "stack": 8,
+     "vector_rbp": 61,
+     "vector_stack": 0,
+     "ymm": 477,
+     "zmm": 0
+    },
+    "2.1.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 0,
+     "ins": 465,
+     "stack": 7,
+     "vector_rbp": 9,
+     "vector_stack": 0,
+     "ymm": 113,
+     "zmm": 0
+    },
+    "2.1.1": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1155,
+     "stack": 7,
+     "vector_rbp": 52,
+     "vector_stack": 0,
+     "ymm": 439,
+     "zmm": 0
+    },
+    "2.1.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1137,
+     "stack": 7,
+     "vector_rbp": 47,
+     "vector_stack": 0,
+     "ymm": 424,
+     "zmm": 0
+    },
+    "2.2.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 0,
+     "ins": 441,
+     "stack": 7,
+     "vector_rbp": 5,
+     "vector_stack": 0,
+     "ymm": 103,
+     "zmm": 0
+    },
+    "2.2.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1098,
+     "stack": 7,
+     "vector_rbp": 40,
+     "vector_stack": 0,
+     "ymm": 404,
+     "zmm": 0
+    },
+    "3.0.0": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1561,
+     "stack": 8,
+     "vector_rbp": 86,
+     "vector_stack": 0,
+     "ymm": 579,
+     "zmm": 0
+    },
+    "3.1.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 0,
+     "ins": 508,
+     "stack": 7,
+     "vector_rbp": 16,
+     "vector_stack": 0,
+     "ymm": 141,
+     "zmm": 0
+    },
+    "3.1.1": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1287,
+     "stack": 7,
+     "vector_rbp": 65,
+     "vector_stack": 0,
+     "ymm": 545,
+     "zmm": 0
+    },
+    "3.1.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1263,
+     "stack": 7,
+     "vector_rbp": 61,
+     "vector_stack": 0,
+     "ymm": 524,
+     "zmm": 0
+    },
+    "3.2.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 0,
+     "ins": 489,
+     "stack": 7,
+     "vector_rbp": 15,
+     "vector_stack": 0,
+     "ymm": 132,
+     "zmm": 0
+    },
+    "3.2.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 0,
+     "ins": 1218,
+     "stack": 7,
+     "vector_rbp": 52,
+     "vector_stack": 0,
+     "ymm": 496,
+     "zmm": 0
+    }
+   },
+   "listing": "1668fdb018e222e293faafc9584ec544bafadda2db26f6713ad467fc8f4d7466",
+   "object": "efbad136a64bd543aae6b2a9b3cbafb71f9c11cd7167d53ce1b8d9b21cefe6fd",
+   "project": {
+    "compiler_log": "2ca617a466fe085607ca89361495f0ffb49f23e1505316803d436855c4cbaaf6",
+    "vcxproj": "1af838f35aa8f7081cfc2ea9247adea9d9210a52d3ad57b92cfac2dc688430a4"
+   },
+   "size": 395713,
+   "uniform": {
+    "calls": 20,
+    "fused": 0,
+    "high": 0,
+    "ins": 4598,
+    "stack": 28,
+    "vector_rbp": 185,
+    "vector_stack": 0,
+    "ymm": 1750,
+    "zmm": 0
+   }
+  },
+  "localvl": {
+   "all": {
+    "calls": 72,
+    "fused": 0,
+    "high": 3480,
+    "ins": 16999,
+    "stack": 129,
+    "vector_rbp": 257,
+    "vector_stack": 0,
+    "ymm": 5654,
+    "zmm": 0
+   },
+   "by_path": {
+    "1.0.0": {
+     "calls": 5,
+     "fused": 0,
+     "high": 259,
+     "ins": 1355,
+     "stack": 8,
+     "vector_rbp": 34,
+     "vector_stack": 0,
+     "ymm": 383,
+     "zmm": 0
+    },
+    "1.1.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 105,
+     "ins": 433,
+     "stack": 7,
+     "vector_rbp": 3,
+     "vector_stack": 0,
+     "ymm": 93,
+     "zmm": 0
+    },
+    "1.1.1": {
+     "calls": 5,
+     "fused": 0,
+     "high": 200,
+     "ins": 1033,
+     "stack": 7,
+     "vector_rbp": 15,
+     "vector_stack": 0,
+     "ymm": 328,
+     "zmm": 0
+    },
+    "1.1.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 199,
+     "ins": 1029,
+     "stack": 7,
+     "vector_rbp": 15,
+     "vector_stack": 0,
+     "ymm": 324,
+     "zmm": 0
+    },
+    "1.2.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 98,
+     "ins": 414,
+     "stack": 7,
+     "vector_rbp": 3,
+     "vector_stack": 0,
+     "ymm": 88,
+     "zmm": 0
+    },
+    "1.2.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 196,
+     "ins": 1004,
+     "stack": 7,
+     "vector_rbp": 15,
+     "vector_stack": 0,
+     "ymm": 314,
+     "zmm": 0
+    },
+    "2.0.0": {
+     "calls": 5,
+     "fused": 0,
+     "high": 272,
+     "ins": 1392,
+     "stack": 8,
+     "vector_rbp": 34,
+     "vector_stack": 0,
+     "ymm": 450,
+     "zmm": 0
+    },
+    "2.1.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 109,
+     "ins": 455,
+     "stack": 7,
+     "vector_rbp": 3,
+     "vector_stack": 0,
+     "ymm": 111,
+     "zmm": 0
+    },
+    "2.1.1": {
+     "calls": 5,
+     "fused": 0,
+     "high": 221,
+     "ins": 1115,
+     "stack": 7,
+     "vector_rbp": 15,
+     "vector_stack": 0,
+     "ymm": 411,
+     "zmm": 0
+    },
+    "2.1.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 226,
+     "ins": 1106,
+     "stack": 7,
+     "vector_rbp": 15,
+     "vector_stack": 0,
+     "ymm": 402,
+     "zmm": 0
+    },
+    "2.2.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 101,
+     "ins": 437,
+     "stack": 7,
+     "vector_rbp": 3,
+     "vector_stack": 0,
+     "ymm": 104,
+     "zmm": 0
+    },
+    "2.2.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 224,
+     "ins": 1080,
+     "stack": 7,
+     "vector_rbp": 15,
+     "vector_stack": 0,
+     "ymm": 388,
+     "zmm": 0
+    },
+    "3.0.0": {
+     "calls": 5,
+     "fused": 0,
+     "high": 302,
+     "ins": 1526,
+     "stack": 8,
+     "vector_rbp": 36,
+     "vector_stack": 0,
+     "ymm": 535,
+     "zmm": 0
+    },
+    "3.1.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 110,
+     "ins": 497,
+     "stack": 7,
+     "vector_rbp": 3,
+     "vector_stack": 0,
+     "ymm": 134,
+     "zmm": 0
+    },
+    "3.1.1": {
+     "calls": 5,
+     "fused": 0,
+     "high": 257,
+     "ins": 1240,
+     "stack": 7,
+     "vector_rbp": 15,
+     "vector_stack": 0,
+     "ymm": 504,
+     "zmm": 0
+    },
+    "3.1.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 253,
+     "ins": 1216,
+     "stack": 7,
+     "vector_rbp": 15,
+     "vector_stack": 0,
+     "ymm": 488,
+     "zmm": 0
+    },
+    "3.2.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 100,
+     "ins": 477,
+     "stack": 7,
+     "vector_rbp": 3,
+     "vector_stack": 0,
+     "ymm": 125,
+     "zmm": 0
+    },
+    "3.2.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 248,
+     "ins": 1190,
+     "stack": 7,
+     "vector_rbp": 15,
+     "vector_stack": 0,
+     "ymm": 472,
+     "zmm": 0
+    }
+   },
+   "listing": "5e1d6e557ccba01f22e2cbcf2e91cd50bfe10cb3ac60dbc10f862b939352c2bc",
+   "object": "f2997c06bf498ffe5255e7652b6be6786ae65c4822ecde7d7c5c95ea572ec16a",
+   "project": {
+    "compiler_log": "bc6b2724659adf0c0f9ba233dc9b8cadb0b5aeede0121706b0f6df2ab1b96342",
+    "vcxproj": "e0a65e06517f05e5ab76f62374ea863e88da199a1e7bf3b28a402a1de1342c31"
+   },
+   "size": 388991,
+   "uniform": {
+    "calls": 20,
+    "fused": 0,
+    "high": 921,
+    "ins": 4490,
+    "stack": 28,
+    "vector_rbp": 60,
+    "vector_stack": 0,
+    "ymm": 1662,
+    "zmm": 0
+   }
+  },
+  "vl": {
+   "all": {
+    "calls": 72,
+    "fused": 0,
+    "high": 3171,
+    "ins": 15732,
+    "stack": 129,
+    "vector_rbp": 219,
+    "vector_stack": 0,
+    "ymm": 4775,
+    "zmm": 0
+   },
+   "by_path": {
+    "1.0.0": {
+     "calls": 5,
+     "fused": 0,
+     "high": 251,
+     "ins": 1320,
+     "stack": 8,
+     "vector_rbp": 25,
+     "vector_stack": 0,
+     "ymm": 358,
+     "zmm": 0
+    },
+    "1.1.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 105,
+     "ins": 431,
+     "stack": 7,
+     "vector_rbp": 3,
+     "vector_stack": 0,
+     "ymm": 93,
+     "zmm": 0
+    },
+    "1.1.1": {
+     "calls": 5,
+     "fused": 0,
+     "high": 181,
+     "ins": 996,
+     "stack": 7,
+     "vector_rbp": 14,
+     "vector_stack": 0,
+     "ymm": 308,
+     "zmm": 0
+    },
+    "1.1.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 171,
+     "ins": 920,
+     "stack": 7,
+     "vector_rbp": 14,
+     "vector_stack": 0,
+     "ymm": 245,
+     "zmm": 0
+    },
+    "1.2.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 98,
+     "ins": 413,
+     "stack": 7,
+     "vector_rbp": 3,
+     "vector_stack": 0,
+     "ymm": 88,
+     "zmm": 0
+    },
+    "1.2.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 163,
+     "ins": 891,
+     "stack": 7,
+     "vector_rbp": 14,
+     "vector_stack": 0,
+     "ymm": 234,
+     "zmm": 0
+    },
+    "2.0.0": {
+     "calls": 5,
+     "fused": 0,
+     "high": 260,
+     "ins": 1299,
+     "stack": 8,
+     "vector_rbp": 25,
+     "vector_stack": 0,
+     "ymm": 414,
+     "zmm": 0
+    },
+    "2.1.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 109,
+     "ins": 453,
+     "stack": 7,
+     "vector_rbp": 3,
+     "vector_stack": 0,
+     "ymm": 111,
+     "zmm": 0
+    },
+    "2.1.1": {
+     "calls": 5,
+     "fused": 0,
+     "high": 212,
+     "ins": 1072,
+     "stack": 7,
+     "vector_rbp": 14,
+     "vector_stack": 0,
+     "ymm": 383,
+     "zmm": 0
+    },
+    "2.1.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 191,
+     "ins": 954,
+     "stack": 7,
+     "vector_rbp": 14,
+     "vector_stack": 0,
+     "ymm": 286,
+     "zmm": 0
+    },
+    "2.2.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 101,
+     "ins": 435,
+     "stack": 7,
+     "vector_rbp": 3,
+     "vector_stack": 0,
+     "ymm": 104,
+     "zmm": 0
+    },
+    "2.2.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 183,
+     "ins": 937,
+     "stack": 7,
+     "vector_rbp": 14,
+     "vector_stack": 0,
+     "ymm": 273,
+     "zmm": 0
+    },
+    "3.0.0": {
+     "calls": 5,
+     "fused": 0,
+     "high": 287,
+     "ins": 1404,
+     "stack": 8,
+     "vector_rbp": 25,
+     "vector_stack": 0,
+     "ymm": 491,
+     "zmm": 0
+    },
+    "3.1.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 110,
+     "ins": 495,
+     "stack": 7,
+     "vector_rbp": 3,
+     "vector_stack": 0,
+     "ymm": 134,
+     "zmm": 0
+    },
+    "3.1.1": {
+     "calls": 5,
+     "fused": 0,
+     "high": 238,
+     "ins": 1191,
+     "stack": 7,
+     "vector_rbp": 14,
+     "vector_stack": 0,
+     "ymm": 469,
+     "zmm": 0
+    },
+    "3.1.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 208,
+     "ins": 1034,
+     "stack": 7,
+     "vector_rbp": 14,
+     "vector_stack": 0,
+     "ymm": 338,
+     "zmm": 0
+    },
+    "3.2.0": {
+     "calls": 2,
+     "fused": 0,
+     "high": 100,
+     "ins": 475,
+     "stack": 7,
+     "vector_rbp": 3,
+     "vector_stack": 0,
+     "ymm": 125,
+     "zmm": 0
+    },
+    "3.2.2": {
+     "calls": 5,
+     "fused": 0,
+     "high": 203,
+     "ins": 1012,
+     "stack": 7,
+     "vector_rbp": 14,
+     "vector_stack": 0,
+     "ymm": 321,
+     "zmm": 0
+    }
+   },
+   "listing": "d70d7bf5dfb2de3a53508ed4c7cc955dddc8661c437c21981ea5ba3f13b54bff",
+   "object": "98edd6ad3a2562f89cedaed34919fca4fe5e05d1b0bd7561dc664583e0e7531d",
+   "project": {
+    "compiler_log": "5a2b72007eb441cd89b8a002b4d7e8cfa29467b01b9ebee147e9dfa7ab642530",
+    "vcxproj": "397fdb8564ffe27c83811652a5d57e057e156eb9946d115c2b71c8228d005dbc"
+   },
+   "size": 390214,
+   "uniform": {
+    "calls": 20,
+    "fused": 0,
+    "high": 757,
+    "ins": 3874,
+    "stack": 28,
+    "vector_rbp": 56,
+    "vector_stack": 0,
+    "ymm": 1166,
+    "zmm": 0
+   }
+  }
+ },
+ "schema": 1
+}
