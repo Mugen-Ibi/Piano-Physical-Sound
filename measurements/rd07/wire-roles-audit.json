@@ -1,0 +1,90 @@
+{
+  "rows_sha256": "071c756b3da48000b26c635bda28986776766f94742fed8d04757be97351b718",
+  "strong_equal": 48,
+  "weak_faster": 48,
+  "control": {
+    "max_state_relative_error": 2.1329014132837785e-05,
+    "max_native_ratio_error_db": 1.3173462320992257e-11,
+    "max_spectral_ratio_error_db": 0.001461860108804558,
+    "max_spectral_width_error_db": 0.0014247057458618428,
+    "max_pre_loss_ratio_change_db": 0.0003848253992586592,
+    "max_pre_loss_width_change_db": 0.0002241840701984188,
+    "max_tint_interference_interaction_db": 1.1209323993367306,
+    "interaction_peak_key_ms": [
+      29,
+      600
+    ],
+    "max_bass_200_interaction_db": 0.16978999345256085,
+    "max_width_error_db": 1.2853718089900212e-11,
+    "max_part_error_db": 1.2853718089900212e-11,
+    "not_always_shape": [
+      68
+    ],
+    "21-44": [
+      24,
+      24,
+      24
+    ],
+    "45-68": [
+      23,
+      23,
+      23
+    ]
+  },
+  "curve": {
+    "max_state_relative_error": 1.7304396525811693e-05,
+    "max_native_ratio_error_db": 9.706013770482969e-12,
+    "max_spectral_ratio_error_db": 0.0006777506309347814,
+    "max_spectral_width_error_db": 0.0006666638868324526,
+    "max_pre_loss_ratio_change_db": 0.0005957903388775776,
+    "max_pre_loss_width_change_db": 0.0004351490098173372,
+    "max_tint_interference_interaction_db": 1.1205152641063805,
+    "interaction_peak_key_ms": [
+      29,
+      600
+    ],
+    "max_bass_200_interaction_db": 0.1697648298871286,
+    "max_width_error_db": 9.386269539390923e-12,
+    "max_part_error_db": 9.386269539390923e-12,
+    "not_always_shape": [
+      68
+    ],
+    "21-44": [
+      24,
+      24,
+      24
+    ],
+    "45-68": [
+      23,
+      23,
+      23
+    ]
+  },
+  "21-44": {
+    "median_shape_change_db": -0.7536215602598659,
+    "median_coherent_change_db": -0.9092495441947008,
+    "coherent_shape_sign_disagreement": {
+      "31": [
+        -0.9309258858768175,
+        0.7194541837151718,
+        0.7195353053223954
+      ],
+      "32": [
+        -1.8416935677237447,
+        0.0006778851270894393,
+        0.000608856831647131
+      ]
+    }
+  },
+  "45-68": {
+    "median_shape_change_db": -1.7815991024994702,
+    "median_coherent_change_db": -2.052567138655359,
+    "coherent_shape_sign_disagreement": {
+      "60": [
+        -1.269146497521021,
+        1.02359999645941,
+        1.0236016331020608
+      ]
+    }
+  }
+}
