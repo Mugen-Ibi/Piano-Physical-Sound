@@ -1,0 +1,99 @@
+{
+ "done": {
+  "hashes": {
+   "L1": "742689d991c22488d5c557d8724c77704b5b9851011a8d97373f7dc59582dbf0",
+   "V1": "80e0462437a8f9dcb62d3e1907afa6b70e404e4f658abcff2bdce052e32904a5",
+   "V3": "f0ab699428447c33a5745f61948280892f139f43120f9efe0c85a411a2c8d0a3",
+   "start": "7d1c2f8f4251fc8a09ca29342e072b94badc790f63ea714b6cfbc6eddd3b2122"
+  },
+  "time": "2026-12-27T02:59:23+00:00"
+ },
+ "results": {
+  "L1": {
+   "checks": 216,
+   "different": [],
+   "hash": "d3e8d1e84770bca8a1a42a75f09b256cda15a2b0fa7a46bde530b88e701a65d6",
+   "max_level": 0.8934756517410278,
+   "peak": 0.0,
+   "same_hash": true,
+   "unequal": 0
+  },
+  "V1": {
+   "checks": 216,
+   "different": [],
+   "hash": "d3e8d1e84770bca8a1a42a75f09b256cda15a2b0fa7a46bde530b88e701a65d6",
+   "max_level": 0.8934756517410278,
+   "peak": 0.0,
+   "same_hash": true,
+   "unequal": 0
+  },
+  "V3": {
+   "checks": 216,
+   "different": [],
+   "hash": "f27b669e70c39db4a0af73dcb6cedaf02305dc21929ce4145af2b955af5eb631",
+   "max_level": 0.8944635391235352,
+   "peak": 0.0,
+   "same_hash": true,
+   "unequal": 0
+  }
+ },
+ "start": {
+  "host": {
+   "arch": "AMD64",
+   "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+   "libraries": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "soundfile": "0.14.0"
+   },
+   "logical_cpus": 16,
+   "os": "Windows-11-10.0.26300-SP0",
+   "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+   "threads": {
+    "MKL_NUM_THREADS": null,
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+   }
+  },
+  "identity": {
+   "engine": {
+    "L1": "0ac65e3aac997b89bec5c67c4cd2710f902b857af2849e71245fa6b18398ed87",
+    "V1": "05c3f0f4f7f620ae382747c00d49ea982e4954092ffba982307388aaac00e209",
+    "V3": "4a92c048a31c4789e1bb526f0220a0a26fdc07656dbbf0ce8e5a614023291a3b"
+   },
+   "id": "R38k",
+   "method": "ef4930073b203ab99f33f89fdf545ad377936e70ea9e9aef0100c5610388b738",
+   "parent": {
+    "D1": {
+     "checks": 216,
+     "hash": "d3e8d1e84770bca8a1a42a75f09b256cda15a2b0fa7a46bde530b88e701a65d6",
+     "max_level": 0.8934756517410278,
+     "peak": 0.0,
+     "unequal": 0
+    },
+    "D3": {
+     "checks": 216,
+     "hash": "f27b669e70c39db4a0af73dcb6cedaf02305dc21929ce4145af2b955af5eb631",
+     "max_level": 0.8944635391235352,
+     "peak": 0.0,
+     "unequal": 0
+    }
+   },
+   "parts": [
+    1,
+    7,
+    32,
+    64,
+    128,
+    192,
+    256,
+    512,
+    1024
+   ],
+   "plan": "90e0e385e536d5741422e6cba2f28e68614beb8978db295a853c970797a8b736",
+   "reference": "b4c4b3263fba007a01912456a529502d8c6de4323dd7cb919288b16237fafad2",
+   "script": "cf8028cf39d62fb508fbf6c8d5d48c6e31a20fd6011b6e10cadfe60e7704c803"
+  },
+  "time": "2026-12-27T02:58:45+00:00"
+ }
+}

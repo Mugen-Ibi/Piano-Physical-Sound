@@ -1,0 +1,386 @@
+{
+ "changes": [],
+ "engines": {
+  "L1": {
+   "probes": {
+    "changed": [],
+    "end": "5bf6a2e6a72ba460786d16fa48288397e06206e253ec88577c4022a3df70b8c5",
+    "input": "287c80754398456c17230db722768a46267e95b405ae10c99b32d13ea0ee9e2d",
+    "n": 3432,
+    "new": {
+     "avx2.csv": "f9ba944d03a2711270a206a1796f508c9ed70e4894c78c31261ba13702407b69",
+     "avx2.f64": "ba54766275ea192a5e66b46326285dddc4304e192d867afde2427b238094a369",
+     "sse2.csv": "f9ba944d03a2711270a206a1796f508c9ed70e4894c78c31261ba13702407b69",
+     "sse2.f64": "ba54766275ea192a5e66b46326285dddc4304e192d867afde2427b238094a369"
+    },
+    "old": {
+     "avx2.csv": "f9ba944d03a2711270a206a1796f508c9ed70e4894c78c31261ba13702407b69",
+     "avx2.f64": "ba54766275ea192a5e66b46326285dddc4304e192d867afde2427b238094a369",
+     "sse2.csv": "f9ba944d03a2711270a206a1796f508c9ed70e4894c78c31261ba13702407b69",
+     "sse2.f64": "ba54766275ea192a5e66b46326285dddc4304e192d867afde2427b238094a369"
+    },
+    "parent": "D1",
+    "programs": {
+     "probe_avx2": {
+      "binary_subdirectory": "Release",
+      "bytes": 198144,
+      "cache_sha256": "8ce5ff1c9fb7008d7e11adcd519d256f19451fc4038b053a788ada4c3e675e84",
+      "file": "probe_avx2.exe",
+      "observed_cmake": {
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER_ID": "MSVC",
+       "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+       "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+       "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+       "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+       "CMAKE_GENERATOR": "Visual Studio 18 2026",
+       "CMAKE_GENERATOR_PLATFORM": "x64",
+       "CMAKE_GENERATOR_TOOLSET": ""
+      },
+      "sha256": "65c6b61a66cd2a353d990390a1af8437cb1d2c1ad1ca242449aa9cc3ac59e10b"
+     },
+     "probe_sse2": {
+      "binary_subdirectory": "Release",
+      "bytes": 144896,
+      "cache_sha256": "8ce5ff1c9fb7008d7e11adcd519d256f19451fc4038b053a788ada4c3e675e84",
+      "file": "probe_sse2.exe",
+      "observed_cmake": {
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER_ID": "MSVC",
+       "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+       "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+       "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+       "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+       "CMAKE_GENERATOR": "Visual Studio 18 2026",
+       "CMAKE_GENERATOR_PLATFORM": "x64",
+       "CMAKE_GENERATOR_TOOLSET": ""
+      },
+      "sha256": "167651919644a56b4ec7c596df6a2975fe6ba041b3ee51ede225562187297a0e"
+     }
+    },
+    "sources": {
+     "CMakeLists.txt": "fc73d1bba0a86802edbc754804c869a60a15bb553b4bf8009aa1952336223291",
+     "probe.cpp": "346a129349a7bcc7234e2895578b1ccd8335741b53ae739fa05839570537ee4a"
+    },
+    "start": "5cdbb1b1b572cf7b19d562827483f58224744a33243bf51608f47f4352fbb8a8"
+   },
+   "repeat": {
+    "changed": [],
+    "end": "61e0c6c57cb08a6d3df498db65bebf947840265a51db78eaab8fe802de126273",
+    "input": "db46699a1192cdb620304ad383dc96172bfe0de23ae820c267bbc30194cd3884",
+    "n": 1188,
+    "new": {
+     "avx2.csv": "6dcda68dea195e490442f96425fc288c5dc17e249cf96c666eff9886cbd98fce",
+     "avx2.f64": "71928b4d0fb6ad8f3f7d0fc091db2aa52667ef714fff596da85102283f884604",
+     "sse2.csv": "6dcda68dea195e490442f96425fc288c5dc17e249cf96c666eff9886cbd98fce",
+     "sse2.f64": "71928b4d0fb6ad8f3f7d0fc091db2aa52667ef714fff596da85102283f884604"
+    },
+    "old": {
+     "avx2.csv": "6dcda68dea195e490442f96425fc288c5dc17e249cf96c666eff9886cbd98fce",
+     "avx2.f64": "71928b4d0fb6ad8f3f7d0fc091db2aa52667ef714fff596da85102283f884604",
+     "sse2.csv": "6dcda68dea195e490442f96425fc288c5dc17e249cf96c666eff9886cbd98fce",
+     "sse2.f64": "71928b4d0fb6ad8f3f7d0fc091db2aa52667ef714fff596da85102283f884604"
+    },
+    "parent": "D1",
+    "programs": {
+     "probe_avx2": {
+      "binary_subdirectory": "Release",
+      "bytes": 187904,
+      "cache_sha256": "6ea2afd24da64377f5c38db08a02904677399b9c0e20b0b3354950b2d84fcb9d",
+      "file": "probe_avx2.exe",
+      "observed_cmake": {
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER_ID": "MSVC",
+       "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+       "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+       "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+       "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+       "CMAKE_GENERATOR": "Visual Studio 18 2026",
+       "CMAKE_GENERATOR_PLATFORM": "x64",
+       "CMAKE_GENERATOR_TOOLSET": ""
+      },
+      "sha256": "86ba5ee480d0499785c85dfe79cd417d3f60b8a62f463e26b6ecd31ef5321cce"
+     },
+     "probe_sse2": {
+      "binary_subdirectory": "Release",
+      "bytes": 131584,
+      "cache_sha256": "6ea2afd24da64377f5c38db08a02904677399b9c0e20b0b3354950b2d84fcb9d",
+      "file": "probe_sse2.exe",
+      "observed_cmake": {
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER_ID": "MSVC",
+       "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+       "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+       "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+       "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+       "CMAKE_GENERATOR": "Visual Studio 18 2026",
+       "CMAKE_GENERATOR_PLATFORM": "x64",
+       "CMAKE_GENERATOR_TOOLSET": ""
+      },
+      "sha256": "cc3f9808675ec36a71eaac4d0d443f09a3d13c66965df5b76a167a283973a7f1"
+     }
+    },
+    "sources": {
+     "CMakeLists.txt": "fc73d1bba0a86802edbc754804c869a60a15bb553b4bf8009aa1952336223291",
+     "probe.cpp": "6d00ff343f5260696096e58aad597f601ec112da11e2e7a1c99431e57676465e"
+    },
+    "start": "ae92e09bc6080dad96c24fbe54bab7fe4b5871970a2620d732736314a92ca928"
+   }
+  },
+  "V1": {
+   "probes": {
+    "changed": [],
+    "end": "38f97f31ce2a8777d940ac199f3fa63ab9cde9ca21e60328ffe2c70b32a3e06a",
+    "input": "287c80754398456c17230db722768a46267e95b405ae10c99b32d13ea0ee9e2d",
+    "n": 3432,
+    "new": {
+     "avx2.csv": "f9ba944d03a2711270a206a1796f508c9ed70e4894c78c31261ba13702407b69",
+     "avx2.f64": "ba54766275ea192a5e66b46326285dddc4304e192d867afde2427b238094a369",
+     "sse2.csv": "f9ba944d03a2711270a206a1796f508c9ed70e4894c78c31261ba13702407b69",
+     "sse2.f64": "ba54766275ea192a5e66b46326285dddc4304e192d867afde2427b238094a369"
+    },
+    "old": {
+     "avx2.csv": "f9ba944d03a2711270a206a1796f508c9ed70e4894c78c31261ba13702407b69",
+     "avx2.f64": "ba54766275ea192a5e66b46326285dddc4304e192d867afde2427b238094a369",
+     "sse2.csv": "f9ba944d03a2711270a206a1796f508c9ed70e4894c78c31261ba13702407b69",
+     "sse2.f64": "ba54766275ea192a5e66b46326285dddc4304e192d867afde2427b238094a369"
+    },
+    "parent": "D1",
+    "programs": {
+     "probe_avx2": {
+      "binary_subdirectory": "Release",
+      "bytes": 201216,
+      "cache_sha256": "f4e3b4d7aeaa654007e1a8a25b84e8152d8e8d9e2f25c65aef915c442ed9665a",
+      "file": "probe_avx2.exe",
+      "observed_cmake": {
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER_ID": "MSVC",
+       "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+       "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+       "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+       "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+       "CMAKE_GENERATOR": "Visual Studio 18 2026",
+       "CMAKE_GENERATOR_PLATFORM": "x64",
+       "CMAKE_GENERATOR_TOOLSET": ""
+      },
+      "sha256": "e455d92588d9afa75c5ed8d57a807bdb6486c72dd706cd1f90bd34ea9aaf5192"
+     },
+     "probe_sse2": {
+      "binary_subdirectory": "Release",
+      "bytes": 146432,
+      "cache_sha256": "f4e3b4d7aeaa654007e1a8a25b84e8152d8e8d9e2f25c65aef915c442ed9665a",
+      "file": "probe_sse2.exe",
+      "observed_cmake": {
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER_ID": "MSVC",
+       "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+       "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+       "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+       "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+       "CMAKE_GENERATOR": "Visual Studio 18 2026",
+       "CMAKE_GENERATOR_PLATFORM": "x64",
+       "CMAKE_GENERATOR_TOOLSET": ""
+      },
+      "sha256": "d1b7c0425be92e9f4580b110ff29138a776d1457c911fc6266cd06b146d5794e"
+     }
+    },
+    "sources": {
+     "CMakeLists.txt": "fc73d1bba0a86802edbc754804c869a60a15bb553b4bf8009aa1952336223291",
+     "probe.cpp": "17624c2afb6c481550c0d37fb1ddfa45e477b432e8cc109a703d9b59bbf0e94d"
+    },
+    "start": "6f4b36f7ab62cfb0fd0733df037c71ed811e57dba6e03684311b062d32564f0c"
+   },
+   "repeat": {
+    "changed": [],
+    "end": "2163376f452c75494f23e7316c256b9c87efe8bfeeeeb84abd27d79f445ff52b",
+    "input": "db46699a1192cdb620304ad383dc96172bfe0de23ae820c267bbc30194cd3884",
+    "n": 1188,
+    "new": {
+     "avx2.csv": "6dcda68dea195e490442f96425fc288c5dc17e249cf96c666eff9886cbd98fce",
+     "avx2.f64": "71928b4d0fb6ad8f3f7d0fc091db2aa52667ef714fff596da85102283f884604",
+     "sse2.csv": "6dcda68dea195e490442f96425fc288c5dc17e249cf96c666eff9886cbd98fce",
+     "sse2.f64": "71928b4d0fb6ad8f3f7d0fc091db2aa52667ef714fff596da85102283f884604"
+    },
+    "old": {
+     "avx2.csv": "6dcda68dea195e490442f96425fc288c5dc17e249cf96c666eff9886cbd98fce",
+     "avx2.f64": "71928b4d0fb6ad8f3f7d0fc091db2aa52667ef714fff596da85102283f884604",
+     "sse2.csv": "6dcda68dea195e490442f96425fc288c5dc17e249cf96c666eff9886cbd98fce",
+     "sse2.f64": "71928b4d0fb6ad8f3f7d0fc091db2aa52667ef714fff596da85102283f884604"
+    },
+    "parent": "D1",
+    "programs": {
+     "probe_avx2": {
+      "binary_subdirectory": "Release",
+      "bytes": 192000,
+      "cache_sha256": "e1deb977abb87b5f6900d037d0bf0b69a5719f91dfcbb3ade2076b8aa55d830b",
+      "file": "probe_avx2.exe",
+      "observed_cmake": {
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER_ID": "MSVC",
+       "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+       "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+       "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+       "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+       "CMAKE_GENERATOR": "Visual Studio 18 2026",
+       "CMAKE_GENERATOR_PLATFORM": "x64",
+       "CMAKE_GENERATOR_TOOLSET": ""
+      },
+      "sha256": "04cca59d08a925dc348e4adafea40e5acb6153790c044533cc83c98aebca324a"
+     },
+     "probe_sse2": {
+      "binary_subdirectory": "Release",
+      "bytes": 135168,
+      "cache_sha256": "e1deb977abb87b5f6900d037d0bf0b69a5719f91dfcbb3ade2076b8aa55d830b",
+      "file": "probe_sse2.exe",
+      "observed_cmake": {
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER_ID": "MSVC",
+       "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+       "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+       "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+       "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+       "CMAKE_GENERATOR": "Visual Studio 18 2026",
+       "CMAKE_GENERATOR_PLATFORM": "x64",
+       "CMAKE_GENERATOR_TOOLSET": ""
+      },
+      "sha256": "eb90a0deb433e56bc85f67cda223e943b07df6d2f1f970559b707ef1b9e55af3"
+     }
+    },
+    "sources": {
+     "CMakeLists.txt": "fc73d1bba0a86802edbc754804c869a60a15bb553b4bf8009aa1952336223291",
+     "probe.cpp": "d2ac34fe123bb044032a061d065c2b467281c777dbae9bfadd033d8bf1a1d76d"
+    },
+    "start": "6de2dd7c53945d75cad7251ade9a119eb87aea36bd8c343213d33f8db282c357"
+   }
+  },
+  "V3": {
+   "probes": {
+    "changed": [],
+    "end": "9c88611db7418d29f4eadf99c78fc344086ef51f72a76afa7d4c06f2f4802c7b",
+    "input": "287c80754398456c17230db722768a46267e95b405ae10c99b32d13ea0ee9e2d",
+    "n": 3432,
+    "new": {
+     "avx2.csv": "7ba416f19a05a60b2536139ad54ad9c5a4853c71f7537a9b96c75d5943ae828f",
+     "avx2.f64": "6a071c939e5fee2a941eef05bbded7db047075c4a7d56416d10b6a2b9941ed6b",
+     "sse2.csv": "7ba416f19a05a60b2536139ad54ad9c5a4853c71f7537a9b96c75d5943ae828f",
+     "sse2.f64": "6a071c939e5fee2a941eef05bbded7db047075c4a7d56416d10b6a2b9941ed6b"
+    },
+    "old": {
+     "avx2.csv": "7ba416f19a05a60b2536139ad54ad9c5a4853c71f7537a9b96c75d5943ae828f",
+     "avx2.f64": "6a071c939e5fee2a941eef05bbded7db047075c4a7d56416d10b6a2b9941ed6b",
+     "sse2.csv": "7ba416f19a05a60b2536139ad54ad9c5a4853c71f7537a9b96c75d5943ae828f",
+     "sse2.f64": "6a071c939e5fee2a941eef05bbded7db047075c4a7d56416d10b6a2b9941ed6b"
+    },
+    "parent": "D3",
+    "programs": {
+     "probe_avx2": {
+      "binary_subdirectory": "Release",
+      "bytes": 201216,
+      "cache_sha256": "303f8bc7214a6e630dfe6f62b2622cb0eda42e92899f49b7b3f15759249a1d18",
+      "file": "probe_avx2.exe",
+      "observed_cmake": {
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER_ID": "MSVC",
+       "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+       "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+       "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+       "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+       "CMAKE_GENERATOR": "Visual Studio 18 2026",
+       "CMAKE_GENERATOR_PLATFORM": "x64",
+       "CMAKE_GENERATOR_TOOLSET": ""
+      },
+      "sha256": "4fb7849f5390a745dc0e406e5308184f79416a0bef484dcb0d2fdf7fd096bcd9"
+     },
+     "probe_sse2": {
+      "binary_subdirectory": "Release",
+      "bytes": 146432,
+      "cache_sha256": "303f8bc7214a6e630dfe6f62b2622cb0eda42e92899f49b7b3f15759249a1d18",
+      "file": "probe_sse2.exe",
+      "observed_cmake": {
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER_ID": "MSVC",
+       "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+       "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+       "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+       "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+       "CMAKE_GENERATOR": "Visual Studio 18 2026",
+       "CMAKE_GENERATOR_PLATFORM": "x64",
+       "CMAKE_GENERATOR_TOOLSET": ""
+      },
+      "sha256": "1ef3c326b4c41bf51278016322dddf0c1edf074d6efc01d4d9cffd0e998e72e6"
+     }
+    },
+    "sources": {
+     "CMakeLists.txt": "fc73d1bba0a86802edbc754804c869a60a15bb553b4bf8009aa1952336223291",
+     "probe.cpp": "17624c2afb6c481550c0d37fb1ddfa45e477b432e8cc109a703d9b59bbf0e94d"
+    },
+    "start": "9eb4bbb2b87e175327380adfbc4186532b620b8457ade707dde391a74cd60d11"
+   },
+   "repeat": {
+    "changed": [],
+    "end": "292bb6ba113094aef3c23c972ace9729a67995a88a147e1f39c5a655cc930211",
+    "input": "db46699a1192cdb620304ad383dc96172bfe0de23ae820c267bbc30194cd3884",
+    "n": 1188,
+    "new": {
+     "avx2.csv": "794774a9ac00d0df12d000122efcc4c897b801d3b2deec0a87d6374d4f8b4874",
+     "avx2.f64": "68253f3e762a53ee297a27be16fc1ad05e58a5451fff4d75affd516d2592251b",
+     "sse2.csv": "794774a9ac00d0df12d000122efcc4c897b801d3b2deec0a87d6374d4f8b4874",
+     "sse2.f64": "68253f3e762a53ee297a27be16fc1ad05e58a5451fff4d75affd516d2592251b"
+    },
+    "old": {
+     "avx2.csv": "794774a9ac00d0df12d000122efcc4c897b801d3b2deec0a87d6374d4f8b4874",
+     "avx2.f64": "68253f3e762a53ee297a27be16fc1ad05e58a5451fff4d75affd516d2592251b",
+     "sse2.csv": "794774a9ac00d0df12d000122efcc4c897b801d3b2deec0a87d6374d4f8b4874",
+     "sse2.f64": "68253f3e762a53ee297a27be16fc1ad05e58a5451fff4d75affd516d2592251b"
+    },
+    "parent": "D3",
+    "programs": {
+     "probe_avx2": {
+      "binary_subdirectory": "Release",
+      "bytes": 192000,
+      "cache_sha256": "f87941b30a81bcd651f6708323ace68f54cef615ec47d4bb7721a277737f32c5",
+      "file": "probe_avx2.exe",
+      "observed_cmake": {
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER_ID": "MSVC",
+       "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+       "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+       "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+       "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+       "CMAKE_GENERATOR": "Visual Studio 18 2026",
+       "CMAKE_GENERATOR_PLATFORM": "x64",
+       "CMAKE_GENERATOR_TOOLSET": ""
+      },
+      "sha256": "2bc713e8d4047ea60dfbed4ab512517e9b532d4c8aa557f98bdbde027a3eae7d"
+     },
+     "probe_sse2": {
+      "binary_subdirectory": "Release",
+      "bytes": 134656,
+      "cache_sha256": "f87941b30a81bcd651f6708323ace68f54cef615ec47d4bb7721a277737f32c5",
+      "file": "probe_sse2.exe",
+      "observed_cmake": {
+       "CMAKE_BUILD_TYPE": "Release",
+       "CMAKE_CXX_COMPILER_ID": "MSVC",
+       "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+       "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+       "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+       "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+       "CMAKE_GENERATOR": "Visual Studio 18 2026",
+       "CMAKE_GENERATOR_PLATFORM": "x64",
+       "CMAKE_GENERATOR_TOOLSET": ""
+      },
+      "sha256": "aa300e1f034d003c811c344aa084dc5ba06294275de2458844bc7912fbf444f2"
+     }
+    },
+    "sources": {
+     "CMakeLists.txt": "fc73d1bba0a86802edbc754804c869a60a15bb553b4bf8009aa1952336223291",
+     "probe.cpp": "d2ac34fe123bb044032a061d065c2b467281c777dbae9bfadd033d8bf1a1d76d"
+    },
+    "start": "ebd20f519725b49a8d95b9b7ec78d23115b14852d2caca031948f3a569cca8d2"
+   }
+  }
+ },
+ "id": "R38k",
+ "protocol": "90e0e385e536d5741422e6cba2f28e68614beb8978db295a853c970797a8b736",
+ "script": "e8d08b5c8780a0841f8b13db8e1f1710d6986b52bffe2c8a679fc02d21d445e1"
+}
