@@ -18,6 +18,24 @@ class Timing(unittest.TestCase):
             for v in range(u + 1, 6):
                 self.assertEqual(sum(row.index(u) < row.index(v) for row in r.SLOTS), 3)
 
+    def test_strict_boundaries(self):
+        base = np.full((6, 100, 3), 100, dtype=np.int64)
+        other = base + 5
+        other[:, 98, :] = 110
+        other[:, 99, :] = 250
+        before = r.ranks(base)[0]
+        at = r.thresholds(before, r.ranks(other)[0])
+        self.assertFalse(any(at["decision"].values()))
+        self.assertFalse(any(at["rounds"].values()))
+        over = r.thresholds(before, r.ranks(other + 1)[0])
+        self.assertTrue(all(over["decision"].values()))
+        self.assertEqual(over["rounds"]["worse_median"], 6)
+        self.assertEqual(over["rounds"]["worse_p99"], 6)
+        below = base - 6
+        below[3:] += 2
+        self.assertFalse(r.thresholds(before, r.ranks(below)[0])["rounds"]["below_minus_five"])
+        self.assertTrue(r.thresholds(before, r.ranks(below - 1)[0])["rounds"]["below_minus_five"])
+
     def test_alignment(self):
         spec = {
             "case": "entry0",

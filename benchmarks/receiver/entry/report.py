@@ -4,8 +4,10 @@ import argparse
 import hashlib
 import json
 import random
+from fractions import Fraction
 from itertools import pairwise, permutations
 from pathlib import Path
+from statistics import median
 
 import numpy as np
 import prepare as plan
@@ -83,8 +85,44 @@ def windows(spec, counts):
     return {k: m for k, m in parts.items() if m.any()}
 
 
-def compare(ref, candidate, steps, ms, order):
+def ranks(samples):
+    """Twice the median and the inverted-CDF p99 in raw integer units."""
+
+    def pick(items):
+        count = len(items)
+        lo, hi, end = (count - 1) // 2, count // 2, (99 * count - 1) // 100
+        values = np.partition(items, [lo, hi, end])
+        return int(values[lo]) + int(values[hi]), int(values[end])
+
+    return [
+        (pick(series.ravel()), [pick(row) for row in series]) for series in (samples[:, :, 0], samples[:, :, 1])
+    ]
+
+
+def thresholds(a, b):
+    """Use the strict registered inequalities, independent of display rounding."""
+    (am, ap), before = a
+    (bm, bp), after = b
+    pairs = list(zip(before, after, strict=True))
+    ratio = median(Fraction(v[0], u[0]) for u, v in pairs)
+    return {
+        "decision": {"median": 20 * bm > 21 * am, "p99": 10 * bp > 11 * ap},
+        "rounds": {
+            "improved": sum(20 * v[0] < 19 * u[0] for u, v in pairs),
+            "worse_median": sum(20 * v[0] > 21 * u[0] for u, v in pairs),
+            "worse_p99": sum(10 * v[1] > 11 * u[1] for u, v in pairs),
+            "below_minus_five": ratio < Fraction(19, 20),
+        },
+    }
+
+
+def compare(ref, candidate, steps, ms, order, raw):
     test = old_report.compare(steps[ref], steps[candidate])
+    for j, unit in enumerate(("us", "cycles")):
+        exact = thresholds(raw[ref][j], raw[candidate][j])
+        test[unit].update(exact["rounds"])
+        if j == 0:
+            test["flags"].update(exact["decision"])
     a, b = ms[ref], ms[candidate]
     before = [o.index(candidate) < o.index(ref) for o in order]
     added = (~a & b).sum(axis=1)
@@ -102,8 +140,10 @@ def analyze(spec, data, order, counts, hz):
         subset = {v: x[:, m] for v, x in data.items()}
         values = {v: old_report.summarize(x, spec, hz) for v, x in subset.items()}
         misses = {v: x[:, :, 0] * spec["hz"] > hz * spec["n"] for v, x in subset.items()}
+        raw = {v: ranks(x) for v, x in subset.items()}
         pairs = {
-            ref + "-" + candidate: compare(ref, candidate, values, misses, order) for ref, candidate in PAIRS
+            ref + "-" + candidate: compare(ref, candidate, values, misses, order, raw)
+            for ref, candidate in PAIRS
         }
         result[k] = {"sections": values, "pairs": pairs}
     return result
@@ -153,7 +193,7 @@ def summarize(profile):
         for width in ("1", "2"):
             rows = [row for k, row in collection.items() if k.split("-")[1] == width and k.endswith("-" + case)]
             require(len(rows) == 8, "Wrong number of conditions")
-            passed = sum(all(r[u]["paired"][1] < -5 for u in ("cycles", "us")) for r in rows)
+            passed = sum(all(r[u]["below_minus_five"] for u in ("cycles", "us")) for r in rows)
             primary[case + "-" + width] = {"passed": passed, **combined(rows)}
     result = {
         "primary": primary,
