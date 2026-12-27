@@ -46,7 +46,7 @@ def check(root):
                 with native.Engine(path, rate, dsp) as engine:
                     for key in (21, 27, 34, 45, 60, 75, 81, 97, 108):
 
-                        def play(chunk):
+                        def play(chunk, rate=rate, key=key):
                             engine.reset()
                             return render.schedule(engine, rate, strikes(rate, key), chunk=chunk)
 
