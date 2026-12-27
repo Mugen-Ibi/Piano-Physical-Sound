@@ -1,0 +1,1536 @@
+{
+  "inputs": {
+    "engine/acoustics/board.inc": "74c1263e78e14e212c9e2d8c2398e3550a76a7f2d860aae03735a48e0e0be0dc",
+    "engine/acoustics/field.h": "ba056d2c5dbef012cae985d2112c1bf191bd8fc0a85cff52d1b2dcaa52b22d95",
+    "engine/acoustics/pickup.h": "7127f00f73f609314c790da817d6a969999f8de53d993a3f63d55b868f5adeda",
+    "engine/acoustics/plate.cpp": "a6049035a9b03d148b5bdf20fcedd0ec4f1b3a6b2ca5b9a0e0a1acca11cd0020",
+    "engine/acoustics/plate.h": "3a5368dbe68d84f12510cc5c5aaefeae2da032bb306409dbc98266124e529a80",
+    "engine/acoustics/radiation.cpp": "a38c75cf951d1798fc884a9e9d9c047b2a35c16353954c0da8ec58feaaf59de3",
+    "engine/acoustics/radiation.h": "8da4147d390630d48f1a4f1e2fc7d8787e24586eecc216be3841fbb7a6cb87dd",
+    "engine/acoustics/room.h": "5d2b730d7c134971faf3cb23c417155646898021a809d2c44252e01dafc1b245",
+    "engine/api/atelier.cpp": "02b555be5fa59b1ad731b3e264c59f1d9fef675e25239531c65b1973cdf00432",
+    "engine/AtelierConfig.cmake.in": "26099913cff265dfcb73f94316740bc58cc59633abb10cdae62f7c783e1927c3",
+    "engine/CMakeLists.txt": "51a0db4e0023c678a0e0761fee6e7965dbfb98b51b3c945425c487d66db1af6c",
+    "engine/dsp/filters.h": "afce1e44579e2e6bb448adcca911f63547b5b7d1793c55267f39808f608e11b8",
+    "engine/dsp/modal.h": "0fafa4bc12377850e385d9a24ec123822c46792bf4b4c0039bcf25f9a2d9acf2",
+    "engine/dsp/voice_lanes.h": "4bbf916b551ce2b0f82abc1abdf53d3fb27a8ae0f98f9cc2671c7492bc9e1dfa",
+    "engine/include/atelier/atelier.h": "4fe1f9f5cb2e03b52d9736bd3f075c08dc23c0a63f56a2317d2db16c2086a805",
+    "engine/include/atelier/piano.h": "28da28a236e34afdf7d0daf4eae31de6c7693959ad6c80522557029a04c343ae",
+    "engine/numerics/contact.h": "e1ed46848b1adb4c07621f7b0c108b2bc74d60b73bc93c8963b0b5a0312a4949",
+    "engine/numerics/curves.h": "84ca2c622c516b8ac939e5665532d2d93d83b88bd485ac31f295c52f3793d02e",
+    "engine/parameters/controls.h": "a2c0551df4bbe99afdbe0100bf85663965f958680cb2f9b8ec178fe25eb1fc60",
+    "engine/parameters/coupling.h": "4f1a992734d42e1d6f9242bcaae217b74d9d5081f70c700d04ab00022a90d750",
+    "engine/parameters/felt.h": "152a880f6a15622e502ad2933671d5035eeb59d98330a26b71c2ad5312b0d864",
+    "engine/parameters/keyboard.h": "dad08be7870024de9c402a3e3a875dc686e044893ad18b975f8b2e14d8f199f2",
+    "engine/parameters/projection.h": "fa80e8f629922fe3a5d3a76228a27f1ab34d3ac44cd5774ed440217d720e5755",
+    "engine/parameters/regulation.h": "b04040579bf923d627064d075a638d426661550e0cca5e1937ecdec52d88dbda",
+    "engine/parameters/touch.h": "9ba10ed07621715746953d8e224f00005a56054a12f6fee11b75aaf24f9ca8be",
+    "engine/physics/action.h": "7aec816ee7fdcff1853e9d3ab72411653b49789196b3733f60414fb952782ba7",
+    "engine/physics/axial.h": "ee33a68d7f500abfbceac3cb7076636de29a554cbd049eb3bfbd6a3f5b48bfef",
+    "engine/physics/bridge.h": "85107c90501169ba70eac0e1b7ccd37a3c20ab0e051dd2c5c944ac8ce6c67e4b",
+    "engine/physics/modes.h": "a0b2598d87673a6e780496d09e0e2cffda8ab7191fed59c7b71d0f4730863bf3",
+    "engine/physics/passive.cpp": "3eae7852c66d574bc0cf2b1f29fa5cb62fbd09b547dcebbc232cd935ab21bf84",
+    "engine/physics/passive.h": "3c234c2aebc2ab76dea3fc69f35bfd3fef061bb434e349f15eecb9db814b7d5f",
+    "engine/physics/pedal.h": "4779a6989acd16d250b2d927e2c2bf4f06a43de0027db4a39f209f111696e5f8",
+    "engine/physics/receivers.h": "2461576ff40753bea29d77ab95aaa41a77e62e4994011d32fb6a8e92ef946df9",
+    "engine/physics/returns.h": "2a22b6dba1255a73b60c61bc54fa20bca4ef2d1b2e1c7f2510a9599bdc280e4f",
+    "engine/physics/strings.cpp": "23021529c951f463fa026ac76de577edcaee89a10293f92e7c93aaf686f21c35",
+    "engine/physics/strings.h": "60389dede8c3e6ea389705bfef960e9c534c976235517d0e16ca0929da59d0df",
+    "engine/physics/termination.h": "92f4b97eefba721e8af1be88648898cb0ef2dacdfee838c78c6f7de783715666",
+    "engine/piano.cpp": "230388d945afa72eb1d170d0495541d233135be22bfcf169555c2fc2c2c58153",
+    "engine/platform/cpu.cpp": "b2b13a0fc0f9e884c0bfe8ddc92628b2116b7a4b7abfdd7eb5ceedaee9452075",
+    "engine/platform/cpu.h": "71e2dc1be2c779e2699a536e404a0611a632bbc11e94c16a3091c8efc2d70dd2",
+    "engine/platform/simd.h": "c748ab13f3468fde56d47f24f24a946de10fc4ca29ae4a7624e622b2ad68eb7a",
+    "engine/version.cmake": "ac6eece7f0ef3270e0c448b3684520464dcb0b2779537b51c8f3507116946a74",
+    "tests/dynamics.cpp": "e89606e469ffc0a68218ace8a59540764574bd59c45d563c9b4c53a1bf084360"
+  },
+  "csv": {
+    "first/keys.csv": "48324ff75ab9b9b781a108403ec74339209d3be9dae50226d7368ffa59bf35fc",
+    "first/spans.csv": "fcd4a863016be478f7350f0f27ff6139eeaf5378c0c9ff29ace18ffa1af3c0e3",
+    "first/extra.csv": "9bcc717b4d8199a34945e020df90517a6c87078b970eb363cc64786fa85fdc6c",
+    "scaled/group.csv": "b0a4fa01cccd3bcbf2c5ef792df5ce6043708ea7948c339d5173b9a64d2be43f",
+    "scaled/spans.csv": "11a90601aed8fd090b0435985a7a06e4fcc372926c9fa0eef897cbf3e339f46e"
+  },
+  "first": {
+    "keys": [
+      {
+        "mode": 0,
+        "cc": 127,
+        "bri": 100,
+        "width": 60,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.3159544000000025,
+        "key_v": [
+          84,
+          42
+        ],
+        "min_attack": 0.27271586999999897,
+        "min_logK_logspeed": -0.3789930446182668,
+        "min_launch_step_db": 0.2497975992470189
+      },
+      {
+        "mode": 0,
+        "cc": 127,
+        "bri": 100,
+        "width": 100,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.2608300200000002,
+        "key_v": [
+          90,
+          23
+        ],
+        "min_attack": 0.3036410600000039,
+        "min_logK_logspeed": -0.37878707802881934,
+        "min_launch_step_db": 0.32991034196887703
+      },
+      {
+        "mode": 0,
+        "cc": 127,
+        "bri": 100,
+        "width": 140,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.08624865999999543,
+        "key_v": [
+          90,
+          2
+        ],
+        "min_attack": 0.06796602000000007,
+        "min_logK_logspeed": -0.37875711999609996,
+        "min_launch_step_db": 0.07378825731726242
+      },
+      {
+        "mode": 1,
+        "cc": 127,
+        "bri": 100,
+        "width": 60,
+        "n": 205,
+        "negative": 12,
+        "min_step": -0.046661810000003356,
+        "key_v": [
+          88,
+          16
+        ],
+        "min_attack": 0.09139989999999898,
+        "min_logK_logspeed": -1.0924654985686495,
+        "min_launch_step_db": 0.1501288874085502
+      },
+      {
+        "mode": 1,
+        "cc": 127,
+        "bri": 100,
+        "width": 100,
+        "n": 205,
+        "negative": 18,
+        "min_step": -0.03554036999999255,
+        "key_v": [
+          88,
+          24
+        ],
+        "min_attack": 0.06766935000000274,
+        "min_logK_logspeed": -1.0964321886290258,
+        "min_launch_step_db": 0.11604620307172096
+      },
+      {
+        "mode": 1,
+        "cc": 127,
+        "bri": 100,
+        "width": 140,
+        "n": 205,
+        "negative": 16,
+        "min_step": -0.03756568000000016,
+        "key_v": [
+          88,
+          33
+        ],
+        "min_attack": 0.06403438999999622,
+        "min_logK_logspeed": -1.104544287736435,
+        "min_launch_step_db": 0.06673743026936108
+      },
+      {
+        "mode": 2,
+        "cc": 127,
+        "bri": 100,
+        "width": 60,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.14943762999999421,
+        "key_v": [
+          90,
+          17
+        ],
+        "min_attack": 0.1451374900000033,
+        "min_logK_logspeed": -0.2429584071342183,
+        "min_launch_step_db": 0.1501288874085502
+      },
+      {
+        "mode": 2,
+        "cc": 127,
+        "bri": 100,
+        "width": 100,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.11554603000000441,
+        "key_v": [
+          90,
+          25
+        ],
+        "min_attack": 0.11219796000000315,
+        "min_logK_logspeed": -0.2436675698508742,
+        "min_launch_step_db": 0.11604620307172096
+      },
+      {
+        "mode": 2,
+        "cc": 127,
+        "bri": 100,
+        "width": 140,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.07525390000000698,
+        "key_v": [
+          90,
+          2
+        ],
+        "min_attack": 0.06258256999999645,
+        "min_logK_logspeed": -0.2437058876035538,
+        "min_launch_step_db": 0.06673743026936108
+      },
+      {
+        "mode": 3,
+        "cc": 127,
+        "bri": 100,
+        "width": 60,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.021166910000005146,
+        "key_v": [
+          88,
+          16
+        ],
+        "min_attack": 0.14638121000000126,
+        "min_logK_logspeed": -0.8216819793422848,
+        "min_launch_step_db": 0.19816781901264924
+      },
+      {
+        "mode": 3,
+        "cc": 127,
+        "bri": 100,
+        "width": 100,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.015984639999999217,
+        "key_v": [
+          88,
+          24
+        ],
+        "min_attack": 0.10832471999999882,
+        "min_logK_logspeed": -0.8267271799665016,
+        "min_launch_step_db": 0.15390420866672233
+      },
+      {
+        "mode": 3,
+        "cc": 127,
+        "bri": 100,
+        "width": 140,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.019062400000009916,
+        "key_v": [
+          88,
+          34
+        ],
+        "min_attack": 0.06174401999999901,
+        "min_logK_logspeed": -0.8300995719012698,
+        "min_launch_step_db": 0.06447574761074731
+      },
+      {
+        "mode": 4,
+        "cc": 127,
+        "bri": 100,
+        "width": 60,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.21088788000000136,
+        "key_v": [
+          90,
+          17
+        ],
+        "min_attack": 0.1941033499999989,
+        "min_logK_logspeed": -0.1941666355424821,
+        "min_launch_step_db": 0.19816781901264924
+      },
+      {
+        "mode": 4,
+        "cc": 127,
+        "bri": 100,
+        "width": 100,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.16397216000000014,
+        "key_v": [
+          90,
+          25
+        ],
+        "min_attack": 0.1507589799999991,
+        "min_logK_logspeed": -0.19417046533162077,
+        "min_launch_step_db": 0.15390420866672233
+      },
+      {
+        "mode": 4,
+        "cc": 127,
+        "bri": 100,
+        "width": 140,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.07222588999999857,
+        "key_v": [
+          90,
+          2
+        ],
+        "min_attack": 0.06030247000000344,
+        "min_logK_logspeed": -0.19416038772126906,
+        "min_launch_step_db": 0.06447574761074731
+      },
+      {
+        "mode": 5,
+        "cc": 127,
+        "bri": 100,
+        "width": 60,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.2730572199999983,
+        "key_v": [
+          84,
+          42
+        ],
+        "min_attack": 0.24918028000000447,
+        "min_logK_logspeed": -0.1941666355424821,
+        "min_launch_step_db": 0.24045392891185904
+      },
+      {
+        "mode": 5,
+        "cc": 127,
+        "bri": 100,
+        "width": 100,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.34027657000000033,
+        "key_v": [
+          90,
+          34
+        ],
+        "min_attack": 0.29851499999999476,
+        "min_logK_logspeed": -0.19417046533162077,
+        "min_launch_step_db": 0.32625960878451343
+      },
+      {
+        "mode": 5,
+        "cc": 127,
+        "bri": 100,
+        "width": 140,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.08105290999999681,
+        "key_v": [
+          90,
+          2
+        ],
+        "min_attack": 0.06628983999999605,
+        "min_logK_logspeed": -0.19416038772126906,
+        "min_launch_step_db": 0.07254487102789983
+      }
+    ],
+    "spans": [
+      {
+        "cc": 0,
+        "lo": 21,
+        "hi": 44,
+        "v1": 1,
+        "v2": 127,
+        "attack": -5.345451879999999,
+        "body": -4.626068044999997
+      },
+      {
+        "cc": 0,
+        "lo": 21,
+        "hi": 44,
+        "v1": 12,
+        "v2": 111,
+        "attack": -2.9156549249999983,
+        "body": -2.2378126900000055
+      },
+      {
+        "cc": 0,
+        "lo": 21,
+        "hi": 44,
+        "v1": 12,
+        "v2": 23,
+        "attack": -2.9156549249999983,
+        "body": -2.237812690000002
+      },
+      {
+        "cc": 0,
+        "lo": 21,
+        "hi": 44,
+        "v1": 12,
+        "v2": 56,
+        "attack": -2.9156549249999983,
+        "body": -2.237812690000002
+      },
+      {
+        "cc": 0,
+        "lo": 21,
+        "hi": 44,
+        "v1": 56,
+        "v2": 111,
+        "attack": 0.0,
+        "body": 0.0
+      },
+      {
+        "cc": 0,
+        "lo": 45,
+        "hi": 75,
+        "v1": 1,
+        "v2": 127,
+        "attack": -4.885849449999995,
+        "body": -4.916913159999993
+      },
+      {
+        "cc": 0,
+        "lo": 45,
+        "hi": 75,
+        "v1": 12,
+        "v2": 111,
+        "attack": -2.78239825,
+        "body": -2.7846404100000086
+      },
+      {
+        "cc": 0,
+        "lo": 45,
+        "hi": 75,
+        "v1": 12,
+        "v2": 23,
+        "attack": -2.78239825,
+        "body": -2.771096330000006
+      },
+      {
+        "cc": 0,
+        "lo": 45,
+        "hi": 75,
+        "v1": 12,
+        "v2": 56,
+        "attack": -2.78239825,
+        "body": -2.7846404100000015
+      },
+      {
+        "cc": 0,
+        "lo": 45,
+        "hi": 75,
+        "v1": 56,
+        "v2": 111,
+        "attack": 0.0,
+        "body": 0.0
+      },
+      {
+        "cc": 0,
+        "lo": 76,
+        "hi": 108,
+        "v1": 1,
+        "v2": 127,
+        "attack": -3.9634537100000102,
+        "body": -4.21470506
+      },
+      {
+        "cc": 0,
+        "lo": 76,
+        "hi": 108,
+        "v1": 12,
+        "v2": 111,
+        "attack": -3.3087257499999936,
+        "body": -3.454943540000002
+      },
+      {
+        "cc": 0,
+        "lo": 76,
+        "hi": 108,
+        "v1": 12,
+        "v2": 23,
+        "attack": -2.1935825699999967,
+        "body": -2.219801710000013
+      },
+      {
+        "cc": 0,
+        "lo": 76,
+        "hi": 108,
+        "v1": 12,
+        "v2": 56,
+        "attack": -3.3087257500000007,
+        "body": -3.454943540000002
+      },
+      {
+        "cc": 0,
+        "lo": 76,
+        "hi": 108,
+        "v1": 56,
+        "v2": 111,
+        "attack": 0.0,
+        "body": 0.0
+      },
+      {
+        "cc": 127,
+        "lo": 21,
+        "hi": 44,
+        "v1": 1,
+        "v2": 127,
+        "attack": -4.34426099500001,
+        "body": -4.550079595
+      },
+      {
+        "cc": 127,
+        "lo": 21,
+        "hi": 44,
+        "v1": 12,
+        "v2": 111,
+        "attack": -2.409523310000008,
+        "body": -1.994474340000009
+      },
+      {
+        "cc": 127,
+        "lo": 21,
+        "hi": 44,
+        "v1": 12,
+        "v2": 23,
+        "attack": -2.451187350000005,
+        "body": -2.041760005000004
+      },
+      {
+        "cc": 127,
+        "lo": 21,
+        "hi": 44,
+        "v1": 12,
+        "v2": 56,
+        "attack": -2.3211848450000083,
+        "body": -1.9251302000000052
+      },
+      {
+        "cc": 127,
+        "lo": 21,
+        "hi": 44,
+        "v1": 56,
+        "v2": 111,
+        "attack": -0.09714151499999701,
+        "body": -0.06859863999999938
+      },
+      {
+        "cc": 127,
+        "lo": 45,
+        "hi": 75,
+        "v1": 1,
+        "v2": 127,
+        "attack": -4.271329780000002,
+        "body": -4.647131220000006
+      },
+      {
+        "cc": 127,
+        "lo": 45,
+        "hi": 75,
+        "v1": 12,
+        "v2": 111,
+        "attack": -2.5983472300000017,
+        "body": -2.7525802299999995
+      },
+      {
+        "cc": 127,
+        "lo": 45,
+        "hi": 75,
+        "v1": 12,
+        "v2": 23,
+        "attack": -2.391847580000004,
+        "body": -2.40698158
+      },
+      {
+        "cc": 127,
+        "lo": 45,
+        "hi": 75,
+        "v1": 12,
+        "v2": 56,
+        "attack": -2.4213814299999967,
+        "body": -2.489097429999994
+      },
+      {
+        "cc": 127,
+        "lo": 45,
+        "hi": 75,
+        "v1": 56,
+        "v2": 111,
+        "attack": -0.10382348999999991,
+        "body": -0.10231711000000132
+      },
+      {
+        "cc": 127,
+        "lo": 76,
+        "hi": 108,
+        "v1": 1,
+        "v2": 127,
+        "attack": -3.1903069699999875,
+        "body": -3.2214124899999916
+      },
+      {
+        "cc": 127,
+        "lo": 76,
+        "hi": 108,
+        "v1": 12,
+        "v2": 111,
+        "attack": -2.7368543400000007,
+        "body": -2.8749601600000005
+      },
+      {
+        "cc": 127,
+        "lo": 76,
+        "hi": 108,
+        "v1": 12,
+        "v2": 23,
+        "attack": -1.38114135,
+        "body": -1.3915465099999977
+      },
+      {
+        "cc": 127,
+        "lo": 76,
+        "hi": 108,
+        "v1": 12,
+        "v2": 56,
+        "attack": -2.476233899999997,
+        "body": -2.514132570000001
+      },
+      {
+        "cc": 127,
+        "lo": 76,
+        "hi": 108,
+        "v1": 56,
+        "v2": 111,
+        "attack": -0.2484742300000029,
+        "body": -0.35116774000000106
+      }
+    ],
+    "extra": [
+      {
+        "mode": 0,
+        "cc": 64,
+        "bri": 100,
+        "width": 100,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.3987004999999968,
+        "key_v": [
+          84,
+          42
+        ],
+        "min_attack": 0.3466087600000023,
+        "min_logK_logspeed": -0.12441487842528208,
+        "min_launch_step_db": 0.3313316592391386
+      },
+      {
+        "mode": 0,
+        "cc": 127,
+        "bri": 50,
+        "width": 60,
+        "n": 65,
+        "negative": 0,
+        "min_step": 0.8091814600000049,
+        "key_v": [
+          72,
+          6
+        ],
+        "min_attack": 0.7931541100000032,
+        "min_logK_logspeed": -0.1806069851362295,
+        "min_launch_step_db": 0.7576083892607686
+      },
+      {
+        "mode": 0,
+        "cc": 127,
+        "bri": 50,
+        "width": 100,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.24740830000000358,
+        "key_v": [
+          90,
+          23
+        ],
+        "min_attack": 0.3030783699999944,
+        "min_logK_logspeed": -0.37941230237802553,
+        "min_launch_step_db": 0.32991034196887703
+      },
+      {
+        "mode": 0,
+        "cc": 127,
+        "bri": 150,
+        "width": 100,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.26835592999999847,
+        "key_v": [
+          90,
+          23
+        ],
+        "min_attack": 0.3111517900000109,
+        "min_logK_logspeed": -0.3787885062100583,
+        "min_launch_step_db": 0.32991034196887703
+      },
+      {
+        "mode": 1,
+        "cc": 64,
+        "bri": 100,
+        "width": 100,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.13403802999999925,
+        "key_v": [
+          90,
+          25
+        ],
+        "min_attack": 0.13653991000000332,
+        "min_logK_logspeed": -0.3068471609519514,
+        "min_launch_step_db": 0.1435187995787848
+      },
+      {
+        "mode": 1,
+        "cc": 127,
+        "bri": 50,
+        "width": 60,
+        "n": 65,
+        "negative": 0,
+        "min_step": 0.5957639499999985,
+        "key_v": [
+          72,
+          6
+        ],
+        "min_attack": 0.5867351200000002,
+        "min_logK_logspeed": -0.24440703423832,
+        "min_launch_step_db": 0.5904359989105382
+      },
+      {
+        "mode": 1,
+        "cc": 127,
+        "bri": 50,
+        "width": 100,
+        "n": 205,
+        "negative": 24,
+        "min_step": -0.04730376000000547,
+        "key_v": [
+          88,
+          24
+        ],
+        "min_attack": 0.06488786999999974,
+        "min_logK_logspeed": -1.1030130502713205,
+        "min_launch_step_db": 0.11604620307172096
+      },
+      {
+        "mode": 1,
+        "cc": 127,
+        "bri": 150,
+        "width": 100,
+        "n": 205,
+        "negative": 8,
+        "min_step": -0.021520349999988753,
+        "key_v": [
+          90,
+          25
+        ],
+        "min_attack": 0.06899027000000046,
+        "min_logK_logspeed": -1.0964291647779498,
+        "min_launch_step_db": 0.11604620307172096
+      },
+      {
+        "mode": 4,
+        "cc": 64,
+        "bri": 100,
+        "width": 100,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.18398310000000606,
+        "key_v": [
+          90,
+          25
+        ],
+        "min_attack": 0.17174487999999855,
+        "min_logK_logspeed": -0.06703682879423739,
+        "min_launch_step_db": 0.16028825592159845
+      },
+      {
+        "mode": 4,
+        "cc": 127,
+        "bri": 50,
+        "width": 60,
+        "n": 65,
+        "negative": 0,
+        "min_step": 0.6448465799999994,
+        "key_v": [
+          72,
+          6
+        ],
+        "min_attack": 0.6348968699999986,
+        "min_logK_logspeed": -0.1836483422222785,
+        "min_launch_step_db": 0.6099217605622671
+      },
+      {
+        "mode": 4,
+        "cc": 127,
+        "bri": 50,
+        "width": 100,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.1581161499999979,
+        "key_v": [
+          90,
+          25
+        ],
+        "min_attack": 0.14889814999999373,
+        "min_logK_logspeed": -0.22330999247836275,
+        "min_launch_step_db": 0.15390420866672233
+      },
+      {
+        "mode": 4,
+        "cc": 127,
+        "bri": 150,
+        "width": 100,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.16327669000000355,
+        "key_v": [
+          90,
+          25
+        ],
+        "min_attack": 0.15181391000000133,
+        "min_logK_logspeed": -0.1941703866816448,
+        "min_launch_step_db": 0.15390420866672233
+      }
+    ],
+    "paired": [
+      {
+        "mode": 0,
+        "n": 46,
+        "lo": 0.2608300200000002,
+        "med": 0.30055109999999985,
+        "hi": 0.3987831900000032,
+        "below_floor": 0
+      },
+      {
+        "mode": 1,
+        "n": 46,
+        "lo": -0.046661810000003356,
+        "med": -0.01738799999999685,
+        "hi": -0.0002723000000059983,
+        "below_floor": 46
+      },
+      {
+        "mode": 2,
+        "n": 46,
+        "lo": 0.11554603000000441,
+        "med": 0.13620580999999987,
+        "hi": 0.17702040999999724,
+        "below_floor": 0
+      },
+      {
+        "mode": 3,
+        "n": 46,
+        "lo": 0.015984639999999217,
+        "med": 0.03660648999999694,
+        "hi": 0.05693250000000205,
+        "below_floor": 17
+      },
+      {
+        "mode": 4,
+        "n": 46,
+        "lo": 0.16397216000000014,
+        "med": 0.18960678500000228,
+        "hi": 0.24475155999999743,
+        "below_floor": 0
+      },
+      {
+        "mode": 5,
+        "n": 46,
+        "lo": 0.38017193000000304,
+        "med": 0.445154334999998,
+        "hi": 0.5626964899999933,
+        "below_floor": 0
+      }
+    ],
+    "pre": [
+      {
+        "mode": 0,
+        "pairs": 1796256,
+        "launch_inversions": 0,
+        "min_launch_step_db": 0.05140913235,
+        "high_pairs": 152025,
+        "growing_duration": 41485,
+        "min_slope": -0.3986762683
+      },
+      {
+        "mode": 1,
+        "pairs": 1796256,
+        "launch_inversions": 0,
+        "min_launch_step_db": 0.05140913235,
+        "high_pairs": 152025,
+        "growing_duration": 45570,
+        "min_slope": -1.127713637
+      },
+      {
+        "mode": 2,
+        "pairs": 1796256,
+        "launch_inversions": 0,
+        "min_launch_step_db": 0.05140913235,
+        "high_pairs": 152025,
+        "growing_duration": 3788,
+        "min_slope": -0.2443030134
+      },
+      {
+        "mode": 3,
+        "pairs": 1796256,
+        "launch_inversions": 0,
+        "min_launch_step_db": 0.05139847292,
+        "high_pairs": 152025,
+        "growing_duration": 44563,
+        "min_slope": -0.843750931
+      },
+      {
+        "mode": 4,
+        "pairs": 1796256,
+        "launch_inversions": 0,
+        "min_launch_step_db": 0.05139847292,
+        "high_pairs": 152025,
+        "growing_duration": 0,
+        "min_slope": -0.1941843326
+      },
+      {
+        "mode": 5,
+        "pairs": 1796256,
+        "launch_inversions": 0,
+        "min_launch_step_db": 0.05139847292,
+        "high_pairs": 152025,
+        "growing_duration": 0,
+        "min_slope": -0.1941843326
+      }
+    ],
+    "both60": [
+      {
+        "rate": 48000,
+        "soft": 127,
+        "dynamics": 60,
+        "room": 100,
+        "strikes": 11176,
+        "attack_0_20_ms": {
+          "inversions": 0,
+          "min_step": {
+            "db": 0.1554419953,
+            "key": 46,
+            "velocity": 51
+          },
+          "max_step": {
+            "db": 1.613654169,
+            "key": 23,
+            "velocity": 12
+          }
+        },
+        "inversions": 0,
+        "inversions_beyond_0_05_db": 0,
+        "jumps_above_6_db": 0,
+        "min_velocity_step": {
+          "db": 0.1274736485,
+          "key": 23,
+          "velocity": 51
+        },
+        "max_velocity_step": {
+          "db": 1.466921061,
+          "key": 66,
+          "velocity": 2
+        },
+        "max_adjacent_key_jump": {
+          "db": 5.718558853,
+          "key": 29,
+          "velocity": 1
+        },
+        "span_1_127_db": {
+          "min": 37.65886136,
+          "mean": 42.85599686,
+          "max": 50.32166658
+        },
+        "span_16_120_db": {
+          "min": 23.92693336,
+          "mean": 29.43011138,
+          "max": 35.52007957
+        },
+        "span_32_116_db": {
+          "min": 16.42264777,
+          "mean": 21.74437992,
+          "max": 28.99968113
+        },
+        "span_60_100_db": {
+          "min": 7.396741481,
+          "mean": 9.833057023,
+          "max": 13.05238122
+        },
+        "span_76_116_db": {
+          "min": 9.912298527,
+          "mean": 12.93182547,
+          "max": 19.01932893
+        },
+        "pass": true
+      }
+    ],
+    "both100": [
+      {
+        "rate": 48000,
+        "soft": 127,
+        "dynamics": 100,
+        "room": 100,
+        "strikes": 11176,
+        "attack_0_20_ms": {
+          "inversions": 0,
+          "min_step": {
+            "db": 0.1463853205,
+            "key": 45,
+            "velocity": 112
+          },
+          "max_step": {
+            "db": 1.145294413,
+            "key": 24,
+            "velocity": 19
+          }
+        },
+        "inversions": 0,
+        "inversions_beyond_0_05_db": 0,
+        "jumps_above_6_db": 0,
+        "min_velocity_step": {
+          "db": 0.1348268133,
+          "key": 108,
+          "velocity": 24
+        },
+        "max_velocity_step": {
+          "db": 0.8200151536,
+          "key": 66,
+          "velocity": 2
+        },
+        "max_adjacent_key_jump": {
+          "db": 5.718558853,
+          "key": 29,
+          "velocity": 1
+        },
+        "span_1_127_db": {
+          "min": 37.65886136,
+          "mean": 42.85599686,
+          "max": 50.32166658
+        },
+        "span_16_120_db": {
+          "min": 30.46611795,
+          "mean": 34.16762638,
+          "max": 38.55187689
+        },
+        "span_32_116_db": {
+          "min": 20.25966205,
+          "mean": 26.24452975,
+          "max": 34.06624167
+        },
+        "span_60_100_db": {
+          "min": 10.43019294,
+          "mean": 13.83356926,
+          "max": 18.97596421
+        },
+        "span_76_116_db": {
+          "min": 9.690061702,
+          "mean": 12.83450415,
+          "max": 19.27331135
+        },
+        "pass": true
+      }
+    ],
+    "both140": [
+      {
+        "rate": 48000,
+        "soft": 127,
+        "dynamics": 140,
+        "room": 100,
+        "strikes": 11176,
+        "attack_0_20_ms": {
+          "inversions": 0,
+          "min_step": {
+            "db": 0.05757061002,
+            "key": 81,
+            "velocity": 127
+          },
+          "max_step": {
+            "db": 1.185878229,
+            "key": 24,
+            "velocity": 31
+          }
+        },
+        "inversions": 0,
+        "inversions_beyond_0_05_db": 0,
+        "jumps_above_6_db": 0,
+        "min_velocity_step": {
+          "db": 0.047868268,
+          "key": 103,
+          "velocity": 2
+        },
+        "max_velocity_step": {
+          "db": 0.8340935642,
+          "key": 62,
+          "velocity": 31
+        },
+        "max_adjacent_key_jump": {
+          "db": 5.718558853,
+          "key": 29,
+          "velocity": 1
+        },
+        "span_1_127_db": {
+          "min": 37.65886136,
+          "mean": 42.85599686,
+          "max": 50.32166658
+        },
+        "span_16_120_db": {
+          "min": 35.32733365,
+          "mean": 38.75062971,
+          "max": 44.40874841
+        },
+        "span_32_116_db": {
+          "min": 27.12713001,
+          "mean": 32.27581236,
+          "max": 38.24500412
+        },
+        "span_60_100_db": {
+          "min": 13.1563473,
+          "mean": 17.01766248,
+          "max": 23.59084166
+        },
+        "span_76_116_db": {
+          "min": 10.19620581,
+          "mean": 13.17715845,
+          "max": 19.25105128
+        },
+        "pass": true
+      }
+    ]
+  },
+  "scaled": {
+    "group": [
+      {
+        "mode": 0,
+        "cc": 127,
+        "bri": 100,
+        "width": 60,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.3159544000000025,
+        "key_v": [
+          84,
+          42
+        ],
+        "min_attack": 0.27271586999999897,
+        "min_logK_logspeed": -0.3789930446182668,
+        "min_launch_step_db": 0.2497975992470189
+      },
+      {
+        "mode": 0,
+        "cc": 127,
+        "bri": 100,
+        "width": 100,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.2608300200000002,
+        "key_v": [
+          90,
+          23
+        ],
+        "min_attack": 0.3036410600000039,
+        "min_logK_logspeed": -0.37878707802881934,
+        "min_launch_step_db": 0.32991034196887703
+      },
+      {
+        "mode": 0,
+        "cc": 127,
+        "bri": 100,
+        "width": 140,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.08624865999999543,
+        "key_v": [
+          90,
+          2
+        ],
+        "min_attack": 0.06796602000000007,
+        "min_logK_logspeed": -0.37875711999609996,
+        "min_launch_step_db": 0.07378825731726242
+      },
+      {
+        "mode": 6,
+        "cc": 127,
+        "bri": 100,
+        "width": 60,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.2730572199999983,
+        "key_v": [
+          84,
+          42
+        ],
+        "min_attack": 0.24918028000000447,
+        "min_logK_logspeed": -0.1941666355424821,
+        "min_launch_step_db": 0.24045392891185904
+      },
+      {
+        "mode": 6,
+        "cc": 127,
+        "bri": 100,
+        "width": 100,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.3285533299999912,
+        "key_v": [
+          90,
+          26
+        ],
+        "min_attack": 0.2877022899999986,
+        "min_logK_logspeed": -0.19417046533162077,
+        "min_launch_step_db": 0.3126315816423341
+      },
+      {
+        "mode": 6,
+        "cc": 127,
+        "bri": 100,
+        "width": 140,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.07824500999998918,
+        "key_v": [
+          90,
+          2
+        ],
+        "min_attack": 0.06405381000000432,
+        "min_logK_logspeed": -0.19416038772126906,
+        "min_launch_step_db": 0.06959706843275332
+      },
+      {
+        "mode": 7,
+        "cc": 127,
+        "bri": 100,
+        "width": 60,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.24503332000000455,
+        "key_v": [
+          90,
+          16
+        ],
+        "min_attack": 0.27271586999999897,
+        "min_logK_logspeed": -0.45699196922581004,
+        "min_launch_step_db": 0.2497975992470189
+      },
+      {
+        "mode": 7,
+        "cc": 127,
+        "bri": 100,
+        "width": 100,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.18727855000000204,
+        "key_v": [
+          90,
+          23
+        ],
+        "min_attack": 0.2559317400000012,
+        "min_logK_logspeed": -0.45629699559872533,
+        "min_launch_step_db": 0.286835574472073
+      },
+      {
+        "mode": 7,
+        "cc": 127,
+        "bri": 100,
+        "width": 140,
+        "n": 205,
+        "negative": 0,
+        "min_step": 0.08523701000000017,
+        "key_v": [
+          90,
+          2
+        ],
+        "min_attack": 0.06627577000000429,
+        "min_logK_logspeed": -0.456578615757815,
+        "min_launch_step_db": 0.07109004425788382
+      }
+    ],
+    "spans": [
+      {
+        "cc": 0,
+        "lo": 21,
+        "hi": 44,
+        "v1": 1,
+        "v2": 127,
+        "attack": -4.664079699999995,
+        "body": -4.09611692499999
+      },
+      {
+        "cc": 0,
+        "lo": 21,
+        "hi": 44,
+        "v1": 12,
+        "v2": 111,
+        "attack": -2.4926685599999985,
+        "body": -1.9349312550000022
+      },
+      {
+        "cc": 0,
+        "lo": 21,
+        "hi": 44,
+        "v1": 12,
+        "v2": 23,
+        "attack": -2.4926685599999985,
+        "body": -1.9349312550000022
+      },
+      {
+        "cc": 0,
+        "lo": 21,
+        "hi": 44,
+        "v1": 12,
+        "v2": 56,
+        "attack": -2.4926685599999985,
+        "body": -1.9349312550000022
+      },
+      {
+        "cc": 0,
+        "lo": 21,
+        "hi": 44,
+        "v1": 56,
+        "v2": 111,
+        "attack": 0.0,
+        "body": 0.0
+      },
+      {
+        "cc": 0,
+        "lo": 45,
+        "hi": 75,
+        "v1": 1,
+        "v2": 127,
+        "attack": -4.357300209999991,
+        "body": -4.325792710000002
+      },
+      {
+        "cc": 0,
+        "lo": 45,
+        "hi": 75,
+        "v1": 12,
+        "v2": 111,
+        "attack": -2.48890574,
+        "body": -2.4277979100000024
+      },
+      {
+        "cc": 0,
+        "lo": 45,
+        "hi": 75,
+        "v1": 12,
+        "v2": 23,
+        "attack": -2.48890574,
+        "body": -2.4277979100000024
+      },
+      {
+        "cc": 0,
+        "lo": 45,
+        "hi": 75,
+        "v1": 12,
+        "v2": 56,
+        "attack": -2.48890574,
+        "body": -2.4277979100000024
+      },
+      {
+        "cc": 0,
+        "lo": 45,
+        "hi": 75,
+        "v1": 56,
+        "v2": 111,
+        "attack": 0.0,
+        "body": 0.0
+      },
+      {
+        "cc": 0,
+        "lo": 76,
+        "hi": 108,
+        "v1": 1,
+        "v2": 127,
+        "attack": -1.1629917699999979,
+        "body": -1.244304420000006
+      },
+      {
+        "cc": 0,
+        "lo": 76,
+        "hi": 108,
+        "v1": 12,
+        "v2": 111,
+        "attack": -0.919477619999995,
+        "body": -0.9646954699999952
+      },
+      {
+        "cc": 0,
+        "lo": 76,
+        "hi": 108,
+        "v1": 12,
+        "v2": 23,
+        "attack": -0.6622055499999959,
+        "body": -0.6696698800000007
+      },
+      {
+        "cc": 0,
+        "lo": 76,
+        "hi": 108,
+        "v1": 12,
+        "v2": 56,
+        "attack": -0.9194776200000021,
+        "body": -0.9646954700000023
+      },
+      {
+        "cc": 0,
+        "lo": 76,
+        "hi": 108,
+        "v1": 56,
+        "v2": 111,
+        "attack": 0.0,
+        "body": 0.0
+      },
+      {
+        "cc": 127,
+        "lo": 21,
+        "hi": 44,
+        "v1": 1,
+        "v2": 127,
+        "attack": -3.836437270000012,
+        "body": -3.998682795000004
+      },
+      {
+        "cc": 127,
+        "lo": 21,
+        "hi": 44,
+        "v1": 12,
+        "v2": 111,
+        "attack": -2.0846735850000044,
+        "body": -1.7048277400000007
+      },
+      {
+        "cc": 127,
+        "lo": 21,
+        "hi": 44,
+        "v1": 12,
+        "v2": 23,
+        "attack": -2.1158630750000036,
+        "body": -1.7471819899999979
+      },
+      {
+        "cc": 127,
+        "lo": 21,
+        "hi": 44,
+        "v1": 12,
+        "v2": 56,
+        "attack": -1.9824164350000046,
+        "body": -1.635475054999997
+      },
+      {
+        "cc": 127,
+        "lo": 21,
+        "hi": 44,
+        "v1": 56,
+        "v2": 111,
+        "attack": -0.09714151499999701,
+        "body": -0.06859863999999938
+      },
+      {
+        "cc": 127,
+        "lo": 45,
+        "hi": 75,
+        "v1": 1,
+        "v2": 127,
+        "attack": -3.846106479999989,
+        "body": -4.176214389999998
+      },
+      {
+        "cc": 127,
+        "lo": 45,
+        "hi": 75,
+        "v1": 12,
+        "v2": 111,
+        "attack": -2.210261860000003,
+        "body": -2.174511029999991
+      },
+      {
+        "cc": 127,
+        "lo": 45,
+        "hi": 75,
+        "v1": 12,
+        "v2": 23,
+        "attack": -2.127926610000003,
+        "body": -2.1023179499999927
+      },
+      {
+        "cc": 127,
+        "lo": 45,
+        "hi": 75,
+        "v1": 12,
+        "v2": 56,
+        "attack": -2.1134766600000034,
+        "body": -2.082384729999994
+      },
+      {
+        "cc": 127,
+        "lo": 45,
+        "hi": 75,
+        "v1": 56,
+        "v2": 111,
+        "attack": -0.10382348999999991,
+        "body": -0.10231711000000132
+      },
+      {
+        "cc": 127,
+        "lo": 76,
+        "hi": 108,
+        "v1": 1,
+        "v2": 127,
+        "attack": -0.8709164399999949,
+        "body": -0.8454947399999924
+      },
+      {
+        "cc": 127,
+        "lo": 76,
+        "hi": 108,
+        "v1": 12,
+        "v2": 111,
+        "attack": -0.8359125200000079,
+        "body": -0.8679441900000029
+      },
+      {
+        "cc": 127,
+        "lo": 76,
+        "hi": 108,
+        "v1": 12,
+        "v2": 23,
+        "attack": -0.050957789999998226,
+        "body": 0.06090736999998825
+      },
+      {
+        "cc": 127,
+        "lo": 76,
+        "hi": 108,
+        "v1": 12,
+        "v2": 56,
+        "attack": -0.5927009500000011,
+        "body": -0.540236830000012
+      },
+      {
+        "cc": 127,
+        "lo": 76,
+        "hi": 108,
+        "v1": 56,
+        "v2": 111,
+        "attack": -0.2484742300000029,
+        "body": -0.35116774000000106
+      }
+    ]
+  }
+}
