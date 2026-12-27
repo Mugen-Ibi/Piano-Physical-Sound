@@ -1,4 +1,5 @@
 """Independent offline R41 audit. No benchmark modules or executions."""
+import argparse
 import json
 import random
 from collections import defaultdict
@@ -26,31 +27,32 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def validate():
-    done = read(REC / "done.json")
-    plan = read(REC / "plan.json")
+def validate(rec, proof_path, archived):
+    done = read(rec / "done.json")
+    plan = read(rec / "plan.json")
     setup = plan["setup"]
-    proof = read(ISO / "proof.json")
-    assert done["output"] == digest(REC / "runs.jsonl") == HASH
-    assert done["plan"] == digest(REC / "plan.json")
-    assert setup["proof"] == digest(ISO / "proof.json")
+    proof = read(proof_path)
+    assert done["output"] == digest(rec / "runs.jsonl") == HASH
+    assert done["plan"] == digest(rec / "plan.json")
+    assert setup["proof"] == digest(proof_path)
     assert setup["timer"] == digest(ROOT / "benchmarks/attack/next/pilot.py")
     assert proof["revision"] == "9508a84c37f7f6d518bffc552e02bc65a8e7d9af"
     assert proof["ended"] <= plan["started"] <= done["ended"]
     assert proof["inputs"] == setup["inputs"] and proof["scripts"] == setup["scripts"]
     for file, h in (proof["scripts"]["current"] | proof["scripts"]["r31"]).items():
         assert digest(ROOT / file) == h, file
-    for model, info in setup["inputs"].items():
-        folder = ISO / model
-        assert digest(folder / "build.json") == info["proof"]
-        assert digest(folder / "patch.diff") == info["patch"]
-        build = read(folder / "build.json")
-        assert build["source"]["commit"] == proof["revision"]
-        assert digest(folder / "first_strings.cpp") == build["instrumented"]
-        for file, h in build["tree"].items():
-            assert digest(folder / "tree/engine" / file) == h, file
-        for kind, h in info["binaries"].items():
-            assert digest(folder / "obj/Release" / build["binaries"][kind]["file"]) == h
+    if not archived:
+        for model, info in setup["inputs"].items():
+            folder = ISO / model
+            assert digest(folder / "build.json") == info["proof"]
+            assert digest(folder / "patch.diff") == info["patch"]
+            build = read(folder / "build.json")
+            assert build["source"]["commit"] == proof["revision"]
+            assert digest(folder / "first_strings.cpp") == build["instrumented"]
+            for file, h in build["tree"].items():
+                assert digest(folder / "tree/engine" / file) == h, file
+            for kind, h in info["binaries"].items():
+                assert digest(folder / "obj/Release" / build["binaries"][kind]["file"]) == h
     assert set(proof["tests"]) == set(ARMS[:-1])
     check = proof["tests"]["first"]
     assert all(x == check for x in proof["tests"].values())
@@ -91,9 +93,11 @@ def decode(row, block):
     return result
 
 
-def collect():
-    jobs, pcm, inputs = validate()
-    rows = list(map(json.loads, (REC / "runs.jsonl").read_bytes().splitlines()))
+def collect(archived=False):
+    rec = ROOT / "measurements/rd07/first-step-capture" if archived else REC
+    proof_path = ROOT / "measurements/rd07/first-step-proof.json" if archived else ISO / "proof.json"
+    jobs, pcm, inputs = validate(rec, proof_path, archived)
+    rows = list(map(json.loads, (rec / "runs.jsonl").read_bytes().splitlines()))
     assert len(rows) == 2 * len(jobs) == 1152
     groups = defaultdict(list)
     for i, job in enumerate(jobs):
@@ -178,7 +182,11 @@ def compare(data):
 def main():
     if not __debug__:
         raise RuntimeError("Assertions required")
-    data = {k: summarize(*k, v) for k, v in collect().items()}
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--archive", action="store_true",
+                     help="Verify checked-in timing data only. Does not inspect local binaries or build trees.")
+    args = cli.parse_args()
+    data = {k: summarize(*k, v) for k, v in collect(args.archive).items()}
     scopes = dict(normal=[0, 1], attack=[0], restrike=[1], shift=[2], total=[0, 1, 2])
     result = {a: {name: screen(data, a, s) for name, s in scopes.items()} for a in ARMS}
     for a in ARMS:
@@ -187,7 +195,10 @@ def main():
                                normal["cycles"] < result["self"]["normal"]["repeat"]["cycles"] and
                                max(total["max_" + m] for m in ("cycles", "transition_cycles", "tail_cycles")) <= 3)
     compare(data)
-    print(json.dumps(dict(sha256=HASH, summary=result, cases=list(data.values())), indent=1))
+    output = dict(sha256=HASH, summary=result, cases=list(data.values()))
+    if args.archive:
+        output["scope"] = "Archived timings only. Build trees and executables not examined."
+    print(json.dumps(output, indent=1))
 
 
 if __name__ == "__main__":
