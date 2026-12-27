@@ -33,8 +33,13 @@ def strikes(rate, key):
     ]
 
 
-def check(root):
-    paths, tags = SUITE.instruments(root / "engines")
+def check(root, suite=SUITE, reference="control"):
+    paths, tags = suite.instruments(root / "engines")
+    order = list(paths)
+    if reference != "control":
+        order.remove("control")
+    if order[0] != reference or "coincident" not in order:
+        raise ValueError("No null probe")
     record = {
         "builds": {name: v["engine"] for name, v in tags.items()},
         "measures": {Path(f).name: p.digest(f) for f in (__file__, native.__file__, render.__file__)},
@@ -42,7 +47,8 @@ def check(root):
     }
     for dsp in ("sse2", "avx2"):
         for rate in (44100, 48000, 96000):
-            for label, path in paths.items():
+            for label in order:
+                path = paths[label]
                 with native.Engine(path, rate, dsp) as engine:
                     for key in (21, 27, 34, 45, 60, 75, 81, 97, 108):
 
@@ -60,9 +66,9 @@ def check(root):
                         token = sha256(samples.astype("<f4").tobytes()).hexdigest()
                         by_key = record["hashes"].setdefault(f"{dsp}/{rate}/{key}", {})
                         by_key[label] = token
-                        if (label == "coincident" or key < 29) and token != by_key["control"]:
+                        if (label == "coincident" or key < 29) and token != by_key[reference]:
                             raise ValueError(("Null failed", dsp, rate, label, key))
-    if tags != SUITE.instruments(root / "engines")[1]:
+    if tags != suite.instruments(root / "engines")[1]:
         raise ValueError("Changed build")
     target = root / "signals.json"
     if not target.exists():
