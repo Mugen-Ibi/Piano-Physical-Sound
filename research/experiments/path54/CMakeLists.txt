@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.21)
+project(Travel54 LANGUAGES CXX)
+enable_testing()
+add_executable(travel check.cpp)
+target_compile_features(travel PRIVATE cxx_std_20)
+add_test(NAME delay54 COMMAND travel)
