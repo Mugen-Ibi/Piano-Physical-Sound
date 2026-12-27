@@ -1,6 +1,26 @@
-# Atelier 再開メモ　2026-12-27 09:46 JST
+# Atelier 再開メモ　2026-12-27 11:33 JST
 
 **再開済み。** 同じブランチ `research/atelier-acoustics-07`。元の音響対照は R32（`28792b5`）、現在の統合研究版は出力一致を確認した R31p（`3433956`）。アーキテクチャ、実機との聴覚的同等性はそれぞれ継続審査中。全作業と独立評価は GPT 6.3 Astra 限定、Fast 設定。外部公開なし。既知の録音は最終判定に再利用しない。
+
+## 11:33 JST 時点
+
+- 取り込み済みのエンジンは引き続き 3433956。R40c、R43b、[R38e～g](rd07/precision-result.md)、[R41 の計時](rd07/first-step.md)と再集計済み。[R41b](rd07/first-step-precision.md) の公開 API で丸め方向の反例あり。carry、both を棄却。現行版で first と refresh を次に分けて検査する。
+- R38h は既知の開発用録音と回帰を検査中。R38i は再打で旧試験の4案全敗と F1/F3 の超過を検出し、別ビルドで再確認中。R44a は `artifacts/rd07/factors44/full1` の16案・970打を再集計した。A10h の計時と `artifacts/architecture/prefix/h1/report` の再集計も完了。両実験の独立確認と報告の保存が残る。いずれも候補を統合しない。
+- 次は R44b の連続的な打撃速度と部分音伝達の分離実験、および [R39u](../benchmarks/attack/relocation/) の専用計時。R39u の原本名 final は未着手。計時処理の直前には他の実験をすべて止める。B2 は .11 で未開封取得を継続。`out/rd07/fill-b2.11.pause` を作り、プロセスが終了してから計時する。以降は .12 で再開。既存の計時、原本、配布物は上書きしない。
+
+## 11:06 JST 時点
+
+- [R39q～s](rd07/sse-result.md) は長時間の追試と独立した再集計まで終了。SSE2 の利点は再現したが AVX2 の位相127の超過警報が残る。9508a84 は隔離 worktree に保存。本体へ統合しない。[R39t](../benchmarks/attack/layout/) で同じ AVX2 オブジェクトのリンク位置を固定する試験体を作成。原因の計時は未実施。
+- [A10e～g](architecture/receiver-causality.md) と [R42](rd07/iso-response.md)、R43a の結果を記録。既知の開発データによる比較。指令変換は診断専用。R40c と R43b の測定は終了し、原本 `artifacts/rd07/dynamic40c/full1` と `artifacts/rd07/onset43b/full1` を集計・照合する。R38e/f/g の精度と引き継ぎは測定・別計算ともに終了。報告と集計の保存が残る。
+- [R41](rd07/first-step-plan.md) の18条件に入る前に出力と接触履歴の同一性を確認。現在 `artifacts/rd07/r41/isolation/record` で専用計時。標準出力は隣の record.log。途中結果は採否に使わない。終了したら同一スクリプトで再集計し、別枠で A10h を計時。計時中の他のビルド、評価、参照取得を禁止。完了済みの計時は再試行せず、既存ファイルを上書きしない。
+- B2 の取得を fill-b2.10 の13/39ブロックで停止。A10h の終了後、別の .11 ログと停止ファイルを使い継続する。[未開封の扱い](rd07/bivib-upright.md)を守る。測定対象には追加しない。履歴中の進行状況と食い違う場合、新しい節と実際のローカル原本を優先する。
+
+## 10:23 JST 時点
+
+- [R39q の結果](rd07/sse-result.md)を固定。Windows、Ubuntu、SDK の試験、回帰用76件と9組、全鍵4,928バッファーの一致を確認。計時初回1,952起動は終了、記録 6bbd73c。連打の位相127で AVX2 の超過589→592、増加3/4対。本体変更はまだ行わない。[R39r](rd07/sse-repeat-plan.md) は short 終了、long を1度だけ追試中。10:21 JST のログで18/32対。終了は artifacts/architecture/capacity/r39r-long/done.json とプロセス終了、原本照合で確認する。以降、重い処理と資料取得を再開できる。
+- 追試の集計は `python -B benchmarks/attack/recheck_linked.py long $cap/r39q-long $cap/r39r-long --out $cap/r39r-long.json`。$cap は artifacts/architecture/capacity 。再計時や上書きはしない。R39s は既存の打鍵後5コールを分解し、16までとそれ以降も別集計。再計時なし。独立した技術審査後に採否判断。
+- 計時終了後に [R38e](rd07/precision-plan.md) と [再打 R38f](rd07/precision-return-plan.md)、[R40c](rd07/velocity-coupling-plan.md)、[R41](rd07/first-step-plan.md) の隔離ビルドと動作検査。R41 の計時は別途専用枠。B2 取得（継続先 .10）を含む他の作業とその計時を同時に実行しない。
+- 作成中の次の実験は [A10e](architecture/prefix-plan.md)、[A10f/g](architecture/receiver-causality-plan.md)、[R42](rd07/iso-response-plan.md)。比較のプログラムと検査条件を用意。ビルドも実測もまだ。R42 は R37d の既知の970打鍵を使い、強弱を合わせたときに残る差を調べる。事前計画のソースを確定し、検査に合格した段階で実行する。録音から求めた指令値を製品へ流用しない。
 
 ## 09:46 JST 時点
 
