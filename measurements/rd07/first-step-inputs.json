@@ -1,0 +1,8011 @@
+{
+ "equal_streams": {
+  "linux-linux-feed": true,
+  "linux-linux-generate": true,
+  "linux-linux-solve": true,
+  "linux-win-feed": true,
+  "linux-win-solve": true,
+  "win-linux-feed": true,
+  "win-linux-solve": true,
+  "win-win-feed": true,
+  "win-win-generate": true,
+  "win-win-solve": true
+ },
+ "history": "f1e97bd38e506220767167f053172a924d898c3440c42c72e060d2e9fcb57ce4",
+ "id": "R41f",
+ "logs": {
+  "linux": {
+   "feed": {
+    "end": "2026-12-27T04:06:08+00:00",
+    "entries": {
+     "linux-avx2": {
+      "command": [
+       "linux/build/edges_avx2",
+       "feed",
+       "linux/generate/linux-avx2.bin",
+       "win/solve/linux-avx2.bin",
+       "linux/feed/linux-avx2.bin"
+      ],
+      "inputs": {
+       "linux/generate/linux-avx2.bin": "bff466f3dc0afcf704cf0964c92e9440d91a82e355ac9f8e69073f58e7b21e77",
+       "win/solve/linux-avx2.bin": "c961e302a55dc35fb728fdfec11c09ac6acef8d0e3ad36fb1c5f54919dc2759d"
+      },
+      "message": "",
+      "output": "e8c606590ca3555a7da5d2761bdbe7f7ef4befe58a2e1257cd5a86d876483939",
+      "seconds": 0.7298611850000043
+     },
+     "linux-sse2": {
+      "command": [
+       "linux/build/edges_sse2",
+       "feed",
+       "linux/generate/linux-sse2.bin",
+       "win/solve/linux-sse2.bin",
+       "linux/feed/linux-sse2.bin"
+      ],
+      "inputs": {
+       "linux/generate/linux-sse2.bin": "bff466f3dc0afcf704cf0964c92e9440d91a82e355ac9f8e69073f58e7b21e77",
+       "win/solve/linux-sse2.bin": "c961e302a55dc35fb728fdfec11c09ac6acef8d0e3ad36fb1c5f54919dc2759d"
+      },
+      "message": "",
+      "output": "e8c606590ca3555a7da5d2761bdbe7f7ef4befe58a2e1257cd5a86d876483939",
+      "seconds": 0.7684903879999752
+     },
+     "win-avx2": {
+      "command": [
+       "linux/build/edges_avx2",
+       "feed",
+       "win/generate/win-avx2.bin",
+       "win/solve/win-avx2.bin",
+       "linux/feed/win-avx2.bin"
+      ],
+      "inputs": {
+       "win/generate/win-avx2.bin": "a19f6a04896c5292964916b1a25a39190fac855924d707bc6712f0b4fcc4df4e",
+       "win/solve/win-avx2.bin": "811f9cadcb18f8f5dbad238172b922d3788f3b491805c19f4602319f27b62fb3"
+      },
+      "message": "",
+      "output": "a5f1240edc8d31c1bb4ea5ffc13373163ec2b39f33154ffcb78d081b7bfadc6f",
+      "seconds": 0.7404326800000263
+     },
+     "win-sse2": {
+      "command": [
+       "linux/build/edges_sse2",
+       "feed",
+       "win/generate/win-sse2.bin",
+       "win/solve/win-sse2.bin",
+       "linux/feed/win-sse2.bin"
+      ],
+      "inputs": {
+       "win/generate/win-sse2.bin": "a19f6a04896c5292964916b1a25a39190fac855924d707bc6712f0b4fcc4df4e",
+       "win/solve/win-sse2.bin": "811f9cadcb18f8f5dbad238172b922d3788f3b491805c19f4602319f27b62fb3"
+      },
+      "message": "",
+      "output": "a5f1240edc8d31c1bb4ea5ffc13373163ec2b39f33154ffcb78d081b7bfadc6f",
+      "seconds": 0.7820563550000088
+     }
+    },
+    "origin": "44354d0756c216b0f761e1740e460a76a22b475349b9554cb2d5ce33a4f8a086",
+    "time": "2026-12-27T04:06:03+00:00"
+   },
+   "generate": {
+    "end": "2026-12-27T04:05:09+00:00",
+    "entries": {
+     "linux-avx2": {
+      "command": [
+       "linux/build/edges_avx2",
+       "generate",
+       "linux/generate/linux-avx2.bin"
+      ],
+      "inputs": {},
+      "message": "",
+      "output": "bff466f3dc0afcf704cf0964c92e9440d91a82e355ac9f8e69073f58e7b21e77",
+      "seconds": 0.27488635200001
+     },
+     "linux-sse2": {
+      "command": [
+       "linux/build/edges_sse2",
+       "generate",
+       "linux/generate/linux-sse2.bin"
+      ],
+      "inputs": {},
+      "message": "",
+      "output": "bff466f3dc0afcf704cf0964c92e9440d91a82e355ac9f8e69073f58e7b21e77",
+      "seconds": 0.24752638699999352
+     }
+    },
+    "origin": "44354d0756c216b0f761e1740e460a76a22b475349b9554cb2d5ce33a4f8a086",
+    "time": "2026-12-27T04:05:08+00:00"
+   },
+   "solve": {
+    "end": "2026-12-27T04:05:37+00:00",
+    "entries": {
+     "linux-avx2": {
+      "command": [
+       "linux/build/edges_avx2",
+       "solve",
+       "linux/generate/linux-avx2.bin",
+       "linux/solve/linux-avx2.bin"
+      ],
+      "inputs": {
+       "linux/generate/linux-avx2.bin": "bff466f3dc0afcf704cf0964c92e9440d91a82e355ac9f8e69073f58e7b21e77"
+      },
+      "message": "compared 0 observed 0",
+      "output": "e4a87233e283efb8eba8b23b07e9a5e673a28d4e36f4748ac539b4eb0a0c9e8c",
+      "seconds": 0.8178689990000407
+     },
+     "linux-sse2": {
+      "command": [
+       "linux/build/edges_sse2",
+       "solve",
+       "linux/generate/linux-sse2.bin",
+       "linux/solve/linux-sse2.bin"
+      ],
+      "inputs": {
+       "linux/generate/linux-sse2.bin": "bff466f3dc0afcf704cf0964c92e9440d91a82e355ac9f8e69073f58e7b21e77"
+      },
+      "message": "compared 0 observed 0",
+      "output": "e4a87233e283efb8eba8b23b07e9a5e673a28d4e36f4748ac539b4eb0a0c9e8c",
+      "seconds": 0.9203114850000134
+     },
+     "win-avx2": {
+      "command": [
+       "linux/build/edges_avx2",
+       "solve",
+       "win/generate/win-avx2.bin",
+       "linux/solve/win-avx2.bin"
+      ],
+      "inputs": {
+       "win/generate/win-avx2.bin": "a19f6a04896c5292964916b1a25a39190fac855924d707bc6712f0b4fcc4df4e"
+      },
+      "message": "compared 0 observed 0",
+      "output": "ef72a4da2f1118837df02d3aaa82ee97cabe8c1cef45be9b7552f3e269c47d8b",
+      "seconds": 0.8296514860000457
+     },
+     "win-sse2": {
+      "command": [
+       "linux/build/edges_sse2",
+       "solve",
+       "win/generate/win-sse2.bin",
+       "linux/solve/win-sse2.bin"
+      ],
+      "inputs": {
+       "win/generate/win-sse2.bin": "a19f6a04896c5292964916b1a25a39190fac855924d707bc6712f0b4fcc4df4e"
+      },
+      "message": "compared 0 observed 0",
+      "output": "ef72a4da2f1118837df02d3aaa82ee97cabe8c1cef45be9b7552f3e269c47d8b",
+      "seconds": 1.6769950849999873
+     }
+    },
+    "origin": "44354d0756c216b0f761e1740e460a76a22b475349b9554cb2d5ce33a4f8a086",
+    "time": "2026-12-27T04:05:30+00:00"
+   }
+  },
+  "win": {
+   "feed": {
+    "end": "2026-12-27T04:05:56+00:00",
+    "entries": {
+     "linux-avx2": {
+      "command": [
+       "win/build/Release/edges_avx2.exe",
+       "feed",
+       "linux/generate/linux-avx2.bin",
+       "linux/solve/linux-avx2.bin",
+       "win/feed/linux-avx2.bin"
+      ],
+      "inputs": {
+       "linux/generate/linux-avx2.bin": "bff466f3dc0afcf704cf0964c92e9440d91a82e355ac9f8e69073f58e7b21e77",
+       "linux/solve/linux-avx2.bin": "e4a87233e283efb8eba8b23b07e9a5e673a28d4e36f4748ac539b4eb0a0c9e8c"
+      },
+      "message": "",
+      "output": "c81b837eafa643f5015596cbf763378ca762bef1053a92dc8f48c42facdb7d95",
+      "seconds": 0.21649230000912212
+     },
+     "linux-sse2": {
+      "command": [
+       "win/build/Release/edges_sse2.exe",
+       "feed",
+       "linux/generate/linux-sse2.bin",
+       "linux/solve/linux-sse2.bin",
+       "win/feed/linux-sse2.bin"
+      ],
+      "inputs": {
+       "linux/generate/linux-sse2.bin": "bff466f3dc0afcf704cf0964c92e9440d91a82e355ac9f8e69073f58e7b21e77",
+       "linux/solve/linux-sse2.bin": "e4a87233e283efb8eba8b23b07e9a5e673a28d4e36f4748ac539b4eb0a0c9e8c"
+      },
+      "message": "",
+      "output": "c81b837eafa643f5015596cbf763378ca762bef1053a92dc8f48c42facdb7d95",
+      "seconds": 0.2187263000087114
+     },
+     "win-avx2": {
+      "command": [
+       "win/build/Release/edges_avx2.exe",
+       "feed",
+       "win/generate/win-avx2.bin",
+       "linux/solve/win-avx2.bin",
+       "win/feed/win-avx2.bin"
+      ],
+      "inputs": {
+       "linux/solve/win-avx2.bin": "ef72a4da2f1118837df02d3aaa82ee97cabe8c1cef45be9b7552f3e269c47d8b",
+       "win/generate/win-avx2.bin": "a19f6a04896c5292964916b1a25a39190fac855924d707bc6712f0b4fcc4df4e"
+      },
+      "message": "",
+      "output": "a8281cfca31d08fc653864880b47fe68c70622d1f4468273217b20d9bdbdd88f",
+      "seconds": 0.20583639999676961
+     },
+     "win-sse2": {
+      "command": [
+       "win/build/Release/edges_sse2.exe",
+       "feed",
+       "win/generate/win-sse2.bin",
+       "linux/solve/win-sse2.bin",
+       "win/feed/win-sse2.bin"
+      ],
+      "inputs": {
+       "linux/solve/win-sse2.bin": "ef72a4da2f1118837df02d3aaa82ee97cabe8c1cef45be9b7552f3e269c47d8b",
+       "win/generate/win-sse2.bin": "a19f6a04896c5292964916b1a25a39190fac855924d707bc6712f0b4fcc4df4e"
+      },
+      "message": "",
+      "output": "a8281cfca31d08fc653864880b47fe68c70622d1f4468273217b20d9bdbdd88f",
+      "seconds": 0.2933721000008518
+     }
+    },
+    "origin": "1a44424b82fc0043b8ae7d4248c79efaf54f91766f8925d6f25d2f9be0b2d834",
+    "time": "2026-12-27T04:05:55+00:00"
+   },
+   "generate": {
+    "end": "2026-12-27T04:04:09+00:00",
+    "entries": {
+     "win-avx2": {
+      "command": [
+       "win/build/Release/edges_avx2.exe",
+       "generate",
+       "win/generate/win-avx2.bin"
+      ],
+      "inputs": {},
+      "message": "",
+      "output": "a19f6a04896c5292964916b1a25a39190fac855924d707bc6712f0b4fcc4df4e",
+      "seconds": 0.3611648000078276
+     },
+     "win-sse2": {
+      "command": [
+       "win/build/Release/edges_sse2.exe",
+       "generate",
+       "win/generate/win-sse2.bin"
+      ],
+      "inputs": {},
+      "message": "",
+      "output": "a19f6a04896c5292964916b1a25a39190fac855924d707bc6712f0b4fcc4df4e",
+      "seconds": 0.38549720001174137
+     }
+    },
+    "origin": "1a44424b82fc0043b8ae7d4248c79efaf54f91766f8925d6f25d2f9be0b2d834",
+    "time": "2026-12-27T04:04:08+00:00"
+   },
+   "solve": {
+    "end": "2026-12-27T04:05:31+00:00",
+    "entries": {
+     "linux-avx2": {
+      "command": [
+       "win/build/Release/edges_avx2.exe",
+       "solve",
+       "linux/generate/linux-avx2.bin",
+       "win/solve/linux-avx2.bin"
+      ],
+      "inputs": {
+       "linux/generate/linux-avx2.bin": "bff466f3dc0afcf704cf0964c92e9440d91a82e355ac9f8e69073f58e7b21e77"
+      },
+      "message": "compared 0 observed 0",
+      "output": "c961e302a55dc35fb728fdfec11c09ac6acef8d0e3ad36fb1c5f54919dc2759d",
+      "seconds": 0.4671412000025157
+     },
+     "linux-sse2": {
+      "command": [
+       "win/build/Release/edges_sse2.exe",
+       "solve",
+       "linux/generate/linux-sse2.bin",
+       "win/solve/linux-sse2.bin"
+      ],
+      "inputs": {
+       "linux/generate/linux-sse2.bin": "bff466f3dc0afcf704cf0964c92e9440d91a82e355ac9f8e69073f58e7b21e77"
+      },
+      "message": "compared 0 observed 0",
+      "output": "c961e302a55dc35fb728fdfec11c09ac6acef8d0e3ad36fb1c5f54919dc2759d",
+      "seconds": 0.49805969999579247
+     },
+     "win-avx2": {
+      "command": [
+       "win/build/Release/edges_avx2.exe",
+       "solve",
+       "win/generate/win-avx2.bin",
+       "win/solve/win-avx2.bin"
+      ],
+      "inputs": {
+       "win/generate/win-avx2.bin": "a19f6a04896c5292964916b1a25a39190fac855924d707bc6712f0b4fcc4df4e"
+      },
+      "message": "compared 0 observed 0",
+      "output": "811f9cadcb18f8f5dbad238172b922d3788f3b491805c19f4602319f27b62fb3",
+      "seconds": 0.47847729999921285
+     },
+     "win-sse2": {
+      "command": [
+       "win/build/Release/edges_sse2.exe",
+       "solve",
+       "win/generate/win-sse2.bin",
+       "win/solve/win-sse2.bin"
+      ],
+      "inputs": {
+       "win/generate/win-sse2.bin": "a19f6a04896c5292964916b1a25a39190fac855924d707bc6712f0b4fcc4df4e"
+      },
+      "message": "compared 0 observed 0",
+      "output": "811f9cadcb18f8f5dbad238172b922d3788f3b491805c19f4602319f27b62fb3",
+      "seconds": 0.4924421000032453
+     }
+    },
+    "origin": "1a44424b82fc0043b8ae7d4248c79efaf54f91766f8925d6f25d2f9be0b2d834",
+    "time": "2026-12-27T04:05:29+00:00"
+   }
+  }
+ },
+ "measurements": {
+  "avx2": {
+   "feed": {
+    "linux-linux": {
+     "argument": 0,
+     "extra": 0,
+     "failed": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": null,
+      "rate": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "total": 0
+     },
+     "iterations": 0,
+     "result": 0
+    },
+    "linux-win": {
+     "argument": 0,
+     "extra": 0,
+     "failed": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": null,
+      "rate": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "total": 0
+     },
+     "iterations": 0,
+     "result": 0
+    },
+    "win-linux": {
+     "argument": 0,
+     "extra": 0,
+     "failed": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": null,
+      "rate": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "total": 0
+     },
+     "iterations": 0,
+     "result": 0
+    },
+    "win-win": {
+     "argument": 0,
+     "extra": 0,
+     "failed": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": null,
+      "rate": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "total": 0
+     },
+     "iterations": 0,
+     "result": 0
+    }
+   },
+   "inputs": {
+    "any": {
+     "branch": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      57,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "first": 10437,
+     "rate": [
+      17,
+      14,
+      17,
+      9
+     ],
+     "total": 57
+    },
+    "compliance": {
+     "branch": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "first": null,
+     "rate": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0
+    },
+    "dt": {
+     "branch": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "first": null,
+     "rate": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0
+    },
+    "free": {
+     "abs": {
+      "max": 4.547473508864641e-13,
+      "n": 57,
+      "p50": 1.4210854715202004e-14,
+      "p95": 4.547473508864641e-13,
+      "p99": 4.547473508864641e-13,
+      "p999": 4.547473508864641e-13
+     },
+     "branch": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      57,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "example": [
+      "34ec7b33",
+      "34ec7b34"
+     ],
+     "first": 10437,
+     "rate": [
+      17,
+      14,
+      17,
+      9
+     ],
+     "total": 57
+    },
+    "hysteresis": {
+     "branch": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "first": null,
+     "rate": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0
+    },
+    "initial": {
+     "abs": {
+      "max": 4.547473508864641e-13,
+      "n": 57,
+      "p50": 1.4210854715202004e-14,
+      "p95": 4.547473508864641e-13,
+      "p99": 4.547473508864641e-13,
+      "p999": 4.547473508864641e-13
+     },
+     "branch": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      57,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "example": [
+      "34ec7b33",
+      "34ec7b34"
+     ],
+     "first": 10437,
+     "rate": [
+      17,
+      14,
+      17,
+      9
+     ],
+     "total": 57
+    },
+    "power": {
+     "branch": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "first": null,
+     "rate": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0
+    },
+    "stiffness": {
+     "branch": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "first": null,
+     "rate": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0
+    }
+   },
+   "matched": {
+    "diagonal": {
+     "absolute_N": {
+      "max": 0.0001220703125,
+      "n": 1000000,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "p999": 0.0
+     },
+     "any": {
+      "branch": [
+       0,
+       0,
+       27,
+       33,
+       25,
+       57,
+       12,
+       14,
+       13,
+       15,
+       13,
+       14,
+       15,
+       13,
+       22,
+       18
+      ],
+      "first": 6819,
+      "rate": [
+       67,
+       79,
+       74,
+       71
+      ],
+      "total": 291
+     },
+     "changed_N": {
+      "max": 0.0001220703125,
+      "n": 242,
+      "p50": 1.9073486328125e-06,
+      "p95": 6.103515625e-05,
+      "p99": 9.704589843750021e-05,
+      "p999": 0.0001220703125
+     },
+     "first": {
+      "index": 6819,
+      "left": {
+       "arguments": [
+        "3e0d842a",
+        "3deb0d5e",
+        "3de9a15b",
+        "3de9a10a",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4325d2af",
+       "input": [
+        "3a779e85",
+        "ba2f29b3",
+        "349c335b",
+        "37be37c6",
+        "45c95451",
+        "3ffda1d9",
+        "3dddffaa"
+       ],
+       "iterations": 4,
+       "returns": [
+        "3ca24b36",
+        "3c60a2ed",
+        "3c5df3a5",
+        "3c5df30d",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "3e0d842a",
+        "3deb0d5e",
+        "3de9a15b",
+        "3de9a109",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4325d2b0",
+       "input": [
+        "3a779e85",
+        "ba2f29b3",
+        "349c335b",
+        "37be37c6",
+        "45c95451",
+        "3ffda1d9",
+        "3dddffaa"
+       ],
+       "iterations": 4,
+       "returns": [
+        "3ca24b36",
+        "3c60a2ed",
+        "3c5df3a6",
+        "3c5df30b",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     },
+     "force_bits": {
+      "branch": [
+       0,
+       0,
+       21,
+       24,
+       24,
+       57,
+       10,
+       12,
+       11,
+       13,
+       10,
+       11,
+       12,
+       7,
+       17,
+       13
+      ],
+      "first": 6819,
+      "rate": [
+       60,
+       70,
+       59,
+       53
+      ],
+      "total": 242
+     },
+     "iterations": {
+      "branch": [
+       0,
+       0,
+       6,
+       13,
+       3,
+       10,
+       3,
+       3,
+       4,
+       5,
+       3,
+       5,
+       5,
+       7,
+       13,
+       10
+      ],
+      "first": 11038,
+      "rate": [
+       19,
+       19,
+       27,
+       25
+      ],
+      "total": 90
+     },
+     "nonzero_abs": 242,
+     "stalls": {
+      "branch": [
+       0,
+       0,
+       4,
+       5,
+       0,
+       0,
+       2,
+       1,
+       2,
+       0,
+       1,
+       0,
+       2,
+       2,
+       2,
+       1
+      ],
+      "first": 34386,
+      "rate": [
+       3,
+       5,
+       10,
+       4
+      ],
+      "total": 22
+     },
+     "worst": {
+      "index": 55723,
+      "left": {
+       "arguments": [
+        "405831c2",
+        "40563c24",
+        "40562dde",
+        "40562dde",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4468ba70",
+       "input": [
+        "3b59f2aa",
+        "3b60d173",
+        "33914623",
+        "37be37c6",
+        "44470813",
+        "3fc648fb",
+        "3de5849e"
+       ],
+       "iterations": 4,
+       "returns": [
+        "40d2e9f4",
+        "40cff5c4",
+        "40cfe04d",
+        "40cfe04d",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "405831c2",
+        "40563c24",
+        "40562dde",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4468ba72",
+       "input": [
+        "3b59f2aa",
+        "3b60d173",
+        "33914623",
+        "37be37c6",
+        "44470813",
+        "3fc648fb",
+        "3de5849e"
+       ],
+       "iterations": 3,
+       "returns": [
+        "40d2e9f4",
+        "40cff5c4",
+        "40cfe04e",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     }
+    },
+    "generator_linux": {
+     "absolute_N": {
+      "max": 1.99999976757681e-05,
+      "n": 1000000,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "p999": 0.0
+     },
+     "any": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       36,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": 10437,
+      "rate": [
+       10,
+       10,
+       10,
+       6
+      ],
+      "total": 36
+     },
+     "changed_N": {
+      "max": 1.99999976757681e-05,
+      "n": 36,
+      "p50": 3.637978807091713e-12,
+      "p95": 1.9999984942842275e-05,
+      "p99": 1.9999993219244062e-05,
+      "p999": 1.9999997230115697e-05
+     },
+     "first": {
+      "index": 10437,
+      "left": {
+       "arguments": [
+        "39e6f050",
+        "39e6f03c",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "37a7c586",
+       "input": [
+        "34ec7b33",
+        "34ec7b33",
+        "33783269",
+        "37be37c6",
+        "467ab809",
+        "4029ce0c",
+        "3d444dfe"
+       ],
+       "iterations": 2,
+       "returns": [
+        "30ab4e5c",
+        "30ab4e35",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "39e6f051",
+        "39e6f03d",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "37a7c588",
+       "input": [
+        "34ec7b34",
+        "34ec7b34",
+        "33783269",
+        "37be37c6",
+        "467ab809",
+        "4029ce0c",
+        "3d444dfe"
+       ],
+       "iterations": 2,
+       "returns": [
+        "30ab4e5e",
+        "30ab4e37",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     },
+     "force_bits": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       36,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": 10437,
+      "rate": [
+       10,
+       10,
+       10,
+       6
+      ],
+      "total": 36
+     },
+     "iterations": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       8,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": 24501,
+      "rate": [
+       3,
+       2,
+       3,
+       0
+      ],
+      "total": 8
+     },
+     "nonzero_abs": 36,
+     "stalls": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": null,
+      "rate": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "total": 0
+     },
+     "worst": {
+      "index": 708837,
+      "left": {
+       "arguments": [
+        "3b8902df",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "00000000",
+       "input": [
+        "368c4cab",
+        "368c4cab",
+        "3334d6f6",
+        "373e37c6",
+        "428f2f08",
+        "40305596",
+        "3d35cc8b"
+       ],
+       "iterations": 1,
+       "returns": [
+        "3495fb21",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "3b8902e0",
+        "3b8902df",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "37a7c5ab",
+       "input": [
+        "368c4cac",
+        "368c4cac",
+        "3334d6f6",
+        "373e37c6",
+        "428f2f08",
+        "40305596",
+        "3d35cc8b"
+       ],
+       "iterations": 2,
+       "returns": [
+        "3495fb24",
+        "3495fb21",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     }
+    },
+    "generator_win": {
+     "absolute_N": {
+      "max": 1.99999976757681e-05,
+      "n": 1000000,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "p999": 0.0
+     },
+     "any": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       36,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": 10437,
+      "rate": [
+       10,
+       10,
+       10,
+       6
+      ],
+      "total": 36
+     },
+     "changed_N": {
+      "max": 1.99999976757681e-05,
+      "n": 36,
+      "p50": 3.637978807091713e-12,
+      "p95": 1.9999984942842275e-05,
+      "p99": 1.9999993219244062e-05,
+      "p999": 1.9999997230115697e-05
+     },
+     "first": {
+      "index": 10437,
+      "left": {
+       "arguments": [
+        "39e6f050",
+        "39e6f03c",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "37a7c586",
+       "input": [
+        "34ec7b33",
+        "34ec7b33",
+        "33783269",
+        "37be37c6",
+        "467ab809",
+        "4029ce0c",
+        "3d444dfe"
+       ],
+       "iterations": 2,
+       "returns": [
+        "30ab4e5c",
+        "30ab4e35",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "39e6f051",
+        "39e6f03d",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "37a7c588",
+       "input": [
+        "34ec7b34",
+        "34ec7b34",
+        "33783269",
+        "37be37c6",
+        "467ab809",
+        "4029ce0c",
+        "3d444dfe"
+       ],
+       "iterations": 2,
+       "returns": [
+        "30ab4e5e",
+        "30ab4e37",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     },
+     "force_bits": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       36,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": 10437,
+      "rate": [
+       10,
+       10,
+       10,
+       6
+      ],
+      "total": 36
+     },
+     "iterations": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       8,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": 24501,
+      "rate": [
+       3,
+       2,
+       3,
+       0
+      ],
+      "total": 8
+     },
+     "nonzero_abs": 36,
+     "stalls": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": null,
+      "rate": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "total": 0
+     },
+     "worst": {
+      "index": 708837,
+      "left": {
+       "arguments": [
+        "3b8902df",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "00000000",
+       "input": [
+        "368c4cab",
+        "368c4cab",
+        "3334d6f6",
+        "373e37c6",
+        "428f2f08",
+        "40305596",
+        "3d35cc8b"
+       ],
+       "iterations": 1,
+       "returns": [
+        "3495fb21",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "3b8902e0",
+        "3b8902df",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "37a7c5ab",
+       "input": [
+        "368c4cac",
+        "368c4cac",
+        "3334d6f6",
+        "373e37c6",
+        "428f2f08",
+        "40305596",
+        "3d35cc8b"
+       ],
+       "iterations": 2,
+       "returns": [
+        "3495fb24",
+        "3495fb21",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     }
+    },
+    "solver_linux": {
+     "absolute_N": {
+      "max": 0.0001220703125,
+      "n": 1000000,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "p999": 0.0
+     },
+     "any": {
+      "branch": [
+       0,
+       0,
+       27,
+       33,
+       25,
+       21,
+       12,
+       14,
+       13,
+       15,
+       13,
+       14,
+       15,
+       13,
+       22,
+       18
+      ],
+      "first": 6819,
+      "rate": [
+       57,
+       69,
+       64,
+       65
+      ],
+      "total": 255
+     },
+     "changed_N": {
+      "max": 0.0001220703125,
+      "n": 206,
+      "p50": 3.814697265625e-06,
+      "p95": 6.103515625e-05,
+      "p99": 0.0001190185546874993,
+      "p999": 0.0001220703125
+     },
+     "first": {
+      "index": 6819,
+      "left": {
+       "arguments": [
+        "3e0d842a",
+        "3deb0d5e",
+        "3de9a15b",
+        "3de9a10a",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4325d2af",
+       "input": [
+        "3a779e85",
+        "ba2f29b3",
+        "349c335b",
+        "37be37c6",
+        "45c95451",
+        "3ffda1d9",
+        "3dddffaa"
+       ],
+       "iterations": 4,
+       "returns": [
+        "3ca24b36",
+        "3c60a2ed",
+        "3c5df3a5",
+        "3c5df30d",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "3e0d842a",
+        "3deb0d5e",
+        "3de9a15b",
+        "3de9a109",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4325d2b0",
+       "input": [
+        "3a779e85",
+        "ba2f29b3",
+        "349c335b",
+        "37be37c6",
+        "45c95451",
+        "3ffda1d9",
+        "3dddffaa"
+       ],
+       "iterations": 4,
+       "returns": [
+        "3ca24b36",
+        "3c60a2ed",
+        "3c5df3a6",
+        "3c5df30b",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     },
+     "force_bits": {
+      "branch": [
+       0,
+       0,
+       21,
+       24,
+       24,
+       21,
+       10,
+       12,
+       11,
+       13,
+       10,
+       11,
+       12,
+       7,
+       17,
+       13
+      ],
+      "first": 6819,
+      "rate": [
+       50,
+       60,
+       49,
+       47
+      ],
+      "total": 206
+     },
+     "iterations": {
+      "branch": [
+       0,
+       0,
+       6,
+       13,
+       3,
+       2,
+       3,
+       3,
+       4,
+       5,
+       3,
+       5,
+       5,
+       7,
+       13,
+       10
+      ],
+      "first": 11038,
+      "rate": [
+       16,
+       17,
+       24,
+       25
+      ],
+      "total": 82
+     },
+     "nonzero_abs": 206,
+     "stalls": {
+      "branch": [
+       0,
+       0,
+       4,
+       5,
+       0,
+       0,
+       2,
+       1,
+       2,
+       0,
+       1,
+       0,
+       2,
+       2,
+       2,
+       1
+      ],
+      "first": 34386,
+      "rate": [
+       3,
+       5,
+       10,
+       4
+      ],
+      "total": 22
+     },
+     "worst": {
+      "index": 55723,
+      "left": {
+       "arguments": [
+        "405831c2",
+        "40563c24",
+        "40562dde",
+        "40562dde",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4468ba70",
+       "input": [
+        "3b59f2aa",
+        "3b60d173",
+        "33914623",
+        "37be37c6",
+        "44470813",
+        "3fc648fb",
+        "3de5849e"
+       ],
+       "iterations": 4,
+       "returns": [
+        "40d2e9f4",
+        "40cff5c4",
+        "40cfe04d",
+        "40cfe04d",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "405831c2",
+        "40563c24",
+        "40562dde",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4468ba72",
+       "input": [
+        "3b59f2aa",
+        "3b60d173",
+        "33914623",
+        "37be37c6",
+        "44470813",
+        "3fc648fb",
+        "3de5849e"
+       ],
+       "iterations": 3,
+       "returns": [
+        "40d2e9f4",
+        "40cff5c4",
+        "40cfe04e",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     }
+    },
+    "solver_win": {
+     "absolute_N": {
+      "max": 0.0001220703125,
+      "n": 1000000,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "p999": 0.0
+     },
+     "any": {
+      "branch": [
+       0,
+       0,
+       27,
+       33,
+       25,
+       21,
+       12,
+       14,
+       13,
+       15,
+       13,
+       14,
+       15,
+       13,
+       22,
+       18
+      ],
+      "first": 6819,
+      "rate": [
+       57,
+       69,
+       64,
+       65
+      ],
+      "total": 255
+     },
+     "changed_N": {
+      "max": 0.0001220703125,
+      "n": 206,
+      "p50": 3.814697265625e-06,
+      "p95": 6.103515625e-05,
+      "p99": 0.0001190185546874993,
+      "p999": 0.0001220703125
+     },
+     "first": {
+      "index": 6819,
+      "left": {
+       "arguments": [
+        "3e0d842a",
+        "3deb0d5e",
+        "3de9a15b",
+        "3de9a10a",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4325d2af",
+       "input": [
+        "3a779e85",
+        "ba2f29b3",
+        "349c335b",
+        "37be37c6",
+        "45c95451",
+        "3ffda1d9",
+        "3dddffaa"
+       ],
+       "iterations": 4,
+       "returns": [
+        "3ca24b36",
+        "3c60a2ed",
+        "3c5df3a5",
+        "3c5df30d",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "3e0d842a",
+        "3deb0d5e",
+        "3de9a15b",
+        "3de9a109",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4325d2b0",
+       "input": [
+        "3a779e85",
+        "ba2f29b3",
+        "349c335b",
+        "37be37c6",
+        "45c95451",
+        "3ffda1d9",
+        "3dddffaa"
+       ],
+       "iterations": 4,
+       "returns": [
+        "3ca24b36",
+        "3c60a2ed",
+        "3c5df3a6",
+        "3c5df30b",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     },
+     "force_bits": {
+      "branch": [
+       0,
+       0,
+       21,
+       24,
+       24,
+       21,
+       10,
+       12,
+       11,
+       13,
+       10,
+       11,
+       12,
+       7,
+       17,
+       13
+      ],
+      "first": 6819,
+      "rate": [
+       50,
+       60,
+       49,
+       47
+      ],
+      "total": 206
+     },
+     "iterations": {
+      "branch": [
+       0,
+       0,
+       6,
+       13,
+       3,
+       2,
+       3,
+       3,
+       4,
+       5,
+       3,
+       5,
+       5,
+       7,
+       13,
+       10
+      ],
+      "first": 11038,
+      "rate": [
+       16,
+       17,
+       24,
+       25
+      ],
+      "total": 82
+     },
+     "nonzero_abs": 206,
+     "stalls": {
+      "branch": [
+       0,
+       0,
+       4,
+       5,
+       0,
+       0,
+       2,
+       1,
+       2,
+       0,
+       1,
+       0,
+       2,
+       2,
+       2,
+       1
+      ],
+      "first": 34386,
+      "rate": [
+       3,
+       5,
+       10,
+       4
+      ],
+      "total": 22
+     },
+     "worst": {
+      "index": 55723,
+      "left": {
+       "arguments": [
+        "405831c2",
+        "40563c24",
+        "40562dde",
+        "40562dde",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4468ba70",
+       "input": [
+        "3b59f2aa",
+        "3b60d173",
+        "33914623",
+        "37be37c6",
+        "44470813",
+        "3fc648fb",
+        "3de5849e"
+       ],
+       "iterations": 4,
+       "returns": [
+        "40d2e9f4",
+        "40cff5c4",
+        "40cfe04d",
+        "40cfe04d",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "405831c2",
+        "40563c24",
+        "40562dde",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4468ba72",
+       "input": [
+        "3b59f2aa",
+        "3b60d173",
+        "33914623",
+        "37be37c6",
+        "44470813",
+        "3fc648fb",
+        "3de5849e"
+       ],
+       "iterations": 3,
+       "returns": [
+        "40d2e9f4",
+        "40cff5c4",
+        "40cfe04e",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     }
+    }
+   },
+   "powers": {
+    "linux": {
+     "changed_calls_same_result": {
+      "branch": [
+       0,
+       56,
+       150,
+       176,
+       110,
+       44,
+       65,
+       76,
+       58,
+       77,
+       63,
+       64,
+       79,
+       70,
+       86,
+       81
+      ],
+      "first": 455,
+      "rate": [
+       295,
+       309,
+       321,
+       330
+      ],
+      "total": 1255
+     },
+     "stages": [
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 64,
+       "comparable": 625542,
+       "first_different": {
+        "branch": [
+         0,
+         55,
+         46,
+         45,
+         39,
+         46,
+         12,
+         18,
+         18,
+         27,
+         18,
+         29,
+         23,
+         26,
+         25,
+         29
+        ],
+        "first": 678,
+        "rate": [
+         130,
+         94,
+         102,
+         130
+        ],
+        "total": 456
+       },
+       "step": 1,
+       "witness": {
+        "index": 678,
+        "left": {
+         "arguments": [
+          "4023a265",
+          "402125b5",
+          "4021259b",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "43a015fd",
+         "input": [
+          "3b19732c",
+          "3b35ac5d",
+          "3482583d",
+          "37be37c6",
+          "43ad0583",
+          "3fe2ec30",
+          "3dada7f5"
+         ],
+         "iterations": 3,
+         "returns": [
+          "40a903bc",
+          "40a47cbd",
+          "40a47c8e",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "4023a265",
+          "402125b5",
+          "4021259b",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "43a015fd",
+         "input": [
+          "3b19732c",
+          "3b35ac5d",
+          "3482583d",
+          "37be37c6",
+          "43ad0583",
+          "3fe2ec30",
+          "3dada7f5"
+         ],
+         "iterations": 3,
+         "returns": [
+          "40a903bd",
+          "40a47cbd",
+          "40a47c8e",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 65,
+       "comparable": 537538,
+       "first_different": {
+        "branch": [
+         0,
+         1,
+         36,
+         50,
+         38,
+         19,
+         19,
+         20,
+         19,
+         24,
+         17,
+         17,
+         25,
+         22,
+         30,
+         20
+        ],
+        "first": 9891,
+        "rate": [
+         80,
+         100,
+         87,
+         90
+        ],
+        "total": 357
+       },
+       "step": 2,
+       "witness": {
+        "index": 9891,
+        "left": {
+         "arguments": [
+          "3d6235ca",
+          "3d6219bb",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "3eebb079",
+         "input": [
+          "3af60dbc",
+          "bae79382",
+          "33f9aed0",
+          "37be37c6",
+          "4482ecb5",
+          "4038f5d6",
+          "3da76304"
+         ],
+         "iterations": 2,
+         "returns": [
+          "3972e467",
+          "39728d60",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3d6235ca",
+          "3d6219bb",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "3eebb079",
+         "input": [
+          "3af60dbc",
+          "bae79382",
+          "33f9aed0",
+          "37be37c6",
+          "4482ecb5",
+          "4038f5d6",
+          "3da76304"
+         ],
+         "iterations": 2,
+         "returns": [
+          "3972e467",
+          "39728d5f",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 49,
+       "comparable": 359666,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         22,
+         38,
+         30,
+         0,
+         19,
+         28,
+         10,
+         13,
+         16,
+         13,
+         16,
+         8,
+         16,
+         19
+        ],
+        "first": 6819,
+        "rate": [
+         58,
+         64,
+         69,
+         57
+        ],
+        "total": 248
+       },
+       "step": 3,
+       "witness": {
+        "index": 6819,
+        "left": {
+         "arguments": [
+          "3e0d842a",
+          "3deb0d5e",
+          "3de9a15b",
+          "3de9a10a",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "4325d2af",
+         "input": [
+          "3a779e85",
+          "ba2f29b3",
+          "349c335b",
+          "37be37c6",
+          "45c95451",
+          "3ffda1d9",
+          "3dddffaa"
+         ],
+         "iterations": 4,
+         "returns": [
+          "3ca24b36",
+          "3c60a2ed",
+          "3c5df3a5",
+          "3c5df30d",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3e0d842a",
+          "3deb0d5e",
+          "3de9a15b",
+          "3de9a109",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "4325d2b0",
+         "input": [
+          "3a779e85",
+          "ba2f29b3",
+          "349c335b",
+          "37be37c6",
+          "45c95451",
+          "3ffda1d9",
+          "3dddffaa"
+         ],
+         "iterations": 4,
+         "returns": [
+          "3ca24b36",
+          "3c60a2ed",
+          "3c5df3a6",
+          "3c5df30b",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 29,
+       "comparable": 248901,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         29,
+         18,
+         19,
+         0,
+         7,
+         10,
+         9,
+         11,
+         10,
+         11,
+         7,
+         11,
+         15,
+         10
+        ],
+        "first": 28153,
+        "rate": [
+         34,
+         45,
+         44,
+         44
+        ],
+        "total": 167
+       },
+       "step": 4,
+       "witness": {
+        "index": 28153,
+        "left": {
+         "arguments": [
+          "3e540e04",
+          "3e137e2d",
+          "3e075885",
+          "3e06f2ef",
+          "3e06f2d4",
+          "00000000",
+          "00000000"
+         ],
+         "force": "42f18a48",
+         "input": [
+          "39a01b47",
+          "38e42667",
+          "35a75df4",
+          "37be37c6",
+          "455fdfc0",
+          "3fdb45d2",
+          "3d2c5352"
+         ],
+         "iterations": 5,
+         "returns": [
+          "3d89fd38",
+          "3d142bcd",
+          "3cffc552",
+          "3cfe7ccd",
+          "3cfe7c76",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3e540e04",
+          "3e137e2d",
+          "3e075885",
+          "3e06f2ef",
+          "3e06f2d4",
+          "00000000",
+          "00000000"
+         ],
+         "force": "42f18a49",
+         "input": [
+          "39a01b47",
+          "38e42667",
+          "35a75df4",
+          "37be37c6",
+          "455fdfc0",
+          "3fdb45d2",
+          "3d2c5352"
+         ],
+         "iterations": 5,
+         "returns": [
+          "3d89fd38",
+          "3d142bcd",
+          "3cffc552",
+          "3cfe7cce",
+          "3cfe7c76",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 27,
+       "comparable": 182718,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         24,
+         29,
+         7,
+         0,
+         8,
+         6,
+         8,
+         9,
+         5,
+         5,
+         11,
+         8,
+         13,
+         10
+        ],
+        "first": 455,
+        "rate": [
+         24,
+         37,
+         43,
+         39
+        ],
+        "total": 143
+       },
+       "step": 5,
+       "witness": {
+        "index": 455,
+        "left": {
+         "arguments": [
+          "3f8b0663",
+          "3f7c1dc3",
+          "3f014187",
+          "3e93250d",
+          "3e586056",
+          "3e4bbab5",
+          "3e4b609b"
+         ],
+         "force": "42c246d6",
+         "input": [
+          "3a76bac4",
+          "3aa15bbb",
+          "379949bd",
+          "37be37c6",
+          "4654c80e",
+          "3fffa2a1",
+          "3d2c3824"
+         ],
+         "iterations": 7,
+         "returns": [
+          "3f96f6c6",
+          "3f784d60",
+          "3e82c757",
+          "3da9c146",
+          "3d37b28b",
+          "3d22e10b",
+          "3d22514d"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3f8b0663",
+          "3f7c1dc3",
+          "3f014187",
+          "3e93250d",
+          "3e586056",
+          "3e4bbab5",
+          "3e4b609b"
+         ],
+         "force": "42c246d6",
+         "input": [
+          "3a76bac4",
+          "3aa15bbb",
+          "379949bd",
+          "37be37c6",
+          "4654c80e",
+          "3fffa2a1",
+          "3d2c3824"
+         ],
+         "iterations": 7,
+         "returns": [
+          "3f96f6c6",
+          "3f784d60",
+          "3e82c757",
+          "3da9c146",
+          "3d37b28c",
+          "3d22e10b",
+          "3d22514d"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 12,
+       "comparable": 129650,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         12,
+         19,
+         1,
+         0,
+         9,
+         6,
+         4,
+         6,
+         5,
+         2,
+         7,
+         3,
+         5,
+         8
+        ],
+        "first": 31815,
+        "rate": [
+         16,
+         23,
+         25,
+         23
+        ],
+        "total": 87
+       },
+       "step": 6,
+       "witness": {
+        "index": 31815,
+        "left": {
+         "arguments": [
+          "406924a9",
+          "400ece8f",
+          "3fdfafa2",
+          "3fd466c7",
+          "3fd40ace",
+          "3fd40ab7",
+          "00000000"
+         ],
+         "force": "4310c28b",
+         "input": [
+          "3b7d6f1a",
+          "3b600b15",
+          "37e63446",
+          "37be37c6",
+          "435d2861",
+          "4023b112",
+          "3d83385e"
+         ],
+         "iterations": 6,
+         "returns": [
+          "41da507d",
+          "40f94676",
+          "40856a5e",
+          "4069bdd9",
+          "4068bb51",
+          "4068bb10",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "406924a9",
+          "400ece8f",
+          "3fdfafa2",
+          "3fd466c7",
+          "3fd40ace",
+          "3fd40ab7",
+          "00000000"
+         ],
+         "force": "4310c28b",
+         "input": [
+          "3b7d6f1a",
+          "3b600b15",
+          "37e63446",
+          "37be37c6",
+          "435d2861",
+          "4023b112",
+          "3d83385e"
+         ],
+         "iterations": 6,
+         "returns": [
+          "41da507d",
+          "40f94676",
+          "40856a5e",
+          "4069bdd9",
+          "4068bb51",
+          "4068bb11",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 9,
+       "comparable": 90492,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         8,
+         10,
+         1,
+         0,
+         3,
+         2,
+         3,
+         2,
+         5,
+         1,
+         5,
+         5,
+         4,
+         3
+        ],
+        "first": 10457,
+        "rate": [
+         10,
+         15,
+         15,
+         12
+        ],
+        "total": 52
+       },
+       "step": 7,
+       "witness": {
+        "index": 10457,
+        "left": {
+         "arguments": [
+          "3fd53d57",
+          "3f727fd6",
+          "3f0e3b22",
+          "3eb96b74",
+          "3e9627be",
+          "3e90fc3a",
+          "3e90dfe8"
+         ],
+         "force": "426a28da",
+         "input": [
+          "3ac37dd5",
+          "3af13924",
+          "38462d3f",
+          "37be37c6",
+          "45b8d081",
+          "40130b64",
+          "3dbbdb9f"
+         ],
+         "iterations": 7,
+         "returns": [
+          "404ec11b",
+          "3f62097b",
+          "3e84af9b",
+          "3dc68940",
+          "3d748e16",
+          "3d61a3bb",
+          "3d613e84"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3fd53d57",
+          "3f727fd6",
+          "3f0e3b22",
+          "3eb96b74",
+          "3e9627be",
+          "3e90fc3a",
+          "3e90dfe8"
+         ],
+         "force": "426a28da",
+         "input": [
+          "3ac37dd5",
+          "3af13924",
+          "38462d3f",
+          "37be37c6",
+          "45b8d081",
+          "40130b64",
+          "3dbbdb9f"
+         ],
+         "iterations": 7,
+         "returns": [
+          "404ec11b",
+          "3f62097b",
+          "3e84af9b",
+          "3dc68940",
+          "3d748e16",
+          "3d61a3bb",
+          "3d613e85"
+         ],
+         "stalls": 0
+        }
+       }
+      }
+     ],
+     "unchanged_calls_different_result": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": null,
+      "rate": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "total": 0
+     }
+    },
+    "win": {
+     "changed_calls_same_result": {
+      "branch": [
+       0,
+       56,
+       150,
+       176,
+       110,
+       44,
+       65,
+       76,
+       58,
+       77,
+       63,
+       64,
+       79,
+       70,
+       86,
+       81
+      ],
+      "first": 455,
+      "rate": [
+       295,
+       309,
+       321,
+       330
+      ],
+      "total": 1255
+     },
+     "stages": [
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 64,
+       "comparable": 625542,
+       "first_different": {
+        "branch": [
+         0,
+         55,
+         46,
+         45,
+         39,
+         46,
+         12,
+         18,
+         18,
+         27,
+         18,
+         29,
+         23,
+         26,
+         25,
+         29
+        ],
+        "first": 678,
+        "rate": [
+         130,
+         94,
+         102,
+         130
+        ],
+        "total": 456
+       },
+       "step": 1,
+       "witness": {
+        "index": 678,
+        "left": {
+         "arguments": [
+          "4023a265",
+          "402125b5",
+          "4021259b",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "43a015fd",
+         "input": [
+          "3b19732c",
+          "3b35ac5d",
+          "3482583d",
+          "37be37c6",
+          "43ad0583",
+          "3fe2ec30",
+          "3dada7f5"
+         ],
+         "iterations": 3,
+         "returns": [
+          "40a903bc",
+          "40a47cbd",
+          "40a47c8e",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "4023a265",
+          "402125b5",
+          "4021259b",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "43a015fd",
+         "input": [
+          "3b19732c",
+          "3b35ac5d",
+          "3482583d",
+          "37be37c6",
+          "43ad0583",
+          "3fe2ec30",
+          "3dada7f5"
+         ],
+         "iterations": 3,
+         "returns": [
+          "40a903bd",
+          "40a47cbd",
+          "40a47c8e",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 65,
+       "comparable": 537530,
+       "first_different": {
+        "branch": [
+         0,
+         1,
+         36,
+         50,
+         38,
+         19,
+         19,
+         20,
+         19,
+         24,
+         17,
+         17,
+         25,
+         22,
+         30,
+         20
+        ],
+        "first": 9891,
+        "rate": [
+         80,
+         100,
+         87,
+         90
+        ],
+        "total": 357
+       },
+       "step": 2,
+       "witness": {
+        "index": 9891,
+        "left": {
+         "arguments": [
+          "3d6235ca",
+          "3d6219bb",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "3eebb079",
+         "input": [
+          "3af60dbc",
+          "bae79382",
+          "33f9aed0",
+          "37be37c6",
+          "4482ecb5",
+          "4038f5d6",
+          "3da76304"
+         ],
+         "iterations": 2,
+         "returns": [
+          "3972e467",
+          "39728d60",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3d6235ca",
+          "3d6219bb",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "3eebb079",
+         "input": [
+          "3af60dbc",
+          "bae79382",
+          "33f9aed0",
+          "37be37c6",
+          "4482ecb5",
+          "4038f5d6",
+          "3da76304"
+         ],
+         "iterations": 2,
+         "returns": [
+          "3972e467",
+          "39728d5f",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 49,
+       "comparable": 359666,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         22,
+         38,
+         30,
+         0,
+         19,
+         28,
+         10,
+         13,
+         16,
+         13,
+         16,
+         8,
+         16,
+         19
+        ],
+        "first": 6819,
+        "rate": [
+         58,
+         64,
+         69,
+         57
+        ],
+        "total": 248
+       },
+       "step": 3,
+       "witness": {
+        "index": 6819,
+        "left": {
+         "arguments": [
+          "3e0d842a",
+          "3deb0d5e",
+          "3de9a15b",
+          "3de9a10a",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "4325d2af",
+         "input": [
+          "3a779e85",
+          "ba2f29b3",
+          "349c335b",
+          "37be37c6",
+          "45c95451",
+          "3ffda1d9",
+          "3dddffaa"
+         ],
+         "iterations": 4,
+         "returns": [
+          "3ca24b36",
+          "3c60a2ed",
+          "3c5df3a5",
+          "3c5df30d",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3e0d842a",
+          "3deb0d5e",
+          "3de9a15b",
+          "3de9a109",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "4325d2b0",
+         "input": [
+          "3a779e85",
+          "ba2f29b3",
+          "349c335b",
+          "37be37c6",
+          "45c95451",
+          "3ffda1d9",
+          "3dddffaa"
+         ],
+         "iterations": 4,
+         "returns": [
+          "3ca24b36",
+          "3c60a2ed",
+          "3c5df3a6",
+          "3c5df30b",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 29,
+       "comparable": 248901,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         29,
+         18,
+         19,
+         0,
+         7,
+         10,
+         9,
+         11,
+         10,
+         11,
+         7,
+         11,
+         15,
+         10
+        ],
+        "first": 28153,
+        "rate": [
+         34,
+         45,
+         44,
+         44
+        ],
+        "total": 167
+       },
+       "step": 4,
+       "witness": {
+        "index": 28153,
+        "left": {
+         "arguments": [
+          "3e540e04",
+          "3e137e2d",
+          "3e075885",
+          "3e06f2ef",
+          "3e06f2d4",
+          "00000000",
+          "00000000"
+         ],
+         "force": "42f18a48",
+         "input": [
+          "39a01b47",
+          "38e42667",
+          "35a75df4",
+          "37be37c6",
+          "455fdfc0",
+          "3fdb45d2",
+          "3d2c5352"
+         ],
+         "iterations": 5,
+         "returns": [
+          "3d89fd38",
+          "3d142bcd",
+          "3cffc552",
+          "3cfe7ccd",
+          "3cfe7c76",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3e540e04",
+          "3e137e2d",
+          "3e075885",
+          "3e06f2ef",
+          "3e06f2d4",
+          "00000000",
+          "00000000"
+         ],
+         "force": "42f18a49",
+         "input": [
+          "39a01b47",
+          "38e42667",
+          "35a75df4",
+          "37be37c6",
+          "455fdfc0",
+          "3fdb45d2",
+          "3d2c5352"
+         ],
+         "iterations": 5,
+         "returns": [
+          "3d89fd38",
+          "3d142bcd",
+          "3cffc552",
+          "3cfe7cce",
+          "3cfe7c76",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 27,
+       "comparable": 182718,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         24,
+         29,
+         7,
+         0,
+         8,
+         6,
+         8,
+         9,
+         5,
+         5,
+         11,
+         8,
+         13,
+         10
+        ],
+        "first": 455,
+        "rate": [
+         24,
+         37,
+         43,
+         39
+        ],
+        "total": 143
+       },
+       "step": 5,
+       "witness": {
+        "index": 455,
+        "left": {
+         "arguments": [
+          "3f8b0663",
+          "3f7c1dc3",
+          "3f014187",
+          "3e93250d",
+          "3e586056",
+          "3e4bbab5",
+          "3e4b609b"
+         ],
+         "force": "42c246d6",
+         "input": [
+          "3a76bac4",
+          "3aa15bbb",
+          "379949bd",
+          "37be37c6",
+          "4654c80e",
+          "3fffa2a1",
+          "3d2c3824"
+         ],
+         "iterations": 7,
+         "returns": [
+          "3f96f6c6",
+          "3f784d60",
+          "3e82c757",
+          "3da9c146",
+          "3d37b28b",
+          "3d22e10b",
+          "3d22514d"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3f8b0663",
+          "3f7c1dc3",
+          "3f014187",
+          "3e93250d",
+          "3e586056",
+          "3e4bbab5",
+          "3e4b609b"
+         ],
+         "force": "42c246d6",
+         "input": [
+          "3a76bac4",
+          "3aa15bbb",
+          "379949bd",
+          "37be37c6",
+          "4654c80e",
+          "3fffa2a1",
+          "3d2c3824"
+         ],
+         "iterations": 7,
+         "returns": [
+          "3f96f6c6",
+          "3f784d60",
+          "3e82c757",
+          "3da9c146",
+          "3d37b28c",
+          "3d22e10b",
+          "3d22514d"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 12,
+       "comparable": 129650,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         12,
+         19,
+         1,
+         0,
+         9,
+         6,
+         4,
+         6,
+         5,
+         2,
+         7,
+         3,
+         5,
+         8
+        ],
+        "first": 31815,
+        "rate": [
+         16,
+         23,
+         25,
+         23
+        ],
+        "total": 87
+       },
+       "step": 6,
+       "witness": {
+        "index": 31815,
+        "left": {
+         "arguments": [
+          "406924a9",
+          "400ece8f",
+          "3fdfafa2",
+          "3fd466c7",
+          "3fd40ace",
+          "3fd40ab7",
+          "00000000"
+         ],
+         "force": "4310c28b",
+         "input": [
+          "3b7d6f1a",
+          "3b600b15",
+          "37e63446",
+          "37be37c6",
+          "435d2861",
+          "4023b112",
+          "3d83385e"
+         ],
+         "iterations": 6,
+         "returns": [
+          "41da507d",
+          "40f94676",
+          "40856a5e",
+          "4069bdd9",
+          "4068bb51",
+          "4068bb10",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "406924a9",
+          "400ece8f",
+          "3fdfafa2",
+          "3fd466c7",
+          "3fd40ace",
+          "3fd40ab7",
+          "00000000"
+         ],
+         "force": "4310c28b",
+         "input": [
+          "3b7d6f1a",
+          "3b600b15",
+          "37e63446",
+          "37be37c6",
+          "435d2861",
+          "4023b112",
+          "3d83385e"
+         ],
+         "iterations": 6,
+         "returns": [
+          "41da507d",
+          "40f94676",
+          "40856a5e",
+          "4069bdd9",
+          "4068bb51",
+          "4068bb11",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 9,
+       "comparable": 90492,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         8,
+         10,
+         1,
+         0,
+         3,
+         2,
+         3,
+         2,
+         5,
+         1,
+         5,
+         5,
+         4,
+         3
+        ],
+        "first": 10457,
+        "rate": [
+         10,
+         15,
+         15,
+         12
+        ],
+        "total": 52
+       },
+       "step": 7,
+       "witness": {
+        "index": 10457,
+        "left": {
+         "arguments": [
+          "3fd53d57",
+          "3f727fd6",
+          "3f0e3b22",
+          "3eb96b74",
+          "3e9627be",
+          "3e90fc3a",
+          "3e90dfe8"
+         ],
+         "force": "426a28da",
+         "input": [
+          "3ac37dd5",
+          "3af13924",
+          "38462d3f",
+          "37be37c6",
+          "45b8d081",
+          "40130b64",
+          "3dbbdb9f"
+         ],
+         "iterations": 7,
+         "returns": [
+          "404ec11b",
+          "3f62097b",
+          "3e84af9b",
+          "3dc68940",
+          "3d748e16",
+          "3d61a3bb",
+          "3d613e84"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3fd53d57",
+          "3f727fd6",
+          "3f0e3b22",
+          "3eb96b74",
+          "3e9627be",
+          "3e90fc3a",
+          "3e90dfe8"
+         ],
+         "force": "426a28da",
+         "input": [
+          "3ac37dd5",
+          "3af13924",
+          "38462d3f",
+          "37be37c6",
+          "45b8d081",
+          "40130b64",
+          "3dbbdb9f"
+         ],
+         "iterations": 7,
+         "returns": [
+          "404ec11b",
+          "3f62097b",
+          "3e84af9b",
+          "3dc68940",
+          "3d748e16",
+          "3d61a3bb",
+          "3d613e85"
+         ],
+         "stalls": 0
+        }
+       }
+      }
+     ],
+     "unchanged_calls_different_result": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": null,
+      "rate": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "total": 0
+     }
+    }
+   },
+   "summary": {
+    "generator_linux": {
+     "at_limit": 0,
+     "no_contact": 0,
+     "seven": 0,
+     "single": -8,
+     "stalls": 0,
+     "zero": -8
+    },
+    "generator_win": {
+     "at_limit": 0,
+     "no_contact": 0,
+     "seven": 0,
+     "single": -8,
+     "stalls": 0,
+     "zero": -8
+    },
+    "interaction": {
+     "at_limit": 0,
+     "no_contact": 0,
+     "seven": 0,
+     "single": 0,
+     "stalls": 0,
+     "zero": 0
+    },
+    "native": {
+     "at_limit": 0,
+     "no_contact": 0,
+     "seven": 14,
+     "single": -10,
+     "stalls": -6,
+     "zero": -10
+    },
+    "solver_linux": {
+     "at_limit": 0,
+     "no_contact": 0,
+     "seven": 14,
+     "single": -2,
+     "stalls": -6,
+     "zero": -2
+    },
+    "solver_win": {
+     "at_limit": 0,
+     "no_contact": 0,
+     "seven": 14,
+     "single": -2,
+     "stalls": -6,
+     "zero": -2
+    },
+    "totals": {
+     "linux-linux": {
+      "at_limit": 79947,
+      "no_contact": 374458,
+      "seven": 90900,
+      "single": 87627,
+      "stalls": 35887,
+      "zero": 462085
+     },
+     "linux-win": {
+      "at_limit": 79947,
+      "no_contact": 374458,
+      "seven": 90886,
+      "single": 87629,
+      "stalls": 35893,
+      "zero": 462087
+     },
+     "win-linux": {
+      "at_limit": 79947,
+      "no_contact": 374458,
+      "seven": 90900,
+      "single": 87635,
+      "stalls": 35887,
+      "zero": 462093
+     },
+     "win-win": {
+      "at_limit": 79947,
+      "no_contact": 374458,
+      "seven": 90886,
+      "single": 87637,
+      "stalls": 35893,
+      "zero": 462095
+     }
+    }
+   }
+  },
+  "sse2": {
+   "feed": {
+    "linux-linux": {
+     "argument": 0,
+     "extra": 0,
+     "failed": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": null,
+      "rate": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "total": 0
+     },
+     "iterations": 0,
+     "result": 0
+    },
+    "linux-win": {
+     "argument": 0,
+     "extra": 0,
+     "failed": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": null,
+      "rate": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "total": 0
+     },
+     "iterations": 0,
+     "result": 0
+    },
+    "win-linux": {
+     "argument": 0,
+     "extra": 0,
+     "failed": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": null,
+      "rate": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "total": 0
+     },
+     "iterations": 0,
+     "result": 0
+    },
+    "win-win": {
+     "argument": 0,
+     "extra": 0,
+     "failed": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": null,
+      "rate": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "total": 0
+     },
+     "iterations": 0,
+     "result": 0
+    }
+   },
+   "inputs": {
+    "any": {
+     "branch": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      57,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "first": 10437,
+     "rate": [
+      17,
+      14,
+      17,
+      9
+     ],
+     "total": 57
+    },
+    "compliance": {
+     "branch": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "first": null,
+     "rate": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0
+    },
+    "dt": {
+     "branch": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "first": null,
+     "rate": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0
+    },
+    "free": {
+     "abs": {
+      "max": 4.547473508864641e-13,
+      "n": 57,
+      "p50": 1.4210854715202004e-14,
+      "p95": 4.547473508864641e-13,
+      "p99": 4.547473508864641e-13,
+      "p999": 4.547473508864641e-13
+     },
+     "branch": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      57,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "example": [
+      "34ec7b33",
+      "34ec7b34"
+     ],
+     "first": 10437,
+     "rate": [
+      17,
+      14,
+      17,
+      9
+     ],
+     "total": 57
+    },
+    "hysteresis": {
+     "branch": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "first": null,
+     "rate": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0
+    },
+    "initial": {
+     "abs": {
+      "max": 4.547473508864641e-13,
+      "n": 57,
+      "p50": 1.4210854715202004e-14,
+      "p95": 4.547473508864641e-13,
+      "p99": 4.547473508864641e-13,
+      "p999": 4.547473508864641e-13
+     },
+     "branch": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      57,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "example": [
+      "34ec7b33",
+      "34ec7b34"
+     ],
+     "first": 10437,
+     "rate": [
+      17,
+      14,
+      17,
+      9
+     ],
+     "total": 57
+    },
+    "power": {
+     "branch": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "first": null,
+     "rate": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0
+    },
+    "stiffness": {
+     "branch": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "first": null,
+     "rate": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "total": 0
+    }
+   },
+   "matched": {
+    "diagonal": {
+     "absolute_N": {
+      "max": 0.0001220703125,
+      "n": 1000000,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "p999": 0.0
+     },
+     "any": {
+      "branch": [
+       0,
+       0,
+       27,
+       33,
+       25,
+       57,
+       12,
+       14,
+       13,
+       15,
+       13,
+       14,
+       15,
+       13,
+       22,
+       18
+      ],
+      "first": 6819,
+      "rate": [
+       67,
+       79,
+       74,
+       71
+      ],
+      "total": 291
+     },
+     "changed_N": {
+      "max": 0.0001220703125,
+      "n": 242,
+      "p50": 1.9073486328125e-06,
+      "p95": 6.103515625e-05,
+      "p99": 9.704589843750021e-05,
+      "p999": 0.0001220703125
+     },
+     "first": {
+      "index": 6819,
+      "left": {
+       "arguments": [
+        "3e0d842a",
+        "3deb0d5e",
+        "3de9a15b",
+        "3de9a10a",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4325d2af",
+       "input": [
+        "3a779e85",
+        "ba2f29b3",
+        "349c335b",
+        "37be37c6",
+        "45c95451",
+        "3ffda1d9",
+        "3dddffaa"
+       ],
+       "iterations": 4,
+       "returns": [
+        "3ca24b36",
+        "3c60a2ed",
+        "3c5df3a5",
+        "3c5df30d",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "3e0d842a",
+        "3deb0d5e",
+        "3de9a15b",
+        "3de9a109",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4325d2b0",
+       "input": [
+        "3a779e85",
+        "ba2f29b3",
+        "349c335b",
+        "37be37c6",
+        "45c95451",
+        "3ffda1d9",
+        "3dddffaa"
+       ],
+       "iterations": 4,
+       "returns": [
+        "3ca24b36",
+        "3c60a2ed",
+        "3c5df3a6",
+        "3c5df30b",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     },
+     "force_bits": {
+      "branch": [
+       0,
+       0,
+       21,
+       24,
+       24,
+       57,
+       10,
+       12,
+       11,
+       13,
+       10,
+       11,
+       12,
+       7,
+       17,
+       13
+      ],
+      "first": 6819,
+      "rate": [
+       60,
+       70,
+       59,
+       53
+      ],
+      "total": 242
+     },
+     "iterations": {
+      "branch": [
+       0,
+       0,
+       6,
+       13,
+       3,
+       10,
+       3,
+       3,
+       4,
+       5,
+       3,
+       5,
+       5,
+       7,
+       13,
+       10
+      ],
+      "first": 11038,
+      "rate": [
+       19,
+       19,
+       27,
+       25
+      ],
+      "total": 90
+     },
+     "nonzero_abs": 242,
+     "stalls": {
+      "branch": [
+       0,
+       0,
+       4,
+       5,
+       0,
+       0,
+       2,
+       1,
+       2,
+       0,
+       1,
+       0,
+       2,
+       2,
+       2,
+       1
+      ],
+      "first": 34386,
+      "rate": [
+       3,
+       5,
+       10,
+       4
+      ],
+      "total": 22
+     },
+     "worst": {
+      "index": 55723,
+      "left": {
+       "arguments": [
+        "405831c2",
+        "40563c24",
+        "40562dde",
+        "40562dde",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4468ba70",
+       "input": [
+        "3b59f2aa",
+        "3b60d173",
+        "33914623",
+        "37be37c6",
+        "44470813",
+        "3fc648fb",
+        "3de5849e"
+       ],
+       "iterations": 4,
+       "returns": [
+        "40d2e9f4",
+        "40cff5c4",
+        "40cfe04d",
+        "40cfe04d",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "405831c2",
+        "40563c24",
+        "40562dde",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4468ba72",
+       "input": [
+        "3b59f2aa",
+        "3b60d173",
+        "33914623",
+        "37be37c6",
+        "44470813",
+        "3fc648fb",
+        "3de5849e"
+       ],
+       "iterations": 3,
+       "returns": [
+        "40d2e9f4",
+        "40cff5c4",
+        "40cfe04e",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     }
+    },
+    "generator_linux": {
+     "absolute_N": {
+      "max": 1.99999976757681e-05,
+      "n": 1000000,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "p999": 0.0
+     },
+     "any": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       36,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": 10437,
+      "rate": [
+       10,
+       10,
+       10,
+       6
+      ],
+      "total": 36
+     },
+     "changed_N": {
+      "max": 1.99999976757681e-05,
+      "n": 36,
+      "p50": 3.637978807091713e-12,
+      "p95": 1.9999984942842275e-05,
+      "p99": 1.9999993219244062e-05,
+      "p999": 1.9999997230115697e-05
+     },
+     "first": {
+      "index": 10437,
+      "left": {
+       "arguments": [
+        "39e6f050",
+        "39e6f03c",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "37a7c586",
+       "input": [
+        "34ec7b33",
+        "34ec7b33",
+        "33783269",
+        "37be37c6",
+        "467ab809",
+        "4029ce0c",
+        "3d444dfe"
+       ],
+       "iterations": 2,
+       "returns": [
+        "30ab4e5c",
+        "30ab4e35",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "39e6f051",
+        "39e6f03d",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "37a7c588",
+       "input": [
+        "34ec7b34",
+        "34ec7b34",
+        "33783269",
+        "37be37c6",
+        "467ab809",
+        "4029ce0c",
+        "3d444dfe"
+       ],
+       "iterations": 2,
+       "returns": [
+        "30ab4e5e",
+        "30ab4e37",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     },
+     "force_bits": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       36,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": 10437,
+      "rate": [
+       10,
+       10,
+       10,
+       6
+      ],
+      "total": 36
+     },
+     "iterations": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       8,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": 24501,
+      "rate": [
+       3,
+       2,
+       3,
+       0
+      ],
+      "total": 8
+     },
+     "nonzero_abs": 36,
+     "stalls": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": null,
+      "rate": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "total": 0
+     },
+     "worst": {
+      "index": 708837,
+      "left": {
+       "arguments": [
+        "3b8902df",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "00000000",
+       "input": [
+        "368c4cab",
+        "368c4cab",
+        "3334d6f6",
+        "373e37c6",
+        "428f2f08",
+        "40305596",
+        "3d35cc8b"
+       ],
+       "iterations": 1,
+       "returns": [
+        "3495fb21",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "3b8902e0",
+        "3b8902df",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "37a7c5ab",
+       "input": [
+        "368c4cac",
+        "368c4cac",
+        "3334d6f6",
+        "373e37c6",
+        "428f2f08",
+        "40305596",
+        "3d35cc8b"
+       ],
+       "iterations": 2,
+       "returns": [
+        "3495fb24",
+        "3495fb21",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     }
+    },
+    "generator_win": {
+     "absolute_N": {
+      "max": 1.99999976757681e-05,
+      "n": 1000000,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "p999": 0.0
+     },
+     "any": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       36,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": 10437,
+      "rate": [
+       10,
+       10,
+       10,
+       6
+      ],
+      "total": 36
+     },
+     "changed_N": {
+      "max": 1.99999976757681e-05,
+      "n": 36,
+      "p50": 3.637978807091713e-12,
+      "p95": 1.9999984942842275e-05,
+      "p99": 1.9999993219244062e-05,
+      "p999": 1.9999997230115697e-05
+     },
+     "first": {
+      "index": 10437,
+      "left": {
+       "arguments": [
+        "39e6f050",
+        "39e6f03c",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "37a7c586",
+       "input": [
+        "34ec7b33",
+        "34ec7b33",
+        "33783269",
+        "37be37c6",
+        "467ab809",
+        "4029ce0c",
+        "3d444dfe"
+       ],
+       "iterations": 2,
+       "returns": [
+        "30ab4e5c",
+        "30ab4e35",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "39e6f051",
+        "39e6f03d",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "37a7c588",
+       "input": [
+        "34ec7b34",
+        "34ec7b34",
+        "33783269",
+        "37be37c6",
+        "467ab809",
+        "4029ce0c",
+        "3d444dfe"
+       ],
+       "iterations": 2,
+       "returns": [
+        "30ab4e5e",
+        "30ab4e37",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     },
+     "force_bits": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       36,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": 10437,
+      "rate": [
+       10,
+       10,
+       10,
+       6
+      ],
+      "total": 36
+     },
+     "iterations": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       8,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": 24501,
+      "rate": [
+       3,
+       2,
+       3,
+       0
+      ],
+      "total": 8
+     },
+     "nonzero_abs": 36,
+     "stalls": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": null,
+      "rate": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "total": 0
+     },
+     "worst": {
+      "index": 708837,
+      "left": {
+       "arguments": [
+        "3b8902df",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "00000000",
+       "input": [
+        "368c4cab",
+        "368c4cab",
+        "3334d6f6",
+        "373e37c6",
+        "428f2f08",
+        "40305596",
+        "3d35cc8b"
+       ],
+       "iterations": 1,
+       "returns": [
+        "3495fb21",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "3b8902e0",
+        "3b8902df",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "37a7c5ab",
+       "input": [
+        "368c4cac",
+        "368c4cac",
+        "3334d6f6",
+        "373e37c6",
+        "428f2f08",
+        "40305596",
+        "3d35cc8b"
+       ],
+       "iterations": 2,
+       "returns": [
+        "3495fb24",
+        "3495fb21",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     }
+    },
+    "solver_linux": {
+     "absolute_N": {
+      "max": 0.0001220703125,
+      "n": 1000000,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "p999": 0.0
+     },
+     "any": {
+      "branch": [
+       0,
+       0,
+       27,
+       33,
+       25,
+       21,
+       12,
+       14,
+       13,
+       15,
+       13,
+       14,
+       15,
+       13,
+       22,
+       18
+      ],
+      "first": 6819,
+      "rate": [
+       57,
+       69,
+       64,
+       65
+      ],
+      "total": 255
+     },
+     "changed_N": {
+      "max": 0.0001220703125,
+      "n": 206,
+      "p50": 3.814697265625e-06,
+      "p95": 6.103515625e-05,
+      "p99": 0.0001190185546874993,
+      "p999": 0.0001220703125
+     },
+     "first": {
+      "index": 6819,
+      "left": {
+       "arguments": [
+        "3e0d842a",
+        "3deb0d5e",
+        "3de9a15b",
+        "3de9a10a",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4325d2af",
+       "input": [
+        "3a779e85",
+        "ba2f29b3",
+        "349c335b",
+        "37be37c6",
+        "45c95451",
+        "3ffda1d9",
+        "3dddffaa"
+       ],
+       "iterations": 4,
+       "returns": [
+        "3ca24b36",
+        "3c60a2ed",
+        "3c5df3a5",
+        "3c5df30d",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "3e0d842a",
+        "3deb0d5e",
+        "3de9a15b",
+        "3de9a109",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4325d2b0",
+       "input": [
+        "3a779e85",
+        "ba2f29b3",
+        "349c335b",
+        "37be37c6",
+        "45c95451",
+        "3ffda1d9",
+        "3dddffaa"
+       ],
+       "iterations": 4,
+       "returns": [
+        "3ca24b36",
+        "3c60a2ed",
+        "3c5df3a6",
+        "3c5df30b",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     },
+     "force_bits": {
+      "branch": [
+       0,
+       0,
+       21,
+       24,
+       24,
+       21,
+       10,
+       12,
+       11,
+       13,
+       10,
+       11,
+       12,
+       7,
+       17,
+       13
+      ],
+      "first": 6819,
+      "rate": [
+       50,
+       60,
+       49,
+       47
+      ],
+      "total": 206
+     },
+     "iterations": {
+      "branch": [
+       0,
+       0,
+       6,
+       13,
+       3,
+       2,
+       3,
+       3,
+       4,
+       5,
+       3,
+       5,
+       5,
+       7,
+       13,
+       10
+      ],
+      "first": 11038,
+      "rate": [
+       16,
+       17,
+       24,
+       25
+      ],
+      "total": 82
+     },
+     "nonzero_abs": 206,
+     "stalls": {
+      "branch": [
+       0,
+       0,
+       4,
+       5,
+       0,
+       0,
+       2,
+       1,
+       2,
+       0,
+       1,
+       0,
+       2,
+       2,
+       2,
+       1
+      ],
+      "first": 34386,
+      "rate": [
+       3,
+       5,
+       10,
+       4
+      ],
+      "total": 22
+     },
+     "worst": {
+      "index": 55723,
+      "left": {
+       "arguments": [
+        "405831c2",
+        "40563c24",
+        "40562dde",
+        "40562dde",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4468ba70",
+       "input": [
+        "3b59f2aa",
+        "3b60d173",
+        "33914623",
+        "37be37c6",
+        "44470813",
+        "3fc648fb",
+        "3de5849e"
+       ],
+       "iterations": 4,
+       "returns": [
+        "40d2e9f4",
+        "40cff5c4",
+        "40cfe04d",
+        "40cfe04d",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "405831c2",
+        "40563c24",
+        "40562dde",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4468ba72",
+       "input": [
+        "3b59f2aa",
+        "3b60d173",
+        "33914623",
+        "37be37c6",
+        "44470813",
+        "3fc648fb",
+        "3de5849e"
+       ],
+       "iterations": 3,
+       "returns": [
+        "40d2e9f4",
+        "40cff5c4",
+        "40cfe04e",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     }
+    },
+    "solver_win": {
+     "absolute_N": {
+      "max": 0.0001220703125,
+      "n": 1000000,
+      "p50": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "p999": 0.0
+     },
+     "any": {
+      "branch": [
+       0,
+       0,
+       27,
+       33,
+       25,
+       21,
+       12,
+       14,
+       13,
+       15,
+       13,
+       14,
+       15,
+       13,
+       22,
+       18
+      ],
+      "first": 6819,
+      "rate": [
+       57,
+       69,
+       64,
+       65
+      ],
+      "total": 255
+     },
+     "changed_N": {
+      "max": 0.0001220703125,
+      "n": 206,
+      "p50": 3.814697265625e-06,
+      "p95": 6.103515625e-05,
+      "p99": 0.0001190185546874993,
+      "p999": 0.0001220703125
+     },
+     "first": {
+      "index": 6819,
+      "left": {
+       "arguments": [
+        "3e0d842a",
+        "3deb0d5e",
+        "3de9a15b",
+        "3de9a10a",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4325d2af",
+       "input": [
+        "3a779e85",
+        "ba2f29b3",
+        "349c335b",
+        "37be37c6",
+        "45c95451",
+        "3ffda1d9",
+        "3dddffaa"
+       ],
+       "iterations": 4,
+       "returns": [
+        "3ca24b36",
+        "3c60a2ed",
+        "3c5df3a5",
+        "3c5df30d",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "3e0d842a",
+        "3deb0d5e",
+        "3de9a15b",
+        "3de9a109",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4325d2b0",
+       "input": [
+        "3a779e85",
+        "ba2f29b3",
+        "349c335b",
+        "37be37c6",
+        "45c95451",
+        "3ffda1d9",
+        "3dddffaa"
+       ],
+       "iterations": 4,
+       "returns": [
+        "3ca24b36",
+        "3c60a2ed",
+        "3c5df3a6",
+        "3c5df30b",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     },
+     "force_bits": {
+      "branch": [
+       0,
+       0,
+       21,
+       24,
+       24,
+       21,
+       10,
+       12,
+       11,
+       13,
+       10,
+       11,
+       12,
+       7,
+       17,
+       13
+      ],
+      "first": 6819,
+      "rate": [
+       50,
+       60,
+       49,
+       47
+      ],
+      "total": 206
+     },
+     "iterations": {
+      "branch": [
+       0,
+       0,
+       6,
+       13,
+       3,
+       2,
+       3,
+       3,
+       4,
+       5,
+       3,
+       5,
+       5,
+       7,
+       13,
+       10
+      ],
+      "first": 11038,
+      "rate": [
+       16,
+       17,
+       24,
+       25
+      ],
+      "total": 82
+     },
+     "nonzero_abs": 206,
+     "stalls": {
+      "branch": [
+       0,
+       0,
+       4,
+       5,
+       0,
+       0,
+       2,
+       1,
+       2,
+       0,
+       1,
+       0,
+       2,
+       2,
+       2,
+       1
+      ],
+      "first": 34386,
+      "rate": [
+       3,
+       5,
+       10,
+       4
+      ],
+      "total": 22
+     },
+     "worst": {
+      "index": 55723,
+      "left": {
+       "arguments": [
+        "405831c2",
+        "40563c24",
+        "40562dde",
+        "40562dde",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4468ba70",
+       "input": [
+        "3b59f2aa",
+        "3b60d173",
+        "33914623",
+        "37be37c6",
+        "44470813",
+        "3fc648fb",
+        "3de5849e"
+       ],
+       "iterations": 4,
+       "returns": [
+        "40d2e9f4",
+        "40cff5c4",
+        "40cfe04d",
+        "40cfe04d",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      },
+      "right": {
+       "arguments": [
+        "405831c2",
+        "40563c24",
+        "40562dde",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "force": "4468ba72",
+       "input": [
+        "3b59f2aa",
+        "3b60d173",
+        "33914623",
+        "37be37c6",
+        "44470813",
+        "3fc648fb",
+        "3de5849e"
+       ],
+       "iterations": 3,
+       "returns": [
+        "40d2e9f4",
+        "40cff5c4",
+        "40cfe04e",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+       ],
+       "stalls": 0
+      }
+     }
+    }
+   },
+   "powers": {
+    "linux": {
+     "changed_calls_same_result": {
+      "branch": [
+       0,
+       56,
+       150,
+       176,
+       110,
+       44,
+       65,
+       76,
+       58,
+       77,
+       63,
+       64,
+       79,
+       70,
+       86,
+       81
+      ],
+      "first": 455,
+      "rate": [
+       295,
+       309,
+       321,
+       330
+      ],
+      "total": 1255
+     },
+     "stages": [
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 64,
+       "comparable": 625542,
+       "first_different": {
+        "branch": [
+         0,
+         55,
+         46,
+         45,
+         39,
+         46,
+         12,
+         18,
+         18,
+         27,
+         18,
+         29,
+         23,
+         26,
+         25,
+         29
+        ],
+        "first": 678,
+        "rate": [
+         130,
+         94,
+         102,
+         130
+        ],
+        "total": 456
+       },
+       "step": 1,
+       "witness": {
+        "index": 678,
+        "left": {
+         "arguments": [
+          "4023a265",
+          "402125b5",
+          "4021259b",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "43a015fd",
+         "input": [
+          "3b19732c",
+          "3b35ac5d",
+          "3482583d",
+          "37be37c6",
+          "43ad0583",
+          "3fe2ec30",
+          "3dada7f5"
+         ],
+         "iterations": 3,
+         "returns": [
+          "40a903bc",
+          "40a47cbd",
+          "40a47c8e",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "4023a265",
+          "402125b5",
+          "4021259b",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "43a015fd",
+         "input": [
+          "3b19732c",
+          "3b35ac5d",
+          "3482583d",
+          "37be37c6",
+          "43ad0583",
+          "3fe2ec30",
+          "3dada7f5"
+         ],
+         "iterations": 3,
+         "returns": [
+          "40a903bd",
+          "40a47cbd",
+          "40a47c8e",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 65,
+       "comparable": 537538,
+       "first_different": {
+        "branch": [
+         0,
+         1,
+         36,
+         50,
+         38,
+         19,
+         19,
+         20,
+         19,
+         24,
+         17,
+         17,
+         25,
+         22,
+         30,
+         20
+        ],
+        "first": 9891,
+        "rate": [
+         80,
+         100,
+         87,
+         90
+        ],
+        "total": 357
+       },
+       "step": 2,
+       "witness": {
+        "index": 9891,
+        "left": {
+         "arguments": [
+          "3d6235ca",
+          "3d6219bb",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "3eebb079",
+         "input": [
+          "3af60dbc",
+          "bae79382",
+          "33f9aed0",
+          "37be37c6",
+          "4482ecb5",
+          "4038f5d6",
+          "3da76304"
+         ],
+         "iterations": 2,
+         "returns": [
+          "3972e467",
+          "39728d60",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3d6235ca",
+          "3d6219bb",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "3eebb079",
+         "input": [
+          "3af60dbc",
+          "bae79382",
+          "33f9aed0",
+          "37be37c6",
+          "4482ecb5",
+          "4038f5d6",
+          "3da76304"
+         ],
+         "iterations": 2,
+         "returns": [
+          "3972e467",
+          "39728d5f",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 49,
+       "comparable": 359666,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         22,
+         38,
+         30,
+         0,
+         19,
+         28,
+         10,
+         13,
+         16,
+         13,
+         16,
+         8,
+         16,
+         19
+        ],
+        "first": 6819,
+        "rate": [
+         58,
+         64,
+         69,
+         57
+        ],
+        "total": 248
+       },
+       "step": 3,
+       "witness": {
+        "index": 6819,
+        "left": {
+         "arguments": [
+          "3e0d842a",
+          "3deb0d5e",
+          "3de9a15b",
+          "3de9a10a",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "4325d2af",
+         "input": [
+          "3a779e85",
+          "ba2f29b3",
+          "349c335b",
+          "37be37c6",
+          "45c95451",
+          "3ffda1d9",
+          "3dddffaa"
+         ],
+         "iterations": 4,
+         "returns": [
+          "3ca24b36",
+          "3c60a2ed",
+          "3c5df3a5",
+          "3c5df30d",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3e0d842a",
+          "3deb0d5e",
+          "3de9a15b",
+          "3de9a109",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "4325d2b0",
+         "input": [
+          "3a779e85",
+          "ba2f29b3",
+          "349c335b",
+          "37be37c6",
+          "45c95451",
+          "3ffda1d9",
+          "3dddffaa"
+         ],
+         "iterations": 4,
+         "returns": [
+          "3ca24b36",
+          "3c60a2ed",
+          "3c5df3a6",
+          "3c5df30b",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 29,
+       "comparable": 248901,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         29,
+         18,
+         19,
+         0,
+         7,
+         10,
+         9,
+         11,
+         10,
+         11,
+         7,
+         11,
+         15,
+         10
+        ],
+        "first": 28153,
+        "rate": [
+         34,
+         45,
+         44,
+         44
+        ],
+        "total": 167
+       },
+       "step": 4,
+       "witness": {
+        "index": 28153,
+        "left": {
+         "arguments": [
+          "3e540e04",
+          "3e137e2d",
+          "3e075885",
+          "3e06f2ef",
+          "3e06f2d4",
+          "00000000",
+          "00000000"
+         ],
+         "force": "42f18a48",
+         "input": [
+          "39a01b47",
+          "38e42667",
+          "35a75df4",
+          "37be37c6",
+          "455fdfc0",
+          "3fdb45d2",
+          "3d2c5352"
+         ],
+         "iterations": 5,
+         "returns": [
+          "3d89fd38",
+          "3d142bcd",
+          "3cffc552",
+          "3cfe7ccd",
+          "3cfe7c76",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3e540e04",
+          "3e137e2d",
+          "3e075885",
+          "3e06f2ef",
+          "3e06f2d4",
+          "00000000",
+          "00000000"
+         ],
+         "force": "42f18a49",
+         "input": [
+          "39a01b47",
+          "38e42667",
+          "35a75df4",
+          "37be37c6",
+          "455fdfc0",
+          "3fdb45d2",
+          "3d2c5352"
+         ],
+         "iterations": 5,
+         "returns": [
+          "3d89fd38",
+          "3d142bcd",
+          "3cffc552",
+          "3cfe7cce",
+          "3cfe7c76",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 27,
+       "comparable": 182718,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         24,
+         29,
+         7,
+         0,
+         8,
+         6,
+         8,
+         9,
+         5,
+         5,
+         11,
+         8,
+         13,
+         10
+        ],
+        "first": 455,
+        "rate": [
+         24,
+         37,
+         43,
+         39
+        ],
+        "total": 143
+       },
+       "step": 5,
+       "witness": {
+        "index": 455,
+        "left": {
+         "arguments": [
+          "3f8b0663",
+          "3f7c1dc3",
+          "3f014187",
+          "3e93250d",
+          "3e586056",
+          "3e4bbab5",
+          "3e4b609b"
+         ],
+         "force": "42c246d6",
+         "input": [
+          "3a76bac4",
+          "3aa15bbb",
+          "379949bd",
+          "37be37c6",
+          "4654c80e",
+          "3fffa2a1",
+          "3d2c3824"
+         ],
+         "iterations": 7,
+         "returns": [
+          "3f96f6c6",
+          "3f784d60",
+          "3e82c757",
+          "3da9c146",
+          "3d37b28b",
+          "3d22e10b",
+          "3d22514d"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3f8b0663",
+          "3f7c1dc3",
+          "3f014187",
+          "3e93250d",
+          "3e586056",
+          "3e4bbab5",
+          "3e4b609b"
+         ],
+         "force": "42c246d6",
+         "input": [
+          "3a76bac4",
+          "3aa15bbb",
+          "379949bd",
+          "37be37c6",
+          "4654c80e",
+          "3fffa2a1",
+          "3d2c3824"
+         ],
+         "iterations": 7,
+         "returns": [
+          "3f96f6c6",
+          "3f784d60",
+          "3e82c757",
+          "3da9c146",
+          "3d37b28c",
+          "3d22e10b",
+          "3d22514d"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 12,
+       "comparable": 129650,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         12,
+         19,
+         1,
+         0,
+         9,
+         6,
+         4,
+         6,
+         5,
+         2,
+         7,
+         3,
+         5,
+         8
+        ],
+        "first": 31815,
+        "rate": [
+         16,
+         23,
+         25,
+         23
+        ],
+        "total": 87
+       },
+       "step": 6,
+       "witness": {
+        "index": 31815,
+        "left": {
+         "arguments": [
+          "406924a9",
+          "400ece8f",
+          "3fdfafa2",
+          "3fd466c7",
+          "3fd40ace",
+          "3fd40ab7",
+          "00000000"
+         ],
+         "force": "4310c28b",
+         "input": [
+          "3b7d6f1a",
+          "3b600b15",
+          "37e63446",
+          "37be37c6",
+          "435d2861",
+          "4023b112",
+          "3d83385e"
+         ],
+         "iterations": 6,
+         "returns": [
+          "41da507d",
+          "40f94676",
+          "40856a5e",
+          "4069bdd9",
+          "4068bb51",
+          "4068bb10",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "406924a9",
+          "400ece8f",
+          "3fdfafa2",
+          "3fd466c7",
+          "3fd40ace",
+          "3fd40ab7",
+          "00000000"
+         ],
+         "force": "4310c28b",
+         "input": [
+          "3b7d6f1a",
+          "3b600b15",
+          "37e63446",
+          "37be37c6",
+          "435d2861",
+          "4023b112",
+          "3d83385e"
+         ],
+         "iterations": 6,
+         "returns": [
+          "41da507d",
+          "40f94676",
+          "40856a5e",
+          "4069bdd9",
+          "4068bb51",
+          "4068bb11",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 9,
+       "comparable": 90492,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         8,
+         10,
+         1,
+         0,
+         3,
+         2,
+         3,
+         2,
+         5,
+         1,
+         5,
+         5,
+         4,
+         3
+        ],
+        "first": 10457,
+        "rate": [
+         10,
+         15,
+         15,
+         12
+        ],
+        "total": 52
+       },
+       "step": 7,
+       "witness": {
+        "index": 10457,
+        "left": {
+         "arguments": [
+          "3fd53d57",
+          "3f727fd6",
+          "3f0e3b22",
+          "3eb96b74",
+          "3e9627be",
+          "3e90fc3a",
+          "3e90dfe8"
+         ],
+         "force": "426a28da",
+         "input": [
+          "3ac37dd5",
+          "3af13924",
+          "38462d3f",
+          "37be37c6",
+          "45b8d081",
+          "40130b64",
+          "3dbbdb9f"
+         ],
+         "iterations": 7,
+         "returns": [
+          "404ec11b",
+          "3f62097b",
+          "3e84af9b",
+          "3dc68940",
+          "3d748e16",
+          "3d61a3bb",
+          "3d613e84"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3fd53d57",
+          "3f727fd6",
+          "3f0e3b22",
+          "3eb96b74",
+          "3e9627be",
+          "3e90fc3a",
+          "3e90dfe8"
+         ],
+         "force": "426a28da",
+         "input": [
+          "3ac37dd5",
+          "3af13924",
+          "38462d3f",
+          "37be37c6",
+          "45b8d081",
+          "40130b64",
+          "3dbbdb9f"
+         ],
+         "iterations": 7,
+         "returns": [
+          "404ec11b",
+          "3f62097b",
+          "3e84af9b",
+          "3dc68940",
+          "3d748e16",
+          "3d61a3bb",
+          "3d613e85"
+         ],
+         "stalls": 0
+        }
+       }
+      }
+     ],
+     "unchanged_calls_different_result": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": null,
+      "rate": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "total": 0
+     }
+    },
+    "win": {
+     "changed_calls_same_result": {
+      "branch": [
+       0,
+       56,
+       150,
+       176,
+       110,
+       44,
+       65,
+       76,
+       58,
+       77,
+       63,
+       64,
+       79,
+       70,
+       86,
+       81
+      ],
+      "first": 455,
+      "rate": [
+       295,
+       309,
+       321,
+       330
+      ],
+      "total": 1255
+     },
+     "stages": [
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 64,
+       "comparable": 625542,
+       "first_different": {
+        "branch": [
+         0,
+         55,
+         46,
+         45,
+         39,
+         46,
+         12,
+         18,
+         18,
+         27,
+         18,
+         29,
+         23,
+         26,
+         25,
+         29
+        ],
+        "first": 678,
+        "rate": [
+         130,
+         94,
+         102,
+         130
+        ],
+        "total": 456
+       },
+       "step": 1,
+       "witness": {
+        "index": 678,
+        "left": {
+         "arguments": [
+          "4023a265",
+          "402125b5",
+          "4021259b",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "43a015fd",
+         "input": [
+          "3b19732c",
+          "3b35ac5d",
+          "3482583d",
+          "37be37c6",
+          "43ad0583",
+          "3fe2ec30",
+          "3dada7f5"
+         ],
+         "iterations": 3,
+         "returns": [
+          "40a903bc",
+          "40a47cbd",
+          "40a47c8e",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "4023a265",
+          "402125b5",
+          "4021259b",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "43a015fd",
+         "input": [
+          "3b19732c",
+          "3b35ac5d",
+          "3482583d",
+          "37be37c6",
+          "43ad0583",
+          "3fe2ec30",
+          "3dada7f5"
+         ],
+         "iterations": 3,
+         "returns": [
+          "40a903bd",
+          "40a47cbd",
+          "40a47c8e",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 65,
+       "comparable": 537530,
+       "first_different": {
+        "branch": [
+         0,
+         1,
+         36,
+         50,
+         38,
+         19,
+         19,
+         20,
+         19,
+         24,
+         17,
+         17,
+         25,
+         22,
+         30,
+         20
+        ],
+        "first": 9891,
+        "rate": [
+         80,
+         100,
+         87,
+         90
+        ],
+        "total": 357
+       },
+       "step": 2,
+       "witness": {
+        "index": 9891,
+        "left": {
+         "arguments": [
+          "3d6235ca",
+          "3d6219bb",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "3eebb079",
+         "input": [
+          "3af60dbc",
+          "bae79382",
+          "33f9aed0",
+          "37be37c6",
+          "4482ecb5",
+          "4038f5d6",
+          "3da76304"
+         ],
+         "iterations": 2,
+         "returns": [
+          "3972e467",
+          "39728d60",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3d6235ca",
+          "3d6219bb",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "3eebb079",
+         "input": [
+          "3af60dbc",
+          "bae79382",
+          "33f9aed0",
+          "37be37c6",
+          "4482ecb5",
+          "4038f5d6",
+          "3da76304"
+         ],
+         "iterations": 2,
+         "returns": [
+          "3972e467",
+          "39728d5f",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 49,
+       "comparable": 359666,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         22,
+         38,
+         30,
+         0,
+         19,
+         28,
+         10,
+         13,
+         16,
+         13,
+         16,
+         8,
+         16,
+         19
+        ],
+        "first": 6819,
+        "rate": [
+         58,
+         64,
+         69,
+         57
+        ],
+        "total": 248
+       },
+       "step": 3,
+       "witness": {
+        "index": 6819,
+        "left": {
+         "arguments": [
+          "3e0d842a",
+          "3deb0d5e",
+          "3de9a15b",
+          "3de9a10a",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "4325d2af",
+         "input": [
+          "3a779e85",
+          "ba2f29b3",
+          "349c335b",
+          "37be37c6",
+          "45c95451",
+          "3ffda1d9",
+          "3dddffaa"
+         ],
+         "iterations": 4,
+         "returns": [
+          "3ca24b36",
+          "3c60a2ed",
+          "3c5df3a5",
+          "3c5df30d",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3e0d842a",
+          "3deb0d5e",
+          "3de9a15b",
+          "3de9a109",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "force": "4325d2b0",
+         "input": [
+          "3a779e85",
+          "ba2f29b3",
+          "349c335b",
+          "37be37c6",
+          "45c95451",
+          "3ffda1d9",
+          "3dddffaa"
+         ],
+         "iterations": 4,
+         "returns": [
+          "3ca24b36",
+          "3c60a2ed",
+          "3c5df3a6",
+          "3c5df30b",
+          "00000000",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 29,
+       "comparable": 248901,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         29,
+         18,
+         19,
+         0,
+         7,
+         10,
+         9,
+         11,
+         10,
+         11,
+         7,
+         11,
+         15,
+         10
+        ],
+        "first": 28153,
+        "rate": [
+         34,
+         45,
+         44,
+         44
+        ],
+        "total": 167
+       },
+       "step": 4,
+       "witness": {
+        "index": 28153,
+        "left": {
+         "arguments": [
+          "3e540e04",
+          "3e137e2d",
+          "3e075885",
+          "3e06f2ef",
+          "3e06f2d4",
+          "00000000",
+          "00000000"
+         ],
+         "force": "42f18a48",
+         "input": [
+          "39a01b47",
+          "38e42667",
+          "35a75df4",
+          "37be37c6",
+          "455fdfc0",
+          "3fdb45d2",
+          "3d2c5352"
+         ],
+         "iterations": 5,
+         "returns": [
+          "3d89fd38",
+          "3d142bcd",
+          "3cffc552",
+          "3cfe7ccd",
+          "3cfe7c76",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3e540e04",
+          "3e137e2d",
+          "3e075885",
+          "3e06f2ef",
+          "3e06f2d4",
+          "00000000",
+          "00000000"
+         ],
+         "force": "42f18a49",
+         "input": [
+          "39a01b47",
+          "38e42667",
+          "35a75df4",
+          "37be37c6",
+          "455fdfc0",
+          "3fdb45d2",
+          "3d2c5352"
+         ],
+         "iterations": 5,
+         "returns": [
+          "3d89fd38",
+          "3d142bcd",
+          "3cffc552",
+          "3cfe7cce",
+          "3cfe7c76",
+          "00000000",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 27,
+       "comparable": 182718,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         24,
+         29,
+         7,
+         0,
+         8,
+         6,
+         8,
+         9,
+         5,
+         5,
+         11,
+         8,
+         13,
+         10
+        ],
+        "first": 455,
+        "rate": [
+         24,
+         37,
+         43,
+         39
+        ],
+        "total": 143
+       },
+       "step": 5,
+       "witness": {
+        "index": 455,
+        "left": {
+         "arguments": [
+          "3f8b0663",
+          "3f7c1dc3",
+          "3f014187",
+          "3e93250d",
+          "3e586056",
+          "3e4bbab5",
+          "3e4b609b"
+         ],
+         "force": "42c246d6",
+         "input": [
+          "3a76bac4",
+          "3aa15bbb",
+          "379949bd",
+          "37be37c6",
+          "4654c80e",
+          "3fffa2a1",
+          "3d2c3824"
+         ],
+         "iterations": 7,
+         "returns": [
+          "3f96f6c6",
+          "3f784d60",
+          "3e82c757",
+          "3da9c146",
+          "3d37b28b",
+          "3d22e10b",
+          "3d22514d"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3f8b0663",
+          "3f7c1dc3",
+          "3f014187",
+          "3e93250d",
+          "3e586056",
+          "3e4bbab5",
+          "3e4b609b"
+         ],
+         "force": "42c246d6",
+         "input": [
+          "3a76bac4",
+          "3aa15bbb",
+          "379949bd",
+          "37be37c6",
+          "4654c80e",
+          "3fffa2a1",
+          "3d2c3824"
+         ],
+         "iterations": 7,
+         "returns": [
+          "3f96f6c6",
+          "3f784d60",
+          "3e82c757",
+          "3da9c146",
+          "3d37b28c",
+          "3d22e10b",
+          "3d22514d"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 12,
+       "comparable": 129650,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         12,
+         19,
+         1,
+         0,
+         9,
+         6,
+         4,
+         6,
+         5,
+         2,
+         7,
+         3,
+         5,
+         8
+        ],
+        "first": 31815,
+        "rate": [
+         16,
+         23,
+         25,
+         23
+        ],
+        "total": 87
+       },
+       "step": 6,
+       "witness": {
+        "index": 31815,
+        "left": {
+         "arguments": [
+          "406924a9",
+          "400ece8f",
+          "3fdfafa2",
+          "3fd466c7",
+          "3fd40ace",
+          "3fd40ab7",
+          "00000000"
+         ],
+         "force": "4310c28b",
+         "input": [
+          "3b7d6f1a",
+          "3b600b15",
+          "37e63446",
+          "37be37c6",
+          "435d2861",
+          "4023b112",
+          "3d83385e"
+         ],
+         "iterations": 6,
+         "returns": [
+          "41da507d",
+          "40f94676",
+          "40856a5e",
+          "4069bdd9",
+          "4068bb51",
+          "4068bb10",
+          "00000000"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "406924a9",
+          "400ece8f",
+          "3fdfafa2",
+          "3fd466c7",
+          "3fd40ace",
+          "3fd40ab7",
+          "00000000"
+         ],
+         "force": "4310c28b",
+         "input": [
+          "3b7d6f1a",
+          "3b600b15",
+          "37e63446",
+          "37be37c6",
+          "435d2861",
+          "4023b112",
+          "3d83385e"
+         ],
+         "iterations": 6,
+         "returns": [
+          "41da507d",
+          "40f94676",
+          "40856a5e",
+          "4069bdd9",
+          "4068bb51",
+          "4068bb11",
+          "00000000"
+         ],
+         "stalls": 0
+        }
+       }
+      },
+      {
+       "before_return_difference": {
+        "branch": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "first": null,
+        "rate": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "total": 0
+       },
+       "changed_result": 9,
+       "comparable": 90492,
+       "first_different": {
+        "branch": [
+         0,
+         0,
+         8,
+         10,
+         1,
+         0,
+         3,
+         2,
+         3,
+         2,
+         5,
+         1,
+         5,
+         5,
+         4,
+         3
+        ],
+        "first": 10457,
+        "rate": [
+         10,
+         15,
+         15,
+         12
+        ],
+        "total": 52
+       },
+       "step": 7,
+       "witness": {
+        "index": 10457,
+        "left": {
+         "arguments": [
+          "3fd53d57",
+          "3f727fd6",
+          "3f0e3b22",
+          "3eb96b74",
+          "3e9627be",
+          "3e90fc3a",
+          "3e90dfe8"
+         ],
+         "force": "426a28da",
+         "input": [
+          "3ac37dd5",
+          "3af13924",
+          "38462d3f",
+          "37be37c6",
+          "45b8d081",
+          "40130b64",
+          "3dbbdb9f"
+         ],
+         "iterations": 7,
+         "returns": [
+          "404ec11b",
+          "3f62097b",
+          "3e84af9b",
+          "3dc68940",
+          "3d748e16",
+          "3d61a3bb",
+          "3d613e84"
+         ],
+         "stalls": 0
+        },
+        "right": {
+         "arguments": [
+          "3fd53d57",
+          "3f727fd6",
+          "3f0e3b22",
+          "3eb96b74",
+          "3e9627be",
+          "3e90fc3a",
+          "3e90dfe8"
+         ],
+         "force": "426a28da",
+         "input": [
+          "3ac37dd5",
+          "3af13924",
+          "38462d3f",
+          "37be37c6",
+          "45b8d081",
+          "40130b64",
+          "3dbbdb9f"
+         ],
+         "iterations": 7,
+         "returns": [
+          "404ec11b",
+          "3f62097b",
+          "3e84af9b",
+          "3dc68940",
+          "3d748e16",
+          "3d61a3bb",
+          "3d613e85"
+         ],
+         "stalls": 0
+        }
+       }
+      }
+     ],
+     "unchanged_calls_different_result": {
+      "branch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "first": null,
+      "rate": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "total": 0
+     }
+    }
+   },
+   "summary": {
+    "generator_linux": {
+     "at_limit": 0,
+     "no_contact": 0,
+     "seven": 0,
+     "single": -8,
+     "stalls": 0,
+     "zero": -8
+    },
+    "generator_win": {
+     "at_limit": 0,
+     "no_contact": 0,
+     "seven": 0,
+     "single": -8,
+     "stalls": 0,
+     "zero": -8
+    },
+    "interaction": {
+     "at_limit": 0,
+     "no_contact": 0,
+     "seven": 0,
+     "single": 0,
+     "stalls": 0,
+     "zero": 0
+    },
+    "native": {
+     "at_limit": 0,
+     "no_contact": 0,
+     "seven": 14,
+     "single": -10,
+     "stalls": -6,
+     "zero": -10
+    },
+    "solver_linux": {
+     "at_limit": 0,
+     "no_contact": 0,
+     "seven": 14,
+     "single": -2,
+     "stalls": -6,
+     "zero": -2
+    },
+    "solver_win": {
+     "at_limit": 0,
+     "no_contact": 0,
+     "seven": 14,
+     "single": -2,
+     "stalls": -6,
+     "zero": -2
+    },
+    "totals": {
+     "linux-linux": {
+      "at_limit": 79947,
+      "no_contact": 374458,
+      "seven": 90900,
+      "single": 87627,
+      "stalls": 35887,
+      "zero": 462085
+     },
+     "linux-win": {
+      "at_limit": 79947,
+      "no_contact": 374458,
+      "seven": 90886,
+      "single": 87629,
+      "stalls": 35893,
+      "zero": 462087
+     },
+     "win-linux": {
+      "at_limit": 79947,
+      "no_contact": 374458,
+      "seven": 90900,
+      "single": 87635,
+      "stalls": 35887,
+      "zero": 462093
+     },
+     "win-win": {
+      "at_limit": 79947,
+      "no_contact": 374458,
+      "seven": 90886,
+      "single": 87637,
+      "stalls": 35893,
+      "zero": 462095
+     }
+    }
+   }
+  }
+ },
+ "origins": {
+  "linux": {
+   "binaries": {
+    "avx2": {
+     "binary_subdirectory": ".",
+     "bytes": 30784,
+     "cache_sha256": "b5968ccb6c2eb8464f320d262807be342fd270610dda1ba29a321d5bcec3b0af",
+     "file": "edges_avx2",
+     "observed_cmake": {
+      "CMAKE_BUILD_TYPE": "Release",
+      "CMAKE_CXX_COMPILER_ID": "GNU",
+      "CMAKE_CXX_COMPILER_VERSION": "15.2.0",
+      "CMAKE_CXX_FLAGS": "--sysroot=/mnt/d/Work/Experiments/Piano-Physical-Sound/artifacts/architecture/ubuntu/root",
+      "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+      "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O2 -g -DNDEBUG",
+      "CMAKE_GENERATOR": "Ninja",
+      "CMAKE_GENERATOR_PLATFORM": "",
+      "CMAKE_GENERATOR_TOOLSET": ""
+     },
+     "sha256": "ca87d0e8d9418ab9e6a7e5a2553e0df2d0ef8cd46f2cd2da9a01e047dca63d38"
+    },
+    "sse2": {
+     "binary_subdirectory": ".",
+     "bytes": 30784,
+     "cache_sha256": "b5968ccb6c2eb8464f320d262807be342fd270610dda1ba29a321d5bcec3b0af",
+     "file": "edges_sse2",
+     "observed_cmake": {
+      "CMAKE_BUILD_TYPE": "Release",
+      "CMAKE_CXX_COMPILER_ID": "GNU",
+      "CMAKE_CXX_COMPILER_VERSION": "15.2.0",
+      "CMAKE_CXX_FLAGS": "--sysroot=/mnt/d/Work/Experiments/Piano-Physical-Sound/artifacts/architecture/ubuntu/root",
+      "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+      "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O2 -g -DNDEBUG",
+      "CMAKE_GENERATOR": "Ninja",
+      "CMAKE_GENERATOR_PLATFORM": "",
+      "CMAKE_GENERATOR_TOOLSET": ""
+     },
+     "sha256": "c7a5b471490fdda6331b9a38ae9a0e0c00bb570c849a8d2528afc0fc30c1554a"
+    }
+   },
+   "commands": {
+    "host": {
+     "arch": "x86_64",
+     "cpu": "",
+     "libraries": {
+      "numpy": null,
+      "scipy": null,
+      "soundfile": null
+     },
+     "logical_cpus": 16,
+     "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+     "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+     "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+     }
+    },
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "start": "2026-12-27T04:03:50+00:00",
+    "steps": [
+     [
+      "cmake",
+      "-S",
+      "unit",
+      "-B",
+      "build",
+      "-DCMAKE_BUILD_TYPE=Release"
+     ],
+     [
+      "cmake",
+      "--build",
+      "build",
+      "--config",
+      "Release",
+      "--parallel",
+      "1"
+     ]
+    ]
+   },
+   "generated": {
+    "build/base.cpp": "8bd676c1acaa66eddb176a9c97a939f7f773e7d8690a0ae11fbfd0c775007ea9",
+    "build/base.h": "e1ed46848b1adb4c07621f7b0c108b2bc74d60b73bc93c8963b0b5a0312a4949",
+    "build/first.cpp": "746a47cd865360d0a621aa445869ea6a7488dbb09210376342e305afb56a2ce4",
+    "build/first.h": "1618c9a9f507dee4d69e55c1ba0f98f5b697724f84986eb4962b613226897601",
+    "build/mutant.cpp": "6c81fd7c6893b6cddcc04c9324f13931b841e59ecf26f2cf83e43601cea789c0",
+    "build/mutant.h": "206465f36295f9000886d446a1847740359a08b925a693842f5ad59f8101a11c",
+    "build/observed.h": "efb6a8206d627cc0b42f6555b21203b055fd3586e2ceb2f923f58bc8b07db82d",
+    "build/original.inc": "e0d657c16afd5c0aa0654441b46185db63cc7bc6d48f56f9f377c70e8db614d8",
+    "unit/CMakeLists.txt": "96f8eaf19f0fc24feb9648272af359d050e4e6914e3b11bfdf8fbf6a25dd80a2",
+    "unit/api.h": "76d98d8be1bced485e818a3fe7341488864d70fdaffec10bf7c1db5dbb11089f",
+    "unit/channel.cpp": "cb218ee2b4c1937b5b22d60d5b319a3aea8a0b19f9278222a1aa8ce72d6a726a",
+    "unit/channel.h": "d1b16d3f9af4777c1e9ad0eabe9fbed737d8900a0227d516f0c397d9a1bcfc79",
+    "unit/edges.cpp": "b891db1a2467ab2e72df41b636cf01c74c9782422eb048a12f33f7a68e47b0e7"
+   },
+   "inputs": {
+    "base": "343395634626770e59993156249754617a36f763",
+    "files": {
+     "benchmarks/attack/edges/CMakeLists.txt": "251024d62d2c604eb534c738ab1f1f841e37a6d0ea22fcf5d2445390972db46e",
+     "benchmarks/attack/edges/api.h": "76d98d8be1bced485e818a3fe7341488864d70fdaffec10bf7c1db5dbb11089f",
+     "benchmarks/attack/edges/check.py": "10b370aff368ea62d0b289ef6c9b4196b8557f79bcc3f5c355eb83c62106a3f9",
+     "benchmarks/attack/edges/edges.cpp": "27cb41de019282f409a3556189ddaef4ac1c6875a80325dbe263aec15fedd041",
+     "benchmarks/attack/inputs/channel.cpp": "cb218ee2b4c1937b5b22d60d5b319a3aea8a0b19f9278222a1aa8ce72d6a726a",
+     "benchmarks/attack/inputs/channel.h": "d1b16d3f9af4777c1e9ad0eabe9fbed737d8900a0227d516f0c397d9a1bcfc79",
+     "benchmarks/attack/inputs/main.inc": "e87d50017079288638dfbd7a08c542dfe6e6fe146538d4d51849b03fff1d5945",
+     "benchmarks/attack/inputs/plan.md": "c6e68108c5335686510227d0630c1374741383ff43b9919285a0d278b84abf52",
+     "benchmarks/attack/inputs/report.py": "79613c59289ce0bbd9d6340d4bd961bc42f0ac46fa01299d986d9a3a46c3209a",
+     "benchmarks/attack/inputs/trial.py": "096c69a32c7d930a13a082f6f333e5a7e5c92c7892de49a9e8e6931b7b8ace79"
+    },
+    "tools": "f2472981deaec0a7b2347112974b76f7cbf567f2"
+   },
+   "log": "e8415e709fe6c8dcc1b91caa690b05f23a976e8fca1b81a92db1af4cfcfb2331"
+  },
+  "win": {
+   "binaries": {
+    "avx2": {
+     "binary_subdirectory": "Release",
+     "bytes": 291328,
+     "cache_sha256": "04d5f12bcd1f078c94d54f9ecfc549dc604fa0045aec1691df0d28ca459ee2cd",
+     "file": "edges_avx2.exe",
+     "observed_cmake": {
+      "CMAKE_CXX_COMPILER_ID": "MSVC",
+      "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+      "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+      "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+      "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+      "CMAKE_GENERATOR": "Visual Studio 18 2026",
+      "CMAKE_GENERATOR_PLATFORM": "x64",
+      "CMAKE_GENERATOR_TOOLSET": ""
+     },
+     "sha256": "cbcd447bfaa81bc282cc64be8b291f61c5d2fc0d794f987bcc7584c90e7a8142"
+    },
+    "sse2": {
+     "binary_subdirectory": "Release",
+     "bytes": 290304,
+     "cache_sha256": "04d5f12bcd1f078c94d54f9ecfc549dc604fa0045aec1691df0d28ca459ee2cd",
+     "file": "edges_sse2.exe",
+     "observed_cmake": {
+      "CMAKE_CXX_COMPILER_ID": "MSVC",
+      "CMAKE_CXX_COMPILER_VERSION": "19.52.37032.0",
+      "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc",
+      "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+      "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+      "CMAKE_GENERATOR": "Visual Studio 18 2026",
+      "CMAKE_GENERATOR_PLATFORM": "x64",
+      "CMAKE_GENERATOR_TOOLSET": ""
+     },
+     "sha256": "b9acc46beecc483aa18c71cb2b6fa76e0cb9b6e0ef2b7f7966c69d8ec17ea8a9"
+    }
+   },
+   "commands": {
+    "host": {
+     "arch": "AMD64",
+     "cpu": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+     "libraries": {
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "soundfile": "0.14.0"
+     },
+     "logical_cpus": 16,
+     "os": "Windows-11-10.0.26300-SP0",
+     "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+     "threads": {
+      "MKL_NUM_THREADS": null,
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+     }
+    },
+    "platform": "Windows-11-10.0.26300-SP0",
+    "start": "2026-12-27T04:03:49+00:00",
+    "steps": [
+     [
+      "cmake",
+      "-S",
+      "unit",
+      "-B",
+      "build",
+      "-A",
+      "x64"
+     ],
+     [
+      "cmake",
+      "--build",
+      "build",
+      "--config",
+      "Release",
+      "--parallel",
+      "1"
+     ]
+    ]
+   },
+   "generated": {
+    "build/base.cpp": "8bd676c1acaa66eddb176a9c97a939f7f773e7d8690a0ae11fbfd0c775007ea9",
+    "build/base.h": "e1ed46848b1adb4c07621f7b0c108b2bc74d60b73bc93c8963b0b5a0312a4949",
+    "build/first.cpp": "746a47cd865360d0a621aa445869ea6a7488dbb09210376342e305afb56a2ce4",
+    "build/first.h": "1618c9a9f507dee4d69e55c1ba0f98f5b697724f84986eb4962b613226897601",
+    "build/mutant.cpp": "6c81fd7c6893b6cddcc04c9324f13931b841e59ecf26f2cf83e43601cea789c0",
+    "build/mutant.h": "206465f36295f9000886d446a1847740359a08b925a693842f5ad59f8101a11c",
+    "build/observed.h": "efb6a8206d627cc0b42f6555b21203b055fd3586e2ceb2f923f58bc8b07db82d",
+    "build/original.inc": "e0d657c16afd5c0aa0654441b46185db63cc7bc6d48f56f9f377c70e8db614d8",
+    "unit/CMakeLists.txt": "96f8eaf19f0fc24feb9648272af359d050e4e6914e3b11bfdf8fbf6a25dd80a2",
+    "unit/api.h": "76d98d8be1bced485e818a3fe7341488864d70fdaffec10bf7c1db5dbb11089f",
+    "unit/channel.cpp": "cb218ee2b4c1937b5b22d60d5b319a3aea8a0b19f9278222a1aa8ce72d6a726a",
+    "unit/channel.h": "d1b16d3f9af4777c1e9ad0eabe9fbed737d8900a0227d516f0c397d9a1bcfc79",
+    "unit/edges.cpp": "b891db1a2467ab2e72df41b636cf01c74c9782422eb048a12f33f7a68e47b0e7"
+   },
+   "inputs": {
+    "base": "343395634626770e59993156249754617a36f763",
+    "files": {
+     "benchmarks/attack/edges/CMakeLists.txt": "251024d62d2c604eb534c738ab1f1f841e37a6d0ea22fcf5d2445390972db46e",
+     "benchmarks/attack/edges/api.h": "76d98d8be1bced485e818a3fe7341488864d70fdaffec10bf7c1db5dbb11089f",
+     "benchmarks/attack/edges/check.py": "10b370aff368ea62d0b289ef6c9b4196b8557f79bcc3f5c355eb83c62106a3f9",
+     "benchmarks/attack/edges/edges.cpp": "27cb41de019282f409a3556189ddaef4ac1c6875a80325dbe263aec15fedd041",
+     "benchmarks/attack/inputs/channel.cpp": "cb218ee2b4c1937b5b22d60d5b319a3aea8a0b19f9278222a1aa8ce72d6a726a",
+     "benchmarks/attack/inputs/channel.h": "d1b16d3f9af4777c1e9ad0eabe9fbed737d8900a0227d516f0c397d9a1bcfc79",
+     "benchmarks/attack/inputs/main.inc": "e87d50017079288638dfbd7a08c542dfe6e6fe146538d4d51849b03fff1d5945",
+     "benchmarks/attack/inputs/plan.md": "c6e68108c5335686510227d0630c1374741383ff43b9919285a0d278b84abf52",
+     "benchmarks/attack/inputs/report.py": "79613c59289ce0bbd9d6340d4bd961bc42f0ac46fa01299d986d9a3a46c3209a",
+     "benchmarks/attack/inputs/trial.py": "096c69a32c7d930a13a082f6f333e5a7e5c92c7892de49a9e8e6931b7b8ace79"
+    },
+    "tools": "f2472981deaec0a7b2347112974b76f7cbf567f2"
+   },
+   "log": "1f7d99d0d77c3460e4ab9bf2f5ffb80d3b09058bf89c4aeacda49c0816c78464"
+  }
+ },
+ "rates": [
+  44100,
+  48000,
+  88200,
+  96000
+ ]
+}
