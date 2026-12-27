@@ -50,6 +50,28 @@ struct Transport {
 };
 using TransportQueue = Ring<Transport, 32>;
 
+// Control thread only. A pause can arrive before the audio thread consumes
+// a seek, or even the first Begin for a replacement score.
+struct PlaybackRequest {
+    std::uint64_t generation{};
+    bool playing{};
+    double offset{};
+
+    bool send(TransportQueue& queue, Transport& command) noexcept {
+        command.generation = generation + 1;
+        if (!queue.send(command)) return false;
+        generation = command.generation;
+        playing = command.action == Begin;
+        offset = playing ? command.start.offset : 0;
+        return true;
+    }
+    double position(const std::atomic<std::uint64_t>& seen, const std::atomic<double>& cursor) const noexcept {
+        // The worker publishes the initial cursor before acknowledging Begin.
+        if (playing && seen.load(std::memory_order_acquire) != generation) return offset;
+        return cursor.load();
+    }
+};
+
 // Collapse only the commands already published at entry. Apply any panic
 // before restoring the newest start, even if a later halt superseded it.
 // Later publications belong to the next callback and must not be acknowledged.

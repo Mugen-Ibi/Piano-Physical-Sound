@@ -162,8 +162,7 @@ struct Host::State {
     HostStats info{};
     Ring<Message> ui, midi;
     TransportQueue transport;
-    u64 generation{};
-    bool requested{};
+    PlaybackRequest request;
     // Control thread only. Never increment or release references in synthesis.
     std::vector<std::pair<u64, std::shared_ptr<const Score>>> snapshots;
 
@@ -183,10 +182,7 @@ struct Host::State {
     }
     void command(Transport t) {
         if (!alive) throw std::runtime_error("オーディオ出力が停止しています");
-        t.generation = generation + 1;
-        if (!transport.send(t)) throw std::runtime_error("再生操作が混み合っています");
-        generation = t.generation;
-        requested = t.action == Begin;
+        if (!request.send(transport, t)) throw std::runtime_error("再生操作が混み合っています");
     }
 
     void key(Source source, int n, int v) {
@@ -502,8 +498,9 @@ void Host::start(const std::wstring& id, bool lowLatency, bool mute) {
     auto& s = *state;
     ResetEvent(s.quit.handle);
     s.lastError.clear();
-    s.requested = s.overflow = s.active = false;
-    s.generation = s.seen = s.inputSamples = s.inputCount = 0;
+    s.request = {};
+    s.overflow = s.active = false;
+    s.seen = s.inputSamples = s.inputCount = 0;
     s.count = s.gaps = s.late = s.drops = s.empty = s.nonFinite = s.limited = s.total = 0;
     s.queued = 0;
     s.inputSum = s.cursor = s.load = s.maxLoad = s.average = s.waitMs = s.maxWait = 0;
@@ -614,7 +611,7 @@ void Host::playSnapshot(std::shared_ptr<const Score> score, double offset) {
     // Retain the acknowledged generation itself and every queued successor.
     const auto seen = s.seen.load(std::memory_order_acquire);
     std::erase_if(s.snapshots, [seen](const auto& item) { return item.first < seen; });
-    s.snapshots.emplace_back(s.generation + 1, std::move(score));
+    s.snapshots.emplace_back(s.request.generation + 1, std::move(score));
     try {
         play(*s.snapshots.back().second, offset);
     } catch (...) {
@@ -627,10 +624,11 @@ void Host::halt() {
 }
 bool Host::playing() const {
     if (!running()) return false;
-    if (state->seen != state->generation) return state->requested;
+    if (state->seen != state->request.generation) return state->request.playing;
     return state->active;
 }
 double Host::position() const {
-    return state->cursor;
+    if (!running()) return state->cursor;
+    return state->request.position(state->seen, state->cursor);
 }
 } // namespace piano

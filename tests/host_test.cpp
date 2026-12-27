@@ -64,6 +64,35 @@ void queueOnly() {
     queue.clear();
     expect(!readTransport(queue, latest, panic), "clear at restart");
 
+    // Pause and resume can both occur before the next callback. A stale
+    // cursor would resume the wrong passage or skip a shorter replacement.
+    PlaybackRequest request;
+    std::atomic<std::uint64_t> ack{};
+    std::atomic<double> position{10.};
+    auto begin = [&](double offset) {
+        Transport command{Begin};
+        command.start.offset = offset;
+        return request.send(queue, command);
+    };
+    auto pause = [&] {
+        const auto target = request.position(ack, position);
+        Transport halt{Halt};
+        expect(request.send(queue, halt) && !request.playing, "halt pending seek");
+        return target;
+    };
+    expect(begin(80.) && pause() == 80., "immediate pause after seek");
+    expect(begin(0.) && pause() == 0., "replace with shorter score");
+    queue.clear();
+    for (int i = 0; i < 32; ++i) expect(begin(i * .125), "queued seek");
+    const auto before = request.generation;
+    expect(!begin(60.) && request.generation == before && request.position(ack, position) == 3.875,
+           "rejected offset cannot become visible");
+    expect(readTransport(queue, latest, panic) && latest.generation == before, "last seek");
+    position = latest.start.offset + .25;
+    ack = before;
+    expect(pause() == 4.125, "acknowledged playback follows cursor");
+    queue.clear();
+
     // Exercise the actual SPSC handoff with mixed commands and full payloads.
     constexpr unsigned total = 8192;
     piano::Score score;
