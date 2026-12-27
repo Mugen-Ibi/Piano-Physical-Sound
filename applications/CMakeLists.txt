@@ -33,6 +33,8 @@ set_target_properties(atelier Piano PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJE
 function(atelier_describe app description)
   configure_file(windows/version.rc.in "${CMAKE_CURRENT_BINARY_DIR}/${app}-version.rc" @ONLY)
   target_sources(${app} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/${app}-version.rc")
+  # The two release archives must not differ solely in the PE link timestamp.
+  target_link_options(${app} PRIVATE "$<$<CONFIG:Release>:/Brepro>")
 endfunction()
 atelier_describe(Piano "Physical Piano")
 atelier_describe(atelier "Command Line Renderer")

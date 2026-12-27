@@ -1,7 +1,9 @@
 """End-to-end score/render/roundtrip test using only the local CLI and Python stdlib."""
+from contextlib import contextmanager
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -59,6 +61,19 @@ def stereo_energy(stream):
     return min(ll, rr) / total, .5 + lr / total, .5 - lr / total
 
 
+@contextmanager
+def recordings(work):
+    # Retain exactly the files tested by CTest during a clean distribution build.
+    # Never overwrite a prior run, even if it was interrupted.
+    if os.getenv("ATELIER_KEEP_RECORDINGS") == "1":
+        folder = work / "Recordings"
+        folder.mkdir()
+        yield folder
+    else:
+        with TemporaryDirectory(dir=work) as folder:
+            yield Path(folder)
+
+
 def main():
     root = Path(__file__).resolve().parents[1]
     exe = Path(sys.argv[1]).resolve(strict=True)
@@ -76,7 +91,7 @@ def main():
 
     work = root / "build"
     work.mkdir(exist_ok=True)
-    with TemporaryDirectory(dir=work) as folder:
+    with recordings(work) as folder:
         paths = sorted((root / "examples").glob("*.piano"))
         expected = {"moonlight-iii", "echo", "platform", "prism", "spindle", "steps", "tide", "touch", "tram"}
         if {p.stem for p in paths} != expected:
@@ -88,8 +103,8 @@ def main():
             check(score["notes"] > 0 and score["sections"], "empty piece")
             check(-60 < audio["rms_dbfs"] < -6 and audio["peak_dbfs"] < 0, "signal levels")
             check(audio["above_knee_frames"] == 0, "peak control invoked")
-            midi = Path(folder) / (name + ".mid")
-            wav = Path(folder) / (name + ".wav")
+            midi = folder / (name + ".mid")
+            wav = folder / (name + ".wav")
             run("render", path, wav)
             run("midi", path, midi)
             with wave.open(str(wav)) as data:
