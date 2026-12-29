@@ -1,0 +1,9 @@
+{"name": "echo", "notes": 236, "events": 1816, "seconds": 56.287623, "max_event_error_ms": 0.09549, "peak_dbfs": -11.5141, "rms_dbfs": -37.1574}
+{"name": "moonlight-iii", "notes": 6532, "events": 33084, "seconds": 410.57194, "max_event_error_ms": 0.096, "peak_dbfs": -6.34191, "rms_dbfs": -30.5442}
+{"name": "platform", "notes": 177, "events": 627, "seconds": 61.92921, "max_event_error_ms": 0.06598, "peak_dbfs": -16.7566, "rms_dbfs": -41.1409}
+{"name": "prism", "notes": 266, "events": 1812, "seconds": 46.618517, "max_event_error_ms": 0.07045, "peak_dbfs": -8.05792, "rms_dbfs": -35.084}
+{"name": "spindle", "notes": 233, "events": 529, "seconds": 28.731246, "max_event_error_ms": 0.05592, "peak_dbfs": -16.4136, "rms_dbfs": -34.233}
+{"name": "steps", "notes": 66, "events": 655, "seconds": 16.65788, "max_event_error_ms": 0.05891, "peak_dbfs": -9.29851, "rms_dbfs": -39.5224}
+{"name": "tide", "notes": 239, "events": 881, "seconds": 65.389958, "max_event_error_ms": 0.09859, "peak_dbfs": -16.2832, "rms_dbfs": -38.609}
+{"name": "touch", "notes": 22, "events": 44, "seconds": 11.8, "max_event_error_ms": 0.05208, "peak_dbfs": -10.5322, "rms_dbfs": -34.3991}
+{"name": "tram", "notes": 260, "events": 659, "seconds": 45.127789, "max_event_error_ms": 0.06783, "peak_dbfs": -12.2255, "rms_dbfs": -33.0105}
