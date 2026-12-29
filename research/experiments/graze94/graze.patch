@@ -1,0 +1,18 @@
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index 6ca5d4f..6b4ed53 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -228,6 +228,13 @@ struct Key {
+         // A grand's action shifts across the unison. Apply the same weights
+         // in the impulse and the collocated displacement measurement.
+         float shift = strings == 1 ? 0.f : ease((soft - .15f) / .85f);
++        if (strings == 2 && soft > 64.f / 127) {
++            // The edge of the felt grazes the first wire at full travel.
++            // Match the trichord's sum of squared weights per wire (1.5).
++            const float mid = ease((64.f / 127 - .15f) / .85f);
++            const float f = (shift - mid) / (1 - mid);
++            shift -= (1 - 2 / (1 + std::numbers::sqrt2_v<float>)) * f * f;
++        }
+         float norm = strings / (strings - shift);
+         compliance = fullCompliance;
+         projectionNorm = 0;
