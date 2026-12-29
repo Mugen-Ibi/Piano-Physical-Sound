@@ -1,0 +1,260 @@
+diff --git a/engine/include/atelier/mechanism.h b/engine/include/atelier/mechanism.h
+index 4f068af..9e76b08 100644
+--- a/engine/include/atelier/mechanism.h
++++ b/engine/include/atelier/mechanism.h
+@@ -5,7 +5,8 @@
+ namespace piano {
+ // The scale belongs to this instrument. Expose the same geometry even when
+ // the inspector opens before the first audio packet or without a device.
+-inline constexpr int firstDouble = 29, firstTriple = 41, firstOpen = 89;
++// The last seven wound courses (Bb1 through E2) already have three wires.
++inline constexpr int firstDouble = 29, firstTriple = 34, firstPlain = 41, firstOpen = 89;
+ constexpr int wireCount(int midi) noexcept {
+     return midi < firstDouble ? 1 : midi < firstTriple ? 2 : 3;
+ }
+diff --git a/engine/parameters/coupling.h b/engine/parameters/coupling.h
+index 628dce9..42e7004 100644
+--- a/engine/parameters/coupling.h
++++ b/engine/parameters/coupling.h
+@@ -58,7 +58,7 @@ static inline LateralPair lateralPair(const Regulation &r, int n, float fn) {
+     // Narrow the separation for the wound partials that radiate
+     // in both planes. An overly sharp lateral peak pulls the
+     // perceived partial series away from the bending stiffness.
+-    split *= 1 - .9f * ease((n - 2.f) / 5.f) * (1 - ease((k - firstTrichord) / 9.f)) *
++    split *= 1 - .9f * ease((n - 2.f) / 5.f) * (1 - ease((k - firstPlain) / 9.f)) *
+                      (1 - ease((fn - 1360.f) / 620.f));
+     float fraction = n == 1 ? curve(k, {0.f, 0.f, 0.f, 0.f, .075f, .318f, .143f, .16f, .14f}) : 0;
+     float separation = curve(k, {1.f, 1.f, 1.f, 1.f, 1.84f, 1.89f, 1.15f, 1.31f, 1.4f}) *
+diff --git a/engine/parameters/keyboard.h b/engine/parameters/keyboard.h
+index 86ee5ef..feffa3e 100644
+--- a/engine/parameters/keyboard.h
++++ b/engine/parameters/keyboard.h
+@@ -5,7 +5,6 @@
+
+ namespace piano::physics {
+ namespace {
+-constexpr int firstTrichord = firstTriple;
+ static inline float fundamental(int k) {
+     float stretch = curve(k, {-17.f, -8.f, -3.f, -.4f, 0.f, 3.f, 10.f, 26.f, 42.f});
+     return 440.f * std::exp2((k - 69 + stretch / 100.f) / 12.f);
+@@ -44,7 +43,7 @@ static inline Scale scaleAt(int k) {
+     float length = std::min(2.01f * std::exp(-.013f * (k - 21)), 390.f * std::pow(f, -.965f));
+     float point = .137f - .051f * t * t;
+     // Keep the strike fraction just short of the eighth-mode node
+-    // through the change from wound pairs to plain-wire unisons.
++    // through the change from wound to plain-wire unisons.
+     point -= .0047f * ease((k - 53.f) / 8.f) * (1 - ease((k - 71.f) / 12.f));
+     if (k < 59)
+         point = mix(.1226f, point, ease((k - 56.f) / 3.f));
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index 6ca5d4f..c431588 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -175,8 +175,14 @@ struct Key {
+             simd::set(z.hProjection, i, proj * strings * cross * (1 - fraction));
+             compliance += simd::get(z.hs, i) * simd::get(z.impulse, i) * simd::get(z.hProjection, i);
+             const float decay = std::exp(-dt * loss.wire);
++            const bool woundTriple = strings == 3 && k < firstPlain;
++            const float low = woundTriple ? r.offsetCents(0, n, fn, b, 2) : 0.f;
++            const float high = woundTriple ? r.offsetCents(1, n, fn, b, 2) : 0.f;
+             for (int j = 0; j < strings; ++j) {
+-                const float d = r.offsetCents(j, n, fn, b, strings);
++                // Preserve the first two moments of the pair on the cent scale.
++                const float d = woundTriple
++                    ? .5f * (low + high) + (j - 1) * std::sqrt(1.5f) * .5f * (high - low)
++                    : r.offsetCents(j, n, fn, b, strings);
+                 float w = 2 * pi * fn * std::exp2(d / 1200.f) * dt;
+                 simd::set(z.c[j], i, decay * std::cos(w));
+                 simd::set(z.s[j], i, decay * std::sin(w));
+@@ -713,6 +719,7 @@ struct Bank final : Strings {
+         for (int i = 0; i < 88; ++i) {
+             const auto &key = keys[i];
+             auto &course = out.courses[i];
++            course.wires = key.strings;
+             course.firstLoad = course.strike ? key.contactWeight[0] : 1.f;
+             course.impact = key.impactDelay < 0 ? -1.f : std::max(0.f, course.elapsed - key.impactDelay * key.dt);
+             course.vibration = 0.f;
+@@ -795,9 +802,9 @@ struct Bank final : Strings {
+ #endif
+         for (unsigned id = 0; id < keys.size(); ++id) {
+             auto &key = keys[id];
+-            // At this point only single and double courses have accumulated.
++            // Disperse all wound courses, including the wound trichords.
+             // Process the tail even when every bass key has gone quiet.
+-            if (key.midi == firstTrichord)
++            if (key.midi == firstPlain)
+                 disperse(l, r, n, bass, longBridge);
+             if (key.life > 0) {
+ #ifdef ATELIER_WIDE
+@@ -810,7 +817,8 @@ struct Bank final : Strings {
+                     bool none = key.extraLoss == 0;
+                     while (count < 4 && ++last < keys.size()) {
+                         auto &next = keys[last];
+-                        if (key.strings != next.strings)
++                        // F2 still owns the dispersion step when silent.
++                        if (next.midi == firstPlain || key.strings != next.strings)
+                             break;
+                         if (next.life <= 0)
+                             continue;
+diff --git a/engine/piano.cpp b/engine/piano.cpp
+index 10e880a..0e1ee95 100644
+--- a/engine/piano.cpp
++++ b/engine/piano.cpp
+@@ -142,7 +142,6 @@ void Piano::inspect(Mechanism &out) const noexcept {
+         course.held = damper.held;
+         course.latched = damper.latched && !damper.alwaysOpen;
+         course.undamped = damper.alwaysOpen;
+-        course.wires = wireCount(i + 21);
+         // Receiver travel continues after the active voice goes quiet.
+         // Sample without advancing a second time.
+         float remaining = m->receivers.receiver[i].remaining;
+diff --git a/tests/hammer.cpp b/tests/hammer.cpp
+index d981a5c..ab69877 100644
+--- a/tests/hammer.cpp
++++ b/tests/hammer.cpp
+@@ -3,7 +3,9 @@
+ #include "atelier/piano.h"
+ #include "physics/strings.h"
+ #include "platform/cpu.h"
++#include <cmath>
+ #include <iostream>
++#include <numbers>
+ #include <stdexcept>
+
+ using piano::physics::Strings;
+@@ -70,6 +72,48 @@ void checkTrace(int rate, bool wide) {
+             throw std::runtime_error("expected a long soft blow and a separated recontact");
+     }
+ }
++// Reconstruct the same 70/30 mix as the local receiver input, this time
++// from the four outputs after dispersion. Only MIDI 21..40 pass through
++// the eight all-pass sections. The four-key batch must stop even at a
++// silent F2, and the filter must keep advancing after all voices stop.
++void checkBassBoundary(int rate, bool wide) {
++    auto bank = wide ? piano::physics::makeAVX(rate) : piano::physics::makeSSE(rate);
++    const double pole = std::exp(-2 * std::numbers::pi * 160 / rate);
++    for (float soft : {0.f, 1.f})
++        for (int firstHigh : {41, 42}) {
++            bank->reset();
++            double delay[8]{}, error = 0, energy = 0, tail = 0;
++            const int keys[]{34, 40, firstHigh, 44};
++            for (int k : keys)
++                bank->strike(k - 21, 94, soft, 1);
++            for (int block = 0; block < 16; ++block) {
++                if (block == 8)
++                    for (int k : keys)
++                        bank->stopCourse(k - 21);
++                const int frames = block % 2 ? 37 : 64;
++                Chunk out;
++                out.read(*bank, frames);
++                for (int i = 0; i < frames; ++i) {
++                    double low = 0, high = 0;
++                    for (int k : keys)
++                        (k < 41 ? low : high) += bank->bridge.local[k - 21][i];
++                    for (double &state : delay) {
++                        const double y = state - pole * low;
++                        state = low + pole * y;
++                        low = y;
++                    }
++                    const double actual = .35 * (out.left[i] + out.right[i]) + .30 * (out.bass[i] + out.treble[i]);
++                    const double diff = actual - (low + high);
++                    error += diff * diff;
++                    energy += (low + high) * (low + high);
++                    if (block >= 8)
++                        tail += actual * actual;
++                }
++            }
++            if (!(tail > 0 && error < energy * 1.e-7))
++                throw std::runtime_error("dispersion boundary crossed or tail lost");
++        }
++}
+ void checkUpperLoad(int rate, bool wide) {
+     auto bank = wide ? piano::physics::makeAVX(rate) : piano::physics::makeSSE(rate);
+     for (int k : {78, 80, 89, 93, 96, 103, 108}) {
+@@ -218,8 +262,10 @@ int main() try {
+         checkContactRoot(wide);
+         for (int rate : {44100, 48000, 88200, 96000})
+             checkTrace(rate, wide);
+-        for (int rate : {44100, 48000, 96000})
++        for (int rate : {44100, 48000, 96000}) {
++            checkBassBoundary(rate, wide);
+             checkUpperLoad(rate, wide);
++        }
+         check(44100, wide, 37, 4831);
+         check(48000, wide, 64, 5258);
+         check(96000, wide, 29, 10516);
+diff --git a/tests/mechanism.cpp b/tests/mechanism.cpp
+index 7b67d76..5eab1d7 100644
+--- a/tests/mechanism.cpp
++++ b/tests/mechanism.cpp
+@@ -96,6 +96,43 @@ void receiverMotion(int rate, piano::Backend backend) {
+         check(!c.sympathetic, "panic left a passive mode ringing");
+ }
+
++// For a resting course, the first normal-mode radius scales as F/sqrt(H)
++// when H wires share the load equally. Compare the measured motion per
++// newton with and without shift, allowing for one step of bridge loss.
++void woundContact(int rate, piano::Backend backend) {
++    piano::Piano model(rate, backend);
++    model.observeContacts(true);
++    piano::Mechanism view;
++    piano::HammerTrace trace;
++    double normal[88]{};
++    for (int cc : {0, 127}) {
++        model.reset();
++        model.control(67, cc);
++        for (int k = 28; k <= 41; ++k)
++            model.noteOn(k, 100);
++        float audio[2]{};
++        model.render(audio, 1);
++        model.inspect(view);
++        for (int k = 28; k <= 41; ++k) {
++            const int wires = k < 29 ? 1 : k < 34 ? 2 : 3;
++            const bool omit = cc && wires > 1;
++            const auto &c = view.courses[k - 21];
++            check(c.wires == wires && c.firstLoad == (omit ? 0.f : 1.f), "wound course launch");
++            check(model.inspectContact(k, trace) && trace.count == 1 && trace.force[0] > 0 &&
++                  c.vibration > 0 && c.vibration < 1, "wound course first contact");
++            const double v2 = double(c.vibration) * c.vibration;
++            const double response = .12 * v2 / ((1 - v2) * trace.force[0]);
++            if (!cc)
++                normal[k - 21] = response;
++            else {
++                const double ratio = normal[k - 21] / response;
++                check(std::abs(wires * ratio * ratio - (wires - int(omit))) < .005,
++                      "number of directly struck wires under full shift");
++            }
++        }
++    }
++}
++
+ void run(int rate, piano::Backend backend) {
+     using namespace piano;
+     Piano piano(rate, backend), reference(rate, backend);
+@@ -127,13 +164,17 @@ void run(int rate, piano::Backend backend) {
+             frames -= n;
+         }
+     };
++    int total = 0;
+     piano.inspect(view);
+     for (int k = 21; k <= 108; ++k) {
+         const auto &key = view.courses[k - 21];
+         check(key.undamped == (k >= 89) && key.lift == (k >= 89 ? 1.f : 0.f), "open register");
+-        check(key.wires == (k < 29 ? 1 : k < 41 ? 2 : 3), "course count");
++        check(key.wires == (k < 29 ? 1 : k < 34 ? 2 : 3) && key.wires == comparison.courses[k - 21].wires,
++              "live and offline course counts");
++        total += key.wires;
+         check(key.elapsed < 0 && key.released < 0 && key.impact < 0 && !key.vibration, "quiet start");
+     }
++    check(total == 243 && firstPlain == 41, "wound and plain scale");
+     piano.observeContacts(true);
+     note(60, 87);
+     check(piano.inspectContact(60, trace) && !trace.count && trace.delay == -1 && !trace.complete,
+@@ -274,6 +315,7 @@ int main() {
+     for (auto backend : {piano::Backend::SSE2, piano::Backend::AVX2})
+         if (piano::available(backend))
+             for (auto rate : {44100, 48000, 88200, 96000}) {
++                woundContact(rate, backend);
+                 run(rate, backend);
+                 receiverMotion(rate, backend);
+             }

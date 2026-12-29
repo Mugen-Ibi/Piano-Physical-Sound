@@ -1,0 +1,109 @@
+diff --git a/engine/parameters/keyboard.h b/engine/parameters/keyboard.h
+index 86ee5ef..f4211ff 100644
+--- a/engine/parameters/keyboard.h
++++ b/engine/parameters/keyboard.h
+@@ -2,6 +2,7 @@
+ #include "include/atelier/mechanism.h"
+ #include "numerics/curves.h"
+ #include <cmath>
++#include <cstdlib>
+
+ namespace piano::physics {
+ namespace {
+@@ -37,11 +38,46 @@ struct Scale {
+     }
+ };
+
++// R122. Read only while building a bank. Use a fresh process per trial.
++static inline char scaleTrial() {
++    const char *v = std::getenv("R122_SCALE");
++    return v ? *v : 'J';
++}
++static inline float oldLength(int k, float f) {
++    return std::min(2.01f * std::exp(-.013f * (k - 21)), 390.f * std::pow(f, -.965f));
++}
++static inline float plainLength(int k) {
++    struct Anchor { int midi; float value; };
++    constexpr Anchor ends[] = {{41, 1.837f}, {48, 1.2875f}, {60, .6605f}, {72, .3435f},
++                               {84, .180f}, {96, .095f}, {108, .0492f}};
++    int i = 0;
++    while (ends[i+1].midi < k)
++        ++i;
++    const auto a = ends[i], b = ends[i+1];
++    return a.value * std::pow(b.value / a.value, float(k-a.midi) / (b.midi-a.midi));
++}
++static inline float plainDiameter(int k) {
++    constexpr int maxMidi[] = {44, 50, 57, 63, 71, 77, 83, 91, 96, 100, 104, 108};
++    constexpr float mm[] = {1.175f, 1.125f, 1.075f, 1.025f, .975f, .95f,
++                            .925f, .9f, .875f, .85f, .825f, .8f};
++    int i = 0;
++    while (maxMidi[i] < k)
++        ++i;
++    return .001f * mm[i];
++}
+ static inline Scale scaleAt(int k) {
+     float f = fundamental(k), b = stiffness(k), t = (k - 21) / 87.f;
+     int strings = wireCount(k);
+     float tension = curve(k, {780.f, 760.f, 710.f, 700.f, 690.f, 680.f, 660.f, 640.f, 630.f});
+-    float length = std::min(2.01f * std::exp(-.013f * (k - 21)), 390.f * std::pow(f, -.965f));
++    float length = oldLength(k, f);
++    const char trial = scaleTrial();
++    if (k >= 41 && (trial == 'M' || trial == 'D')) {
++        length = plainLength(k);
++        const float d = plainDiameter(k);
++        const float density = 7850.f * (pi / 4) * d * d;
++        const float c = 2 * length * f;
++        tension = density * c * c / (1 + b);
++    }
+     float point = .137f - .051f * t * t;
+     // Keep the strike fraction just short of the eighth-mode node
+     // through the change from wound pairs to plain-wire unisons.
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index 6ca5d4f..d653c1f 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -127,6 +127,12 @@ struct Key {
+         axial.init(k, f, b, length, tension, strings, trim, dt);
+         // Static support reaction for a unit force at the strike point.
+         float missing = point;
++        const char trial = scaleTrial();
++        float widthLength = length;
++        if (k >= 41 && trial == 'M')
++            widthLength = oldLength(k, f);
++        if (k >= 41 && trial == 'P')
++            widthLength = plainLength(k);
+         for (int n = 1; n <= 96; ++n) {
+             float fn = partial(f, b, n);
+             if (fn > std::min(.38f * rate, 16000.f))
+@@ -135,7 +141,7 @@ struct Key {
+             int i = (n - 1) % lanes;
+             simd::set(z.felt, i, feltFootprint(t, fn, n));
+             count = (n + lanes - 1) / lanes;
+-            const float width = (.004f + .004f * felt.treble) / length;
++            const float width = (.004f + .004f * felt.treble) / widthLength;
+             const auto projection = partition(r, n, fn);
+             const auto loss = lossRates(r, scale, projection, n, fn);
+             if (n <= 4)
+diff --git a/tests/hammer.cpp b/tests/hammer.cpp
+index d981a5c..cce77ec 100644
+--- a/tests/hammer.cpp
++++ b/tests/hammer.cpp
+@@ -4,6 +4,7 @@
+ #include "physics/strings.h"
+ #include "platform/cpu.h"
+ #include <iostream>
++#include <cstdlib>
+ #include <stdexcept>
+
+ using piano::physics::Strings;
+@@ -87,7 +88,9 @@ void checkUpperLoad(int rate, bool wide) {
+                 // truncation is common to the three sample rates.
+                 if (k == 80) {
+                     // Double precision, fifteen alternating modal terms.
+-                    double expected = bank->bridge.contact[i] * 0.00031489634;
++                    const char *trial = std::getenv("R122_SCALE");
++                    bool change = trial && (*trial == 'P' || *trial == 'D');
++                    double expected = bank->bridge.contact[i] * (change ? 0.00009242461646 : 0.00031489634);
+                     if (std::abs(load - expected) > 2.e-7 + .002 * expected)
+                         throw std::runtime_error("treble projection out of range");
+                 }

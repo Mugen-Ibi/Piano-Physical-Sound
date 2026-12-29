@@ -1,0 +1,376 @@
+diff --git a/engine/include/atelier/mechanism.h b/engine/include/atelier/mechanism.h
+index 36c6af5..255361c 100644
+--- a/engine/include/atelier/mechanism.h
++++ b/engine/include/atelier/mechanism.h
+@@ -5,7 +5,7 @@
+ namespace piano {
+ // The scale belongs to this instrument. Expose the same geometry even when
+ // the inspector opens before the first audio packet or without a device.
+-inline constexpr int firstDouble = 29, firstTriple = 41, firstOpen = 89;
++inline constexpr int firstDouble = 29, firstTriple = 41, firstOpen = 92;
+ constexpr int wireCount(int midi) noexcept {
+     return midi < firstDouble ? 1 : midi < firstTriple ? 2 : 3;
+ }
+diff --git a/tests/components.cpp b/tests/components.cpp
+index 30ac1aa..21993f0 100644
+--- a/tests/components.cpp
++++ b/tests/components.cpp
+@@ -197,6 +197,26 @@ void receivers() {
+     bank.block(field, keys, lift, n, false, false, sym, bass);
+     for (float f : sym)
+         require(f == 0, "receiver reset");
++
++    // The distributed contact term counts supported dampers, never
++    // permanently open courses. Keep a single held key pitch-selective.
++    for (int k = 92; k <= 108; ++k)
++        keys[k - 21].alwaysOpen = true;
++    auto opening = [&](float h) {
++        field.contact[0] = 1;
++        bank.block(field, keys, &h, 1, h > 0, false, sym, bass);
++        return field.contact[0] / .036f;
++    };
++    require(std::abs(opening(0) - 1.f / 71) < 1.e-7f, "isolated damper opening");
++    keys[91 - 21].latched = true;
++    keys[92 - 21].held = true;
++    require(std::abs(opening(0) - 2.f / 71) < 1.e-7f, "latched G6 and open Ab6");
++    keys[91 - 21].latched = false;
++    bank.receiver[91 - 21].remaining = .5f + bank.receiver[91 - 21].step;
++    // G6 falls to 3/4 height. Only its clearance above the half-raised
++    // rail is extra. The other held damper contributes the full 1/2 gap.
++    require(std::abs(opening(.5f) - (.5f + .75f / 71)) < 1.e-7f, "falling G6 counted twice");
++    require(opening(1) == 1, "full rail opening");
+ }
+
+ void actionNoise() {
+diff --git a/tests/expression.cpp b/tests/expression.cpp
+index f95d94a..0bb95cd 100644
+--- a/tests/expression.cpp
++++ b/tests/expression.cpp
+@@ -207,7 +207,7 @@ int main(int argc, char **argv) try {
+         return 0;
+     }
+     if (argc == 2 && std::string_view(argv[1]) == "--sweep-treble") {
+-        sweep(p, std::views::iota(70, 89));
++        sweep(p, std::views::iota(70, piano::firstOpen));
+         return 0;
+     }
+     require(argc == 1, "usage: expression_test [--sweep | --sweep-treble]");
+diff --git a/tests/mechanism.cpp b/tests/mechanism.cpp
+index 408ce68..5548316 100644
+--- a/tests/mechanism.cpp
++++ b/tests/mechanism.cpp
+@@ -7,6 +7,8 @@
+ #include <cstring>
+
+ namespace {
++static_assert(piano::firstOpen == 92);
++
+ void check(bool condition, const char *what) {
+     if (!condition) {
+         std::fprintf(stderr, "%s\n", what);
+@@ -34,7 +36,7 @@ void receiverMotion(int rate, piano::Backend backend) {
+     using namespace piano;
+     Piano observed(rate, backend), reference(rate, backend);
+     Mechanism view;
+-    const auto &low = view.courses[48 - 21], &middle = view.courses[60 - 21], &open = view.courses[91 - 21];
++    const auto &low = view.courses[48 - 21], &middle = view.courses[60 - 21], &open = view.courses[92 - 21];
+     auto advance = [&](int frames) {
+         std::array<float, 514> a{}, b{};
+         while (frames > 0) {
+@@ -69,17 +71,20 @@ void receiverMotion(int rate, piano::Backend backend) {
+         advance(3 * rate / 10);
+         check(!low.strike && !low.vibration && (depth ? low.sympathetic > .2f : !low.sympathetic),
+               "unstruck octave did not follow the pedal");
++        for (int k = 88; k <= 93; ++k) {
++            const auto &c = view.courses[k - 21];
++            check(!c.strike && !c.vibration && (c.sympathetic > 0) == (depth != 0 || k >= 92),
++                  "unstruck treble receiver ignored damper or pedal");
++        }
+         const int spread = int(std::count_if(view.courses.begin(), view.courses.end(),
+             [](const CourseMotion &c) { return !c.strike && c.sympathetic > .2f; }));
+         check(spread > previous, "passive spread did not increase with pedal depth");
+         previous = spread;
+         if (!depth) {
+-            const float high = open.sympathetic;
+-            check(!open.strike && !open.vibration && high > .1f, "open receiver missing without pedal");
+             advance(rate / 2);
+-            check(open.sympathetic > 0 && open.sympathetic < high, "open receiver did not decay naturally");
+             Unison quiet;
+-            check(middle.strike && !observed.inspectUnison(60, quiet) && !observed.inspectUnison(91, quiet),
++            check(middle.strike && !observed.inspectUnison(60, quiet) && !observed.inspectUnison(91, quiet) &&
++                  !observed.inspectUnison(92, quiet),
+                   "retired or passive-only wire reported as live");
+         } else {
+             const float high = open.sympathetic;
+@@ -91,14 +96,124 @@ void receiverMotion(int rate, piano::Backend backend) {
+             reference.control(64, 0);
+             advance(rate);
+             check(!middle.sympathetic && open.sympathetic > 0, "seated and open receivers decayed alike");
++            for (int k = 88; k <= 91; ++k)
++                check(!view.courses[k - 21].sympathetic, "treble receiver still ringing after rail return");
+         }
+     }
++    // The third partial of Db5 excites Ab6 without lifting its damped neighbour G6.
++    for (auto *p : {&observed, &reference}) {
++        p->reset();
++        p->noteOn(73, 90);
++    }
++    advance(rate / 5);
++    observed.noteOff(73);
++    reference.noteOff(73);
++    advance(3 * rate / 10);
++    const float high = open.sympathetic;
++    check(!open.strike && !open.vibration && high > .1f && !view.courses[91 - 21].sympathetic,
++          "open receiver missing without pedal");
++    advance(rate / 2);
++    check(open.sympathetic > 0 && open.sympathetic < high, "open receiver did not decay naturally");
+     observed.control(120, 0);
+     observed.inspect(view);
+     for (const auto &c : view.courses)
+         check(!c.sympathetic, "panic left a passive mode ringing");
+ }
+
++void trebleBoundary(int rate, piano::Backend backend) {
++    using namespace piano;
++    Piano p(rate, backend);
++    Mechanism view;
++    auto key = [&](int k) -> const CourseMotion & { return view.courses[k - 21]; };
++    auto advance = [&](int frames) {
++        std::array<float, 514> out{};
++        while (frames > 0) {
++            const int n = std::min(frames, 257);
++            p.render(out.data(), n);
++            frames -= n;
++        }
++        p.inspect(view);
++    };
++    for (int k = 88; k <= 93; ++k)
++        check(key(k).undamped == (k >= 92) && key(k).lift == (k >= 92 ? 1.f : 0.f),
++              "wrong damper before first audio packet");
++
++    // Compare the same wires across pedal depths. The stereo signal also
++    // contains key noise, other receivers and the tail of the soundboard.
++    std::array<float, 6> dry{}, half{};
++    for (int depth : {0, 64, 127}) {
++        p.reset();
++        p.control(64, depth);
++        advance(rate / 10);
++        const float railLift = key(60).lift;
++        check(depth == 64 ? railLift > .5f && railLift < .8f : railLift == (depth ? 1.f : 0.f),
++              "settled treble rail");
++        for (int k = 88; k <= 93; ++k)
++            p.noteOn(k, 86);
++        advance(rate / 10);
++        for (int k = 88; k <= 93; ++k) {
++            check(key(k).held && key(k).lift == 1 && key(k).vibration > 0, "silent treble strike");
++            p.noteOff(k);
++        }
++        advance(rate / 5);
++        for (int k = 88; k <= 93; ++k) {
++            const auto &c = key(k);
++            check(!c.held && !c.latched && c.lift == (k >= 92 ? 1.f : railLift), "wrong treble support");
++            const int i = k - 88;
++            if (!depth)
++                dry[i] = c.vibration;
++            else if (depth == 64)
++                half[i] = c.vibration;
++            else if (k < 92)
++                check(dry[i] < .25f * half[i] && half[i] < c.vibration, "treble wire pedal loss");
++            else
++                check(c.vibration > 0 && dry[i] == c.vibration && half[i] == c.vibration,
++                      "pedal changed a permanently open wire");
++        }
++    }
++
++    p.reset();
++    for (int k : {89, 90, 91, 92})
++        p.noteOn(k, 86);
++    p.control(66, 64);
++    p.noteOn(88, 86);
++    p.control(66, 127); // Already down. Do not capture E6 retroactively.
++    advance(rate / 10);
++    for (int k = 88; k <= 92; ++k)
++        p.noteOff(k);
++    advance(rate / 5);
++    // Diagnostics counts the held keys sampled on the edge. Only physical
++    // dampers are drawn as latched, even if the player also held Ab6.
++    check(p.diagnostics().latched == 4 && !key(92).latched && key(92).lift == 1 &&
++          !key(88).latched && !key(88).lift, "sostenuto selection at G6/Ab6");
++    for (int k : {89, 90, 91})
++        check(!key(k).held && key(k).latched && key(k).lift == 1 && key(k).vibration > half[k - 88],
++              "sostenuto did not hold a treble wire");
++    p.control(66, 63);
++    advance(rate / 125);
++    check(!p.diagnostics().latched && key(92).lift == 1, "sostenuto release at Ab6");
++    for (int k : {89, 90, 91}) {
++        check(!key(k).latched && key(k).lift > 0 && key(k).lift < 1, "treble free fall");
++        p.noteOn(k, 104);
++    }
++    advance(rate / 20);
++    for (int k : {89, 90, 91}) {
++        const auto &c = key(k);
++        check(c.held && c.strike == 2 && c.impact >= 0 && c.vibration > 0 && c.lift == 1,
++              "restrike missed falling treble damper");
++        p.noteOff(k);
++    }
++    advance(rate);
++    for (int k : {89, 90, 91})
++        check(!key(k).lift && !key(k).vibration && !key(k).sympathetic, "treble failed to settle");
++    check(key(92).lift == 1 && key(92).sympathetic > 0, "open receiver retired with felted neighbours");
++    p.control(120, 0);
++    advance(rate / 20);
++    for (int k = 88; k <= 93; ++k)
++        check(!key(k).strike && !key(k).sympathetic && !key(k).vibration && key(k).lift == (k >= 92 ? 1.f : 0.f),
++              "treble reset after restrike");
++}
++
+ void run(int rate, piano::Backend backend) {
+     using namespace piano;
+     Piano piano(rate, backend), reference(rate, backend);
+@@ -107,7 +222,7 @@ void run(int rate, piano::Backend backend) {
+     Unison u;
+     auto &middle = view.courses[60 - 21];
+     auto &other = view.courses[64 - 21];
+-    auto &high = view.courses[89 - 21];
++    auto &high = view.courses[92 - 21];
+     auto note = [&](int k, int v) {
+         piano.noteOn(k, v);
+         reference.noteOn(k, v);
+@@ -134,7 +249,7 @@ void run(int rate, piano::Backend backend) {
+     piano.inspect(view);
+     for (int k = 21; k <= 108; ++k) {
+         const auto &key = view.courses[k - 21];
+-        check(key.undamped == (k >= 89) && key.lift == (k >= 89 ? 1.f : 0.f), "open register");
++        check(key.undamped == (k >= 92) && key.lift == (k >= 92 ? 1.f : 0.f), "open register");
+         check(key.wires == (k < 29 ? 1 : k < 41 ? 2 : 3), "course count");
+         check(key.elapsed < 0 && key.released < 0 && key.impact < 0 && !key.vibration, "quiet start");
+     }
+@@ -170,10 +285,12 @@ void run(int rate, piano::Backend backend) {
+     pedal(66, 127);
+     note(64, 70);
+     note(89, 80);
++    note(92, 80);
+     advance(rate / 10);
+     note(60, 0);
+     note(64, 0);
+     note(89, 0);
++    note(92, 0);
+     check(piano.inspectContact(60, trace) && trace.complete && trace.strike == 1 && trace.count > 0,
+           "release retains the most recent blow");
+     check(middle.released == 0 && !middle.held && middle.latched && !other.latched, "selective capture");
+@@ -273,7 +390,8 @@ void run(int rate, piano::Backend backend) {
+                   std::abs(trace.impulse - sum / rate) < 1.e-7, "force statistics");
+     }
+     pedal(66, 127);
+-    check(middle.latched && !high.latched, "an open course has no damper to capture");
++    check(middle.latched && view.courses[91 - 21].latched && !high.latched,
++          "an open course has no damper to capture");
+     piano.stopCourse(64);
+     reference.stopCourse(64);
+     piano.inspect(view);
+@@ -283,7 +401,8 @@ void run(int rate, piano::Backend backend) {
+     const auto before = view.generation;
+     pedal(120, 0);
+     check(view.generation != before && view.frame == 0 && !middle.strike && !middle.vibration &&
+-          middle.impact < 0 && !middle.held && high.undamped, "panic reset");
++          middle.impact < 0 && !middle.held && high.undamped && high.lift == 1 &&
++          !view.courses[91 - 21].lift && !view.courses[91 - 21].latched, "panic reset");
+     check(!piano.inspectContact(60, trace) && !piano.inspectContact(20, trace) && !piano.inspectContact(109, trace),
+           "panic or invalid pitch");
+     check(!piano.inspectUnison(60, u) && !u.modes && !u.v[0][0] && !piano.inspectUnison(20, u) &&
+@@ -310,5 +429,6 @@ int main() {
+             for (auto rate : {44100, 48000, 88200, 96000}) {
+                 run(rate, backend);
+                 receiverMotion(rate, backend);
++                trebleBoundary(rate, backend);
+             }
+ }
+diff --git a/tests/model_test.cpp b/tests/model_test.cpp
+index 28af2f3..d0c4c8e 100644
+--- a/tests/model_test.cpp
++++ b/tests/model_test.cpp
+@@ -34,7 +34,8 @@ void receiverPartitions(piano::Backend backend) {
+         return;
+     constexpr int rate = 44100;
+     piano::Piano p(rate, backend);
+-    auto play = [&](int block, bool pulses) {
++    enum class Pattern { pulses, sleep, treble };
++    auto play = [&](int block, Pattern pattern) {
+         p.reset();
+         Audio out(2 * rate);
+         int pos = 0;
+@@ -45,7 +46,22 @@ void receiverPartitions(piano::Backend backend) {
+                 pos += n;
+             }
+         };
+-        if (pulses) {
++        if (pattern == Pattern::treble) {
++            // Strike again during the fall, then release across a moving rail.
++            for (int k : {89, 90, 91, 92})
++                p.noteOn(k, 86);
++            until(4410);
++            p.control(123, 0);
++            until(4763);
++            for (int k : {89, 90, 91, 92})
++                p.noteOn(k, 104);
++            until(7913);
++            p.control(64, 64);
++            until(8041);
++            p.control(123, 0);
++            until(14307);
++            p.control(64, 0);
++        } else if (pattern == Pattern::pulses) {
+             // Reopen after seating. Some blocks straddle the first nonzero lift.
+             p.noteOn(97, 127);
+             until(320);
+@@ -83,11 +99,11 @@ void receiverPartitions(piano::Backend backend) {
+         until(rate);
+         return out;
+     };
+-    for (bool pulses : {false, true}) {
+-        auto reference = play(rate, pulses);
++    for (auto pattern : {Pattern::sleep, Pattern::pulses, Pattern::treble}) {
++        auto reference = play(rate, pattern);
+         require(level(reference) > -100, "silent receiver partition test");
+         for (int block : {257, 1}) {
+-            auto split = play(block, pulses);
++            auto split = play(block, pattern);
+             require(std::memcmp(reference.data(), split.data(), split.size() * sizeof(float)) == 0,
+                     "receiver sleep or wake depends on buffer size");
+         }
+@@ -441,12 +457,15 @@ int main() try {
+             q.noteOff(i + 21);
+         q.control(64, 0);
+         level(take(q, rate * 2));
+-        q.reset();
+-        q.setParams({2, .5f, 2, 2});
+-        q.control(67, 127);
+-        for (int i = 0; i < 400; ++i) {
+-            q.noteOn(89 + i % 20, 1 + i % 127);
+-            level(take(q, rate / 300));
++        // Keep the original twenty-key workload and stress the open courses alone.
++        for (int first : {89, piano::firstOpen}) {
++            q.reset();
++            q.setParams({2, .5f, 2, 2});
++            q.control(67, 127);
++            for (int i = 0; i < 400; ++i) {
++                q.noteOn(first + i % (109 - first), 1 + i % 127);
++                level(take(q, rate / 300));
++            }
+         }
+     }
+ } catch (const std::exception &e) {
+diff --git a/tests/simd.cpp b/tests/simd.cpp
+index a99ce85..45c6331 100644
+--- a/tests/simd.cpp
++++ b/tests/simd.cpp
+@@ -14,7 +14,8 @@ static bool checkChords(int rate) {
+     for (auto& bank : single)
+         bank = makeAVX(rate);
+     constexpr int chords[][4]{{21, 22, 25, 28}, {29, 33, 34, 40}, {41, 48, 52, 58},
+-                               {68, 69, 70, 71}, {54, 66, 83, 97}, {89, 95, 101, 108}};
++                               {68, 69, 70, 71}, {54, 66, 83, 97}, {89, 95, 101, 108},
++                               {89, 90, 91, 92}, {92, 95, 101, 108}};
+     constexpr int sizes[]{1, 7, 31, 64, 63};
+     constexpr float strength[]{1, 77.5f, 127, 43};
+     constexpr float shifts[]{1, .22f, .73f, .5f};

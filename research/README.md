@@ -2,6 +2,17 @@
 
 研究の現在地は[再開メモ](../docs/RESUME.md)、実験の進め方は[試聴方針](../docs/rd07/listen-first.md)に記録しています。製品の演奏やビルドだけなら[ルートの手順](../README.md#ソースからビルド)で完結します。
 
+## 0.12.0 までの発音の比較
+
+標準音源には [J](experiments/voicing07/integration.md) を使います。次の試作は研究専用です。差分は各記録に指定した親版の隔離コピーに1つずつ適用します。
+
+| 調べたいこと | 比較と結論 |
+| --- | --- |
+| 最高域の出だしは何が強いか | [過渡振動の伝わり方](experiments/route107/README.md)と[機構音の強弱差](experiments/speed111/README.md)を分離。[初速に比例させる案](experiments/momentum115/README.md)は一部の単音に効いたが、曲と反復で好みを判定できなかった。 |
+| Model D の実測図を減衰の目標にできるか | [G6 のスペクトル](experiments/figure109/README.md)は表示上限で減衰の形が変わる。図から正確な減衰率を求めることはできなかった。 |
+| 弦の重さ・長さ・本数を変えたらどうなるか | [鋼線の寸法](experiments/scale122/README.md)は最高域で誤差が増え、[短い弦とフェルト](experiments/support128/README.md)では弱打の欠損が残った。[巻線の3本化](experiments/wound137/README.md)は低音の後半が弱くなった。 |
+| 高音のダンパーはどこまで付けるか | [G6 まで制音する案](experiments/rail145/README.md)では鍵の戻りと室内の響きが残る。1台の区分をそのまま採用する判断を保留した。 |
+
 ## ファイルの置き場所
 
 | 目的 | 場所 | 例 |

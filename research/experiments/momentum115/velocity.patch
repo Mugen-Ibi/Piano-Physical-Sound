@@ -1,0 +1,42 @@
+diff --git a/engine/physics/action.h b/engine/physics/action.h
+index 60c757f..53e9ada 100644
+--- a/engine/physics/action.h
++++ b/engine/physics/action.h
+@@ -1,4 +1,5 @@
+ #pragma once
++#include "parameters/touch.h"
+ #include "physics/returns.h"
+ #include <algorithm>
+ #include <array>
+@@ -22,6 +23,7 @@ struct ImpactDirection {
+ struct KeyProjection {
+     dsp::Vec4 action[3], frame[8];
+     float kick, kickExponent, flex, flexExponent, tail, tailExponent, actionGain, frameGain;
++    float impactGain{};
+     void init(int k) {
+         for (int i = 0; i < 12; ++i)
+             simd::set(action[i / 4], i % 4, std::sin((.1f + .8f * (k - 21.f) / 87.f) * pi * (i + 1)));
+@@ -37,6 +39,13 @@ struct KeyProjection {
+         const float highWire = ease((k - 85.f) / 16.f);
+         actionGain = 1 - .79f * highWire;
+         frameGain = 1 - .85f * highWire;
++        // Hold the middle touch fixed. A fixed effective mass and
++        // restitution give impulse proportional to launch speed.
++        if (k > 80) {
++            const float pivot = hammerSpeeds(k)[78];
++            impactGain = .2f * std::pow(pivot * .25f, 1.36f) / pivot * ease((k - 80.f) / 13.f) *
++                         (1 - .45f * ease((k - 98.f) / 9.f));
++        }
+     }
+ };
+ // Short treble impact radiated by the action and adjacent board.
+@@ -165,8 +174,7 @@ struct Action {
+         if (k >= firstImpact) {
+             const auto &atKey = direction[k - firstImpact];
+             if (k > 80) {
+-                const float impulse = .2f * std::pow(speed * .25f, 1.36f) * ease((k - 80.f) / 13.f) *
+-                                      (1 - .45f * ease((k - 98.f) / 9.f));
++                const float impulse = key.impactGain * speed;
+                 impact[0].excite(atKey[0], impulse);
+                 impact[1].excite(atKey[1], impulse);
+                 if (k > 87)

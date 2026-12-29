@@ -1,0 +1,236 @@
+diff --git a/engine/acoustics/field.h b/engine/acoustics/field.h
+index 64475f0..5fac332 100644
+--- a/engine/acoustics/field.h
++++ b/engine/acoustics/field.h
+@@ -6,6 +6,7 @@
+ #include "dsp/modal.h"
+ #include "atelier/piano.h"
+ #include <array>
++#include <cstdlib>
+
+ namespace piano::acoustics {
+ // Pressure contributions for a single frame. Passing these aggregates into
+@@ -31,9 +32,12 @@ class Field {
+     physics::Room room;
+     Radiation radiation;
+     float dcL{}, dcR{}, gain = 1, returnLevel = 1, symLevel = 1, plateLevel = 1;
++    bool beforeLimit{};
+
+   public:
+     Field(int rate, float step) : dt(step), pickup(rate), room(rate), radiation(plate(rate)) {
++        if (const char *mask = std::getenv("R107_OMIT"))
++            beforeLimit = (std::strtoul(mask, nullptr, 10) & 64u) != 0;
+         diffuse[0].tune(138, rate);
+         diffuse[1].tune(228, rate);
+         diffuse[2].tune(297, rate);
+@@ -126,6 +130,12 @@ class Field {
+         // Preserve the crest of fortissimo chords after adding the two
+         // plate paths. Fixed headroom, independent of notes and history.
+         constexpr float headroom = .70f;
++        if (beforeLimit) {
++            // R107: retain the product's gain smoothing and headroom.
++            out[0] = sample.left * gain * headroom;
++            out[1] = sample.right * gain * headroom;
++            return;
++        }
+         *out++ = limit(sample.left * gain * headroom);
+         *out++ = limit(sample.right * gain * headroom);
+     }
+diff --git a/engine/physics/action.h b/engine/physics/action.h
+index 60c757f..b94402d 100644
+--- a/engine/physics/action.h
++++ b/engine/physics/action.h
+@@ -4,6 +4,7 @@
+ #include <array>
+ #include <bit>
+ #include <cmath>
++#include <cstdlib>
+
+ namespace piano::physics {
+ // Key position is fixed throughout a performance. Keep the projections
+@@ -71,6 +72,7 @@ struct Action {
+     std::array<Frame, 8> frame{};
+     std::array<Impact, 4> impact{};
+     int impactFrames{};
++    unsigned long omitNear{};
+     std::array<float, 88> releaseStrength{};
+     float dt;
+     float noise{}, knock{}, lp{}, slow{}, noiseScale;
+@@ -82,6 +84,8 @@ struct Action {
+     dsp::Vec4 landingBand[5];
+
+     Action(int rate, float step) : dt(step) {
++        if (const char *mask = std::getenv("R107_OMIT"))
++            omitNear = std::strtoul(mask, nullptr, 10) & 56u;
+         for (int k = 21; k <= 108; ++k)
+             projection[k - 21].init(k);
+         for (int k = firstImpact; k <= 108; ++k)
+@@ -268,8 +272,13 @@ struct Action {
+         if (impactFrames > 0) {
+             --impactFrames;
+             dsp::Vec4 strike = _mm_setzero_ps(), offAxis = strike;
+-            for (auto &p : impact) {
++            // R107: advance all modes, omitting only their stereo readout.
++            constexpr unsigned groupMask[] = {8, 8, 16, 32};
++            for (unsigned group = 0; group < impact.size(); ++group) {
++                auto &p = impact[group];
+                 dsp::Vec4 a = _mm_sub_ps(p.ring.next(), p.rise.next());
++                if (omitNear & groupMask[group])
++                    continue;
+                 strike = _mm_add_ps(strike, a);
+                 offAxis = _mm_add_ps(offAxis, _mm_mul_ps(a, p.ring.side));
+             }
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index 6ca5d4f..4133bda 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -11,6 +11,7 @@
+ #include "parameters/touch.h"
+ #include <array>
+ #include <cmath>
++#include <cstdlib>
+
+ namespace piano::physics {
+ // This file is compiled twice. Give the two concrete types distinct,
+@@ -81,6 +82,10 @@ struct Key {
+     // Broad, short-lived response near the first transverse mode.
+     Transient transient{};
+     float ax{}, av{}, extraLoss{};
++    // R107: keep the full a/across pair for observe(), including the
++    // quiet clock. Route only the pressure projections to the three sinks.
++    unsigned long omitT{};
++    float localTone{}, localSide{}, receiverTone{}, receiverDrive{};
+     // Inverse duration scale of the blow-dependent loss. Keep its
+     // integrated small-signal decrement while changing the time scale.
+     float lossScale{}, lossRetention{};
+@@ -103,6 +108,8 @@ struct Key {
+     std::array<float, 128> speeds{};
+
+     void init(int k, float rate) {
++        if (const char *mask = std::getenv("R107_OMIT"))
++            omitT = std::strtoul(mask, nullptr, 10) & 7u;
+         const auto scale = scaleAt(k);
+         const Regulation r(k);
+         const float f = scale.f, b = scale.b, t = scale.t, point = scale.point;
+@@ -448,6 +455,10 @@ struct Key {
+             separate = h * bPickup;
+         }
+         across = sum(lateral) - bPickup * bv;
++        // Form the two sums in parallel. Subtracting the transient from
++        // a rounded sum could leave a residue or erase a quieter mode.
++        float withoutT = separate;
++        const float sideWithoutT = across;
+         if (transient.attackPickup != 0) {
+             float velocity = av;
+             if constexpr (impact)
+@@ -461,8 +472,11 @@ struct Key {
+         if constexpr (impact) {
+             compression = xh - sum(y) - bShape * bx;
+         }
+-        if (axial.groups)
+-            separate += axial.firstOnly ? axial.run<true>() : axial.run<false>();
++        if (axial.groups) {
++            const float axialPressure = axial.firstOnly ? axial.run<true>() : axial.run<false>();
++            separate += axialPressure;
++            withoutT += axialPressure;
++        }
+         if constexpr (S == 3) {
+             // Re[(u+iv)^2] rejects DC and retains the sum frequencies
+             // of the three wires, distinct from the stiff second partial.
+@@ -470,14 +484,24 @@ struct Key {
+                 auto &z = g[0];
+                 float u = simd::get(z.x[0], 0) + simd::get(z.x[1], 0) + simd::get(z.x[2], 0);
+                 float v = simd::get(z.v[0], 0) + simd::get(z.v[1], 0) + simd::get(z.v[2], 0);
+-                separate += transient.stretchGain * (u * u - v * v);
++                const float stretch = transient.stretchGain * (u * u - v * v);
++                separate += stretch;
++                withoutT += stretch;
+             }
+         }
+-        bridgeDrive = sum(drive) + separate;
+-        return sum(out) + separate;
++        const float tone = sum(out), plate = sum(drive);
++        const float fullTone = tone + separate, fullDrive = plate + separate;
++        localTone = (omitT & 1u) ? tone + withoutT : fullTone;
++        localSide = (omitT & 1u) ? sideWithoutT : across;
++        bridgeDrive = (omitT & 2u) ? plate + withoutT : fullDrive;
++        // Both inputs of the 70/30 receiver mix carry the same T.
++        // Never let a local or plate omission change that mix.
++        receiverTone = (omitT & 4u) ? tone + withoutT : fullTone;
++        receiverDrive = (omitT & 4u) ? plate + withoutT : fullDrive;
++        return fullTone;
+     }
+     ATELIER_FORCE_INLINE void mixOne(float *l, float *r, float *bass, float *longBridge, BridgeField &field,
+-                              int i, float a, float stereo, float drive) const {
++                              int i, float a, float stereo, float drive, float recvTone, float recvDrive) const {
+         const float position = 2 * bassShare - 1;
+         l[i] += a * (1 - pan) + stereo;
+         r[i] += a * (1 + pan) - stereo;
+@@ -485,7 +509,7 @@ struct Key {
+         longBridge[i] += drive * (1 - bassShare);
+         // Project the motion at the source, before dispersion on the
+         // path to the listener. No room or passive signal feeds back.
+-        const float load = .70f * a + .30f * drive;
++        const float load = .70f * recvTone + .30f * recvDrive;
+         field.common[i] += load;
+         field.contrast[i] += position * load;
+         field.local[midi - 21][i] = load;
+@@ -495,6 +519,14 @@ struct Key {
+     // sample positions can be projected together after the recurrence.
+     struct Output {
+         alignas(32) float tone[BridgeField::frames], stereo[BridgeField::frames], drive[BridgeField::frames];
++        alignas(32) float recvTone[BridgeField::frames], recvDrive[BridgeField::frames];
++        void store(int i, const Key &key) {
++            tone[i] = key.localTone;
++            stereo[i] = key.localSide;
++            drive[i] = key.bridgeDrive;
++            recvTone[i] = key.receiverTone;
++            recvDrive[i] = key.receiverDrive;
++        }
+     };
+     void mixBlock(float *l, float *r, float *bass, float *longBridge, BridgeField &field,
+                   const Output &z, int n) const {
+@@ -511,13 +543,15 @@ struct Key {
+             accumulate(r, sub(mul(a, splat(1 + pan)), stereo));
+             accumulate(bass, mul(drive, splat(bassShare)));
+             accumulate(longBridge, mul(drive, splat(1 - bassShare)));
+-            V load = add(mul(splat(.70f), a), mul(splat(.30f), drive));
++            V load = add(mul(splat(.70f), _mm256_load_ps(z.recvTone + i)),
++                         mul(splat(.30f), _mm256_load_ps(z.recvDrive + i)));
+             accumulate(field.common.data(), load);
+             accumulate(field.contrast.data(), mul(splat(position), load));
+             _mm256_storeu_ps(field.local[midi - 21].data() + i, load);
+         }
+         for (; i < n; ++i)
+-            mixOne(l, r, bass, longBridge, field, i, z.tone[i], z.stereo[i], z.drive[i]);
++            mixOne(l, r, bass, longBridge, field, i, z.tone[i], z.stereo[i], z.drive[i],
++                   z.recvTone[i], z.recvDrive[i]);
+     }
+ #endif
+     template <int S> ATELIER_FORCE_INLINE void observe(float a) {
+@@ -580,9 +614,7 @@ struct Key {
+                 } else
+                     a = x.step<S, false, phase>(loss, field.contact[i], field.upper[i]);
+                 x.observe<S>(a);
+-                output[j].tone[i] = a;
+-                output[j].stereo[i] = x.across;
+-                output[j].drive[i] = x.bridgeDrive;
++                output[j].store(i, x);
+             }
+         }
+         for (int j = 0; j < 4; ++j)
+@@ -666,12 +698,10 @@ struct Key {
+             }
+             observe<S>(a);
+ #ifdef ATELIER_WIDE
+-            z.tone[i] = a;
+-            z.stereo[i] = across;
+-            z.drive[i] = bridgeDrive;
++            z.store(i, *this);
+             end = i + 1;
+ #else
+-            mixOne(l, r, bass, longBridge, field, i, a, across, bridgeDrive);
++            mixOne(l, r, bass, longBridge, field, i, localTone, localSide, bridgeDrive, receiverTone, receiverDrive);
+ #endif
+             if (life <= 0 || quiet > .12f)
+                 break;
