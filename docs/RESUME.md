@@ -4,6 +4,8 @@
 
 ## 0.10.0 公開後
 
+- R104　`9631952`。シークで作り直した打鍵をガイドの比較基準から除外。弾き直した鍵の波形自体は手動で観察できる。[R106](../research/experiments/preroll106/README.md) は《月光》26区間で通し再生との差を調べ、4秒さかのぼると500 msの誤差の中央値が −33.56 から −72.56 dBFS に縮んだ。次は通常の即時操作を残し、余韻を伴う再生を別スレッドで準備する。
+- [R103](../research/experiments/strike103/README.md) と [R105](../research/experiments/felt105/README.md) は、剛体での打弦力を近づけると弦の基音が弱打で消える問題を検査。緩和する補助ばねを加えると、通常打点の鍵102で指令97→98に対し両格子とも7 dB以上逆転。端寄りで逆転が消えても622打で欠損が共通し、J を維持した。次は打撃音と持続音を分け、過渡振動がどの放射経路で強まるかを調べる。
 - [正式版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.10.0) は `5a73f52`。独立ビルドと公開10ファイル、ガイド付き《月光》の全曲再生、展開物での編集と書き出しを[照合](releases/validation-0.10.md)。
 - [R101](../research/experiments/shock101/README.md) は剛体に打ち当てた Model D のハンマーの実測と比較。A5、A6、D7、F7 すべてで弱打の励振ピークが高く、強打との比が小さい。次はフェルトと実際の弦を結合させて、弱打で基音が消える条件を調べる。
 - [R99](../research/experiments/residual99/README.md) は高次モードの縮約を検査し、低い鍵の連打を変える全域版を棄却。[R100](../research/experiments/quadrature100/README.md) の高音限定の積分法 Z は数値参照に近づいた。[R102](../research/experiments/coupled102/README.md) で10万584打の強弱を確認したが、実録に対して最初の8 msが2資料で悪化し、別順序の試聴でも優劣を判断できず。各差分を研究用に保存した。
