@@ -1,4 +1,5 @@
 """R70 private synthetic listening pairs and development repertoire checks."""
+import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -12,11 +13,12 @@ from research.experiments.voicing07.report import performances
 from research.framework.native import Engine
 
 
-def study(j, f):
-    dest = Path('artifacts/duo')
+def study(j, f, version):
+    dest = Path(f'artifacts/{version}/duo')
+    tags = 'J'+version
     dest.mkdir()
-    rng = random.Random(417520)
-    root = [Path('artifacts')/tag for tag in 'JF']
+    rng = random.Random(417520 if version == 'F' else 733882)
+    root = [Path('artifacts')/tag for tag in tags]
     rows = []
 
     def packet(name, audio):
@@ -24,7 +26,7 @@ def study(j, f):
         order = [0, 1]
         rng.shuffle(order)
         hashes = [save(dest/f'{name}-{c}.wav', waves[i]) for c, i in zip('AB', order, strict=True)]
-        rows.append(dict(name=name, AB=''.join('JF'[i] for i in order), gains_JF=gains, sha_AB=hashes))
+        rows.append(dict(name=name, AB=''.join(tags[i] for i in order), gains=gains, sha_AB=hashes))
 
     for k in (36, 48, 60, 66, 74):
         packet(str(k), [m.tone(k, 102, 1.6).astype(float) for m in (j, f)])
@@ -53,9 +55,13 @@ def study(j, f):
             result[group] = dict(result.get(group, {}), n=summary['n'], **{
                 k: summary['all'][k]['mae'] for k in ('attack', 'side_mae', 'off_150')})
         results.append(result)
-    return dict(order='JF', songs=songs, maps=results, pairs=rows)
+    return dict(order=tags, songs=songs, maps=results, pairs=rows)
 
 
 if __name__ == '__main__':
-    with Engine('artifacts/J/v.dll') as before, Engine('artifacts/F/v.dll') as after:
-        print(json.dumps(study(before, after), allow_nan=False))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('version', choices=('F', 'G'))
+    args = parser.parse_args()
+    version = args.version
+    with Engine('artifacts/J/v.dll') as before, Engine(f'artifacts/{version}/v.dll') as after:
+        print(json.dumps(study(before, after, version), allow_nan=False))

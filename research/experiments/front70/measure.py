@@ -1,8 +1,8 @@
 """R70 shared plate study. Read familiar single strikes only, write numbers only."""
+import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
-import sys
 
 import numpy as np
 from scipy.signal import butter, find_peaks, sosfiltfilt
@@ -65,7 +65,7 @@ def summarize(rows):
                 mae={k: error(k) for k in rows[0]['stats'][0]})
 
 
-def study(data, j, f):
+def study(data, j, f, version):
     rows, probe = [], []
     for key in range(36, 78):
         for v in (102, 100, 67, 34):
@@ -96,9 +96,9 @@ def study(data, j, f):
                 j.set_parameters(room=1, plate=1)
                 probe.append([[a['motion'], a['spread']] for a in views])
     detail = json.dumps(rows, allow_nan=False, separators=(',', ':')).encode()
-    Path('artifacts/details.json').write_bytes(detail)
+    Path(f'artifacts/{version}/details.json').write_bytes(detail)
     out = dict(axes=list(axes()), sha=sha256(detail).hexdigest(), n=len(rows),
-               probe=np.mean(probe, axis=0).round(5).tolist(), order=['J', 'F', 'F_fixed'])
+               probe=np.mean(probe, axis=0).round(5).tolist(), order=['J', version, version+'_fixed'])
     for v in (102, 100, 67, 34):
         for tag, low, high in [('lower', 36, 45), ('main', 46, 72), ('upper', 73, 77)]:
             group = [r for r in rows if r['velocity'] == v and low <= r['key'] <= high]
@@ -109,5 +109,10 @@ def study(data, j, f):
 
 
 if __name__ == '__main__':
-    with Engine('artifacts/J/v.dll') as before, Engine('artifacts/F/v.dll') as after:
-        print(json.dumps(study(Path(sys.argv[1]), before, after), allow_nan=False))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('version', choices=('F', 'G'))
+    parser.add_argument('data', type=Path)
+    args = parser.parse_args()
+    version = args.version
+    with Engine('artifacts/J/v.dll') as before, Engine(f'artifacts/{version}/v.dll') as after:
+        print(json.dumps(study(args.data, before, after, version), allow_nan=False))

@@ -1,4 +1,5 @@
 """R70 block and release checks using the V07 cost and R66 release probes."""
+import argparse
 import json
 
 import numpy as np
@@ -23,8 +24,8 @@ def release(j, f, v):
     return out
 
 
-def report(rate):
-    with Engine('artifacts/J/v.dll', rate) as j, Engine('artifacts/F/v.dll', rate) as f:
+def report(rate, version):
+    with Engine('artifacts/J/v.dll', rate) as j, Engine(f'artifacts/{version}/v.dll', rate) as f:
         count = 0
         for k in [*range(21, 41), *range(78, 109)]:
             for v in (34, 78, 111):
@@ -59,4 +60,8 @@ def report(rate):
 
 
 if __name__ == '__main__':
-    print(json.dumps([report(rate) for rate in (44100, 48000, 96000)], allow_nan=False))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('version', choices=('F', 'G'))
+    args = parser.parse_args()
+    version = args.version
+    print(json.dumps([report(rate, version) for rate in (44100, 48000, 96000)], allow_nan=False))

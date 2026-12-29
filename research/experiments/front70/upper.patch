@@ -1,0 +1,80 @@
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index dca41d1..33dc548 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -108,7 +108,7 @@ struct LocalRadiation {
+ // No per-sample dispatch. Key owns the full contact and modal state
+ // of one course. Only damper commands and bridge output cross courses.
+ struct Key {
+-    float frontShare{};
++    float frontShare{}, upperM{}, upperS{};
+     float pendingAxial{};
+     int count{}, strings{}, midi{};
+     HammerDesign felt{};
+@@ -468,6 +468,10 @@ struct Key {
+             }
+             out = add(out, forceAtBridge);
+             lateral = add(lateral, sub(mul(tv, z.side), mul(mul(hv, z.hPickup), splat(.75f))));
++            if (i == 0) {
++                upperM = simd::get(out, 0);
++                upperS = simd::get(lateral, 0);
++            }
+         }
+         float separate = 0;
+         if (bPickup != 0) {
+@@ -507,15 +511,16 @@ struct Key {
+             }
+         }
+         bridgeDrive = sum(drive) + separate;
+-        return sum(out) + separate;
++        const float total = sum(out);
++        upperM = total - upperM;
++        upperS = sum(lateral) - upperS;
++        return total + separate;
+     }
+     ATELIER_FORCE_INLINE void mixOne(float *l, float *r, float *bass, float *longBridge, BridgeField &field,
+                               int i, float a, float stereo, float drive) const {
+         const float position = 2 * bassShare - 1;
+         l[i] += a * (1 - pan) + stereo;
+         r[i] += a * (1 + pan) - stereo;
+-        field.frontM[i] += frontShare * a;
+-        field.frontS[i] += frontShare * (stereo - pan * a);
+         bass[i] += drive * bassShare;
+         longBridge[i] += drive * (1 - bassShare);
+         // Project the motion at the source, before dispersion on the
+@@ -544,8 +549,6 @@ struct Key {
+             V drive = _mm256_load_ps(z.drive + i);
+             accumulate(l, add(mul(a, splat(1 - pan)), stereo));
+             accumulate(r, sub(mul(a, splat(1 + pan)), stereo));
+-            accumulate(field.frontM.data(), mul(splat(frontShare), a));
+-            accumulate(field.frontS.data(), mul(splat(frontShare), sub(stereo, mul(a, splat(pan)))));
+             accumulate(bass, mul(drive, splat(bassShare)));
+             accumulate(longBridge, mul(drive, splat(1 - bassShare)));
+             V load = add(mul(splat(.70f), a), mul(splat(.30f), drive));
+@@ -557,6 +560,10 @@ struct Key {
+             mixOne(l, r, bass, longBridge, field, i, z.tone[i], z.stereo[i], z.drive[i]);
+     }
+ #endif
++    void projectUpper(BridgeField &field, int i) const {
++        field.frontM[i] += frontShare * upperM;
++        field.frontS[i] += frontShare * (upperS - pan * upperM);
++    }
+     template <int S> ATELIER_FORCE_INLINE void observe(float a) {
+         float travel = std::abs(simd::get(g[0].x[S - 1], 0)) + .5f * std::abs(simd::get(g[0].x[S - 1], 1));
+         motion += (travel - motion) * (90 * dt);
+@@ -610,6 +617,7 @@ struct Key {
+                 } else
+                     a = x.step<S, false, phase>(loss, field.contact[i], field.upper[i]);
+                 x.observe<S>(a);
++                x.projectUpper(field, i);
+                 output[j].tone[i] = a;
+                 output[j].stereo[i] = x.across;
+                 output[j].drive[i] = x.bridgeDrive;
+@@ -695,6 +703,7 @@ struct Key {
+                     a = step<S, false, phase>(loss, field.contact[i], field.upper[i]);
+             }
+             observe<S>(a);
++            projectUpper(field, i);
+ #ifdef ATELIER_WIDE
+             z.tone[i] = a;
+             z.stereo[i] = across;
