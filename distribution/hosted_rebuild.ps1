@@ -21,8 +21,16 @@ python -m zipfile -e $archive $out
 $source = Join-Path $out 'Atelier-src'
 $build = Join-Path $source 'build'
 cmake --version
-cmake -S $source -B $build -G 'Visual Studio 18 2026' -A 'x64,version=10.0.26100.0' -DATELIER_BUILD_APPS=ON -DATELIER_BUILD_SHARED=ON -DBUILD_TESTING=ON -DATELIER_BUILD_BENCHMARKS=OFF
-cmake --build $build --config Release --target Piano atelier -j 4
+Push-Location -LiteralPath $source
+try {
+    cmake -S . -B build -G 'Visual Studio 18 2026' -A 'x64,version=10.0.26100.0' -DATELIER_BUILD_APPS=ON -DATELIER_BUILD_SHARED=ON -DBUILD_TESTING=ON -DATELIER_BUILD_BENCHMARKS=OFF
+    cmake --build build --config Release --target Piano atelier -j 4
+} finally {
+    Pop-Location
+}
 python -B "$PSScriptRoot/windows_identity.py" $build
 $bin = [IO.Path]::GetRelativePath($checkout, (Join-Path $build 'Release'))
+if ($Kit -in 'v70kit', 'b2kit' -and $ExpectedPiano -and $ExpectedCli) {
+    python -I -B "$PSScriptRoot/oldkit_ranges.py" (Join-Path $build 'Release')
+}
 & "$PSScriptRoot/verify_executables.ps1" -Root $checkout -Bin $bin -HostedScan -ExpectedPiano $ExpectedPiano -ExpectedCli $ExpectedCli

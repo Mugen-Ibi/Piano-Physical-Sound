@@ -17,6 +17,8 @@ Windows の [CI](../.github/workflows/verify.yml) は、テスト前に [両 EXE
 
 手動実行で `verify_07` を選ぶと、0.7.0 と 0.7.0-beta.2 のコミットも別の Windows ランナーでビルドし、公開 ZIP の両 EXE と照合します。SDK は配布時の 10.0.26100.0 を指定します。差が出たら `python -B distribution/windows_identity.py artifacts/v80kit/Atelier-src/build` で得たコンパイラー、ライブラリ、各セクションの SHA-256 を `Atelier-tools` と `Atelier-sections` の行と比較します。判定には両 EXE 全体の値を使います。
 
+上の旧2版では、同じビルドツールでも無名名前空間にある型の識別子が変わり、完全一致の検査に失敗した例があります。`python -I -B distribution/oldkit_ranges.py 展開先/Atelier` で出る `Atelier-ranges` を同じ版のジョブと比べてください。PE の日時欄と再現ビルド情報、型名内の識別子、残る全区間の位置とハッシュを記録します。差の範囲を調べるための旧版専用の診断です。区間が一致してもファイルの一致とは扱いません。
+
 検査はバイナリをアップロードしません。ホストの Defender が利用可能な場合のみファイルをスキャンします。`unavailable` は未実施です。ハッシュの一致は同じ内容であることを示すもので、ファイル自体の安全性を保証しません。
 
 ## 開発版の ZIP を作る
