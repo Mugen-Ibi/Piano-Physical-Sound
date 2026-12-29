@@ -1,0 +1,144 @@
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index e9f5053..c135394 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -11,6 +11,63 @@
+
+ namespace piano::physics {
+ namespace {
++// Relative air travel for the local pickup only. The plate convolution
++// already integrates its own paths. A 19 cm aperture at 96 kHz requires
++// at most 54 samples. Use an all-pass for the fractional part.
++struct DirectRay {
++    float line[64]{}, memory{}, coefficient{};
++    unsigned cursor{}, delay{};
++    bool enabled{};
++
++    void prepare(double samples) {
++        enabled = samples > 1.e-5;
++        delay = static_cast<unsigned>(std::max(0., std::floor(samples - .5)));
++        double fraction = samples - delay;
++        coefficient = float((1 - fraction) / (1 + fraction));
++    }
++    void reset() {
++        std::fill_n(line, 64, 0.f);
++        memory = 0;
++        cursor = 0;
++    }
++    float advance(float x) {
++        if (!enabled)
++            return x;
++        line[cursor] = x;
++        float input = line[(cursor - delay) & 63];
++        cursor = (cursor + 1) & 63;
++        float y = coefficient * input + memory;
++        memory = input - coefficient * y;
++        return y;
++    }
++};
++
++struct EarPair {
++    DirectRay l, r;
++    void prepare(double length, float bassShare, float shortString, float rate) {
++        // The same two bridge centrelines and receivers as in plate.cu.
++        auto delta = [](double x, double y) {
++            auto d = [=](double mic) {
++                return std::sqrt((x-mic)*(x-mic) + (y-.64)*(y-.64) + .89*.89);
++            };
++            return d(.645) - d(.835);
++        };
++        double b = std::clamp(length, 1.17, 1.75);
++        double t = std::clamp(length, .32, 1.49);
++        double bass = delta(.405 + .18*(b-1.35), b);
++        double treble = delta(1.10 - .36*(t-.51) - .11*(t-.51)*(t-.51), t);
++        double lag = (treble + bassShare * (bass - treble)) * (1 - shortString) * rate / 343.;
++#ifdef ATELIER_R67_COMMON
++        l.prepare(std::abs(lag) / 2);
++        r.prepare(std::abs(lag) / 2);
++#else
++        l.prepare(std::max(0., lag));
++        r.prepare(std::max(0., -lag));
++#endif
++    }
++    void reset() { l.reset(); r.reset(); }
++};
++
+ // Complex, rotating coordinates like the string bank. The state follows
+ // the coherent part of the unison, including its decay and restrikes.
+ // It only affects radiation, never the collocated hammer observation.
+@@ -62,6 +119,7 @@ struct Key {
+     // table, read only at strike time, after the streaming data.
+     Axial axial;
+     LocalRadiation local;
++    EarPair pickupRays;
+     std::array<Group, 96 / lanes> g{};
+     std::array<float, 128> speeds{};
+
+@@ -80,6 +138,7 @@ struct Key {
+         pan = r.panPosition(t);
+         contactGain = r.contactGain();
+         bassShare = 1 - ease((k - 35.f) / 16.f);
++        pickupRays.prepare(length, bassShare, r.shortString, rate);
+         dtInvMass = dt / (strings * scale.modalMass());
+         compliance = dt * dt / felt.mass;
+         dampRate = damperLoss(k, dt);
+@@ -172,6 +231,7 @@ struct Key {
+                 z.x[j] = z.v[j] = zero();
+         }
+         axial.clear();
++        pickupRays.reset();
+         local.x = local.v = zero();
+         contact = life = 0;
+         impactDelay = -1;
+@@ -433,10 +493,10 @@ struct Key {
+         return sum(out) + separate;
+     }
+     ATELIER_FORCE_INLINE void mixOne(float *l, float *r, float *bass, float *longBridge, BridgeField &field,
+-                              int i, float a, float stereo, float drive) const {
++                              int i, float a, float stereo, float drive) {
+         const float position = 2 * bassShare - 1;
+-        l[i] += a * (1 - pan) + stereo;
+-        r[i] += a * (1 + pan) - stereo;
++        l[i] += pickupRays.l.advance(a * (1 - pan) + stereo);
++        r[i] += pickupRays.r.advance(a * (1 + pan) - stereo);
+         bass[i] += drive * bassShare;
+         longBridge[i] += drive * (1 - bassShare);
+         // Project the motion at the source, before dispersion on the
+@@ -453,7 +513,7 @@ struct Key {
+         alignas(32) float tone[BridgeField::frames], stereo[BridgeField::frames], drive[BridgeField::frames];
+     };
+     void mixBlock(float *l, float *r, float *bass, float *longBridge, BridgeField &field,
+-                  const Output &z, int n) const {
++                  const Output &z, int n) {
+         const float position = 2 * bassShare - 1;
+         int i = 0;
+         for (; i + lanes <= n; i += lanes) {
+@@ -463,8 +523,18 @@ struct Key {
+             V a = _mm256_load_ps(z.tone + i);
+             V stereo = _mm256_load_ps(z.stereo + i);
+             V drive = _mm256_load_ps(z.drive + i);
+-            accumulate(l, add(mul(a, splat(1 - pan)), stereo));
+-            accumulate(r, sub(mul(a, splat(1 + pan)), stereo));
++            auto emit = [&](float *dst, V samples, DirectRay &ray) {
++                if (ray.enabled) {
++                    alignas(32) float tmp[lanes];
++                    _mm256_store_ps(tmp, samples);
++                    for (float &sample : tmp)
++                        sample = ray.advance(sample);
++                    samples = _mm256_load_ps(tmp);
++                }
++                accumulate(dst, samples);
++            };
++            emit(l, add(mul(a, splat(1 - pan)), stereo), pickupRays.l);
++            emit(r, sub(mul(a, splat(1 + pan)), stereo), pickupRays.r);
+             accumulate(bass, mul(drive, splat(bassShare)));
+             accumulate(longBridge, mul(drive, splat(1 - bassShare)));
+             V load = add(mul(splat(.70f), a), mul(splat(.30f), drive));
+@@ -506,6 +576,7 @@ struct Key {
+         }
+         if (life <= 0 || quiet > .12f) {
+             axial.clear();
++            pickupRays.reset();
+             local.x = local.v = zero();
+             motion = 0;
+             ax = av = bx = bv = 0;
