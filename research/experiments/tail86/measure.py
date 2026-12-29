@@ -14,7 +14,7 @@ CENTERS = np.arange(120, 1201, 20)
 WINDOWS = (100, 140)
 
 
-def trace(rate, raw, key, width):
+def trace(rate, raw, key, width, *, times=CENTERS):
     x, onset, _ = field.align(rate, raw)
     f = 440 * 2**((key - 69) / 12)
     # Use one centre per partial for the entire note. Allow stretch,
@@ -27,7 +27,7 @@ def trace(rate, raw, key, width):
 
     n = round(width * rate / 1000)
     w = np.hanning(n)
-    starts = np.rint((CENTERS - width / 2) * rate / 1000).astype(int)
+    starts = np.rint((times - width / 2) * rate / 1000).astype(int)
     samples = x[starts[:, None] + np.arange(n)]
     # If there is no full pre-onset window also 25 ms clear of the
     # trigger, use only the two adjacent bands as the floor.
@@ -46,8 +46,8 @@ def trace(rate, raw, key, width):
     levels = np.stack([stereo, abs(middle)**2, abs(lr[..., 0])**2, abs(lr[..., 1])**2,
                        abs(side)**2], axis=-1).sum(axis=-2)
     db = 10 * np.log10(np.maximum(1.e-24, levels))
-    signal = db[:len(CENTERS), :, 0, :]
-    floor = db[:len(CENTERS), :, 1:, :].max(axis=2)
+    signal = db[:len(times), :, 0, :]
+    floor = db[:len(times), :, 1:, :].max(axis=2)
     if end >= n:
         floor = np.maximum(floor, db[-1, :, 0, :])
     return signal, signal - floor, peaks, end >= n
