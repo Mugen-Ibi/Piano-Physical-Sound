@@ -12,6 +12,9 @@
 namespace piano {
 using namespace physics;
 constexpr int quantum = BridgeField::frames;
+// Check for sleeping receivers every four quanta. An unaligned
+// callback then needs at most one extra split per 256 samples.
+constexpr int sleepPeriod = 4 * quantum;
 
 struct Piano::Model {
     const bool wide;
@@ -47,17 +50,15 @@ struct Piano::Model {
         ++generation;
     }
 
-    void block(float *out, int n) {
+    void part(float *out, int n, const float *lift, const float *mechanical, bool railActive, bool check) {
         Keybed::Mask events[quantum]{};
         action.bed.collect(events, n);
         float l[quantum]{}, r[quantum]{}, sym[quantum]{}, symBass[quantum]{};
         float bass[quantum]{}, longBridge[quantum]{};
-        float lift[quantum]{}, mechanical[quantum];
-        const bool railActive = pedals.advance(n, dt, lift, mechanical);
         strings->block(l, r, n, lift, bass, longBridge);
         action.returns.collect(strings->dampers, lift, n);
         auto &bridge = strings->bridge;
-        receivers.block(bridge, strings->dampers, lift, n, railActive, wide, sym, symBass);
+        receivers.block(bridge, strings->dampers, lift, n, railActive, wide, sym, symBass, check);
         for (int i = 0; i < n; ++i) {
             const auto path = action.next(mechanical[i], events[i], i);
             const acoustics::StringField drive{l[i], r[i], bass[i], longBridge[i], bridge.upper[i], sym[i], symBass[i]};
@@ -65,6 +66,23 @@ struct Piano::Model {
             action.addNearField(z.left, z.right);
             field.write(out + 2 * i, z, params);
         }
+    }
+
+    void block(float *out, int n) {
+        float lift[quantum], mechanical[quantum];
+        const bool active = pedals.advance(n, dt, lift, mechanical);
+        // Retire only at fixed instants. A raised rail precludes retirement,
+        // so a sustained chord can keep all its voices on full SIMD blocks.
+        const int cut = sleepPeriod - int(clock % sleepPeriod);
+        if (cut < n && lift[cut] == 0) {
+            auto raised = [](float h) { return h != 0; };
+            part(out, cut, lift, mechanical, active && std::any_of(lift, lift + cut, raised), false);
+            part(out + 2 * cut, n - cut, lift + cut, mechanical + cut,
+                 active && std::any_of(lift + cut, lift + n, raised), true);
+        } else {
+            part(out, n, lift, mechanical, active, cut == sleepPeriod);
+        }
+        clock += n;
     }
 };
 
@@ -229,12 +247,10 @@ void Piano::control(int cc, int value) {
     }
 }
 void Piano::render(float *out, int frames) {
-    if (frames > 0)
-        m->clock += frames;
     unsigned csr = _mm_getcsr();
     _mm_setcsr(csr | 0x8040u); // flush denormals locally
     while (frames > 0) {
-        int n = std::min(frames, quantum);
+        const int n = std::min(frames, quantum);
         m->block(out, n);
         out += n * 2;
         frames -= n;
