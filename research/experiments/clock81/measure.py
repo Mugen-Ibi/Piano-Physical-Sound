@@ -44,7 +44,7 @@ def onsets(events):
     return np.array([e.frame for e in events if e.kind == native.NOTE_ON])
 
 
-def synth(engine, events):
+def causal(engine, events):
     def play(n, seq):
         engine.reset()
         audio = render.schedule(engine, n, seq)
@@ -52,7 +52,6 @@ def synth(engine, events):
         return audio
 
     on = onsets(events)
-    key = next(e.number for e in events if e.kind == native.NOTE_ON)
     x = play(events[-1].frame+RATE//10, events)
     omitted = np.full(x.shape, np.nan)
     for t in on[-6:]:
@@ -61,6 +60,12 @@ def synth(engine, events):
         without = play(stop, [e for e in events if e.frame < t])
         require(np.array_equal(x[:t], without[:t]), 'Mismatched causal prefixes')
         omitted[t:stop] = without[t:stop]
+    return on, x, omitted
+
+
+def synth(engine, events):
+    key = next(e.number for e in events if e.kind == native.NOTE_ON)
+    on, x, omitted = causal(engine, events)
     study = evidence(x.astype(float), RATE, on, key, omitted)
     study['sha256'] = sha256(x.tobytes()).hexdigest()
     return study, x
