@@ -62,6 +62,68 @@ struct HostTest {
         return process(frames, stamp(end));
     }
     void saturateKey() { host.state->midiHeld[60][0] = UINT16_MAX; }
+
+    // Optional offline probe. Time the callback's synthesis and observation
+    // only. Exceeding a period here is not a measured device underrun.
+    void midiBurst(int frames, int held, int cc, bool timed) {
+        auto& s = *host.state;
+        if (timed) host.preserveMidiTiming(true);
+        for (int i = 0; i < held; ++i) host.note(21 + (37 * i) % 88, 82);
+        processAt(frames, frames); // Keep setup and the initial attack out of the burst.
+        LARGE_INTEGER frequency;
+        QueryPerformanceFrequency(&frequency);
+        const double budget = 1.e6 * frames / s.info.rate;
+        constexpr int warmup = 16, runs = 201;
+        std::array<double, runs> us{};
+        std::vector<float> audio(frames * 2);
+        int late = 0, missed = 0, splits = 0;
+        for (int pass = 0; pass < warmup + runs; ++pass) {
+            const int begin = (pass + 1) * frames;
+            // CC67 changes future attacks without disturbing held notes.
+            // Fill interior positions first. At 512, hit every frame, with ties.
+            int final = 0;
+            for (int i = 0; i < cc; ++i) {
+                final = (pass + i + 1) % 128;
+                arrive(Pedal, 67, final, begin + (i + 1) * frames / (cc + 1));
+            }
+            const auto before = s.inputSamples;
+            const auto start = ticks();
+            s.synthesize(audio.data(), frames, stamp(begin + frames));
+            s.publishObservation();
+            const auto elapsed = ticks() - start;
+
+            // Count actual interior boundaries, not messages. A change in
+            // the last pedal value tags each batch, including across wraps.
+            int boundaries = 0;
+            UINT32 previous = 0;
+            for (unsigned i = 0; i < s.scheduledCount; ++i) {
+                const auto offset = s.scheduled[i].offset;
+                if (offset != previous) ++boundaries;
+                previous = offset;
+            }
+            if (!pass) splits = boundaries;
+            expect(splits == boundaries, "unstable MIDI split count");
+            const auto d = s.instrument->diagnostics();
+            expect(int(d.held) == held && std::all_of(audio.begin(), audio.end(),
+                   [](float v) { return std::isfinite(v); }), "MIDI burst output");
+            const bool dispatched = s.inputSamples - before == u64(cc) && !s.midi.pending() &&
+                                    !s.drops && std::lround(d.soft * 127) == final;
+            if (pass < warmup) {
+                expect(dispatched, "MIDI burst warmup dispatch");
+                continue;
+            }
+            const double cost = elapsed * 1.e6 / frequency.QuadPart;
+            us[pass - warmup] = cost;
+            late += cost > budget;
+            missed += !dispatched;
+        }
+        std::sort(us.begin(), us.end());
+        std::printf("%d,%d,%d,%d,%d,%d,%d,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%d\n",
+                    s.info.rate, frames, held, cc, int(timed), splits, runs, budget, us[runs / 2],
+                    us[runs * 95 / 100], us[runs * 99 / 100], us.back(), late, missed);
+        std::fflush(stdout);
+        expect(!missed, "MIDI burst dispatch");
+    }
 };
 
 void midiStagger() {
@@ -615,7 +677,16 @@ void commands() {
 }
 } // namespace piano
 
-int main() try {
+int main(int argc, char** argv) try {
+    if (argc == 2 && std::strcmp(argv[1], "--midi-burst") == 0) {
+        std::puts("rate,frames,held,cc67,timed,splits,blocks,budget_us,p50_us,p95_us,p99_us,max_us,"
+                  "over_budget_blocks,missed_dispatch_blocks");
+        for (int frames : {480, 128})
+            for (int held : {0, 8, 32, 88})
+                for (int cc : {0, 8, 64, 512})
+                    for (bool timed : {false, true}) piano::HostTest(48000).midiBurst(frames, held, cc, timed);
+        return 0;
+    }
     piano::midiStagger();
     for (int rate : {44100, 48000, 96000}) piano::midiIntervals(rate);
     piano::midiWithSong();
