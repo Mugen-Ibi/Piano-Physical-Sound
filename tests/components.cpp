@@ -197,6 +197,60 @@ void receivers() {
     for (float f : sym)
         require(f == 0, "receiver reset");
 }
+
+void receiverSleep() {
+    constexpr int k = 0;
+    std::array<Damper, 88> keys{};
+    Receivers bank(48000, 1.f / 48000);
+    auto &damper = bank.receiver[k];
+    auto &mode = bank.sympathetic[k][0];
+    auto play = [&](float velocity, bool split) {
+        bank.reset();
+        damper.asleep = false;
+        mode.v = _mm_set_ss(velocity);
+        BridgeField field;
+        float lift[8]{};
+        lift[7] = 1;
+        std::array<float, 8> sym{}, bass{};
+        // A later lift must not prevent retirement on sample zero.
+        constexpr float drive = 1.e-8f;
+        if (split) {
+            bank.block(field, keys, lift, 7, false, false, sym.data(), bass.data(), true);
+            require(damper.asleep == (velocity < 1.e-12f), "receiver sleep threshold");
+            field.common[0] = drive;
+            bank.block(field, keys, lift + 7, 1, true, false, sym.data() + 7, bass.data() + 7, false);
+        } else {
+            field.common[7] = drive;
+            bank.block(field, keys, lift, 8, true, false, sym.data(), bass.data(), true);
+        }
+        for (int i = 0; i < 7; ++i)
+            require((sym[i] == 0) == (velocity < 1.e-12f), "receiver prefix before rail lift", k, i);
+        require(!damper.asleep && _mm_cvtss_f32(mode.v) > 0, "rail did not wake receiver");
+        return std::array{sym, bass};
+    };
+    const auto quiet = play(0, false);
+    for (float v : {.9e-12f, 1.1e-12f}) {
+        const auto whole = play(v, false);
+        require(whole == play(v, true), "receiver changed across 7+1 split");
+        require((whole[0][7] == quiet[0][7]) == (v < 1.e-12f), "residual after receiver wake");
+    }
+
+    BridgeField field;
+    float lift{}, sym{}, bass{};
+    bank.reset();
+    damper.asleep = false;
+    mode.v = _mm_set_ss(.9e-12f);
+    bank.block(field, keys, &lift, 1, false, false, &sym, &bass, false);
+    require(!damper.asleep && sym > 0, "receiver slept between checkpoints");
+
+    bank.stop(k);
+    require(damper.asleep && _mm_cvtss_f32(mode.v) == 0, "receiver stop");
+    bank.arm(k, 1.f); // Released before the first sample, still in flight.
+    field.common[0] = 1;
+    sym = bass = 0;
+    bank.block(field, keys, &lift, 1, false, false, &sym, &bass, true);
+    require(!damper.asleep && sym > 0, "stopped receiver failed to rearm");
+}
 } // namespace
 
 int main() {
@@ -204,4 +258,5 @@ int main() {
     calibration();
     hardware();
     receivers();
+    receiverSleep();
 }
