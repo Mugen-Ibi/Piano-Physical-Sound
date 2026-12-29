@@ -1,0 +1,49 @@
+{
+  "version": 5,
+  "cmakeMinimumRequired": { "major": 3, "minor": 24, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build-${presetName}",
+      "cacheVariables": {
+        "ATELIER_BUILD_BENCHMARKS": "OFF",
+        "BUILD_TESTING": "OFF"
+      }
+    },
+    {
+      "name": "product",
+      "displayName": "Windows desktop and CLI",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": { "ATELIER_BUILD_APPS": "ON" }
+    },
+    {
+      "name": "verify",
+      "displayName": "Product and regression tests",
+      "inherits": "base",
+      "cacheVariables": { "BUILD_TESTING": "ON", "ATELIER_BUILD_SHARED": "ON" }
+    },
+    {
+      "name": "benchmarks",
+      "displayName": "Windows performance probes",
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": { "ATELIER_BUILD_APPS": "OFF", "ATELIER_BUILD_BENCHMARKS": "ON" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "product", "configurePreset": "product", "configuration": "Release", "targets": ["Piano", "atelier"] },
+    { "name": "verify", "configurePreset": "verify", "configuration": "Release" },
+    { "name": "benchmarks", "configurePreset": "benchmarks", "configuration": "Release", "targets": ["perf", "fastaction"] }
+  ],
+  "testPresets": [
+    {
+      "name": "verify",
+      "configurePreset": "verify",
+      "configuration": "Release",
+      "execution": { "noTestsAction": "error" },
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}

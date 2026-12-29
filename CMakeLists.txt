@@ -3,7 +3,7 @@ include(engine/version.cmake)
 project(Atelier VERSION ${ATELIER_VERSION} LANGUAGES C CXX)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 option(ATELIER_BUILD_APPS "Build the Windows apps and host" ${WIN32})
-option(ATELIER_BUILD_BENCHMARKS "Configure the Windows callback probes" ${WIN32})
+option(ATELIER_BUILD_BENCHMARKS "Configure the Windows callback probes" OFF)
 
 add_subdirectory(engine)
 if(ATELIER_BUILD_APPS AND (NOT WIN32 OR NOT MSVC))

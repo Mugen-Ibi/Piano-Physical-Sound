@@ -7,7 +7,7 @@ import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 
-from tools.build_kit import SONGS, archive, digest, inventory, require, sums, write
+from distribution.build_kit import SONGS, archive, digest, inventory, require, sums, write
 
 PRODUCT = "bfca398034f326cbc231181e447322a07e958836"
 ABOUT = (
