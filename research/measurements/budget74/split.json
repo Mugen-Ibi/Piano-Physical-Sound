@@ -1,0 +1,50 @@
+[
+  {
+    "rate": 44100,
+    "backend": "avx2",
+    "samples": 24576,
+    "sha256": "5d06337ba1e993f7942bb1a3afc4a54bcd09b39915ac2ffd44d844911dbefcbf"
+  },
+  {
+    "rate": 48000,
+    "backend": "avx2",
+    "samples": 24576,
+    "sha256": "8eb3bc9fd845e47c19749fd360596db73957a45d35f7b61f7200550c647332f1"
+  },
+  {
+    "rate": 88200,
+    "backend": "avx2",
+    "samples": 24576,
+    "sha256": "8736ecce64cf794ab9ed17efa000344bfdf767f2c5213eb60253605bdcc6dd40"
+  },
+  {
+    "rate": 96000,
+    "backend": "avx2",
+    "samples": 24576,
+    "sha256": "95475250b3713b13374f81dff86dabd7d9e45727ac619bdcf36faa4723d88113"
+  },
+  {
+    "rate": 44100,
+    "backend": "sse2",
+    "samples": 24576,
+    "sha256": "e1aedf921a6955d6eb288a25797cb91bce4a755889e6560907b479b0971d6722"
+  },
+  {
+    "rate": 48000,
+    "backend": "sse2",
+    "samples": 24576,
+    "sha256": "2a4965fe1a3998b257261a5ec5a094f0ce3637abbbe58d697c5093f09a7e2753"
+  },
+  {
+    "rate": 88200,
+    "backend": "sse2",
+    "samples": 24576,
+    "sha256": "5e185c1aa766790a76ad8062daecab282061480d2b6255f617d36398f10895b3"
+  },
+  {
+    "rate": 96000,
+    "backend": "sse2",
+    "samples": 24576,
+    "sha256": "ac610d81ece5e83f6b76dbce6d1198b9e847f6385f38d16987f2f90eb94c0355"
+  }
+]
