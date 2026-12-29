@@ -2,7 +2,10 @@
 
 [文書一覧](README.md)・[製品のビルド](../README.md#ソースからビルド)・[研究用の配置と分析テスト](../research/README.md)・[配布手順](../distribution/README.md)
 
-## 0.8 の検証
+## 0.8.0 の検証
+
+- [観察用の28秒と検証手順](releases/validation-0.8.md)。J と《月光》の演奏は 0.7.0 と共通。複数のライブ MIDI 入力が同じ鍵を重ねた時の早い離鍵を修正。独立した Windows ビルドの照合は[配布手順](../distribution/README.md)を参照。
+- [R79](../research/experiments/glide79/README.md) は発音時の音程の揺れとうなりを分離。全鍵一律の音程移動を採用しなかった。[R80](../research/experiments/pulse80/README.md) は高音の近接振動を打弦力で駆動すると強打の一部が近づいたが、弱い打音が失われ、連打の厚みも薄く感じられた。差分を保存して製品への採用は見送った。
 
 - 内部の観察に [`F6` の打弦力と `F7` の共鳴](../distribution/windows/MANUAL.md#ペダルと共鳴を観察する)を追加。新しい譜面は [弦から弦へ](../examples/inside.piano)。[受動弦](../tests/receiver_motion.md)の青は音源内部のエネルギーを見やすく変換したもの。C++ はライブラリと利用側の両方を再ビルドする。
 - [R72](../research/experiments/touch72/README.md) で《月光》全6,532打の力を取得。力の大小だけでは音量の順位は決まらない。[R74](../research/experiments/budget74/README.md) のシフト時の打弦計算は B を採用。96 kHz・64フレーム、全鍵再打の期限超過は残る。

@@ -1,4 +1,4 @@
-# Atelier　0.8.0-dev.1
+# Atelier　0.8.0
 
 鍵盤の動きから音を作る、Windows x64 用のピアノです。
 
