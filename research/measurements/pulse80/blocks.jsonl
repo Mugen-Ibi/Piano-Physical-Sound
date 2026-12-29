@@ -1,0 +1,6 @@
+{"backend": "sse2", "rate": 44100, "max_error": [0.0, 0.0]}
+{"backend": "sse2", "rate": 48000, "max_error": [0.0, 0.0]}
+{"backend": "sse2", "rate": 96000, "max_error": [0.0, 0.0]}
+{"backend": "avx2", "rate": 44100, "max_error": [0.0, 0.0]}
+{"backend": "avx2", "rate": 48000, "max_error": [0.0, 0.0]}
+{"backend": "avx2", "rate": 96000, "max_error": [0.0, 0.0]}
