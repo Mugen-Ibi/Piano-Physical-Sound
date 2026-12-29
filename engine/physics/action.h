@@ -47,7 +47,9 @@ struct Impact {
         const float loss = 85.f + 145.f * ease((f - 1450.f) / 1900.f);
         const float side = -.47f * std::sin(.014f * f);
         ring.tune(i, f, dt, loss, weight, side);
-        rise.tune(i, f, dt, loss * 4.f, weight, side);
+        // Spread the initial drive of the near-field modes over a longer
+        // interval. The late decay, modal frequencies and phases are unchanged.
+        rise.tune(i, f, dt, loss * 2.25f, weight, side);
     }
     void excite(const ImpactDirection &direction, float kick) {
         const dsp::Vec4 x = _mm_mul_ps(_mm_set1_ps(kick), direction.x);

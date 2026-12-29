@@ -131,5 +131,23 @@ static inline Transient trebleResponse(const Regulation &r, float fn, float dt, 
     attackPickup *= (1 - .8f * shoulderLoss) * (1 + 1.61f * tip);
     return {stretchGain, ac, as, attackPickup};
 }
+
+// First four bridge-force components in the normal direction. For each
+// component a local resonator and a prompt path share the readout. The
+// lateral aftersound and the separate, broadband impact remain independent.
+struct LocalMode {
+    float c, s, drive, fraction;
+};
+static inline LocalMode localMode(const Regulation &r, int n, float fn, float loss, float dt) {
+    const float upper = ease((r.k - 71.f) / 7.f) * (1 - .8f * r.tip);
+    const float fraction = .22f * r.middleRegister + (n == 1 ? .62f : .80f) * upper;
+    // Effective bandwidth of an unresolved group of board modes. Bound
+    // the buildup time outside the midrange where modal density changes.
+    const float eta = mix(.026f, .014f, upper);
+    const float rate = pi * eta * std::clamp(fn, 550.f, 1350.f);
+    const float q = std::exp(-dt * (rate + loss));
+    const float phase = 2 * pi * fn * dt;
+    return {q * std::cos(phase), q * std::sin(phase), -std::expm1(-dt * rate), fraction};
+}
 } // namespace
 } // namespace piano::physics
