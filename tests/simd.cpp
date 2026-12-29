@@ -17,6 +17,7 @@ static bool checkChords(int rate) {
                                {68, 69, 70, 71}, {54, 66, 83, 97}, {89, 95, 101, 108}};
     constexpr int sizes[]{1, 7, 31, 64, 63};
     constexpr float strength[]{1, 77.5f, 127, 43};
+    constexpr float shifts[]{1, .22f, .73f, .5f};
     for (auto& chord : chords) {
         together->reset();
         for (auto& bank : single)
@@ -32,8 +33,10 @@ static bool checkChords(int rate) {
             for (int i = 0; i < 4; ++i) {
                 const int key = chord[i] - 21;
                 for (auto* bank : {together.get(), single[i].get()}) {
-                    if (b == 0 || b == 13 || b == 28 + i || b == 45)
-                        bank->strike(key, strength[(b + i) % 4], b == 13 ? .6f : 0.f, 1);
+                    if (b == 0 || b == 13 || b == 28 + i || b == 45 || b == 52) {
+                        const float soft = b == 13 ? .6f : b == 52 ? shifts[i] : 0.f;
+                        bank->strike(key, strength[(b + i) % 4], soft, 1);
+                    }
                     if (b == 23)
                         bank->dampers[key].held = false;
                 }
@@ -69,7 +72,7 @@ static bool checkChords(int rate) {
 int main() {
     if (!piano::platform::avx2())
         return 77;
-    for (int rate : {44100, 48000, 96000}) {
+    for (int rate : {44100, 48000, 88200, 96000}) {
         if (!checkChords(rate)) {
             std::cerr << "chord and individual bridge loads differ at " << rate << " Hz\n";
             return 1;
