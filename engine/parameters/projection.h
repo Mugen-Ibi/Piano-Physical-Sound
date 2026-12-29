@@ -140,10 +140,10 @@ struct LocalMode {
 };
 static inline LocalMode localMode(const Regulation &r, int n, float fn, float loss, float dt) {
     const float upper = ease((r.k - 71.f) / 7.f) * (1 - .8f * r.tip);
-    const float fraction = .22f * r.middleRegister + (n == 1 ? .62f : .80f) * upper;
+    const float fraction = .22f * r.middleRegister + (n == 1 ? .465f : .60f) * upper;
     // Effective bandwidth of an unresolved group of board modes. Bound
     // the buildup time outside the midrange where modal density changes.
-    const float eta = mix(.026f, .014f, upper);
+    const float eta = mix(.026f, .012f, upper);
     const float rate = pi * eta * std::clamp(fn, 550.f, 1350.f);
     const float q = std::exp(-dt * (rate + loss));
     const float phase = 2 * pi * fn * dt;
