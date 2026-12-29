@@ -30,6 +30,7 @@
 
 | 版 | 実装・検証記録 |
 | --- | --- |
+| 0.12.0 | [同音の弦の干渉、低音のタイ、余韻付き再生](releases/validation-0.12.md) |
 | 0.11.0 | [途中再生の余韻と中央ペダルの保持](releases/validation-0.11.md) |
 | 0.10.0 | [見どころの案内と区間の移動](releases/validation-0.10.md) |
 | 0.9.0 | [内部の履歴、受信間隔と再現性](releases/validation-0.9.md)・[音声の区切りと共鳴弦の休止](../tests/receiver_partitions.md) |
