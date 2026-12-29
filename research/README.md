@@ -13,6 +13,7 @@
 | 音響を解析する | [tools/](tools) | [音響比較](tools/field_compare.py)・[聴取試験の準備](tools/eartrial.py) |
 | 処理時間と出力を比較する | [benchmarks/](benchmarks) | [Windows の処理時間](benchmarks/performance.cpp)・[音源出力の照合](benchmarks/engine_grid.py) |
 | 結果と採否を追う | [measurements/](measurements)・[実験ごとの記録](experiments) | [R60a の測定値](measurements/rd07/carry60-a.jsonl)・[結果と判断](experiments/carry60/README.md) |
+| 連打の物理仮説を追試する | [R61 の接触モデル](experiments/unison61/README.md) | [同音弦の力と変位を分けた2案](measurements/unison61/results.json) |
 
 新しい試作は `research/experiments/<テーマ>/` に条件、コード、結果の読み方をまとめます。製品への採用が決まった変更は [engine/](../engine) または [applications/](../applications) と[製品テスト](../tests/README.md)に反映します。
 

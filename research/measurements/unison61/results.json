@@ -1,0 +1,1096 @@
+{
+  "baseline": "3516f18",
+  "device": "Ryzen 7 260 / Windows 11 x64 / Release AVX2",
+  "candidates": {
+    "base": {
+      "dll": "445e499789f3d488bb63ecd80cc754c7259541c866d6d073ad9468ca75e52b2e",
+      "pcm_hashes": [
+        "9ca068ed921745d9c15441e80812a876e13017a17e6c8fe8a6561c82eff7ddcd",
+        "82fdc967ec4079125394d7a7b51e571f69ccd914221c1e1ff8678d2b3e9b8449",
+        "8472e9bea1fa678f9a1bdcb10478cf939e20fcd2def31393c31fecde9fb2361d",
+        "587c56c95c59bf9694a4c5a02648290565e1225cdc8c138842bb6ef90a2cd1bd",
+        "d05103224aad299376a89af1f11e6acd2ef8a03c06e59dd557c949503d28a194",
+        "78ace6156fe5739742df6b216a48392d22b204ad9b74230b4931b85cada6318b",
+        "98a42755aa7e467acbcb9a11303fef701fb2612b14847fe20d9373982e7a629a",
+        "069a1b94aab410fd15041f74e514d9f4e269a2180dd02d510f3a2b06ffe024eb",
+        "d49905cb0d86a78307654f8c29fac54fe57d800a1dbb4fc0ecee9e8b48e2e451",
+        "338ff27c30c158098da3991cf5536a4e8ded2c02e4b05372b748f432628a6cb1",
+        "bd1162f535f5178f808fdc0506a3254ddf2d2f747e41b92e889a2b00c1a5cf1e",
+        "c69aa73e5a1d3f62bfb0b5d5805769e3be4e408b7450b84fbc29d7f6fc26582d",
+        "8b6b1aea830e0d7cb06f9e19d17edad7cbddc132bda81e66b1eca733f11c9ffc",
+        "4527d59bc12952fb24b0267d34f824c454f222af94302a33f5b82fa0e16dfbf7",
+        "31566f881ae8742dd1bb561e235cfb85b58ee26991a63685207b6ac86f6fd1c6",
+        "113c348d822bd45f631165be2b688fd7f23a715c9637163db1a4d2276dcd628b",
+        "79e3c7c89f7cfe6b9f616093502f4ad4630517a53d40efbe541603ac791faef1",
+        "320402a12abb1a283d1486cd41b6b277908bec76360d4c4a94ad399706edb775",
+        "8a4f54ac9d0832b4b10596e79126acd809f0a49285ee010b6784f61b657bf2ce",
+        "4059b96f631c0da687ddfb0c8c9338bcaf756364dd7f19d61ad4f3c19095456f",
+        "12530c1de8e86beebd507ba9418b650f74c49d820731f164a78634f7a1fcdd9f",
+        "730a9e2021cd482662d646f100c679d34a4da806bf20a0ab4149a5b13d929120",
+        "47759bb91f5afaa8a24cd7459660fe2b58fae834e9474542520f2a530f9f463d",
+        "1b43f9c9da11e490c24886e4db273a69e7ec2e59711357430cd2d87001894558",
+        "a9739074d23df7be2a1b3aa9824c08ec7dc259f9f1143a7d55eae82cc538a6d2",
+        "ae08301bbfe5e0a8653b629526a963f6b1ce04a01039dc412532ec58e7dead0d",
+        "c6faa9556fdf322c1adf5c88afdcd72dde0e8a1c75334b6f19d95181943e027e",
+        "99fd1349f6c9648a77daf7b2e51ac5044cb4aea32b0dcdb26f4078766f31551c"
+      ],
+      "press": {
+        "8": {
+          "qpc_ms_p50_p95_max": [
+            0.133,
+            0.23848,
+            0.2927
+          ],
+          "cycles_median": 495366,
+          "over_2ms": 0
+        },
+        "24": {
+          "qpc_ms_p50_p95_max": [
+            0.3375,
+            0.46194,
+            0.6394
+          ],
+          "cycles_median": 1273310,
+          "over_2ms": 0
+        },
+        "88": {
+          "qpc_ms_p50_p95_max": [
+            1.1563,
+            1.62221,
+            1.8041
+          ],
+          "cycles_median": 4357399,
+          "over_2ms": 0
+        }
+      }
+    },
+    "full": {
+      "dll": "14a0c6cb80a46b11f475eb88798649727bf0c5f0ff20f2eb9c865a6b7beabf47",
+      "pcm_hashes": [
+        "a35e60f0e101c839f9df97bd7b7ae77663b8a8f4efb353e364ab4cc04cec5e98",
+        "5cd8f0d5163b28c4de84f8e1056d2a1ae9eb4b6eebc188700e784a62bca5cce2",
+        "d690f448ec3d653b0813aa525636ae93af8ac8e36d35a08beb98ff523832b11b",
+        "a7ca04ed8156ac322f2c9e3dcae237abac52ed956694cb7a42eb8497db62ac39",
+        "d05103224aad299376a89af1f11e6acd2ef8a03c06e59dd557c949503d28a194",
+        "771eeedfd25c4f9cb655a1729443f24da410ba57a1f07af2a9e934f4bcd863a7",
+        "e5dc24878a68f264b4c4f9e988725a451081abdead76e24fcb98572681fd1766",
+        "f044758dfe4a7fef453083fce269af472a33eed2c9ef37641f67570549da4b86",
+        "10629e74b5e2c74ed2758a00565d7091e49f3b52af151cf741381f4bdc2f7351",
+        "338ff27c30c158098da3991cf5536a4e8ded2c02e4b05372b748f432628a6cb1",
+        "bd1162f535f5178f808fdc0506a3254ddf2d2f747e41b92e889a2b00c1a5cf1e",
+        "a4ab49de7d6115ad5b9d1d30fa4a7a290ebdd2a2b58559947ae27c1553f2f884",
+        "97a44e83c8591611d3f801de9df57956ba305724c52aa6b5fe454ba17a4855db",
+        "a6f3e4d09817027161693d1f7a95a676b738d45d4c104ac4fae666683440c501",
+        "887d9c58294d7f432f0e16e1c13af618062d298ce0f3884c5e6a3008f2799e0f",
+        "130f57c7a69584aa5a16c15331d6c08f8b7a7eee63f49e0c286da77174d56b64",
+        "44bf5ac8ee0b5cf9df283065936a8511c39f695b986126922d6c018f58a6ed43",
+        "c56294b2b432deb82dd17eacf5152d35e6a0d5c71a2a1c100d37aa6455206637",
+        "8a4f54ac9d0832b4b10596e79126acd809f0a49285ee010b6784f61b657bf2ce",
+        "b7cb9d7dbdcd2ee95f58a8d6cb5e44d4b853ea659b13c9394fcc3980013ff136",
+        "77fafe616d1f1193687165b6bec685a04cd921a9720f8d280a0030ccd79070a2",
+        "9683146385d9e1d1fac0ee4fdaf0e1f3c128217400dba37134b4909c28026613",
+        "5a5a6c78f4dd25b32f2ce85931d327a9d99bccc022754641490dd36f432bc7a8",
+        "e77099618c0ef94d119cd6fb8f20416282d0758247ced81d68ab50c4a5d9479e",
+        "88f3c3a07b697ac9121f3a77b7f71acc861871ddd9e61bdfda3ddf884bf8b6a3",
+        "e5307fd1e8dd496f3b9f3157e99d02867f2c834dab5bdea00ead5cd635f7b031",
+        "26ca6d3ca130a9a80a611778725a9ca5082b783f568815d3e00f738d2d97bd74",
+        "c25305c58efc7d01d7a65ace2d6c2458ea0cf88abc5e8f95ef34680313ff225c"
+      ],
+      "press": {
+        "8": {
+          "qpc_ms_p50_p95_max": [
+            0.2657,
+            0.38034,
+            0.4168
+          ],
+          "cycles_median": 1005145,
+          "over_2ms": 0
+        },
+        "24": {
+          "qpc_ms_p50_p95_max": [
+            0.7385,
+            1.02732,
+            1.091
+          ],
+          "cycles_median": 2783304,
+          "over_2ms": 0
+        },
+        "88": {
+          "qpc_ms_p50_p95_max": [
+            2.5677,
+            3.40301,
+            4.0684
+          ],
+          "cycles_median": 9707424,
+          "over_2ms": 95
+        }
+      },
+      "stress": {
+        "avx2-48000": {
+          "peak": 0.8481967449188232,
+          "delta_db_p50_p95_max": [
+            0.3697369630230014,
+            2.07718676181876,
+            5.866357741952108
+          ],
+          "largest_at_key_strike": [
+            70,
+            6
+          ]
+        },
+        "sse2-44100": {
+          "peak": 0.8490498661994934,
+          "delta_db_p50_p95_max": [
+            0.37590998975391443,
+            2.0691951459317157,
+            5.84384308322641
+          ],
+          "largest_at_key_strike": [
+            70,
+            6
+          ]
+        },
+        "avx2-96000": {
+          "peak": 0.8478618264198303,
+          "delta_db_p50_p95_max": [
+            0.3729199198165958,
+            2.0656368047556195,
+            5.88299269079366
+          ],
+          "largest_at_key_strike": [
+            70,
+            6
+          ]
+        }
+      },
+      "repetitions": {
+        "flagged": [
+          "MAPS_ISOL_RE_P_S1_M108_ENSTDkCl"
+        ],
+        "all": {
+          "n": 28,
+          "rise_mae": [
+            7.68945,
+            7.67148,
+            -0.01796,
+            10,
+            14
+          ],
+          "strike_mae": [
+            3.61227,
+            3.59729,
+            -0.01498,
+            10,
+            14
+          ],
+          "late_rise": [
+            3.38318,
+            3.37675,
+            -0.00643,
+            11,
+            13
+          ],
+          "late_level": [
+            4.10806,
+            4.10383,
+            -0.00422,
+            9,
+            15
+          ],
+          "late_scatter": [
+            1.94522,
+            1.93669,
+            -0.00853,
+            11,
+            13
+          ],
+          "envelope_mae": [
+            3.75634,
+            3.74679,
+            -0.00955,
+            14,
+            10
+          ],
+          "spectrum_mae": [
+            5.86599,
+            5.89697,
+            0.03098,
+            10,
+            14
+          ],
+          "side_mae": [
+            3.39468,
+            3.38982,
+            -0.00485,
+            8,
+            16
+          ]
+        },
+        "medium_loud": {
+          "n": 18,
+          "rise_mae": [
+            4.6605,
+            4.62399,
+            -0.03651,
+            6,
+            9
+          ],
+          "strike_mae": [
+            2.1148,
+            2.09319,
+            -0.02161,
+            7,
+            8
+          ],
+          "late_rise": [
+            2.56294,
+            2.55571,
+            -0.00723,
+            8,
+            7
+          ],
+          "late_level": [
+            1.791,
+            1.78713,
+            -0.00386,
+            6,
+            9
+          ],
+          "late_scatter": [
+            0.76911,
+            0.74009,
+            -0.02902,
+            9,
+            6
+          ],
+          "envelope_mae": [
+            2.87225,
+            2.8579,
+            -0.01435,
+            11,
+            4
+          ],
+          "spectrum_mae": [
+            5.30229,
+            5.34464,
+            0.04234,
+            5,
+            10
+          ],
+          "side_mae": [
+            2.88908,
+            2.88018,
+            -0.0089,
+            5,
+            10
+          ]
+        },
+        "quiet": {
+          "n": 10,
+          "rise_mae": [
+            13.14155,
+            13.15697,
+            0.01542,
+            4,
+            5
+          ],
+          "strike_mae": [
+            6.30772,
+            6.30469,
+            -0.00303,
+            3,
+            6
+          ],
+          "late_rise": [
+            4.85961,
+            4.85462,
+            -0.00499,
+            3,
+            6
+          ],
+          "late_level": [
+            8.27877,
+            8.2739,
+            -0.00487,
+            3,
+            6
+          ],
+          "late_scatter": [
+            4.06221,
+            4.09058,
+            0.02836,
+            2,
+            7
+          ],
+          "envelope_mae": [
+            5.34769,
+            5.3468,
+            -0.00089,
+            3,
+            6
+          ],
+          "spectrum_mae": [
+            6.88064,
+            6.89117,
+            0.01053,
+            5,
+            4
+          ],
+          "side_mae": [
+            4.30474,
+            4.30717,
+            0.00243,
+            3,
+            6
+          ]
+        },
+        "down": {
+          "n": 15,
+          "rise_mae": [
+            6.51365,
+            6.47851,
+            -0.03514,
+            4,
+            10
+          ],
+          "strike_mae": [
+            3.23544,
+            3.20605,
+            -0.02939,
+            6,
+            8
+          ],
+          "late_rise": [
+            3.408,
+            3.39354,
+            -0.01446,
+            7,
+            7
+          ],
+          "late_level": [
+            3.04264,
+            3.03539,
+            -0.00725,
+            4,
+            10
+          ],
+          "late_scatter": [
+            0.93563,
+            0.91411,
+            -0.02152,
+            6,
+            8
+          ],
+          "envelope_mae": [
+            3.48739,
+            3.47084,
+            -0.01654,
+            7,
+            7
+          ],
+          "spectrum_mae": [
+            5.60084,
+            5.65927,
+            0.05843,
+            4,
+            10
+          ],
+          "side_mae": [
+            2.96783,
+            2.95924,
+            -0.00858,
+            5,
+            9
+          ]
+        },
+        "up": {
+          "n": 13,
+          "rise_mae": [
+            9.04613,
+            9.048,
+            0.00186,
+            6,
+            4
+          ],
+          "strike_mae": [
+            4.04708,
+            4.04873,
+            0.00165,
+            4,
+            6
+          ],
+          "late_rise": [
+            3.35454,
+            3.35738,
+            0.00284,
+            4,
+            6
+          ],
+          "late_level": [
+            5.33739,
+            5.33666,
+            -0.00074,
+            5,
+            5
+          ],
+          "late_scatter": [
+            3.11013,
+            3.11659,
+            0.00647,
+            5,
+            5
+          ],
+          "envelope_mae": [
+            4.06666,
+            4.06519,
+            -0.00147,
+            7,
+            3
+          ],
+          "spectrum_mae": [
+            6.17193,
+            6.17124,
+            -0.00069,
+            6,
+            4
+          ],
+          "side_mae": [
+            3.88719,
+            3.88665,
+            -0.00055,
+            3,
+            7
+          ]
+        },
+        "difference_db": [
+          [
+            "MAPS_ISOL_RE_F_S0_M102_ENSTDkCl",
+            -41.57465
+          ],
+          [
+            "MAPS_ISOL_RE_F_S0_M45_ENSTDkCl",
+            -27.60038
+          ],
+          [
+            "MAPS_ISOL_RE_F_S0_M84_ENSTDkCl",
+            -45.04125
+          ],
+          [
+            "MAPS_ISOL_RE_F_S1_M105_ENSTDkCl",
+            -42.0197
+          ],
+          [
+            "MAPS_ISOL_RE_F_S1_M21_ENSTDkCl",
+            null
+          ],
+          [
+            "MAPS_ISOL_RE_F_S1_M30_ENSTDkCl",
+            -6.50867
+          ],
+          [
+            "MAPS_ISOL_RE_F_S1_M66_ENSTDkCl",
+            -11.85669
+          ],
+          [
+            "MAPS_ISOL_RE_F_S1_M72_ENSTDkCl",
+            -17.18442
+          ],
+          [
+            "MAPS_ISOL_RE_F_S1_M75_ENSTDkCl",
+            -25.81278
+          ],
+          [
+            "MAPS_ISOL_RE_M_S0_M24_ENSTDkCl",
+            null
+          ],
+          [
+            "MAPS_ISOL_RE_M_S0_M27_ENSTDkCl",
+            null
+          ],
+          [
+            "MAPS_ISOL_RE_M_S0_M63_ENSTDkCl",
+            -37.79172
+          ],
+          [
+            "MAPS_ISOL_RE_M_S0_M66_ENSTDkCl",
+            -36.60835
+          ],
+          [
+            "MAPS_ISOL_RE_M_S1_M108_ENSTDkCl",
+            -40.74712
+          ],
+          [
+            "MAPS_ISOL_RE_M_S1_M36_ENSTDkCl",
+            -8.50488
+          ],
+          [
+            "MAPS_ISOL_RE_M_S1_M81_ENSTDkCl",
+            -35.83891
+          ],
+          [
+            "MAPS_ISOL_RE_M_S1_M93_ENSTDkCl",
+            -33.62192
+          ],
+          [
+            "MAPS_ISOL_RE_M_S1_M96_ENSTDkCl",
+            -34.27971
+          ],
+          [
+            "MAPS_ISOL_RE_P_S0_M21_ENSTDkCl",
+            null
+          ],
+          [
+            "MAPS_ISOL_RE_P_S0_M54_ENSTDkCl",
+            -50.02957
+          ],
+          [
+            "MAPS_ISOL_RE_P_S0_M69_ENSTDkCl",
+            -48.75684
+          ],
+          [
+            "MAPS_ISOL_RE_P_S0_M84_ENSTDkCl",
+            -56.92005
+          ],
+          [
+            "MAPS_ISOL_RE_P_S0_M93_ENSTDkCl",
+            -35.47447
+          ],
+          [
+            "MAPS_ISOL_RE_P_S0_M96_ENSTDkCl",
+            -33.32293
+          ],
+          [
+            "MAPS_ISOL_RE_P_S1_M108_ENSTDkCl",
+            -46.02658
+          ],
+          [
+            "MAPS_ISOL_RE_P_S1_M57_ENSTDkCl",
+            -12.93292
+          ],
+          [
+            "MAPS_ISOL_RE_P_S1_M63_ENSTDkCl",
+            -18.48279
+          ],
+          [
+            "MAPS_ISOL_RE_P_S1_M72_ENSTDkCl",
+            -19.48363
+          ]
+        ]
+      }
+    },
+    "half": {
+      "dll": "92f9a7d78fee97269dcbb98836ad28fa4e94a946091fd4a0bae29299402ef35f",
+      "pcm_hashes": [
+        "9a66633e72169eac118cbfffdc74329a8b93082a606c6f8892bc21668a563d74",
+        "20efb51bfd27158b823c1f23218d9c1ed69ce21948ee753111f845879bf6fe63",
+        "419b3334efd6d316b302839aa286400ff47d554ea4e4ae43fdd57fde86329d81",
+        "5608b1dba0153933e7e65e10537a28b3f88e74f791727377b4d7f550ec36504d",
+        "d05103224aad299376a89af1f11e6acd2ef8a03c06e59dd557c949503d28a194",
+        "9ef90211f7ec240fed660d02954293678923fc56db39012db78251a0f1802a7b",
+        "7ef614197f4181c02f9d10e24b23321780330def010df9d8d22f94428542e730",
+        "a626c5d04d31b50e3a08ab7dbf4dd1199b7f8fda46af45ff480ea1d9ba21197e",
+        "60785657cd3a4d6384d8e3d15798e4568d7687bff00b0d093480ba1a8678735e",
+        "338ff27c30c158098da3991cf5536a4e8ded2c02e4b05372b748f432628a6cb1",
+        "bd1162f535f5178f808fdc0506a3254ddf2d2f747e41b92e889a2b00c1a5cf1e",
+        "a0262983338b641980fdb9100227a9d55ab7429a8d2479ca57d927f4f6deff84",
+        "ab4e1427b48ab9a0536907fca137b4653ad3facf580b49f53fdd830cd350bb4b",
+        "961a73fef273ad9ed1fb5690e769f2c3bbae0ed580a029e6b6701c8bd23836b1",
+        "cf5574758487cd897f15641358f337cd95ca6dbe07a26134e271204058f12ed3",
+        "a93ef55bb2b8f6c63e43e45ebab6cd32f2b34c190615261b4ac8fb0264a48d7f",
+        "be9cc19c17db7a3ab06ceede168b2a9d0ae827edde3fae5ea98522afd777f369",
+        "f2330820efafe2387c2d76736bfb39b9065b80458ae14d65b252bea4b6692da4",
+        "8a4f54ac9d0832b4b10596e79126acd809f0a49285ee010b6784f61b657bf2ce",
+        "083b4cddf63309d8786779f28ebce47a4fee536912ad54723dc205030be4e11d",
+        "9bdb4aeedf32dd93ee24344d45274a9d58051d8ff00c7ffbc4b12f0be8dad1ba",
+        "ff1dac16c54d98dcdd694ee43e93e08af12248e769e031a9baef4c73d4b2ce4a",
+        "18250325d7aa189194ae39db7092cbb04c7ba78522345c0f227dd86d671624a6",
+        "d6d2a68d8b77ff7ddfeb81a3db4c7c78d92a6a0cdbb50c2ac1e227ad489bde7e",
+        "be0027adae051fbb9d96f15ccc566aa414f1fc40e573ac7996fcb48819e1c956",
+        "dcbe6d8724678ea84419aafb0bc74d9b0793aeba960eb3e3ec715565457d3107",
+        "f86b1232fef254fe503cfd9c320d4823cba733c07f01a43e4799a71609f87302",
+        "d68fb22889c8516257167ab9ab304be8901f64e96a036a75446468d64aaf5672"
+      ],
+      "press": {
+        "8": {
+          "qpc_ms_p50_p95_max": [
+            0.2556,
+            0.34166,
+            0.5489
+          ],
+          "cycles_median": 967215,
+          "over_2ms": 0
+        },
+        "24": {
+          "qpc_ms_p50_p95_max": [
+            0.6987,
+            0.85716,
+            1.0497
+          ],
+          "cycles_median": 2632721,
+          "over_2ms": 0
+        },
+        "88": {
+          "qpc_ms_p50_p95_max": [
+            2.4645,
+            3.36784,
+            3.8334
+          ],
+          "cycles_median": 9296265,
+          "over_2ms": 95
+        }
+      },
+      "stress": {
+        "avx2-48000": {
+          "peak": 0.8483280539512634,
+          "delta_db_p50_p95_max": [
+            0.20682902833309136,
+            1.36038695651204,
+            4.025810134736506
+          ],
+          "largest_at_key_strike": [
+            65,
+            5
+          ]
+        },
+        "sse2-44100": {
+          "peak": 0.849634051322937,
+          "delta_db_p50_p95_max": [
+            0.2129216307591406,
+            1.3501909867354533,
+            3.924387806307955
+          ],
+          "largest_at_key_strike": [
+            65,
+            5
+          ]
+        },
+        "avx2-96000": {
+          "peak": 0.8477553129196167,
+          "delta_db_p50_p95_max": [
+            0.20625238146287472,
+            1.3801720803832151,
+            4.073111715613678
+          ],
+          "largest_at_key_strike": [
+            65,
+            5
+          ]
+        }
+      },
+      "repetitions": {
+        "flagged": [
+          "MAPS_ISOL_RE_P_S1_M108_ENSTDkCl"
+        ],
+        "all": {
+          "n": 28,
+          "rise_mae": [
+            7.68945,
+            7.67629,
+            -0.01316,
+            11,
+            13
+          ],
+          "strike_mae": [
+            3.61227,
+            3.61232,
+            5e-05,
+            9,
+            15
+          ],
+          "late_rise": [
+            3.38318,
+            3.38493,
+            0.00175,
+            11,
+            13
+          ],
+          "late_level": [
+            4.10806,
+            4.10858,
+            0.00052,
+            13,
+            11
+          ],
+          "late_scatter": [
+            1.94522,
+            1.94625,
+            0.00103,
+            11,
+            13
+          ],
+          "envelope_mae": [
+            3.75634,
+            3.75148,
+            -0.00486,
+            14,
+            8
+          ],
+          "spectrum_mae": [
+            5.86599,
+            5.87355,
+            0.00756,
+            11,
+            12
+          ],
+          "side_mae": [
+            3.39468,
+            3.39761,
+            0.00294,
+            11,
+            13
+          ]
+        },
+        "medium_loud": {
+          "n": 18,
+          "rise_mae": [
+            4.6605,
+            4.63802,
+            -0.02248,
+            6,
+            9
+          ],
+          "strike_mae": [
+            2.1148,
+            2.11313,
+            -0.00166,
+            7,
+            8
+          ],
+          "late_rise": [
+            2.56294,
+            2.56403,
+            0.00109,
+            7,
+            8
+          ],
+          "late_level": [
+            1.791,
+            1.79086,
+            -0.00013,
+            9,
+            6
+          ],
+          "late_scatter": [
+            0.76911,
+            0.76666,
+            -0.00245,
+            7,
+            8
+          ],
+          "envelope_mae": [
+            2.87225,
+            2.86288,
+            -0.00937,
+            10,
+            4
+          ],
+          "spectrum_mae": [
+            5.30229,
+            5.31406,
+            0.01176,
+            8,
+            7
+          ],
+          "side_mae": [
+            2.88908,
+            2.89373,
+            0.00464,
+            6,
+            9
+          ]
+        },
+        "quiet": {
+          "n": 10,
+          "rise_mae": [
+            13.14155,
+            13.14518,
+            0.00363,
+            5,
+            4
+          ],
+          "strike_mae": [
+            6.30772,
+            6.31084,
+            0.00312,
+            2,
+            7
+          ],
+          "late_rise": [
+            4.85961,
+            4.86256,
+            0.00295,
+            4,
+            5
+          ],
+          "late_level": [
+            8.27877,
+            8.28046,
+            0.00169,
+            4,
+            5
+          ],
+          "late_scatter": [
+            4.06221,
+            4.06951,
+            0.0073,
+            4,
+            5
+          ],
+          "envelope_mae": [
+            5.34769,
+            5.35095,
+            0.00327,
+            4,
+            4
+          ],
+          "spectrum_mae": [
+            6.88064,
+            6.88065,
+            1e-05,
+            3,
+            5
+          ],
+          "side_mae": [
+            4.30474,
+            4.30461,
+            -0.00013,
+            5,
+            4
+          ]
+        },
+        "down": {
+          "n": 15,
+          "rise_mae": [
+            6.51365,
+            6.48779,
+            -0.02586,
+            4,
+            10
+          ],
+          "strike_mae": [
+            3.23544,
+            3.23498,
+            -0.00046,
+            6,
+            8
+          ],
+          "late_rise": [
+            3.408,
+            3.40935,
+            0.00135,
+            7,
+            7
+          ],
+          "late_level": [
+            3.04264,
+            3.04416,
+            0.00152,
+            7,
+            7
+          ],
+          "late_scatter": [
+            0.93563,
+            0.93439,
+            -0.00124,
+            6,
+            8
+          ],
+          "envelope_mae": [
+            3.48739,
+            3.47992,
+            -0.00747,
+            6,
+            7
+          ],
+          "spectrum_mae": [
+            5.60084,
+            5.6155,
+            0.01466,
+            7,
+            7
+          ],
+          "side_mae": [
+            2.96783,
+            2.97411,
+            0.00628,
+            6,
+            8
+          ]
+        },
+        "up": {
+          "n": 13,
+          "rise_mae": [
+            9.04613,
+            9.04764,
+            0.0015,
+            7,
+            3
+          ],
+          "strike_mae": [
+            4.04708,
+            4.0477,
+            0.00063,
+            3,
+            7
+          ],
+          "late_rise": [
+            3.35454,
+            3.35675,
+            0.00222,
+            4,
+            6
+          ],
+          "late_level": [
+            5.33739,
+            5.33676,
+            -0.00064,
+            6,
+            4
+          ],
+          "late_scatter": [
+            3.11013,
+            3.11378,
+            0.00366,
+            5,
+            5
+          ],
+          "envelope_mae": [
+            4.06666,
+            4.06482,
+            -0.00185,
+            8,
+            1
+          ],
+          "spectrum_mae": [
+            6.17193,
+            6.17131,
+            -0.00063,
+            4,
+            5
+          ],
+          "side_mae": [
+            3.88719,
+            3.88627,
+            -0.00092,
+            5,
+            5
+          ]
+        },
+        "difference_db": [
+          [
+            "MAPS_ISOL_RE_F_S0_M102_ENSTDkCl",
+            -49.08537
+          ],
+          [
+            "MAPS_ISOL_RE_F_S0_M45_ENSTDkCl",
+            -33.25047
+          ],
+          [
+            "MAPS_ISOL_RE_F_S0_M84_ENSTDkCl",
+            -51.76188
+          ],
+          [
+            "MAPS_ISOL_RE_F_S1_M105_ENSTDkCl",
+            -48.27454
+          ],
+          [
+            "MAPS_ISOL_RE_F_S1_M21_ENSTDkCl",
+            null
+          ],
+          [
+            "MAPS_ISOL_RE_F_S1_M30_ENSTDkCl",
+            -11.04156
+          ],
+          [
+            "MAPS_ISOL_RE_F_S1_M66_ENSTDkCl",
+            -16.2279
+          ],
+          [
+            "MAPS_ISOL_RE_F_S1_M72_ENSTDkCl",
+            -22.11416
+          ],
+          [
+            "MAPS_ISOL_RE_F_S1_M75_ENSTDkCl",
+            -31.21571
+          ],
+          [
+            "MAPS_ISOL_RE_M_S0_M24_ENSTDkCl",
+            null
+          ],
+          [
+            "MAPS_ISOL_RE_M_S0_M27_ENSTDkCl",
+            null
+          ],
+          [
+            "MAPS_ISOL_RE_M_S0_M63_ENSTDkCl",
+            -43.92649
+          ],
+          [
+            "MAPS_ISOL_RE_M_S0_M66_ENSTDkCl",
+            -42.94893
+          ],
+          [
+            "MAPS_ISOL_RE_M_S1_M108_ENSTDkCl",
+            -44.09113
+          ],
+          [
+            "MAPS_ISOL_RE_M_S1_M36_ENSTDkCl",
+            -16.22537
+          ],
+          [
+            "MAPS_ISOL_RE_M_S1_M81_ENSTDkCl",
+            -40.34825
+          ],
+          [
+            "MAPS_ISOL_RE_M_S1_M93_ENSTDkCl",
+            -40.89238
+          ],
+          [
+            "MAPS_ISOL_RE_M_S1_M96_ENSTDkCl",
+            -38.79698
+          ],
+          [
+            "MAPS_ISOL_RE_P_S0_M21_ENSTDkCl",
+            null
+          ],
+          [
+            "MAPS_ISOL_RE_P_S0_M54_ENSTDkCl",
+            -56.42814
+          ],
+          [
+            "MAPS_ISOL_RE_P_S0_M69_ENSTDkCl",
+            -55.37325
+          ],
+          [
+            "MAPS_ISOL_RE_P_S0_M84_ENSTDkCl",
+            -61.8567
+          ],
+          [
+            "MAPS_ISOL_RE_P_S0_M93_ENSTDkCl",
+            -41.86923
+          ],
+          [
+            "MAPS_ISOL_RE_P_S0_M96_ENSTDkCl",
+            -37.59121
+          ],
+          [
+            "MAPS_ISOL_RE_P_S1_M108_ENSTDkCl",
+            -49.03346
+          ],
+          [
+            "MAPS_ISOL_RE_P_S1_M57_ENSTDkCl",
+            -19.73768
+          ],
+          [
+            "MAPS_ISOL_RE_P_S1_M63_ENSTDkCl",
+            -27.77793
+          ],
+          [
+            "MAPS_ISOL_RE_P_S1_M72_ENSTDkCl",
+            -25.10002
+          ]
+        ]
+      }
+    }
+  }
+}

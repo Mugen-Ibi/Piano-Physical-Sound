@@ -1,0 +1,140 @@
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index 8f2aa8f..8da4cee 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -10,0 +11,2 @@
++#include <cstdlib>
++#include <cstdio>
+@@ -43,0 +46,116 @@ struct Key {
++    // R61. A narrow felt strip touches each wire, with a shared shank
++    // and lateral polarization. Blend the displacement projections and
++    // the dual forces with the same matrix to preserve virtual work.
++    bool multiple{};
++    float profile[3][3]{}, flex[3][3]{}, indentation[3]{}, loadN[3]{};
++    void prepareStrips() {
++        float y[3]{};
++        float common = bShape * bx;
++        for (int i = 0; i < count; ++i) {
++            common += sum(mul(g[i].hx, g[i].hProjection));
++            for (int j = 0; j < strings; ++j)
++                y[j] += sum(mul(g[i].x[j], g[i].shape));
++        }
++        float base = fullCompliance;
++        for (int j = 0; j < strings; ++j)
++            base -= normalCompliance[j];
++        xh = 1.f;
++        for (int j = 0; j < strings; ++j) {
++            float d = common;
++            const float spread = UNISON_SHARE;
++            for (int k = 0; k < strings; ++k) {
++                profile[j][k] = (1 - spread) * contactWeight[k] + (k == j ? strings * spread : 0);
++                d += y[k] * profile[j][k];
++            }
++            if (contactWeight[j] > 0) xh = std::min(xh, d);
++            indentation[j] = -d;
++        }
++        for (int j = 0; j < strings; ++j) {
++            indentation[j] += xh;
++            float norm = 0;
++            for (int l = 0; l < strings; ++l) {
++                float h = base;
++                for (int k = 0; k < strings; ++k)
++                    h += normalCompliance[k] * profile[j][k] * profile[l][k];
++                flex[j][l] = h;
++                norm += profile[j][l] * profile[j][l];
++            }
++            projectionNorm = std::max(projectionNorm, norm);
++        }
++    }
++    template <int S> float stripLoad() {
++        ContactSum wire[S]{}, side{};
++        for (int i = 0; i < count; ++i) {
++            const auto &z = g[i];
++            for (int j = 0; j < S; ++j) {
++                V x = add(mul(z.c[j], z.x[j]), mul(z.s[j], z.v[j]));
++                wire[j].accumulate(i, mul(x, z.shape), zero());
++            }
++            side.accumulate(i, zero(), mul(add(mul(z.hc, z.hx), mul(z.hs, z.hv)), z.hProjection));
++        }
++        const double common = xh + dt * vh - sum(side) - (bc * bx + bs * bv) * bShape;
++        double predicted[S]{}, force[S]{}, next[S]{};
++        bool free = true;
++        for (int j = 0; j < S; ++j) {
++            predicted[j] = common;
++            for (int k = 0; k < S; ++k)
++                predicted[j] -= profile[j][k] * sum(wire[k]);
++            if (predicted[j] + indentation[j] > 0) free = false;
++        }
++        if (!free) {
++            // Diagonal positive tangent times symmetric compliance.
++            // Solve the two- or three-dimensional implicit system directly.
++            for (int iter = 0; iter < 20; ++iter) {
++                double a[S][S + 1]{};
++                double err = 0;
++                for (int j = 0; j < S; ++j) {
++                    double gap = predicted[j];
++                    for (int k = 0; k < S; ++k) gap -= flex[j][k] * force[k];
++                    const double mm = std::max(0., 500. * (gap + indentation[j]));
++                    const double rate = (gap - indentation[j]) / dt;
++                    const double damp = std::clamp(1. + felt.hysteresis * rate, .18, 1.9);
++                    const double spring = (stiffnessN * contactWeight[j] / S) * std::pow(mm, felt.power);
++                    const double tangent = spring * (500. * felt.power * damp / std::max(mm, 1.e-20) +
++                        (damp > .18 && damp < 1.9 ? felt.hysteresis / dt : 0.));
++                    for (int k = 0; k < S; ++k)
++                        a[j][k] = (j == k ? 1. : 0.) + tangent * flex[j][k];
++                    a[j][S] = spring * damp - force[j];
++                    err = std::max(err, std::abs(a[j][S]));
++                }
++                if (err < 1.e-7) break;
++                if (iter == 19) {
++                    std::fprintf(stderr, "R61 contact did not converge (key %d, err %g)\n", midi, err);
++                    std::_Exit(61);
++                }
++                for (int k = 0; k < S; ++k) {
++                    for (int j = k + 1; j < S; ++j) {
++                        const double fac = a[j][k] / a[k][k];
++                        for (int l = k + 1; l <= S; ++l) a[j][l] -= fac * a[k][l];
++                    }
++                }
++                for (int k = S - 1; k >= 0; --k) {
++                    double rhs = a[k][S];
++                    for (int l = k + 1; l < S; ++l) rhs -= a[k][l] * next[l];
++                    next[k] = rhs / a[k][k];
++                    force[k] = std::max(0., force[k] + next[k]);
++                }
++            }
++        }
++        float total = 0;
++        for (int k = 0; k < S; ++k) {
++            double gap = predicted[k];
++            loadN[k] = 0;
++            for (int j = 0; j < S; ++j) {
++                gap -= flex[k][j] * force[j];
++                loadN[k] += float(profile[j][k] * force[j]);
++            }
++            indentation[k] = float(gap);
++            total += float(force[k]);
++        }
++        if (!(total >= 0.f && total <= 950.f)) {
++            std::fprintf(stderr, "R61 contact force out of range (key %d, load %g)\n", midi, total);
++            std::_Exit(62);
++        }
++        return total;
++    }
++
+@@ -198,0 +317,2 @@ struct Key {
++        multiple = life && strings > 1;
++        if (multiple) prepareStrips();
+@@ -239,0 +360,4 @@ struct Key {
++        float force;
++        if (multiple) {
++            force = stripLoad<S>();
++        } else {
+@@ -253 +377,2 @@ struct Key {
+-        const float force = solveContact(input);
++        force = solveContact(input);
++        }
+@@ -316 +441,2 @@ struct Key {
+-                    v = add(v, uniform ? impulse : mul(impulse, splat(contactWeight[j])));
++                    v = add(v, multiple ? mul(z.impulse, splat(loadN[j]))
++                                        : uniform ? impulse : mul(impulse, splat(contactWeight[j])));
