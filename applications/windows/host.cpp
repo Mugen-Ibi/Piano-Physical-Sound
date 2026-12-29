@@ -154,6 +154,8 @@ struct Host::State {
     std::thread worker;
     HMIDIIN midiHandle{};
     std::atomic<bool> alive{}, overflow{}, active{};
+    std::atomic<bool> preserveTiming{};
+    std::atomic<double> midiOffsetMs{};
     std::atomic<u64> ended{}; // Last take to finish naturally, independent of a pending pause.
     std::atomic<u64> seen{}, silentSignal{}, count{}, late{}, gaps{}, drops{}, inputCount{}, empty{}, nonFinite{}, limited{},
         total{};
@@ -163,7 +165,8 @@ struct Host::State {
     std::atomic<int> lastStrike{}; // Publish pitch and velocity as a single coherent pair.
     std::string lastError;
     HostStats info{};
-    Ring<Message> ui, midi;
+    static constexpr unsigned inputLimit = 512;
+    Ring<Message, inputLimit> ui, midi;
     TransportQueue transport;
     PlaybackRequest request;
     Observation observation;
@@ -209,6 +212,16 @@ struct Host::State {
     // Only the audio thread modifies these counts, including after a panic.
     std::array<std::array<std::uint16_t, 16>, 128> midiHeld{};
     std::array<int, 4> pedalChannel{};
+    // Only timestamped MIDI notes and pedals need staging. Never retain a
+    // Message (including Params) or a ring slot across a render call.
+    struct TimedMidi {
+        UINT32 offset;
+        std::uint8_t a, b, channel;
+        bool pedal;
+    };
+    std::array<TimedMidi, inputLimit> scheduled;
+    unsigned scheduledCount{};
+    u64 midiSamples{}, midiOffsets{};
 
     void dropped() noexcept {
         ++drops;
@@ -318,10 +331,39 @@ struct Host::State {
         active = false;
     }
 
-    void applyInputs() {
+    void midiPedal(int channel, int n, int value) {
+        // A shared pedal belongs to its most recent writer for channel release.
+        if (n >= 64 && n <= 67) pedalChannel[n - 64] = channel;
+        pedal(Midi, n, value);
+    }
+    void midiGesture(const TimedMidi& e) {
+        if (e.pedal) midiPedal(e.channel, e.a, e.b);
+        else midiKey(e.channel, e.a, e.b);
+    }
+    bool scheduleMidi(const Message& m, UINT32 frames, u64 start) {
+        if (!m.time || (m.action != Note && m.action != Pedal)) return false;
+        // Keep enough headroom for the entire batch. A saturated hold
+        // must trigger recovery before rendering even the first sample.
+        if (m.action == Note && m.b && midiHeld[m.a][m.channel] > UINT16_MAX - inputLimit) return false;
+        // Anchor to the end of this write, not the nominal period or the
+        // first message. Clamp before conversion and preserve FIFO order.
+        const auto age = start > m.time ? start - m.time : 0;
+        const double phase = frames - age * secondsPerTick * info.rate;
+        const double low = scheduledCount ? scheduled[scheduledCount - 1].offset : 0;
+        const auto offset = static_cast<UINT32>(std::clamp(phase + .5, low, double(frames - 1)));
+        scheduled[scheduledCount++] = {offset, static_cast<std::uint8_t>(m.a), static_cast<std::uint8_t>(m.b),
+                                       static_cast<std::uint8_t>(m.channel), m.action == Pedal};
+        return true;
+    }
+
+    void applyInputs(UINT32 frames, u64 callbackStart) {
         Transport t;
         bool panic{};
         bool requested = readTransport(transport, t, panic);
+        const bool enabled = preserveTiming.load(std::memory_order_relaxed);
+        bool timed = enabled && frames && callbackStart && !requested && !frozen;
+        unsigned gestures = 0;
+        scheduledCount = 0;
         // A pause (or a rapid pause/resume) posted while rendering the
         // terminal block must not resurrect its old cursor or held notes.
         if (requested && !panic && (t.action == Pause || t.action == Resume) && ended == t.take) {
@@ -334,9 +376,11 @@ struct Host::State {
         Message m;
         for (auto source : {Local, Midi}) {
             auto& queue = source == Midi ? midi : ui;
-            for (int budget = 512; budget && queue.read(m); --budget) {
+            const unsigned limit = source == Midi && timed ? queue.pending() : inputLimit;
+            for (unsigned budget = limit; budget && queue.read(m); --budget) {
                 if (m.time) {
-                    double ms = (ticks() - m.time) * secondsPerTick * 1e3;
+                    const auto now = ticks();
+                    double ms = (now > m.time ? now - m.time : 0) * secondsPerTick * 1e3;
                     maxWait = std::max(ms, maxWait.load());
                     inputSum += ms;
                     waitMs = inputSum / static_cast<double>(++inputSamples);
@@ -351,6 +395,19 @@ struct Host::State {
                     reset(true);
                     detach = false;
                 }
+                // Preserve original ordering with local gestures, untimed
+                // controller resets, port changes and counter overflow.
+                if (source == Local && m.action != SetParams) timed = false;
+                if (source == Midi && enabled) {
+                    if (m.action == Note && (m.a < 21 || m.a > 108)) continue;
+                    if (m.time) ++gestures;
+                    if (timed) {
+                        if (scheduleMidi(m, frames, callbackStart)) continue;
+                        for (unsigned i = 0; i < scheduledCount; ++i) midiGesture(scheduled[i]);
+                        scheduledCount = 0;
+                        timed = false;
+                    }
+                }
                 switch (m.action) {
                 case Note:
                     if (source == Midi)
@@ -359,10 +416,10 @@ struct Host::State {
                         key(source, m.a, m.b);
                     break;
                 case Pedal:
-                    // As in an imported performance, a pedal is shared.
-                    // Channel release affects its most recent writer only.
-                    if (source == Midi && m.a >= 64 && m.a <= 67) pedalChannel[m.a - 64] = m.channel;
-                    pedal(source, m.a, m.b);
+                    if (source == Midi)
+                        midiPedal(m.channel, m.a, m.b);
+                    else
+                        pedal(source, m.a, m.b);
                     break;
                 case Release:
                     release(static_cast<Source>(m.a), m.channel);
@@ -409,7 +466,16 @@ struct Host::State {
         if (overflow.exchange(false)) {
             midi.clear();
             ui.clear();
+            scheduledCount = gestures = 0;
             reset();
+        }
+        if (enabled && gestures) {
+            midiSamples += gestures;
+            for (unsigned i = 0; i < scheduledCount; ++i) midiOffsets += scheduled[i].offset;
+            midiOffsetMs = 1000. * midiOffsets / midiSamples / info.rate;
+        } else if (!enabled && midiSamples) {
+            midiOffsets = midiSamples = 0;
+            midiOffsetMs = 0;
         }
     }
     void begin(const Transport& t) {
@@ -442,9 +508,9 @@ struct Host::State {
             observer = token;
         }
     }
-    void synthesize(float* out, UINT32 frames) {
+    void synthesize(float* out, UINT32 frames, u64 start) {
         syncObservation();
-        applyInputs();
+        applyInputs(frames, start);
         if (frozen)
             std::fill_n(out, frames * 2, 0.f);
         else
@@ -452,8 +518,19 @@ struct Host::State {
         transition.apply(out, frames);
     }
     void render(float* out, UINT32 frames) {
+        UINT32 offset = 0;
+        unsigned input = 0;
         while (frames) {
             UINT32 block = frames;
+            if (input < scheduledCount) {
+                const auto& e = scheduled[input];
+                if (e.offset == offset) {
+                    midiGesture(e);
+                    ++input;
+                    continue;
+                }
+                block = e.offset - offset;
+            }
             if (song && next < song->events.size()) {
                 const Event& e = song->events[next];
                 auto when = static_cast<u64>(std::llround(e.seconds * info.rate));
@@ -470,6 +547,7 @@ struct Host::State {
             instrument->render(out, static_cast<int>(block));
             out += block * 2;
             frames -= block;
+            offset += block;
             if (song) frame += block;
         }
         if (song) {
@@ -559,7 +637,7 @@ struct Host::State {
             paddingSum += padding;
             queued = 1000. * paddingSum / (count.load() + 1) / stream.rate;
             last = start;
-            synthesize(stereo.data(), frames);
+            synthesize(stereo.data(), frames, start);
             check(stream.writer->GetBuffer(frames, &data), "WASAPI GetBuffer");
             auto* output = reinterpret_cast<float*>(data);
             float l = 0, r = 0;
@@ -674,6 +752,10 @@ void Host::midiInput(int index) {
     throw std::runtime_error("MIDI 入力を開けません (" + std::to_string(status) + ")");
 }
 
+void Host::preserveMidiTiming(bool enabled) noexcept {
+    state->preserveTiming.store(enabled, std::memory_order_relaxed);
+}
+
 void Host::start(const std::wstring& id, bool lowLatency, bool mute) {
     stop();
     auto& s = *state;
@@ -685,6 +767,8 @@ void Host::start(const std::wstring& id, bool lowLatency, bool mute) {
     s.transition = {};
     s.overflow = s.active = false;
     s.seen = s.silentSignal = s.inputSamples = s.inputCount = 0;
+    s.midiOffsets = s.midiSamples = 0;
+    s.midiOffsetMs = 0;
     s.count = s.gaps = s.late = s.drops = s.empty = s.nonFinite = s.limited = s.total = 0;
     s.queued = 0;
     s.inputSum = s.cursor = s.load = s.maxLoad = s.average = s.waitMs = s.maxWait = 0;
@@ -747,6 +831,7 @@ HostStats Host::stats() const {
     out.averageLoad = s.average;
     out.inputMs = s.waitMs;
     out.maxInputMs = s.maxWait;
+    out.midiOffsetMs = s.midiOffsetMs;
     out.currentSignal = s.request.playing && s.silentSignal.load(std::memory_order_acquire) == s.request.generation;
     out.peak = s.peak;
     out.left = s.left;
