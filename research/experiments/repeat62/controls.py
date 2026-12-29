@@ -32,7 +32,7 @@ def change(tracks, frame, rate):
 
 def music(out):
     score = Path('examples/moonlight-iii.piano')
-    listing = [subprocess.check_output([exe(t, 'notes'), score]) for t in NAMES]
+    listing = [subprocess.check_output([exe(t, 'atelier'), 'notes', score]) for t in NAMES]
     if listing[0] != listing[1]:
         raise ValueError('Changed interpretation')
     paths = [out/(t+'.wav') for t in NAMES]
