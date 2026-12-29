@@ -9,6 +9,12 @@
 | 0.7.0 の検証に使った版を再現する | [正式版の再現と比較](../docs/releases/validation-0.7-stable.md)・[譜面と録音のハッシュ](masters/0.7.0.json) |
 | 公開済みの 0.7.0-beta.1 を再現する | [タグのソースと当時の作成手順](../docs/releases/distribution-07.md)・[検証記録](../docs/releases/validation-0.7.md) |
 
+## 実行ファイルの照合
+
+Windows の [CI](../.github/workflows/verify.yml) は、テスト前に [両 EXE の SHA-256](verify_executables.ps1) とソースのコミットを `Atelier-SHA256` の行に出力します。公開前に、同じコミット・ビルド環境で作った `receipt.json` の `files`、展開した ZIP、CI の3点を照合します。コンパイラーや SDK の版が変わると、ソースが同じでも値が変わる場合があります。差があれば原因を確認します。
+
+手動実行で `verify_07` を選ぶと、0.7.0 と 0.7.0-beta.2 のコミットも別の Windows ランナーでビルドし、公開 ZIP の両 EXE と照合します。検査はバイナリをアップロードしません。ホストの Defender が利用可能な場合のみファイルをスキャンします。`unavailable` は未実施です。ハッシュの一致は同じ内容であることを示すもので、ファイル自体の安全性を保証しません。
+
 ## 開発版の ZIP を作る
 
 Windows x64、Visual Studio 18 2026 の C++ ビルドツール、Windows SDK、CMake と [Python 3.13 の研究環境](../research/README.md#分析テストを実行する)を使います。リポジトリ直下で実行してください。出力先には毎回新しい名前を使います。
