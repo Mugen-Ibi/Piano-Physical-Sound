@@ -10,12 +10,14 @@
 #include <wrl/client.h>
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <future>
 #include <stdexcept>
 #include <thread>
+#include <utility>
 #include <xmmintrin.h>
 
 namespace piano {
@@ -149,6 +151,19 @@ struct Stream {
 };
 } // namespace
 
+namespace host_detail {
+// Only the transport ring crosses into the audio callback. The same
+// allocation carries the retired piano back to the control thread.
+struct PreparedStart {
+    std::unique_ptr<Piano> piano;
+    std::array<int, 128> keys{}, controls{};
+    std::array<bool, 128> restored{};
+    std::uint64_t next{}, frame{};
+    int lastStrike{};
+    unsigned observer{};
+};
+} // namespace host_detail
+
 struct Host::State {
     Signal quit;
     std::thread worker;
@@ -173,6 +188,38 @@ struct Host::State {
     std::atomic<int> watch{};
     // Control thread only. Never increment or release references in synthesis.
     std::vector<std::pair<u64, std::shared_ptr<const Score>>> snapshots;
+    struct PickupJob {
+        std::shared_ptr<const Score> score;
+        PlaybackStart target;
+        int rate{};
+        unsigned observer{};
+        Params settings;
+        u64 input{}, drops{}, invalid{};
+        std::atomic<bool> cancelled{};
+        std::future<std::unique_ptr<PreparedStart>> result;
+    };
+    // One worker, one replaceable destination and at most one exchange
+    // awaiting acknowledgement. Cancelling never waits in an input handler.
+    std::unique_ptr<PickupJob> loading, replacement;
+    std::unique_ptr<PreparedStart> exchange;
+    u64 sent{};
+    Pickup notice{};
+    std::atomic<u64> interrupted{};
+    std::atomic<u64> midiAttacks{}; // WinMM producer. A short live tap also wins.
+
+    static std::unique_ptr<PreparedStart> prerender(PickupJob* job);
+    void launch(std::unique_ptr<PickupJob> job) {
+        job->result = std::async(std::launch::async, &State::prerender, job.get());
+        loading = std::move(job);
+    }
+    bool preparing() const noexcept {
+        return replacement || (loading && !loading->cancelled.load(std::memory_order_relaxed));
+    }
+    void cancelPickup(Pickup why = Pickup::Cancelled) noexcept {
+        if (preparing() || (why == Pickup::Cancelled && notice == Pickup::Interrupted)) notice = why;
+        if (loading) loading->cancelled.store(true, std::memory_order_relaxed);
+        replacement.reset();
+    }
 
     // Below here: audio thread only during playback.
     std::unique_ptr<Piano> instrument;
@@ -233,13 +280,32 @@ struct Host::State {
         if (alive && !ui.send(msg)) dropped();
     }
     void command(Transport t) {
+        cancelPickup();
         if (!alive) throw std::runtime_error("オーディオ出力が停止しています");
-        if (!request.send(transport, t)) throw std::runtime_error("再生操作が混み合っています");
+        // Reserve one slot for Esc. A full queue already ends in Panic.
+        if (!request.send(transport, t)) {
+            if (t.action == Panic) return;
+            throw std::runtime_error("再生操作が混み合っています");
+        }
         // Pause and Resume also use the previous snapshot. Keep its lifetime
         // tied to the newest successful request, including coalesced batches.
         if ((t.action == Pause || t.action == Resume) && !snapshots.empty() &&
             snapshots.back().first == t.generation - 1)
             snapshots.back().first = t.generation;
+    }
+    void submit(std::shared_ptr<const Score> score, PlaybackStart start, PreparedStart* ready = nullptr) {
+        // Retain the acknowledged generation and every queued successor.
+        const auto ack = seen.load(std::memory_order_acquire);
+        std::erase_if(snapshots, [ack](const auto& item) { return item.first < ack; });
+        snapshots.emplace_back(request.generation + 1, std::move(score));
+        try {
+            Transport t{Begin, start};
+            t.prepared = ready;
+            command(t);
+        } catch (...) {
+            snapshots.pop_back();
+            throw;
+        }
     }
 
     void key(Source source, int n, int v, bool restored = false) {
@@ -377,6 +443,7 @@ struct Host::State {
         // A preview note can arrive in the same buffer as halt/edit. Detach
         // the old score before the first such gesture, not after its attack.
         bool detach = requested && !panic && take && t.action != Resume && !liveInput();
+        bool touched = false;
         Message m;
         for (auto source : {Local, Midi}) {
             auto& queue = source == Midi ? midi : ui;
@@ -414,12 +481,14 @@ struct Host::State {
                 }
                 switch (m.action) {
                 case Note:
+                    touched |= m.b > 0 && m.a >= 21 && m.a <= 108;
                     if (source == Midi)
                         midiKey(m.channel, m.a, m.b);
                     else
                         key(source, m.a, m.b);
                     break;
                 case Pedal:
+                    touched |= m.b > 0 && (m.a == 64 || m.a == 66 || m.a == 67);
                     if (source == Midi)
                         midiPedal(m.channel, m.a, m.b);
                     else
@@ -453,6 +522,21 @@ struct Host::State {
                 // A fast pause/resume pair can also collapse to a no-op.
                 if (frozen) transition.begin(info.rate);
                 frozen = false;
+            } else if (t.prepared) {
+                if (panic) reset();
+                if (!panic && (live || touched)) {
+                    // A new gesture, even a whole tap in this packet, wins
+                    // over the score. Never exchange a player's piano away.
+                    release(Song);
+                    song = nullptr;
+                    take = 0;
+                    frozen = false;
+                    cursor = start.offset;
+                    interrupted = t.take;
+                    ended = t.take;
+                } else {
+                    enter(t);
+                }
             } else {
                 if (panic)
                     reset();
@@ -481,6 +565,29 @@ struct Host::State {
             midiOffsets = midiSamples = 0;
             midiOffsetMs = 0;
         }
+    }
+    void enter(const Transport& t) {
+        auto& ready = *t.prepared;
+        transition.begin(info.rate);
+        ++epoch;
+        const auto current = instrument->params();
+        instrument.swap(ready.piano);
+        instrument->setParams(current); // A slider may have moved since publication.
+        observer = ready.observer;
+        syncObservation();
+        clearKeys();
+        keys[Song] = ready.keys;
+        controls[Song] = ready.controls;
+        restoredStrike = ready.restored;
+        for (int n = 21; n <= 108; ++n) down[n].store(ready.keys[n], std::memory_order_relaxed);
+        for (int n : {64, 66, 67}) pedals[n].store(ready.controls[n], std::memory_order_relaxed);
+        lastStrike.store(ready.lastStrike, std::memory_order_relaxed);
+        song = t.start.score;
+        take = t.take;
+        frozen = t.action == Pause;
+        frame = ready.frame;
+        cursor = t.start.offset;
+        next = ready.next;
     }
     void begin(const Transport& t) {
         take = t.take;
@@ -697,6 +804,51 @@ struct Host::State {
     }
 };
 
+std::unique_ptr<PreparedStart> Host::State::prerender(PickupJob* job) {
+    // std::async may reuse the worker. Match the private audio thread's
+    // denormal policy just for this job, including exceptional exits.
+    struct FloatingPoint {
+        unsigned saved = _mm_getcsr();
+        ~FloatingPoint() { _mm_setcsr(saved); }
+    } fp;
+    _mm_setcsr(fp.saved | 0x8040);
+    auto abandoned = [&] { return job->cancelled.load(std::memory_order_relaxed); };
+    if (abandoned()) return {};
+    // Reuse the real transport and renderer on an isolated, device-free
+    // host. In particular this shares pedal capture order and rounding.
+    auto stage = std::make_unique<State>();
+    stage->info.rate = job->rate;
+    stage->instrument = std::make_unique<Piano>(job->rate);
+    stage->instrument->setParams(job->settings);
+    stage->instrument->reset();
+    stage->observation.enable(job->observer & 1);
+    stage->syncObservation();
+    stage->song = job->score.get();
+    stage->begin({Begin, preparePlayback(*stage->song, std::max(0., job->target.offset - 4.))});
+    const auto target = static_cast<u64>(std::llround(job->target.offset * job->rate));
+    float scratch[1024];
+    while (stage->frame < target) {
+        if (abandoned()) return {};
+        const auto n = static_cast<UINT32>(std::min<u64>(512, target - stage->frame));
+        stage->render(scratch, n);
+        if (!std::all_of(scratch, scratch + 2 * n, [](float v) { return std::isfinite(v); }))
+            throw std::runtime_error("余韻の準備中に異常な出力を検出しました");
+    }
+    auto out = std::make_unique<PreparedStart>();
+    out->piano = std::move(stage->instrument);
+    out->keys = stage->keys[Song];
+    out->controls = stage->controls[Song];
+    // All pre-roll traces predate the first audible sample, including
+    // launches just inside the guide's timestamp tolerance. A real event
+    // rounded onto the entrance frame is still pending and clears its flag.
+    out->restored.fill(true);
+    out->lastStrike = stage->lastStrike.load();
+    out->observer = job->observer;
+    out->next = stage->next;
+    out->frame = stage->frame;
+    return out;
+}
+
 Host::Host() : state(std::make_unique<State>()) {}
 Host::~Host() {
     stop();
@@ -738,6 +890,7 @@ std::vector<std::wstring> Host::midiInputs() {
 }
 
 void Host::midiInput(int index) {
+    cancelPickup();
     auto& s = *state;
     if (s.midiHandle) {
         midiInStop(s.midiHandle);
@@ -806,6 +959,13 @@ void Host::stop() {
         SetEvent(s.quit.handle);
         s.worker.join();
     }
+    if (s.loading) {
+        s.loading->result.wait();
+        s.loading.reset();
+    }
+    s.notice = Pickup::Idle;
+    s.interrupted = 0;
+    s.exchange.reset();
     s.instrument.reset();
     s.observation.disconnect();
     s.song = nullptr;
@@ -853,12 +1013,15 @@ void Host::watchContact(int midi) noexcept {
     state->watch.store(midi >= 21 && midi <= 108 ? midi : 0, std::memory_order_relaxed);
 }
 void Host::note(int pitch, int velocity) {
+    if (pitch >= 21 && pitch <= 108 && velocity > 0) state->cancelPickup(Pickup::Interrupted);
     if (pitch >= 21 && pitch <= 108) state->send({Note, pitch, std::clamp(velocity, 0, 127), ticks()});
 }
 void Host::cc(int number, int value) {
+    if (value > 0 && (number == 64 || number == 66 || number == 67)) state->cancelPickup(Pickup::Interrupted);
     state->send({Pedal, number, std::clamp(value, 0, 127), ticks()});
 }
 void Host::params(Params params) {
+    cancelPickup();
     state->send({SetParams, 0, 0, 0, params});
 }
 void Host::receiveMidi(std::uint32_t message) noexcept {
@@ -875,6 +1038,8 @@ void Host::receiveMidi(std::uint32_t message) noexcept {
     else
         return;
     msg.channel = static_cast<int>(message & 15);
+    if (msg.b && (msg.action == Pedal || (msg.action == Note && a >= 21 && a <= 108)))
+        state->midiAttacks.fetch_add(1, std::memory_order_relaxed);
     if (!state->midi.send(msg)) state->dropped();
 }
 void Host::panic() {
@@ -885,18 +1050,65 @@ void Host::play(const Score& score, double offset) {
 }
 void Host::playSnapshot(std::shared_ptr<const Score> score, double offset) {
     if (!score) throw std::invalid_argument("Missing playback score");
+    const auto start = preparePlayback(*score, offset);
+    state->submit(std::move(score), start);
+}
+void Host::startPickup(std::shared_ptr<const Score> score, double offset, Params settings) {
+    if (!score) throw std::invalid_argument("Missing playback score");
     auto& s = *state;
-    // seen is published after the worker has stopped using the previous song.
-    // Retain the acknowledged generation itself and every queued successor.
-    const auto seen = s.seen.load(std::memory_order_acquire);
-    std::erase_if(s.snapshots, [seen](const auto& item) { return item.first < seen; });
-    s.snapshots.emplace_back(s.request.generation + 1, std::move(score));
-    try {
-        play(*s.snapshots.back().second, offset);
-    } catch (...) {
-        s.snapshots.pop_back();
-        throw;
+    auto job = std::make_unique<State::PickupJob>();
+    job->input = s.midiAttacks.load(std::memory_order_relaxed);
+    job->drops = s.drops;
+    job->invalid = s.nonFinite;
+    job->target = preparePlayback(*score, offset);
+    job->score = std::move(score);
+    job->rate = s.info.rate;
+    job->settings = settings;
+    job->observer = s.observation.token();
+    if (!s.alive || s.request.playing || s.request.paused)
+        s.command({Halt});
+    else
+        s.cancelPickup();
+    s.notice = Pickup::Idle;
+    if (s.loading)
+        s.replacement = std::move(job);
+    else
+        s.launch(std::move(job));
+}
+bool Host::preparing() const noexcept {
+    return state->preparing();
+}
+void Host::cancelPickup() noexcept {
+    state->cancelPickup();
+}
+Pickup Host::pollPickup() {
+    auto& s = *state;
+    if (s.exchange && s.seen.load(std::memory_order_acquire) >= s.sent) {
+        s.exchange.reset();
+        if (s.interrupted == s.sent && s.request.take == s.sent && !s.preparing() &&
+            (s.request.playing || s.request.paused)) s.notice = Pickup::Interrupted;
     }
+    if (s.preparing()) {
+        auto& job = s.replacement ? *s.replacement : *s.loading;
+        if (!s.alive || s.drops != job.drops || s.nonFinite != job.invalid)
+            s.cancelPickup();
+        else if (s.midiAttacks.load(std::memory_order_relaxed) != job.input)
+            s.cancelPickup(Pickup::Interrupted);
+    }
+    if (s.loading && !s.exchange &&
+        s.loading->result.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+        auto job = std::move(s.loading);
+        if (!job->cancelled.load(std::memory_order_relaxed)) {
+            auto ready = job->result.get();
+            s.submit(std::move(job->score), job->target, ready.get());
+            s.sent = s.request.generation;
+            s.exchange = std::move(ready);
+            return Pickup::Started;
+        }
+        if (s.replacement) s.launch(std::move(s.replacement));
+    }
+    if (s.notice != Pickup::Idle) return std::exchange(s.notice, Pickup::Idle);
+    return s.preparing() ? Pickup::Preparing : Pickup::Idle;
 }
 void Host::pause() {
     auto& s = *state;

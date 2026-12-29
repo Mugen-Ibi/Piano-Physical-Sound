@@ -235,6 +235,7 @@ struct Frame {
     bool running, playing, saving;
     double position;
     std::string error;
+    bool preparing{}, paused{};
 };
 
 class PianoView {

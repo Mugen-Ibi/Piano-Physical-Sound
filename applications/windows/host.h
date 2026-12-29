@@ -54,6 +54,8 @@ struct HostStats : KeyboardState {
     const HammerTrace* contact(int) const && = delete;
 };
 
+enum class Pickup { Idle, Preparing, Started, Cancelled, Interrupted };
+
 class Host {
   public:
     Host();
@@ -88,6 +90,13 @@ class Host {
     // Keep the Score immutable. The host retains this snapshot until the audio
     // thread acknowledges a newer transport command. Released on control thread.
     void playSnapshot(std::shared_ptr<const Score>, double offsetSeconds = 0);
+    // Audition an entrance with up to four seconds of simulated history.
+    // settings are the current controls. Poll from the control thread to
+    // deliver a finished instrument. A newer transport supersedes the task.
+    void startPickup(std::shared_ptr<const Score>, double offsetSeconds, Params settings);
+    Pickup pollPickup();
+    bool preparing() const noexcept;
+    void cancelPickup() noexcept;
     // Pause preserves the current score. A seek, halt or panic cancels it.
     void pause();
     bool paused() const;
