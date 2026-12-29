@@ -189,12 +189,13 @@ def run(args):
     after = perform(args.kern)
     out = args.output
     out.mkdir(exist_ok=False, parents=True)
-    candidate = Path("examples/moonlight-iii.piano")
+    original = Path("examples/moonlight-iii.piano")
+    candidate = args.candidate or original
     cli = args.beta / "atelier.exe"
     legacy = args.beta / "Recordings"
     data = dict(cli_sha256=review.digest(cli), score_source_sha256=review.digest(args.kern),
                 changed=compare(before, after, out))
-    data["beta1"] = report(cli, args.beta / candidate, legacy / "moonlight-iii.mid",
+    data["beta1"] = report(cli, args.beta / original, legacy / "moonlight-iii.mid",
                            legacy / "moonlight-iii.wav", before)
     data["recital"] = report(cli, candidate, args.midi, args.wav, after)
     reference = audit.read_mxl(args.mxl)
@@ -209,7 +210,7 @@ def run(args):
         if args.comparison.exists():
             raise FileExistsError(args.comparison)
         timings = review.assemble(args.comparison, [
-            (review.Take(args.beta / candidate), legacy / "moonlight-iii.wav"),
+            (review.Take(args.beta / original), legacy / "moonlight-iii.wav"),
             (review.Take(candidate), args.wav),
         ])
         with (out / "cues.json").open("x", encoding="utf8", newline="\n") as f:
@@ -226,4 +227,5 @@ if __name__ == "__main__":
     for arg in ("kern", "mxl", "beta", "wav", "midi", "output"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--comparison", type=Path, help="write an 11-pair stereo excerpt reel")
+    parser.add_argument("--candidate", type=Path, help="path to the generated first reading")
     run(parser.parse_args())

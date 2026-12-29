@@ -1,8 +1,10 @@
 # 《月光》第3楽章　低音が歌いだすまで
 
+この記録は [beta.2 の第1案](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/v0.7.0-beta.2/examples/moonlight-iii.piano)のもの。以後の[第2案](second.md)と[反復を弾き分ける演奏](concert.md)は分けて比較する。
+
 2026-12-29　[事前計画](plan.md)・[改稿の生成](play.py)・[検証](verify.py)・[全曲の測定](../../measurements/recital07/results.json)・[小節ごとの対照](../../measurements/recital07/measures.csv)
 
-**同じピアノで演奏を変えた試験。** 比較の両方に Windows 配布版 0.7.0-beta.1 の音源を初期設定で使った。基準は 3516f18 の《月光》、改稿は [この演奏](../../../examples/moonlight-iii.piano)。改稿の演奏時間は **6分50.572秒**、余韻を含む全曲録音は **6分54.572秒**。改稿と同時に音源を変えた場合の結果は別途確かめる必要がある。
+**同じピアノで演奏を変えた試験。** 比較の両方に Windows 配布版 0.7.0-beta.1 の音源を初期設定で使った。基準は 3516f18 の《月光》、改稿は [beta.2 の演奏](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/v0.7.0-beta.2/examples/moonlight-iii.piano)。改稿の演奏時間は **6分50.572秒**、余韻を含む全曲録音は **6分54.572秒**。改稿と同時に音源を変えた場合の結果は別途確かめる必要がある。
 
 ## 解釈と試聴位置
 
@@ -69,11 +71,11 @@ $mxl = 'out/luna/score-fresh/reference.mxl'
 $work = 'artifacts/recital-recheck'
 New-Item -ItemType Directory $work
 & $py -X utf8 -B -m research.experiments.recital07.play $kern "$work/recital.piano"
-Get-FileHash examples/moonlight-iii.piano,"$work/recital.piano"
+Get-FileHash "$work/recital.piano"
 & $exe render "$work/recital.piano" "$work/recital.wav"
 & $exe midi "$work/recital.piano" "$work/recital.mid"
 & $exe analyze "$work/recital.piano"
-& $py -X utf8 -B -m research.experiments.recital07.verify $kern $mxl $beta "$work/recital.wav" "$work/recital.mid" "$work/report" --comparison "$work/comparison.wav"
+& $py -X utf8 -B -m research.experiments.recital07.verify $kern $mxl $beta "$work/recital.wav" "$work/recital.mid" "$work/report" --comparison "$work/comparison.wav" --candidate "$work/recital.piano"
 & $py -X utf8 -B tests/repertoire.py $exe
 ~~~
 

@@ -16,6 +16,7 @@
 - [R61](../research/experiments/unison61/README.md) は同音弦ごとの接触を解く2案を棄却。28組の再打で立ち上がりの平均誤差がほぼ変わらず、88鍵の同時再打で処理時間が倍を超えた。打弦を細分化するだけの追試は行わない。
 - 音源には[V07 の J](../research/experiments/voicing07/integration.md)を統合。強打直後の突出を減らせた。比較用に H（0513a17）と I（c449874）を残す。実録の特定帯域や離鍵に一部悪化あり。9曲とホール版、旧版と新音源の繰り返し負荷、低音の一致、Steinway C の3種の離鍵を検査。96 kHz・64フレームでの全鍵の同時再打は新旧とも期限超過があり、実時間の通常条件と区別する。
 - [R62](../research/experiments/repeat62/README.md) は加速中の弱い連打が実録に近づいても、等間隔では主に音量が落ちた。反発履歴を固定してもほぼ同じ結果になり棄却。[R63](../research/experiments/attack63/README.md) は弦の伸びによる2倍成分を局所振動と組み合わせた。強打の高域で実録群により改善と悪化が逆転し棄却。どちらも H での試作で、製品の J には加えない。
+- 演奏は[反復で打鍵を変える全曲](../research/experiments/recital07/concert.md)。[聴取比較](../research/experiments/listening07/README.md)では、旧44回答の設問・配布信号を調べ、識別と好みを分けて比較。J での4条件の全曲は作業用 `artifacts/cycle07/concert` 直下の A〜D。D は `729f160d0be5cede36469dedb924b8fce9533042cb5ab609a914ebad61ec4c0a`。別の `concert-checked` 直下の C と D は診断用に2音を省いたファイルで、聴取と配布には使わない。
 
 ## 0.7.0-beta.1 までの経緯
 

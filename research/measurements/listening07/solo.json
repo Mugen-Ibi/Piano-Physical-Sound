@@ -1,0 +1,101 @@
+{
+  "seed": 571865,
+  "rows": [
+    {
+      "key": 74,
+      "order": "PYJ",
+      "sha256": [
+        "6277ca81212e019a35183b90e09dc41e3dadf750d184a1b9e999d6ecb9d24248",
+        "b461c5d48a1add433985004ab04dac397f500c222f9ba2a8e644840af79a9613",
+        "ac9ff83659466cfc78e50b3188358439e8714adbd4767578eb11bac5970c2264"
+      ],
+      "synth": "C",
+      "natural": "B",
+      "confidence": 2
+    },
+    {
+      "key": 36,
+      "order": "PJY",
+      "sha256": [
+        "2f340a1307fd40433434c4fbf3b64bdebe8ec5e04a2dfdff7ea4fd91e190d0b7",
+        "034d4a7041b3bed717f1bddc4a4bb4c2b0099ab792d3fcc4dc86dee7a923102a",
+        "0ab5f8e7eb8e7049874693a460541fe3f19067ae5cc55172b29669e4a07bd1d0"
+      ],
+      "synth": "B",
+      "natural": "A",
+      "confidence": 2
+    },
+    {
+      "key": 105,
+      "order": "YJP",
+      "sha256": [
+        "355eb627743a2b89294381e65bade3f4dfb140a11e23ac369b32794d267ab674",
+        "b918e4153162de26bee5875314f0599760db702c692c94ec107b5afc795e17bd",
+        "8ad80a312b97db5e1db4d42164f28fd1e81b28408bcca6e26c56744240a1486d"
+      ],
+      "synth": "C",
+      "natural": "A",
+      "confidence": 2
+    },
+    {
+      "key": 66,
+      "order": "PJY",
+      "sha256": [
+        "9738e239a7ecac5e950ea9c7f6075c801b8dc70d40dcf7ecbc32a8bb2310f133",
+        "b4df86121a22f6f2ad4aa5ca57f27673f3afba61e04b8054f4c6fc468ab9f356",
+        "26cfc9866457cae41e29185baf0e711a8f63be48996478749ca37503f3caceef"
+      ],
+      "synth": "B",
+      "natural": "C",
+      "confidence": 3
+    },
+    {
+      "key": 60,
+      "order": "JPY",
+      "sha256": [
+        "b08e5128b424f8bafae8e308eea37f3d3bc6177e25de2dc10b94fbac0fb8e7ba",
+        "e64c98380638f0f021223fd031ac4c37f3ecb134f2e0dba8892bafb94115545e",
+        "c098ab9ea2e67758cf6450dbb289b643f3de94740d6d9279dc1e5de81a32e08f"
+      ],
+      "synth": "A",
+      "natural": "C",
+      "confidence": 3
+    },
+    {
+      "key": 96,
+      "order": "YPJ",
+      "sha256": [
+        "6e1aa17091aead0853cd52d62813610df6c5ddacb6b55b89187da42e4dfefe59",
+        "722dd5a41b647d403ca581289a0386dd8d840054b41664b6d61dda11c72280a8",
+        "7584279457e3d846fe0289aeede42cf1a77566908a7d49164c177eb8351341ab"
+      ],
+      "synth": "B",
+      "natural": "A",
+      "confidence": 3
+    },
+    {
+      "key": 84,
+      "order": "JYP",
+      "sha256": [
+        "0620cb8154c041948d746cd15ef9a6dc52e21060fdda7b516dd1948ba258cbea",
+        "d68eddb8f6d327974058f3e6e1687038232654f48a178345f5296c4ae4b72dc1",
+        "960dbd5522f9e77d1b365a3f1ad14760a5cf43605362422c7fb2d9398dcccda1"
+      ],
+      "synth": "C",
+      "natural": "B",
+      "confidence": 2
+    },
+    {
+      "key": 48,
+      "order": "PJY",
+      "sha256": [
+        "ab1c07e7d5223c0fa080d2028cde07bb2f587813ef1ad59ce7ded7c0b4dc2391",
+        "43aa29faedfd764f0264fc4bbf57521713bd69635a71b189454830f5c422cddd",
+        "7b8ce09c4c6ff6e8ecfb43d5291dd6b56963549435151c065d9cd52e9abd70a6"
+      ],
+      "synth": "B",
+      "natural": "C",
+      "confidence": 3
+    }
+  ]
+}
