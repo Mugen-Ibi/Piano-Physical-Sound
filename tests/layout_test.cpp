@@ -157,6 +157,11 @@ void movement() {
     observeMotion(ui, now, old, false);
     expect(pose(now.mechanism.courses[index], ui.launch[index]).phase == Phase::Rebound,
            "same stroke cannot hit twice across halt");
+    now.mechanism.courses[index].vibration = .5f;
+    old = now;
+    expect(!observeMotion(ui, now, old, false), "frozen string does not schedule continuous repaints");
+    ++now.mechanism.frame;
+    expect(observeMotion(ui, now, old, false), "hand-played string repaints with the engine clock");
     old = now;
     ++now.mechanism.generation;
     observeMotion(ui, now, old, false);

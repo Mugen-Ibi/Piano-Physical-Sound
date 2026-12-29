@@ -658,12 +658,15 @@ bool observeMotion(ViewState& ui, const HostStats& stats, const HostStats& previ
     const auto& now = stats.mechanism;
     const auto& old = previous.mechanism;
     bool reset = now.generation != old.generation || now.frame < old.frame;
+    const bool advanced = now.frame != old.frame;
     // During a fast run, let the current blow reach the string
     // before moving the side view. All courses remain live.
     float age = now.courses[ui.focusKey - 21].elapsed;
     if (ui.follow && stats.lastPitch >= 21 && stats.lastPitch <= 108 &&
-        (reset || !playing || age < 0 || age > (ui.slowAction ? .18f : .09f)))
+        (reset || !playing || age < 0 || age > (ui.slowAction ? .18f : .09f))) {
+        changed |= ui.focusKey != stats.lastPitch;
         ui.focusKey = stats.lastPitch;
+    }
     changed |= reset || now.rail != old.rail || now.soft != old.soft || now.sostenuto != old.sostenuto;
     for (size_t i = 0; i < now.courses.size(); ++i) {
         const auto& key = now.courses[i];
@@ -678,9 +681,12 @@ bool observeMotion(ViewState& ui, const HostStats& stats, const HostStats& previ
                                : Travel{std::min(from.key, .68f), std::min(from.hammer, .57f), before.vibration};
             changed = true;
         }
-        changed |= key.lift != before.lift || key.vibration > .002f || before.vibration > .002f ||
-                   (before.elapsed >= 0 && before.elapsed < .43f) ||
-                   (before.released >= 0 && before.released < .2f);
+        // While paused, a moving course can stay at the same non-zero
+        // amplitude indefinitely. Its motion only advances on the audio clock.
+        changed |= key.lift != before.lift ||
+                   (advanced && (key.vibration > .002f || before.vibration > .002f ||
+                                 (before.elapsed >= 0 && before.elapsed < .43f) ||
+                                 (before.released >= 0 && before.released < .2f)));
     }
     return changed;
 }

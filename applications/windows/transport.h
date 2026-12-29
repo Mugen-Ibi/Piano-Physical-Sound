@@ -42,32 +42,37 @@ template <class T, unsigned N = 512> struct Ring {
     void clear() { tail.store(head.load()); }
 };
 
-enum Action { Note, Pedal, Release, ResetPedals, SetParams, Begin, Halt, Panic };
+enum Action { Note, Pedal, Release, ResetPedals, SetParams, Begin, Pause, Resume, Halt, Panic };
 struct Transport {
     Action action{};
     PlaybackStart start{};
-    std::uint64_t generation{};
+    std::uint64_t generation{}, take{}; // Only a fresh Begin starts a new take.
 };
 using TransportQueue = Ring<Transport, 32>;
 
 // Control thread only. A pause can arrive before the audio thread consumes
 // a seek, or even the first Begin for a replacement score.
 struct PlaybackRequest {
-    std::uint64_t generation{};
-    bool playing{};
+    std::uint64_t generation{}, take{};
+    const Score* score{};
+    bool playing{}, paused{};
     double offset{};
 
     bool send(TransportQueue& queue, Transport& command) noexcept {
         command.generation = generation + 1;
+        command.take = command.action == Begin ? command.generation : take;
         if (!queue.send(command)) return false;
         generation = command.generation;
-        playing = command.action == Begin;
-        offset = playing ? command.start.offset : 0;
+        take = command.take;
+        score = command.start.score;
+        playing = command.action == Begin || command.action == Resume;
+        paused = command.action == Pause;
+        offset = command.start.offset;
         return true;
     }
     double position(const std::atomic<std::uint64_t>& seen, const std::atomic<double>& cursor) const noexcept {
         // The worker publishes the initial cursor before acknowledging Begin.
-        if (playing && seen.load(std::memory_order_acquire) != generation) return offset;
+        if ((playing || paused) && seen.load(std::memory_order_acquire) != generation) return offset;
         return cursor.load();
     }
 };
