@@ -172,7 +172,32 @@ struct Host::State {
     std::unique_ptr<Piano> instrument;
     std::uint32_t epoch{};
     const Score* song{};
-    u64 next{}, frame{}, inputSamples{};
+    u64 next{}, frame{}, take{}, inputSamples{};
+    bool frozen{};
+    // Output only. Never feed the transition back into the strings or room.
+    struct Transition {
+        float last[2]{}, from[2]{};
+        unsigned length{}, index{};
+        void begin(int rate) {
+            length = rate / 250; // 4 ms, independent of callback boundaries
+            index = 0;
+            from[0] = last[0];
+            from[1] = last[1];
+        }
+        void apply(float* samples, unsigned frames) {
+            if (!frames) return;
+            for (unsigned i = 0; i < frames && index < length; ++i, ++index) {
+                const float t = float(index) / length;
+                const float mix = t * t * (3 - 2 * t);
+                for (unsigned ch = 0; ch < 2; ++ch) {
+                    auto& sample = samples[2 * i + ch];
+                    sample = (1 - mix) * from[ch] + mix * sample;
+                }
+            }
+            last[0] = samples[2 * frames - 2];
+            last[1] = samples[2 * frames - 1];
+        }
+    } transition;
     double secondsPerTick{}, inputSum{};
     std::array<std::array<int, 128>, Sources> keys{}, controls{};
 
@@ -186,6 +211,11 @@ struct Host::State {
     void command(Transport t) {
         if (!alive) throw std::runtime_error("オーディオ出力が停止しています");
         if (!request.send(transport, t)) throw std::runtime_error("再生操作が混み合っています");
+        // Pause and Resume also use the previous snapshot. Keep its lifetime
+        // tied to the newest successful request, including coalesced batches.
+        if ((t.action == Pause || t.action == Resume) && !snapshots.empty() &&
+            snapshots.back().first == t.generation - 1)
+            snapshots.back().first = t.generation;
     }
 
     void key(Source source, int n, int v) {
@@ -223,7 +253,18 @@ struct Host::State {
         keys = {};
         controls = {};
     }
+    bool liveInput() const {
+        for (auto source : {Local, Midi}) {
+            for (int cc : {64, 66, 67})
+                if (controls[source][cc]) return true;
+            for (int note = 21; note <= 108; ++note)
+                if (keys[source][note]) return true;
+        }
+        return false;
+    }
     void reset() {
+        frozen = false;
+        transition = {};
         ++epoch;
         instrument->reset();
         clearKeys();
@@ -232,6 +273,12 @@ struct Host::State {
     }
 
     void applyInputs() {
+        Transport t;
+        bool panic{};
+        const bool requested = readTransport(transport, t, panic);
+        // A preview note can arrive in the same buffer as halt/edit. Detach
+        // the old score before the first such gesture, not after its attack.
+        bool detach = requested && !panic && song && t.action != Resume && !liveInput();
         Message m;
         for (auto source : {Local, Midi}) {
             auto& queue = source == Midi ? midi : ui;
@@ -242,6 +289,15 @@ struct Host::State {
                     inputSum += ms;
                     waitMs = inputSum / static_cast<double>(++inputSamples);
                     inputCount = inputSamples;
+                }
+                if ((frozen || detach) && m.action != SetParams && m.action != Panic) {
+                    // No live key or pedal was held at freeze time. Ignore
+                    // stray releases. A real gesture takes over a clean piano.
+                    if (!m.b || (m.action == Note && (m.a < 21 || m.a > 108)) ||
+                        (m.action == Pedal && m.a != 64 && m.a != 66 && m.a != 67))
+                        continue;
+                    reset();
+                    detach = false;
                 }
                 switch (m.action) {
                 case Note:
@@ -267,36 +323,27 @@ struct Host::State {
                 }
             }
         }
-        Transport t;
-        bool panic{};
-        if (readTransport(transport, t, panic)) {
-            if (panic)
-                reset();
-            else
-                release(Song);
+        if (requested) {
             const auto& start = t.start;
-            song = start.score;
-            if (song) {
-                frame = static_cast<u64>(std::llround(start.offset * info.rate));
-                cursor = start.offset;
-                next = start.index;
-                pedal(Song, 64, start.cc[64]);
-                // Una corda affects the strike only. Restore each key with the
-                // depth it had at onset, including any live override now held.
-                auto restore = [&](int n) {
-                    pedal(Song, 67, start.attackSoft[n]);
-                    key(Song, n, start.keys[n]);
-                };
-                // Rebuild the sostenuto edge before notes played after that edge.
-                // Released notes are never re-attacked just to reconstruct a tail.
-                for (int n = 21; n <= 108; ++n)
-                    if (start.keys[n] && start.captured[n]) restore(n);
-                pedal(Song, 66, start.cc[66]);
-                for (int n = 21; n <= 108; ++n)
-                    if (start.keys[n] && !start.captured[n]) restore(n);
-                pedal(Song, 67, start.cc[67]);
+            const bool same = !panic && song && take == t.take;
+            const bool live = liveInput();
+            if (same && t.action == Pause && !live) {
+                if (!frozen) transition.begin(info.rate);
+                frozen = true;
+            } else if (same && t.action == Resume) {
+                // A fast pause/resume pair can also collapse to a no-op.
+                if (frozen) transition.begin(info.rate);
+                frozen = false;
+            } else {
+                if (panic || (!live && (song || t.action == Resume)))
+                    reset();
+                else
+                    release(Song);
+                song = t.action == Pause ? nullptr : start.score;
+                if (t.action == Pause && !same) cursor = start.offset;
+                if (song) begin(t);
             }
-            active = song != nullptr;
+            active = song && !frozen;
             seen = t.generation;
         }
         if (overflow.exchange(false)) {
@@ -305,8 +352,37 @@ struct Host::State {
             reset();
         }
     }
+    void begin(const Transport& t) {
+        take = t.take;
+        const auto& start = t.start;
+        frame = static_cast<u64>(std::llround(start.offset * info.rate));
+        cursor = start.offset;
+        next = start.index;
+        pedal(Song, 64, start.cc[64]);
+        // Una corda affects the strike only. Restore each key with the
+        // depth it had at onset, including any live override now held.
+        auto restore = [&](int n) {
+            pedal(Song, 67, start.attackSoft[n]);
+            key(Song, n, start.keys[n]);
+        };
+        // Rebuild the sostenuto edge before notes played after that edge.
+        // Released notes are never re-attacked just to reconstruct a tail.
+        for (int n = 21; n <= 108; ++n)
+            if (start.keys[n] && start.captured[n]) restore(n);
+        pedal(Song, 66, start.cc[66]);
+        for (int n = 21; n <= 108; ++n)
+            if (start.keys[n] && !start.captured[n]) restore(n);
+        pedal(Song, 67, start.cc[67]);
+    }
     void synthesize(float* out, UINT32 frames) {
         applyInputs();
+        if (frozen)
+            std::fill_n(out, frames * 2, 0.f);
+        else
+            render(out, frames);
+        transition.apply(out, frames);
+    }
+    void render(float* out, UINT32 frames) {
         while (frames) {
             UINT32 block = frames;
             if (song && next < song->events.size()) {
@@ -434,7 +510,7 @@ struct Host::State {
             });
             // The decaying UI meters may still show the previous score.
             // Confirm a raw buffer from this command in silent diagnostics.
-            if (mute && song && std::max(l, r) > 1.e-6f)
+            if (mute && song && !frozen && std::max(l, r) > 1.e-6f)
                 silentSignal.store(seen.load(std::memory_order_relaxed), std::memory_order_release);
             limited += hot;
             auto elapsed = ticks() - start;
@@ -524,6 +600,8 @@ void Host::start(const std::wstring& id, bool lowLatency, bool mute) {
     ResetEvent(s.quit.handle);
     s.lastError.clear();
     s.request = {};
+    s.frozen = false;
+    s.transition = {};
     s.overflow = s.active = false;
     s.seen = s.silentSignal = s.inputSamples = s.inputCount = 0;
     s.count = s.gaps = s.late = s.drops = s.empty = s.nonFinite = s.limited = s.total = 0;
@@ -642,6 +720,23 @@ void Host::playSnapshot(std::shared_ptr<const Score> score, double offset) {
         s.snapshots.pop_back();
         throw;
     }
+}
+void Host::pause() {
+    auto& s = *state;
+    if (!playing()) return;
+    PlaybackStart start{s.request.score};
+    start.offset = std::min(position(), start.score->duration + 4.);
+    s.command({Pause, start});
+}
+bool Host::paused() const {
+    return running() && state->request.paused;
+}
+void Host::resume() {
+    if (!paused()) return;
+    // Precompute a fallback on the control thread in case a live input,
+    // pending seek or recovery prevented the callback retaining the state.
+    const auto& score = *state->request.score;
+    state->command({Resume, preparePlayback(score, std::min(position(), score.duration + 4.))});
 }
 void Host::halt() {
     if (running()) state->command({Halt});

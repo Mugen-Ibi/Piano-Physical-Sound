@@ -64,7 +64,7 @@ struct Window {
     }
     void pauseForEdit() {
         stopPreview();
-        if (host.playing()) host.halt();
+        if (host.playing() || host.paused()) host.halt();
         wasPlaying = false;
     }
     void focusNote(int index) {
@@ -143,7 +143,10 @@ struct Window {
         }
         if (ui.interior) changed |= observeMotion(ui, stats, previous, host.playing());
         bool live = host.playing();
-        if (!live && wasPlaying) offset = 0;
+        if (host.paused())
+            offset = host.position(); // Actual audio boundary, once acknowledged.
+        else if (!live && wasPlaying)
+            offset = 0;
         if (live || wasPlaying || changed ||
             std::max({stats.left, stats.right, previous.left, previous.right}) > .003f ||
             GetTickCount64() - lastPaint > 400) {
@@ -158,10 +161,12 @@ struct Window {
         stopPreview();
         releasePedals();
         if (host.playing()) {
-            offset = std::min(editor.score()->duration + 4., host.position());
-            host.halt();
+            host.pause();
+            offset = host.position();
             wasPlaying = false;
-        } else
+        } else if (host.paused())
+            host.resume();
+        else
             host.playSnapshot(editor.snapshot(), offset);
     }
     int touch(float position = .5f) const {
@@ -497,6 +502,7 @@ struct Window {
                 layout.reveal(ui.noteIndex, int(editor.notes().size()));
             }
             if (host.playing()) host.playSnapshot(editor.snapshot());
+            else if (host.paused()) host.halt();
             break;
         case Timeline: {
             if (!editor.score()) break;
@@ -510,6 +516,7 @@ struct Window {
                 layout.reveal(ui.noteIndex, int(editor.notes().size()));
             }
             if (host.playing()) host.playSnapshot(editor.snapshot(), offset);
+            else if (host.paused()) host.halt();
             break;
         }
         case Soft:
@@ -936,9 +943,14 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
         draw();
         if (!waitFor(music) || !layout.targets.count(Timeline)) return stage;
         stage = 4;
+        const auto prior = stats.transport;
         activate(Play);
+        if (!waitFor([&] { return host.paused() && !host.playing() && stats.transport != prior; })) return stage;
         const double pause = offset;
-        if (!waitFor(clear) || offset != pause) return stage;
+        const auto held = stats;
+        if (!waitFor([&] { return offset == pause && stats.keys == held.keys && stats.sustain == held.sustain &&
+                                   stats.soft == held.soft && stats.sostenuto == held.sostenuto; }))
+            return stage;
         activate(Play);
         if (!waitFor([&] { return host.position() > pause && music(); })) return stage;
         const auto area = layout.progress();

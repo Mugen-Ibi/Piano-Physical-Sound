@@ -17,7 +17,7 @@ struct KeyboardState {
     std::array<int, 128> keys{};
     int sustain{}, soft{}, sostenuto{};
     int lastPitch{}, lastVelocity{}; // Last attack across all sources, even after key-up.
-    std::uint64_t transport{}; // A play/seek command does not reset the instrument's clock.
+    std::uint64_t transport{}; // Independent of the instrument clock.
 };
 
 struct HostStats : KeyboardState {
@@ -60,6 +60,10 @@ class Host {
     // Keep the Score immutable. The host retains this snapshot until the audio
     // thread acknowledges a newer transport command. Released on control thread.
     void playSnapshot(std::shared_ptr<const Score>, double offsetSeconds = 0);
+    // Pause preserves the current score. A seek, halt or panic cancels it.
+    void pause();
+    bool paused() const;
+    void resume();
     void halt();
     bool playing() const;
     double position() const;
@@ -67,6 +71,7 @@ class Host {
     void receiveMidi(std::uint32_t message) noexcept;
 
   private:
+    friend struct HostTest; // Device-independent, synchronous callback tests.
     struct State;
     std::unique_ptr<State> state;
 };
