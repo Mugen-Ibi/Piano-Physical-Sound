@@ -78,6 +78,9 @@ void receiverMotion(int rate, piano::Backend backend) {
             check(!open.strike && !open.vibration && high > .1f, "open receiver missing without pedal");
             advance(rate / 2);
             check(open.sympathetic > 0 && open.sympathetic < high, "open receiver did not decay naturally");
+            Unison quiet;
+            check(middle.strike && !observed.inspectUnison(60, quiet) && !observed.inspectUnison(91, quiet),
+                  "retired or passive-only wire reported as live");
         } else {
             const float high = open.sympathetic;
             observed.stopCourse(48);
@@ -101,6 +104,7 @@ void run(int rate, piano::Backend backend) {
     Piano piano(rate, backend), reference(rate, backend);
     Mechanism view, comparison;
     HammerTrace trace;
+    Unison u;
     auto &middle = view.courses[60 - 21];
     auto &other = view.courses[64 - 21];
     auto &high = view.courses[89 - 21];
@@ -141,6 +145,8 @@ void run(int rate, piano::Backend backend) {
     advance(1);
     check(piano.inspectContact(60, trace) && trace.count == 1 && trace.force[0] > 0 && !trace.complete,
           "one rendered sample");
+    check(reference.inspectUnison(60, u) && u.modes == 4 && u.x[0][0] > 0 && u.v[0][0] > u.x[0][0] &&
+          u.x[3][0] > u.x[0][0], "normal quadratures independent of hammer history");
     check(!reference.inspectContact(60, trace) && trace.count == 1, "off by default, failed read unchanged");
     piano.observeContacts(true);
     check(piano.inspectContact(60, trace) && trace.count == 1, "repeated enable");
@@ -158,6 +164,8 @@ void run(int rate, piano::Backend backend) {
     const auto original = middle.speed;
     check(view.frame == std::uint64_t(rate / 10) && std::abs(middle.elapsed - .1f) < .0001f, "sample clock");
     check(middle.strike == 1 && original > 0 && middle.impact > .09f && middle.vibration > .05f, "strike");
+    check(piano.inspectUnison(60, u) && u.x[0][0] * u.v[0][2] != u.v[0][0] * u.x[0][2],
+          "detuned wires lost relative phase");
     const auto sustained = middle.vibration;
     pedal(66, 127);
     note(64, 70);
@@ -180,6 +188,11 @@ void run(int rate, piano::Backend backend) {
     check(view.rail == view.sustain && middle.lift > .5f && middle.lift < .8f && middle.lift == other.lift,
           "settled half pedal");
     pedal(67, 127);
+    note(62, 87);
+    advance(1);
+    check(piano.inspectUnison(62, u) && std::abs(u.v[0][0]) < .01f * u.v[0][1] && u.v[0][2] > 0,
+          "shift missed the wrong wire");
+    note(62, 0);
     check(middle.speed == original && view.soft == 1 && middle.attackSoft == 0 && middle.firstLoad == 1,
           "shift cannot change an earlier blow");
     note(60, 87);
@@ -220,6 +233,24 @@ void run(int rate, piano::Backend backend) {
     advance(rate / 25);
     for (int k = 21; k <= 108; ++k) {
         const auto &key = view.courses[k - 21];
+        check(piano.inspectUnison(k, u) && u.midi == k && u.strike == key.strike && u.wires == key.wires &&
+              u.modes == key.observedModes && u.modes >= 3 && u.modes <= 4 &&
+              (k != 108 || u.modes == 3) && (k > 100 || u.modes == 4),
+              "resolved wire and mode counts");
+        float energy = 0;
+        for (int n = 0; n < 4; ++n) {
+            float sum = 0;
+            for (int j = 0; j < 3; ++j) {
+                const float x = u.x[n][j], v = u.v[n][j];
+                if (j >= u.wires || n >= u.modes)
+                    check(!x && !v, "unresolved mode or wire retained a value");
+                sum += x * x + v * v;
+            }
+            if (n < 3) energy += sum / ((n + 1) * (n + 1));
+        }
+        const float radius = std::sqrt(energy / u.wires);
+        check(std::abs(std::sqrt(radius / (.12f + radius)) - key.vibration) < 1.e-6f,
+              "wire quadratures disagree with course motion");
         check(piano.inspectContact(k, trace) && trace.midi == k && trace.rate == rate &&
               trace.strike == key.strike && trace.complete && trace.count > 0 &&
               trace.count <= (rate + 124) / 125 && trace.force[0] > 0 &&
@@ -248,12 +279,15 @@ void run(int rate, piano::Backend backend) {
     piano.inspect(view);
     check(!other.vibration && !other.held && !other.strike && middle.held, "stop one course");
     check(!piano.inspectContact(64, trace) && piano.inspectContact(60, trace), "single stop");
+    check(!piano.inspectUnison(64, u) && !u.midi && !u.x[0][0] && piano.inspectUnison(60, u), "single wire stop");
     const auto before = view.generation;
     pedal(120, 0);
     check(view.generation != before && view.frame == 0 && !middle.strike && !middle.vibration &&
           middle.impact < 0 && !middle.held && high.undamped, "panic reset");
     check(!piano.inspectContact(60, trace) && !piano.inspectContact(20, trace) && !piano.inspectContact(109, trace),
           "panic or invalid pitch");
+    check(!piano.inspectUnison(60, u) && !u.modes && !u.v[0][0] && !piano.inspectUnison(20, u) &&
+          !piano.inspectUnison(109, u), "panic or invalid unison");
     note(60, 1);
     note(60, 120);
     piano.render(nullptr, 0);

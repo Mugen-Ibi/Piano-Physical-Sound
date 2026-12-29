@@ -162,6 +162,14 @@ void Piano::inspect(Mechanism &out) const noexcept {
     }
     m->strings->inspect(out);
 }
+bool Piano::inspectUnison(int midi, Unison &out) const noexcept {
+    out = {};
+    if (midi < 21 || midi > 108 || !m->strings->inspectUnison(midi - 21, out))
+        return false;
+    out.midi = midi;
+    out.strike = m->strokes[midi - 21].count;
+    return true;
+}
 void Piano::observeContacts(bool enable) noexcept {
     if (!enable && m->strings->observing)
         m->strings->forgetContacts();

@@ -40,7 +40,8 @@ constexpr GuideCue moonlight[] = {
 
 constexpr GuideCue insidePiano[] = {
     {0, Panel::Board, 48, true, L"右ペダル　同じ C4 を弾いても、隣り合う弦や 1 オクターヴ下の C3 に伝わる振動が変わります。"},
-    {120, Panel::Board, 48, true, L"全踏み　鳴らしていない C3 にも振動が伝わります。ダンパーと弦に注目。"},
+    {120, Panel::Board, 48, true, L"全踏み　弾いていない C3 にも振動が伝わります。"},
+    {156, Panel::Unison, 60, false, L"C4 の基音　色の針が開くと、3 本の弦の振動が弱め合います。"},
     {240, Panel::Force, 60, false, L"左ペダル　金は最初に捉えた一打。ハンマーがずれた後の打弦力と比べます。"},
     {360, Panel::Board, 48, true, L"中央ペダル　指を離したとき、低音と高音でダンパーの戻り方を比べます。"},
     {480, Panel::Board, 24, true, L"低音 C1　太い弦を 1 本だけ打ちます。"},
@@ -128,19 +129,20 @@ bool followGuide(Layout& layout, ViewState& ui, double position) {
                                      [](double t, const GuideCue& cue) { return t < cue.seconds(); });
     const int index = std::max(0, int(it - tour.cues.begin()) - 1);
     if (index == tour.index) return false;
+    const int previousKey = ui.unisonKey();
     tour.index = index;
     tour.first.trace.midi = 0;
     const auto& cue = tour.cues[index];
     ui.forcePanel = cue.view == Panel::Force;
     ui.historyPanel = cue.view == Panel::History;
+    ui.unisonPanel = cue.view == Panel::Unison;
+    if (ui.unisonPanel) ui.partial = 0;
     ui.slowAction = cue.slow;
     ui.follow = cue.key == 0;
     if (!ui.follow) ui.focusKey = cue.key;
-    if (ui.history.pinned()) ui.history.clear();
     // A cut can happen during a pedal or keyboard drag. Only the changing
     // portion of the hit map becomes stale.
-    layout.painted.trace.midi = 0;
-    for (auto id : {Courses, KeepBlow, MotionPlot, HoldMotion}) layout.targets.erase(id);
+    layout.releasePanel(ui, ui.unisonPanel && previousKey == ui.focusKey);
     return true;
 }
 

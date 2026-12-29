@@ -13,6 +13,7 @@ struct Strings {
     virtual ~Strings() = default;
     virtual void reset() = 0;
     virtual void inspect(Mechanism &out) const noexcept = 0;
+    virtual bool inspectUnison(int key, Unison &out) const noexcept = 0;
     virtual void forgetContacts() noexcept = 0;
     virtual bool inspectContact(int key, HammerTrace &out) const noexcept = 0;
     virtual void stopCourse(int key) = 0;

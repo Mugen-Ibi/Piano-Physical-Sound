@@ -95,6 +95,7 @@ struct Key {
     ForceHistory *history{};
     float targetTransmission{};
     bool tracking{};
+    std::uint8_t observedModes{}; // Resolved orders, excluding SIMD padding.
     // Scalar recurrence state precedes the modal bank. Keep the launch
     // table, read only at strike time, after the streaming data.
     Axial axial;
@@ -138,8 +139,10 @@ struct Key {
             const float width = (.004f + .004f * felt.treble) / length;
             const auto projection = partition(r, n, fn);
             const auto loss = lossRates(r, scale, projection, n, fn);
-            if (n <= 4)
+            if (n <= 4) {
+                observedModes = static_cast<std::uint8_t>(n);
                 local.prepare(n - 1, localMode(r, n, fn, loss.wire + loss.bridge, dt));
+            }
             const auto [split, fraction, separation] = lateralPair(r, n, fn);
             const float cross = projection.beta;
             float shape = std::sin(pi * n * point) * std::exp(-.5f * std::pow(pi * width * n, 2.f));
@@ -713,6 +716,7 @@ struct Bank final : Strings {
         for (int i = 0; i < 88; ++i) {
             const auto &key = keys[i];
             auto &course = out.courses[i];
+            course.observedModes = key.observedModes;
             course.firstLoad = course.strike ? key.contactWeight[0] : 1.f;
             course.impact = key.impactDelay < 0 ? -1.f : std::max(0.f, course.elapsed - key.impactDelay * key.dt);
             course.vibration = 0.f;
@@ -734,6 +738,22 @@ struct Bank final : Strings {
             const float radius = std::sqrt(energy / key.strings);
             course.vibration = std::sqrt(radius / (.12f + radius));
         }
+    }
+    bool inspectUnison(int index, Unison &out) const noexcept override {
+        const auto &key = keys[index];
+        if (key.life <= 0)
+            return false;
+        static_assert(lanes >= 4);
+        const auto &g = key.g[0];
+        out.wires = key.strings;
+        out.modes = key.observedModes;
+        for (int n = 0; n < out.modes; ++n) {
+            for (int j = 0; j < out.wires; ++j) {
+                out.x[n][j] = simd::get(g.x[j], n);
+                out.v[n][j] = simd::get(g.v[j], n);
+            }
+        }
+        return true;
     }
     void forgetContacts() noexcept override {
         for (auto &key : keys)

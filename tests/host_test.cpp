@@ -26,43 +26,52 @@ void observations() {
     Mechanism result;
     KeyboardState inputs;
     ContactReadout traces;
+    UnisonReadout unisons;
+    feed.watchUnison(60);
     auto publish = [&](unsigned serial) {
-        feed.publish(feed.token(), [&](Mechanism& m, KeyboardState& keyboard, ContactReadout& contacts) {
+        feed.publish(feed.token(), [&](Mechanism& m, KeyboardState& keyboard, ContactReadout& contacts,
+                                       UnisonReadout& modes, int focus) {
             m.frame = serial;
             for (auto& c : m.courses) c.strike = serial;
             contacts.focus.midi = 60;
             contacts.focus.strike = serial;
             contacts.focus.force.front() = float(serial);
+            modes.focus.midi = focus;
+            modes.focus.strike = serial;
+            modes.focus.x[0][0] = float(serial);
             if (serial & 1) {
                 contacts.recent.midi = 21;
                 contacts.recent.force.back() = float(serial);
+                modes.recent.midi = 41;
+                modes.recent.v[3][2] = -float(serial);
             }
             keyboard.transport = serial;
             keyboard.keys[60] = serial % 128;
         });
     };
     bool called = false;
-    feed.publish(feed.token(), [&](Mechanism&, KeyboardState&, ContactReadout&) { called = true; });
+    feed.publish(feed.token(), [&](auto&...) { called = true; });
     expect(!called, "closed inspector must skip acquisition");
     feed.enable(true);
     publish(1);
     publish(2);
-    feed.read(result, inputs, traces);
+    feed.read(result, inputs, traces, unisons);
     expect(result.frame == 2, "busy painter skips old frames");
     feed.enable(true);
-    feed.read(result, inputs, traces);
+    feed.read(result, inputs, traces, unisons);
     expect(result.frame == 2, "reader retains last frame");
     publish(3);
     auto old = feed.token();
     feed.enable(false);
     feed.enable(true);
-    feed.publish(old, [](Mechanism& m, KeyboardState&, ContactReadout&) { m.frame = 4; });
-    feed.read(result, inputs, traces);
+    feed.publish(old, [](Mechanism& m, auto&...) { m.frame = 4; });
+    feed.read(result, inputs, traces, unisons);
+    expect(!unisons.focus.midi && !unisons.recent.midi, "invalidate old modal samples");
     expect(!traces.focus.midi && !traces.recent.midi, "invalidate old contacts");
     expect(result.frame == 0, "do not replay stale view on reopen");
     publish(4);
     feed.disconnect();
-    feed.read(result, inputs, traces);
+    feed.read(result, inputs, traces, unisons);
     expect(result.frame == 0, "device change");
 
     constexpr unsigned end = 50000;
@@ -73,7 +82,7 @@ void observations() {
     while (result.frame != end) {
         expect(std::chrono::steady_clock::now() < limit, "observation timeout");
         auto last = result.frame;
-        if (feed.read(result, inputs, traces)) {
+        if (feed.read(result, inputs, traces, unisons)) {
             expect(inputs.transport == result.frame && inputs.keys[60] == int(result.frame % 128),
                    "keyboard and mechanics from different packets");
             expect(traces.focus.midi == 60 && traces.focus.strike == result.frame &&
@@ -81,6 +90,12 @@ void observations() {
                        (result.frame & 1 ? traces.recent.midi == 21 &&
                                               traces.recent.force.back() == float(result.frame)
                                         : !traces.recent.midi), "incoherent hammer trace");
+            expect(unisons.focus.midi == 60 && unisons.focus.strike == result.frame &&
+                       unisons.focus.x[0][0] == float(result.frame) &&
+                       (result.frame & 1 ? unisons.recent.midi == 41 &&
+                                               unisons.recent.v[3][2] == -float(result.frame)
+                                         : !unisons.recent.midi && !unisons.recent.v[3][2]),
+                   "incoherent unison sample");
         }
         expect(result.frame >= last, "inspector went backward");
         for (const auto& c : result.courses)

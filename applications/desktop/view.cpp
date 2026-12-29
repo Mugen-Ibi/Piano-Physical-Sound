@@ -413,6 +413,121 @@ struct PianoView::Scene {
         legend(76, L"中央ペダル", 0xfa9960);
     }
 
+    void unisonPlot() {
+        const auto& s = frame.stats;
+        const auto* u = s.unison(ui.focusKey);
+        const auto& key = s.mechanism.courses[ui.focusKey - 21];
+        const int mode = ui.partial;
+        const Interference wave(u, mode);
+        const Box a = layout.grand();
+        const float left = a.left + 11, right = a.right - 11, top = a.top + 5;
+        const float h = a.bottom - top - 4, w = right - left;
+        const float plot = left + w * .385f, span = right - plot;
+        canvas.text(xywh(left, top, 116, 31), L"弦の重なり", 21, ink, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        canvas.text(xywh(left + 121, top, 78, 31), pitch(ui.focusKey), 19, gold, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        constexpr const wchar_t* tabs[] = {L"基音", L"第2部分音", L"第3部分音", L"第4部分音"};
+        for (int i = 0; i < 4; ++i)
+            button(Control(FirstMode + i), xywh(right - (4 - i)*82 + 5, top + 1, 77, 29), tabs[i],
+                   mode == i, true, 1, 13);
+        canvas.line(left, top + 40, right, top + 40, stroke);
+        constexpr Color colors[] = {0xffba7f, 0x8ccfff, 0xdbabff};
+        const float cx = left + (plot - left - 20)*.5f, cy = top + (h - 10)*.5f;
+        const float radius = std::min((h - 135)*.49f, (plot - left - 43)*.5f);
+        // Rotate away the carrier. Concentric reference rings show half
+        // and full radius, with the longest wire vector filling the dial.
+        canvas.dot(cx, cy, radius, 0x151f23);
+        for (float r : {radius * .5f, radius})
+            canvas.rt->DrawEllipse(Ellipse(Point2F(cx, cy), r, r), canvas.paint(0x3d4e54), 1.f);
+        for (int i = 0; i < 24; ++i) {
+            const float phase = i * 3.14159265f / 12;
+            const float x = std::cos(phase), y = std::sin(phase);
+            const float r = radius - (i % 6 ? 4.f : 8.f);
+            canvas.line(cx + radius*x, cy + radius*y, cx + r*x, cy + r*y, mute, 1, i % 6 ? .4f : .84f);
+        }
+        canvas.line(cx - radius, cy, cx + radius, cy, stroke);
+        canvas.line(cx, cy - radius, cx, cy + radius, stroke);
+        auto speed = [](float value) -> wstring {
+            if (value > 0 && value < .0005f) return L"<0.001 m/s";
+            return fixed(value, 3) + L" m/s";
+        };
+        auto wireRow = [&](int j, float value, float y) {
+            const float width = span - 218;
+            canvas.dot(plot + 5, y + 11, 3.5f, colors[j]);
+            canvas.text(xywh(plot + 15, y, 50, 22), L"弦 " + std::to_wstring(j + 1), 14, ink);
+            float x = plot + 59;
+            canvas.line(x, y + 11, x + width, y + 11, raised, 4);
+            if (wave.active())
+                canvas.line(x, y + 11, x + width*value/wave.largest, y + 11, colors[j], 4);
+            canvas.text(xywh(right - 156, y, 92, 22),
+                        wave.active() ? speed(value) : L"–", 14, ink, endText, 3);
+            if (value < Interference::threshold) return;
+            int angle = int(std::round(wave.angle[j] * 57.29578f));
+            canvas.text(xywh(right - 62, y, 62, 22), (angle > 0 ? L"+" : L"") + std::to_wstring(angle) + L"°",
+                        14, colors[j], endText, 3);
+            float r = radius * value / wave.largest;
+            float xx = cx + r * std::cos(wave.angle[j]), yy = cy - r * std::sin(wave.angle[j]);
+            // Nested endpoints keep coincident, nearly in-phase wires visible.
+            canvas.line(cx, cy, xx, yy, colors[j], 3.5f - j, .93f);
+            canvas.dot(xx, yy, 6.f - j*1.6f, colors[j]);
+        };
+        for (int j = 0; j < key.wires; ++j)
+            wireRow(j, wave.magnitude[j], top + 48 + (3 - key.wires)*13.f + j*26.f);
+        canvas.dot(cx, cy, 3.5f, ink);
+        auto label = wave.active() ? L"弦 " + std::to_wstring(wave.reference + 1) + L" を基準にした位相"
+                                   : wstring(L"弦の相対位相");
+        canvas.text(xywh(left, cy + radius + 9, plot - left - 20, 24), label, 13, mute, center);
+        canvas.text(xywh(left, cy + radius + 34, plot - left - 20, 24),
+                    wave.active() ? (key.wires > 1 ? L"合成  " + speed(wave.combined) : wstring(L"単弦"))
+                                  : wstring(L"–"),
+                    16, mint, center, 1);
+
+        const float y = top + 128, base = top + h - 26, height = base - y - 46;
+        canvas.line(plot, y + 12, plot + 16, y + 12, mute, 1.5f);
+        canvas.text(xywh(plot + 23, y, 80, 24), L"振幅の和", 13, mute);
+        canvas.line(plot + 101, y + 12, plot + 117, y + 12, mint, 2.5f);
+        canvas.text(xywh(plot + 124, y, 55, 24), L"合成", 13, mint);
+        if (wave.active() && wave.wires > 1)
+            canvas.text(xywh(plot + 180, y, span - 180, 24),
+                        L"合成 / 和   " + fixed(100*wave.combined/wave.total, 0) + L"%", 14, ink, endText, 1);
+        const auto& trail = ui.trail;
+        const int count = !s.pendingTransport && trail.current(ui.focusKey, s.mechanism, s.rate) ? trail.size() : 0;
+        float peak = 0;
+        for (int i = 0; i < count; ++i)
+            peak = std::max(peak, trail.at(i).total[mode]);
+        for (int sec = 0; sec <= UnisonTrail::seconds; ++sec) {
+            const float x = right - span * sec / UnisonTrail::seconds;
+            canvas.line(x, base - height, x, base, stroke, 1, .75f);
+            canvas.text(xywh(x - (sec == 0 ? 50.f : sec == UnisonTrail::seconds ? 0.f : 25.f), base + 1, 50, 23),
+                        sec == 0 ? L"現在" : L"−" + std::to_wstring(sec) + L" 秒", 12, mute,
+                        sec == 0 ? endText : sec == UnisonTrail::seconds ? DWRITE_TEXT_ALIGNMENT_LEADING : center);
+        }
+        for (int i = 0; i <= 2; ++i)
+            canvas.line(plot, base - height*i/2, right, base - height*i/2, stroke, 1, i ? .55f : 1.f);
+        if (peak >= Interference::threshold) {
+            canvas.text(xywh(plot, y + 24, span, 20), L"上端  " + speed(peak), 12, mute);
+            float x0 = 0, total0 = 0, mixed0 = 0;
+            for (int i = 0; i < count; ++i) {
+                float x = right - float(trail.age(i)) * span / UnisonTrail::seconds;
+                float total = base - height*trail.at(i).total[mode] / peak;
+                float mixed = base - height*trail.at(i).combined[mode] / peak;
+                if (i && trail.age(i-1) - trail.age(i) < .125) {
+                    canvas.line(x0, total0, x, total, mute, 1.35f);
+                    canvas.line(x0, mixed0, x, mixed, mint, 2.1f);
+                }
+                x0 = x; total0 = total; mixed0 = mixed;
+            }
+            canvas.dot(x0, mixed0, 3, mint);
+        } else {
+            const auto* hint = !frame.running ? L"出力を選んでください"
+                               : key.observedModes && mode >= key.observedModes ? L"この鍵では計算していない部分音です"
+                               : !s.measured(ui.focusKey) ? L"観測データを待っています"
+                               : key.elapsed < 0 ? L"鍵を押したまま弦の変化を観察できます"
+                                                 : L"主弦の振動を待っています";
+            canvas.fill(xywh(plot, base - height/2 - 17, span, 34), background, 0, .93f);
+            canvas.text(xywh(plot, base - height/2 - 17, span, 34), hint, 14, mute, center);
+        }
+    }
+
     void contactPlot() {
         const auto* live = frame.stats.contact(ui.focusKey);
         const auto& key = frame.stats.mechanism.courses[ui.focusKey - 21];
@@ -699,7 +814,7 @@ struct PianoView::Scene {
         const auto& m = past ? past->mechanism : frame.stats.mechanism;
         const auto& key = m.courses[ui.focusKey - 21];
         auto action = pose(key, (past ? past->launch : ui.launch)[ui.focusKey - 21], ui.slowAction);
-        bool grand = !ui.forcePanel && !ui.historyPanel;
+        bool grand = ui.boardVisible();
         if (grand) layout.mapCourses(m, ui);
         int hot = grand && ui.dragging == None ? layout.courseAt(ui.mx, ui.my) : -1;
         float divide = layout.stacked() ? 0.f : layout.width * .49f;
@@ -719,6 +834,7 @@ struct PianoView::Scene {
         canvas.instrument.draw(*canvas.rt.Get(), layout, ui, m, frame.stats.rate, area, hot);
         if (ui.forcePanel) contactPlot();
         else if (ui.historyPanel) motionPlot();
+        else if (ui.unisonPanel) unisonPlot();
         else boardLegend(m);
 
         float row = y - 37;
@@ -764,17 +880,20 @@ struct PianoView::Scene {
         bool shifted = hammerShift(key, action.phase, m.soft).position > .01f;
         label(16, 135, 125, shifted ? L"右へシフト" : L"鍵盤", shifted ? mint : mute);
         float bottom = y + h + 1;
-        button(SlowAction, xywh(x, bottom + 4, 116, 29),
+        button(SlowAction, xywh(x, bottom + 4, 108, 29),
                ui.slowAction ? L"断面のみスロー" : L"断面  打弦同期", ui.slowAction, true, 1, 13);
-        button(ForcePanel, xywh(x + 125, bottom + 4, 105, 29),
+        button(ForcePanel, xywh(x + 115, bottom + 4, 86, 29),
                ui.forcePanel ? L"全体図  F6" : L"打弦力  F6", false, true, 1, 13);
-        auto resonance = layout.targets[ResonanceView] = xywh(x + 239, bottom + 4, 95, 29);
+        auto resonance = layout.targets[ResonanceView] = xywh(x + 208, bottom + 4, 83, 29);
         canvas.fill(resonance, hoverAt(ResonanceView) ? hover : ui.showResonance ? 0x203749 : raised, 6);
-        canvas.dot(x + 252, bottom + 18.5f, 3, ui.showResonance ? sky : mute);
-        canvas.text(xywh(x + 259, bottom + 4, 68, 29), L"共鳴  F7", 13, ui.showResonance ? sky : mute, center, 1);
-        button(HistoryPanel, xywh(x + 343, bottom + 4, 91, 29),
+        canvas.dot(x + 220, bottom + 18.5f, 3, ui.showResonance ? sky : mute);
+        canvas.text(xywh(x + 225, bottom + 4, 61, 29), L"共鳴  F7", 13, ui.showResonance ? sky : mute, center, 1);
+        button(HistoryPanel, xywh(x + 298, bottom + 4, 81, 29),
                ui.historyPanel ? L"全体図  F8" : L"履歴  F8", ui.historyPanel, true, 1, 13);
-        canvas.text(xywh(x + 438, bottom, w - 438, 38), L"模式図・振動拡大", 12, mute, endText);
+        button(UnisonPanel, xywh(x + 386, bottom + 4, 91, 29),
+               ui.unisonPanel ? L"全体図  F11" : L"うなり  F11", ui.unisonPanel, true, 1, 13);
+        canvas.text(xywh(x + 481, bottom, w - 481, 38),
+                    w < 586 ? L"振動拡大" : L"模式図・振動拡大", 12, mute, endText);
     }
     void sections(double current) {
         const auto& marks = frame.editor.sections();
@@ -1082,7 +1201,7 @@ struct PianoView::Scene {
         } else if (hoverAt(Velocity)) {
             status = L"PC・マウスの基準ベロシティ　↑ ↓ で微調整　1〜9 で強弱を選択　Shift でアクセント";
         } else if (ui.interior) {
-            int key = ui.forcePanel || ui.historyPanel ? -1 : layout.courseAt(ui.mx, ui.my);
+            int key = ui.boardVisible() ? layout.courseAt(ui.mx, ui.my) : -1;
             if (key >= 0)
                 status = pitch(key) + L"　クリックで断面を固定　← → で半音ずつ移動";
             else if (hoverAt(Follow) && !ui.history.pinned())
@@ -1096,6 +1215,10 @@ struct PianoView::Scene {
                 status = L"F7  で青い共鳴の表示を切り替え　ペダルを踏んで弾くと、周りの弦にも振動が伝わります";
             else if (hoverAt(HistoryPanel))
                 status = L"F8  で直近 2 秒の動きを見る　記録は内部表示を開いている間だけです";
+            else if (hoverAt(UnisonPanel))
+                status = L"F11  で弦の重なりを表示　中央のドを長く弾き、同じ鍵の 3 本の弦を比べます";
+            else if (ui.unisonPanel && !hoverAt(Keys))
+                status = L"響板に垂直な主弦の振動　向きがずれると合成は振幅の和より小さくなります　スローは断面のみ";
             else if (ui.historyPanel)
                 status = ui.history.pinned() ? L"履歴を表示中　ドラッグで移動　ホイールで 1 コマずつ　音と下の鍵盤は現在の演奏"
                                              : L"グラフをドラッグして断面を確認　ハンマーは表示用の動き　弦の青は共鳴";

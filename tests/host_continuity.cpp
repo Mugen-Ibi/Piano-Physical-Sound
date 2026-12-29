@@ -369,7 +369,11 @@ void traceDelivery() {
     host.note(21, 1);
     test.process(960);
     auto s = host.stats();
-    expect(s.mechanism.courses[0].strike && !s.contact(21), "overview omits sample transfer");
+    expect(s.mechanism.courses[0].strike && !s.contact(21) && !s.unison(21), "overview omits sample transfer");
+    host.watchUnison(21);
+    test.process(1);
+    s = host.stats();
+    expect(s.unison(21) && s.unison(21)->wires == 1 && !s.contact(21), "sample wires without trace transfer");
     host.watchContact(21);
     host.receiveMidi(0x00643c90);
     test.process(960);
@@ -377,6 +381,13 @@ void traceDelivery() {
     expect(s.contact(21) && s.contact(21)->complete && s.contact(21)->truncated &&
                s.contact(21)->count == 384 && s.contact(60) && s.contact(60)->peak > 1 &&
                !s.contact(61) && !s.contact(0), "inspect the previous blow and a new MIDI strike");
+    expect(s.unison(21) && s.unison(60) && s.unison(60)->strike == s.contact(60)->strike &&
+               !s.unison(61) && !s.unison(109) && !s.unison(0), "unison focus and recent MIDI strike");
+    host.watchUnison(0);
+    host.watchUnison(21);
+    s = host.stats();
+    expect(!s.measured(21) && !s.measured(60) && !s.unison(21) && !s.unison(60) && s.contact(21),
+           "reopening waits for the next modal frame");
     const auto strike = s.contact(21)->strike;
     host.note(21, 0);
     host.note(21, 115);
@@ -384,32 +395,45 @@ void traceDelivery() {
     s = host.stats();
     expect(s.contact(21) && s.contact(21)->strike != strike && !s.contact(21)->complete &&
                !s.contact(60), "never combine two strikes");
+    expect(s.unison(21) && s.unison(21)->strike == s.contact(21)->strike && !s.unison(60),
+           "modal restrike or stale recent wire");
     host.observe(false);
+    s = host.stats();
+    expect(!s.unison(21), "closed inspector retained a wire");
     host.observe(true);
     test.process(960);
     s = host.stats();
-    expect(!s.contact(21) && s.mechanism.courses[0].strike, "rapid resubscribe drops old traces");
+    expect(!s.contact(21) && s.unison(21), "rapid resubscribe drops old traces but sees live wires");
     host.panic();
+    s = host.stats();
+    expect(s.pendingTransport && !s.unison(21), "old wire during pending panic");
     test.process(1);
+    s = host.stats();
+    expect(s.measured(21) && !s.unison(21), "panic should report a silent, observed wire");
     Score score{{{0., 1, 21, 99}, {.2, 0, 21, 0}}, .4};
     host.play(score);
     test.process(1920);
     host.pause();
     test.process(192);
     s = host.stats();
-    expect(host.paused() && s.contact(21) && s.contact(21)->complete, "inspect score on pause");
+    expect(host.paused() && s.contact(21) && s.contact(21)->complete && s.unison(21), "inspect score on pause");
+    const auto frozen = *s.unison(21);
     host.watchContact(0);
     test.process(192);
     s = host.stats();
     expect(!s.contact(21) && !s.contacts.recent.midi, "hide plot");
+    expect(s.unison(21) && s.unison(21)->x[0][0] == frozen.x[0][0] && s.unison(21)->v[0][0] == frozen.v[0][0],
+           "hiding trace changed frozen wire");
+    host.watchUnison(109);
     host.watchContact(21);
     test.process(192);
     s = host.stats();
-    expect(s.contact(21) && s.contact(21)->complete, "inspect a frozen blow");
+    expect(s.contact(21) && s.contact(21)->complete && !s.unison(21), "inspect a frozen blow without wires");
+    host.watchUnison(21);
     host.play(score, .3);
     test.process(192);
     s = host.stats();
-    expect(!s.contact(21) && !s.contacts.recent.midi, "seek clears previous blow");
+    expect(!s.contact(21) && !s.contacts.recent.midi && !s.unison(21), "seek clears previous blow");
     host.halt();
     test.process(192);
 }
@@ -663,6 +687,7 @@ void pickupSound(int rate, int mode) {
         h->params(settings);
         h->observe(true);
         h->watchContact(43);
+        h->watchUnison(43);
     }
     reference.host.panic(); // Apply the knob values at reset, as in the offline renderer.
     reference.host.play(*score);
@@ -703,6 +728,9 @@ void pickupSound(int rate, int mode) {
         }
         if (!mode) expect(a.contact(43) && a.contact(43)->complete && a.contacts.restored(43) &&
                           a.mechanism.courses[43-21].latched, "prepared sostenuto and earlier trace");
+        if (!mode) expect(a.unison(43) && b.unison(43) &&
+                          a.unison(43)->x[0][0] == b.unison(43)->x[0][0] &&
+                          a.unison(43)->v[3][2] == b.unison(43)->v[3][2], "pickup changed modal state");
         if (mode) expect(a.mechanism.courses[46-21].strike == unsigned(frames > rate/250),
                          "duplicate or missing first attack");
         expect(host.pollPickup() == Pickup::Idle, "pickup delivered more than once");

@@ -33,6 +33,9 @@ class Piano {
     Diagnostics diagnostics() const noexcept;
     // Read on the render thread between blocks. No allocations or synchronization.
     void inspect(Mechanism &out) const noexcept;
+    // Same instant as inspect(). No history required. A dormant course
+    // or invalid pitch returns false and clears out.
+    bool inspectUnison(int midi, Unison &out) const noexcept;
     // Same thread. Capture launches while enabled (off by default). Disabling
     // discards all traces. A reset clears traces but preserves the setting.
     void observeContacts(bool enable) noexcept;

@@ -39,6 +39,11 @@ struct ContactReadout {
     }
 };
 
+struct UnisonReadout {
+    Unison focus, recent;
+    int watched{}; // Zero if this packet lacks a sample, even of a silent course.
+};
+
 struct HostStats : KeyboardState {
     int rate{}, channels{}, period{}, buffer{};
     double latencyMs{}, queuedMs{}, load{}, averageLoad{}, maxLoad{}, inputMs{}, maxInputMs{};
@@ -50,8 +55,20 @@ struct HostStats : KeyboardState {
     float peak{}, left{}, right{};
     Mechanism mechanism;
     ContactReadout contacts;
+    UnisonReadout unisons;
     const HammerTrace* contact(int midi) const & noexcept { return contacts.find(midi, mechanism); }
     const HammerTrace* contact(int) const && = delete;
+    bool measured(int midi) const noexcept {
+        return !pendingTransport && unisons.watched && midi >= 21 && midi <= 108 &&
+               (unisons.watched == midi || lastPitch == midi);
+    }
+    const Unison* unison(int midi) const & noexcept {
+        if (!measured(midi)) return nullptr;
+        const auto& c = mechanism.courses[midi - 21];
+        const auto& u = unisons.focus.midi == midi ? unisons.focus : unisons.recent;
+        return u.midi == midi && u.strike == c.strike && c.elapsed >= 0 ? &u : nullptr;
+    }
+    const Unison* unison(int) const && = delete;
 };
 
 enum class Pickup { Idle, Preparing, Started, Cancelled, Interrupted };
@@ -75,6 +92,7 @@ class Host {
     HostStats stats() const;
     void observe(bool enabled) noexcept;
     void watchContact(int midi) noexcept; // 0 skips trace transfer. Requires observe(true).
+    void watchUnison(int midi) noexcept; // 0 skips modal transfer. Requires observe(true).
 
     void midiInput(int index); // -1: disconnect
     // Off by default. Reproduce QPC receipt spacing within the current

@@ -57,9 +57,26 @@ void exercise(const fs::path& root, const char* name, size_t count, int markers)
         expect(!layout.targets.count(Courses) && layout.targets.count(SustainDepth) &&
                    ui.dragging == SustainDepth, "cut during pedal drag");
         expect(ui.historyPanel == (c.view == Panel::History) && ui.forcePanel == (c.view == Panel::Force) &&
+               ui.unisonPanel == (c.view == Panel::Unison) && (!ui.unisonPanel || ui.partial == 0) &&
                ui.slowAction == c.slow && ui.follow == !c.key && (!c.key || ui.focusKey == c.key),
                "incorrect view");
         expect(!ui.tour.first.trace.midi && ui.reference.trace.midi == 22, "separate references");
+        if (markers == 6 && c.frame == 120) {
+            expect(ui.focusKey == 48 && ui.unisonKey() == 60, "prepare C4 while showing C3");
+            Mechanism m;
+            Unison u;
+            u.midi = 60;
+            u.wires = 3;
+            u.modes = 4;
+            u.v[0][0] = .25f;
+            expect(ui.trail.record(60, m, 48000, &u), "observe lead-in");
+            ui.partial = 3;
+        } else if (c.view == Panel::Unison) {
+            expect(ui.focusKey == 60 && ui.unisonKey() == 60 && ui.trail.size() == 1 &&
+                   ui.trail.at(0).total[0] == .25f, "lost lead-in during guided cut");
+        } else {
+            expect(!ui.unisonKey() && !ui.trail.size(), "left hidden unison inspection active");
+        }
         if (ui.forcePanel) {
             HostStats stats;
             auto& contact = stats.contacts.focus;
@@ -142,7 +159,7 @@ void exercise(const fs::path& root, const char* name, size_t count, int markers)
 
 int main(int argc, char** argv) try {
     expect(argc == 2, "expected root");
-    exercise(argv[1], "inside", 9, 6);
+    exercise(argv[1], "inside", 10, 6);
     exercise(argv[1], "touch", 3, 3);
     exercise(argv[1], "moonlight-iii", 28, 27);
     expect(guideFor(loadScore(fs::path(argv[1]) / "examples" / "spindle.piano")).empty(), "unrelated score");

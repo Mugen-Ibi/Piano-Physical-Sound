@@ -15,6 +15,70 @@ void expect(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
+void unison() {
+    Mechanism m;
+    Unison u{};
+    u.midi = 60;
+    u.wires = 3;
+    u.modes = 3;
+    m.courses[39].strike = u.strike = 1;
+    for (int i = 0; i < 3; ++i) u.v[0][i] = 1;
+    u.x[1][0] = 1;
+    u.x[1][1] = -1;
+    u.v[2][1] = u.x[2][2] = 1;
+    Interference a(&u, 0), b(&u, 1), c(&u, 2);
+    expect(a.total == 3 && a.combined == 3 && a.reference == 2, "aligned wires");
+    expect(b.total == 2 && b.combined == 0 && b.reference == 1 &&
+           std::abs(std::abs(b.angle[0]) - 3.14159265f) < 1.e-6f, "opposite phase");
+    expect(c.total == 2 && std::abs(c.combined - std::sqrt(2.f)) < 1.e-6f &&
+           std::abs(c.angle[1] + 1.5707963f) < 1.e-6f && c.angle[2] == 0, "signed quarter cycle");
+    expect(!Interference(nullptr, 0).active() && !Interference(&u, 3).active(), "no invented partials");
+    auto quiet = u;
+    for (auto& v : quiet.v[0]) v = .9f * Interference::threshold;
+    const Interference silence(&quiet, 0, false);
+    expect(!silence.active() && silence.total == 0 && silence.combined == 0, "consistent display floor");
+    auto rotated = u;
+    for (int i = 0; i < 3; ++i) {
+        rotated.x[2][i] = u.v[2][i];
+        rotated.v[2][i] = -u.x[2][i];
+    }
+    const Interference d(&rotated, 2);
+    expect(d.angle[1] == c.angle[1] && d.combined == c.combined, "carrier invariance");
+
+    ViewState ui;
+    Layout layout;
+    layout.setInterior(ui, true);
+    layout.targets[Courses] = xywh(0, 0, 50, 50);
+    layout.toggleUnison(ui);
+    expect(!ui.boardVisible() && !layout.targets.count(Courses), "dismiss the board");
+    auto& trail = ui.trail;
+    expect(!trail.record(60, m, 48000, nullptr), "no history before pitch");
+    for (int i = 0; i <= 240; ++i) {
+        m.frame = i * 800;
+        expect(trail.record(60, m, 48000, &u), "motion sample");
+    }
+    expect(trail.size() == 181 && trail.age(0) == 3 && trail.age(180) == 0 &&
+           trail.at(180).total[1] == 2 && trail.at(1).combined[1] == 0, "three seconds, not paint count");
+    expect(!trail.record(60, m, 48000, &u) && trail.size() == 181, "pause freezes phase history");
+    ++m.generation;
+    expect(trail.record(60, m, 48000, &u) && trail.size() == 1, "discard prior performance on seek");
+    m.frame = 1;
+    expect(trail.record(60, m, 48000, &u) && trail.size() == 1, "discard backward clock");
+    m.frame += 144001;
+    expect(trail.record(60, m, 48000, nullptr) && !trail.size(), "idle history expires");
+    expect(trail.record(60, m, 48000, &u) && !trail.record(61, m, 48000, &u) && !trail.size(),
+           "no previous pitch after focus change");
+    layout.targets[SecondMode] = xywh(0, 0, 50, 50);
+    layout.toggleHistory(ui);
+    expect(!ui.unisonPanel && ui.historyPanel && !layout.targets.count(SecondMode), "no stale harmonic tab");
+    layout.toggleUnison(ui);
+    layout.toggleForce(ui);
+    expect(!ui.unisonPanel && ui.forcePanel && !ui.historyPanel, "independent force view");
+    layout.toggleUnison(ui);
+    layout.setInterior(ui, false);
+    expect(ui.boardVisible() && !ui.unisonPanel, "leave interior");
+}
+
 void keyboard(Layout& layout, int width, int height, bool inspection = false) {
     expect(layout.resize(width, height, inspection), "valid client area");
     expect(std::abs(layout.width * layout.scale - width) < .001f &&
@@ -628,6 +692,7 @@ int main() {
         interior();
         traceScale();
         history();
+        unison();
         followRuns();
         for (bool slow : {false, true})
             for (bool hit : {false, true})

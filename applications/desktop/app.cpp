@@ -35,6 +35,7 @@ struct Window {
     int mouseNote = -1;
     bool preferFast = true, preserveMidi{}, wasPlaying{};
     int sentDamper{}, sentSoft{}, sentSostenuto{};
+    int watchedPitch{};
     double offset{};
     std::wstring deviceId;
     int midiIndex = -1;
@@ -124,8 +125,13 @@ struct Window {
         return MessageBoxW(wnd, L"未保存のベロシティ変更を破棄しますか？", title,
                            MB_YESNO | MB_DEFBUTTON2 | MB_ICONWARNING) == IDYES;
     }
+    void clearUnison() {
+        ui.trail.clear();
+        stats.unisons = {};
+    }
     void clearPickupMotion() {
         ui.history.clear();
+        clearUnison();
         ui.launch = {};
         layout.painted.trace.midi = 0;
         for (auto id : {KeepBlow, MotionPlot, HoldMotion}) layout.targets.erase(id);
@@ -144,6 +150,7 @@ struct Window {
         }
         if (pickup == Pickup::Started) {
             ui.history.clear();
+            clearUnison();
             wasPlaying = true;
         } else if (pickup == Pickup::Interrupted) {
             wasPlaying = false;
@@ -189,7 +196,7 @@ struct Window {
             changed |= observeMotion(ui, stats, previous, live || paused);
         // Request the newly chosen course before any faster attack can
         // replace it as the latest pitch in the next audio packet.
-        if (ui.forcePanel || cut) host.watchContact(ui.forcePanel ? ui.focusKey : 0);
+        if (ui.forcePanel || ui.unisonPanel || cut) watchDetails(true);
         if (live) changed |= collectBlow(ui, stats, position);
         if (live || (wasPlaying && !paused) || changed ||
             std::max({stats.left, stats.right, previous.left, previous.right}) > .003f ||
@@ -200,11 +207,21 @@ struct Window {
         wasPlaying = live || paused;
     }
 
+    void watchDetails(bool fromAudio = false) {
+        const int selected = ui.unisonKey();
+        // A followed attack can arrive with its own measurement. Retain it.
+        // A manual move away and back must not revive the old reading.
+        if (selected != watchedPitch && !(fromAudio && stats.measured(selected))) clearUnison();
+        watchedPitch = selected;
+        host.watchContact(ui.forcePanel ? ui.focusKey : 0);
+        host.watchUnison(selected);
+    }
     void restartGuide() {
         ui.tour.restart(offset);
-        if (followGuide(layout, ui, offset)) host.watchContact(ui.forcePanel ? ui.focusKey : 0);
+        if (followGuide(layout, ui, offset)) watchDetails();
     }
     void playAtOffset(bool withTail) {
+        clearUnison();
         if (withTail && offset > 0.) {
             // startPickup halts the previous take. Keep the chosen cursor
             // through that halt and never add preparation to the F8 history.
@@ -246,6 +263,7 @@ struct Window {
     }
     void seek(bool withTail = false) {
         ui.history.clear();
+        clearUnison();
         restartGuide();
         if (withTail || host.playing()) {
             if (withTail) stopPreview();
@@ -334,8 +352,10 @@ struct Window {
         releaseLocal();
         if (ui.picker.visible()) showSections(false);
         ui.tour.stop();
+        watchDetails(); // Esc also cancels a hidden lead-in to the next guided view.
         wasPlaying = false;
         ui.history.clear();
+        clearUnison();
         offset = 0;
         host.panic();
     }
@@ -354,9 +374,10 @@ struct Window {
         host.observe(ui.interior);
         ui.tour.restart();
         followGuide(layout, ui, offset);
-        host.watchContact(ui.forcePanel ? ui.focusKey : 0);
+        watchDetails();
         ui.launch = {};
         ui.history.clear();
+        ui.trail.clear();
         stats = host.stats();
         host.params(ui.settings);
         if (midiIndex >= 0) {
@@ -382,6 +403,7 @@ struct Window {
             // to stop. Expire observations without cutting held MIDI notes.
             host.observe(false);
             host.observe(true);
+            watchDetails();
             stats = host.stats();
             ui.launch = {};
             ui.history.clear();
@@ -522,6 +544,7 @@ struct Window {
                         L"F5    断面のスロー・打弦同期　　F6    全体図・打弦力の切り替え\n"
                         L"F7    共鳴する弦の表示・非表示　　F8    動きの履歴\n"
                         L"F9    見どころガイド（月光・弦から弦へ・タッチの聴き比べ）\n"
+                        L"F11    弦の重なり　　基音・第2〜4部分音をクリックで選択\n"
                         L"Tab    曲の構成　　Page Up / Down    前後の区間へ\n"
                         L"編集中    ← → 選択　↑ ↓ で 1 ずつ変更　F2 数値入力　F3 試聴\n"
                         L"Ctrl + Z / Ctrl + Y    "
@@ -642,6 +665,16 @@ struct Window {
             layout.toggleForce(ui);
             ui.noticeUntil = 0;
             break;
+        case UnisonPanel:
+            layout.toggleUnison(ui);
+            ui.noticeUntil = 0;
+            break;
+        case FirstMode:
+        case SecondMode:
+        case ThirdMode:
+        case FourthMode:
+            if (ui.unisonPanel) ui.partial = id - FirstMode;
+            break;
         case HistoryPanel:
             layout.toggleHistory(ui);
             ui.noticeUntil = 0;
@@ -693,6 +726,7 @@ struct Window {
                 pauseForEdit();
                 focusNote(id == Undo ? editor.undo() : editor.redo());
                 ui.history.clear();
+                clearUnison();
                 restartGuide();
                 ui.noticeUntil = 0;
             }
@@ -786,7 +820,7 @@ struct Window {
                 drag();
             }
         }
-        host.watchContact(ui.forcePanel ? ui.focusKey : 0);
+        watchDetails();
     }
     void drag() {
         if ((ui.dragging == Lane || ui.dragging == NoteSlider) && !ui.canEdit(editor)) return;
@@ -931,6 +965,10 @@ struct Window {
         }
         if (down && code == VK_F8 && ui.interior) {
             activate(HistoryPanel);
+            return;
+        }
+        if (down && code == VK_F11 && ui.interior) {
+            activate(UnisonPanel);
             return;
         }
         if (down && ui.interior && (code == VK_LEFT || code == VK_RIGHT)) {
@@ -1080,7 +1118,7 @@ struct Window {
                     ui.tour.stop();
                     ui.focusKey = key;
                     ui.follow = false;
-                    if (ui.forcePanel) host.watchContact(key);
+                    watchDetails();
                     InvalidateRect(wnd, nullptr, FALSE);
                 }
             } else if (!ui.editing && ui.dragging == None && !editor.notes().empty() &&
@@ -1289,9 +1327,26 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
         pianoKey('A', true);
         if (!waitFor([&] { return c4.held && c4.impact >= 0 && c4.vibration > 0; })) return stage;
         draw();
-        if (!layout.targets.count(ForcePanel)) return stage;
+        if (!layout.targets.count(ForcePanel) || !layout.targets.count(UnisonPanel)) return stage;
+        this->key(VK_F11, true);
+        if (!ui.unisonPanel || !waitFor([&] {
+                const auto* u = stats.unison(60);
+                return u && u->wires == 3 && u->modes == 4 && u->strike == c4.strike &&
+                       Interference(u, 0).active() && ui.trail.size() >= 3;
+            })) return stage;
+        draw();
+        if (!layout.targets.count(SecondMode) || layout.targets.count(Courses)) return stage;
+        const auto secondTab = layout.targets.at(SecondMode);
+        handle(WM_LBUTTONDOWN, MK_LBUTTON,
+               MAKELPARAM(int((secondTab.left + secondTab.right) * layout.scale * .5f),
+                          int((secondTab.top + secondTab.bottom) * layout.scale * .5f)));
+        handle(WM_LBUTTONUP, 0, 0);
+        draw();
+        if (ui.partial != 1 || !ui.unisonPanel || !Interference(stats.unison(60), ui.partial).active())
+            return stage;
         activate(ForcePanel);
-        if (!ui.forcePanel || layout.targets.count(Courses) ||
+        if (!ui.forcePanel || ui.trail.size() || ui.unisonPanel || layout.targets.count(SecondMode) ||
+            layout.targets.count(Courses) ||
             !waitFor([&] { return stats.contact(60) && stats.contact(60)->complete; }))
             return stage;
         draw();
@@ -1365,6 +1420,18 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
         activate(ForcePanel);
         draw();
         if (ui.forcePanel || layout.targets.count(KeepBlow) || !layout.targets.count(Courses)) return stage;
+        activate(UnisonPanel);
+        if (!waitFor([&] { return stats.unison(pitch) && ui.trail.size() == 1; })) return stage;
+        const auto frozen = stats.unison(pitch)->x[0][0];
+        activate(pitch > 21 ? LowerKey : HigherKey);
+        if (ui.trail.size() || stats.unison(pitch)) return stage;
+        activate(pitch > 21 ? HigherKey : LowerKey);
+        if (ui.trail.size() || stats.unison(pitch) || !waitFor([&] {
+                const auto* u = stats.unison(pitch);
+                return u && u->x[0][0] == frozen && ui.trail.size() == 1 &&
+                       stats.mechanism.frame == still.frame;
+            })) return stage;
+        draw();
         activate(ForcePanel);
         if (!waitFor([&] { return stats.contact(pitch) != nullptr; })) return stage;
         draw();
@@ -1483,6 +1550,18 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
             draw();
             if (!ui.interior || !ui.tour.enabled || ui.tour.index || !layout.targets.count(Guide)) return stage;
             const auto& cues = ui.tour.cues;
+            auto wires = std::find_if(cues.begin(), cues.end(), [](auto& c) { return c.view == Panel::Unison; });
+            if (wires != cues.end()) {
+                stage = 14;
+                offset = wires->seconds() - .1;
+                seek();
+                if (!ui.boardVisible() || !waitFor([&] { return stats.measured(wires->key); })) return stage;
+                this->key(VK_ESCAPE, true);
+                if (ui.tour.enabled || watchedPitch ||
+                    !waitFor([&] { return !stats.pendingTransport && !stats.unisons.watched; })) return stage;
+                activate(Guide);
+                stage = 12;
+            }
             auto force = std::find_if(cues.begin(), cues.end(), [](auto& c) { return c.view == Panel::Force; });
             if (force == cues.end()) return stage;
             offset = force->seconds();

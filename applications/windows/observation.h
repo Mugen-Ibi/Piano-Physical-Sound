@@ -11,12 +11,14 @@ class Observation {
         Mechanism motion;
         KeyboardState keyboard;
         ContactReadout contacts;
+        UnisonReadout unisons;
+        unsigned selection{};
         unsigned subscription{};
     };
     static constexpr unsigned fresh = 4;
     static_assert(std::atomic<unsigned>::is_always_lock_free);
     std::array<Packet, 3> slots{};
-    std::atomic<unsigned> middle{2}, subscription{};
+    std::atomic<unsigned> middle{2}, subscription{}, selection{};
     unsigned writer{}, reader{1};
 
   public:
@@ -27,8 +29,17 @@ class Observation {
         if (bool(value & 1) != on)
             subscription.store(value + 1, std::memory_order_release);
     }
-    bool read(Mechanism &out, KeyboardState &keyboard, ContactReadout &contacts) noexcept {
+    // Keep the modal selection independent of the hammer history. The high
+    // bits distinguish closing and reopening on the same key between blocks.
+    void watchUnison(int midi) noexcept {
+        const unsigned pitch = midi >= 21 && midi <= 108 ? unsigned(midi) : 0;
+        const auto old = selection.load(std::memory_order_relaxed);
+        if ((old & 127u) != pitch)
+            selection.store(((old & ~127u) + 128u) | pitch, std::memory_order_relaxed);
+    }
+    bool read(Mechanism &out, KeyboardState &keyboard, ContactReadout &contacts, UnisonReadout &unisons) noexcept {
         contacts.clear();
+        unisons = {};
         const auto current = subscription.load(std::memory_order_relaxed);
         if (current & 1) {
             if (middle.load(std::memory_order_acquire) & fresh)
@@ -44,6 +55,11 @@ class Observation {
                 if (traces.recent.midi) {
                     contacts.recent = traces.recent;
                     contacts.recentRestored = traces.recentRestored;
+                }
+                const auto selected = selection.load(std::memory_order_relaxed);
+                if ((selected & 127u) && slots[reader].selection == selected) {
+                    unisons = slots[reader].unisons;
+                    unisons.watched = int(selected & 127u);
                 }
                 return true;
             }
@@ -69,7 +85,10 @@ class Observation {
             return;
         auto &packet = slots[writer];
         packet.contacts.clear();
-        sample(packet.motion, packet.keyboard, packet.contacts);
+        packet.selection = selection.load(std::memory_order_relaxed);
+        const int midi = int(packet.selection & 127u);
+        if (midi) packet.unisons = {};
+        sample(packet.motion, packet.keyboard, packet.contacts, packet.unisons, midi);
         slots[writer].subscription = current;
         writer = middle.exchange(writer | fresh, std::memory_order_acq_rel) & ~fresh;
     }

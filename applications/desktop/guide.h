@@ -10,7 +10,7 @@ namespace desktop {
 struct Layout;
 struct ViewState;
 
-enum class Panel { Board, Force, History };
+enum class Panel { Board, Force, History, Unison };
 struct GuideCue {
     int frame; // Editorial timebase shared with the film. Playback uses seconds, never paint count.
     Panel view;

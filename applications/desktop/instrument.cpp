@@ -928,6 +928,12 @@ bool observeMotion(ViewState& ui, const HostStats& stats, const HostStats& previ
                                  (before.released >= 0 && before.released < .2f)));
     }
     if (ui.interior) ui.history.record(now, ui.launch, stats.rate);
+    if (const int key = ui.unisonKey()) {
+        changed |= ui.unisonPanel && stats.measured(key) != previous.measured(key);
+        // An unobserved packet is a gap. A watched, sleeping key is silent.
+        if (stats.measured(key))
+            changed |= ui.trail.record(key, now, stats.rate, stats.unison(key)) && ui.unisonPanel;
+    }
     return changed || (ui.historyPanel && advanced && !ui.history.pinned());
 }
 
@@ -1040,7 +1046,7 @@ void Instrument::draw(ID2D1RenderTarget& target, const Layout& layout, const Vie
         check(layer->GetBitmap(image.ReleaseAndGetAddressOf()));
     };
     float seconds = rate > 0 ? float(std::fmod(double(mechanism.frame) / rate, 3600.)) : 0;
-    if (!ui.forcePanel && !ui.historyPanel) {
+    if (ui.boardVisible()) {
         cacheLayer(plate, soundboard, SizeF(boardW, boardH), pixels);
         cacheLayer(bass, castingAndBass, SizeF(boardW, boardH), pixels);
         cacheLayer(parts, movingParts, SizeF(60, 17), SizeU(240, 68));

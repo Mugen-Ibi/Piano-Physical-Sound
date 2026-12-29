@@ -10,6 +10,7 @@
 | グランドの内部を観察する | [全体図と1鍵の断面](../distribution/windows/MANUAL.md#グランドの中を見る)・[音源の状態](architecture/api.md)・[Windows での表示検査](../tests/desktop_probe.md) |
 | 連打をコマ送りで見る | [2秒の動きの履歴](guide/windows.md#連打やペダルを見直す)・[部品どうしの動き](../tests/action_motion.md) |
 | ガイドを見ながら曲の途中へ移動する | [F9 と Tab の操作](guide/windows.md#曲の構成と見どころ)・[対象曲と画面の検査](../tests/desktop_probe.md#見どころと曲の構成) |
+| 同じ鍵の弦のうなりを見る | [F11 と部分音の選択](guide/windows.md#弦のうなりを観察する)・[振幅と位相の計算](../tests/desktop_probe.md#弦の重なり) |
 | 打弦とペダルの効果を比べる | [弦から弦へ](../distribution/windows/MANUAL.md#ペダルと共鳴を観察する)・[打弦力の読み方](../distribution/windows/MANUAL.md#一打を残して強弱を比べる)・[《月光》全曲の打弦力](../research/experiments/touch72/README.md) |
 | 譜面を書く、強弱やペダルを調整する | [楽譜の仕様](guide/score.md)・[GPT と演奏を作る](guide/composition.md)・[10曲の譜面](../examples) |
 | デモの解釈を聴き比べる | [0.7 の9曲の選定と聴きどころ](releases/performances-07.md)・[《月光》第3楽章の原譜と演奏](moonlight.md)・[雨上がりのホーム](guide/platform.md) |

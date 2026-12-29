@@ -13,6 +13,7 @@ constexpr int wireCount(int midi) noexcept {
 struct CourseMotion {
     int wires{};
     bool held{}, latched{}, undamped{};
+    std::uint8_t observedModes{}; // Up to four, even on a silent course. Zero before the first snapshot.
     float lift{};       // Actual clearance, including the pedal rail. 1 on open courses.
     float vibration{};  // Compressed envelope of transverse modes, not speaker level.
     float speed{};      // Launch speed (m/s), frozen at note-on.
@@ -23,6 +24,16 @@ struct CourseMotion {
     float impact{-1};   // Seconds since the first positive force of this blow, if any.
     std::uint32_t strike{};
     float sympathetic{}; // Compressed passive mode amplitude [0,1], including own-course drive.
+};
+
+// Instantaneous normal polarization of the main wires, before radiation.
+// Quadratures [omega*q, q'] in m/s. Index by mode (fundamental first),
+// then wire (the first is unloaded at full shift on multi-wire courses).
+// Only [0,modes) x [0,wires) is measured. Unused cells are zero.
+struct Unison {
+    int midi{}, wires{}, modes{};
+    std::uint32_t strike{};
+    float x[4][3]{}, v[4][3]{};
 };
 
 // One observed launch. The sample window starts at first positive force,

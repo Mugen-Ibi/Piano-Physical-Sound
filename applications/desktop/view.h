@@ -5,6 +5,7 @@
 #include "atelier/piano.h"
 #include "guide.h"
 #include "sections.h"
+#include "unison.h"
 #include <windows.h>
 #include <d2d1.h>
 #include <array>
@@ -64,6 +65,11 @@ enum Control {
     HistoryPanel,
     HoldMotion,
     MotionPlot,
+    UnisonPanel,
+    FirstMode,
+    SecondMode,
+    ThirdMode,
+    FourthMode,
     Follow,
     Guide,
     Sections,
@@ -179,12 +185,25 @@ struct ViewState {
     bool follow = true, slowAction = true, forcePanel{}, showResonance = true;
     bool historyPanel{};
     MotionHistory history;
+    bool unisonPanel{};
+    int partial{};
+    UnisonTrail trail;
+    bool boardVisible() const { return !historyPanel && !forcePanel && !unisonPanel; }
     CapturedBlow reference;
     Tour tour;
     SectionPicker picker;
     std::array<Travel, 88> launch{};
     int noteIndex{}, previewKey = -1;
     std::wstring digits;
+
+    // One shot of lead-in: record the upcoming unison even when the
+    // cutaway still shows the sympathetic response of a different key.
+    int unisonKey() const {
+        if (unisonPanel) return focusKey;
+        if (!tour.enabled || !tour.current()) return 0;
+        const auto next = size_t(tour.index + 1);
+        return next < tour.cues.size() && tour.cues[next].view == Panel::Unison ? tour.cues[next].key : 0;
+    }
 
     bool hasSelection(const ScoreEditor& editor) const {
         return editor.score() && noteIndex >= 0 && noteIndex < int(editor.notes().size());
@@ -212,6 +231,8 @@ struct Layout {
     void setInterior(ViewState& ui, bool enable);
     void toggleForce(ViewState& ui);
     void toggleHistory(ViewState& ui);
+    void toggleUnison(ViewState& ui);
+    void releasePanel(ViewState& ui, bool keepTrail = false);
     bool scrub(ViewState& ui, float x) const;
     bool stacked() const { return rack - bar > 660.f; }
     Box grand() const;

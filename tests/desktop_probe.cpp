@@ -89,6 +89,7 @@ struct Options {
     double entrance{};
     bool pickup{};
     bool force{}, history{}, guide{}, sections{};
+    int unison{};
     double ago{-1.};
     int pin{}, w = 1680, h = 1000;
     std::filesystem::path output;
@@ -176,6 +177,8 @@ class Playback {
         ui.interior = opt.mode != L"--bench-roll";
         ui.forcePanel = opt.force;
         ui.historyPanel = opt.history;
+        ui.unisonPanel = opt.unison != 0;
+        if (opt.unison) ui.partial = opt.unison - 1;
         ui.source = file;
         ui.tour.cues = guideFor(*editor.score());
         if (opt.guide) {
@@ -204,6 +207,7 @@ class Playback {
             if (!pickup) idleFrames = host.stats().frames;
         }
         if (ui.forcePanel) host.watchContact(ui.focusKey);
+        host.watchUnison(ui.unisonKey());
         if (pickup)
             preparePickup();
         else
@@ -234,8 +238,10 @@ class Playback {
         if (followGuide(cueLayout, ui, s.position)) {
             ++cuts;
             if (!ui.forcePanel) host.watchContact(0);
+            host.watchUnison(ui.unisonKey());
         }
         if (ui.interior) observeMotion(ui, s.stats, previous, true);
+        if (ui.unisonPanel) host.watchUnison(ui.focusKey);
         if (ui.forcePanel) {
             host.watchContact(ui.focusKey);
             const auto* t = s.stats.contact(ui.focusKey);
@@ -321,6 +327,7 @@ void capture(Playback& play, const Options& opt) {
     // memory by the number of video frames. Rebuild it from the observed
     // clock and the recorded launch data when painting offline.
     auto history = std::exchange(play.ui.history, MotionHistory{});
+    auto trail = std::exchange(play.ui.trail, UnisonTrail{});
     double peak = 0, sum = 0;
     int duplicate = 0;
     long long firstOffset{}, drift{};
@@ -340,6 +347,7 @@ void capture(Playback& play, const Options& opt) {
         peak = std::max(error, peak);
         sum += error;
         play.ui.history.clear();
+        play.ui.trail.clear();
         frames.push_back({s, play.ui});
     }
     play.stop();
@@ -351,6 +359,13 @@ void capture(Playback& play, const Options& opt) {
               << " lift=" << course.lift << " sustain=" << first.stats.sustain << " soft=" << first.stats.soft
               << '\n';
     if (opt.entrance > 0) reportEntrance(opt, first);
+    if (frames.front().ui.unisonPanel) {
+        const auto* u = first.stats.unison(frames.front().ui.focusKey);
+        const int mode = frames.front().ui.partial;
+        Interference m(u, mode);
+        std::cout << "partial=" << (mode + 1) << " wires=" << m.wires << " sum=" << m.total
+                  << " combined=" << m.combined << " prehistory=" << trail.size() << '\n';
+    }
     std::ofstream csv;
     if (sequence) {
         std::cout << "frames=" << count << " fps=" << fps << " last=" << frames.back().sample.position
@@ -365,6 +380,11 @@ void capture(Playback& play, const Options& opt) {
     }
     for (int i = 0; i < count; ++i) {
         auto& [s, ui] = frames[i];
+        if (const int key = ui.unisonKey()) {
+            if (s.stats.measured(key))
+                trail.record(key, s.stats.mechanism, s.stats.rate, s.stats.unison(key));
+            ui.trail = std::move(trail);
+        } else trail.clear();
         if (opt.history || opt.guide || !opt.views.empty()) {
             history.record(s.stats.mechanism, ui.launch, s.stats.rate);
             if (opt.ago >= 0 && i == 0) {
@@ -382,6 +402,7 @@ void capture(Playback& play, const Options& opt) {
             path /= name;
         }
         writeImage(path, opt.w, opt.h, ui, {play.editor, s.stats, true, true, false, s.position, {}});
+        if (ui.unisonKey()) trail = std::move(ui.trail);
         if (opt.history || opt.guide || !opt.views.empty()) history = std::move(ui.history);
         if (sequence) {
             double target = opt.from + double(i) / fps;
@@ -480,6 +501,7 @@ void benchmark(Playback& play, const Options& opt) {
     std::cout << (opt.guide ? (concert ? "concert-guide" : "bench-guide")
                   : opt.sections ? "sections"
                   : play.ui.historyPanel ? (concert ? "concert-history" : "bench-history")
+                  : play.ui.unisonPanel ? (concert ? "concert-unison" : "bench-unison")
                   : play.ui.forcePanel ? (concert ? "concert-force" : "bench-force")
                   : concert          ? "concert"
                   : play.ui.interior ? "bench"
@@ -511,6 +533,12 @@ void probe(int argc, wchar_t** args) {
     const bool entrance = opt.pickup || option.starts_with(L"--immediate=");
     opt.guide = option == L"--guide" || entrance;
     opt.sections = option == L"--sections";
+    if (option == L"--unison") opt.unison = 1;
+    if (option.starts_with(L"--unison=")) {
+        if (option.size() != 10 || option[9] < L'1' || option[9] > L'4')
+            throw std::runtime_error("Expected --unison=1 through --unison=4");
+        opt.unison = option[9] - L'0';
+    }
     opt.history = option == L"--history" || option.starts_with(L"--history=");
     if (option.starts_with(L"--history=")) {
         size_t length = 0;
@@ -519,14 +547,15 @@ void probe(int argc, wchar_t** args) {
             throw std::runtime_error("Expected 0..2 seconds of available history");
     }
     const bool views = option.starts_with(L"--views=");
-    int mode = (opt.force || opt.history || opt.guide || opt.sections || views) ? 4 : 3;
+    int mode = (opt.force || opt.history || opt.guide || opt.sections || opt.unison || views) ? 4 : 3;
     if (argc > mode) opt.mode = args[mode];
     bool frames = opt.mode == L"--frames";
     int base = mode + (frames ? 3 : 1);
-    if ((views && !frames) || ((opt.force || opt.history || opt.guide || opt.sections) && opt.mode == L"--bench-roll") ||
+    if ((views && !frames) || ((opt.force || opt.history || opt.guide || opt.sections || opt.unison) &&
+                               opt.mode == L"--bench-roll") ||
         (opt.ago >= 0 && (opt.mode == L"--bench" || opt.mode == L"--concert")) ||
         (argc != base && argc != base + 1 && argc != base + 3))
-        throw std::runtime_error("desktop_probe SCORE SECONDS [--force|--history[=AGE]|--guide|--sections|--views=FILE] NEW.png|--bench|--bench-roll|--concert|"
+        throw std::runtime_error("desktop_probe SCORE SECONDS [--force|--history[=AGE]|--unison[=MODE]|--guide|--sections|--views=FILE] NEW.png|--bench|--bench-roll|--concert|"
                                  "--frames NEW_DIRECTORY LENGTH [MIDI_OR_0 [WIDTH HEIGHT]]\n"
                                  "desktop_probe SCORE SECONDS --pickup=START|--immediate=START NEW.png [0 [WIDTH HEIGHT]]");
     size_t used{};

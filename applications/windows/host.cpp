@@ -711,7 +711,8 @@ struct Host::State {
     }
 
     void publishObservation() noexcept {
-        observation.publish(observer, [&](Mechanism& snapshot, KeyboardState& keyboard, ContactReadout& contacts) {
+        observation.publish(observer, [&](Mechanism& snapshot, KeyboardState& keyboard, ContactReadout& contacts,
+                                           UnisonReadout& unisons, int focus) {
             instrument->inspect(snapshot);
             snapshot.generation = epoch;
             readKeys(keyboard);
@@ -721,6 +722,11 @@ struct Host::State {
                 if (keyboard.lastPitch && keyboard.lastPitch != midi &&
                     instrument->inspectContact(keyboard.lastPitch, contacts.recent))
                     contacts.recentRestored = restoredStrike[keyboard.lastPitch];
+            }
+            if (focus) {
+                instrument->inspectUnison(focus, unisons.focus);
+                if (keyboard.lastPitch && keyboard.lastPitch != focus)
+                    instrument->inspectUnison(keyboard.lastPitch, unisons.recent);
             }
         });
     }
@@ -1033,7 +1039,7 @@ HostStats Host::stats() const {
     out.peak = s.peak;
     out.left = s.left;
     out.right = s.right;
-    if (!running() || !s.observation.read(out.mechanism, out, out.contacts)) s.readKeys(out);
+    if (!running() || !s.observation.read(out.mechanism, out, out.contacts, out.unisons)) s.readKeys(out);
     out.pendingTransport = out.transport != s.request.generation;
     return out;
 }
@@ -1042,6 +1048,9 @@ void Host::observe(bool enabled) noexcept {
 }
 void Host::watchContact(int midi) noexcept {
     state->watch.store(midi >= 21 && midi <= 108 ? midi : 0, std::memory_order_relaxed);
+}
+void Host::watchUnison(int midi) noexcept {
+    state->observation.watchUnison(midi);
 }
 void Host::note(int pitch, int velocity) {
     if (pitch >= 21 && pitch <= 108 && velocity > 0) state->cancelPickup(Pickup::Interrupted);

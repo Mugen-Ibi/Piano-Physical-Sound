@@ -74,6 +74,8 @@ void Layout::setInterior(ViewState& ui, bool enable) {
     ui.interior = enable;
     ui.forcePanel = false;
     ui.historyPanel = false;
+    ui.unisonPanel = false;
+    ui.trail.clear();
     ui.history.clear();
     ui.reference.trace.midi = painted.trace.midi = 0;
     ui.editing = ui.numberEntry = false;
@@ -87,21 +89,31 @@ void Layout::toggleForce(ViewState& ui) {
     if (!ui.interior || ui.dragging != None) return;
     ui.forcePanel = !ui.forcePanel;
     ui.historyPanel = false;
-    if (ui.history.pinned()) ui.history.clear();
-    targets.erase(MotionPlot);
-    targets.erase(HoldMotion);
-    painted.trace.midi = 0;
-    targets.erase(Courses);
-    targets.erase(KeepBlow);
+    ui.unisonPanel = false;
+    releasePanel(ui);
 }
 
 void Layout::toggleHistory(ViewState& ui) {
     if (!ui.interior || ui.dragging != None) return;
     ui.historyPanel = !ui.historyPanel;
     ui.forcePanel = false;
+    ui.unisonPanel = false;
+    releasePanel(ui);
+}
+
+void Layout::toggleUnison(ViewState& ui) {
+    if (!ui.interior || ui.dragging != None) return;
+    ui.unisonPanel = !ui.unisonPanel;
+    ui.forcePanel = ui.historyPanel = false;
+    releasePanel(ui);
+}
+
+void Layout::releasePanel(ViewState& ui, bool keepTrail) {
     if (ui.history.pinned()) ui.history.clear();
+    if (!keepTrail) ui.trail.clear();
     painted.trace.midi = 0;
-    for (auto id : {Courses, KeepBlow, MotionPlot, HoldMotion}) targets.erase(id);
+    for (auto id : {Courses, KeepBlow, MotionPlot, HoldMotion, FirstMode, SecondMode, ThirdMode, FourthMode})
+        targets.erase(id);
 }
 
 bool Layout::scrub(ViewState& ui, float x) const {
@@ -128,6 +140,7 @@ void Layout::setEditing(ViewState& ui, const ScoreEditor& editor, bool enable) {
 }
 void Layout::resetSelection(ViewState& ui) {
     ui.picker.close();
+    ui.trail.clear();
     ui.tour = {};
     ui.reference.trace.midi = painted.trace.midi = 0;
     ui.editing = ui.numberEntry = false;
@@ -147,7 +160,8 @@ Control Layout::hit(float mx, float my, const ViewState& ui, const ScoreEditor& 
         if (id >= SectionItem && id <= CloseSections && !ui.picker.visible()) continue;
         if (id == SectionItem && ui.picker.hit(*this, int(editor.sections().size()), mx, my) < 0) continue;
         if (id == Guide && ui.tour.cues.empty()) continue;
-        if (id == Courses && (ui.forcePanel || ui.historyPanel || courseAt(mx, my) < 0)) continue;
+        if (id == Courses && (!ui.boardVisible() || courseAt(mx, my) < 0)) continue;
+        if (id >= FirstMode && id <= FourthMode && !ui.unisonPanel) continue;
         if (id == KeepBlow && !ui.forcePanel) continue;
         if ((id == MotionPlot || id == HoldMotion) && !ui.historyPanel) continue;
         if (id == EditMode && editor.notes().empty()) continue;
