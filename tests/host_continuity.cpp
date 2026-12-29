@@ -709,6 +709,55 @@ void pickupSound(int rate, int mode) {
     }
 }
 
+// No omitted notes or pedal motion. Silence still advances the noise
+// generator. A pedal alone isolates this path from the struck strings.
+void pickupAfterSilence(int rate, double offset, bool pedal) {
+    const auto mark = int(std::llround(offset * rate));
+    const auto origin = int(std::llround((offset - 4.) * rate));
+    const int lead = rate/250;
+    auto score = std::make_shared<Score>();
+    score->duration = offset + .5;
+    score->events = {pedal ? Event{offset, 2, 64, 127} : Event{offset, 1, 60, 98}};
+    HostTest through(rate), test(rate);
+    through.host.play(*score);
+    through.process(mark);
+    auto& host = test.host;
+    host.observe(true);
+    host.watchContact(60);
+    test.process(137); // Device idle time must not enter the prepared clock.
+    host.startPickup(score, offset, {});
+    finishPickup(host);
+    test.process(lead);
+    expect(host.position() == offset && test.action().frame == u64(mark - origin) &&
+               !host.stats().keys[60] && !host.stats().sustain, "local clock before pickup attack");
+
+    const int width = rate/50;
+    const auto reference = through.process(width);
+    expect(std::any_of(reference.begin(), reference.end(), [](float v) { return std::abs(v) > 1.e-7f; }),
+           "silent action noise fixture");
+    int pos = 0;
+    for (int block : {1, 257, width - 258}) {
+        const auto actual = test.process(block);
+        expect(std::equal(actual.begin(), actual.end(), reference.begin() + 2*pos),
+               "pickup action noise differs from uninterrupted playback");
+        pos += block;
+    }
+    const auto s = host.stats();
+    expect(host.position() == through.host.position() && s.mechanism.frame == u64(mark + width - origin) &&
+               (pedal ? s.sustain == 127 && !s.keys[60]
+                      : s.keys[60] == 98 && s.contact(60) && !s.contacts.restored(60)),
+           "pickup lost the marker event or changed its clock");
+
+    host.pause();
+    test.process(lead + 1);
+    expect(test.action().frame == s.mechanism.frame, "pause advanced prepared instrument");
+    host.resume();
+    const auto resumed = test.process(width);
+    const auto next = through.process(width);
+    expect(std::equal(resumed.begin() + 2*lead, resumed.end(), next.begin() + 2*lead),
+           "resume restarted prepared action noise");
+}
+
 void pickupBoundary(int rate) {
     const auto music = std::make_shared<Score>(passage());
     for (int target : {0, 1, 37, rate/250 - 1, rate/250, rate/250 + 1}) {
@@ -1247,6 +1296,10 @@ int main(int argc, char** argv) try {
     piano::pickupCommands();
     piano::pickupHandoff();
     piano::panicGesture();
+    piano::pickupAfterSilence(44100, 4. + 1./44100, true);
+    // Rounding after subtracting four seconds gives 2 frames, not 3.
+    piano::pickupAfterSilence(48000, 4. + 2.5/48000, false);
+    piano::pickupAfterSilence(96000, 5. + 257./96000, true);
     for (int rate : {44100, 48000, 96000}) piano::pickupBoundary(rate);
     piano::pickupWindow();
     for (int rate : {44100, 48000, 96000})

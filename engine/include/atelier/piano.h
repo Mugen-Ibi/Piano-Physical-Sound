@@ -19,6 +19,9 @@ struct Diagnostics {
 class Piano {
     struct Model;
     std::unique_ptr<Model> m;
+    friend class Host;
+    // Prepared playback only, before the first render on the isolated instrument.
+    void alignActionNoise(std::uint64_t frame) noexcept;
 
   public:
     explicit Piano(int sampleRate);

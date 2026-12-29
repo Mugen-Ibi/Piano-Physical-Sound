@@ -2,6 +2,10 @@
 
 [文書一覧](README.md)・[製品のビルド](../README.md#ソースからビルド)・[研究用の配置と分析テスト](../research/README.md)・[配布手順](../distribution/README.md)
 
+## 0.12.0 開発中
+
+- R120　余韻の準備で[機構音の乱数列](../research/experiments/preroll106/README.md#r120機構音の開始位置)を曲中の標本に合わせた。4曲48地点のうち41地点で通し再生との差が縮小。残りは曲頭と最初の4秒にある7地点で同一。長い残響とペダル履歴の限界は引き続きある。
+
 ## 0.11.0
 
 [公開タグ](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.11.0) は `e713574`。Windows パッケージの再生成、全曲の無音再生、全10ファイルの[再取得と照合](releases/validation-0.11.md#配布物と公開後の照合)が完了した。

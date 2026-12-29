@@ -178,6 +178,9 @@ bool Piano::inspectContact(int midi, HammerTrace &out) const noexcept {
 void Piano::reset() {
     m->reset();
 }
+void Piano::alignActionNoise(std::uint64_t frame) noexcept {
+    m->action.rng = Action::noiseStateAt(frame);
+}
 void Piano::setParams(const Params &p) {
     m->params = parameters::bounded(p);
 }

@@ -851,6 +851,10 @@ std::unique_ptr<PreparedStart> Host::State::prerender(PickupJob* job) {
     stage->syncObservation();
     stage->song = job->score.get();
     stage->begin({Begin, preparePlayback(*stage->song, std::max(0., job->target.offset - 4.))});
+    // Use begin's rounded score frame, including any fractional-frame offset.
+    // Keep the mechanism clock local to this instrument and let the noise
+    // filters warm up during the existing pre-roll.
+    stage->instrument->alignActionNoise(stage->frame);
     const auto mark = static_cast<u64>(std::llround(job->target.offset * job->rate));
     const auto target = mark - std::min<u64>(mark, job->rate / 250);
     float scratch[1024];

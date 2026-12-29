@@ -4,6 +4,7 @@
 #include <array>
 #include <bit>
 #include <cmath>
+#include <cstdint>
 
 namespace piano::physics {
 // Key position is fixed throughout a performance. Keep the projections
@@ -75,7 +76,8 @@ struct Action {
     float dt;
     float noise{}, knock{}, lp{}, slow{}, noiseScale;
     float pedalImpulse{}, pedalBody{}, felt{}, keybed{}, returnKick{}, returnThump{};
-    unsigned rng = 12345;
+    static constexpr std::uint32_t seed = 12345, multiplier = 1664525, increment = 1013904223;
+    std::uint32_t rng = seed;
     KeyProjection projection[88];
     static constexpr int firstImpact = 77;
     ImpactDirection direction[109 - firstImpact][4];
@@ -150,7 +152,21 @@ struct Action {
         pedalImpulse = pedalBody = felt = keybed = 0;
         returnKick = returnThump = 0;
         releaseStrength.fill(0);
-        rng = 12345;
+        rng = seed;
+    }
+
+    // One draw per frame, including silence. Square the affine map modulo
+    // 2^32 to skip the prefix without rendering it. next() takes the next draw.
+    static std::uint32_t noiseStateAt(std::uint64_t frame) noexcept {
+        std::uint32_t state = seed, a = multiplier, b = increment;
+        while (frame) {
+            if (frame & 1)
+                state = a * state + b;
+            b *= a + 1;
+            a *= a;
+            frame >>= 1;
+        }
+        return state;
     }
 
     void strike(int k, float speed) {
@@ -220,7 +236,7 @@ struct Action {
         float pressure, railSide, caseMid, caseSide;
     };
     Sample next(float mechanical, Keybed::Mask landings, int i) {
-        rng = 1664525 * rng + 1013904223;
+        rng = multiplier * rng + increment;
         float white = noiseScale * ((int(rng >> 8) - 8388608) / 8388608.f);
         lp += dt * 10000 * (white - lp);
         slow += dt * 1840 * (white - slow);

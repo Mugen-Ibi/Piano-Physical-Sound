@@ -5,6 +5,7 @@
 #include "parameters/felt.h"
 #include "parameters/projection.h"
 #include "parameters/touch.h"
+#include "physics/action.h"
 #include "physics/pedal.h"
 #include "physics/receivers.h"
 #include <algorithm>
@@ -198,6 +199,21 @@ void receivers() {
         require(f == 0, "receiver reset");
 }
 
+void actionNoise() {
+    // Follow the pre-existing sequence one sample at a time, including
+    // prefixes crossing the render quantum and the four-second window.
+    std::uint32_t state = 12345;
+    int frame = 0;
+    for (int at : {0, 1, 2, 63, 64, 255, 256, 257, 192000, 432000, 1920001}) {
+        while (frame < at) {
+            state = 1664525u * state + 1013904223u;
+            ++frame;
+        }
+        require(Action::noiseStateAt(at) == state, "action noise prefix", 0, at);
+        require(Action::noiseStateAt((1ULL << 32) + at) == state, "action noise wrap", 0, at);
+    }
+}
+
 void receiverSleep() {
     constexpr int k = 0;
     std::array<Damper, 88> keys{};
@@ -257,6 +273,7 @@ int main() {
     contact();
     calibration();
     hardware();
+    actionNoise();
     receivers();
     receiverSleep();
 }
