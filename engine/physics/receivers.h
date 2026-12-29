@@ -90,7 +90,7 @@ struct Receivers {
 
     // Filter the unresolved reaction in place for both the body and
     // the receivers. Never feed it back to the hammer in this model.
-    // The caller splits at every sleep checkpoint, before its first sample.
+    // The caller splits at every sleep checkpoint with a closed rail.
     void block(BridgeField &bridge, const std::array<Damper, 88> &dampers,
                const float *lift, int n, bool railActive, bool wide, float *sym, float *symBass,
                bool checkpoint = true) {
