@@ -10,7 +10,7 @@ Git 管理下のソース一式、CMake 3.24 以上、対応する Visual Studio
 uv venv --python 3.13 artifacts/kit-env
 $py = (Resolve-Path artifacts/kit-env/Scripts/python.exe).Path
 uv pip install --python $py -r research/requirements-win-py313.txt
-$commit = git rev-parse HEAD
+$commit = git rev-parse 'v0.7.0-beta.1^{commit}'
 & $py -B -X utf8 tools/build_kit.py artifacts/kit-a --ref $commit -j 6
 ~~~
 

@@ -2,9 +2,9 @@
 
 Windows 11 x64 用の物理モデリングピアノ。88 鍵の手弾きと、GPT が書いた演奏の両方を同じ音源で鳴らせます。DAW、サンプルライブラリ、API キーは不要です。
 
-**[Atelier 0.7.0-beta.1 と比較試聴集をダウンロード](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0-beta.1)**　このブランチには公開後の検証記録も含みます。製品のソースは [bfca398](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/bfca398034f326cbc231181e447322a07e958836) です。 [9曲の譜面](examples)・[操作ガイド](distribution/windows/MANUAL.md)・[主な変更と制約](distribution/windows/CHANGELOG.md)・[配布用ビルドの再現](docs/distribution-07.md)。下の安定版とは別です。音源を更新し、石段のこだまを改訂しました。《月光》第3楽章は4つの別解釈を試した上で従来の演奏を維持しました。[選定条件](research/experiments/demo07/plan.md)・[比較記録](measurements/demo07)。
+**[Atelier 0.7.0-beta.1 と比較試聴集をダウンロード](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0-beta.1)**　プレリリース版です。音源を更新し、石段のこだまを改訂しました。《月光》第3楽章は4つの別解釈を試した上で従来の演奏を維持しました。[9曲の譜面](examples)・[操作ガイド](distribution/windows/MANUAL.md)・[主な変更と制約](distribution/windows/CHANGELOG.md)・[演奏の選定と比較](docs/performances-07.md)。
 
-**[公開済みの Atelier 0.6.0 をダウンロード](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.6.0)**　Windows x64 用の `Atelier-0.6.0-Windows-x64.zip` を展開し、`Atelier/Piano.exe` を起動してください。8曲のステレオ WAV と MIDI は `Atelier/Recordings` にあります。GitHub のソースアーカイブには実行ファイルと録音は入りません。
+**[安定版 Atelier 0.6.0 をダウンロード](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.6.0)**　Windows x64 用の `Atelier-0.6.0-Windows-x64.zip` を展開し、`Atelier/Piano.exe` を起動してください。8曲のステレオ WAV と MIDI は `Atelier/Recordings` にあります。GitHub のソースアーカイブには実行ファイルと録音は入りません。
 
 **ベートーヴェン《月光》第3楽章**　[全曲を聴く（WAV・7分10秒）](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii.wav) ・ [11か所を聴き比べる](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii-comparison.wav) ・ [聴きどころと再生方法](docs/moonlight.md)
 
@@ -53,6 +53,8 @@ Windows 11 x64 用の物理モデリングピアノ。88 鍵の手弾きと、GP
 ~~~
 
 ## ソースからビルド
+
+開発と研究は `main` に集約しています。配布時のソースはタグ [v0.6.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.6.0) と [v0.7.0-beta.1](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.7.0-beta.1) から取得できます。[ベータ版の再現手順](docs/distribution-07.md)・[検証記録](docs/validation-0.7.md)・[研究の現在地](docs/RESUME.md)。
 
 CMake 3.24 以上と、MSVC の x64 C++ ビルドツール、Windows SDK が必要です。今回の確認環境は CMake 4.5.2、Visual Studio 18 2026 Build Tools、MSVC 19.52、Windows SDK 10.0.26100.0。CMake と Visual Studio ジェネレーターは互いに対応する組合せを使います。追加パッケージの取得はありません。
 

@@ -1,4 +1,6 @@
-# Atelier 再開メモ　2026-12-27 21:49 JST
+# Atelier 再開メモ　2026-12-29
+
+開発・研究・配布記録を `main` に統合した。統合前の[配布記録](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/a4c1dd4d30f6b5727f4b8d3644baf65570df6a43/docs/RESUME.md)、[音響研究](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/45da3002790869a09a3f71cabe139bb6170e36e8)、[演奏の試作8曲を含む譜面](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/0489b4f73cf989197ce5192e9d3dc7b85cde335e/examples)は各コミットから参照できる。統合時の製品コードと9曲は v0.7.0-beta.1 と同じ。安定版は v0.6.0。
 
 **本人の試聴結果待ち。自律反復を終了。** [半自律型の研究方針](rd07/listen-first.md)を優先する。次回は本人の感想や希望から課題を決める。目的が決まるまで過去の実験を自動再開しない。試聴待ちの稼働・監視は不要。
 
@@ -28,14 +30,14 @@
 - [R57k](../research/experiments/wound57/horizon.md) 試聴した区間で動きを再測定。上音の強度比には退行。[R58a〜c](../research/experiments/twin58/README.md) 2本巻線の各弦に第2偏極を与えた試作は、部分音の回復量で36・39の誤差をわずかに縮め、30・33で拡大。97/402演奏に音の変化。採用しない。
 - [R58d〜i](../research/experiments/twin58/ears.md) 12件を両順で比較。H2〜4限定では現行とのABX 13/24、H5以上では24/24。高次の揺れは実録への近さで15対6・同票3、自然さでは1対22・同票1。単純な間隔拡大は棄却。
 - [R59a〜e](../research/experiments/contact59/README.md) 7f918eb。打弦の定荷重・台形・差商と速度減衰。仕事の誤差は縮小したが、反復28件の立上りは7.689→7.676 dB、高域に退行。未採用。別の聴感やB1検査は配布後に再判断する。
-- **配布記録**　2026-12-27 12:43:57 UTC、製品 bfca398 とタグ v0.7.0-beta.1 で GitHub Pre-release を公開。試聴集 f1244aa、[9曲の選定](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/647cfad/docs/performances-07.md)、[検証・ハッシュ](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/647cfad/docs/validation-0.7.md)。Windows と試聴集の ZIP および各照合ファイル、計4点のサイズと SHA-256 が一致。main と安定版 v0.6.0 は維持。新規公開に別途承認は不要。既存のタグ・資産および確定済みのローカル配布物を上書きしない。
-- DEMO07は音響3433956。音源比較 e107 は8曲22区間の両順で自然さの優劣保留、演奏選定はEchoだけ改訂、j113で《月光》の従来演奏を維持。9曲の分割聴取w117・f118で硬い強打、均質な反復、低音の重なり。96 kHzの無音出力で《月光》全曲に期限超過なし。配布で修正したシーク直後の再開不具合0e66ea1と診断05e61bf・702eeedは研究側には未移植。
+- **配布記録**　2026-12-27 12:43:57 UTC、製品 bfca398 とタグ v0.7.0-beta.1 で GitHub Pre-release を公開。試聴集 f1244aa、[9曲の選定](performances-07.md)、[検証・ハッシュ](validation-0.7.md)・[再現手順](distribution-07.md)。Windows と試聴集の ZIP および各照合ファイル、計4点のサイズと SHA-256 が一致。新規公開に別途承認は不要。既存のタグ・資産および確定済みのローカル配布物を上書きしない。
+- DEMO07は音響3433956。音源比較 e107 は8曲22区間の両順で自然さの優劣保留、演奏選定はEchoだけ改訂、j113で《月光》の従来演奏を維持。9曲の分割聴取w117・f118で硬い強打、均質な反復、低音の重なり。96 kHzの無音出力で《月光》全曲に期限超過なし。シーク直後の再開修正0e66ea1と診断05e61bf・702eeedも main に含まれる。
 - [R60a](../research/experiments/carry60/README.md) は研究用の17条件を保存して中断。164・166小節の最低音を再打直前に約4.9 dB弱めても、後続4音の対残差比の変化は両方で +0.5 dB 未満。聴感未検証、未採用。次の課題の候補は強打、同音反復、低音の重なり。本人の意向で優先順位を決める。
 - 打弦 [R45f](../research/experiments/velocity/compliance45/plan.md) は curve-noL だけ次の検査に残した。未聴取。[R45g](../research/experiments/velocity/shockaudit45/README.md) は検算済み。R41p p1 の Win・Linux 集計 1ed94cf2 を検算、257標本ごとの再設定で効果が逆転し統合しない。
 - **後回し**　[A12b](architecture/frame-performance-plan.md) b1 初回976対完走。短時間の SSE2 held・one、長時間の AVX2 repeat0・SSE2 repeat127 で期限超過の警報。short と long 両方で予定の再検査が必要。[A12c](../benchmarks/mechanism/layout12/README.md) は相対アドレスの移動を特定、速度への因果は不明。採用せず待機。R41n n1 は未計時。R46e e1 は6本ビルド後に MSBuild が短縮した tlog 名に対応できず停止、性能・音響結論なし。
 
 ## 本人の試聴から課題を定めた後の再開手順
 
-1. `git status --short --branch -uall`、`git log -5 --oneline`、`git rev-list --left-right --count HEAD...@{u}`（PowerShell では末尾を引用）とリモートを照合。ブランチは `research/atelier-acoustics-07`。R60a 収録は 602f9d3、集計は c7fc733、結果は 2aceed6。最新の状態は `git ls-remote --heads origin research/atelier-acoustics-07` と照合する。`git show 88f6a73:docs/RESUME.md` に16:16時点の全実験と[さらに前の履歴](RESUME-20261227-1210.md)。本体への統合、mainへの反映、リリースは別の判断。
+1. `git status --short --branch -uall` で作業場所と変更を確認する。`main` で `git fetch origin` 後、`git log -5 --oneline`、`git rev-list --left-right --count HEAD...origin/main`、`git ls-remote --heads origin main` を照合する。R60a 収録は 602f9d3、集計は c7fc733、結果は 2aceed6。`git show 88f6a73:docs/RESUME.md` に16:16時点の全実験と[さらに前の履歴](RESUME-20261227-1210.md)。研究記録の保存、本体への採用、リリースは別の判断。
 2. Windows は `artifacts/research-env/Scripts/python.exe -X utf8 -B`、Ubuntu は `artifacts/architecture/linux-env.sh`。BLAS・OMP 各1スレッド。既存計測器のバイトは固定。復元は `research/reproduce.py`。原本・失敗例・他者の変更を保持、再試行は新規の名前に記録する。
 3. 開発・既知反復の MAPS、B1、Iowa、Plath を最終評価に使わない。[B2](rd07/bivib-upright.md) は .15 分割転送完了。CRC と一覧、880件の順序付き SHA-256 を2回照合（93810a9d0e910d2f）。候補固定まで波形・特徴量は未使用で維持。試験待ちの資料は聴取・解析対象から除く。
