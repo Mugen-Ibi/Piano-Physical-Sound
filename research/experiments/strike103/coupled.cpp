@@ -39,7 +39,8 @@ double radius(const Key &k) {
     return std::sqrt(energy / 3);
 }
 
-void run(int midi, char label, const Law &law, int command, int rate) {
+template<class ContactRule>
+void probe(int midi, char label, const Law &law, int command, int rate, ContactRule &solve) {
     const Scale scale = diagnosticScale(midi);
     Key k{};
     Damper damper{};
@@ -74,7 +75,7 @@ void run(int midi, char label, const Law &law, int command, int rate) {
         const float loss = k.extraLoss;
         k.extraLoss = loss < 3.e-8f ? 0.f : loss*k.lossRetention;
         if (k.contact) {
-            const float f = k.hammer<3, false>();
+            const float f = solve(k);
             k.step<3, true>(loss, a, b, f);
             if (!std::isfinite(f) || f < 0)
                 throw std::runtime_error("invalid pressure");
@@ -109,15 +110,22 @@ void run(int midi, char label, const Law &law, int command, int rate) {
 }
 }
 
+void fields() {
+    using namespace piano::physics;
+    std::cout.exceptions(std::ios::badbit | std::ios::failbit);
+    std::cout << std::setprecision(17)
+              << "midi,law,short,rate,command,launch,power,K,point,peak,first,last,bursts,remaining,"
+                 "rebound,impulse,F1,phi,at_release,at_12ms\n";
+}
+
+#ifndef ATELIER_STRIKE_DRIVER
 int main(int argc, char **argv) try {
     using namespace piano::physics;
     if (argc != 2)
         throw std::runtime_error("expected calibration file");
     std::ifstream in(argv[1]);
-    std::cout.exceptions(std::ios::badbit | std::ios::failbit);
-    std::cout << std::setprecision(17)
-              << "midi,law,short,rate,command,launch,power,K,point,peak,first,last,bursts,remaining,"
-                 "rebound,impulse,F1,phi,at_release,at_12ms\n";
+    fields();
+    auto solve = [](Key& k){ return k.hammer<3, false>(); };
     for (int key = 81; key <= 108; ++key)
         for (char label : {'J', 'K', 'P', 'L'}) {
             int midi;
@@ -130,7 +138,7 @@ int main(int argc, char **argv) try {
                 closeToCapo = shorter;
                 for (int rate : {48000, 96000})
                     for (int v = key == 96 ? 0 : 1; v <= 127; ++v)
-                        run(key, label, law, v, rate);
+                        probe(key, label, law, v, rate, solve);
             }
         }
     std::cout.flush();
@@ -139,3 +147,4 @@ int main(int argc, char **argv) try {
     std::cerr << "R103: " << e.what() << '\n';
     return 1;
 }
+#endif
