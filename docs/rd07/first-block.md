@@ -1,6 +1,6 @@
 # R31　同時打鍵直後のハンマー接触と主弦の処理
 
-2026-12-26 UTC。[R30](widebank.md) に [記録](../../measurements/rd07/first-block.json) の先頭の `patch` だけを適用し、同じ合成入力で比較した。[計測器](../../tools/first_block.py)・[コールの試験](../../tests/first_block.cpp)・[境界条件](../../tests/first_block_edges.cpp)・[集計の試験](../../tests/first_block_analysis.py)。
+2026-12-26 UTC。[R30](widebank.md) に [記録](../../measurements/rd07/first-block.json) の先頭の `patch` だけを適用し、同じ合成入力で比較した。[計測器](../../tools/first_block.py)・[コールの試験](../../tests/first_block.cpp)・[境界条件](../../tests/first_block_edges.cpp)・[集計の試験](../../research/tests/first_block_analysis.py)。
 
 **AVX2 での同時打鍵の処理を軽くする変更として、統合試験に進めることを勧める。** 96 kHz の18条件すべてで、打鍵と最初の描画を合わせたスレッドサイクルが減った。通常の初打は8.22～10.27%、通常の再打鍵は6.60～10.42%、シフトを伴う強い再打鍵は3.84～4.81%減った。
 
@@ -101,7 +101,9 @@ foreach ($t in "driver","base","dev") {
     git -C $t init -q
 }
 Copy-Item ../tools/widebank.py,../tools/first_block.py driver/tools/
-Copy-Item ../tests/first_block*.cpp,../tests/first_block_analysis.py driver/tests/
+Copy-Item ../tests/first_block*.cpp driver/tests/
+New-Item -ItemType Directory driver/research/tests
+Copy-Item ../research/tests/first_block_analysis.py driver/research/tests/
 foreach ($name in "widebank","first-block") {
     python -c "import json,pathlib; p=pathlib.Path; d=json.loads(p('../measurements/rd07/$name.json').read_text()); p('$name.patch').write_bytes(d['patch'].encode())"
 }
@@ -124,7 +126,7 @@ python driver/tools/first_block.py slices base dev final-slices.json --pairs 4 -
 python driver/tools/first_block.py proof base dev final-proof.json
 python driver/tools/first_block.py edges base dev final-edges.json
 $env:R31_RESULTS = "."
-python driver/tests/first_block_analysis.py
+python driver/research/tests/first_block_analysis.py
 foreach ($s in "","_sse") {
     if ($s) {
         foreach ($t in "base","dev") {

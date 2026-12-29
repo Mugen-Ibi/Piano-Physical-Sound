@@ -2,7 +2,7 @@
 
 [plate.cu](../research/soundboard/plate.cu) は、低音駒と長駒をそれぞれ押したときに左右の空気に伝わる応答を自前の差分法で求める。入力は単位力積、出力は4経路の応答。音高別・強弱別の録音は使わない。弦とハンマーの計算や演奏中のペダル、共鳴の状態は引き続き演奏側で更新する。
 
-響板を線形・時不変と置くと、同じ板を毎回積分する作業を最初の1回に集約できる。約142億点の時間更新と各点から左右への放射積分をGPUに置いた。演奏時は [係数を使った畳み込み](radiation.md) をCPU上で処理する。毎オーディオブロックでのGPU同期も、CUDAのインストールも不要になる。形状、損失、駒の結合位置、マイク位置を変えたら応答を計算し直す。
+響板を線形・時不変と置くと、同じ板を毎回積分する作業を最初の1回に集約できる。約142億点の時間更新と各点から左右への放射積分をGPUに置いた。演奏時は [係数を使った畳み込み](acoustics/radiation.md) をCPU上で処理する。毎オーディオブロックでのGPU同期も、CUDAのインストールも不要になる。形状、損失、駒の結合位置、マイク位置を変えたら応答を計算し直す。
 
 ## 再現手順
 
@@ -12,12 +12,12 @@ Windows 11、Visual Studio 18 Build Tools の C++ x64、Windows SDK、PowerShell
 ./tools/build_plate.ps1
 ./build-plate/plate.exe --rate 48000 --out build-plate/raw48.bin
 python tools/bake_board.py build-plate/raw48.bin build-plate/check.inc
-Get-FileHash build-plate/check.inc,src/board.inc
+Get-FileHash build-plate/check.inc,engine/acoustics/board.inc
 ```
 
 `--out` には既存ディレクトリ内の新しい名前を指定する。既存ファイルを検出すると計算前に拒否し、実際の書き込みにも [CREATE_NEW](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) を使う。計算中に同名ファイルが作成されても上書きしない。入力の重複、未知のオプション、数値の末尾の文字、範囲外の指定をエラーにする。出力はヘッダーなしの little-endian float32。1フレームは低音駒左・右、長駒左・右の順で、各駒の2経路を合わせた二乗和は2。標準レート48 kHzで28,800フレーム、460,800バイト。レートは32,000〜192,000 Hzの整数に対応する。
 
-[係数化スクリプト](../tools/bake_board.py) は48 kHzの生応答を受け、左右のレベル比と位相差を維持する共通の最小位相フィルターで鋭い共振を抑える。12,288フレームまで窓を掛けて短縮し、Q23で保存する。計算結果を比較してから `src/board.inc` を更新し、アプリを再ビルドする。以下の響板単体の指標はこの補正前の値。
+[係数化スクリプト](../tools/bake_board.py) は48 kHzの生応答を受け、左右のレベル比と位相差を維持する共通の最小位相フィルターで鋭い共振を抑える。12,288フレームまで窓を掛けて短縮し、Q23で保存する。計算結果を比較してから `engine/acoustics/board.inc` を更新し、アプリを再ビルドする。以下の響板単体の指標はこの補正前の値。
 
 ## 形状・材料と運動方程式
 
@@ -83,7 +83,7 @@ CPU側で時間差分を取り、Blackman 窓付き sinc（半幅512内部ステ
 | **10 mm、採用値** | **48.52** | **65.91** | **88.66** | **116.88** |
 | 8 mm、格子幅の影響を確認 | 48.66 | 66.15 | 89.01 | 117.13 |
 
-[独立の検査プログラム](../tests/plate_modes.py) でCPU上に疎行列を組み立て、無減衰の一般化固有値問題を解いた。14 mmの試作段階では、響棒と駒の実効曲げ剛性をそれぞれ10,700、13,000 N·mと見積もって低域が下がり過ぎた。これを上記の値に校正し、10 mm格子で文献モデルとの4モード平均絶対誤差が20.63 Hzから1.45 Hzに減った。比較実験に対しては1.52 Hz。4次に約4 Hzの差が残る。**これらの低次モードは校正に使った。未使用データでの検証や音色の同等性の証明には使えない。** モード形状の同定も行っていない。
+[独立の検査プログラム](../research/soundboard/plate_modes.py) でCPU上に疎行列を組み立て、無減衰の一般化固有値問題を解いた。14 mmの試作段階では、響棒と駒の実効曲げ剛性をそれぞれ10,700、13,000 N·mと見積もって低域が下がり過ぎた。これを上記の値に校正し、10 mm格子で文献モデルとの4モード平均絶対誤差が20.63 Hzから1.45 Hzに減った。比較実験に対しては1.52 Hz。4次に約4 Hzの差が残る。**これらの低次モードは校正に使った。未使用データでの検証や音色の同等性の証明には使えない。** モード形状の同定も行っていない。
 
 10 mmと8 mmの第1〜4次の差は最大0.40%未満。この結果は低次に限られる。高い周波数ほど空間差分の分散が増え、響棒・駒の有限幅の近似と放射積分の格子誤差も残る。10 mm版を採用し、8 mmは固有値だけを検証した。
 
@@ -122,13 +122,13 @@ GPUの主要配列は計783.70 MiB。速度履歴を8,192段から4,096段にす
 ## 再試験と依存関係
 
 ```powershell
-python tests/plate_bench.py --repeat 2 --out build-plate/run48.bin --report build-plate/report.json
+python research/soundboard/plate_bench.py --repeat 2 --out build-plate/run48.bin --report build-plate/report.json
 ./build-plate/plate.exe --rate 44100 --out build-plate/run44.bin
 ./build-plate/plate.exe --rate 96000 --out build-plate/run96.bin
-python tests/plate_modes.py --mesh build-plate/run48.bin build-plate/run44.bin build-plate/run96.bin
+python research/soundboard/plate_modes.py --mesh build-plate/run48.bin build-plate/run44.bin build-plate/run96.bin
 ```
 
-[計測スクリプト](../tests/plate_bench.py) はPython標準機能と nvidia-smi を使用する。GPU番号0が CUDA と nvidia-smi で一致する環境を想定した。不正入力・出力先の衝突18件、ハッシュの再現性を検査する。数値検査では振動数、直流成分、端点、残響末尾、左右差、帯域外エネルギー、レート間の整合性を検査する。試験の判定に assert を使うため Python の最適化オプションを付けずに実行する。
+[計測スクリプト](../research/soundboard/plate_bench.py) はPython標準機能と nvidia-smi を使用する。GPU番号0が CUDA と nvidia-smi で一致する環境を想定した。不正入力・出力先の衝突18件、ハッシュの再現性を検査する。数値検査では振動数、直流成分、端点、残響末尾、左右差、帯域外エネルギー、レート間の整合性を検査する。試験の判定に assert を使うため Python の最適化オプションを付けずに実行する。
 
 - [NVIDIA CUDA Toolkit](https://docs.nvidia.com/cuda/eula/index.html) とドライバーは無償の開発・実行基盤で、NVIDIAのライセンスに従う。音源本体への再頒布は行わない。GPU用の差分更新、遅延補間、積分、帯域測定はこのプロジェクト内で実装した。cuFFTなどの数値ライブラリは使用しない。
 - Windows SDK、MSVC、PowerShell はOS・開発ツールとして使用する。ツールチェーン更新後は再ビルドし、係数と応答の差を検査する。GPUを変更する場合はオフラインの生成器のみを移植すれば、演奏側は同じ4経路の入力を利用できる。

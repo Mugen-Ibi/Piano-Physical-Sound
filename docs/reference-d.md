@@ -50,7 +50,7 @@ Yigitcan Özer ほか [Piano Concerto Dataset](https://www.audiolabs-erlangen.de
 
 `pcd/<pcd_id>.wav`、`.csv`、`.mid` はそれぞれ元の `_P.wav`、`_P_sync.csv`、`_P_sync.mid` のバイト列をそのまま保存したもの。[注釈の論文 §3.1](https://audiolabs-erlangen.de/content/05_fau/professor/00_mueller/03_publications/2024_OezerBASM_NoteEvalSDR_ISMIR.pdf#page=3) は、手入力した楽譜を録音に同期し、発音時刻の精度を20–40 ms と見積もっている。CSV は開始秒、終了秒、MIDI 音高、ベロシティ、楽器をセミコロンで区切る。選択した1,043音は MIDI 25–104、ベロシティ 49–127。7、45、78 番は全音 80、66 番は全音 49。終端が12秒を越える注釈が7音あり、最長で約29 ms はみ出す。
 
-[多声音の比較手順](ensemble.md)に従い、重なる12秒以内で前の小節から残る音、注釈のずれ、ペダルの不明分を考慮する。ベロシティを変更した場合は条件を記録する。波形のサンプル単位の一致や、奏者の打鍵を正しく再現したかの判定には使えない。
+[多声音の比較手順](acoustics/ensemble.md)に従い、重なる12秒以内で前の小節から残る音、注釈のずれ、ペダルの不明分を考慮する。ベロシティを変更した場合は条件を記録する。波形のサンプル単位の一致や、奏者の打鍵を正しく再現したかの判定には使えない。
 
 ## Plath の単音
 

@@ -12,7 +12,7 @@ $env:OPENBLAS_NUM_THREADS = $env:MKL_NUM_THREADS = $env:OMP_NUM_THREADS = '1'
 $root = 'artifacts/rd07/response42/new'
 $prior = 'artifacts/rd07/dynamic37/shared-1'
 $m = 'research.experiments.velocity.response'
-& $py -B -X utf8 -m unittest discover -s tests -p response_analysis.py
+& $py -B -X utf8 -m unittest discover -s research/tests -p response_analysis.py
 & $py -B -X utf8 -m "$m.probe" "$root/engines" --jobs 2
 & $py -B -X utf8 -m "$m.study" $root $prior --jobs 3
 & $py -B -X utf8 -m "$m.report" $root $prior "$root/summary.json"

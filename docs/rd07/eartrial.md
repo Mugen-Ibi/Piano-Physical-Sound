@@ -2,7 +2,7 @@
 
 この手順は試験計画である。**本試験の成績は未取得**。対象は固定した GPT-6.3-Astra がこの音声入力経路で「どちらが実録音か」を当てる確率。対象のピアノ、強度、奏法、切り出し、質問を変えた場合や、人間の聴音への一般化は扱わない。左右の聞き分けも前提にしない。
 
-- [実装](../../tools/eartrial.py)・[固定条件](../../measurements/rd07/eartrial-design.json)・[人工信号の回帰試験](../../tests/eartrial_analysis.py)
+- [実装](../../tools/eartrial.py)・[固定条件](../../measurements/rd07/eartrial-design.json)・[人工信号の回帰試験](../../research/tests/eartrial_analysis.py)
 - Python、NumPy、SciPy を使用する。音声の生成、比較、集計はローカルで行い、このスクリプト自体は AI を呼ばない。判断者は GPT-6.3-Astra だけとする。
 - 調整用の試聴と本試験は別に管理する。既存の検証群や一度でも開発側が聞いた素材は調整用として扱う。予備試験で偶然に近い成績が出ても本試験に繰り上げない。
 
@@ -20,7 +20,7 @@ d02,release-low-pp,real/02.wav,model/02.wav,0,0
 
 ~~~powershell
 python tools/eartrial.py plan
-python tests/eartrial_analysis.py
+python research/tests/eartrial_analysis.py
 python tools/eartrial.py screen out/rd07/eartrial/s1 --repeats 4
 python tools/eartrial.py prepare out/rd07/eartrial/pairs.csv out/rd07/eartrial/p1 --controls 2
 # 管理者が各回の responses.csv に全回答を記録して固定した後

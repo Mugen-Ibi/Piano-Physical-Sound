@@ -1,6 +1,6 @@
 # R10　動いている弦をもう一度打つ
 
-2026-12-26 UTC。基準は 1a18877、Windows x64 Release、MSVC 19.52。合成した試験打鍵だけを使った。[数値と実行ファイルのハッシュ](../../measurements/rd07/restrike.json)・[接触の追試](../../tools/restrike.py)・[設計の前提](../model.md)。
+2026-12-26 UTC。基準は 1a18877、Windows x64 Release、MSVC 19.52。合成した試験打鍵だけを使った。[数値と実行ファイルのハッシュ](../../measurements/rd07/restrike.json)・[接触の追試](../../tools/restrike.py)・[設計の前提](../acoustics/model.md)。
 
 **第一候補は再打鍵時だけハンマーの追跡上限を 50 ms に延ばす変更。** 強弱を変える連打には、実際に加わった力から部分音ごとの伝達を更新する案も残す。前者を flight50、両方を入れたものを live50 と呼ぶ。さらにソフトペダル時の重みを揃えた評価候補が project。作業用の差分は build-rd-restrike 内。実機に対する音色・演奏感の改善、公開版への採用はこの実験で決めない。
 
@@ -99,7 +99,7 @@ CC67 を 127 と 64 で交互に切り替える別の 5 試行では、全 88 �
 旧ソースと候補を別々に指定する。x64 Developer PowerShell、Python 3.10 以降、AVX2。新規の出力先にプローブと CSV を作る。Key::hammer の運動量更新直前に測定を加え、既存の早期終了は残す。物理状態が異なる実装にそのまま適用できるとは限らない。
 
 ~~~powershell
-python -B tests/restrike_analysis.py
+python -B research/tests/restrike_analysis.py
 python -B tools/restrike.py build-rd-restrike/src/strings.cpp build-rd-restrike/report-old
 python -B tools/restrike.py build-rd-restrike/project.cpp build-rd-restrike/report-new --include build-rd-restrike/src --dense --edges --weights
 ~~~

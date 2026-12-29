@@ -2,7 +2,7 @@
 
 **8点の分散荷重と、2点に横力のモーメントを加える方式をともに見送る。** 固定した長駒1点の応答では、同じ計算板の別の位置の左右差を高域で再現しにくい。ただし8点を補間すると特定の鍵で片側に偏り、横力の追加も複数楽器で安定した改善にならなかった。c7eb5db の合成器を維持する。
 
-[測定値・全パッチ](../../measurements/rd07/flexplate.json) ／ [解析](../../tools/flexplate.py) ／ [解析の試験](../../tests/flexplate_analysis.py) ／ [板の仮定](../plate.md) ／ [畳み込み](../radiation.md)
+[測定値・全パッチ](../../measurements/rd07/flexplate.json) ／ [解析](../../tools/flexplate.py) ／ [解析の試験](../../research/tests/flexplate_analysis.py) ／ [板の仮定](../plate.md) ／ [畳み込み](../acoustics/radiation.md)
 
 ## 固定した2入力で失う情報
 
@@ -79,7 +79,7 @@ Bでは1–8 kHzの絶対左右差と全帯域のうなり誤差が両楽器と�
 | 短音90件 | 6.668→6.691 | 3.484→3.514 | 5.424→5.417 |
 | 和音194件 | 5.092→5.081 | 3.261→3.266 | 3.828→3.849 |
 
-[PCD R4](../ensemble.md) 既知5区間のスペクトル距離は7.198→7.192 dB、包絡5.059→5.060、側方成分0.945→0.951、高域3.307→3.408。異なる条件で空間と音色の両方を改善する結果が得られず、開発段階で打ち切った。field check、MAPS check・reserve の録音、PCD holdout、BiVib、実測IRには進んでいない。
+[PCD R4](../acoustics/ensemble.md) 既知5区間のスペクトル距離は7.198→7.192 dB、包絡5.059→5.060、側方成分0.945→0.951、高域3.307→3.408。異なる条件で空間と音色の両方を改善する結果が得られず、開発段階で打ち切った。field check、MAPS check・reserve の録音、PCD holdout、BiVib、実測IRには進んでいない。
 
 - minus は関連CTest 10件に合格。既存の simd にモーメント2経路を加えた別試験も44.1、48、96 kHzで合格し、駒入力群の最悪残差は −117.08 dB。通常設定で最大隣接差10.24 dB、最小モノ比 −6.89 dB、レート間の最大偏り変化0.304 dB。全127強度の走査、実機演奏、外部リスナーによる判定は実施していない。
 - 分散量・モーメントをそれぞれゼロにした対照で、MIDI 21, 35, 38, 41, 57, 86, 108 の速度102の合成 WAV は全て stock とバイト一致。
@@ -152,7 +152,7 @@ foreach ($p in $j.design.psobject.Properties) {
     foreach ($v in $vars) { Remove-Item "Env:$v" }
     $paths += "$d/$name"
 }
-python tests/flexplate_analysis.py
+python research/tests/flexplate_analysis.py
 python tools/flexplate.py --board "$d/tree-plate" --field @paths --out "$d/joint.json"
 $stock = "$d/base/Release/atelier.exe"
 $minus = "$d/yaw/Release/atelier.exe"

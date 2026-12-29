@@ -1,76 +1,76 @@
 family	file	start	basis	evidence	experiment	role
-tuning	parameters/keyboard.h	fundamental(int	design	model.md	legacy	A4と1オクターブごとの伸張量。補間したセントから周波数に変換
-keyboard	parameters/keyboard.h	^	design	model.md	legacy	1〜3本の鍵盤構成。MIDI番号は21始まり
-stiffness	parameters/keyboard.h	stiffness(int	estimate	wound.md	Galembo-Askenfelt-1994-T1	低音は公表3点から対数放物線を推定。高音は楽器設計の補間
-dispersion	parameters/keyboard.h	partial(float	law	model.md	legacy	剛性弦の調和列。基音を指定値に固定
-modal_mass	parameters/keyboard.h	struct Scale	law	model.md	legacy	張力と弦長で密度を消去し実効質量を計算
-scale	parameters/keyboard.h	Scale scaleAt(	design	model.md	legacy	弦数の境界、張力、長さの曲線
-strike	parameters/keyboard.h	float point =	estimate	wound.md	legacy	節と打点の関係。鍵域による補正を含む
-windows	parameters/regulation.h	^	empirical	voicing.md	legacy	指標を複数共有する音域の滑らかな窓
-spatial	parameters/regulation.h	float panPosition(	voicing	spatial.md	legacy	打鍵位置と枠の混合を圧力差に写す
-contact_path	parameters/regulation.h	float contactGain(	empirical	sympathetic.md	legacy	衝撃の伝達効率。弦長と駒の遷移の代理変数
-unison	parameters/regulation.h	float detuning(	estimate	aftersound.md	legacy	基準間隔と鍵ごとの小さなずれ
+tuning	parameters/keyboard.h	fundamental(int	design	acoustics/model.md	legacy	A4と1オクターブごとの伸張量。補間したセントから周波数に変換
+keyboard	parameters/keyboard.h	^	design	acoustics/model.md	legacy	1〜3本の鍵盤構成。MIDI番号は21始まり
+stiffness	parameters/keyboard.h	stiffness(int	estimate	acoustics/wound.md	Galembo-Askenfelt-1994-T1	低音は公表3点から対数放物線を推定。高音は楽器設計の補間
+dispersion	parameters/keyboard.h	partial(float	law	acoustics/model.md	legacy	剛性弦の調和列。基音を指定値に固定
+modal_mass	parameters/keyboard.h	struct Scale	law	acoustics/model.md	legacy	張力と弦長で密度を消去し実効質量を計算
+scale	parameters/keyboard.h	Scale scaleAt(	design	acoustics/model.md	legacy	弦数の境界、張力、長さの曲線
+strike	parameters/keyboard.h	float point =	estimate	acoustics/wound.md	legacy	節と打点の関係。鍵域による補正を含む
+windows	parameters/regulation.h	^	empirical	acoustics/voicing.md	legacy	指標を複数共有する音域の滑らかな窓
+spatial	parameters/regulation.h	float panPosition(	voicing	acoustics/spatial.md	legacy	打鍵位置と枠の混合を圧力差に写す
+contact_path	parameters/regulation.h	float contactGain(	empirical	acoustics/sympathetic.md	legacy	衝撃の伝達効率。弦長と駒の遷移の代理変数
+unison	parameters/regulation.h	float detuning(	estimate	acoustics/aftersound.md	legacy	基準間隔と鍵ごとの小さなずれ
 trim	parameters/regulation.h	float trimLevel(	voicing	rd07/trim.md	d292712,cb8b7ee,d28aabe,28792b5,R32	旧2倍率とdB曲線から算出した9節を音圧の対数で補間
 local_trim	parameters/regulation.h	if (k == 91	unknown	rd07/trim.md	d28aabe,597bb82,R32	91、92、104、105の個別補正。元の数値決定法は不明。共同除去で音量誤差が増加し維持
-trim_slope	parameters/regulation.h	voicing -= 1.15f	voicing	voicing.md	8c0ae3b,597bb82	中央の抑制と端鍵の増幅
-regulation	parameters/regulation.h	float normal =	empirical	aftersound.md	legacy	法線の減衰量、偏極比の初期値
-offset	parameters/regulation.h	float offsetCents(	empirical	wound.md	legacy	同音弦の相対差と2本の巻弦間の剛性差の補正
-partition	parameters/coupling.h	^	empirical	aftersound.md	R22	偏極射影の配分。接触時に仕事共役にするため同じ比率を共用
-doublet	parameters/coupling.h	struct LateralPair	estimate	voicing.md	legacy	主・副の横振動の分裂。基音の時間包絡に合わせた曲線
+trim_slope	parameters/regulation.h	voicing -= 1.15f	voicing	acoustics/voicing.md	8c0ae3b,597bb82	中央の抑制と端鍵の増幅
+regulation	parameters/regulation.h	float normal =	empirical	acoustics/aftersound.md	legacy	法線の減衰量、偏極比の初期値
+offset	parameters/regulation.h	float offsetCents(	empirical	acoustics/wound.md	legacy	同音弦の相対差と2本の巻弦間の剛性差の補正
+partition	parameters/coupling.h	^	empirical	acoustics/aftersound.md	R22	偏極射影の配分。接触時に仕事共役にするため同じ比率を共用
+doublet	parameters/coupling.h	struct LateralPair	estimate	acoustics/voicing.md	legacy	主・副の横振動の分裂。基音の時間包絡に合わせた曲線
 loss	parameters/coupling.h	struct LossRates	estimate	rd07/loss.md	R01	垂直、共通、横偏極の振幅減衰。周波数と鍵域に依存
 local_load	parameters/coupling.h	const float ratioHi =	empirical	rd07/band-decay.md	R13	高い周波数で駒への結合を抑え、放射の一部にも適用
 residual_loss	parameters/coupling.h	if (strings == 1)	empirical	rd07/loss.md	R01-R22	巻弦の補正と横偏極の緩和、基音と第2部分音の減衰
-mobility	parameters/projection.h	^	estimate	model.md	legacy	C1始点の1/6オクターブ残差をdBから線形へ戻す
+mobility	parameters/projection.h	^	estimate	acoustics/model.md	legacy	C1始点の1/6オクターブ残差をdBから線形へ戻す
 radiated	parameters/projection.h	struct Projection	empirical	rd07/treble-field.md	R22	弦張力による力と経験的な放射特性。単位は相対圧
 presence	parameters/projection.h	float presence =	voicing	rd07/treble-field.md	legacy	中域、巻弦、2〜4次の色付け
 board_drive	parameters/projection.h	float bridgeRatio =	empirical	plate.md	legacy	分布響板への投影比。直接音の二重の色付けを軽減
-side	parameters/projection.h	float side =	voicing	spatial.md	legacy	逆相の側方成分を作る
+side	parameters/projection.h	float side =	voicing	acoustics/spatial.md	legacy	逆相の側方成分を作る
 transient	parameters/projection.h	struct Transient	empirical	rd07/action.md	legacy	短い弦の立ち上がりの共通振動、2次の歪み
 touch	parameters/touch.h	^	estimate	rd07/velocitylaw.md	legacy	対数初速での補間。入力ベロシティと実速度を区別
 voicing	parameters/touch.h	struct Voicing	voicing	rd07/velocitylaw.md	legacy	演奏指令に依存する高次成分の増減。暗い設定は硬さにも連動
-shift	parameters/touch.h	float launchPressure(	empirical	expression.md	legacy	ウナコルダによる初速の低下。接触の硬さにも同じ進行を参照
+shift	parameters/touch.h	float launchPressure(	empirical	releases/expression.md	legacy	ウナコルダによる初速の低下。接触の硬さにも同じ進行を参照
 felt	parameters/felt.h	^	empirical	rd07/command-law.md	R20a	衝撃ごとに凍結する実効硬さ。浅打、強打、シフトの補正
-hammer	parameters/felt.h	HammerDesign hammerDesign(	design	model.md	legacy	質量、強さ、指数、ヒステリシス、剛体相手の接触時間の近似
+hammer	parameters/felt.h	HammerDesign hammerDesign(	design	acoustics/model.md	legacy	質量、強さ、指数、ヒステリシス、剛体相手の接触時間の近似
 controls	parameters/controls.h	^	design	architecture/api.md	A06	公開コントローラーの許容範囲、ABIの識別子
-curves	numerics/curves.h	^	numeric	model.md	legacy	鍵番号、曲線の補間、端値の固定
+curves	numerics/curves.h	^	numeric	acoustics/model.md	legacy	鍵番号、曲線の補間、端値の固定
 contact	numerics/contact.h	^	numeric	rd07/contactsolver.md	R16	単方向の陰的な接触。mmへの変換、反復上限、収束幅、力の上限と散逸の制約
 termination	physics/termination.h	^	estimate	dampers.md	legacy	ダンパーの有無、開放、落下時間、着座時の損失、押圧の補間
 footprint	physics/termination.h	float feltFootprint(	empirical	dampers.md	legacy	有限幅の足でのモード形状二乗の平均と損失補正
 grazing	physics/termination.h	void updateFoot(	empirical	rd07/pedal.md	legacy	振幅で変わる接触損失、滑り、平滑化、残値の打ち切り
-pedals	physics/pedal.h	^	design	expression.md	legacy	ペダルの指令から臨界制動系で動作。ラッチと機構音への入力
+pedals	physics/pedal.h	^	design	releases/expression.md	legacy	ペダルの指令から臨界制動系で動作。ラッチと機構音への入力
 active	physics/strings.cpp	^	numeric	architecture/components.md	A05	鍵ごとのモード、投影、持続と再打鍵の状態の個数
-modes	physics/strings.cpp	void init(int k, float rate)	design	model.md	legacy	接触点形状、打弦幅、標本周波数の0.38または16 kHzと96次の上限
+modes	physics/strings.cpp	void init(int k, float rate)	design	acoustics/model.md	legacy	接触点形状、打弦幅、標本周波数の0.38または16 kHzと96次の上限
 rear_load	physics/strings.cpp	const float band =	empirical	rd07/treble-field.md	R22	打撃の支持反力、接触帯域、足に対する相対変位と追加の減衰
 strike_state	physics/strings.cpp	float strike(float velocity	empirical	rd07/restrike.md	R10	シフト配分、衝撃時の速さによる損失と接触時間の上限
 reach	physics/strings.cpp	float reach() const	numeric	rd07/hammer.md	R10	離脱後に後続の接触が起こり得る範囲を上から抑える
 solve	physics/strings.cpp	float hammer()	law	rd07/contactsolver.md	R16	モードの自由運動から力を求めてハンマーの運動量を更新
 evolve	physics/strings.cpp	enum class Loss	numeric	rd07/restrike.md	R10-R30	同音弦、偏極、接触時の再配分、追加成分の更新
-paths	physics/strings.cpp	void mixOne(	empirical	sympathetic.md	R30	共通・差・自鍵の比。AVX2の8標本混合を含む
+paths	physics/strings.cpp	void mixOne(	empirical	acoustics/sympathetic.md	R30	共通・差・自鍵の比。AVX2の8標本混合を含む
 retire	physics/strings.cpp	enum class Rail	numeric	rd07/widebank.md	R30	ダンパーの時間発展、静音の打ち切りとモード消去
-bank	physics/strings.cpp	struct Bank final	design	spatial.md	legacy	鍵順での加算、低域オールパス、ブロック内での命令系の経路選択
+bank	physics/strings.cpp	struct Bank final	design	acoustics/spatial.md	legacy	鍵順での加算、低域オールパス、ブロック内での命令系の経路選択
 lanes	physics/modes.h	^	numeric	architecture/components.md	R10	隣接部分音の並列配置と再打撃のエネルギー
-axial	physics/axial.h	^	estimate	strain.md	legacy	弦の伸びを1〜3個の縦モードに写す。周波数比、入力の帯域と放射の補正
+axial	physics/axial.h	^	estimate	acoustics/strain.md	legacy	弦の伸びを1〜3個の縦モードに写す。周波数比、入力の帯域と放射の補正
 bridge_field	physics/bridge.h	^	numeric	architecture/components.md	legacy	1回の内部処理は64標本まで、各弦の自鍵経路を分離
 strings	physics/strings.h	^	numeric	architecture/components.md	A05	ダンパーとアクティブな弦の境界
-passive	physics/passive.h	^	empirical	sympathetic.md	R24	微小振動でのダンパー近似、受動モードの配列
+passive	physics/passive.h	^	empirical	acoustics/sympathetic.md	R24	微小振動でのダンパー近似、受動モードの配列
 passive_vector	physics/passive.cpp	^	numeric	rd07/receiver-perf.md	R24	受動弦2本の並列更新と圧力加算。係数はスカラー経路と共通
-receivers	physics/receivers.h	^	empirical	sympathetic.md	R24	2組8モード、損失と駆動、長駒・低音駒・未解像の自鍵応答への配分
-frame	physics/returns.h	^	empirical	return-modes.md	legacy	筐体の周波数別損失と放射の強さ、左右差
-return	physics/returns.h	struct DamperReturn	estimate	return-modes.md	legacy	落下終端の機構励振、遅い立ち上がりと振幅の補正
-bed	physics/returns.h	struct Keybed	estimate	keybed.md	legacy	離鍵に伴う着地時刻、強さ、共通の低次振動
+receivers	physics/receivers.h	^	empirical	acoustics/sympathetic.md	R24	2組8モード、損失と駆動、長駒・低音駒・未解像の自鍵応答への配分
+frame	physics/returns.h	^	empirical	acoustics/return-modes.md	legacy	筐体の周波数別損失と放射の強さ、左右差
+return	physics/returns.h	struct DamperReturn	estimate	acoustics/return-modes.md	legacy	落下終端の機構励振、遅い立ち上がりと振幅の補正
+bed	physics/returns.h	struct Keybed	estimate	acoustics/keybed.md	legacy	離鍵に伴う着地時刻、強さ、共通の低次振動
 action	physics/action.h	^	estimate	rd07/action.md	R17	筐体の打撃モード、鍵域・速度による励起の補正、打弦時の雑音
 action_render	physics/action.h	struct Sample	empirical	rd07/action.md	legacy	機構の帯域と混合比、反射や近接音への経路、乱数列
 room	acoustics/room.h	^	design	rd07/room.md	R09	室内残響の遅延と減衰、反射強度、安定化
 pickup	acoustics/pickup.h	^	voicing	rd07/projection.md	R11	受音位置による伝達の補正
 plate	acoustics/plate.cpp	^	numeric	plate.md	legacy	分布響板の4列、24bit符号付き係数から浮動小数点への変換
 plate_iface	acoustics/plate.h	^	numeric	plate.md	legacy	設計時に生成した響板係数の利用境界
-radiation	acoustics/radiation.cpp	^	numeric	radiation.md	R12	分割畳み込み、FFT、正規化、リサンプリング
-radiation_iface	acoustics/radiation.h	^	numeric	radiation.md	legacy	畳み込みのインターフェース
+radiation	acoustics/radiation.cpp	^	numeric	acoustics/radiation.md	R12	分割畳み込み、FFT、正規化、リサンプリング
+radiation_iface	acoustics/radiation.h	^	numeric	acoustics/radiation.md	legacy	畳み込みのインターフェース
 field	acoustics/field.h	^	design	rd07/projection.md	R11	36個の筐体モード、反射の遅延時間、板との重み、ステレオ像
 mix	acoustics/field.h	StereoPressure project(	voicing	rd07/projection.md	R11	圧力経路の合成、音量と帯域、直流除去、平滑化
-output	acoustics/field.h	void write(float *out	numeric	model.md	legacy	ヘッドルーム、制限、ゲインの追従
-oscillator	dsp/modal.h	^	numeric	model.md	legacy	減衰回転とレーンの加算
-filters	dsp/filters.h	^	numeric	model.md	legacy	フィルタの設計式
+output	acoustics/field.h	void write(float *out	numeric	acoustics/model.md	legacy	ヘッドルーム、制限、ゲインの追従
+oscillator	dsp/modal.h	^	numeric	acoustics/model.md	legacy	減衰回転とレーンの加算
+filters	dsp/filters.h	^	numeric	acoustics/model.md	legacy	フィルタの設計式
 vector	dsp/voice_lanes.h	^	numeric	rd07/contactsolver.md	R16	命令幅と8個の部分和による丸め順序の統一
 driver	piano.cpp	^	design	architecture/api.md	A05	範囲、CC、ダイナミクス、ブロックの進行
 api	api/atelier.cpp	^	interface	architecture/api.md	A06	検証とイベント、エラー値

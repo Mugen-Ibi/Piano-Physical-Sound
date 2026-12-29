@@ -1,6 +1,6 @@
 # R13　低音弦の上側の部分音が急に消える現象
 
-[比較表とパッチ](../../measurements/rd07/band-decay.json)・[解析ツール](../../tools/band_decay.py)・[自動試験](../../tests/band_decay_analysis.py)・[録音の割付](plan.md)
+[比較表とパッチ](../../measurements/rd07/band-decay.json)・[解析ツール](../../tools/band_decay.py)・[自動試験](../../research/tests/band_decay_analysis.py)・[録音の割付](plan.md)
 
 ## 問題
 
@@ -54,7 +54,7 @@ $d.trials.q08.env.psobject.Properties | ForEach-Object { Set-Item "Env:$($_.Name
 python tools/field_study.py out/rd07/r1268.exe check out/band-old
 python tools/field_study.py build-r13-base/obj/Release/atelier.exe check out/band-q08
 python tools/band_decay.py out/band-old out/band-q08 out/band-check.json
-python tests/band_decay_analysis.py
+python research/tests/band_decay_analysis.py
 ~~~
 
 対になった MAPS の出力は同ツールに --maps を付ける。NO の全件と、最初の基準測定の注意フラグで固定した群を別々に出力する。実験版間で ID・元録音・MIDI・開始時刻とファイルのハッシュを照合する。

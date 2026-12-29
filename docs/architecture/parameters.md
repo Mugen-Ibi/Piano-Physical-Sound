@@ -8,7 +8,7 @@
 
 | 位置 | 入力と作用 | 推定や設計に関する留保 |
 |---|---|---|
-| [鍵盤設計](../../engine/parameters/keyboard.h) | 伸張調律した第1部分音 f、張力 T、有効弦長 L と剛性係数 B。単純支持、腹の振幅1で弦1本の一般化質量は T(1+B)/(8Lf²) | MIDI 21〜108の T と L は設計値。B は[低音の文献値3点からの推定](../wound.md)と他音域の曲線。T と質量を独立には調整しない |
+| [鍵盤設計](../../engine/parameters/keyboard.h) | 伸張調律した第1部分音 f、張力 T、有効弦長 L と剛性係数 B。単純支持、腹の振幅1で弦1本の一般化質量は T(1+B)/(8Lf²) | MIDI 21〜108の T と L は設計値。B は[低音の文献値3点からの推定](../acoustics/wound.md)と他音域の曲線。T と質量を独立には調整しない |
 | [打鍵](../../engine/parameters/touch.h)・[フェルト](../../engine/parameters/felt.h) | 鍵、速度、ソフトペダルで発射速度を決定し、明るさと圧縮・履歴で非線形の反力を計算 | MIDI 速度と衝突速度の関係は仮説。剛性の比較には1 mm 圧縮時の係数を使う。接触中の実際の力とは異なる |
 | [調整](../../engine/parameters/regulation.h) | うなり、偏極、駒の損失と伝達経路の音圧補正。打弦直後の横・縦振動に由来する放射を調整 | 音圧の補正と損失率の変化を区別。[R32](../rd07/trim.md) で音圧の3曲線を1曲線に統合。個別の4鍵を共同で外すと音量誤差が増加し、維持。1鍵ずつの値が最適かは未確認 |
 | [連成](../../engine/parameters/coupling.h)・[放射](../../engine/parameters/projection.h) | 部分音、鍵域、駒と接触に応じエネルギーの配分と出力の係数を決定 | 弦の位置と実測した響板モビリティを一対一で結びつけたものではない。左右・縦・横の経路を同時評価する |
@@ -37,7 +37,7 @@ A08 時点にソース39ファイルを調査した。分類は物理式3、楽�
 cmake -S research -B artifacts/probe -A x64
 cmake --build artifacts/probe --config Release --target coefficients
 python -m research.parameters.inventory artifacts/inspection --executable artifacts/probe/Release/coefficients.exe
-python -m unittest discover -s tests -p parameter_analysis.py
+python -m unittest discover -s research/tests -p parameter_analysis.py
 ~~~
 
 [出力器](../../research/parameters/coefficients.cpp)と[検査器](../../research/parameters/inventory.py)はアプリのリンク対象外。別の楽器案は `python -m research.parameters.probe <variant> <new-folder> --grids scale modes touch` で検査する。展開済みの実験用ソース、パッチ、ライブラリのハッシュを前後で照合し、プローブのビルド条件と各表のハッシュを別に記録する。

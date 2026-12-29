@@ -93,7 +93,7 @@ foreach ($name in $names) {
   if ($LASTEXITCODE) { throw "field $name" }
 }
 & $py -B -X utf8 -m "$m.report" $d $id "$d/study.json"
-& $py -B -X utf8 -m unittest discover -s tests -p precision_audio_analysis.py
+& $py -B -X utf8 -m unittest discover -s research/tests -p precision_audio_analysis.py
 ~~~
 
 原記録では `$d` は `artifacts/rd07/r38h`、`$id` は `r38h1`。測定時は `audio --jobs 2 --share` で、回帰試験の残りが1件の間、または全案の試験完了後だけ次の打鍵を投入した。計時試験、聴感評価、独立録音による検証は行っていない。

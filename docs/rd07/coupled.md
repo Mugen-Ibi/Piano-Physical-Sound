@@ -54,7 +54,7 @@ foreach ($name in 'dynamic','replica') {
     & $py -B -m research.experiments.coupled.analyze "$d/$name" "$d/$name/result.json"
     if ($LASTEXITCODE) { throw 'analysis' }
 }
-& $py -B -m unittest discover -s tests -p coupled_analysis.py
+& $py -B -m unittest discover -s research/tests -p coupled_analysis.py
 ~~~
 
 Linux側は同じリポジトリから `CMAKE_GENERATOR=Ninja python3 -B -m research.experiments.coupled.trial artifacts/rd07/r38-check/gnu --jobs 2`。分析は上と同じ環境で gnu に対して行い、次を実行する。

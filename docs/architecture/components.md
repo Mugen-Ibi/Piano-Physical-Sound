@@ -92,6 +92,7 @@ A0 の examples は [移行記録](migration.md) の手順で展開して改行�
 
 ~~~powershell
 $d = 'artifacts/equivalence'
+cmake -S . -B artifacts/build -A x64 -DATELIER_BUILD_BENCHMARKS=ON -DATELIER_BUILD_APPS=ON
 cmake --build artifacts/build --config Release --target atelier perf atelier_engine
 python benchmarks/snapshot.py artifacts/build/Release "$d/signals" --scores artifacts/recovery/A0/source/examples --compare measurements/architecture/before-signal.json
 python benchmarks/engine_grid.py artifacts/build/Release/atelier_engine.dll "$d/grid.json" --compare measurements/architecture/grid-a06.json

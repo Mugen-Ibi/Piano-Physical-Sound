@@ -50,7 +50,7 @@
 ```powershell
 $env:OPENBLAS_NUM_THREADS='1'
 $env:OMP_NUM_THREADS='1'
-artifacts/research-env/Scripts/python.exe -B -m unittest discover -s tests -p frame_report_analysis.py
+artifacts/research-env/Scripts/python.exe -B -m unittest discover -s research/tests -p frame_report_analysis.py
 artifacts/research-env/Scripts/python.exe -B -m research.experiments.frame_report --verify measurements/rd07/r33bc.json
 ```
 
@@ -77,7 +77,7 @@ $env:OPENBLAS_NUM_THREADS = '1'
 $env:OMP_NUM_THREADS = '1'
 Push-Location $old
 try {
-    & $py -B -X utf8 -m unittest discover -s tests -p frame_report_analysis.py
+    & $py -B -X utf8 -m unittest discover -s research/tests -p frame_report_analysis.py
     if ($LASTEXITCODE) { throw 'Tests' }
     & $py -B -X utf8 -m research.experiments.frame_report --verify measurements/rd07/r33bc.json
     if ($LASTEXITCODE) { throw 'Mismatch' }

@@ -81,7 +81,7 @@ Iowa の19例に対する誤差。打弦位置だけ、弱打補正だけ、両�
 ~~~powershell
 $env:OPENBLAS_NUM_THREADS = '1'
 $env:OMP_NUM_THREADS = '1'
-python tests/bass_study_analysis.py
+python research/tests/bass_study_analysis.py
 python tools/bass_study.py --build base build-rd-bass/base.exe --build strike build-rd-bass/strike.exe --build shallow build-rd-bass/shallow.exe --build combined build-rd-bass/combined.exe --build strong build-rd-bass/strong.exe --out build-rd-bass/repeat.json
 ctest --test-dir build-rd-bass/b -C Release -E repertoire --output-on-failure
 ~~~

@@ -2,7 +2,7 @@
 
 **試作 taper を R16 の解法修正との組合せ試験の候補とする。** 強弱の変化に伴う4 kHz以上の比率の誤差は Iowa・MAPS・C5 のいずれも縮小した。PCD の旧開発5区間では同帯域の平均絶対誤差が3.234→2.493 dBとなったが、ほぼ区間73の改善による。C5 の弱打、PCD の側方成分、MAPS の時間全体の誤差と隣接する速度での高域のばらつきには悪化が残る。単独で既定値への採用は勧めない。
 
-[第1期の統合点](phase-1.md) 1a18877 の独立コピーで評価した。[測定値と各試作の差分](../../measurements/rd07/feltband.json)・[解析器](../../tools/feltband.py)・[解析器のテスト](../../tests/feltband_analysis.py)。以下は既知のデータでのモデル比較。未使用楽器の評価や聴取による検証には使えない。放射、室内応答、弦の損失を同時には変えていない。
+[第1期の統合点](phase-1.md) 1a18877 の独立コピーで評価した。[測定値と各試作の差分](../../measurements/rd07/feltband.json)・[解析器](../../tools/feltband.py)・[解析器のテスト](../../research/tests/feltband_analysis.py)。以下は既知のデータでのモデル比較。未使用楽器の評価や聴取による検証には使えない。放射、室内応答、弦の損失を同時には変えていない。
 
 ## 音量と音色の切り分け
 
@@ -256,7 +256,7 @@ Windows の Visual Studio 18 2026、x64 Release、Python 3.13、NumPy、SciPy、
 $env:OPENBLAS_NUM_THREADS = '1'
 $env:OMP_NUM_THREADS = '1'
 $env:MKL_NUM_THREADS = '1'
-python -B tests/feltband_analysis.py
+python -B research/tests/feltband_analysis.py
 foreach ($version in 'base','candidate') {
     foreach ($split in 'dev','check') {
         python -B tools/feltband.py "build-r14/$version.exe" $split "build-r14/cli-$version-$split"

@@ -2,7 +2,7 @@
 
 **統合試験に進める候補は smooth。** 1a18877 に対し、音の立ち上がりで左右差が不足する傾向が、主に高音で小さくなった。低音、持続中の定位、うなりにはほとんど効かない。既知の開発材料を繰り返し使った探索であり、聴覚的な識別の難しさや楽器間の再現性は判定していない。
 
-[計画](plan.md)・[測定値](../../measurements/rd07/projection.json)・[解析](../../tools/projection.py)・[合成信号による試験](../../tests/projection_analysis.py)
+[計画](plan.md)・[測定値](../../measurements/rd07/projection.json)・[解析](../../tools/projection.py)・[合成信号による試験](../../research/tests/projection_analysis.py)
 
 ## どこを変えたか
 
@@ -59,7 +59,7 @@ Plath D1 強打59鍵（MIDI番号の3剰余が1以外、速度102）と Iowa Mod
 
 - 0–20 ms の ERB 距離は Plath 3.545→3.520 dB、Iowa 5.715→5.672 dB。20–200 ms 基準のアタック相対レベルの MAE は +0.001、+0.013 dB。20–200 ms の ERB 距離は +0.0007、−0.0012 dB、5窓の平均は −0.0048、−0.0088 dB。
 - 20–1050 ms の4窓で測る従来の全帯域幅 MAE は +0.0001、+0.0006 dB。100–1000 ms の左右レベル差の変動と、うなりの誤差の変化は各0.001 dB未満。モノ化で長く残る高音の欠落や持続中の位相には別の対策が必要。
-- [PCD R4](../ensemble.md) の旧開発5区間（5, 18, 27, 32, 73）のみを既存の注釈から同じ条件で演奏。全区間で幅の誤差と100 ms窓のスペクトル距離がわずかに下がった。平均はそれぞれ0.93091→0.92129、7.22242→7.21935 dB。包絡距離は5.05221→5.05250 dB。別に [spatial](../../tools/spatial.py) の25–8000 Hzの7帯域で調べると、幅の MAE は1.28390→1.27204 dB、モノ成分は0.57493→0.56881 dB、左右相関は0.15243→0.15001、虚部は0.35507→0.35528。
+- [PCD R4](../acoustics/ensemble.md) の旧開発5区間（5, 18, 27, 32, 73）のみを既存の注釈から同じ条件で演奏。全区間で幅の誤差と100 ms窓のスペクトル距離がわずかに下がった。平均はそれぞれ0.93091→0.92129、7.22242→7.21935 dB。包絡距離は5.05221→5.05250 dB。別に [spatial](../../tools/spatial.py) の25–8000 Hzの7帯域で調べると、幅の MAE は1.28390→1.27204 dB、モノ成分は0.57493→0.56881 dB、左右相関は0.15243→0.15001、虚部は0.35507→0.35528。
 
 ## 動作と負荷
 
@@ -80,7 +80,7 @@ python tools/field_study.py "$dir/smooth/atelier.exe" dev "$dir/retest-new" --wo
 python tools/projection.py "$dir/retest-base" "$dir/retest-new" --out "$dir/retest-side.json"
 python tools/field_compare.py "$dir/retest-base" "$dir/retest-new" --out "$dir/retest-pairs.json"
 python tools/ensemble.py "$dir/baseline/atelier.exe" "$dir/smooth/atelier.exe" --split dev --out "$dir/retest-pcd.json" --keep "$dir/retest-pcd"
-python tests/projection_analysis.py
+python research/tests/projection_analysis.py
 ~~~
 
 測定ファイルの screen は各試作のアタックにおける幅・モノ・実部・虚部絶対値・複素相関の大きさ・左右差絶対値の MAE と既存の指標。width_20_125 は別集計の低域、width_mae は既存の4窓の指標。attack は smooth の詳細、paired は従来の評価。cli_cpu の中央値とペア比の配列は CPU 秒、経過秒、QueryProcessCycleTime のカウントの順。個々の試作を最終評価に数えない。

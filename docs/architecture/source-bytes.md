@@ -9,7 +9,7 @@
 ~~~powershell
 $p = 'artifacts/research-env/Scripts/python.exe'
 $m = 'measurements/rd07/byte-map-6de8663.json'
-& $p -B -m unittest discover -s tests -p source_bytes_analysis.py
+& $p -B -m unittest discover -s research/tests -p source_bytes_analysis.py
 if ($LASTEXITCODE) { throw 'tests' }
 & $p -B -m research.framework.source_bytes verify $m
 if ($LASTEXITCODE) { throw 'verify' }

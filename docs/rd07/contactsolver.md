@@ -151,7 +151,7 @@ cap は e181edf の CTest から model、radiation、coupling、hammer、sustain
 Windows の MSVC x64 と CMake、Python 3.10 以降を用い、リポジトリ直下から以下を実行できる。作業先は新規ディレクトリを使う。AVX2 がなければ --avx と --paired を省く。--check は6個の個別再現例に対して1 mN超で失敗する。基準版の不具合を観測する場合は --check を外す。全格子の残差は CSV の res 列、仕事は work 列、終了時 E/E₀ は ratio 列。各標本の最大増加率 increase と初期値からの最大超過率 drift は work、restrikes、close、limit でのみ記録する。
 
 ~~~powershell
-python -B tests/contactsolver_analysis.py
+python -B research/tests/contactsolver_analysis.py
 python -B tools/contactsolver.py --out build-r16-current --avx --paired --check
 python -B tools/contactsolver.py --out build-r16-current --check
 ~~~

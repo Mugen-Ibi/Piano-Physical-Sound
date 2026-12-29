@@ -2,7 +2,7 @@
 
 **反復3台で、中音の第2部分音以上の過剰な二線分裂と上ずりがともに小さくなった。** 統合評価の候補は tap3_6_2900。Iowa では一部の変動が弱すぎ、C5 の後期の部分音が弱すぎる。音色の変動が実機と同等という結論は出せない。
 
-[計画](plan.md)・[数値表](../../measurements/rd07/multiplet.json)・[局所分析](../../tools/multiplet.py)・[合成対照](../../tests/multiplet_analysis.py)
+[計画](plan.md)・[数値表](../../measurements/rd07/multiplet.json)・[局所分析](../../tools/multiplet.py)・[合成対照](../../research/tests/multiplet_analysis.py)
 
 ## 何を比較したか
 
@@ -175,7 +175,7 @@ exploratory.dev は基準・無変更対照を含む84条件、各条件は変�
 $env:OPENBLAS_NUM_THREADS = '1'
 $env:MKL_NUM_THREADS = '1'
 $env:OMP_NUM_THREADS = '1'
-python tests/multiplet_analysis.py
+python research/tests/multiplet_analysis.py
 foreach ($split in @('dev','check')) {
     python tools/field_study.py base.exe $split "build-rd-multiplet/base-$split" --workers 2
     python tools/field_study.py candidate.exe $split "build-rd-multiplet/candidate-$split" --workers 2

@@ -7,7 +7,7 @@
 ~~~powershell
 $exe = 'build-rd07/Release/atelier.exe'
 $dir = 'out/rd07/dry-test'
-python tests/capture_analysis.py
+python research/tests/capture_analysis.py
 python tools/capture_plan.py plan $dir $exe --instruments A B C D
 python tools/capture_plan.py render $dir $exe --workers 2
 python tools/capture_plan.py audit $dir $exe --workers 2

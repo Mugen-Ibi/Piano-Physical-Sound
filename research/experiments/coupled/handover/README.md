@@ -6,7 +6,7 @@
 $old = "artifacts/rd07/r38e/full1"
 $new = "artifacts/rd07/r38g/full1"
 $pkg = "research.experiments.coupled.handover"
-python -B -m unittest discover -s tests -p handover_analysis.py
+python -B -m unittest discover -s research/tests -p handover_analysis.py
 foreach ($kind in "static","restrike") {
     python -B -m "$pkg.isolate" $old $new $kind --jobs 2
     if ($LASTEXITCODE) { throw "observation" }

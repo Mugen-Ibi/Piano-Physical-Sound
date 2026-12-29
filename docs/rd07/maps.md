@@ -26,7 +26,7 @@ python tools/maps_notes.py key random
 ~~~powershell
 python tools/maps_study.py build-rd06/Release/atelier.exe dev out/rd07/mapsdev06
 python tools/maps_study.py out/rd07/r1268.exe dev out/rd07/mapsdevr1268
-python tests/maps_analysis.py
+python research/tests/maps_analysis.py
 ~~~
 
 [解析器](../../tools/maps_study.py)は演奏ごとの MIDI 原本をそのまま CLI に渡す。ピッチ、時刻、打鍵強度、CC64 を別に読み、終了時刻を最後の離鍵とペダル解放の遅い方に置く。既に上がったペダルへの重複のゼロは無視する。同梱テキストには実際のキーオフよりも音の伸びが記録される場合があり、機構への入力には使わない。全波形を20 Hzで高域通過。第1打の MIDI 時刻の −100～+240 ms で、2 ms ごとのパワーが最大の0.004倍かつ初期背景（110～320 ms）の10倍を初めて超えるときに全体の時間だけを合わせる。各打撃の再整列や伸縮はしない。発音点不明、55 ms超のずれ、初期レベルが背景の18 dB上に達しないもの、有効フレームなしを記録し、全例とフラグのない例を併記する。一次集計は全例のまま。暗騒音が消えるわけではない。

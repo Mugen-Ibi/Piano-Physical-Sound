@@ -1,0 +1,15 @@
+# 製品の回帰テスト
+
+リポジトリ直下から実行します。Windows x64 で Python 3.10 以上が検出されると、標準ライブラリを使う CLI と全曲のテストも有効になります。
+
+~~~powershell
+cmake --preset verify
+cmake --build --preset verify -j 6
+ctest --preset verify -j 4
+~~~
+
+- [CMakeLists.txt](CMakeLists.txt) が CTest の一覧です。音源、C API、楽譜、セッション、画面レイアウト、再生キューを検査します。[sdk/](sdk) は別プロジェクトからの組み込み例です。
+- [integration.py](integration.py) は CLI の入出力、[repertoire.py](repertoire.py) は譜面と MIDI、ステレオ WAV を検査します。《月光》の譜面照合には [moonlight_audit.py](../tools/moonlight_audit.py) を使います。
+- 分析テストは [research/tests/](../research/tests) にあります。[研究用の手順](../research/README.md#分析テストを実行する)で DLL と CLI を指定します。
+
+過去の計測で参照する [first_block.cpp](first_block.cpp) と [first_block_edges.cpp](first_block_edges.cpp) は再現用のパスを維持しています。[初回ブロックの計測](../docs/rd07/first-block.md)で使うファイルで、通常の CTest には含まれません。

@@ -4,7 +4,7 @@
 
 **採用は保留。** 複弦の高次のうなりを変えると、反復の通常打鍵で2–8 kHzの減衰量の平均絶対誤差が Plath で約0.50、Iowa で0.76、MAPS で0.64 dB減った。Iowa の後続レベルは逆に約0.55 dB悪化した。96次を超えるモードを加えると、最低域で再生計算も重くなる。
 
-[計画](plan.md)・[基準 F1](phase-3.md)・[測定表と差分](../../measurements/rd07/bass-detail.json)・[分析器](../../tools/bass_detail.py)・[合成信号による検査](../../tests/bass_detail_analysis.py)
+[計画](plan.md)・[基準 F1](phase-3.md)・[測定表と差分](../../measurements/rd07/bass-detail.json)・[分析器](../../tools/bass_detail.py)・[合成信号による検査](../../research/tests/bass_detail_analysis.py)
 
 ## 最低域で測った差
 
@@ -51,7 +51,7 @@ F1 の弦の計算を個別に変更した。独立した診断用プログラ�
 | B を2倍 | −1.2 | −1.1 | −4.3 | −0.4 |
 | 接触剛性を1.6倍 | +3.5 | +4.6 | +7.1 | +4.3 |
 
-[Bank と Sujbert](https://home.mit.bme.hu/~bank/publist/jasa05.pdf) の縦振動の自由応答と強制応答を踏まえた。[従来の3モード](../wound.md)に加え、次数差 j=4〜7 の横振動による積和で第 j 縦モードを駆動する。強い放射案は追加分の力を3倍し、同じ追加分を帯域通過前からさらに0.5倍取り出す。初期衝撃は従来の3モードに限定。強い案で開発の背景+10 dB超の2–8 kHzを評価すると、MAPS NO の初期レベル誤差が約1.25 dB減る一方、Plath で1.51、Iowa で2.34 dB増えた。打弦力の増強も機種間で利害が逆だった。いずれも棄却した。
+[Bank と Sujbert](https://home.mit.bme.hu/~bank/publist/jasa05.pdf) の縦振動の自由応答と強制応答を踏まえた。[従来の3モード](../acoustics/wound.md)に加え、次数差 j=4〜7 の横振動による積和で第 j 縦モードを駆動する。強い放射案は追加分の力を3倍し、同じ追加分を帯域通過前からさらに0.5倍取り出す。初期衝撃は従来の3モードに限定。強い案で開発の背景+10 dB超の2–8 kHzを評価すると、MAPS NO の初期レベル誤差が約1.25 dB減る一方、Plath で1.51、Iowa で2.34 dB増えた。打弦力の増強も機種間で利害が逆だった。いずれも棄却した。
 
 端のせん断力の案は、弦の横変位 $y$ に対し、運動方程式の空間微分項 $T y''-EI y''''$ を積分した端の力 $T y'-EI y'''$ を用いる。正弦モードで張力分に対して $1+Bn^2$ 倍。第1次を一定に正規化した。高次ほど強まり、Plath と Iowa の初期の誤差を増やした。なお F1 の96次上限は MIDI 24 で約4.35 kHz。2–3 kHz の主な欠落を説明しないが、それより上では横モードの存在に直接関わる。MIDI 21–32、速度45以上の診断音で上限を192次にすると、6–8 kHz は平均約13 dB増えた。高域には横振動以外の響きも残る。
 
@@ -248,7 +248,7 @@ foreach ($split in @('dev','check')) {
 foreach ($split in @('dev','holdout')) {
     python tools/ensemble.py A/obj/Release/atelier.exe B/obj/Release/atelier.exe --split $split --out "B/pcd-$split.json"
 }
-python tests/bass_detail_analysis.py
+python research/tests/bass_detail_analysis.py
 python B/tools/contactsolver.py --out B/check-contact --paired --check
 ctest --test-dir B/obj -C Release -E repertoire --output-on-failure
 foreach ($d in @('A','B')) {

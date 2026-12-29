@@ -1,6 +1,6 @@
 # R27　同じ鍵を続けて押すときの機構と打音
 
-[計測表と試作差分](../../measurements/rd07/articulation.json)・[再測定](../../tools/articulation.py)・[解析器の試験](../../tests/articulation_analysis.py)。2026-12-26 UTC。基準は 9ee0f6414f23be0aa27403e5f6066dc7396459e6、Windows x64 Release、48 kHz。
+[計測表と試作差分](../../measurements/rd07/articulation.json)・[再測定](../../tools/articulation.py)・[解析器の試験](../../research/tests/articulation_analysis.py)。2026-12-26 UTC。基準は 9ee0f6414f23be0aa27403e5f6066dc7396459e6、Windows x64 Release、48 kHz。
 
 ## 連打のどの部分を説明するか
 
@@ -131,7 +131,7 @@ foreach($n in @('candidate','contact')){
   cmake --build "$w/$n/obj" --config Release --target atelier -j 2
   Copy-Item "$w/$n/obj/Release/atelier.exe" "$w/$n.exe"
 }
-python tests/articulation_analysis.py
+python research/tests/articulation_analysis.py
 $base='out/rd07/mapsdevtreble22'
 python tools/articulation.py contact $base dev "$w/contactsDev" "$w/contact.exe"
 python tools/articulation.py render $base dev "$w/synthDev" "$w/candidate.exe"

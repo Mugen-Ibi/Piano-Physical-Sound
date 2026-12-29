@@ -67,7 +67,7 @@ P・R は増加を抑えたが、通常の再打では大きな減少に偏っ�
 ~~~powershell
 $p='artifacts/research-env/Scripts/python.exe'
 $d='artifacts/rd07'
-& $p -B -X utf8 -m unittest discover -s tests -p coupled_evidence_analysis.py
+& $p -B -X utf8 -m unittest discover -s research/tests -p coupled_evidence_analysis.py
 & $p -B -X utf8 -m research.experiments.coupled.evidence "$d/r38e/full1" "$d/r38g/full1" "$d/r38/full1" "$d/r38/dynamic" "$d/r38e/full1/recheck-1.json"
 ~~~
 

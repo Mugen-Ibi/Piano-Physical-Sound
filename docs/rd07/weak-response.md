@@ -43,7 +43,7 @@ $r = 'artifacts/rd07'
 $d = "$r/weak44/new-run"
 $tag = 'r44b-new'
 $m = 'research.experiments.velocity.weak'
-& $py -B -X utf8 -m unittest discover -s tests -p weak_response_analysis.py
+& $py -B -X utf8 -m unittest discover -s research/tests -p weak_response_analysis.py
 & $py -B -X utf8 -m "$m.models" "$d/engines" --jobs 2 --parallel 2
 & $py -B -X utf8 -m "$m.native" $d --jobs 3
 & $py -B -X utf8 -m "$m.abi" $d --workers 3

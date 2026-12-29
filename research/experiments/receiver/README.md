@@ -10,7 +10,7 @@ Windows x64、SSE2・AVX2、MSVC、CMake、研究用 Python と NumPy。全工�
 $py = 'artifacts/research-env/Scripts/python.exe'
 $env:OPENBLAS_NUM_THREADS = $env:MKL_NUM_THREADS = $env:OMP_NUM_THREADS = '1'
 $here = 'artifacts/architecture/prefix'
-& $py -B -m unittest discover -s tests -p prefix_analysis.py
+& $py -B -m unittest discover -s research/tests -p prefix_analysis.py
 & $py -B -m research.experiments.prefix_suite "$here/check1"
 & $py -B -m research.experiments.prefix_suite "$here/check1" --audit
 ~~~
@@ -25,7 +25,7 @@ $here = 'artifacts/architecture/prefix'
 ~~~powershell
 $m = 'research.experiments.receiver'
 $run = "$here/q1"
-& $py -B -m unittest discover -s tests -p receiver_analysis.py
+& $py -B -m unittest discover -s research/tests -p receiver_analysis.py
 & $py -B -m "$m.models" "$run/engines" --jobs 2 --parallel 2
 & $py -B -m "$m.isolate" $run --jobs 1 --parallel 2
 & $py -B -m "$m.isolate" $run --out "$run/replay.json"

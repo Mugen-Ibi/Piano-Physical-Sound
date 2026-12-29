@@ -44,5 +44,5 @@
 
 ~~~powershell
 python tools/cohort_report.py out/rd07/b1-before out/rd07/b1-freeze build-rd-ref/bivib out/rd07/b1-verified.json --compare out/rd07/b1-change.json
-python tests/cohort_report_analysis.py
+python research/tests/cohort_report_analysis.py
 ~~~

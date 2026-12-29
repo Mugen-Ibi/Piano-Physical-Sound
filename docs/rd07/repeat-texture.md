@@ -1,6 +1,6 @@
 # R22a　同じ強さの連打はどの程度同じか
 
-[予備試聴](listen-maps.md)で連打3例は版・前後順によらず実録音を選べた。初打と後続の波形が同じすぎるという仮説をまず確かめた。[集計](../../measurements/rd07/repeat-texture.json)、[解析](../../tools/repeat_texture.py)、[合成信号の対照](../../tests/repeat_texture_analysis.py)。探索用の比較で、識別性についての統計検定には含めない。
+[予備試聴](listen-maps.md)で連打3例は版・前後順によらず実録音を選べた。初打と後続の波形が同じすぎるという仮説をまず確かめた。[集計](../../measurements/rd07/repeat-texture.json)、[解析](../../tools/repeat_texture.py)、[合成信号の対照](../../research/tests/repeat_texture_analysis.py)。探索用の比較で、識別性についての統計検定には含めない。
 
 ## 測定
 
@@ -34,7 +34,7 @@ foreach ($s in 'dev','check') {
     python tools/repeat_texture.py "out/rd07/maps$s$v" "out/rd07/texture-full-$s$v.json"
   }
 }
-python tests/repeat_texture_analysis.py
+python research/tests/repeat_texture_analysis.py
 ~~~
 
 出力に --summary を加えると各群の集計だけを保存できる。測定表は各版の集計に個別結果ファイルの SHA-256 を添えてまとめたもの。

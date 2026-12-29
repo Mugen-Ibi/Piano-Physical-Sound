@@ -1,0 +1,38 @@
+# Atelier の文書
+
+[プロジェクト概要](../README.md)　·　[ソースからビルド](../README.md#ソースからビルド)　·　[研究の入口](../research/README.md)
+
+## 演奏と編集
+
+| やりたいこと | 読む場所 |
+| --- | --- |
+| Windows で鍵盤を弾く、MIDI を使う | [配布版の操作ガイド](../distribution/windows/MANUAL.md)・[機器設定と遅延](guide/windows.md) |
+| 譜面を書く、強弱やペダルを調整する | [楽譜の仕様](guide/score.md)・[GPT と演奏を作る](guide/composition.md)・[9曲の譜面](../examples) |
+| デモの解釈を聴き比べる | [9曲の選定と聴きどころ](releases/performances-07.md)・[《月光》第3楽章の原譜と演奏](moonlight.md)・[雨上がりのホーム](guide/platform.md) |
+
+## 製品の開発
+
+| 変更する箇所 | 設計とテスト |
+| --- | --- |
+| [音源](../engine) | [全体構成と依存関係](architecture/README.md)・[物理モデル](acoustics/model.md)・[状態の受け渡し](architecture/components.md)・[係数](architecture/parameters.md) |
+| [ライブラリの公開 API](../engine/include/atelier) | [C ABI と C++ の組み込み](architecture/api.md)・[SDK 利用例](../tests/sdk) |
+| [Windows アプリと CLI](../applications) | [楽譜・編集・再生の境界](architecture/apps.md)・[製品の回帰テスト](../tests/README.md) |
+| 音響設計 | [グランドピアノ](acoustics/grand.md)・[響板の計算](plate.md)・[放射と畳み込み](acoustics/radiation.md)・[室内反射](acoustics/room.md) |
+
+## 配布と検証
+
+[開発版の ZIP を作る](../distribution/README.md)　·　[公開済みのリリース](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases)
+
+| 版 | 実装・検証記録 |
+| --- | --- |
+| 0.7.0-beta.1 | [変更点](../distribution/windows/CHANGELOG.md)・[配布時の再現手順](releases/distribution-07.md)・[検証とハッシュ](releases/validation-0.7.md) |
+| 0.6.0 | [弦の改良と《月光》の改訂](releases/validation-0.6.md) |
+| 0.5.0 | [実録音との比較、GPU、演奏負荷](releases/validation-0.5.md) |
+| 0.1.0〜0.4.0 | [初期評価](releases/results.md)・[音質と演奏応答](releases/sound-0.2.md)・[ペダルとタッチ](releases/expression.md)・[強弱編集](releases/velocity.md) |
+
+## 音響研究と過去の記録
+
+- [現在地と次の試聴](RESUME.md)から[研究方針](rd07/listen-first.md)、[実験計画](rd07/plan.md)、[最終試験の条件](rd07/eartrial.md)を確認できます。
+- [実験の再現方法](architecture/research.md)と[研究用のファイル配置](../research/README.md)には、実験コード・測定値・テストの対応をまとめています。
+- [実録音の測定方法](acoustics.md)・[グランドの出典](reference-d.md)・[別の録音での検証](second_piano.md)・[離鍵とハーフペダル](dampers.md)は計測器からも参照されます。
+- [音響のテーマ別記録](acoustics/README.md)・[0.7 系の実験記録](rd07/README.md)・[構造移行](architecture/migration.md)・[以前の再開メモ](archive/RESUME-20261227-1210.md)では、保存時点のバージョンと判断を確認できます。

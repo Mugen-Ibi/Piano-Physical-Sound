@@ -12,12 +12,12 @@ $env:OMP_NUM_THREADS = '1'
 uv venv --python 3.13 artifacts/research-env
 $py = 'artifacts/research-env/Scripts/python.exe'
 uv pip install --python $py -r research/requirements-win-py313.txt
-cmake -S . -B artifacts/build -A x64
-cmake --build artifacts/build --config Release -j 3
-$d = 'artifacts/build/Release'
+cmake --preset verify
+cmake --build --preset verify -j 3
+$d = (Resolve-Path build-verify/Release).Path
 $env:ATELIER_LIBRARY = "$d/atelier_engine.dll"
 $env:ATELIER_CLI = "$d/atelier.exe"
-& $py -X utf8 -m unittest discover -s tests -p '*_analysis.py'
+& $py -X utf8 -m unittest discover -s research/tests -p '*_analysis.py'
 ~~~
 
 参照データを持たない環境でも試験用の信号は生成できる。Windows の A06 ビルドで上記2つの環境変数を設定し、当時の216試験を実行した。環境変数なしではライブラリおよび製品を使う試験がスキップされる。数値音響の比較に使う録音は Git に含まない。[Iowa / Plath ほかの単音](../rd07/phase-1.md)、[MAPS](../rd07/maps.md)、[BiVib](../rd07/bivib.md)、[ペダル比較用の単音](../rd07/paired-pedal-plan.md)の入手範囲・条件を確認し、対応するローカルキャッシュを使う。自動で録音を取得したり、他のファイルで代用したりする挙動は実験ランナーにはない。
@@ -44,7 +44,7 @@ $env:ATELIER_CLI = "$d/atelier.exe"
 from research.framework.native import Engine, Event
 from research.framework.render import schedule
 
-with Engine("artifacts/build/Release/atelier_engine.dll", 96000) as model:
+with Engine("build-verify/Release/atelier_engine.dll", 96000) as model:
     model.set_parameters(room=0.5, brightness=1.1)
     model.reset()
     events = [Event.on(0, 48, 91), Event.cc(4800, 64, 127),
@@ -56,7 +56,7 @@ with Engine("artifacts/build/Release/atelier_engine.dll", 96000) as model:
 
 ## 実証結果
 
-[測定値](../../measurements/architecture/batch.json)・[性能比較器](../../benchmarks/batch.py)・[回帰試験](../../tests/framework_analysis.py)。A06 の DLL と既存 treble22 CLI の同一物理モデルを使用。48 kHz、左右、24 bit。ディザーのシードは 13579、1標本2回の32ビット線形合同更新。音源からは float を受け取って [NumPy で同じ整数値を復元](../../research/framework/pcm.py)する。ハッシュには RIFF ヘッダーを含める。演奏はイベント順と時刻の丸め、4秒の余韻と末尾250 msのフェードも合わせる。MAPS は当該データで検査済みの単一トラック形式に限る。
+[測定値](../../measurements/architecture/batch.json)・[性能比較器](../../benchmarks/batch.py)・[回帰試験](../../research/tests/framework_analysis.py)。A06 の DLL と既存 treble22 CLI の同一物理モデルを使用。48 kHz、左右、24 bit。ディザーのシードは 13579、1標本2回の32ビット線形合同更新。音源からは float を受け取って [NumPy で同じ整数値を復元](../../research/framework/pcm.py)する。ハッシュには RIFF ヘッダーを含める。演奏はイベント順と時刻の丸め、4秒の余韻と末尾250 msのフェードも合わせる。MAPS は当該データで検査済みの単一トラック形式に限る。
 
 | 組 | 開発 | 反復 | 生成 WAV ハッシュの相違 | 測定結果の相違 |
 |---|---:|---:|---:|---:|
@@ -96,7 +96,7 @@ with Engine("artifacts/build/Release/atelier_engine.dll", 96000) as model:
 
 ## A09　演奏の注釈から長いイベント列を測る
 
-[PCD R4](../reference-d.md) の既存10区間を [同じ指標](../ensemble.md) で処理する。旧 holdout 5区間はすでに開封している。ここでは check として扱い、dev と合わせて最終評価から除く。使用するのは手元の録音と注釈のみ。製品には含めない。
+[PCD R4](../reference-d.md) の既存10区間を [同じ指標](../acoustics/ensemble.md) で処理する。旧 holdout 5区間はすでに開封している。ここでは check として扱い、dev と合わせて最終評価から除く。使用するのは手元の録音と注釈のみ。製品には含めない。
 
 [照合結果](../../measurements/architecture/ensemble.json)。Windows で f32ccf6 の未変更の tools/ensemble.py と同版の CLI を実行し、その結果を新しい CLI 経路・メモリ経路と比べた。各12秒の dev 535音、check 508音で、10区間すべての注釈・楽譜・実録音・書き出し WAV の SHA-256、切り詰めた重複数、採用フレーム、特徴と誤差が一致した。楽譜の改行コードは OS に依存する。この試験は同一ホストで行った。演奏の再現精度については注釈の時刻精度、欠落したペダルと強弱に制約がある。
 
@@ -105,8 +105,8 @@ with Engine("artifacts/build/Release/atelier_engine.dll", 96000) as model:
 - 以下の例は既存の実験に重ならない名前で実行する。旧版は [移行時の復元手順](migration.md) で f32ccf6 を別の場所に展開する。旧版の holdout を比べるときだけ旧コマンドの split を holdout と指定する。
 
 ~~~powershell
-$cli = (Resolve-Path artifacts/build/Release/atelier.exe).Path
-$dll = (Resolve-Path artifacts/build/Release/atelier_engine.dll).Path
+$cli = (Resolve-Path build-verify/Release/atelier.exe).Path
+$dll = (Resolve-Path build-verify/Release/atelier_engine.dll).Path
 & $py -m research.study run P1-cli-dev ensemble dev $cli --cli
 & $py -m research.study run P1-mem-dev ensemble dev $dll
 $mem = 'artifacts/experiments/P1-mem-dev/output/ensemble.json'

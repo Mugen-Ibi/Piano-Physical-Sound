@@ -19,7 +19,7 @@ $py = 'artifacts/research-env/Scripts/python.exe'
 $env:OPENBLAS_NUM_THREADS = $env:MKL_NUM_THREADS = $env:OMP_NUM_THREADS = '1'
 $d = 'artifacts/rd07/r38e/replay'
 $m = 'research.experiments.coupled.precision'
-& $py -X utf8 -B -m unittest discover -s tests -p coupled_precision_analysis.py
+& $py -X utf8 -B -m unittest discover -s research/tests -p coupled_precision_analysis.py
 & $py -B -m "$m.variants" "$d/engines" --jobs 2 --parallel 2
 & $py -B -m "$m.capture" "$d/engines" "$d/probes" --jobs 2 --parallel 2
 & $py -B -m "$m.analysis" $d artifacts/rd07/r38/full1 artifacts/rd07/r38/dynamic "$d/audit.json"

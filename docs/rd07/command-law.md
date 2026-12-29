@@ -4,7 +4,7 @@
 
 ## 何が測れたか
 
-[元の入力曲線](../velocity.md)と[R20a](velocitylaw.md)の続き。ec88353 の独立コピーを Windows x64 Release でビルドした。R20a の暗い音色とソフトペダルの変更は別に組合せを検査した。検討対象は入力曲線で、単音や演奏を参照して合成時の補正値を選ぶ処理はない。
+[元の入力曲線](../releases/velocity.md)と[R20a](velocitylaw.md)の続き。ec88353 の独立コピーを Windows x64 Release でビルドした。R20a の暗い音色とソフトペダルの変更は別に組合せを検査した。検討対象は入力曲線で、単音や演奏を参照して合成時の補正値を選ぶ処理はない。
 
 1. **指令と実機**。[MAPS](maps.md) の NO には鍵ごとに異なる P・M・F の MIDI 値がある。[収録報告 pp.7–8](https://perso.telecom-paristech.fr/rbadeau/assets/publication-205.pdf#page=9)ではピアノの500 ms遅延を使い、音と同期した MIDI をピアノから戻している。配布値と送信した値が一致するかは未確認。[BiVib](bivib.md) は DC3 M4 に同じ10段階を指令した。どちらにも打弦速度の同時計測はない。譜面の入力、機械駆動の能力、ハンマー、発音した弦、放射・収録、信号処理を経た結果が音。ある鍵の強弱幅を取ると固定のマイクゲインは消えるが、周波数特性・部屋と音色変化の組合せの影響は残る。
 2. **打弦のモデル**。1～127を幅設定で連続値に変換後、鍵盤の音域による7点の対数初速表を補間する。衝突計算を始める位置は弦の現在位置。弦までの飛行時間や空振りを実時間で生成しない。打弦時の速度を変えると弦の加振力、フェルト表層、筐体の衝撃、離鍵の推定エネルギー等も変わる。指令そのものを参照する高次部分音の伝達と圧密も残る。今回の変更はソフトペダル適用前の初速表で行い、指令と伝達式を維持する。
@@ -233,13 +233,13 @@ git apply --check build-rd-command/portable.patch
 
 ## 再現
 
-[解析器](../../tools/command_law.py)と[人工信号テスト](../../tests/command_law_analysis.py)。Windows x64、Visual Studio 18 2026、Python 3.13、NumPy、SciPy、soundfile を使用。波形・楽譜は同梱していない。[R20a](velocitylaw.md)と[B1](freeze-1.md)のローカル参照キャッシュおよび out/rd07/b1-before・b1-freeze の field.json が必要。ツール群は本記録時点のものを使用。出力の再利用を避けるため、検証用ディレクトリは毎回新規に用意する。
+[解析器](../../tools/command_law.py)と[人工信号テスト](../../research/tests/command_law_analysis.py)。Windows x64、Visual Studio 18 2026、Python 3.13、NumPy、SciPy、soundfile を使用。波形・楽譜は同梱していない。[R20a](velocitylaw.md)と[B1](freeze-1.md)のローカル参照キャッシュおよび out/rd07/b1-before・b1-freeze の field.json が必要。ツール群は本記録時点のものを使用。出力の再利用を避けるため、検証用ディレクトリは毎回新規に用意する。
 
 ~~~powershell
 $env:OPENBLAS_NUM_THREADS='1'
 $env:MKL_NUM_THREADS='1'
 $env:OMP_NUM_THREADS='1'
-python -B tests/command_law_analysis.py
+python -B research/tests/command_law_analysis.py
 New-Item -ItemType Directory build-rd-command
 git archive -o build-rd-command/base.tar ec88353
 tar -xf build-rd-command/base.tar -C build-rd-command

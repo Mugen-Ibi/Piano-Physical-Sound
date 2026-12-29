@@ -52,7 +52,7 @@ python tools/field_study.py build-rd06/Release/atelier.exe check out/rd07/check0
 python tools/field_study.py out/rd07/r1268.exe check out/rd07/checkr1268
 python tools/field_compare.py out/rd07/check06 out/rd07/checkr1268 --out out/rd07/check-phase1.json
 python tools/ensemble.py build-rd06/Release/atelier.exe out/rd07/r1268.exe --split dev --out out/rd07/pcd1268.json
-python tests/field_analysis.py
+python research/tests/field_analysis.py
 ~~~
 
 実行ファイルのハッシュにはビルド依存性がある。再生成した波形のハッシュと解析条件を合わせて記録する。R03 の各差分は測定表の patches に収録した unified diff を 6b15bfa に個別適用する。新しい音響試験は R09 以降に続く。

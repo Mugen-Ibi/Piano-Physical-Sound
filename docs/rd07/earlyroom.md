@@ -10,7 +10,7 @@
 
 直達距離を d、鏡像距離を D とし、左右別に (D−d)/343 秒の遅延と 0.85 × 0.74 × d/D の振幅係数を使う。18.56–34.18 ms の遅延を隣接2標本で線形補間し、読み出しを 5.5 kHz 相当の一次低域通過で丸める。近距離の既存のステレオ出力を基準にしたモデルなので、左右の直達距離差による音量・到達時間の差は重ねて加えない。波動の回折、壁ごとの材質、周波数ごとの放射方向を完全に表すものではない。
 
-[既存の室](../room.md)の二段の遅延網、混合、帰還、響板への経路は変えない。100% では従来の一段目の読み出し E から 0.85 × (L1500 − L150)E を引き、五つの反射を足す。Lf は既存の双一次変換による一次低域通過。二段目の高域はそのまま、低域に 0.10 × L150 を足す。これは受音点での帯域ごとの拡散音の配分で、室の残響時間を一律に縮める操作ではない。制御は出力だけに掛け、バイパスでも履歴を進める。0% は反射なし、200% の左右同時インパルスは 44.1、48、96 kHz で元のバイト列と一致した。
+[既存の室](../acoustics/room.md)の二段の遅延網、混合、帰還、響板への経路は変えない。100% では従来の一段目の読み出し E から 0.85 × (L1500 − L150)E を引き、五つの反射を足す。Lf は既存の双一次変換による一次低域通過。二段目の高域はそのまま、低域に 0.10 × L150 を足す。これは受音点での帯域ごとの拡散音の配分で、室の残響時間を一律に縮める操作ではない。制御は出力だけに掛け、バイパスでも履歴を進める。0% は反射なし、200% の左右同時インパルスは 44.1、48、96 kHz で元のバイト列と一致した。
 
 48 kHz、100% で同じインパルスから直達を引いたエネルギーは −15.39 → −15.63 dB。300–1800 Hz の4次原型 Butterworth 帯域通過後、100–300 ms のエネルギーは直達全体に対し −27.57 → −32.83 dB。広帯域の逆積分 −5〜−35 dB で換算した減衰時間は 1.236 → 1.306 秒に延びた。特定帯域の残りと広帯域の減衰傾斜は逆に動き得る。
 
@@ -90,7 +90,7 @@ cmake --build "$w/obj" --config Release --parallel 2
 ctest --test-dir "$w/obj" -C Release --output-on-failure
 $exe = "$w/obj/Release/atelier.exe"
 $dev = "out/rd07/mapsdevphase2"
-python -B tests/earlyroom_analysis.py
+python -B research/tests/earlyroom_analysis.py
 python -B tools/earlyroom.py "$dev/results.json" $dev "$w/base.json"
 python -B tools/earlyroom.py "$dev/results.json" "$w/candidate" "$w/model.json" --render $exe
 python -B tools/pedal_study.py --baseline out/rd07/phase2.exe --candidate $exe --reference build-grand/damp1 --jobs 1 --out "$w/pedal.json"

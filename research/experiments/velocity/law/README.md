@@ -12,7 +12,7 @@ $env:OPENBLAS_NUM_THREADS = $env:MKL_NUM_THREADS = $env:OMP_NUM_THREADS = '1'
 $d = 'artifacts/rd07/dynamic40c/replay'
 $id = 'r40c-replay'
 $m = 'research.experiments.velocity.law'
-& $py -X utf8 -B -m unittest discover -s tests -p velocity_law_analysis.py
+& $py -X utf8 -B -m unittest discover -s research/tests -p velocity_law_analysis.py
 & $py -B -m "$m.models" "$d/engines" --jobs 2 --parallel 2
 foreach ($phase in 'primary', 'rates') {
   & $py -B -m "$m.steps" "$d/engines" "$d/$phase" $phase --jobs 3
