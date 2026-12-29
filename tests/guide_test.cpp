@@ -6,6 +6,7 @@
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
+#include <string_view>
 
 namespace {
 using namespace piano;
@@ -52,6 +53,7 @@ void exercise(const fs::path& root, const char* name, size_t count, int markers)
         layout.targets[Courses] = layout.grand();
         if (c.frame) expect(!followGuide(layout, ui, c.seconds() - .000001), "early cut");
         expect(followGuide(layout, ui, c.seconds()) && ui.tour.current() == &c && c.caption[0], "cue boundary");
+        expect(ui.tour.caption(c.seconds()) == c.caption, "old commentary persisted across view change");
         expect(!layout.targets.count(Courses) && layout.targets.count(SustainDepth) &&
                    ui.dragging == SustainDepth, "cut during pedal drag");
         expect(ui.historyPanel == (c.view == Panel::History) && ui.forcePanel == (c.view == Panel::Force) &&
@@ -82,9 +84,39 @@ void exercise(const fs::path& root, const char* name, size_t count, int markers)
                    "first blow overwritten");
         }
     }
+    if (markers == 27) {
+        for (const auto* source : {&score, &midi}) {
+            const auto bars = sectionMarks(*source);
+            // Visit the recapitulation out of order. A change of text
+            // must not change the camera or erase the user's reference.
+            followGuide(layout, ui, 260);
+            const auto* shot = ui.tour.current();
+            for (const auto& [index, word] : {
+                     std::pair{20, L"コーダ"}, {16, L"第 2 主題"}, {19, L"結尾主題"},
+                     {17, L"ニ長調"}, {18, L"和音の反復"}, {16, L"第 2 主題"}}) {
+                auto pos = bars[index].seconds;
+                expect(!followGuide(layout, ui, pos) && ui.tour.current() == shot &&
+                           ui.reference.trace.midi == 22, "words moved camera or cleared reference");
+                expect(std::wstring_view(ui.tour.caption(pos)).find(word) != std::wstring_view::npos,
+                       "wrong listening point at section");
+            }
+        }
+        int captions = 0;
+        const wchar_t* previous = nullptr;
+        for (int frame = 0; frame < 12437; ++frame) {
+            const double pos = frame / 30.;
+            followGuide(layout, ui, pos);
+            if (const auto* text = ui.tour.caption(pos); text != previous) {
+                expect(text && text[0], "blank guide");
+                previous = text;
+                ++captions;
+            }
+        }
+        expect(captions == 49, "skipped listening point");
+    }
     expect(followGuide(layout, ui, 0) && ui.tour.index == 0, "seek to start");
     ui.tour.stop();
-    expect(!followGuide(layout, ui, 7.) && !ui.tour.current(), "manual control");
+    expect(!followGuide(layout, ui, 7.) && !ui.tour.current() && !ui.tour.caption(290.), "manual control");
     ui.picker.open(5, markers);
     layout.resetSelection(ui);
     expect(!ui.picker.visible() && ui.tour.cues.empty(), "new document");

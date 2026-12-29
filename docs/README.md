@@ -29,6 +29,7 @@
 
 | 版 | 実装・検証記録 |
 | --- | --- |
+| 0.11.0 | [途中再生の余韻と中央ペダルの保持](releases/validation-0.11.md) |
 | 0.10.0 | [見どころの案内と区間の移動](releases/validation-0.10.md) |
 | 0.9.0 | [内部の履歴、受信間隔と再現性](releases/validation-0.9.md)・[音声の区切りと共鳴弦の休止](../tests/receiver_partitions.md) |
 | 0.8.0 | [打弦力と共鳴、MIDI 入力、配布物の照合](releases/validation-0.8.md)・[「弦から弦へ」の観察手順](../distribution/windows/MANUAL.md#ペダルと共鳴を観察する) |

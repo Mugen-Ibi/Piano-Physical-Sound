@@ -6,6 +6,7 @@
 | --- | --- |
 | GUI、CLI、同梱譜面だけを使う | [製品ビルド](../README.md#ソースからビルド) |
 | 現在のコミットで Windows ZIP を検査する | 下記の [build_kit.py](build_kit.py) と [check_kit.py](check_kit.py) |
+| 0.11.0 の確認 | [余韻付き再生と操作](../docs/releases/validation-0.11.md)・[譜面と録音のハッシュ](masters/0.11.0.json) |
 | 0.10.0 の確認 | [見どころと構成](../docs/releases/validation-0.10.md)・[譜面と録音のハッシュ](masters/0.10.0.json) |
 | 0.9.0 の確認 | [履歴、MIDI、共鳴弦](../docs/releases/validation-0.9.md)・[譜面と録音のハッシュ](masters/0.9.0.json) |
 | 0.8.0 の10曲と操作を検証する | [打弦力、共鳴と MIDI](../docs/releases/validation-0.8.md)・[譜面と録音のハッシュ](masters/0.8.0.json) |

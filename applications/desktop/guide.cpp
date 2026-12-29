@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <iterator>
 
 namespace piano::desktop {
 namespace {
@@ -10,22 +11,22 @@ constexpr GuideCue moonlight[] = {
     {0, Panel::Board, 0, true, L"低音が下る一方で右手は駆け上がります。和音の二打目に注目。"},
     {876, Panel::History, 51, false, L"第 2 主題　左手が刻む D♯3。打ち直す前の鍵とハンマーの戻りを見ます。"},
     {1158, Panel::Board, 0, true, L"短い音の先までつながる歌。旋律と伴奏で離鍵の長さを比べます。"},
-    {2115, Panel::Board, 0, false, L"強奏と応答　和音が繰り返される中で動く音を追います。"},
+    {2115, Panel::Board, 0, false, L"和音の反復　何度も打ち直す和音の中で動く音を追います。"},
     {2865, Panel::Board, 44, true, L"反復　低音の G♯2 から、もう一度上昇します。"},
     {2910, Panel::History, 68, false, L"反復　右手の G♯4。次の打鍵までの空白を履歴で見ます。"},
     {3087, Panel::Board, 0, true, L"反復　上昇の先、二度目の和音の重みが変わります。"},
     {3690, Panel::Force, 51, false, L"第 2 主題の反復　左手の D♯3。金はこの区間で捉えた最初の一打です。"},
     {3960, Panel::Board, 0, true, L"低音の近くに耳を寄せて、反復前との違いを聴きます。"},
     {4950, Panel::Board, 0, false, L"和音の反動　短い離鍵から強奏へ。鍵盤の上で左右の手を追います。"},
-    {5265, Panel::Board, 0, true, L"展開部へ　同じ上昇の形が長三和音に変わります。"},
+    {5265, Panel::Board, 0, true, L"反復　結尾主題の後、今度は曲頭へ戻らず展開部へ進みます。"},
     {6090, Panel::Board, 61, true, L"左手へ移った旋律　C♯4 のハンマーが戻る間も弦は響きます。"},
     {6258, Panel::Board, 55, true, L"左手の G3　打ち直す瞬間の、弦の残り方に注目。"},
     {6306, Panel::Board, 0, true, L"右手と左手がすれ違います。低音の響きと次の打鍵を聴きます。"},
     {6870, Panel::History, 32, false, L"再現部を待つ G♯1。音が消えていく間のダンパーの動きを追います。"},
-    {7164, Panel::Board, 0, true, L"トレモロから静止へ。ペダルが上がるところを聴きます。"},
+    {7164, Panel::Board, 0, true, L"トレモロから静止へ。ペダルが上がり、冒頭の上昇に戻ります。"},
     {7425, Panel::Board, 0, false, L"再現部　最初の上昇が戻ります。低音と和音の位置を確かめます。"},
-    {7704, Panel::Board, 0, true, L"再現部　旋律の戻りを、ひとつずつの打鍵から聴きます。"},
-    {10104, Panel::Board, 0, false, L"コーダ　減七和音を上り、折り返す両手を見ます。"},
+    {7704, Panel::Board, 0, true, L"再現部　低音から両手が近づき、右手が高い G♯5 を繰り返します。"},
+    {10104, Panel::Board, 0, false, L"コーダ　減七和音を上って折り返し、低音の歌へ移ります。"},
     {10416, Panel::Board, 0, true, L"低音から再び歌が始まります。オクターヴへ広がる響きに注目。"},
     {11349, Panel::History, 81, false, L"カデンツァ　トリルの A5。ハンマーがどこまで戻るかを履歴で見ます。"},
     {11475, Panel::Board, 0, true, L"トリルから下降へ。次の低音の前に生まれる間を聴きます。"},
@@ -41,7 +42,7 @@ constexpr GuideCue insidePiano[] = {
     {0, Panel::Board, 48, true, L"右ペダル　同じ C4 を弾いても、隣り合う弦や 1 オクターヴ下の C3 に伝わる振動が変わります。"},
     {120, Panel::Board, 48, true, L"全踏み　鳴らしていない C3 にも振動が伝わります。ダンパーと弦に注目。"},
     {240, Panel::Force, 60, false, L"左ペダル　金は最初に捉えた一打。ハンマーがずれた後の打弦力と比べます。"},
-    {360, Panel::Board, 48, true, L"中央ペダル　先に弾いた低音だけダンパーが残ります。後から弾く高音と比べます。"},
+    {360, Panel::Board, 48, true, L"中央ペダル　指を離したとき、低音と高音でダンパーの戻り方を比べます。"},
     {480, Panel::Board, 24, true, L"低音 C1　太い弦を 1 本だけ打ちます。"},
     {522, Panel::Board, 36, true, L"C2　弦が 2 本に増えます。"},
     {558, Panel::Board, 96, true, L"高音 C7　弦は 3 本。ダンパーがなく、指が離れても振動が続きます。"},
@@ -53,7 +54,52 @@ constexpr GuideCue touch[] = {
     {114, Panel::Force, 60, false, L"中央のド　金は最初に捉えた一打。緑の波形の高さと幅に注目。"},
     {264, Panel::Board, 72, true, L"余韻　音域ごとの振動とダンパーの戻りに注目。"},
 };
+
+// During longer shots the musical subject can change without a camera cut.
+// Start just ahead of the printed bar so the caption is already there when
+// jumping to a section, including the tiny MIDI round-trip offset.
+struct ListeningPoint {
+    double start;
+    const wchar_t* text;
+};
+constexpr ListeningPoint moonlightDetails[] = {
+    {11.1, L"低い G♯1 と高い C6。両手が近づき、G♯5 が繰り返されます。"}, // 9
+    {20.7, L"属調へ　右手の上昇が戻ります。第 2 主題の直前に残る音を聴きます。"}, // 15
+    {47.9, L"強奏と応答　低音の和音を受け、弱い音で返す右手に注目。"}, // 33
+    {63.0, L"和音の反復　同じ鍵の打ち直しと、低音が動く瞬間を見ます。"}, // 43
+    {83.2, L"結尾主題　高い G♯5 の下で動く左手。冒頭の上昇へ戻ります。"}, // 57
+    {105.9, L"反復　高い G♯5 の連打を支える低音に耳を澄ませます。"}, // 9
+    {114.7, L"反復　属調へ向かう上昇。左手が刻む拍を追います。"}, // 15
+    {141.7, L"反復　強い和音から小さな応答へ。最初の提示部と比べます。"}, // 33
+    {156.6, L"反復　同じ和音を打ち直すときの、鍵盤の戻りに注目。"}, // 43
+    {187.4, L"展開部　冒頭の上昇が長三和音に変わります。"}, // 66
+    {196.1, L"嬰ヘ短調へ　低い F♯1 から、左手に歌が移るまでを聴きます。"}, // 72
+    {221.3, L"属音の上で　左手の G♯1 と G♯2 が交互に鳴ります。"}, // 88
+    {267.5, L"第 2 主題の帰還　左手が先に動き、右手の歌を迎えます。"}, // 117
+    {286.0, L"ニ長調　F♯2 から立ち上がる和音と、その後の静かな応答を聴きます。"}, // 129
+    {300.1, L"和音の反復　C♯2 の上で、同じ鍵を何度も打ち直します。"}, // 138
+    {308.4, L"和音を離すとき、上の音と内声で指が離れる順序を見ます。"}, // 144
+    {319.7, L"結尾主題　高い C♯5 を支える左手の動きを追います。"}, // 152
+    {331.6, L"コーダ　低い A1 が、次の大きな上昇を導きます。"}, // 160
+    {362.5, L"分散和音　両手が遠く離れたところから、半音階へ進みます。"}, // 178
+    {371.6, L"低音が上声を押し上げます。トリルに入る直前の間に注目。"}, // 184
+    {402.0, L"最後の上昇　両手が鍵盤を駆け上がり、二つの和音へ向かいます。"}, // 197
+};
 } // namespace
+
+const wchar_t* Tour::caption(double position) const {
+    const auto* shot = current();
+    if (!shot) return nullptr;
+    if (cues.data() == moonlight) {
+        const auto* next = std::upper_bound(std::begin(moonlightDetails), std::end(moonlightDetails), position,
+                                            [](double t, const ListeningPoint& p) { return t < p.start; });
+        if (next != std::begin(moonlightDetails)) {
+            const auto& point = *std::prev(next);
+            if (point.start > shot->seconds()) return point.text;
+        }
+    }
+    return shot->caption;
+}
 
 std::span<const GuideCue> guideFor(const Score& score) {
     // Recognise the bundled performances after renaming, opening their MIDI

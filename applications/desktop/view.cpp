@@ -1064,11 +1064,11 @@ struct PianoView::Scene {
         } else if (hoverAt(Play) && !frame.playing && !ui.numberEntry) {
             status = frame.paused ? L"Enter で一時停止した瞬間から再開"
                                   : L"Enter で再生　Shift + Enter または Shift + クリックで直前の余韻も聴けます";
-        } else if (const auto* cue = ui.tour.current()) {
+        } else if (const auto* caption = ui.tour.caption(frame.position)) {
             c = gold;
             status = L"ガイド　";
             if (!frame.playing) status += L"Enter で再生　";
-            status += cue->caption;
+            status += caption;
         } else if (hoverAt(Guide)) {
             status = L"F9 で見どころに合わせて内部を表示　Enter で再生　鍵盤の右クリックで手動に戻る";
         } else if (hoverAt(Sections) || hoverAt(PriorSection) || hoverAt(NextSection)) {

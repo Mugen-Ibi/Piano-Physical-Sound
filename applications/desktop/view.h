@@ -115,6 +115,7 @@ struct Tour {
     CapturedBlow first;
 
     const GuideCue* current() const { return index < 0 ? nullptr : &cues[index]; }
+    const wchar_t* caption(double position) const;
     void restart(double position = 0) {
         start = position;
         index = -1;

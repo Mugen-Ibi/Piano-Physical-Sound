@@ -415,6 +415,10 @@ void benchmark(Playback& play, const Options& opt) {
     double finish = play.editor.score()->duration + 4.;
     std::vector<double> elapsed;
     elapsed.reserve(concert ? size_t(finish * fps + 30) : 90);
+    std::vector<double> intervals;
+    intervals.reserve(elapsed.capacity());
+    const wchar_t* caption = nullptr;
+    int messages = 0;
     Timer timer;
     if (concert) {
         // Build graphics resources before commanding the first attack.
@@ -438,15 +442,23 @@ void benchmark(Playback& play, const Options& opt) {
     auto last = begin;
     do {
         const auto start = Clock::now();
-        if (start - last > 250ms) ++stalls;
-        last = start;
         auto s = play.sample();
         if (!play.playing()) {
             if (!concert) throw std::runtime_error("Choose an earlier position");
             break;
         }
+        // Only count intervals between two paints, excluding initial setup
+        // and the final update which notices playback has stopped.
+        if (!elapsed.empty()) {
+            if (start - last > 250ms) ++stalls;
+            intervals.push_back(std::chrono::duration<double, std::milli>(start - last).count());
+        }
+        last = start;
         draw(s);
         elapsed.push_back(std::chrono::duration<double, std::milli>(Clock::now() - start).count());
+        const auto* next = play.ui.tour.caption(s.position);
+        if (next && next != caption) ++messages;
+        caption = next;
         // Pace from one deadline rather than accumulating sleep jitter.
         deadline += period;
         auto now = Clock::now();
@@ -463,6 +475,7 @@ void benchmark(Playback& play, const Options& opt) {
     if (elapsed.empty() || b.frames <= a.frames || (concert && end.position + .001 < finish))
         throw std::runtime_error("Playback stopped before completion");
     std::sort(elapsed.begin(), elapsed.end());
+    std::sort(intervals.begin(), intervals.end());
     double average = (b.averageLoad * b.frames - a.averageLoad * a.frames) / (b.frames - a.frames);
     std::cout << (opt.guide ? (concert ? "concert-guide" : "bench-guide")
                   : opt.sections ? "sections"
@@ -472,11 +485,15 @@ void benchmark(Playback& play, const Options& opt) {
                   : play.ui.interior ? "bench"
                                      : "bench-roll")
               << " " << opt.w << "x" << opt.h << " "
-              << "samples=" << elapsed.size() << " cuts=" << play.cuts
+              << "samples=" << elapsed.size() << " cuts=" << play.cuts << " captions=" << messages
               << " start_s=" << before.position << " end_s=" << end.position
               << " wall_s=" << wall << " ui_cpu_ms=" << cpuMs / elapsed.size()
               << " wall_p50_ms=" << elapsed[elapsed.size() / 2]
               << " wall_p95_ms=" << elapsed[elapsed.size() * 95 / 100] << " max_ms=" << elapsed.back()
+              << " intervals=" << intervals.size()
+              << " interval_p50_ms=" << (intervals.empty() ? 0. : intervals[intervals.size() / 2])
+              << " interval_p95_ms=" << (intervals.empty() ? 0. : intervals[intervals.size() * 95 / 100])
+              << " interval_max_ms=" << (intervals.empty() ? 0. : intervals.back())
               << " stalls=" << stalls << " audio_load_pct=" << 100 * average
               << " audio_overruns=" << b.overruns - a.overruns << " gaps=" << b.gaps - a.gaps
               << " empty=" << b.empty - a.empty << " drops=" << b.drops - a.drops
