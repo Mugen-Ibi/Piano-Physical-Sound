@@ -158,7 +158,7 @@ struct PreparedStart {
     std::unique_ptr<Piano> piano;
     std::array<int, 128> keys{}, controls{};
     std::array<bool, 128> restored{};
-    std::uint64_t next{}, frame{};
+    std::uint64_t next{}, frame{}, input{};
     int lastStrike{};
     unsigned observer{};
 };
@@ -171,7 +171,7 @@ struct Host::State {
     std::atomic<bool> alive{}, overflow{}, active{};
     std::atomic<bool> preserveTiming{};
     std::atomic<double> midiOffsetMs{};
-    std::atomic<u64> ended{}; // Last take to finish naturally, independent of a pending pause.
+    std::atomic<u64> ended{}; // Last finished or interrupted take, even on a pending pause.
     std::atomic<u64> seen{}, silentSignal{}, count{}, late{}, gaps{}, drops{}, inputCount{}, empty{}, nonFinite{}, limited{},
         total{};
     std::atomic<double> cursor{}, load{}, maxLoad{}, average{}, waitMs{}, maxWait{}, queued{};
@@ -226,7 +226,7 @@ struct Host::State {
     unsigned observer{};
     std::uint32_t epoch{};
     const Score* song{};
-    u64 next{}, frame{}, inputSamples{};
+    u64 next{}, frame{}, entrance{}, inputSamples{};
     u64 take{}; // Also identifies a mixed tail after releasing the score for live input.
     bool frozen{};
     // Output only. Never feed the transition back into the strings or room.
@@ -524,9 +524,9 @@ struct Host::State {
                 frozen = false;
             } else if (t.prepared) {
                 if (panic) reset();
-                if (!panic && (live || touched)) {
-                    // A new gesture, even a whole tap in this packet, wins
-                    // over the score. Never exchange a player's piano away.
+                // A complete MIDI tap can be consumed by the previous callback
+                // between pollPickup's last input check and queue publication.
+                if (!panic && (live || touched || midiAttacks.load(std::memory_order_relaxed) != t.prepared->input)) {
                     release(Song);
                     song = nullptr;
                     take = 0;
@@ -569,6 +569,12 @@ struct Host::State {
     void enter(const Transport& t) {
         auto& ready = *t.prepared;
         transition.begin(info.rate);
+        // Let the short transition finish *before* a possible attack on
+        // the requested frame. A start in the first 4 ms may have less
+        // lead-in. Never cut off a previous nonzero sample in that case.
+        entrance = static_cast<u64>(std::llround(t.start.offset * info.rate));
+        if (transition.from[0] == 0 && transition.from[1] == 0)
+            transition.length = static_cast<unsigned>(entrance - ready.frame);
         ++epoch;
         const auto current = instrument->params();
         instrument.swap(ready.piano);
@@ -591,6 +597,7 @@ struct Host::State {
     }
     void begin(const Transport& t) {
         take = t.take;
+        entrance = 0;
         const auto& start = t.start;
         frame = static_cast<u64>(std::llround(start.offset * info.rate));
         cursor = start.offset;
@@ -649,7 +656,7 @@ struct Host::State {
                     if (e.type == 2)
                         pedal(Song, e.a, e.b);
                     else
-                        key(Song, e.a, e.type == 1 ? e.b : 0);
+                        key(Song, e.a, e.type == 1 ? e.b : 0, frame < entrance);
                     ++next;
                     continue;
                 }
@@ -663,7 +670,9 @@ struct Host::State {
         }
         if (song) {
             double time = static_cast<double>(frame) / info.rate;
-            cursor = time;
+            // A small buffer may contain only the lead-in. Do not select
+            // the previous section while joining the requested one.
+            if (frame > entrance) cursor = time;
             if (time >= song->duration + 4.) {
                 release(Song);
                 song = nullptr;
@@ -825,7 +834,8 @@ std::unique_ptr<PreparedStart> Host::State::prerender(PickupJob* job) {
     stage->syncObservation();
     stage->song = job->score.get();
     stage->begin({Begin, preparePlayback(*stage->song, std::max(0., job->target.offset - 4.))});
-    const auto target = static_cast<u64>(std::llround(job->target.offset * job->rate));
+    const auto mark = static_cast<u64>(std::llround(job->target.offset * job->rate));
+    const auto target = mark - std::min<u64>(mark, job->rate / 250);
     float scratch[1024];
     while (stage->frame < target) {
         if (abandoned()) return {};
@@ -838,12 +848,12 @@ std::unique_ptr<PreparedStart> Host::State::prerender(PickupJob* job) {
     out->piano = std::move(stage->instrument);
     out->keys = stage->keys[Song];
     out->controls = stage->controls[Song];
-    // All pre-roll traces predate the first audible sample, including
-    // launches just inside the guide's timestamp tolerance. A real event
-    // rounded onto the entrance frame is still pending and clears its flag.
+    // Pre-roll traces predate the marker. The transition marks its own
+    // launches in render(). The first strike on the marker clears the flag.
     out->restored.fill(true);
     out->lastStrike = stage->lastStrike.load();
     out->observer = job->observer;
+    out->input = job->input;
     out->next = stage->next;
     out->frame = stage->frame;
     return out;
@@ -1078,6 +1088,10 @@ void Host::startPickup(std::shared_ptr<const Score> score, double offset, Params
 bool Host::preparing() const noexcept {
     return state->preparing();
 }
+bool Host::pickupInterrupted() const noexcept {
+    const auto& s = *state;
+    return s.request.take && (s.request.playing || s.request.paused) && s.interrupted == s.request.take;
+}
 void Host::cancelPickup() noexcept {
     state->cancelPickup();
 }
@@ -1085,8 +1099,7 @@ Pickup Host::pollPickup() {
     auto& s = *state;
     if (s.exchange && s.seen.load(std::memory_order_acquire) >= s.sent) {
         s.exchange.reset();
-        if (s.interrupted == s.sent && s.request.take == s.sent && !s.preparing() &&
-            (s.request.playing || s.request.paused)) s.notice = Pickup::Interrupted;
+        if (s.request.take == s.sent && !s.preparing() && pickupInterrupted()) s.notice = Pickup::Interrupted;
     }
     if (s.preparing()) {
         auto& job = s.replacement ? *s.replacement : *s.loading;

@@ -1,10 +1,11 @@
-"""R108. Compare saved Windows host entrances with uninterrupted playback."""
+"""R108/R110. Compare saved Windows host entrances with uninterrupted playback."""
 import argparse
 import csv
 import math
 from pathlib import Path
 from statistics import median
 import sys
+import wave
 
 import numpy as np
 
@@ -62,7 +63,17 @@ def read(root, song, starts):
         pair = {}
         for mode in MODES:
             r = data[i, mode]
+            if "lead" in r:
+                lead = min(frame(seconds), RATE//250) if mode == "pickup" else 0
+                if int(r["lead"]) != lead:
+                    raise ValueError(f"invalid lead {song} {i} {mode}")
             test = samples(root / song / f"{i}-{mode}.f32", n)
+            if r.get("lead") and int(r["lead"]):
+                before = samples(root / song / f"{i}-before.f32", lead)
+                intro = samples(root / song / f"{i}-lead.f32", lead)
+                if intro[0].any():
+                    raise ValueError(f"nonzero fade start {song} {i}")
+                r["join"] = np.abs((test[0] - intro[-1]) - (ref[0] - before[-1])).max()
             for start, end in WINDOWS:
                 a = start*RATE//1000
                 r[start, end] = compare(ref[a:], test[a:], end-start)
@@ -98,7 +109,40 @@ def summary(label, group):
               "tied", sum(x == 0 for x in delta.values()), "worse", [k for k, x in delta.items() if x > 0])
 
 
-def main(root):
+def sampler(root, starts, records, path):
+    """Each 7.5 s triplet has one shared gain, fixed across the two channels."""
+    excerpts = [("inside", 2), ("inside", 4), ("inside", 6), ("spindle", 3),
+                (MOON, 2), (MOON, 3), (MOON, 13), (MOON, 27)]
+    n = 2*RATE
+    lead = RATE//250
+    t = np.arange(lead)[:, None] / lead
+    fade = t*t*(3 - 2*t)
+    end = np.cos(np.linspace(0, np.pi/2, RATE//50))[:, None]**2
+    out = np.zeros((len(excerpts)*15*RATE//2, 2))
+    for j, (song, i) in enumerate(excerpts):
+        at = starts[song][i]
+        if int(records[song, at]["pickup"].get("lead", 0)) != lead:
+            raise ValueError("sampler requires R110 captures")
+
+        def get(kind, frames=n):
+            return samples(root / song / f"{i}-{kind}.f32", frames)
+
+        group = np.array([np.vstack((get("before", lead)*fade, get("through"))),
+                          np.vstack((np.zeros((lead, 2)), get("immediate"))),
+                          np.vstack((get("lead", lead), get("pickup")))])
+        gain = min(12., .82 / max(1e-6, np.abs(group).max()))
+        print(f"triplet {7.5*j:g} s {song} {at:.6f} s gain {gain:.6f}")
+        for k, x in enumerate(group):
+            pos = (3*j + k)*5*RATE//2 + RATE//10 - lead
+            x[-len(end):] *= end
+            out[pos:pos+len(x)] = x*gain
+    pcm = np.rint(out*2**23).astype("<i4").view("u1").reshape(-1, 4)[:, :3]
+    with path.open("xb") as f, wave.open(f, "wb") as wav:
+        wav.setparams((2, 3, RATE, 0, "NONE", "not compressed"))
+        wav.writeframes(pcm.tobytes())
+
+
+def main(root, audition=None):
     starts = positions()
     records = dict(item for name, ts in starts.items() for item in read(root, name, ts))
     print(f"Validated {len(records)} positions, {RATE} Hz stereo. zero = exact zero, NA = undefined.")
@@ -108,6 +152,13 @@ def main(root):
         summary(song, {k: v for k, v in nonzero.items() if k[0] == song})
     summary("All except origins", nonzero)
     summary("All including origins", records)
+    joins = [p["pickup"]["join"] for p in nonzero.values() if "join" in p["pickup"]]
+    if joins:
+        if len(joins) != len(nonzero):
+            raise ValueError("mixed capture versions")
+        print(f"Max absolute difference of first differences at {len(joins)} joins: {max(joins):.9f}")
+    if audition:
+        sampler(root, starts, records, audition)
     print("\nPer position, mode order immediate/pickup. State after 10 ms.")
     for (song, seconds), pair in records.items():
         print(f"{song} {seconds:.12f} s")
@@ -125,4 +176,6 @@ def main(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, help="directory containing the four CSVs and .f32 folders")
-    main(parser.parse_args().root)
+    parser.add_argument("--sampler", type=Path, help="new PCM24 WAV, continuous/immediate/pickup")
+    args = parser.parse_args()
+    main(args.root, args.sampler)

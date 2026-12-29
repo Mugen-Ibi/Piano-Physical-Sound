@@ -52,6 +52,20 @@ struct HostTest {
     void disconnectMidi() {
         expect(host.state->midi.send({Release, Midi}), "queue MIDI disconnect");
     }
+    // Last control-side check succeeds. WinMM then delivers both edges
+    // while the worker consumes a packet that cannot see Begin yet.
+    void deliverAcrossTap() {
+        auto& s = *host.state;
+        auto job = std::move(s.loading);
+        auto ready = job->result.get();
+        expect(ready && s.midiAttacks == job->input, "unexpected gesture before handoff");
+        host.receiveMidi(0x91 | (74 << 8) | (89 << 16));
+        host.receiveMidi(0x81 | (74 << 8));
+        process(480);
+        s.submit(std::move(job->score), job->target, ready.get());
+        s.sent = s.request.generation;
+        s.exchange = std::move(ready);
+    }
     // Synthetic QPC with 100 ticks per sample. Messages have the same
     // representation as those queued by receiveMidi.
     static u64 stamp(int sample) { return 1000000 + 100 * sample; }
@@ -563,18 +577,20 @@ void entrances(int argc, char** argv) {
     HostTest run(rate);
     run.host.observe(true);
     run.host.playSnapshot(score);
-    std::puts("index,seconds,mode,prep_ms,first_ms,frames,held,latched,cc64,cc66,cc67");
+    std::puts("index,seconds,mode,prep_ms,first_ms,frames,held,latched,cc64,cc66,cc67,lead");
     std::vector<float> history;
     long long end = 0;
     for (std::size_t i = 0; i < starts.size(); ++i) {
         const double seconds = starts[i];
         const auto at = std::llround(seconds * rate);
+        const auto lead = int(std::min<long long>(rate/250, at));
+        const auto from = at - lead;
         const int width = int(std::min<long long>(2 * rate, std::llround((score->duration + 4)*rate) - at));
         // Discard the previous window except the overlap. Render gaps once.
         history.erase(history.begin(), history.begin() +
-                      std::clamp<long long>(2 * (at - end) + int(history.size()), 0, int(history.size())));
-        for (; end < at;) {
-            const int n = int(std::min<long long>(block, at - end));
+                      std::clamp<long long>(2 * (from - end) + int(history.size()), 0, int(history.size())));
+        for (; end < from;) {
+            const int n = int(std::min<long long>(block, from - end));
             run.process(n);
             end += n;
         }
@@ -584,7 +600,7 @@ void entrances(int argc, char** argv) {
             history.insert(history.end(), b.begin(), b.end());
             end += n;
         }
-        expect(history.size() == 2 * std::size_t(width), "reference history");
+        expect(history.size() == 2 * std::size_t(width + lead), "reference history");
         auto write = [&](const char* label, const std::vector<float>& data) {
             expect(std::all_of(data.begin(), data.end(), [](float x) { return std::isfinite(x); }),
                    "nonfinite comparison");
@@ -593,7 +609,8 @@ void entrances(int argc, char** argv) {
             out.write(reinterpret_cast<const char*>(data.data()), data.size() * sizeof(float));
             out.close();
         };
-        write("through", history);
+        if (lead) write("before", {history.begin(), history.begin() + 2*lead});
+        write("through", {history.begin() + 2*lead, history.end()});
         for (const bool warm : {false, true}) {
             HostTest test(rate);
             test.host.observe(true);
@@ -615,16 +632,19 @@ void entrances(int argc, char** argv) {
                 latched += c.latched;
             }
             const auto label = warm ? "pickup" : "immediate";
-            std::printf("%zu,%.12f,%s,%.6f,%.6f,%d,%d,%d,%d,%d,%d\n", i, seconds, label,
+            const int extra = warm ? lead : 0;
+            expect(test.host.position() == double(at - extra + block)/rate, "unexpected entrance position");
+            std::printf("%zu,%.12f,%s,%.6f,%.6f,%d,%d,%d,%d,%d,%d,%d\n", i, seconds, label,
                         std::chrono::duration<double, std::milli>(queued - before).count(),
                         std::chrono::duration<double, std::milli>(after - queued).count(),
-                        width, held, latched, state.sustain, state.sostenuto, state.soft);
+                        width, held, latched, state.sustain, state.sostenuto, state.soft, extra);
             std::fflush(stdout);
-            for (int pos = block; pos < width; pos += block) {
-                const auto b = test.process(std::min(block, width - pos));
+            for (int pos = block; pos < width + extra; pos += block) {
+                const auto b = test.process(std::min(block, width + extra - pos));
                 audio.insert(audio.end(), b.begin(), b.end());
             }
-            write(label, audio);
+            if (extra) write("lead", {audio.begin(), audio.begin() + 2*extra});
+            write(label, {audio.begin() + 2*extra, audio.end()});
         }
     }
 }
@@ -637,7 +657,7 @@ void pickupSound(int rate, int mode) {
     // Even before the cursor in seconds, a rounded event can belong to the
     // first audible frame. A precomputed key map by itself is insufficient.
     if (mode == 2) score->events[12].seconds -= .25 / rate;
-    const int at = int(std::llround(rate * offset));
+    const int at = int(std::llround(rate * offset)) - rate/250;
     Params settings{.84f, .92f, 1.f, .74f, .9f, 1.1f};
     for (auto* h : {&host, &reference.host}) {
         h->params(settings);
@@ -670,7 +690,7 @@ void pickupSound(int rate, int mode) {
                 expect(actual[i] == wanted[i], "pickup differs after the four-ms ramp");
         frames += block;
         const auto a = host.stats(), b = reference.host.stats();
-        expect(host.position() == reference.host.position() && !a.pendingTransport &&
+        expect(host.position() == std::max(offset, reference.host.position()) && !a.pendingTransport &&
                    a.keys == b.keys && a.lastPitch == b.lastPitch && a.lastVelocity == b.lastVelocity &&
                    a.sostenuto == b.sostenuto && a.soft == b.soft && a.sustain == b.sustain &&
                    a.mechanism.frame == u64(at + frames), "pickup controls, stamps and position");
@@ -683,9 +703,50 @@ void pickupSound(int rate, int mode) {
         }
         if (!mode) expect(a.contact(43) && a.contact(43)->complete && a.contacts.restored(43) &&
                           a.mechanism.courses[43-21].latched, "prepared sostenuto and earlier trace");
-        if (mode) expect(a.mechanism.courses[46-21].strike == 1, "duplicate or missing first attack");
+        if (mode) expect(a.mechanism.courses[46-21].strike == unsigned(frames > rate/250),
+                         "duplicate or missing first attack");
         expect(host.pollPickup() == Pickup::Idle, "pickup delivered more than once");
     }
+}
+
+void pickupBoundary(int rate) {
+    const auto music = std::make_shared<Score>(passage());
+    for (int target : {0, 1, 37, rate/250 - 1, rate/250, rate/250 + 1}) {
+        HostTest test(rate), through(rate);
+        const auto offset = double(target)/rate;
+        through.host.play(*music);
+        const auto reference = through.process(target + 321);
+        test.host.startPickup(music, offset, {});
+        finishPickup(test.host);
+        const int lead = std::min(target, rate/250);
+        if (lead) {
+            const auto intro = test.process(lead);
+            expect(intro.front() == 0 && test.host.position() == offset && test.action().frame == u64(target),
+                   "lead-in never moves the cursor back or underflows");
+        }
+        const auto actual = test.process(321);
+        expect(std::equal(actual.begin(), actual.end(), reference.begin() + 2*target),
+               "preserve the first requested sample near the start");
+    }
+    // A pause one sample before the marker deliberately re-applies the
+    // normal four-ms transition. No time or attack may be lost or replayed.
+    HostTest test(rate), through(rate);
+    const int target = 3*rate/5;
+    through.host.play(*music);
+    through.process(target - 1);
+    test.host.startPickup(music, .6, {});
+    finishPickup(test.host);
+    test.process(rate/250 - 1);
+    test.host.pause();
+    test.process(rate/100);
+    expect(test.host.paused() && test.host.position() == .6 && !test.host.stats().keys[46],
+           "pause on the last lead-in sample");
+    test.host.resume();
+    const auto actual = test.process(rate/100);
+    const auto reference = through.process(rate/100);
+    expect(!actual[0] && !actual[1] && test.host.stats().keys[46] == 92 &&
+               std::equal(actual.begin() + 2*(rate/250), actual.end(), reference.begin() + 2*(rate/250)),
+           "restarting during the lead-in preserves the strike and resumes smoothly");
 }
 
 void pickupCommands() {
@@ -780,6 +841,41 @@ void pickupCommands() {
     expect(!host.preparing() && host.pollPickup() == Pickup::Idle, "join pending pickup on close");
 }
 
+void pickupHandoff() {
+    for (int timing = 0; timing < 3; ++timing) {
+        HostTest t(48000);
+        t.prepareWindow();
+        auto& w = t.window;
+        auto& host = t.host;
+        // The saved serial can also be nonzero.
+        host.receiveMidi(0x90 | (64 << 8) | (71 << 16));
+        host.receiveMidi(0x80 | (64 << 8));
+        t.process(480);
+        w.offset = .2;
+        w.playPause(true);
+        if (timing == 0) t.deliverAcrossTap();
+        else {
+            finishPickup(host);
+            host.receiveMidi(0x91 | (74 << 8) | (89 << 16));
+            host.receiveMidi(0x81 | (74 << 8));
+        }
+        w.wasPlaying = true;
+        t.process(480);
+        expect(host.pickupInterrupted() && !host.playing() && host.stats().lastPitch == 74 &&
+                   !host.stats().keys[74], "a completed MIDI tap wins across callback boundaries");
+        // Interrupted can be delivered this tick, delayed until the next
+        // poll, or superseded by Enter before the window timer runs.
+        if (timing == 1) expect(host.pollPickup() == Pickup::Interrupted, "expected interrupted handoff");
+        if (timing != 2) w.update();
+        w.playPause();
+        expect(host.playing() && !host.pickupInterrupted() && host.position() == .2 && w.offset == .2,
+               "interrupted pickup must not rewind a fresh start");
+        t.process(480);
+        w.update();
+        expect(host.playing() && w.wasPlaying && host.position() == .21, "retry survived old notice");
+    }
+}
+
 void pickupWindow() {
     using namespace desktop;
     HostTest t(48000);
@@ -809,7 +905,7 @@ void pickupWindow() {
     }
     t.process(1440);
     w.update();
-    expect(w.host.playing() && w.wasPlaying && w.host.position() == .13 && w.stats.keys[60],
+    expect(w.host.playing() && w.wasPlaying && w.host.position() == .126 && w.stats.keys[60],
            "window delivers requested pickup");
     expect(w.stats.contact(60) && w.stats.contacts.restored(60) && !w.ui.tour.first.trace.midi,
            "pre-roll strike one ms before the marker cannot be a reference");
@@ -1099,6 +1195,8 @@ int main(int argc, char** argv) try {
     for (int rate : {44100, 48000, 96000})
         for (int mode : {0, 1, 2}) piano::pickupSound(rate, mode);
     piano::pickupCommands();
+    piano::pickupHandoff();
+    for (int rate : {44100, 48000, 96000}) piano::pickupBoundary(rate);
     piano::pickupWindow();
     for (int rate : {44100, 48000, 96000})
         for (int frame : {rate / 5, rate * 3 / 5, rate * 4 / 5}) piano::continuous(rate, frame);

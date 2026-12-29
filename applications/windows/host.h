@@ -96,6 +96,8 @@ class Host {
     void startPickup(std::shared_ptr<const Score>, double offsetSeconds, Params settings);
     Pickup pollPickup();
     bool preparing() const noexcept;
+    // Persists for this take even between delivery of Begin and the next poll.
+    bool pickupInterrupted() const noexcept;
     void cancelPickup() noexcept;
     // Pause preserves the current score. A seek, halt or panic cancels it.
     void pause();

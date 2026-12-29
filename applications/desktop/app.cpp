@@ -176,7 +176,9 @@ struct Window {
         const bool live = host.playing(), paused = host.paused();
         if (paused)
             offset = host.position(); // Actual audio boundary, once acknowledged.
-        else if (!live && wasPlaying) {
+        // The audio thread can reject an entrance between pollPickup and
+        // playing(). This is not a natural end. Keep the chosen section.
+        else if (!live && wasPlaying && !host.pickupInterrupted()) {
             offset = 0;
             ui.tour.restart();
         }
@@ -234,7 +236,7 @@ struct Window {
         } else if (host.paused()) {
             host.resume();
         } else {
-            if (wasPlaying) offset = 0; // Finished since the last paint.
+            if (wasPlaying && !host.pickupInterrupted()) offset = 0; // Finished since the last paint.
             restartGuide();
             playAtOffset(withTail);
             return;
@@ -904,7 +906,7 @@ struct Window {
             }
         }
         if (down && !ui.editing && (code == VK_PRIOR || code == VK_NEXT)) {
-            activate(code == VK_PRIOR ? PriorSection : NextSection);
+            activate(code == VK_PRIOR ? PriorSection : NextSection, (GetKeyState(VK_SHIFT) & 0x8000) != 0);
             return;
         }
         if (down && code == VK_F9) {
