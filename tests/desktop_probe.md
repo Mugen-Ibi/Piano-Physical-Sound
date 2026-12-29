@@ -14,6 +14,9 @@ $score = 'examples/moonlight-iii.piano'
 & $probe $score 2.56 build-verify/interior.png
 & $probe $score 2.56 build-verify/inspect.png 76 1680 1000
 & $probe $score 2.56 --force build-verify/force.png 0 1680 1000
+& $probe $score 2.67 --history build-verify/repeats.png 68
+& $probe examples/inside.piano 3.26 --history=0.88 build-verify/review.png 60 960 1380
+& $probe $score 1 --history --bench 68 1180 710
 & $probe $score 1 --force --bench 0 1180 710
 & $probe $score 0 --frames build-verify/action-clip 12 0 1680 1000
 & $probe $score 1 --bench 0 1180 710
@@ -24,6 +27,14 @@ $score = 'examples/moonlight-iii.piano'
 引数は譜面、開始秒、出力先またはモード、固定する MIDI 番号、幅、高さの順です。`--frames` ではモードの直後に新規ディレクトリと収録秒数を入れます。音の指定は省略または 0 で自動追従、21〜108 で固定します。既定の画像サイズは 1680 × 1000 です。
 
 `--force` は全体図を打弦力に切り替えます。静止画、`--frames`、`--bench`、`--concert` で、最初に観察できた完結済みの一打を基準に残し、以後の打撃に重ねます。未打鍵の鍵に固定すると案内が出ます。判定の元になる [接触力の検査](hammer_trace.md) と、アプリの `--check-playback` の段階7・8で、鍵・ペダルから波形への対応、一時停止中の切り替え、編集に入るときの破棄も確認できます。
+
+## 動きの履歴
+
+`--history` は F8 の画面を使います。静止画と連番では `--history=0.88` のように開始位置から何秒前を見るかを0〜2で指定できます。画像に使うのは記録済みの最も近いコマです。標準出力の `review_s` とグラフ上部が実際の差で、再生位置と下の鍵盤は進み続けます。`--bench` と `--concert` では現在の演奏を表示します。
+
+- F4 を開いている間、UI スレッドが88鍵の状態と[動きの初期位置](action_motion.md)を最大144コマ保持します。ファイルには書きません。音源のサンプル位置から横軸を決め、同じ位置の重複や100 ms 以上離れたコマの間を描きません。開始直後や更新が滞った場合は、2秒内にも空白があります。
+- 押鍵と離鍵は音源の経過時間で位置を補い、橙の線は各打鍵で最初に正の力を観測した時刻を示します。コマ間で同じ鍵の状態が何度も変わると、最後の打鍵しか残らないことがあります。ハンマーは表示用の軌道、弦は圧縮した包絡、ダンパーはペダルを含む音源の開度です。青は F7 の共鳴です。
+- グラフを押すと、描画した末尾に時刻を固定します。表示を戻したときは新しく記録します。シーク、全音停止、楽曲変更、出力の再起動、内部表示の終了で記録を破棄します。段階10の `--check-playback` ではドラッグ、ホイール、表示の再開と演奏の継続、段階8ではシークと編集への移行を検査します。
 
 ## 追従と選択
 

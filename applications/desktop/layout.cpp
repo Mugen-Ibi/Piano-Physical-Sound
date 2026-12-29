@@ -70,6 +70,8 @@ int Layout::hitKey(float x, float y) const {
 void Layout::setInterior(ViewState& ui, bool enable) {
     ui.interior = enable;
     ui.forcePanel = false;
+    ui.historyPanel = false;
+    ui.history.clear();
     ui.reference.trace.midi = painted.trace.midi = 0;
     ui.editing = ui.numberEntry = false;
     ui.digits.clear();
@@ -81,9 +83,30 @@ void Layout::setInterior(ViewState& ui, bool enable) {
 void Layout::toggleForce(ViewState& ui) {
     if (!ui.interior || ui.dragging != None) return;
     ui.forcePanel = !ui.forcePanel;
+    ui.historyPanel = false;
+    if (ui.history.pinned()) ui.history.clear();
+    targets.erase(MotionPlot);
+    targets.erase(HoldMotion);
     painted.trace.midi = 0;
     targets.erase(Courses);
     targets.erase(KeepBlow);
+}
+
+void Layout::toggleHistory(ViewState& ui) {
+    if (!ui.interior || ui.dragging != None) return;
+    ui.historyPanel = !ui.historyPanel;
+    ui.forcePanel = false;
+    if (ui.history.pinned()) ui.history.clear();
+    painted.trace.midi = 0;
+    for (auto id : {Courses, KeepBlow, MotionPlot, HoldMotion}) targets.erase(id);
+}
+
+bool Layout::scrub(ViewState& ui, float x) const {
+    auto plot = targets.find(MotionPlot);
+    if (!ui.historyPanel || plot == targets.end()) return false;
+    auto b = plot->second;
+    ui.history.pin(historyEnd, (x - b.left) / (b.right - b.left));
+    return ui.history.pinned();
 }
 
 void Layout::setEditing(ViewState& ui, const ScoreEditor& editor, bool enable) {
@@ -111,8 +134,9 @@ Control Layout::hit(float mx, float my, const ViewState& ui, const ScoreEditor& 
         if (!inside(rect, mx, my)) continue;
         if (id >= Rewind && id <= Wav && !editor.score()) continue;
         if (id >= Courses && id <= Follow && !ui.interior) continue;
-        if (id == Courses && (ui.forcePanel || courseAt(mx, my) < 0)) continue;
+        if (id == Courses && (ui.forcePanel || ui.historyPanel || courseAt(mx, my) < 0)) continue;
         if (id == KeepBlow && !ui.forcePanel) continue;
+        if ((id == MotionPlot || id == HoldMotion) && !ui.historyPanel) continue;
         if (id == EditMode && editor.notes().empty()) continue;
         if (id >= SaveScore && !ui.canEdit(editor)) continue;
         if ((id == Timeline || (id >= Reset && id <= Room)) && ui.editing) continue;
