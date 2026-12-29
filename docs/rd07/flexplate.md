@@ -116,8 +116,8 @@ Push-Location "$d/tree-plate"
 foreach ($i in 1..7) {
     ./build-plate/plate.exe --pair $i --out p$i.bin > p$i.log
 }
-foreach ($i in 0..6) { python research/tools/bake_board.py p$i.bin src/p$i.inc }
-python research/tools/bake_moment.py p0.bin src/moment.inc
+foreach ($i in 0..6) { python tools/bake_board.py p$i.bin src/p$i.inc }
+python tools/bake_moment.py p0.bin src/moment.inc
 Pop-Location
 foreach ($t in 'base','sim','normalized','yaw') {
     $tree = "$d/tree-$t"

@@ -77,9 +77,9 @@ $env:OPENBLAS_NUM_THREADS = '1'
 $env:OMP_NUM_THREADS = '1'
 Push-Location $old
 try {
-    & $py -B -X utf8 -m unittest discover -s research/tests -p frame_report_analysis.py
+    & $py -B -X utf8 -m unittest discover -s tests -p frame_report_analysis.py
     if ($LASTEXITCODE) { throw 'Tests' }
-    & $py -B -X utf8 -m research.experiments.frame_report --verify research/measurements/rd07/r33bc.json
+    & $py -B -X utf8 -m research.experiments.frame_report --verify measurements/rd07/r33bc.json
     if ($LASTEXITCODE) { throw 'Mismatch' }
 } finally { Pop-Location }
 ~~~

@@ -21,6 +21,8 @@ python -B research/benchmarks/sse/audit.py --sources
 
 ## 別領域での再構築
 
+[旧配置の作業ツリーを用意](../../README.md#過去の実験を再現する)してから、現在のリポジトリ直下で実行する。移行直前の 4984af6 は両実験の固定依存に一致する。既定の作業ツリーは `artifacts/before-research-move`。別の場所を使う場合は `--stage <作業ツリー>` でそのパスを渡す。固定依存に差があれば展開前に停止する。
+
 ~~~powershell
 $lab = python -B research/benchmarks/sse/audit.py --stage
 if ($LASTEXITCODE -ne 0) { throw "R39 staging failed" }
@@ -43,7 +45,7 @@ try {
 } finally { Pop-Location }
 ~~~
 
---stage は作業ツリーの依存先が一致した場合だけ artifacts/rd07/r39-<一意名> に新規展開する。Windows x64、AVX2、MSVC 19.52、Visual Studio 18 2026、CMake、llvm-objdump、対象履歴が必要。各工程で失敗した場合はそこで中止し、再試行は新しい領域から始める。正式計時は別途専用枠が必要。移設時は一時コピーで展開と人工入力の動作を確認し、再コンパイル・再計時はしていない。
+--stage は旧配置の作業ツリーの依存先が一致した場合だけ、その中の artifacts/rd07/r39-<一意名> に新規展開する。Windows x64、AVX2、MSVC 19.52、Visual Studio 18 2026、CMake、llvm-objdump、対象履歴が必要。各工程で失敗した場合はそこで中止し、再試行は新しい領域から始める。正式計時は別途専用枠が必要。移設時は一時コピーで展開と人工入力の動作を確認し、再コンパイル・再計時はしていない。
 
 ## 保存範囲
 

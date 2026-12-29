@@ -36,17 +36,27 @@ def checkout_path(name):
     return ROOT / name
 
 
-def dependencies(index, root):
+def restore_dependencies(index, root):
     for name, expected in index["dependencies"].items():
         path = checkout_path(name)
         content = path.read_bytes() if path.is_file() else b""
-        if sha256(content).hexdigest() != expected and root != ROOT:
+        if sha256(content).hexdigest() != expected:
             content = subprocess.check_output(["git", "show", f"{PIN}:{name}"], cwd=ROOT)
         check(sha256(content).hexdigest() == expected, f"{name} (requires {PIN})")
-        if root != ROOT:
-            target = root / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(content)
+        target = root / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
+
+
+def stage_root(directory, index):
+    # The unchanged lab scripts resolve their inputs relative to the worktree
+    # containing artifacts/rd07. Never copy old files into an active checkout.
+    root = directory.resolve()
+    check(root.is_dir() and (root / ".git").exists(), f"prepare a legacy worktree at {root} first")
+    for name, expected in index["dependencies"].items():
+        check((root / name).is_file(), f"missing legacy input {name} in {root}")
+        verify(root / name, expected)
+    return root
 
 
 def sources(module, evidence):
@@ -90,7 +100,9 @@ def sources(module, evidence):
 def main(experiment, number, audit):
     parser = argparse.ArgumentParser(description=__doc__)
     action = parser.add_mutually_exclusive_group()
-    action.add_argument("--stage", action="store_true", help="create a fresh build input directory")
+    action.add_argument("--stage", nargs="?", type=Path, metavar="WORKTREE",
+                        const=ROOT / "artifacts/before-research-move",
+                        help="prepare inputs in a verified pre-migration worktree")
     action.add_argument("--sources", action="store_true", help="also regenerate source using Git history")
     args = parser.parse_args()
     data = ROOT / "research/measurements/rd07" / experiment
@@ -99,8 +111,11 @@ def main(experiment, number, audit):
     for name, digest in index["files"].items():
         verify(checkout_path(name), digest)
     with tempfile.TemporaryDirectory() as temp:
-        root = ROOT if args.stage else Path(temp)
-        dependencies(index, root)
+        if args.stage:
+            root = stage_root(args.stage, index)
+        else:
+            root = Path(temp)
+            restore_dependencies(index, root)
         work = root / "artifacts/rd07"
         work.mkdir(parents=True, exist_ok=True)
         lab = Path(tempfile.mkdtemp(prefix=number + "-", dir=work)) if args.stage else work / number
@@ -119,7 +134,7 @@ def main(experiment, number, audit):
             evidence = snapshot
             shutil.copyfile(snapshot / "PLAN.md", lab / "PLAN.md")
             capacity = "benchmarks/capacity/capacity.cpp"
-            shutil.copyfile(checkout_path(capacity) if args.stage else root / capacity, lab / "bench/capacity.cpp")
+            shutil.copyfile(root / capacity, lab / "bench/capacity.cpp")
         if args.stage:
             print(lab)
             return
