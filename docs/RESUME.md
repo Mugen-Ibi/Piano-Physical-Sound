@@ -1,17 +1,13 @@
-# Atelier 公開記録　2026-12-27 21:49 JST
+# Atelier 再開メモ　2026-12-27 21:49 JST
 
-**[v0.7.0-beta.1](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0-beta.1) は GitHub Pre-release として公開済み。** 製品とタグは bfca398、試聴集は f1244aa。[検証](validation-0.7.md)・[9曲の演奏判断](performances-07.md)・[再現手順](distribution-07.md)。安定版 v0.6.0 と main は維持した。公開物、`dist/0.7.0-beta.1`、`dist/Atelier-0.7.0-beta.1-*.zip` は上書きしない。
+**本人の試聴結果待ち。自律反復を終了。** [半自律型の研究方針](rd07/listen-first.md)を優先する。次回は本人の感想や希望から課題を決める。目的が決まるまで過去の実験を自動再開しない。試聴待ちの稼働・監視は不要。
 
-**本人の試聴結果待ち。** `Listening/index.html` から演奏と音源を別々に比較できる。本人の感想と希望を受けて課題を決めるまで自律作業・監視を行わない。以後は研究側の[再開メモ](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/research/atelier-acoustics-07/docs/RESUME.md)と[半自律型の方針](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/research/atelier-acoustics-07/docs/rd07/listen-first.md)を優先する。新規 GitHub Release に別途承認は不要。
+- [v0.7.0-beta.1 を公開済み](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0-beta.1)。試聴集を展開して `Listening/index.html` を開く。この端末では `dist/0.7.0-beta.1/Listening/index.html`。全曲は同じ階層の `Atelier/Recordings`。
+- まず音源を揃えて演奏を比較する。《月光》第3楽章は第1・76小節の「声部の透明さ」、第21・188小節の「劇的な対比」。石段のこだまは和音に続く小さな応答と低音の引き際。次に同じ演奏で音源を比べる。石段のこだまは v0.6.0 に未収録。
+- 曲とおよその位置、どう感じたか、どちらが好みか、差がない・迷う等をそのまま記録する。原因は別に検討する。課題に応じて競合仮説、実験、比較用音源の提示までを自律実行し、感性に関わる採否と次の課題は本人の試聴を受けて決める。
+- 自前の物理音源を実用条件で実ピアノと識別できない目標は未達。[最終評価](rd07/eartrial.md)は未実施。聴感で実録に最も近いと確認した版はない。
 
-- 研究と製品は別管理。公開準備は `release/0.7.0-beta.1`、8曲の試作だけは `research/atelier-performances-07` の0489b4f。Echoだけ改訂を採用。選定後の検証98b0928でリモート一致、未送信・変更・ステージ・未追跡0、+0/−0を確認。現在値は照合し直すこと。
-- 最新の比較は音源e107、演奏j113、分割全曲確認w117・f118。配布音響3433956。実録への近さが聴覚的に最良と確かめられたモデルはない。研究側で実施した[再打直前の低音の検査](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/2aceed6/research/experiments/carry60/README.md)は未採用。以下は配布時点の背景記録。
-
----
-
-## 分岐時点　Atelier 再開メモ　2026-12-27 20:23 JST
-
-**[聴覚的な自然さを最優先する方針](rd07/listen-first.md)。鍵盤機構に加え、音を聞き分ける先行音と低音の部分音の干渉を再検討。** GPT 6.3 Astra のみ、Fast、Persistent。自前の物理音源を実用条件で実ピアノと識別できない目標は未達。[最終評価](rd07/eartrial.md)は未実施。聴感で最良と確認した版はない。
+## 採用版と研究の記録
 
 - 現在の採用版は 3433956。**音は変わっていない。** [R32](rd07/trim.md) の 28792b5 と公開音響を照合済み。[構成](architecture/components.md)・[係数](architecture/parameters.md)。研究用の可逆試作は本体と分ける。
 - [R48a・b](../research/experiments/strike48/README.md) で現行と R32 の開発402演奏一致。連打の実録は GPT 6.3 Astra の4セッションで48/48識別。24演奏・17鍵・1台。同じ録音の2窓を独立に数えない。[自由記述](../research/experiments/strike48/descriptions.md)・[離鍵の低域](../research/experiments/stop48/notes.md)・[上音の揺れ](../research/experiments/sustain48/README.md)・[36 ms境界](../research/experiments/tap48f/README.md)。以前の [M1](rd07/listen-maps.md) と [R44d](rd07/weak-listening.md) とは問題が異なる。
@@ -32,12 +28,14 @@
 - [R57k](../research/experiments/wound57/horizon.md) 試聴した区間で動きを再測定。上音の強度比には退行。[R58a〜c](../research/experiments/twin58/README.md) 2本巻線の各弦に第2偏極を与えた試作は、部分音の回復量で36・39の誤差をわずかに縮め、30・33で拡大。97/402演奏に音の変化。採用しない。
 - [R58d〜i](../research/experiments/twin58/ears.md) 12件を両順で比較。H2〜4限定では現行とのABX 13/24、H5以上では24/24。高次の揺れは実録への近さで15対6・同票3、自然さでは1対22・同票1。単純な間隔拡大は棄却。
 - [R59a〜e](../research/experiments/contact59/README.md) 7f918eb。打弦の定荷重・台形・差商と速度減衰。仕事の誤差は縮小したが、反復28件の立上りは7.689→7.676 dB、高域に退行。未採用。別の聴感やB1検査は配布後に再判断する。
-- **現在の分岐点**　2026-12-27 11:18 UTC の追加指示で9曲の演奏と配布を優先。release/0.7.0-beta.1 へ分岐、製品に採用したエンジン3433956だけを使用。DEMO-B0 は v0.6.0 の8曲、DEMO-B1 は artifacts/architecture/p31/win-signal の9曲。入力・CLI・WAV・MIDI のSHAを検査、Prismのローカル改行のみCRLF、GitのLFと一致。Echoは旧版にない。デモ変更版はDEMO-B2、音源自体に追加採用があればDEMO-B3。GitHub Releaseは公開しない。配布確定後に当ブランチで新旧の聴取から生じた課題を反映し研究を継続。候補はR58の実録・合成の二本の周波数成分の時間推定（ローカル poles58-proto の陰性対照を先に再検査）と反復の再励振。
+- **配布記録**　2026-12-27 12:43:57 UTC、製品 bfca398 とタグ v0.7.0-beta.1 で GitHub Pre-release を公開。試聴集 f1244aa、[9曲の選定](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/647cfad/docs/performances-07.md)、[検証・ハッシュ](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/647cfad/docs/validation-0.7.md)。Windows と試聴集の ZIP および各照合ファイル、計4点のサイズと SHA-256 が一致。main と安定版 v0.6.0 は維持。新規公開に別途承認は不要。既存のタグ・資産および確定済みのローカル配布物を上書きしない。
+- DEMO07は音響3433956。音源比較 e107 は8曲22区間の両順で自然さの優劣保留、演奏選定はEchoだけ改訂、j113で《月光》の従来演奏を維持。9曲の分割聴取w117・f118で硬い強打、均質な反復、低音の重なり。96 kHzの無音出力で《月光》全曲に期限超過なし。配布で修正したシーク直後の再開不具合0e66ea1と診断05e61bf・702eeedは研究側には未移植。
+- [R60a](../research/experiments/carry60/README.md) は研究用の17条件を保存して中断。164・166小節の最低音を再打直前に約4.9 dB弱めても、後続4音の対残差比の変化は両方で +0.5 dB 未満。聴感未検証、未採用。次の課題の候補は強打、同音反復、低音の重なり。本人の意向で優先順位を決める。
 - 打弦 [R45f](../research/experiments/velocity/compliance45/plan.md) は curve-noL だけ次の検査に残した。未聴取。[R45g](../research/experiments/velocity/shockaudit45/README.md) は検算済み。R41p p1 の Win・Linux 集計 1ed94cf2 を検算、257標本ごとの再設定で効果が逆転し統合しない。
 - **後回し**　[A12b](architecture/frame-performance-plan.md) b1 初回976対完走。短時間の SSE2 held・one、長時間の AVX2 repeat0・SSE2 repeat127 で期限超過の警報。short と long 両方で予定の再検査が必要。[A12c](../benchmarks/mechanism/layout12/README.md) は相対アドレスの移動を特定、速度への因果は不明。採用せず待機。R41n n1 は未計時。R46e e1 は6本ビルド後に MSBuild が短縮した tlog 名に対応できず停止、性能・音響結論なし。
 
-## 研究と保存の再開
+## 本人の試聴から課題を定めた後の再開手順
 
-1. `git status --short --branch -uall`、`git log -5 --oneline`、`git rev-list --left-right --count HEAD...@{u}`（PowerShell では末尾を引用）とリモートを照合。ブランチは `research/atelier-acoustics-07`。R58d〜i 保存時に HEAD・リモートが 2fb1a06 で一致、未送信・未追跡・ステージ・変更は全て0、差分+0/−0。`git show 88f6a73:docs/RESUME.md` に16:16時点の全実験と[さらに前の履歴](RESUME-20261227-1210.md)。本体への統合、mainへの反映、リリースは別の判断。
+1. `git status --short --branch -uall`、`git log -5 --oneline`、`git rev-list --left-right --count HEAD...@{u}`（PowerShell では末尾を引用）とリモートを照合。ブランチは `research/atelier-acoustics-07`。R60a 収録は 602f9d3、集計は c7fc733、結果は 2aceed6。最新の状態は `git ls-remote --heads origin research/atelier-acoustics-07` と照合する。`git show 88f6a73:docs/RESUME.md` に16:16時点の全実験と[さらに前の履歴](RESUME-20261227-1210.md)。本体への統合、mainへの反映、リリースは別の判断。
 2. Windows は `artifacts/research-env/Scripts/python.exe -X utf8 -B`、Ubuntu は `artifacts/architecture/linux-env.sh`。BLAS・OMP 各1スレッド。既存計測器のバイトは固定。復元は `research/reproduce.py`。原本・失敗例・他者の変更を保持、再試行は新規の名前に記録する。
 3. 開発・既知反復の MAPS、B1、Iowa、Plath を最終評価に使わない。[B2](rd07/bivib-upright.md) は .15 分割転送完了。CRC と一覧、880件の順序付き SHA-256 を2回照合（93810a9d0e910d2f）。候補固定まで波形・特徴量は未使用で維持。試験待ちの資料は聴取・解析対象から除く。
