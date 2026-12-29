@@ -30,6 +30,72 @@ void sameState(const piano::Mechanism &a, const piano::Mechanism &b,
     }
 }
 
+void receiverMotion(int rate, piano::Backend backend) {
+    using namespace piano;
+    Piano observed(rate, backend), reference(rate, backend);
+    Mechanism view;
+    const auto &low = view.courses[48 - 21], &middle = view.courses[60 - 21], &open = view.courses[91 - 21];
+    auto advance = [&](int frames) {
+        std::array<float, 514> a{}, b{};
+        while (frames > 0) {
+            const int n = std::min(frames, 257);
+            observed.render(a.data(), n);
+            reference.render(b.data(), n);
+            observed.inspect(view);
+            check(std::memcmp(a.data(), b.data(), 2 * n * sizeof(float)) == 0, "inspection changed audio");
+            for (const auto &c : view.courses)
+                check(c.sympathetic >= 0 && c.sympathetic <= 1, "passive envelope out of range");
+            frames -= n;
+        }
+    };
+    int previous = -1;
+    for (int depth : {0, 64, 127}) {
+        for (auto *p : {&observed, &reference}) {
+            p->reset();
+            p->control(64, depth);
+        }
+        observed.inspect(view);
+        for (const auto &c : view.courses)
+            check(!c.sympathetic, "reset left a passive mode ringing");
+        advance(rate / 10);
+        for (const auto &c : view.courses)
+            check(!c.sympathetic, "rail movement alone excited a receiver");
+        observed.noteOn(60, 90);
+        reference.noteOn(60, 90);
+        advance(rate / 5);
+        check(middle.sympathetic > .1f && middle.vibration > 0, "own-course passive drive missing");
+        observed.noteOff(60);
+        reference.noteOff(60);
+        advance(3 * rate / 10);
+        check(!low.strike && !low.vibration && (depth ? low.sympathetic > .2f : !low.sympathetic),
+              "unstruck octave did not follow the pedal");
+        const int spread = int(std::count_if(view.courses.begin(), view.courses.end(),
+            [](const CourseMotion &c) { return !c.strike && c.sympathetic > .2f; }));
+        check(spread > previous, "passive spread did not increase with pedal depth");
+        previous = spread;
+        if (!depth) {
+            const float high = open.sympathetic;
+            check(!open.strike && !open.vibration && high > .1f, "open receiver missing without pedal");
+            advance(rate / 2);
+            check(open.sympathetic > 0 && open.sympathetic < high, "open receiver did not decay naturally");
+        } else {
+            const float high = open.sympathetic;
+            observed.stopCourse(48);
+            reference.stopCourse(48);
+            observed.inspect(view);
+            check(!low.sympathetic && open.sympathetic == high && high > 0, "selective passive stop");
+            observed.control(64, 0);
+            reference.control(64, 0);
+            advance(rate);
+            check(!middle.sympathetic && open.sympathetic > 0, "seated and open receivers decayed alike");
+        }
+    }
+    observed.control(120, 0);
+    observed.inspect(view);
+    for (const auto &c : view.courses)
+        check(!c.sympathetic, "panic left a passive mode ringing");
+}
+
 void run(int rate, piano::Backend backend) {
     using namespace piano;
     Piano piano(rate, backend), reference(rate, backend);
@@ -207,6 +273,8 @@ void run(int rate, piano::Backend backend) {
 int main() {
     for (auto backend : {piano::Backend::SSE2, piano::Backend::AVX2})
         if (piano::available(backend))
-            for (auto rate : {44100, 48000, 88200, 96000})
+            for (auto rate : {44100, 48000, 88200, 96000}) {
                 run(rate, backend);
+                receiverMotion(rate, backend);
+            }
 }

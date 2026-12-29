@@ -22,6 +22,7 @@ struct CourseMotion {
     float released{-1}; // Seconds since note-off, negative while down or untouched.
     float impact{-1};   // Seconds since the first positive force of this blow, if any.
     std::uint32_t strike{};
+    float sympathetic{}; // Compressed passive mode amplitude [0,1], including own-course drive.
 };
 
 // One observed launch. The sample window starts at first positive force,
