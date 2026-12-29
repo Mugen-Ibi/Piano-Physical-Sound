@@ -1,9 +1,10 @@
 #pragma once
+#include "include/atelier/mechanism.h"
 #include "numerics/curves.h"
 #include <cmath>
 
 namespace piano::physics {
-constexpr int firstUndamped = 89;
+constexpr int firstUndamped = firstOpen;
 
 // Estimate the lever's settling time from the launch speed. Values
 // above one represent travel at full clearance, not a larger gap.

@@ -11,6 +11,7 @@ struct Strings {
     BridgeField bridge{};
     virtual ~Strings() = default;
     virtual void reset() = 0;
+    virtual void inspect(Mechanism &out) const noexcept = 0;
     virtual void stopCourse(int key) = 0;
     virtual float strike(int key, float velocity, float soft, float brightness) = 0;
     // One value per sample, shared with the passive resonators. All four

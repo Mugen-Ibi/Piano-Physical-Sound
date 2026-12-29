@@ -6,6 +6,7 @@
 namespace piano::physics {
 struct Pedals {
     float pedal{}, soft{}, sost{}, railDepth{}, railSpeed{};
+    float clearance() const noexcept { return ease((railDepth - .12f) / .68f); }
 
     void sostenuto(float value, std::array<Damper, 88> &dampers) {
         if ((value >= .5f) != (sost >= .5f))
@@ -26,7 +27,7 @@ struct Pedals {
                 railDepth = pedal;
                 railSpeed = 0;
             }
-            lift[i] = ease((railDepth - .12f) / .68f);
+            lift[i] = clearance();
             railActive |= lift[i] != 0;
             // Noise follows actual motion, not the number of CC packets.
             float speed = std::abs(railSpeed);

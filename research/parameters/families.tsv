@@ -75,6 +75,9 @@ vector	dsp/voice_lanes.h	^	numeric	rd07/contactsolver.md	R16	命令幅と8個の
 driver	piano.cpp	^	design	architecture/api.md	A05	範囲、CC、ダイナミクス、ブロックの進行
 api	api/atelier.cpp	^	interface	architecture/api.md	A06	検証とイベント、エラー値
 cpp	include/atelier/piano.h	^	interface	architecture/api.md	A06	初期設定と公開API
+observation	include/atelier/mechanism.h	^	interface	architecture/api.md	0.7	観察用の値域と初期状態、弦数とダンパー終端を音響モデルと共有
+motion	physics/strings.cpp	void inspect(Mechanism	design	architecture/api.md	0.7	弦の第1〜3部分音から表示用の圧縮振幅を作る
+bass_allpass	physics/strings.cpp	void disperse(float	design	acoustics/spatial.md	legacy	低域オールパス、ブロック内での命令系の経路選択
 c	include/atelier/atelier.h	^	interface	architecture/api.md	A06	ABI値と上限
 cpu	platform/cpu.cpp	^	interface	architecture/api.md	A04	CPUの対応確認
 cpu_iface	platform/cpu.h	^	interface	architecture/api.md	A04	命令系の照会

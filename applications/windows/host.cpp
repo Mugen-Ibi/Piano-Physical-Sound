@@ -1,5 +1,6 @@
 #include "windows/host.h"
 #include "transport.h"
+#include "observation.h"
 #include <windows.h>
 #include <avrt.h>
 #include <audioclient.h>
@@ -163,11 +164,13 @@ struct Host::State {
     Ring<Message> ui, midi;
     TransportQueue transport;
     PlaybackRequest request;
+    Observation observation;
     // Control thread only. Never increment or release references in synthesis.
     std::vector<std::pair<u64, std::shared_ptr<const Score>>> snapshots;
 
     // Below here: audio thread only during playback.
     std::unique_ptr<Piano> instrument;
+    std::uint32_t epoch{};
     const Score* song{};
     u64 next{}, frame{}, inputSamples{};
     double secondsPerTick{}, inputSum{};
@@ -221,6 +224,7 @@ struct Host::State {
         controls = {};
     }
     void reset() {
+        ++epoch;
         instrument->reset();
         clearKeys();
         song = nullptr;
@@ -268,8 +272,10 @@ struct Host::State {
         if (readTransport(transport, t, panic)) {
             if (panic)
                 reset();
-            else
+            else {
                 release(Song);
+                ++epoch;
+            }
             const auto& start = t.start;
             song = start.score;
             if (song) {
@@ -346,6 +352,7 @@ struct Host::State {
         info.buffer = static_cast<int>(stream.frames);
         info.lowLatency = stream.fast;
         instrument = std::make_unique<Piano>(info.rate);
+        ++epoch;
         std::vector<float> stereo(2 * stream.frames);
         LARGE_INTEGER frequency;
         QueryPerformanceFrequency(&frequency);
@@ -411,6 +418,10 @@ struct Host::State {
                 nonFinite += invalid;
                 reset();
             }
+            observation.publish([&](Mechanism& snapshot) noexcept {
+                instrument->inspect(snapshot);
+                snapshot.generation = epoch;
+            });
             // The decaying UI meters may still show the previous score.
             // Confirm a raw buffer from this command in silent diagnostics.
             if (mute && song && std::max(l, r) > 1.e-6f)
@@ -537,6 +548,7 @@ void Host::stop() {
         s.worker.join();
     }
     s.instrument.reset();
+    s.observation.disconnect();
     s.song = nullptr;
     s.snapshots.clear();
     s.clearKeys();
@@ -577,7 +589,11 @@ HostStats Host::stats() const {
     int strike = s.lastStrike.load(std::memory_order_relaxed);
     out.lastPitch = strike / 128;
     out.lastVelocity = strike % 128;
+    if (running()) s.observation.read(out.mechanism);
     return out;
+}
+void Host::observe(bool enabled) noexcept {
+    state->observation.enable(enabled);
 }
 void Host::note(int pitch, int velocity) {
     if (pitch >= 21 && pitch <= 108) state->send({Note, pitch, std::clamp(velocity, 0, 127), ticks()});

@@ -31,7 +31,7 @@ struct Key {
     float fullCompliance{}, projectionNorm{};
     // Second tangential unison component, resolved only on the fundamental.
     float bx{}, bv{}, bc{}, bs{}, bShape{}, bPickup{}, retreat{};
-    int contact{}, life{};
+    int contact{}, life{}, impactDelay{-1};
     Damper *damperState{};
     float targetTransmission{};
     bool tracking{};
@@ -147,6 +147,7 @@ struct Key {
         }
         axial.clear();
         contact = life = 0;
+        impactDelay = -1;
         pendingAxial = 0;
         tracking = false;
         ax = av = bx = bv = 0;
@@ -203,6 +204,7 @@ struct Key {
         // Allow delayed contacts. The excursion bound still retires a
         // retreating hammer as soon as no further impact is possible.
         contact = int((life ? .050f : .025f) / dt);
+        impactDelay = -1;
         // Empirical extra loss at large hammer speeds, relaxing after the blow.
         extraLoss = dt * unit((midi - 68.f) / 20.f) * (.03f + .84f * unit((vh - .65f) / 3.55f));
         extraLoss *= lossScale;
@@ -253,8 +255,13 @@ struct Key {
         const float force = solveContact(input);
         vh -= dt * force / felt.mass;
         xh += vh * dt;
-        if (force > 0)
+        if (force > 0) {
+            // A tiny interval can fall entirely between screen refreshes.
+            // Latch the actual first contact, including a delayed restrike.
+            if (impactDelay < 0)
+                impactDelay = int(25.f / dt) - life;
             retreat = 0;
+        }
         if (--contact > 0 && vh < 0 && force == 0) {
             if (retreat == 0)
                 retreat = reach<S>();
@@ -547,6 +554,31 @@ struct Bank final : Strings {
     }
     void stopCourse(int key) override {
         keys[key].reset();
+    }
+    void inspect(Mechanism &out) const noexcept override {
+        for (int i = 0; i < 88; ++i) {
+            const auto &key = keys[i];
+            auto &course = out.courses[i];
+            course.impact = key.impactDelay < 0 ? -1.f : std::max(0.f, course.elapsed - key.impactDelay * key.dt);
+            course.vibration = 0.f;
+            if (!key.life)
+                continue;
+            // x and v are quadrature coordinates in m/s. Divide the first
+            // three modal radii by their order for a displacement indicator
+            // relative to this register. Sum squares so unisons cannot cancel.
+            const auto &g = key.g[0];
+            float energy = 0;
+            for (int n = 0; n < 3; ++n) {
+                float wires = 0;
+                for (int j = 0; j < key.strings; ++j) {
+                    const float x = simd::get(g.x[j], n), v = simd::get(g.v[j], n);
+                    wires += x * x + v * v;
+                }
+                energy += wires / float((n + 1) * (n + 1));
+            }
+            const float radius = std::sqrt(energy / key.strings);
+            course.vibration = std::sqrt(radius / (.12f + radius));
+        }
     }
     float strike(int key, float velocity, float soft, float brightness) override {
         return keys[key].strike(velocity, soft, brightness);

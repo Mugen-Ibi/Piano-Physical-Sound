@@ -19,6 +19,7 @@ endfunction()
 
 engine_test(model model_test)
 engine_test(components components)
+engine_test(mechanism mechanism)
 engine_test(radiation radiation_test)
 engine_test(coupling coupling)
 engine_test(hammer hammer)

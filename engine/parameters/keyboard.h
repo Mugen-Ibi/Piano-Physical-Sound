@@ -1,10 +1,11 @@
 #pragma once
+#include "include/atelier/mechanism.h"
 #include "numerics/curves.h"
 #include <cmath>
 
 namespace piano::physics {
 namespace {
-constexpr int firstTrichord = 41;
+constexpr int firstTrichord = firstTriple;
 static inline float fundamental(int k) {
     float stretch = curve(k, {-17.f, -8.f, -3.f, -.4f, 0.f, 3.f, 10.f, 26.f, 42.f});
     return 440.f * std::exp2((k - 69 + stretch / 100.f) / 12.f);
@@ -38,7 +39,7 @@ struct Scale {
 
 static inline Scale scaleAt(int k) {
     float f = fundamental(k), b = stiffness(k), t = (k - 21) / 87.f;
-    int strings = k < 29 ? 1 : k < firstTrichord ? 2 : 3;
+    int strings = wireCount(k);
     float tension = curve(k, {780.f, 760.f, 710.f, 700.f, 690.f, 680.f, 660.f, 640.f, 630.f});
     float length = std::min(2.01f * std::exp(-.013f * (k - 21)), 390.f * std::pow(f, -.965f));
     float point = .137f - .051f * t * t;

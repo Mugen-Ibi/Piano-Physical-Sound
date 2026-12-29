@@ -2,6 +2,7 @@
 // default output but release SILENT buffers, including for the all-keys case.
 #include "windows/host.h"
 #include "windows/transport.h"
+#include "windows/observation.h"
 #include <windows.h>
 #include <psapi.h>
 #include <algorithm>
@@ -17,6 +18,52 @@ namespace {
 using namespace std::chrono_literals;
 void expect(bool value, const char* message) {
     if (!value) throw std::runtime_error(message);
+}
+
+void observations() {
+    using namespace piano;
+    host_detail::Observation feed;
+    Mechanism result;
+    auto publish = [&](unsigned serial) {
+        feed.publish([&](Mechanism& m) {
+            m.frame = serial;
+            for (auto& c : m.courses) c.strike = serial;
+        });
+    };
+    bool called = false;
+    feed.publish([&](Mechanism&) { called = true; });
+    expect(!called, "closed inspector must skip acquisition");
+    feed.enable(true);
+    publish(1);
+    publish(2);
+    feed.read(result);
+    expect(result.frame == 2, "busy painter skips old frames");
+    feed.enable(true);
+    feed.read(result);
+    expect(result.frame == 2, "reader retains last frame");
+    publish(3);
+    feed.enable(false);
+    feed.enable(true);
+    feed.read(result);
+    expect(result.frame == 0, "do not replay stale view on reopen");
+    publish(4);
+    feed.disconnect();
+    feed.read(result);
+    expect(result.frame == 0, "device change");
+
+    constexpr unsigned end = 50000;
+    std::jthread producer([&] {
+        for (unsigned stamp = 5; stamp <= end; ++stamp) publish(stamp);
+    });
+    auto limit = std::chrono::steady_clock::now() + 10s;
+    while (result.frame != end) {
+        expect(std::chrono::steady_clock::now() < limit, "observation timeout");
+        auto last = result.frame;
+        feed.read(result);
+        expect(result.frame >= last, "inspector went backward");
+        for (const auto& c : result.courses)
+            expect(c.strike == result.frame, "torn observation");
+    }
 }
 
 void queueOnly() {
@@ -193,6 +240,7 @@ int main(int argc, char** argv) try {
     if (argc > 1 && std::string(argv[1]) == "--queue-only") {
         expect(argc == 2, "Usage: host_test --queue-only");
         queueOnly();
+        observations();
         return 0;
     }
     if (argc > 1 && std::string(argv[1]) == "--replay") {
@@ -218,6 +266,7 @@ int main(int argc, char** argv) try {
     }
     const piano::Score score{{{0., 1, 45, 84}, {.25, 0, 45, 0}, {.35, 1, 69, 82}, {.75, 0, 69, 0}}, .75};
     piano::Host host;
+    host.observe(true);
     host.start({}, !standard, true);
     auto midi = [&](unsigned type, unsigned a, unsigned b) { host.receiveMidi(type | (a << 8) | (b << 16)); };
     midi(0x96, 60, 80);
@@ -227,17 +276,26 @@ int main(int argc, char** argv) try {
     std::this_thread::sleep_for(110ms);
     auto s = host.stats();
     expect(s.keys[60] == 80 && s.sustain == 43 && s.sostenuto == 100 && s.soft == 72, "WinMM short message");
+    const auto& key60 = s.mechanism.courses[60 - 21];
+    expect(key60.held && key60.latched && key60.impact >= 0 && key60.vibration > 0 &&
+           s.mechanism.rail > .33f && s.mechanism.rail < .35f, "WinMM action and rail");
     host.note(60, 74);
     midi(0x96, 60, 0);
     midi(0xb0, 123, 0);
     std::this_thread::sleep_for(80ms);
     expect(host.stats().keys[60] == 74 && !host.stats().sustain, "Independent live sources");
+    expect(host.stats().mechanism.courses[60 - 21].strike == 2, "manual restrike over MIDI");
     host.play(score);
     std::this_thread::sleep_for(100ms);
     expect(host.playing() && host.stats().keys[45] == 84, "Start playback");
+    const auto beforeSeek = host.stats().mechanism;
+    expect(beforeSeek.courses[45 - 21].held, "song observation");
     host.play(score, .42);
     std::this_thread::sleep_for(100ms);
     expect(!host.stats().keys[45] && host.stats().keys[69] == 82, "Seek");
+    const auto afterSeek = host.stats().mechanism;
+    expect(afterSeek.generation != beforeSeek.generation && !afterSeek.courses[45 - 21].held &&
+           afterSeek.courses[69 - 21].held, "seek observation");
     host.halt();
     std::this_thread::sleep_for(80ms);
     expect(!host.playing() && !host.stats().keys[69] && host.stats().keys[60], "Halt");
@@ -265,6 +323,7 @@ int main(int argc, char** argv) try {
     host.panic();
     std::this_thread::sleep_for(80ms);
     expect(!host.stats().keys[60], "Panic");
+    expect(!host.stats().mechanism.courses[60 - 21].strike, "panic clears observation");
     // Simulate a burst from a malfunctioning device, including lost releases.
     for (int i = 0; i < 16384; ++i) midi(0x90, 64, 55);
     std::this_thread::sleep_for(180ms);
@@ -273,6 +332,8 @@ int main(int argc, char** argv) try {
     expect(host.stats().drops && !host.stats().keys[64], "Queue overflow recovery");
     host.stop();
     expect(edited.expired(), "Release all snapshots at stop");
+    expect(!host.stats().mechanism.frame, "no stale inspector after stopping");
+    host.observe(argc > 1 && std::string(argv[1]) == "--observe");
 
     for (int count : {8, 32, 88}) {
         host.start({}, !standard, true);

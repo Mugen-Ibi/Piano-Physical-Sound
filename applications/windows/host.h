@@ -23,6 +23,7 @@ struct HostStats {
     std::array<int, 128> keys{};
     int sustain{}, soft{}, sostenuto{};
     int lastPitch{}, lastVelocity{}; // Last attack across all sources, even after key-up.
+    Mechanism mechanism;
 };
 
 class Host {
@@ -42,6 +43,7 @@ class Host {
     bool running() const;
     std::string error() const;
     HostStats stats() const;
+    void observe(bool enabled) noexcept;
 
     void midiInput(int index); // -1: disconnect
     void params(Params value);

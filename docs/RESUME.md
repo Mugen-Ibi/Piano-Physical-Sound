@@ -2,9 +2,20 @@
 
 [文書一覧](README.md)・[製品のビルド](../README.md#ソースからビルド)・[研究用の配置と分析テスト](../research/README.md)・[配布手順](../distribution/README.md)
 
-開発・研究・配布記録を `main` に統合した。統合前の[配布記録](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/a4c1dd4d30f6b5727f4b8d3644baf65570df6a43/docs/RESUME.md)、[音響研究](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/45da3002790869a09a3f71cabe139bb6170e36e8)、[演奏の試作8曲を含む譜面](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/0489b4f73cf989197ce5192e9d3dc7b85cde335e/examples)は各コミットから参照できる。統合時の製品コードと9曲は v0.7.0-beta.1 と同じ。安定版は v0.6.0。
+## 0.7 正式版に向けた開発
 
-**本人の試聴結果待ち。自律反復を終了。** [半自律型の研究方針](rd07/listen-first.md)を優先する。次回は本人の感想や希望から課題を決める。目的が決まるまで過去の実験を自動再開しない。試聴待ちの稼働・監視は不要。
+2026-12-29 の依頼で音源・《月光》・内部機構の表示について自律開発と検証済み成果の順次公開を再開。聴感の最終的な好みは未確認。旧実験の未使用群 B2 は開封せず、開発用実録の再利用を最終試験と区別する。
+
+- 基準は `3516f18`。音源と譜面は v0.7.0-beta.1 と同じ。Windows 11 で製品・検証・計測の3構成をビルド、CTest 24/24。《月光》全曲の再出力と配布版は SHA-256 `2f01eb5dc6d6f2ddbdf0c20bde74a382a1ac91a58a2c5e6fad22e14563d44e55` で一致。作業用の実行ファイル・譜面・全曲 A は `artifacts/cycle07/baseline`。開始時の安定版は v0.6.0。
+- 音源は強い高音、連打は同鍵の再励振と機構の戻りを調べる。単音だけでなく和音と楽曲で確かめ、強弱の逆転、余韻の消失、明瞭さや実時間性能の重大な悪化があれば採用しない。無作為変動・後段 EQ・残響の追加で覆わない。
+- 演奏は全曲の構成から設計し、原譜との照合と奏法の確認を行う。旧音源・旧演奏を A、新音源・旧演奏を B、旧音源・新演奏を C、新音源・新演奏を D として曲頭から合成する。無補正の全曲と音量を合わせた抜粋を分け、識別・好み・実録への近さを区別する。
+- 内部表示は音源の打撃、弦の振動とダンパー状態を読み取る。描画のために音響処理を待たせない。表示有無で音の一致、操作と実時間負荷を確認する。
+
+## 0.7.0-beta.1 までの経緯
+
+開発・研究・配布記録を `main` に統合した。統合前の[配布記録](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/a4c1dd4d30f6b5727f4b8d3644baf65570df6a43/docs/RESUME.md)、[音響研究](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/45da3002790869a09a3f71cabe139bb6170e36e8)、[演奏の試作8曲を含む譜面](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/0489b4f73cf989197ce5192e9d3dc7b85cde335e/examples)は各コミットから参照できる。
+
+ベータ版の公開で一度自律反復を終了した。当時の[半自律型の研究方針](rd07/listen-first.md)と試聴方法を以下に残す。
 
 - [v0.7.0-beta.1 を公開済み](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0-beta.1)。試聴集を展開して `Listening/index.html` を開く。この端末では `dist/0.7.0-beta.1/Listening/index.html`。全曲は同じ階層の `Atelier/Recordings`。
 - まず音源を揃えて演奏を比較する。《月光》第3楽章は第1・76小節の「声部の透明さ」、第21・188小節の「劇的な対比」。石段のこだまは和音に続く小さな応答と低音の引き際。次に同じ演奏で音源を比べる。石段のこだまは v0.6.0 に未収録。

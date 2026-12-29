@@ -1,4 +1,5 @@
 #pragma once
+#include "mechanism.h"
 #include <memory>
 
 namespace piano {
@@ -27,6 +28,8 @@ class Piano {
     void setSampleRate(int sampleRate);
     Params params() const noexcept;
     Diagnostics diagnostics() const noexcept;
+    // Read on the render thread between blocks. No allocations or synchronization.
+    void inspect(Mechanism &out) const noexcept;
     void reset();
     void setParams(const Params &);
     void noteOn(int midi, int velocity);

@@ -23,6 +23,14 @@ struct Piano::Model {
     Receivers receivers;
     Action action;
     acoustics::Field field;
+    struct Stroke {
+        std::uint64_t on{}, off{};
+        std::uint32_t count{};
+        float speed{};
+    };
+    std::array<Stroke, 88> strokes{};
+    std::uint64_t clock{};
+    std::uint32_t generation{};
 
     Model(int rate, bool useWide)
         : wide(useWide), sampleRate(rate), dt(1.f / rate), strings(wide ? makeAVX(rate) : makeSSE(rate)),
@@ -34,6 +42,9 @@ struct Piano::Model {
         receivers.reset();
         action.reset();
         field.reset(params);
+        strokes = {};
+        clock = 0;
+        ++generation;
     }
 
     void block(float *out, int n) {
@@ -77,6 +88,7 @@ void Piano::setSampleRate(int rate) {
     if (m->sampleRate != rate) {
         auto replacement = std::make_unique<Model>(rate, m->wide);
         replacement->params = m->params;
+        replacement->generation = m->generation;
         m.swap(replacement);
     }
     reset();
@@ -95,6 +107,33 @@ Diagnostics Piano::diagnostics() const noexcept {
     d.sostenuto = m->pedals.sost;
     d.soft = m->pedals.soft;
     return d;
+}
+void Piano::inspect(Mechanism &out) const noexcept {
+    out.frame = m->clock;
+    out.generation = m->generation;
+    out.sustain = m->pedals.pedal;
+    out.soft = m->pedals.soft;
+    out.sostenuto = m->pedals.sost;
+    out.rail = m->pedals.railDepth;
+    const float railLift = m->pedals.clearance();
+    for (int i = 0; i < 88; ++i) {
+        const auto &stroke = m->strokes[i];
+        const auto &damper = m->strings->dampers[i];
+        auto &course = out.courses[i];
+        course.held = damper.held;
+        course.latched = damper.latched && !damper.alwaysOpen;
+        course.undamped = damper.alwaysOpen;
+        course.wires = wireCount(i + 21);
+        // Receiver travel continues after the active voice goes quiet.
+        // Sample without advancing a second time.
+        float remaining = m->receivers.receiver[i].remaining;
+        course.lift = std::max(railLift, damperHeight(remaining, 0, damper.raised()));
+        course.strike = stroke.count;
+        course.speed = stroke.speed;
+        course.elapsed = stroke.count ? float(m->clock - stroke.on) * m->dt : -1.f;
+        course.released = stroke.count && !damper.held ? float(m->clock - stroke.off) * m->dt : -1.f;
+    }
+    m->strings->inspect(out);
 }
 void Piano::reset() {
     m->reset();
@@ -116,6 +155,10 @@ void Piano::noteOn(int k, int v) {
     float x = (velocity - 64) / 63.f;
     velocity += (m->params.dynamics - 1) * (velocity - 64) * (1 - x * x);
     float speed = m->strings->strike(k - 21, velocity, m->pedals.soft, m->params.brightness);
+    auto &stroke = m->strokes[k - 21];
+    stroke.on = m->clock;
+    stroke.speed = speed;
+    ++stroke.count;
     m->action.strike(k, speed);
     m->receivers.arm(k - 21, speed);
 }
@@ -124,6 +167,7 @@ void Piano::noteOff(int k) {
         return;
     auto &key = m->strings->dampers[k - 21];
     if (key.held) {
+        m->strokes[k - 21].off = m->clock;
         float support = key.latched || key.alwaysOpen ? 1.f : m->pedals.railDepth;
         m->action.release(k, support);
         key.held = false;
@@ -136,6 +180,7 @@ void Piano::stopCourse(int midi) {
     m->strings->stopCourse(index);
     m->action.stop(midi);
     m->receivers.stop(index);
+    m->strokes[index] = {};
 }
 void Piano::control(int cc, int value) {
     float u = unit(value / 127.f);
@@ -146,8 +191,12 @@ void Piano::control(int cc, int value) {
     if (cc == 67)
         m->pedals.soft = u;
     if (cc == 123)
-        for (auto &key : m->strings->dampers)
+        for (int i = 0; i < 88; ++i) {
+            auto &key = m->strings->dampers[i];
+            if (key.held)
+                m->strokes[i].off = m->clock;
             key.held = false;
+        }
     if (cc == 120)
         m->reset();
     if (cc == 121) {
@@ -157,6 +206,8 @@ void Piano::control(int cc, int value) {
     }
 }
 void Piano::render(float *out, int frames) {
+    if (frames > 0)
+        m->clock += frames;
     unsigned csr = _mm_getcsr();
     _mm_setcsr(csr | 0x8040u); // flush denormals locally
     while (frames > 0) {
