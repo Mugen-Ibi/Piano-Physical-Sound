@@ -1,0 +1,64 @@
+{
+  "rate": 48000,
+  "soft": 0,
+  "dynamics": 100,
+  "room": 100,
+  "strikes": 11176,
+  "attack_0_20_ms": {
+    "inversions": 0,
+    "min_step": {
+      "db": 0.1551133992,
+      "key": 45,
+      "velocity": 112
+    },
+    "max_step": {
+      "db": 1.354982665,
+      "key": 24,
+      "velocity": 14
+    }
+  },
+  "inversions": 0,
+  "inversions_beyond_0_05_db": 0,
+  "jumps_above_6_db": 0,
+  "min_velocity_step": {
+    "db": 0.1516092753,
+    "key": 45,
+    "velocity": 112
+  },
+  "max_velocity_step": {
+    "db": 0.9747641065,
+    "key": 63,
+    "velocity": 9
+  },
+  "max_adjacent_key_jump": {
+    "db": 5.477937749,
+    "key": 59,
+    "velocity": 13
+  },
+  "span_1_127_db": {
+    "min": 44.20446419,
+    "mean": 48.58878831,
+    "max": 55.18377911
+  },
+  "span_16_120_db": {
+    "min": 32.94941029,
+    "mean": 36.43627821,
+    "max": 41.62428181
+  },
+  "span_32_116_db": {
+    "min": 21.92271627,
+    "mean": 26.24790781,
+    "max": 32.63940413
+  },
+  "span_60_100_db": {
+    "min": 11.22051827,
+    "mean": 13.30222427,
+    "max": 15.86620725
+  },
+  "span_76_116_db": {
+    "min": 10.16482767,
+    "mean": 12.38619589,
+    "max": 15.88232512
+  },
+  "pass": true
+}

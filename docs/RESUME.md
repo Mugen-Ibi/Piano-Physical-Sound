@@ -18,6 +18,8 @@
 - [R62](../research/experiments/repeat62/README.md) は加速中の弱い連打が実録に近づいても、等間隔では主に音量が落ちた。反発履歴を固定してもほぼ同じ結果になり棄却。[R63](../research/experiments/attack63/README.md) は弦の伸びによる2倍成分を局所振動と組み合わせた。強打の高域で実録群により改善と悪化が逆転し棄却。どちらも H での試作で、製品の J には加えない。
 - 新演奏を統合した `13fc28b` は[Windows と Linux の CI](https://github.com/Mugen-Ibi/Piano-Physical-Sound/actions/runs/52547843052)成功。[一時停止](../tests/host_continuity.md)では実演のない演奏の余韻と内部表示を一緒に保つ。停止中に別の鍵の断面を選択し、同じ音源の続きから再生できることを Windows の製品・検証ビルドで確認。途中で実演した場合やシークの時は保持鍵の再構成になる。
 - [4鍵同時の接触計算](../research/experiments/budget07/README.md)を AVX2 に採用。同じ音源の単独計算と波形が一致。96 kHz で88鍵同時再打の打鍵サイクルを約19%短縮。シフト交替の限界負荷には課題あり。[R65](../research/experiments/mid65/README.md)の中音域で同相の振動に負荷を増やす案は、強打の第1部分音に対する上の部分音の変化が実録3群で遠ざかり棄却した。
+- 一時停止の統合 `3dc1466` と同時打鍵の統合 `4a7044e` は Windows と Linux の CI が成功。後者で R16 の接触観測を分離した予測関数に対応させ、実際に計算した両経路の力に相違なし。接触計測の挿入箇所とパラメーターの登録漏れを CI で確認する。
+- [R66](../research/experiments/onset66/README.md) は中音の上音の周期性が強打で近づいた一方、弱打と離鍵後に悪化。鍵57で約440 Hzが長く残る。[R67](../research/experiments/radiation67/README.md) は駒から耳までの相対時間を加えても中音の左右の一致度、モノ化損失の誤差が拡大。どちらも棄却。旧・新の演奏と音源を切り替える[試聴ページ](../research/experiments/recital07/listen/build.py)は `29f4528` に統合。公開用の4条件は J と採用した演奏に固定する。
 - 演奏は[反復で打鍵を変える全曲](../research/experiments/recital07/concert.md)。[聴取比較](../research/experiments/listening07/README.md)では、旧44回答の設問・配布信号を調べ、識別と好みを分けて比較。J での4条件の全曲は作業用 `artifacts/cycle07/concert` 直下の A〜D。D は `729f160d0be5cede36469dedb924b8fce9533042cb5ab609a914ebad61ec4c0a`。別の `concert-checked` 直下の C と D は診断用に2音を省いたファイルで、聴取と配布には使わない。
 
 ## 0.7.0-beta.1 までの経緯
