@@ -1,4 +1,5 @@
 #include "view.h"
+#include "instrument.h"
 #include "windows/host.h"
 #include "renderer/render.h"
 #include <windows.h>
@@ -140,6 +141,7 @@ struct Window {
             ui.glow[i] = stats.keys[i] ? 1.f : ui.glow[i] * .86f;
             if (!editor.score() && !stats.keys[i] && ui.glow[i] > .01f) changed = true;
         }
+        if (ui.interior) changed |= observeMotion(ui, stats, previous, host.playing());
         bool live = host.playing();
         if (!live && wasPlaying) offset = 0;
         if (live || wasPlaying || changed ||
@@ -226,6 +228,8 @@ struct Window {
         offset = 0;
         wasPlaying = false;
         host.start(deviceId, preferFast, diagnostic);
+        host.observe(ui.interior);
+        ui.launch = {};
         stats = host.stats();
         host.params(ui.settings);
         if (midiIndex >= 0) {
@@ -346,19 +350,20 @@ struct Window {
             break;
         }
         case 5:
-            MessageBoxW(
-                wnd,
-                L"A W S E D F T G Y H U J K O L P …    演奏\nZ / X    オクターブ移動\n↑ / ↓    "
-                L"ベロシティ\n1 〜 9    強弱の選択　　Shift ＋ 打鍵    アクセント\n"
-                L"C    ソフト　　V    ソステヌート\nB    ハーフペダル　　Space    サステイン\n"
-                L"Enter    再生・一時停止\nHome    曲頭に戻る\nEsc    "
-                L"全音停止\nCtrl + O    楽曲を開く\nCtrl + M / Ctrl + W    MIDI / WAV "
-                L"保存\nCtrl + E    強弱を編集　　Ctrl + S    楽譜を別名保存\n"
-                L"編集中    ← → 選択　↑ ↓ で 1 ずつ変更　F2 数値入力　F3 試聴\n"
-                L"Ctrl + Z / Ctrl + Y    元に戻す・やり直す\n\nペダル名で保持・解除、下のバーで深さを調整します。\n"
-                L"鍵盤の手前を押すほど強い音になります。\nピアノロールをクリックすると再生位置"
-                L"を移動します。",
-                L"キー操作", MB_OK);
+            MessageBoxW(wnd,
+                        L"A W S E D F T G Y H U J K O L P …    演奏\nZ / X    オクターブ移動\n↑ / ↓    "
+                        L"ベロシティ\n1 〜 9    強弱の選択　　Shift ＋ 打鍵    アクセント\n"
+                        L"C    ソフト　　V    ソステヌート\nB    ハーフペダル　　Space    サステイン\n"
+                        L"Enter    再生・一時停止\nHome    曲頭に戻る\nEsc    "
+                        L"全音停止\nCtrl + O    楽曲を開く\nCtrl + M / Ctrl + W    MIDI / WAV "
+                        L"保存\nCtrl + E    強弱を編集　　Ctrl + S    楽譜を別名保存\n"
+                        L"F4    内部表示の切り替え　　弦をクリック、鍵盤を右クリック、または ← → で音を固定\n"
+                        L"編集中    ← → 選択　↑ ↓ で 1 ずつ変更　F2 数値入力　F3 試聴\n"
+                        L"Ctrl + Z / Ctrl + Y    "
+                        L"元に戻す・やり直す\n\nペダル名で保持・解除、下のバーで深さを調整します。\n"
+                        L"鍵盤の手前を押すほど強い音になります。\nピアノロールをクリックすると再生位置"
+                        L"を移動します。",
+                        L"キー操作", MB_OK);
             break;
         case 6:
             if (editor.score() && mayDiscard()) {
@@ -406,9 +411,35 @@ struct Window {
         case Wav:
             chooseFile(id);
             break;
+        case Inside:
+            if (ui.dragging != None) break;
+            layout.setInterior(ui, !ui.interior);
+            host.observe(ui.interior);
+            stats = host.stats();
+            ui.launch = {};
+            ui.noticeUntil = 0;
+            break;
+        case Courses:
+            if (int key = layout.courseAt(ui.mx, ui.my); key >= 0) {
+                ui.focusKey = key;
+                ui.follow = false;
+            }
+            break;
+        case LowerKey:
+        case HigherKey:
+            ui.focusKey = std::clamp(ui.focusKey + (id == LowerKey ? -1 : 1), 21, 108);
+            ui.follow = false;
+            break;
+        case Follow:
+            ui.follow = !ui.follow;
+            break;
+        case SlowAction:
+            ui.slowAction = !ui.slowAction;
+            break;
         case EditMode:
             if (editor.notes().empty()) break;
             if (!ui.editing) selectNote(editor.closestAttack(host.playing() ? host.position() : offset));
+            if (ui.interior) host.observe(false);
             layout.setEditing(ui, editor, !ui.editing);
             ui.noticeUntil = 0;
             break;
@@ -612,6 +643,18 @@ struct Window {
                 activate(code == 'Y' || (GetKeyState(VK_SHIFT) & 0x8000) ? Redo : Undo);
             return;
         }
+        if (down && code == VK_F4) {
+            activate(Inside);
+            return;
+        }
+        if (down && code == VK_F5 && ui.interior) {
+            activate(SlowAction);
+            return;
+        }
+        if (down && ui.interior && (code == VK_LEFT || code == VK_RIGHT)) {
+            activate(code == VK_LEFT ? LowerKey : HigherKey);
+            return;
+        }
         if (ui.canEdit(editor) && down) {
             switch (code) {
             case VK_LEFT:
@@ -737,8 +780,14 @@ struct Window {
         case WM_RBUTTONDOWN:
             ui.mx = GET_X_LPARAM(l) / layout.scale;
             ui.my = GET_Y_LPARAM(l) / layout.scale;
-            if (!ui.editing && ui.dragging == None && !editor.notes().empty() &&
-                layout.targets.count(Timeline) && inside(layout.targets.at(Timeline), ui.mx, ui.my)) {
+            if (ui.interior && ui.dragging == None && layout.targets.count(Keys)) {
+                if (int key = layout.hitKey(ui.mx, ui.my); key >= 0) {
+                    ui.focusKey = key;
+                    ui.follow = false;
+                    InvalidateRect(wnd, nullptr, FALSE);
+                }
+            } else if (!ui.editing && ui.dragging == None && !editor.notes().empty() &&
+                       layout.targets.count(Timeline) && inside(layout.targets.at(Timeline), ui.mx, ui.my)) {
                 selectNote(layout.hitOverview(editor, layout.targets.at(Timeline), ui.mx, ui.my));
                 layout.setEditing(ui, editor, true);
                 InvalidateRect(wnd, nullptr, FALSE);
@@ -768,7 +817,8 @@ struct Window {
             InvalidateRect(wnd, nullptr, FALSE);
             return 0;
         case WM_KEYDOWN:
-            if (!(l & (1L << 30)) || (ui.editing && w >= VK_LEFT && w <= VK_DOWN)) key(int(w), true);
+            if (!(l & (1L << 30)) || ((ui.editing || ui.interior) && w >= VK_LEFT && w <= VK_DOWN))
+                key(int(w), true);
             InvalidateRect(wnd, nullptr, FALSE);
             return 0;
         case WM_KEYUP:
@@ -913,7 +963,65 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
         activate(Play);
         if (!waitFor(music)) return stage;
         activate(Silence);
-        return waitFor([&] { return clear() && !stats.lastVelocity; }) && offset == 0 ? 0 : stage;
+        if (!waitFor([&] { return clear() && !stats.lastVelocity; }) || offset != 0) return stage;
+
+        // Exercise the real transport, input sources and inspection on a
+        // silent device. No synthetic state is injected into the renderer.
+        stage = 7;
+        activate(Inside);
+        draw();
+        if (!ui.interior || layout.targets.count(Timeline) || !layout.targets.count(Courses)) return stage;
+        if (!layout.targets.count(SlowAction) || !ui.slowAction) return stage;
+        activate(SlowAction);
+        if (ui.slowAction) return stage;
+        const auto& c4 = stats.mechanism.courses[60 - 21];
+        pianoKey('A', true);
+        if (!waitFor([&] { return c4.held && c4.impact >= 0 && c4.vibration > 0; })) return stage;
+        draw();
+        activate(SlowAction);
+        activate(Sostenuto);
+        if (!waitFor([&] { return c4.latched; })) return stage;
+        pianoKey('A', false);
+        activate(Soft);
+        host.receiveMidi(0xb0 | (64 << 8) | (64 << 16));
+        host.receiveMidi(0x90 | (96 << 8) | (96 << 16));
+        const auto& high = stats.mechanism.courses[96 - 21];
+        if (!waitFor([&] {
+                return !c4.held && c4.latched && c4.lift > .99f && high.held && high.undamped &&
+                       !high.latched && stats.mechanism.soft > .99f && ui.focusKey == 96 &&
+                       stats.mechanism.rail > .45f && stats.mechanism.rail < .55f;
+            }))
+            return stage;
+        draw();
+        activate(LowerKey);
+        if (ui.focusKey != 95 || ui.follow) return stage;
+        activate(Follow);
+        activate(Silence);
+        if (!waitFor([&] { return clear() && !high.held && !c4.latched && c4.elapsed < 0; })) return stage;
+        stage = 8;
+        activate(Play);
+        if (!waitFor([&] {
+                return music() && stats.lastPitch >= 21 && stats.lastPitch <= 108 &&
+                       stats.mechanism.courses[stats.lastPitch - 21].elapsed >= 0;
+            }))
+            return stage;
+        draw();
+        const auto barArea = layout.progress();
+        ui.mx = (barArea.left + barArea.right) / 2;
+        ui.my = (barArea.top + barArea.bottom) / 2;
+        if (layout.hit(ui.mx, ui.my, ui, editor) != Timeline) return stage;
+        activate(Timeline);
+        const double goal = (editor.score()->duration + 4.) / 2.;
+        if (!waitFor([&] { return host.position() >= goal - .001 && host.position() < goal + 1.; }))
+            return stage;
+        activate(EditMode);
+        draw();
+        if (ui.interior || !ui.editing || !layout.targets.count(Overview)) return stage;
+        activate(EditMode);
+        draw();
+        if (ui.editing || !layout.targets.count(Timeline)) return stage;
+        activate(Silence);
+        return waitFor(clear) ? 0 : stage;
     } catch (const std::exception&) {
         return stage;
     }

@@ -24,31 +24,34 @@ void observations() {
     using namespace piano;
     host_detail::Observation feed;
     Mechanism result;
+    KeyboardState inputs;
     auto publish = [&](unsigned serial) {
-        feed.publish([&](Mechanism& m) {
+        feed.publish([&](Mechanism& m, KeyboardState& keyboard) {
             m.frame = serial;
             for (auto& c : m.courses) c.strike = serial;
+            keyboard.transport = serial;
+            keyboard.keys[60] = serial % 128;
         });
     };
     bool called = false;
-    feed.publish([&](Mechanism&) { called = true; });
+    feed.publish([&](Mechanism&, KeyboardState&) { called = true; });
     expect(!called, "closed inspector must skip acquisition");
     feed.enable(true);
     publish(1);
     publish(2);
-    feed.read(result);
+    feed.read(result, inputs);
     expect(result.frame == 2, "busy painter skips old frames");
     feed.enable(true);
-    feed.read(result);
+    feed.read(result, inputs);
     expect(result.frame == 2, "reader retains last frame");
     publish(3);
     feed.enable(false);
     feed.enable(true);
-    feed.read(result);
+    feed.read(result, inputs);
     expect(result.frame == 0, "do not replay stale view on reopen");
     publish(4);
     feed.disconnect();
-    feed.read(result);
+    feed.read(result, inputs);
     expect(result.frame == 0, "device change");
 
     constexpr unsigned end = 50000;
@@ -59,7 +62,9 @@ void observations() {
     while (result.frame != end) {
         expect(std::chrono::steady_clock::now() < limit, "observation timeout");
         auto last = result.frame;
-        feed.read(result);
+        if (feed.read(result, inputs))
+            expect(inputs.transport == result.frame && inputs.keys[60] == int(result.frame % 128),
+                   "keyboard and mechanics from different packets");
         expect(result.frame >= last, "inspector went backward");
         for (const auto& c : result.courses)
             expect(c.strike == result.frame, "torn observation");
@@ -288,14 +293,17 @@ int main(int argc, char** argv) try {
     host.play(score);
     std::this_thread::sleep_for(100ms);
     expect(host.playing() && host.stats().keys[45] == 84, "Start playback");
-    const auto beforeSeek = host.stats().mechanism;
-    expect(beforeSeek.courses[45 - 21].held, "song observation");
+    const auto beforeSeek = host.stats();
+    expect(beforeSeek.mechanism.courses[45 - 21].held, "song observation");
     host.play(score, .42);
     std::this_thread::sleep_for(100ms);
     expect(!host.stats().keys[45] && host.stats().keys[69] == 82, "Seek");
-    const auto afterSeek = host.stats().mechanism;
-    expect(afterSeek.generation != beforeSeek.generation && !afterSeek.courses[45 - 21].held &&
-           afterSeek.courses[69 - 21].held, "seek observation");
+    const auto afterSeek = host.stats();
+    expect(afterSeek.transport != beforeSeek.transport &&
+           afterSeek.mechanism.generation == beforeSeek.mechanism.generation &&
+           !afterSeek.mechanism.courses[45 - 21].held && afterSeek.mechanism.courses[69 - 21].held &&
+           afterSeek.mechanism.courses[60 - 21].strike == beforeSeek.mechanism.courses[60 - 21].strike,
+           "seek updates the score without resetting a live stroke");
     host.halt();
     std::this_thread::sleep_for(80ms);
     expect(!host.playing() && !host.stats().keys[69] && host.stats().keys[60], "Halt");

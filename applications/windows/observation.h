@@ -1,5 +1,5 @@
 #pragma once
-#include "atelier/mechanism.h"
+#include "windows/host.h"
 #include <atomic>
 
 namespace piano::host_detail {
@@ -9,6 +9,7 @@ namespace piano::host_detail {
 class Observation {
     struct Packet {
         Mechanism motion;
+        KeyboardState keyboard;
         unsigned subscription{};
     };
     static constexpr unsigned fresh = 4;
@@ -25,17 +26,19 @@ class Observation {
         if (bool(value & 1) != on)
             subscription.store(value + 1, std::memory_order_release);
     }
-    void read(Mechanism &out) noexcept {
+    bool read(Mechanism &out, KeyboardState &keyboard) noexcept {
         const auto current = subscription.load(std::memory_order_relaxed);
         if (current & 1) {
             if (middle.load(std::memory_order_acquire) & fresh)
                 reader = middle.exchange(reader, std::memory_order_acq_rel) & ~fresh;
             if (slots[reader].subscription == current) {
                 out = slots[reader].motion;
-                return;
+                keyboard = slots[reader].keyboard;
+                return true;
             }
         }
         out = {};
+        return false;
     }
     // Invalidate a stopped device without changing the user's preference.
     void disconnect() noexcept {
@@ -48,7 +51,7 @@ class Observation {
         const auto current = subscription.load(std::memory_order_acquire);
         if (!(current & 1))
             return;
-        sample(slots[writer].motion);
+        sample(slots[writer].motion, slots[writer].keyboard);
         slots[writer].subscription = current;
         writer = middle.exchange(writer | fresh, std::memory_order_acq_rel) & ~fresh;
     }

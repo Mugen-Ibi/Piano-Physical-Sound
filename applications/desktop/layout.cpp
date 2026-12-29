@@ -18,14 +18,15 @@ std::pair<int, int> rollRange(const ScoreEditor& editor) {
     return {std::min(60, editor.lowest()) - 3, std::max(60, editor.highest()) + 3};
 }
 
-bool Layout::resize(int pixelsWide, int pixelsHigh) {
+bool Layout::resize(int pixelsWide, int pixelsHigh, bool interior) {
     if (pixelsWide <= 0 || pixelsHigh <= 0) return false;
     scale = std::min(pixelsWide / 1180.f, pixelsHigh / 710.f);
     width = pixelsWide / scale;
     height = pixelsHigh / scale;
     divider = width - sidebar;
     bottom = height - 48;
-    keyboard = bottom - std::clamp(height * .29f, 200.f, 300.f);
+    keyboard = bottom -
+               (interior ? std::clamp(height * .19f, 136.f, 240.f) : std::clamp(height * .29f, 200.f, 300.f));
     rack = keyboard - 145;
     targets.clear();
 
@@ -65,7 +66,17 @@ int Layout::hitKey(float x, float y) const {
             if (accidental(n) == black && inside(keys[n], x, y)) return n;
     return -1;
 }
+void Layout::setInterior(ViewState& ui, bool enable) {
+    ui.interior = enable;
+    ui.editing = ui.numberEntry = false;
+    ui.digits.clear();
+    // The height of the keyboard changes with the view. Ignore even the
+    // transport until a repaint produces the new hit map.
+    targets.clear();
+}
+
 void Layout::setEditing(ViewState& ui, const ScoreEditor& editor, bool enable) {
+    if (enable && ui.interior) setInterior(ui, false);
     ui.editing = enable && ui.hasSelection(editor);
     ui.numberEntry = false;
     ui.digits.clear();
@@ -87,6 +98,8 @@ Control Layout::hit(float mx, float my, const ViewState& ui, const ScoreEditor& 
     for (auto& [id, rect] : targets) {
         if (!inside(rect, mx, my)) continue;
         if (id >= Rewind && id <= Wav && !editor.score()) continue;
+        if (id >= Courses && id <= Follow && !ui.interior) continue;
+        if (id == Courses && courseAt(mx, my) < 0) continue;
         if (id == EditMode && editor.notes().empty()) continue;
         if (id >= SaveScore && !ui.canEdit(editor)) continue;
         if ((id == Timeline || (id >= Reset && id <= Room)) && ui.editing) continue;

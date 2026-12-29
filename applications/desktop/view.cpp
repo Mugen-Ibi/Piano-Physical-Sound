@@ -1,6 +1,8 @@
 #include "view.h"
+#include "instrument.h"
 #include "windows/host.h"
 #include <dwrite.h>
+#include <wincodec.h>
 #include <wrl/client.h>
 #include <algorithm>
 #include <cmath>
@@ -37,13 +39,16 @@ wstring pitch(int n) {
     return names[n % 12] + std::to_wstring(n / 12 - 1);
 }
 void checked(HRESULT hr) {
+    if (hr == D2DERR_RECREATE_TARGET) throw RecreateTarget{};
     if (FAILED(hr)) throw std::runtime_error("Direct2D の初期化に失敗しました");
 }
 
 struct PianoView::Canvas {
+    Instrument instrument;
     ComPtr<ID2D1Factory> graphics;
     ComPtr<IDWriteFactory> fonts;
-    ComPtr<ID2D1HwndRenderTarget> rt;
+    ComPtr<ID2D1HwndRenderTarget> window;
+    ComPtr<ID2D1RenderTarget> rt;
     ComPtr<ID2D1SolidColorBrush> brush;
     std::map<int, ComPtr<IDWriteTextFormat>> formats;
     Canvas() {
@@ -54,22 +59,31 @@ struct PianoView::Canvas {
     void begin(HWND wnd, UINT w, UINT h, float scale) {
         if (!rt) {
             checked(graphics->CreateHwndRenderTarget(RenderTargetProperties(),
-                                                     HwndRenderTargetProperties(wnd, SizeU(w, h)), &rt));
+                                                     HwndRenderTargetProperties(wnd, SizeU(w, h)), &window));
+            rt = window;
+        } else if (rt->GetPixelSize().width != w || rt->GetPixelSize().height != h) {
+            checked(window->Resize(SizeU(w, h)));
+        }
+        beginScene(scale);
+    }
+    void beginScene(float scale) {
+        if (!brush) {
             checked(rt->CreateSolidColorBrush(ColorF(0), &brush));
             rt->SetDpi(96, 96);
             rt->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_CLEARTYPE);
-        } else if (rt->GetPixelSize().width != w || rt->GetPixelSize().height != h) {
-            checked(rt->Resize(SizeU(w, h)));
         }
         rt->BeginDraw();
         rt->SetTransform(Matrix3x2F::Scale(scale, scale));
         rt->Clear(ColorF(background));
     }
+    void discardTarget() {
+        instrument = {};
+        brush.Reset();
+        rt.Reset();
+        window.Reset();
+    }
     void finish() {
-        if (FAILED(rt->EndDraw())) {
-            brush.Reset();
-            rt.Reset();
-        }
+        if (FAILED(rt->EndDraw())) discardTarget();
     }
     ID2D1SolidColorBrush* paint(Color c, float alpha = 1) {
         brush->SetColor(ColorF(c, alpha));
@@ -121,7 +135,9 @@ struct PianoView::Scene {
     const Frame& frame;
 
     bool hoverAt(Control id) {
-        return ui.dragging == id || (ui.dragging == None && inside(layout.targets.at(id), ui.mx, ui.my));
+        auto target = layout.targets.find(id);
+        return target != layout.targets.end() &&
+               (ui.dragging == id || (ui.dragging == None && inside(target->second, ui.mx, ui.my)));
     }
     void button(Control id, Box b, const wstring& label, bool on = false, bool enabled = true, int style = 1,
                 int px = 14) {
@@ -147,6 +163,8 @@ struct PianoView::Scene {
         canvas.text(xywh(78, 0, 144, bar), L"Atelier", 31, ink, DWRITE_TEXT_ALIGNMENT_LEADING, 2);
         canvas.line(196, 25, 196, 51, stroke);
         canvas.text(xywh(215, 0, 175, bar), L"PHYSICAL  PIANO", 14, mute, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        button(Inside, xywh(356, 18, 114, 40),
+               ui.interior ? (frame.editor.score() ? L"ピアノロール" : L"演奏画面") : L"内部を見る  F4");
         float right = layout.width - margin;
         canvas.dot(right - 664, 38, 4, frame.running ? mint : 0xf58b79);
         canvas.text(xywh(right - 650, 0, 115, bar),
@@ -352,7 +370,84 @@ struct PianoView::Scene {
         button(PlaySelection, xywh(x + 95, layout.rack - 54, w - 95, 38), L"ここから再生", false,
                frame.running);
     }
+    void interior() {
+        const auto& m = frame.stats.mechanism;
+        const auto& key = m.courses[ui.focusKey - 21];
+        auto action = pose(key, ui.launch[ui.focusKey - 21], ui.slowAction);
+        int hot = ui.dragging == None ? layout.courseAt(ui.mx, ui.my) : -1;
+        float divide = layout.stacked() ? 0.f : layout.width * .49f;
+        float start = layout.stacked() ? (layout.rack + bar) * .5f : bar;
+        float x = divide + 18;
+        float w = layout.width - x - 22;
+        float h = std::min(layout.rack - start - 86, w * .49f);
+        w = std::min(w, h * 2.9f);
+        x += (layout.width - x - 22 - w) * .5f;
+        float y = (start + layout.rack - h) * .5f + 1;
+        Box area = xywh(x, y, w, h);
+        layout.targets[Courses] = layout.grand();
+        canvas.fill(RectF(divide, start + 1, layout.width, layout.rack), 0x161d20);
+        if (layout.stacked())
+            canvas.line(0, start, layout.width, start, stroke);
+        else
+            canvas.line(divide, bar + 1, divide, layout.rack, stroke);
+        canvas.instrument.draw(*canvas.rt.Get(), layout, ui, m, frame.stats.rate, area, hot);
+        // Label the empty space above the treble bend.
+        Box a = layout.grand();
+        float k = (a.right - a.left) / 560, sy = (a.bottom - a.top) / 300;
+        float right = a.right - 20 * k, top = a.top + 12 * sy;
+        const auto* score = frame.editor.score();
+        auto title = score ? (score->title.empty() ? ui.source.stem().wstring() : wide(score->title))
+                           : L"Concert Grand";
+        // The full title and subtitle remain available on the roll.
+        if (auto mark = title.find(L" • "); mark != wstring::npos) title.resize(mark);
+        if (frame.editor.dirty()) title = L"* " + title;
+        canvas.text(xywh(right - 242 * k, top, 242 * k, 32), title, score ? 16 : 23, ink, endText, 2);
+        canvas.text(xywh(right - 180 * k, top + 34, 180 * k, 22), L"弦をクリックして固定", 13, mute, endText);
+        canvas.dot(right - 150, top + 72, 3, mint);
+        canvas.text(xywh(right - 140, top + 60, 61, 24), L"振動", 13, mint);
+        canvas.dot(right - 93, top + 72, 3, 0xfa9960);
+        canvas.text(xywh(right - 84, top + 60, 88, 24), L"ソステヌート", 13, 0xfa9960);
+
+        float row = y - 37;
+        button(LowerKey, xywh(x, row, 31, 30), L"\uE76B", false, ui.focusKey > 21, 4, 12);
+        canvas.text(xywh(x + 32, row, 60, 30), pitch(ui.focusKey), 21, gold, center, 1);
+        button(HigherKey, xywh(x + 93, row, 31, 30), L"\uE76C", false, ui.focusKey < 108, 4, 12);
+        button(Follow, xywh(x + 135, row, 84, 30), ui.follow ? L"自動追従" : L"固定中", ui.follow, true, 1,
+               13);
+        constexpr const wchar_t* phases[] = {L"待機", L"上昇", L"打弦", L"反発", L"保持", L"復帰"};
+        canvas.text(xywh(x + 229, row, 61, 30), phases[int(action.phase)], 15,
+                    action.phase == Phase::Rest ? mute : gold, center, 1);
+        canvas.text(xywh(x + 298, row, w - 300, 30),
+                    L"初速  " + (key.elapsed >= 0 ? fixed(key.speed, 2) : L"–") + L" m/s     " +
+                        (key.undamped ? L"ダンパーなし" : L"ダンパー  " + fixed(key.lift * 100, 0) + L"%"),
+                    14, ink, endText);
+        auto label = [&](float u, float v, float width, const std::wstring& text, Color color = mute) {
+            canvas.text(xywh(x + u * w / 550, y + v * h / 218, width * w / 550, 22), text, 13, color, center,
+                        1);
+        };
+        label(14, 6, 131, L"正面　弦 " + std::to_wstring(key.wires) + L" 本");
+        label(175, 19, 50, L"弦", key.vibration > .01f && action.phase != Phase::Rising ? mint : mute);
+        label(260, 5, 95, L"ハンマー");
+        canvas.line(x + w * .627f, y + h * .08f, x + w * .68f, y + h * .08f, stroke);
+        canvas.line(x + w * .68f, y + h * .08f, x + w * .69f, y + h * .19f, stroke);
+        canvas.dot(x + w * .69f, y + h * .19f, 1.8f, mute);
+        if (key.undamped)
+            label(436, 66, 112, L"自然減衰");
+        else
+            label(465, 66, 85, key.latched ? L"選択保持" : L"ダンパー", key.latched ? 0xfa9960 : mute);
+        bool shifted = hammerShift(key, action.phase, m.soft).position > .01f;
+        label(16, 135, 125, shifted ? L"右へシフト" : L"鍵盤", shifted ? mint : mute);
+        float bottom = y + h + 1;
+        button(SlowAction, xywh(x, bottom + 4, 116, 29),
+               ui.slowAction ? L"断面  スロー" : L"断面  打弦同期", ui.slowAction, true, 1, 13);
+        canvas.text(xywh(x + 126, bottom, w - 126, 38),
+                    L"動きは模式図・振動は拡大　数値は音源から取得", 13, mute, center);
+    }
     void stage(double current) {
+        if (ui.interior) {
+            interior();
+            return;
+        }
         const auto* score = frame.editor.score();
         if (score) {
             auto label = score->title.empty() ? ui.source.stem().wstring() : wide(score->title);
@@ -422,12 +517,14 @@ struct PianoView::Scene {
         if (depth != None) layout.targets[depth] = xywh(x, y + 26, w, 20);
         bool hot = hoverAt(id) || (depth != None && hoverAt(depth));
         canvas.fill(xywh(x, y, w, 46), hot ? hover : raised, 6);
-        canvas.text(xywh(x + 11, y + 2, w - 50, 24), label, 14, latch ? gold : ink,
-                    DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        float inset = ui.interior ? 18.f : 0.f;
+        if (ui.interior) canvas.instrument.pedal(*canvas.rt.Get(), x + 14, y + 15, value / 127.f);
+        canvas.text(xywh(x + 11 + inset, y + 2, w - 50 - inset, 24), label, ui.interior ? 13 : 14,
+                    latch ? gold : ink, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
         canvas.text(xywh(x + w - 42, y + 2, 31, 24), std::to_wstring(value), 15, value ? mint : mute, endText,
                     3);
         // The meter shows the combined live CC. The handle is the local setting only.
-        float a = x + 12, length = w - 24, cy = y + 34;
+        float a = x + 12, length = w - 24, cy = y + (ui.interior ? 38 : 34);
         canvas.line(a, cy, a + length, cy, stroke, 4);
         if (value) canvas.line(a, cy, a + length * value / 127.f, cy, mint, 4);
         if (depth != None) {
@@ -475,28 +572,36 @@ struct PianoView::Scene {
                 if (accidental(k) != black) continue;
                 Box b = layout.keys[k];
                 bool down = frame.stats.keys[k] != 0;
+                float depth = down ? 1.f : 0.f;
+                if (ui.interior && !down) {
+                    float age = frame.stats.mechanism.courses[k - 21].released;
+                    if (age >= 0) depth = 1 - std::min(1.f, age / .06f);
+                }
                 if (black) {
                     canvas.fill(RectF(b.left - 1, b.top, b.right + 3, b.bottom + 4), 0x000000, 2, .34f);
                     canvas.fill(b, down ? 0x866443 : 0x090c10, 2);
                     b.left += 1.4f;
                     b.right -= 1.4f;
-                    b.bottom -= down ? 3.f : 7.f;
+                    b.bottom -= 7.f - 4.f * depth;
                     canvas.fill(b, down ? 0xd6995f : k == hot ? 0x495155 : 0x21272b, 1.5f);
                     canvas.line(b.left, b.bottom - 1, b.right, b.bottom - 1, down ? gold : 0x51565a);
                 } else {
                     b.left += .5f;
                     b.right -= .5f;
                     canvas.fill(b, down ? 0xae7a40 : 0xa7a39b, 2);
-                    b.bottom -= down ? 1.5f : 5;
+                    b.bottom -= 5.f - 3.5f * depth;
                     canvas.fill(b, down ? gold : k == hot ? 0xfff9e9 : 0xefece4, 2);
                     canvas.fill(RectF(b.left, b.top, b.right, b.top + 7), background, 0, .1f);
                     if (k % 12 == 0)
                         canvas.text(RectF(b.left, b.bottom - 24, b.right, b.bottom), pitch(k), 11, 0x655b50,
                                     center, 1);
                 }
+                if (ui.interior && k == ui.focusKey)
+                    canvas.fill(RectF(b.left + 1, b.top + 1, b.right - 1, b.top + 6), black ? mint : 0x29765b,
+                                1);
                 int pos = k - (ui.octave + 1) * 12;
                 if (pos >= 0 && pos < int(std::size(bindings))) {
-                    float y = b.bottom - (black ? 25 : 48);
+                    float y = b.bottom - (black ? 25 : ui.interior ? 44 : 48);
                     canvas.text(RectF(b.left - 1, y, b.right + 1, y + 20), wstring(1, cap[pos]),
                                 black ? 11 : 13, black ? ink : 0x49433d, center, 1);
                 }
@@ -521,12 +626,28 @@ struct PianoView::Scene {
         } else if (frame.stats.drops) {
             status = L"入力が集中したため全音を停止しました。";
             c = gold;
+        } else if (hoverAt(Inside)) {
+            status = L"F4  で内部表示を切り替え　鍵盤を右クリックするとその音を固定できます";
         } else if (hoverAt(Sustain) || hoverAt(SustainDepth) || hoverAt(Soft) || hoverAt(SoftDepth)) {
             status = L"名前で保持・解除　下のバーで深さを調整　金の点は手動設定、緑は演奏中の値";
         } else if (hoverAt(Sostenuto)) {
             status = L"ソステヌート　クリックまたは V で、その瞬間に押している音だけを保持";
         } else if (hoverAt(Velocity)) {
             status = L"PC・マウスの基準ベロシティ　↑ ↓ で微調整　1〜9 で強弱を選択　Shift でアクセント";
+        } else if (ui.interior) {
+            int key = layout.courseAt(ui.mx, ui.my);
+            if (key >= 0)
+                status = pitch(key) + L"　クリックで断面を固定　← → で半音ずつ移動";
+            else if (hoverAt(Follow))
+                status = ui.follow ? L"演奏中の音を自動で表示　クリックで今の鍵に固定"
+                                   : L"クリックで打鍵の自動追従を再開";
+            else if (hoverAt(SlowAction))
+                status = L"F5 で断面の打鍵を切り替え　音と左の全体図は常に演奏に同期";
+            else if (hoverAt(Keys) || hoverAt(LowerKey) || hoverAt(HigherKey))
+                status = L"左クリックで演奏　右クリックで断面を固定　← → で半音ずつ移動";
+            else
+                status = L"鍵盤を右クリックして固定　← → で移動　F4 で戻る　　C  ソフト　V  ソステヌート　B  "
+                         L"ハーフ　Space  サステイン";
         } else if (!ui.editing && hoverAt(Dynamics)) {
             status =
                 L"強弱幅　手弾き・曲の次の打鍵と WAV の音量・音色に反映　1 / 64 / 127 の響きと楽譜・MIDI の値は維持";
@@ -588,9 +709,27 @@ PianoView::~PianoView() = default;
 
 void PianoView::draw(HWND wnd, Layout& layout, const ViewState& ui, const Frame& frame) {
     RECT area{};
-    if (!GetClientRect(wnd, &area) || !layout.resize(area.right, area.bottom)) return;
-    canvas->begin(wnd, area.right, area.bottom, layout.scale);
-    Scene{*canvas, layout, ui, frame}.draw();
-    canvas->finish();
+    if (!GetClientRect(wnd, &area) || !layout.resize(area.right, area.bottom, ui.interior)) return;
+    try {
+        canvas->begin(wnd, area.right, area.bottom, layout.scale);
+        Scene{*canvas, layout, ui, frame}.draw();
+        canvas->finish();
+    } catch (const RecreateTarget&) {
+        // Let the next normal timer tick retry. Keep the editor, input
+        // subscriptions and audio stream alive even during a GPU reset.
+        canvas->discardTarget();
+    }
+}
+
+void PianoView::drawStill(IWICBitmap& bitmap, const ViewState& ui, const Frame& frame) {
+    UINT w{}, h{};
+    checked(bitmap.GetSize(&w, &h));
+    Layout geometry;
+    if (!geometry.resize(w, h, ui.interior)) throw std::invalid_argument("Empty bitmap");
+    Canvas still;
+    checked(still.graphics->CreateWicBitmapRenderTarget(&bitmap, RenderTargetProperties(), &still.rt));
+    still.beginScene(geometry.scale);
+    Scene{still, geometry, ui, frame}.draw();
+    checked(still.rt->EndDraw());
 }
 } // namespace piano::desktop

@@ -272,10 +272,8 @@ struct Host::State {
         if (readTransport(transport, t, panic)) {
             if (panic)
                 reset();
-            else {
+            else
                 release(Song);
-                ++epoch;
-            }
             const auto& start = t.start;
             song = start.score;
             if (song) {
@@ -338,6 +336,17 @@ struct Host::State {
                 active = false;
             }
         }
+    }
+
+    void readKeys(KeyboardState& out) const noexcept {
+        for (int i = 21; i <= 108; ++i) out.keys[i] = down[i].load(std::memory_order_relaxed);
+        out.sustain = pedals[64].load(std::memory_order_relaxed);
+        out.sostenuto = pedals[66].load(std::memory_order_relaxed);
+        out.soft = pedals[67].load(std::memory_order_relaxed);
+        int strike = lastStrike.load(std::memory_order_relaxed);
+        out.lastPitch = strike / 128;
+        out.lastVelocity = strike % 128;
+        out.transport = seen.load(std::memory_order_relaxed);
     }
 
     void run(std::promise<void>& ready, const std::wstring& id, bool lowLatency, bool mute) {
@@ -418,9 +427,10 @@ struct Host::State {
                 nonFinite += invalid;
                 reset();
             }
-            observation.publish([&](Mechanism& snapshot) noexcept {
+            observation.publish([&](Mechanism& snapshot, KeyboardState& keyboard) noexcept {
                 instrument->inspect(snapshot);
                 snapshot.generation = epoch;
+                readKeys(keyboard);
             });
             // The decaying UI meters may still show the previous score.
             // Confirm a raw buffer from this command in silent diagnostics.
@@ -582,14 +592,7 @@ HostStats Host::stats() const {
     out.peak = s.peak;
     out.left = s.left;
     out.right = s.right;
-    for (int i = 21; i <= 108; ++i) out.keys[i] = s.down[i].load(std::memory_order_relaxed);
-    out.sustain = s.pedals[64];
-    out.sostenuto = s.pedals[66];
-    out.soft = s.pedals[67];
-    int strike = s.lastStrike.load(std::memory_order_relaxed);
-    out.lastPitch = strike / 128;
-    out.lastVelocity = strike % 128;
-    if (running()) s.observation.read(out.mechanism);
+    if (!running() || !s.observation.read(out.mechanism, out)) s.readKeys(out);
     return out;
 }
 void Host::observe(bool enabled) noexcept {

@@ -26,7 +26,7 @@ struct Piano::Model {
     struct Stroke {
         std::uint64_t on{}, off{};
         std::uint32_t count{};
-        float speed{};
+        float speed{}, soft{};
     };
     std::array<Stroke, 88> strokes{};
     std::uint64_t clock{};
@@ -130,6 +130,7 @@ void Piano::inspect(Mechanism &out) const noexcept {
         course.lift = std::max(railLift, damperHeight(remaining, 0, damper.raised()));
         course.strike = stroke.count;
         course.speed = stroke.speed;
+        course.attackSoft = stroke.soft;
         course.elapsed = stroke.count ? float(m->clock - stroke.on) * m->dt : -1.f;
         course.released = stroke.count && !damper.held ? float(m->clock - stroke.off) * m->dt : -1.f;
     }
@@ -158,6 +159,7 @@ void Piano::noteOn(int k, int v) {
     auto &stroke = m->strokes[k - 21];
     stroke.on = m->clock;
     stroke.speed = speed;
+    stroke.soft = m->pedals.soft;
     ++stroke.count;
     m->action.strike(k, speed);
     m->receivers.arm(k - 21, speed);

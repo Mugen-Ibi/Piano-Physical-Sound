@@ -1,5 +1,6 @@
 // Windows geometry only. No window, Direct2D factory or audio device.
 #include "desktop/view.h"
+#include "desktop/instrument.h"
 #include "score/notation.h"
 #include <cmath>
 #include <iostream>
@@ -13,8 +14,8 @@ void expect(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-void keyboard(Layout& layout, int width, int height) {
-    expect(layout.resize(width, height), "valid client area");
+void keyboard(Layout& layout, int width, int height, bool inspection = false) {
+    expect(layout.resize(width, height, inspection), "valid client area");
     expect(std::abs(layout.width * layout.scale - width) < .001f &&
                std::abs(layout.height * layout.scale - height) < .001f,
            "DPI transform");
@@ -40,6 +41,126 @@ void keyboard(Layout& layout, int width, int height) {
     expect(layout.hit(progress.left, progress.top, {}, editor) == Timeline &&
                layout.hit(progress.left, progress.top, {}, {}) == None,
            "progress hit priority");
+}
+
+void interior() {
+    Layout layout;
+    ViewState ui;
+    ScoreEditor editor(notation::decode("n 0 C4,C5 1 70", notation::Format::Piano));
+    layout.resize(1180, 710);
+    layout.targets[Timeline] = xywh(30, 80, 750, 200);
+    layout.setInterior(ui, true);
+    expect(ui.interior && layout.targets.empty(), "stale roll on entering inspection");
+    keyboard(layout, 1180, 710, true);
+    keyboard(layout, 840, 530, true);
+    keyboard(layout, 2560, 1080, true);
+    keyboard(layout, 1440, 1920, true);
+    for (auto [width, height] : {std::pair{1180, 710}, {840, 530}, {2560, 1080}, {1440, 1920}}) {
+        layout.resize(width, height, true);
+        Box area = layout.targets[Courses] = layout.grand();
+        expect(area.top > bar && area.bottom < layout.rack, "inspection stays within stage");
+        expect(layout.hit(area.right - 1, area.top + 1, ui, editor) == None, "empty space above treble");
+        for (int i = 0; i < 88; ++i) {
+            float x = area.left + (area.right - area.left) * (34 + i * 490.f / 87) / 560;
+            float y = area.top + (area.bottom - area.top) * .89f;
+            expect(layout.hit(x, y, ui, editor) == Courses && layout.courseAt(x, y) == i + 21,
+                   "88 selectable courses");
+        }
+        Box seek = layout.progress();
+        expect(layout.hit(seek.left + 1, seek.top + 1, ui, editor) == Timeline, "seek while watching action");
+    }
+    layout.setEditing(ui, editor, true);
+    expect(!ui.interior && ui.editing && !layout.targets.count(Courses), "direct edit from inspection");
+    layout.setInterior(ui, true);
+    expect(!ui.editing && layout.targets.empty(), "leave editor for inspection");
+    layout.resetSelection(ui);
+    expect(ui.interior && layout.targets.empty(), "inspection persists on new file");
+}
+
+void movement() {
+    CourseMotion m;
+    expect(pose(m).phase == Phase::Rest, "untouched action");
+    m.held = true;
+    m.speed = 2;
+    m.elapsed = .05f;
+    auto rise = pose(m);
+    expect(rise.phase == Phase::Rising && rise.key > 0 && rise.hammer > 0 && rise.hammer < 1,
+           "free travel before impact");
+    m.elapsed = .003f;
+    expect(pose(m, {}, false).phase == Phase::Rising, "synchronized travel before force");
+    m.impact = 0;
+    expect(pose(m, {}, false).phase == Phase::Impact && pose(m).phase == Phase::Rising,
+           "slow approach does not delay live contact");
+    m.elapsed = .062f;
+    m.impact = .059f;
+    expect(pose(m, {}, false).phase == Phase::Rebound, "first live rebound");
+    m.impact = -1;
+    m.elapsed = .115f;
+    expect(pose(m).hammer < 1 && pose(m).phase != Phase::Impact, "no inferred contact");
+    m.impact = .114f;
+    expect(pose(m).hammer == 1 && pose(m).phase == Phase::Impact, "actual impact");
+    m.elapsed = .20f;
+    expect(pose(m).phase == Phase::Rebound && pose(m).hammer < 1, "rebound");
+    m.elapsed = .4f;
+    auto held = pose(m);
+    expect(held.phase == Phase::Checked && held.key == 1 && held.hammer < 1, "checked head");
+    m.held = false;
+    m.released = .06f;
+    auto partial = pose(m);
+    expect(partial.phase == Phase::Return && partial.hammer < held.hammer, "partial release");
+    m.released = .18f;
+    expect(pose(m).phase == Phase::Rest, "full release");
+    m.elapsed = 0;
+    m.held = true;
+    m.released = -1;
+    auto repeated = pose(m, {partial.key, partial.hammer});
+    expect(repeated.hammer == partial.hammer && repeated.key == partial.key, "repeat from part return");
+    m.elapsed = .055f;
+    expect(pose(m, {partial.key, partial.hammer}).phase == Phase::Impact, "shortened repeat");
+    m.wires = 3;
+    m.attackSoft = 0;
+    m.firstLoad = 1;
+    expect(hammerShift(m, Phase::Impact, 1).position == 0 &&
+           hammerShift(m, Phase::Impact, 1).firstLoad == 1, "shift after a strike");
+    m.attackSoft = 1;
+    m.firstLoad = 0;
+    expect(hammerShift(m, Phase::Rising, 0).firstLoad == 0 &&
+           hammerShift(m, Phase::Checked, 0).firstLoad == 1, "restore shifted launch then follow rail");
+    for (int wires : {1, 2, 3}) {
+        m.wires = wires;
+        for (int cc = 0; cc < 128; ++cc) {
+            float load = hammerShift(m, Phase::Rest, cc / 127.f).firstLoad;
+            expect(((cc == 127 && wires > 1) ? load == 0 : load > 0) && load <= 1, "partial shift");
+        }
+    }
+
+    ViewState ui;
+    HostStats old, now;
+    now.mechanism.soft = 1;
+    expect(observeMotion(ui, now, old, false), "silent shift repaints the action");
+    constexpr auto index = 60 - 21;
+    old.mechanism.courses[index] = m;
+    old.mechanism.courses[index].elapsed = .25f;
+    old.mechanism.courses[index].strike = 1;
+    now.mechanism.courses[index] = m;
+    now.mechanism.courses[index].strike = 2;
+    observeMotion(ui, now, old, true);
+    expect(pose(now.mechanism.courses[index], ui.launch[index]).phase == Phase::Impact, "second contact");
+    old = now;
+    ++now.transport;
+    now.mechanism.courses[index].elapsed = .085f;
+    observeMotion(ui, now, old, false);
+    expect(pose(now.mechanism.courses[index], ui.launch[index]).phase == Phase::Impact,
+           "pause does not rewind a live hammer");
+    old = now;
+    now.mechanism.courses[index].elapsed = .118f;
+    observeMotion(ui, now, old, false);
+    expect(pose(now.mechanism.courses[index], ui.launch[index]).phase == Phase::Rebound,
+           "same stroke cannot hit twice across halt");
+    old = now;
+    ++now.mechanism.generation;
+    observeMotion(ui, now, old, false);
+    expect(!ui.launch[index].hammer, "device reset clears motion");
 }
 
 void editing(Layout& layout) {
@@ -135,6 +256,8 @@ int main() {
         keyboard(layout, 1440, 1920);
         editing(layout);
         transitions();
+        interior();
+        movement();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

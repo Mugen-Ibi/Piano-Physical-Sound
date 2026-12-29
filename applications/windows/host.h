@@ -13,16 +13,20 @@ struct AudioDevice {
     std::wstring id; // Empty means the default eConsole render device.
 };
 
-struct HostStats {
+struct KeyboardState {
+    std::array<int, 128> keys{};
+    int sustain{}, soft{}, sostenuto{};
+    int lastPitch{}, lastVelocity{}; // Last attack across all sources, even after key-up.
+    std::uint64_t transport{}; // A play/seek command does not reset the instrument's clock.
+};
+
+struct HostStats : KeyboardState {
     int rate{}, channels{}, period{}, buffer{};
     double latencyMs{}, queuedMs{}, load{}, averageLoad{}, maxLoad{}, inputMs{}, maxInputMs{};
     std::uint64_t callbacks{}, overruns{}, gaps{}, drops{}, inputs{}, empty{}, nonFinite{}, limited{}, frames{};
     bool lowLatency{}, mmcss{};
     bool currentSignal{}; // Silent diagnostics only. A raw nonzero block in this playback generation.
     float peak{}, left{}, right{};
-    std::array<int, 128> keys{};
-    int sustain{}, soft{}, sostenuto{};
-    int lastPitch{}, lastVelocity{}; // Last attack across all sources, even after key-up.
     Mechanism mechanism;
 };
 

@@ -1,0 +1,775 @@
+#include "instrument.h"
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
+
+namespace piano::desktop {
+namespace {
+using namespace D2D1;
+using Microsoft::WRL::ComPtr;
+using Point = D2D1_POINT_2F;
+using Color = unsigned;
+constexpr Color ebony = 0x101012, copper = 0xfa9960, maple = 0xe7b780, bone = 0xffefcf, mint = 0x87e9c9,
+                light = 0xfde0a6, wine = 0x8c2730;
+
+float unit(float value) {
+    return std::clamp(value, 0.f, 1.f);
+}
+
+float smooth(float t) {
+    t = unit(t);
+    return t * t * (3 - 2 * t);
+}
+
+Point between(Point a, Point b, float k) {
+    return {a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k};
+}
+
+void check(HRESULT hr) {
+    if (hr == D2DERR_RECREATE_TARGET) throw RecreateTarget{};
+    if (FAILED(hr)) throw std::runtime_error("内部図を描画できません");
+}
+
+// All geometry uses local coordinates. Save and restore transforms even
+// when nesting the hammer, wippen and key inside the section drawing.
+struct Transform {
+    ID2D1RenderTarget& target;
+    Matrix3x2F saved;
+    Transform(ID2D1RenderTarget& t, Matrix3x2F m) : target(t) {
+        target.GetTransform(&saved);
+        target.SetTransform(m * saved);
+    }
+    ~Transform() { target.SetTransform(saved); }
+};
+
+struct Path {
+    ComPtr<ID2D1PathGeometry> shape;
+    ComPtr<ID2D1GeometrySink> sink;
+
+    Path(ID2D1Factory& factory, Point start) {
+        check(factory.CreatePathGeometry(&shape));
+        check(shape->Open(&sink));
+        sink->BeginFigure(start, D2D1_FIGURE_BEGIN_FILLED);
+    }
+    void line(float x, float y) { sink->AddLine({x, y}); }
+    void curve(float x, float y, float u, float v, float a, float b) {
+        sink->AddBezier(BezierSegment({x, y}, {u, v}, {a, b}));
+    }
+    void finish(bool closed = true) {
+        sink->EndFigure(closed ? D2D1_FIGURE_END_CLOSED : D2D1_FIGURE_END_OPEN);
+        check(sink->Close());
+    }
+};
+
+struct Painter {
+    ID2D1RenderTarget& target;
+    ComPtr<ID2D1Factory> factory;
+    ComPtr<ID2D1SolidColorBrush> solid;
+
+    explicit Painter(ID2D1RenderTarget& rt) : target(rt) {
+        target.GetFactory(&factory);
+        check(target.CreateSolidColorBrush(ColorF(0), &solid));
+    }
+    ID2D1Brush* paint(Color color, float opacity = 1) {
+        solid->SetColor(ColorF(color, opacity));
+        return solid.Get();
+    }
+    ComPtr<ID2D1LinearGradientBrush> grain(Point a, Point b, std::initializer_list<Color> colors) {
+        D2D1_GRADIENT_STOP stops[8]{};
+        UINT n = 0;
+        for (Color c : colors) {
+            stops[n] = {float(n) / (colors.size() - 1), ColorF(c)};
+            ++n;
+        }
+        ComPtr<ID2D1GradientStopCollection> collection;
+        check(target.CreateGradientStopCollection(stops, n, &collection));
+        ComPtr<ID2D1LinearGradientBrush> gradient;
+        check(target.CreateLinearGradientBrush(LinearGradientBrushProperties(a, b), collection.Get(),
+                                               &gradient));
+        return gradient;
+    }
+    void box(float x, float y, float w, float h, Color c, float radius = 0, float opacity = 1) {
+        target.FillRoundedRectangle(RoundedRect(xywh(x, y, w, h), radius, radius), paint(c, opacity));
+    }
+    void wash(float x, float y, float w, float h, std::initializer_list<Color> colors, float radius = 0) {
+        auto brush = grain({x, y}, {x, y + h}, colors);
+        target.FillRoundedRectangle(RoundedRect(xywh(x, y, w, h), radius, radius), brush.Get());
+    }
+    void stroke(Path& path, Color c, float width, float opacity = 1) {
+        target.DrawGeometry(path.shape.Get(), paint(c, opacity), width);
+    }
+    void fill(Path& path, Point a, Point b, std::initializer_list<Color> colors) {
+        auto brush = grain(a, b, colors);
+        target.FillGeometry(path.shape.Get(), brush.Get());
+    }
+    void line(float x, float y, float u, float v, Color c, float width = 1, float opacity = 1) {
+        target.DrawLine({x, y}, {u, v}, paint(c, opacity), width);
+    }
+    void oval(float x, float y, float rx, float ry, Color c, float opacity = 1) {
+        target.FillEllipse(Ellipse({x, y}, rx, ry), paint(c, opacity));
+    }
+    void bolt(float x, float y, float r) {
+        oval(x, y + r * .2f, r * 1.08f, r, 0x331e12, .9f);
+        oval(x, y, r, r, 0x8d6540);
+        oval(x - .15f * r, y - .28f * r, .8f * r, .74f * r, 0xffe1a1);
+        oval(x, y, .57f * r, .57f * r, 0x704027);
+        line(x - .45f * r, y + .2f * r, x + .45f * r, y - .2f * r, light, .17f * r);
+    }
+};
+
+// Near rail is in front of the performer. The long copper courses
+// fan to the right over a separate bass bridge. The monochords and
+// bichords end at E2, where Atelier switches to three plain wires.
+struct Course {
+    Point front, bridge;
+    bool wound;
+    int wires;
+    explicit Course(int i) {
+        float u = i / 87.f;
+        front = {34 + u * 490, 232 - 5 * u};
+        wound = i + 21 < firstTriple;
+        wires = wireCount(i + 21);
+        float t = (i - 20) / 67.f;
+        bridge = wound ? Point{116 + i * 5.4f, 46 + i * 1.85f}
+                       : Point{57 + t * 462, 77 + 115 * t + 17 * std::sin(8 * t)};
+    }
+    Point at(float fraction) const { return between(front, bridge, fraction); }
+};
+
+constexpr float boardW = 560, boardH = 300;
+
+void rim(Painter& p) {
+    Path shape(*p.factory.Get(), {12, 282});
+    shape.line(20, 60);
+    shape.curve(20, 19, 53, 9, 110, 9);
+    shape.curve(191, 9, 252, 24, 298, 73);
+    shape.curve(381, 160, 446, 68, 529, 142);
+    shape.curve(543, 155, 546, 175, 546, 196);
+    shape.line(549, 282);
+    shape.finish();
+    for (float depth : {10.f, 7.f, 4.f, 1.f}) {
+        Transform shift(p.target, Matrix3x2F::Translation(1, depth));
+        p.stroke(shape, 0x020507, 13, .48f);
+    }
+    p.fill(shape, {60, 230}, {226, -14}, {0x2c1d18, 0xb77a41, 0xe3b570, 0xb7894c, 0x654329});
+    p.stroke(shape, 0x030305, 13);
+    p.stroke(shape, 0x60564c, 10);
+    p.stroke(shape, 0x191518, 8);
+    p.stroke(shape, 0x794625, 4);
+    p.stroke(shape, 0xe6ba73, 1.6f);
+
+    // Fine spruce grain. Bound it to the inside of the casting.
+    ComPtr<ID2D1Layer> clip;
+    check(p.target.CreateLayer(&clip));
+    p.target.PushLayer(LayerParameters(InfiniteRect(), shape.shape.Get()), clip.Get());
+    for (int j = 0; j < 450; ++j) {
+        float x = j * 1.8f - 220;
+        float a = .04f + .05f * std::abs(std::sin(j * 7.13f));
+        p.line(x, 270, x + 218, 0, j % 3 ? 0xffe9a4 : 0x421604, j % 23 ? .8f : 2.3f, a);
+    }
+    p.target.PopLayer();
+
+    Path arch(*p.factory.Get(), {24, 246});
+    arch.line(32, 67);
+    arch.curve(32, 20, 71, 21, 122, 21);
+    arch.curve(185, 21, 248, 45, 285, 84);
+    arch.curve(369, 168, 454, 86, 519, 151);
+    arch.curve(535, 166, 532, 188, 535, 245);
+    arch.finish(false);
+    p.stroke(arch, 0x391e0e, 22, .7f);
+    p.stroke(arch, 0xe8b76e, 17);
+    auto metal = p.grain({85, 30}, {482, 188}, {0xb07b35, 0xf1ca80, 0xaa7339, 0xefd190, 0xb57f38});
+    p.target.DrawGeometry(arch.shape.Get(), metal.Get(), 14);
+    for (Point pt : {Point{49, 35},
+                     {101, 22},
+                     {177, 28},
+                     {249, 54},
+                     {313, 107},
+                     {387, 124},
+                     {461, 126},
+                     {519, 152},
+                     {532, 187},
+                     {28, 174},
+                     {31, 105}})
+        p.bolt(pt.x, pt.y, 3.1f);
+}
+
+void strings(Painter& p, int start, int stop) {
+    // Curved bridge behind the unisons, followed by shadows, speaking
+    // lengths, duplex segments and hitch pins. Paint bass last.
+    Path bridge(*p.factory.Get(), Course(start).bridge);
+    for (int i = start + 1; i < stop; ++i) {
+        Point a = Course(i).bridge;
+        bridge.line(a.x, a.y);
+    }
+    bridge.finish(false);
+    {
+        Transform shift(p.target, Matrix3x2F::Translation(0, 4));
+        p.stroke(bridge, 0x341709, 13, .76f);
+    }
+    p.stroke(bridge, 0x501f0a, 11);
+    p.stroke(bridge, 0xc9884b, 8);
+    p.stroke(bridge, 0x936032, 5);
+
+    for (int i = start; i < stop; ++i) {
+        Course course(i);
+        auto a = course.front, b = course.bridge, c = course.at(1.07f);
+        float thick = course.wires == 1 ? 2.8f : course.wound ? 1.55f : .76f;
+        for (int j = 0; j < course.wires; ++j) {
+            float offset = (j - .5f * (course.wires - 1)) * (course.wound ? 2.35f : 1.46f);
+            float x = a.x + offset, y = b.x + offset;
+            float shadow = course.wound ? 4.3f : 1;
+            p.line(x + shadow, a.y + 1, y + shadow, b.y + 3, 0x241106, thick + 1, .48f);
+            p.line(x, a.y, y, b.y, course.wound ? 0x8f4324 : 0x4c3e32, thick + .6f);
+            p.line(x - .25f, a.y, y - .25f, b.y, course.wound ? 0xe0925d : 0xeee1c5, thick, .88f);
+            p.line(x - .55f, a.y, y - .55f, b.y, course.wound ? 0xffd1a1 : 0xffffff, thick * .34f, .85f);
+            p.line(y, b.y, c.x + offset, c.y, 0xb7b9ab, .7f);
+            p.oval(y, b.y, .67f, 1.3f, 0x35220d);
+        }
+        p.oval(c.x, c.y, 1.5f, 1.3f, 0x54351b);
+        p.oval(c.x - .28f, c.y - .44f, 1, .74f, light);
+    }
+}
+
+void casting(Painter& p, Point start, Point stop, float size) {
+    float angle = std::atan2(stop.y - start.y, stop.x - start.x);
+    float length = std::hypot(stop.x - start.x, stop.y - start.y);
+    Transform beam(p.target,
+                   Matrix3x2F::Rotation(angle * 57.29578f) * Matrix3x2F::Translation(start.x, start.y));
+    Path rail(*p.factory.Get(), {0, -size * 1.45f});
+    rail.curve(12, -size * .2f, length - 16, -size * .35f, length, -size * 1.2f);
+    rail.line(length, size * 1.2f);
+    rail.curve(length - 14, size * .48f, 11, size * .26f, 0, size * 1.45f);
+    rail.finish();
+    {
+        Transform shadow(p.target, Matrix3x2F::Translation(-3, 3));
+        p.target.FillGeometry(rail.shape.Get(), p.paint(0x2e1509, .59f));
+    }
+    p.stroke(rail, 0x8d501c, 2);
+    p.fill(rail, {0, -size}, {0, size}, {0x8a4c1e, 0xd59c4d, 0xffdf96, 0xe0ab5b, 0x94612a});
+    p.line(4, -size * .35f, length - 5, -size * .35f, 0xffeba7, 1.35f);
+    p.bolt(3, 0, 3.7f);
+    p.bolt(length - 4, 0, 3);
+}
+
+void soundboard(Painter& p) {
+    rim(p);
+    // Cast treble wing: raised lip, recessed apertures and angled light.
+    Path wing(*p.factory.Get(), {392, 125});
+    wing.curve(463, 111, 525, 131, 531, 182);
+    wing.line(532, 214);
+    wing.curve(478, 188, 422, 161, 392, 145);
+    wing.finish();
+    p.stroke(wing, 0x844e1d, 2);
+    p.fill(wing, {423, 128}, {512, 187}, {0xdda85b, 0xf8cd7c, 0xcb934a, 0xb17a38});
+    for (Point center : {Point{426, 138}, {465, 149}, {502, 166}}) {
+        float x = center.x, y = center.y, r = x < 440 ? 9.f : 13.5f;
+        p.oval(x, y, r + 2, r * .66f + 2, 0x8a4d19);
+        p.oval(x, y + 1, r + 2, r * .66f + 1, 0xf8d58b);
+        p.oval(x, y, r, r * .66f, 0x4f301d);
+        p.oval(x, y + 1.2f, r - 1, r * .52f, 0x805233);
+        p.oval(x, y + 2.2f, r - 1.3f, r * .39f, 0xb77a42);
+    }
+    strings(p, firstTriple - 21, 88);
+}
+void castingAndBass(Painter& p) {
+    strings(p, 0, firstTriple - 21);
+    casting(p, {145, 232}, {244, 56}, 8.2f);
+    casting(p, {280, 230}, {251, 68}, 7);
+    casting(p, {410, 230}, {394, 125}, 6);
+    p.wash(16, 227, 528, 28, {0x5c3714, 0xe3bb68, 0x92581d, 0xc68637, 0x533219}, 3);
+    p.box(19, 249, 523, 5, wine);
+    for (int i = 0; i < 88; ++i) {
+        Course c(i);
+        for (int j = 0; j < c.wires; ++j) {
+            float x = c.front.x + (j - 1) * 1.4f, y = 234.f + 6 * j;
+            p.line(c.front.x + (j - 1) * 1.5f, c.front.y - 4, x, y, 0x5c5142, 1);
+            p.oval(x + .45f, y + .5f, 1.9f, 1.9f, 0x613714);
+            p.oval(x, y, 1.42f, 1.6f, 0x34383c);
+            p.oval(x - .28f, y - .48f, .75f, .63f, 0xd9e1db);
+        }
+    }
+    p.wash(14, 253, 532, 27, {0x1b100e, 0x130d0c, 0x2b170e, 0x3d281d});
+    p.wash(11, 280, 539, 8, {0x785242, 0x32170f, 0x1d1213, 0x544337});
+    p.line(14, 282, 547, 282, 0xf3c481, .9f);
+    for (float x : {13.f, 529.f}) {
+        p.wash(x, 222, 17, 61, {0x31201a, 0x08080a, 0x352823, 0x0c0909}, 2);
+        p.bolt(x + 8, 240, 3.1f);
+    }
+}
+
+void bank(Painter& p, const Mechanism& mechanism, const ViewState& ui, float seconds, int hot, bool bass) {
+    int split = firstTriple - 21;
+    for (int i = bass ? 0 : split; i < (bass ? split : 88); ++i) {
+        const auto& m = mechanism.courses[i];
+        const Course wire(i);
+        const auto a = wire.front, b = wire.bridge;
+        float vibration = unit(m.vibration);
+        bool focus = i + 21 == ui.focusKey, hover = i + 21 == hot;
+
+        if (vibration > .002f || hover || focus) {
+            Color tone = hover ? 0xffffff : vibration > .002f ? 0x86ffdf : light;
+            float glow = unit(2.6f * vibration);
+            float strength = hover || focus ? 1.f : glow;
+            p.line(a.x, a.y, b.x, b.y, 0x1b1411, 4.5f, .65f * strength);
+            p.line(a.x, a.y, b.x, b.y, tone, 7, .26f * strength);
+            p.line(a.x, a.y, b.x, b.y, tone, 1.6f, .77f * strength);
+            if (vibration > .002f) {
+                float bow = (3.5f * glow) * std::sin(seconds * (17 + i * .095f) + i);
+                Point prev = a;
+                for (int j = 1; j <= 16; ++j) {
+                    float t = j / 16.f;
+                    Point next = wire.at(t);
+                    next.x += 4 * t * (1 - t) * bow;
+                    p.line(prev.x, prev.y, next.x, next.y, tone, 1.8f, glow);
+                    prev = next;
+                }
+            }
+        }
+    }
+}
+
+// One small texture contains each moving part in three states.
+// Reuse its contours across 88 positions rather than tessellating
+// hundreds of identical rounded rectangles on every repaint.
+void movingParts(Painter& p) {
+    for (int i = 0; i < 3; ++i) {
+        float x = i * 10.f + 5;
+        p.box(x - 2.55f, 2, 5.1f, 11, 0x150e0d, 1);
+        p.box(x - 2.2f, 2.7f, 4.4f, 8, 0x402d21, .6f);
+        p.line(x - 1.8f, 2.9f, x - 1.8f, 10, 0x9f8872, .55f);
+        p.box(x - 2.1f, 10.6f, 4.2f, 2.1f, i == 2 ? copper : i == 1 ? mint : 0xd4b88f);
+        x += 30;
+        p.box(x - 2.2f, 2.3f, 5.2f, 13, 0, .7f, .5f);
+        p.box(x - 2.36f, 1, 4.72f, 11, wine, 1);
+        p.box(x - 2.36f, 1, 4.72f, 8, i == 1 ? 0xffb461 : 0xd5b18b, 1.2f);
+        p.box(x - 2.22f, 1, 4.44f, 4, i == 2 ? mint : bone, 1.3f);
+    }
+}
+void actionRail(Painter& p, ID2D1Bitmap* parts, const Mechanism& mechanism, const ViewState& ui, int hot) {
+    auto drawPart = [&](int part, float x, float y) {
+        p.target.DrawBitmap(parts, xywh(x - 5, y, 10, 17), 1, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR,
+                            xywh(part * 10.f, 0, 10, 17));
+    };
+    for (int i = 0; i < 88; ++i) {
+        const auto& m = mechanism.courses[i];
+        const Course wire(i);
+        bool focus = i + 21 == ui.focusKey, hover = i + 21 == hot;
+        // The bank and front keyboard always follow the actual contact
+        // packet, even while a selected action is shown in slow motion.
+        auto poseNow = pose(m, ui.launch[i], false);
+        float x = wire.front.x + hammerShift(m, poseNow.phase, mechanism.soft).position * 1.38f;
+        if (!m.undamped) {
+            auto d = wire.at(.09f);
+            float y = d.y - 6 * m.lift;
+            if (m.lift > .04f) p.line(d.x, y, d.x, d.y + 3, mint, 2.2f);
+            drawPart(m.latched ? 2 : m.lift > .02f ? 1 : 0, d.x, y - 7);
+        }
+        float y = 266 - poseNow.hammer * 17;
+        p.line(x, 279, x, y, 0xbe804c, 2.2f);
+        drawPart(poseNow.phase == Phase::Impact ? 5 : m.held ? 4 : 3, x, y - 1);
+        if (m.held || m.latched || m.vibration > .01f)
+            p.box(x - 2.25f, 278, 4.5f, 3, m.latched ? copper : m.held ? light : mint, .7f);
+        if (focus || hover) {
+            p.oval(x, 288, 4.7f, 4.7f, ebony);
+            p.oval(x, 288, 3.25f, 3.25f, hover ? 0xffffff : light);
+        }
+    }
+}
+
+// Side section. The key rotates about its balance rail. A capstan lifts
+// the wippen, the jack escapes under the knuckle, and the hammer swings
+// about a fixed flange. The checked head stays short of the strings.
+void keybed(Painter& p, float down, bool sharp) {
+    p.wash(16, 206, 516, 8, {0x967149, 0x3d2417, 0x201514}, 1);
+    p.wash(166, 196, 30, 10, {0xb97844, 0x73451f}, 1);
+    p.box(169, 194, 24, 4, wine, 1);
+    p.box(178, 169, 5, 26, 0x927448, 1);
+    p.box(38, 201, 45, 5, 0x396353, 1);
+    p.box(411, 196, 26, 10, 0x396353, 1);
+    Transform key(p.target, Matrix3x2F::Rotation(-3.25f * down, {181, 196}));
+    p.wash(21, 178, 424, 17, {0xf6d398, 0xdba467, 0xb8814e, 0x815335}, 1);
+    p.line(145, 184, 441, 184, 0x916337, .8f, .6f);
+    p.line(139, 190, 427, 190, 0x563623, .7f, .46f);
+    p.box(174, 176, 14, 4, wine, .8f);
+    p.bolt(181, 188, 4.2f);
+    for (float x : {74.f, 98.f, 120.f}) {
+        p.oval(x, 187, 5.1f, 5.1f, 0x704629);
+        p.oval(x, 187, 4, 4, 0x746658);
+        p.oval(x - 1, 186, 2, 2, 0xb6a17c);
+    }
+    if (sharp) {
+        p.wash(58, 162, 77, 16, {0x888a85, 0x312f30, 0x0e1011}, 2);
+        p.line(60, 162, 134, 162, bone, 1);
+    } else {
+        p.wash(18, 172, 116, 7, {0xfffbea, 0xffefd3, 0xcaa778}, 1.5f);
+        p.box(19, 177, 4, 18, 0xfdeac5, 1);
+    }
+    // Adjustable capstan and the check attached to the key tail.
+    p.wash(274, 165, 6, 14, {0xc28f3e, 0xffeb96, 0xa56b2a});
+    p.wash(271, 163, 12, 7, {0xffdd8c, 0x946022}, 2);
+    p.line(404, 179, 404, 142, 0xe4d0a0, 3);
+    p.line(404, 179, 404, 142, 0x966646);
+    p.line(407, 155, 398, 133, maple, 10);
+    p.line(401, 157, 392, 135, 0xb24e45, 4);
+}
+
+void wippen(Painter& p, float key, float hammer, float escape) {
+    // Fixed mounting and regulating button sit behind the pivoted train.
+    // Action rail and flange screws. Keep the cast support in shadow
+    // behind the mechanism so the moving parts read in silhouette.
+    p.line(210, 112, 331, 161, 0x090808, 14, .42f);
+    p.line(210, 110, 331, 159, 0x674926, 9);
+    p.line(209, 106, 331, 155, 0x99734e, 1.5f);
+    p.wash(191, 95, 48, 11, {0xdbb581, 0x925b33}, 1);
+    p.wash(194, 105, 45, 10, {0xe2b057, 0x9c5d22}, 1);
+    p.line(235, 113, 235, 134, light, 3);
+    p.box(229, 130, 13, 5, maple, 1);
+    p.box(230, 134, 11, 3, wine);
+    p.wash(327, 158, 39, 11, {0xf7cc71, 0x9c6426}, 1);
+    p.line(339, 151, 340, 162, 0xd19760, 11);
+
+    Transform travel(p.target, Matrix3x2F::Rotation(5.f * key, {339, 152}));
+    p.wash(247, 147, 94, 10, {0xffdba1, 0xd8a36c, 0x985c33}, 3);
+    p.box(262, 155, 27, 6, 0xb67a47, 1);
+    p.box(263, 161, 25, 3, wine, 1);
+    p.line(305, 150, 294, 125, maple, 9);
+    p.line(303, 149, 292, 125, 0x916239, 1);
+    // Repetition spring, lever and regulating screw.
+    p.line(320, 148, 319, 130, light, 1.7f);
+    p.line(319, 130, 291, 135, light, 1.7f);
+    p.oval(299, 136, 4.5f, 4.5f, 0x7d4e2b);
+    p.oval(299, 136, 3, 3, 0xe5b463);
+    {
+        Transform lever(p.target, Matrix3x2F::Rotation(-4 + 3.3f * hammer, {294, 126}));
+        p.wash(240, 121, 83, 8, {0xffdb9f, 0xb57f45}, 2);
+        p.line(314, 123, 314, 138, 0xd9bb77, 2.2f);
+        p.line(310, 123, 318, 123, light, 3);
+        p.bolt(294, 126, 4);
+    }
+    {
+        Transform jack(p.target, Matrix3x2F::Rotation(-21 * escape, {249, 151}));
+        p.wash(245, 122, 8, 31, {0xffd29a, 0xdb9c64, 0xb87c43}, 2);
+        p.box(245, 119, 8, 3, 0xb65645);
+        p.line(249, 151, 235, 145, maple, 6);
+        p.line(248, 153, 235, 148, 0xa16e3d, 1.5f);
+        p.bolt(249, 151, 3);
+    }
+    p.bolt(339, 152, 4.1f);
+}
+
+void hammerHead(Painter& p, float travel, bool contact, int key) {
+    Transform pivot(p.target, Matrix3x2F::Rotation(16.5f * (1 - travel), {232, 99}));
+    p.oval(254, 108, 8, 7.2f, 0x945a38);
+    p.oval(254, 108, 6.6f, 5.8f, 0xe7b47e);
+    p.oval(254, 108, 3.5f, 3, 0x93623d);
+    p.box(250, 99, 8, 9, 0x7b4e22, .8f);
+    p.wash(226, 95, 163, 8, {0xffe6a8, 0xe3b070, 0x985827}, 3);
+    p.line(230, 100, 384, 100, 0x794222, .8f, .5f);
+    p.bolt(232, 99, 5);
+    Transform taper(p.target, Matrix3x2F::Scale(1.08f - .22f * (key - 21) / 87, 1, {384, 99}));
+    Path head(*p.factory.Get(), {367, 69});
+    head.curve(367, 58, 374, 51, 384, 51);
+    head.curve(395, 51, 402, 59, 401, 70);
+    head.curve(401, 79, 399, 86, 393, 91);
+    head.line(375, 91);
+    head.curve(370, 85, 367, 77, 367, 69);
+    head.finish();
+    p.stroke(head, 0x4f351f, 2);
+    p.fill(head, {367, 56}, {400, 77}, {0xfffee7, 0xffeaca, 0xdec09b, 0xc39669});
+    p.oval(384, 77, 11.3f, 14.5f, wine);
+    Path core(*p.factory.Get(), {376, 77});
+    core.curve(376, 61, 393, 62, 392, 78);
+    core.line(391, 109);
+    core.curve(391, 114, 381, 116, 380, 110);
+    core.line(376, 77);
+    core.finish();
+    p.fill(core, {377, 72}, {392, 75}, {0xa26038, 0xf5cc8e, 0xbb7840});
+    p.line(383, 73, 385, 110, 0x9e5b33, .85f);
+    p.bolt(384, 99, 4.1f);
+    if (contact) {
+        p.oval(384, 51, 24, 11, 0x93ffde, .12f);
+        p.oval(384, 51, 14, 4, mint, .4f);
+        p.line(377, 51, 391, 51, 0xffffff, 2);
+    }
+}
+
+void damper(Painter& p, const CourseMotion& m, float rail, float lever) {
+    if (m.undamped) return;
+    float y = 50 - 18 * lever;
+    float tip = 173 - 15 * lever;
+    Color felt = m.latched ? copper : lever > .01f ? mint : 0xd2c5ac;
+    p.line(459, y - 11, 459, tip, 0x938579, 3.1f);
+    p.line(458.3f, y - 11, 458.3f, tip, 0xf3e7d6, 1);
+    p.wash(446, 96, 26, 9, {0xffcd7b, 0x976124}, 1);
+    p.box(452, 104, 14, 3, wine, 1);
+    p.line(431, tip, 519, 171, maple, 8);
+    p.line(431, tip + 3, 519, 174, 0x8f5229, 2);
+    p.box(428, tip + 3, 16, 3, felt);
+    p.bolt(519, 171, 5);
+    p.wash(453, tip - 17, 12, 21, {0xffd47b, 0xa36227}, 2);
+    p.bolt(459, tip - 10, 3);
+    p.wash(477, 182 - rail * 10, 52, 9, {0x99744c, 0x653419}, 1);
+    p.box(479, 179 - rail * 10, 24, 3, 0x477666);
+    p.line(475, 143, 517, 168, 0x5e452e, 6);
+    p.line(475, 141, 517, 166, 0x87623e, 1);
+    p.oval(475, 143, 6, 6, m.latched ? copper : 0x704829);
+    p.bolt(475, 143, 4.5f);
+    if (m.latched) p.line(475, 143, 461, tip - 6, copper, 3.6f);
+    for (float x : {433.f, 464.f}) {
+        p.box(x, y - 9, 20, 9, felt, 1);
+        p.line(x + 1, y - 3, x + 19, y - 3, ebony, .8f, .35f);
+    }
+    p.box(428, y - 13, 60, 4, wine, 1);
+    p.wash(427, y - 23, 62, 11, {0xbca28c, 0x52392a, 0x211915, 0x69422c}, 2);
+    p.bolt(458, y - 18, 2.6f);
+}
+
+// Looking along the speaking length reveals the sideways motion that
+// cannot be seen in profile. A monochord still meets the displaced felt.
+void endView(Painter& p, int count, Shift rail, float lift) {
+    float shift = rail.position;
+    float width = count == 1 ? 22.f : count * 15.f - 2;
+    // The left edge of the felt narrows the contact patch progressively.
+    // The left wire remains coupled until its actual force weight is zero.
+    float x = 79 + (count == 1 ? 5.f * shift : 10.f * shift);
+    float y = 79 - 25 * lift;
+    p.line(79, 40, 79, 124, 0xffffff, 1, .09f);
+    for (int j = 0; j < count; ++j) {
+        float dx = 79 + 15 * (j - .5f * (count - 1));
+        p.oval(dx, 51, 4, 4, ebony);
+        bool omitted = j == 0 && rail.firstLoad == 0;
+        if (omitted) {
+            p.oval(dx, 51, 4, 4, 0xa8b4b6);
+            p.oval(dx, 51, 2.5f, 2.5f, 0x1a2223);
+            p.line(dx - 3, 60, dx + 3, 66, 0xa8b4b6, 1.5f);
+            p.line(dx - 3, 66, dx + 3, 60, 0xa8b4b6, 1.5f);
+        } else {
+            float opacity = j == 0 ? .16f + .84f * rail.firstLoad : 1;
+            p.oval(dx, 51, 3, 3, shift > .05f ? mint : count < 3 ? copper : 0xc9d1d2, opacity);
+            p.oval(dx - .75f, 50, 1.4f, 1.4f, bone, opacity);
+        }
+    }
+    p.wash(x - 4, y + 27, 8, 22, {0xc38954, 0x8d512f});
+    p.wash(x - width * .5f, y, width, 29, {0xfffbea, 0xf1debd, 0xbd8859}, 4);
+    p.box(x - width * .5f + 3, y + 17, width - 6, 14, wine, 2);
+    p.box(x - width * .5f + 5, y + 20, width - 10, 13, maple, 1);
+    p.line(x - width * .5f + 1, y + 3, x + width * .5f - 1, y + 3, bone);
+    p.line(58, 40, 114, 40, 0x8d9a97, .9f);
+    p.line(114, 40, 109, 37, 0x8d9a97);
+    p.line(114, 40, 109, 43, 0x8d9a97);
+    p.oval(x, 40, 3, 3, shift > .01f ? mint : light);
+}
+
+void section(Painter& p, const Mechanism& state, int key, Travel start, bool slow, float seconds) {
+    const auto& m = state.courses[key - 21];
+    auto action = pose(m, start, slow);
+    bool contact = action.phase == Phase::Impact;
+    float lift = slow ? std::max(m.lift, unit((action.key - .46f) / .54f)) : m.lift;
+    keybed(p, action.key, accidental(key));
+    wippen(p, action.key, action.hammer, smooth((action.key - .76f) / .24f));
+    hammerHead(p, action.hammer, contact, key);
+    damper(p, m, state.rail, lift);
+    // A bent wire is an amplitude illustration at readable speed. Its
+    // supports are fixed. The real per-course modal envelope drives it.
+    // During the enlarged approach show only motion from the previous
+    // blow. Do not show a stationary wire vibrating before it is struck.
+    float glow = unit((action.phase == Phase::Rising ? start.residual : m.vibration) * 1.4f);
+    Path wire(*p.factory.Get(), {179, 51});
+    float phase = std::sin(seconds * (15.f + key * .082f));
+    float harmonic = .27f * std::sin(seconds * 27.f);
+    for (int i = 1; i <= 32; ++i) {
+        float t = i / 32.f;
+        float oscillation = phase * std::sin(3.14159f * t) + harmonic * std::sin(6.28318f * t);
+        float y = 51 + glow * 5.4f * oscillation * (contact ? 0.f : 1.f);
+        wire.line(179 + 358 * t, y);
+    }
+    wire.finish(false);
+    if (glow > .005f) p.stroke(wire, mint, 7, .16f * glow);
+    Color color = glow > .09f ? mint : m.wires < 3 ? copper : 0xcdd6d2;
+    p.stroke(wire, color, m.wires == 1 ? 2.65f : 1.75f);
+    for (float x : {179.f, 537.f})
+        p.bolt(x, 51, 4);
+    endView(p, m.wires, hammerShift(m, action.phase, state.soft), action.hammer);
+}
+
+} // namespace
+
+Shift hammerShift(const CourseMotion& course, Phase phase, float current) {
+    if (phase == Phase::Rising || phase == Phase::Impact || phase == Phase::Rebound)
+        return {course.attackSoft, course.firstLoad};
+    // At rest this is only a preview. Use the same una corda geometry as
+    // Key::strike. No preview can modify a blow that has already launched.
+    if (course.wires <= 1) return {current, 1};
+    float fraction = smooth((current - .15f) / .85f);
+    return {current, (1 - fraction) * course.wires / (course.wires - fraction)};
+}
+
+ActionPose pose(const CourseMotion& course, Travel start, bool slow) {
+    if (course.elapsed < 0) return {Phase::Rest, 0, 0};
+    if (!slow) {
+        // Real-time input cannot be anticipated. Latch contact on the first
+        // frame that sees force and hold that pose for one display period.
+        // The visual decay is independent of the wire's real envelope.
+        if (course.impact < 0 && course.elapsed < .05f) {
+            float k = unit(course.elapsed / .009f);
+            return {Phase::Rising, start.key + (1 - start.key) * k,
+                    start.hammer + (.96f - start.hammer) * k * k};
+        }
+        float t = course.impact < 0 ? course.elapsed : course.impact;
+        if (course.impact >= 0 && t < .044f) return {Phase::Impact, 1, 1};
+        float drop = .077f - .025f * unit(course.speed / 4);
+        if (t < .044f + drop) {
+            float u = smooth((t - .044f) / drop);
+            return {course.impact >= 0 ? Phase::Rebound : Phase::Return, 1,
+                    (course.impact >= 0 ? 1.f : .96f) * (1 - u) + .60f * u};
+        }
+        if (course.held || course.released < 0) return {Phase::Checked, 1, .60f};
+        float r = 1 - smooth(std::min(course.released, t - .044f - drop) / .075f);
+        return {r > 0 ? Phase::Return : Phase::Rest, r, .60f * r};
+    }
+    // A repeated stroke can depart from part-way up the arc. Even a
+    // staccato attack gets one visible frame of contact at 30 fps.
+    bool repeat = start.hammer > .08f;
+    float rise = repeat ? .038f : .124f - .052f * unit(course.speed / 4);
+    float rebound = rise + (repeat ? .049f : .064f);
+    float checkTime = rebound + (repeat ? .055f : .10f);
+    float t = course.elapsed;
+
+    if (t < rise) {
+        float k = t / rise;
+        return {Phase::Rising, start.key + (1 - start.key) * smooth(k),
+                start.hammer + (1 - start.hammer) * k * k};
+    }
+    // Only draw contact after positive force was observed in the model.
+    if (course.impact >= 0 && t < rebound) return {Phase::Impact, 1, 1};
+    if (t < checkTime) {
+        float fall = smooth((t - rebound) / (checkTime - rebound));
+        return {course.impact >= 0 ? Phase::Rebound : Phase::Return, 1,
+                (course.impact >= 0 ? 1.f : .96f) * (1 - fall) + .60f * fall};
+    }
+    if (course.held || course.released < 0) return {Phase::Checked, 1, .60f};
+    float remaining = 1 - smooth(std::min(course.released, t - checkTime) / .116f);
+    return {remaining > 0 ? Phase::Return : Phase::Rest, remaining, remaining * .6f};
+}
+
+bool observeMotion(ViewState& ui, const HostStats& stats, const HostStats& previous, bool playing) {
+    bool changed = false;
+    const auto& now = stats.mechanism;
+    const auto& old = previous.mechanism;
+    bool reset = now.generation != old.generation || now.frame < old.frame;
+    // During a fast run, let the current blow reach the string
+    // before moving the side view. All courses remain live.
+    float age = now.courses[ui.focusKey - 21].elapsed;
+    if (ui.follow && stats.lastPitch >= 21 && stats.lastPitch <= 108 &&
+        (reset || !playing || age < 0 || age > (ui.slowAction ? .18f : .09f)))
+        ui.focusKey = stats.lastPitch;
+    changed |= reset || now.rail != old.rail || now.soft != old.soft || now.sostenuto != old.sostenuto;
+    for (size_t i = 0; i < now.courses.size(); ++i) {
+        const auto& key = now.courses[i];
+        const auto& before = old.courses[i];
+        if (reset) ui.launch[i] = {};
+        if (key.strike != before.strike) {
+            // Repetition starts from the last visible height.
+            // The knuckle must have dropped clear of the jack.
+            const auto from = pose(before, ui.launch[i], ui.slowAction);
+            ui.launch[i] = reset || !key.strike
+                               ? Travel{}
+                               : Travel{std::min(from.key, .68f), std::min(from.hammer, .57f), before.vibration};
+            changed = true;
+        }
+        changed |= key.lift != before.lift || key.vibration > .002f || before.vibration > .002f ||
+                   (before.elapsed >= 0 && before.elapsed < .43f) ||
+                   (before.released >= 0 && before.released < .2f);
+    }
+    return changed;
+}
+
+Box Layout::grand() const {
+    float span = stacked() ? width : width * .49f;
+    float base = stacked() ? (rack + bar) * .5f : rack;
+    float w = span - 24;
+    float h = std::min(w * .66f, base - bar - 6);
+    w = std::min(w, h * 2.22f);
+    return xywh((span - w) * .5f, (bar + base - h) * .5f, w, h);
+}
+
+int Layout::courseAt(float x, float y) const {
+    Box area = grand();
+    x = boardW * (x - area.left) / (area.right - area.left);
+    y = boardH * (y - area.top) / (area.bottom - area.top);
+    // The front row is unambiguous, including under the crossing bass.
+    // Above it choose the closest course at this depth.
+    float best = 3.25f;
+    int key = -1;
+    for (int i = 0; i < 88; ++i) {
+        Course c(i);
+        if (y < c.bridge.y - 2 || y > 285) continue;
+        Point pt = c.at(unit((y - c.front.y) / (c.bridge.y - c.front.y)));
+        float distance = std::abs(x - pt.x);
+        if (distance < best) {
+            key = i + 21;
+            best = distance;
+        }
+    }
+    return key;
+}
+
+void Instrument::draw(ID2D1RenderTarget& target, const Layout& layout, const ViewState& ui,
+                      const Mechanism& mechanism, int rate, Box area, int hot) {
+    Painter p(target);
+    Box b = layout.grand();
+    float w = b.right - b.left, h = b.bottom - b.top;
+    const float density = std::min(1.5f * layout.scale, 2560.f / w);
+    auto pixels = SizeU(UINT(std::ceil(density * w)), UINT(std::ceil(density * h)));
+    // Splitting the static layers keeps highlighted tenor strings
+    // UNDER the copper courses, even where their paths cross.
+    auto cacheLayer = [&](ComPtr<ID2D1Bitmap>& image, void (*render)(Painter&), D2D1_SIZE_F size,
+                          D2D1_SIZE_U px) {
+        if (image && px.width == image->GetPixelSize().width && px.height == image->GetPixelSize().height)
+            return;
+        ComPtr<ID2D1BitmapRenderTarget> layer;
+        check(target.CreateCompatibleRenderTarget(size, px, &layer));
+        layer->BeginDraw();
+        layer->Clear(ColorF(0, 0.f));
+        Painter cache(*layer.Get());
+        render(cache);
+        check(layer->EndDraw());
+        check(layer->GetBitmap(image.ReleaseAndGetAddressOf()));
+    };
+    cacheLayer(plate, soundboard, SizeF(boardW, boardH), pixels);
+    cacheLayer(bass, castingAndBass, SizeF(boardW, boardH), pixels);
+    cacheLayer(parts, movingParts, SizeF(60, 17), SizeU(240, 68));
+    target.DrawBitmap(plate.Get(), b);
+    float seconds = rate > 0 ? float(std::fmod(double(mechanism.frame) / rate, 3600.)) : 0;
+    {
+        Transform map(target,
+                      Matrix3x2F::Scale(w / boardW, h / boardH) * Matrix3x2F::Translation(b.left, b.top));
+        bank(p, mechanism, ui, seconds, hot, false);
+        target.DrawBitmap(bass.Get(), xywh(0, 0, boardW, boardH));
+        bank(p, mechanism, ui, seconds, hot, true);
+        actionRail(p, parts.Get(), mechanism, ui, hot);
+    }
+    Transform side(target, Matrix3x2F::Scale((area.right - area.left) / 550, (area.bottom - area.top) / 218) *
+                               Matrix3x2F::Translation(area.left, area.top));
+    section(p, mechanism, ui.focusKey, ui.launch[ui.focusKey - 21], ui.slowAction, seconds);
+}
+
+void Instrument::pedal(ID2D1RenderTarget& target, float x, float y, float amount) {
+    Painter p(target);
+    Transform move(target, Matrix3x2F::Translation(x, y));
+    p.oval(0, 14.5f, 8.5f, 3.5f, 0, .55f);
+    p.box(-5, -14, 10, 11, 0x372d20, 1);
+    Transform press(target, Matrix3x2F::Scale(1, 1 + .35f * amount, {0, -13}));
+    Path foot(*p.factory.Get(), {-3, -12});
+    foot.line(3, -12);
+    foot.curve(3, -3, 8, -4, 7, 4);
+    foot.curve(7, 11, -7, 11, -7, 4);
+    foot.curve(-8, -4, -3, -3, -3, -12);
+    foot.finish();
+    p.stroke(foot, 0x331908, 2);
+    p.fill(foot, {-7, 2}, {7, 3}, {0x846133, 0xffe6a7, 0xe4b869, 0xb37d39, 0xffde90});
+    p.line(-4, 5, 4, 5, 0xfff0b6, 1);
+}
+
+} // namespace piano::desktop

@@ -7,6 +7,7 @@
 | やりたいこと | 読む場所 |
 | --- | --- |
 | Windows で鍵盤を弾く、MIDI を使う | [配布版の操作ガイド](../distribution/windows/MANUAL.md)・[機器設定と遅延](guide/windows.md) |
+| グランドの内部を観察する | [全体図と1鍵の断面](../distribution/windows/MANUAL.md#グランドの中を見る)・[音源の状態](architecture/api.md)・[Windows での表示検査](../tests/desktop_probe.md) |
 | 譜面を書く、強弱やペダルを調整する | [楽譜の仕様](guide/score.md)・[GPT と演奏を作る](guide/composition.md)・[9曲の譜面](../examples) |
 | デモの解釈を聴き比べる | [9曲の選定と聴きどころ](releases/performances-07.md)・[《月光》第3楽章の原譜と演奏](moonlight.md)・[雨上がりのホーム](guide/platform.md) |
 

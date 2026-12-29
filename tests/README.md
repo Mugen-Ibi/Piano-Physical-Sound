@@ -12,6 +12,7 @@ ctest --preset verify -j 4
 
 - [CMakeLists.txt](CMakeLists.txt) が CTest の一覧です。音源、C API、楽譜、セッション、画面レイアウト、再生キューを検査します。[sdk/](sdk) は別プロジェクトからの組み込み例です。
 - [integration.py](integration.py) は CLI の入出力、[repertoire.py](repertoire.py) は譜面と MIDI、ステレオ WAV を検査します。《月光》の譜面照合には [moonlight_audit.py](moonlight_audit.py) を使います。
+- [mechanism.cpp](mechanism.cpp) は合成結果が観察の有無で一致すること、打弦・ペダル・消音の動作を確認します。Windows の実行画面と描画負荷は[内部表示の確認方法](desktop_probe.md)を参照してください。
 - 分析テストは [research/tests/](../research/tests) にあります。[研究用の手順](../research/README.md#分析テストを実行する)で DLL と CLI を指定します。
 
 過去の計測で参照する [first_block.cpp](first_block.cpp) と [first_block_edges.cpp](first_block_edges.cpp) は再現用のパスを維持しています。[初回ブロックの計測](../docs/rd07/first-block.md)で使うファイルで、通常の CTest には含まれません。

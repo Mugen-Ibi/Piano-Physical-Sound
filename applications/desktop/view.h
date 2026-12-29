@@ -50,6 +50,12 @@ enum Control {
     SustainDepth,
     Silence,
     Keys,
+    Inside,
+    Courses,
+    LowerKey,
+    HigherKey,
+    SlowAction,
+    Follow,
     EditMode,
     SaveScore,
     Undo,
@@ -74,6 +80,10 @@ bool inside(Box box, float x, float y);
 Box xywh(float x, float y, float w, float h);
 std::pair<int, int> rollRange(const ScoreEditor& editor);
 
+struct Travel {
+    float key{}, hammer{}, residual{};
+};
+
 // UI-thread state owned by Window. Draw only borrows it for a single paint.
 struct ViewState {
     float mx = -1, my = -1;
@@ -86,7 +96,10 @@ struct ViewState {
     std::wstring deviceName = L"システム既定の出力", midiName = L"未接続", notice;
     ULONGLONG noticeUntil{};
     std::filesystem::path source, destination;
-    bool editing{}, numberEntry{};
+    bool interior{}, editing{}, numberEntry{};
+    int focusKey = 60;
+    bool follow = true, slowAction = true;
+    std::array<Travel, 88> launch{};
     int noteIndex{}, previewKey = -1;
     std::wstring digits;
 
@@ -105,7 +118,11 @@ struct Layout {
     std::array<Box, 128> keys{};
     int firstVisible{};
 
-    bool resize(int pixelsWide, int pixelsHigh);
+    bool resize(int pixelsWide, int pixelsHigh, bool interior = false);
+    void setInterior(ViewState& ui, bool enable);
+    bool stacked() const { return rack - bar > 660.f; }
+    Box grand() const;
+    int courseAt(float x, float y) const;
     Box progress() const;
     int capacity() const;
     void reveal(int noteIndex, int count);
@@ -132,6 +149,7 @@ class PianoView {
     PianoView();
     ~PianoView();
     void draw(HWND wnd, Layout& layout, const ViewState& ui, const Frame& frame);
+    static void drawStill(IWICBitmap& bitmap, const ViewState& ui, const Frame& frame);
 
   private:
     struct Canvas;

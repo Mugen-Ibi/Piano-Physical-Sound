@@ -74,16 +74,35 @@ void run(int rate, piano::Backend backend) {
     check(view.rail == view.sustain && middle.lift > .5f && middle.lift < .8f && middle.lift == other.lift,
           "settled half pedal");
     pedal(67, 127);
-    check(middle.speed == original && view.soft == 1, "shift cannot change an earlier blow");
+    check(middle.speed == original && view.soft == 1 && middle.attackSoft == 0 && middle.firstLoad == 1,
+          "shift cannot change an earlier blow");
     note(60, 87);
     check(middle.speed < original && middle.strike == 2 && middle.released < 0 && middle.impact < 0,
           "una corda and retrigger");
     advance(rate / 8);
     pedal(121, 0);
+    check(middle.firstLoad == 0 && middle.attackSoft == 1 && !view.soft, "last blow remains shifted");
     pedal(123, 0);
     check(!middle.held && middle.released == 0 && view.soft == 0, "all notes off");
     advance(rate / 2);
     check(middle.lift == 0 && middle.vibration < sustained * .1f, "felt stops wire");
+    for (int value : {49, 64, 126, 127}) {
+        pedal(67, value);
+        for (int key : {21, 32, 60}) {
+            note(key, 82);
+            const auto &string = view.courses[key - 21];
+            check(std::abs(string.attackSoft - value / 127.f) < 1.e-5f, "shift at launch");
+            check(key == 21 ? string.firstLoad == 1
+                            : value == 127 ? string.firstLoad == 0
+                                           : string.firstLoad > 0 && string.firstLoad < 1,
+                  "partial shift keeps contact");
+            if (key == 60 && value == 64)
+                check(std::abs(string.firstLoad - .714f) < .002f, "trichord first wire");
+            advance(rate / 40);
+            note(key, 0);
+        }
+    }
+    pedal(67, 0);
     for (int k = 21; k <= 108; ++k)
         note(k, 1 + (k * 47) % 127);
     advance(rate / 50);

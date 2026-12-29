@@ -16,6 +16,8 @@ struct CourseMotion {
     float lift{};       // Actual clearance, including the pedal rail. 1 on open courses.
     float vibration{};  // Compressed envelope of transverse modes, not speaker level.
     float speed{};      // Launch speed (m/s), frozen at note-on.
+    float attackSoft{}; // Shift at launch, independent of subsequent CC67.
+    float firstLoad{1}; // First wire's impulse weight at launch (1 before a stroke).
     float elapsed{-1};  // Seconds since launch. Negative means no launch since reset.
     float released{-1}; // Seconds since note-off, negative while down or untouched.
     float impact{-1};   // Seconds since the first positive force of this blow, if any.

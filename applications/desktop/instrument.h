@@ -1,0 +1,39 @@
+#pragma once
+
+#include "view.h"
+#include "windows/host.h"
+#include <stdexcept>
+#include <wrl/client.h>
+
+namespace piano::desktop {
+
+// The acoustic model starts at launch. Travel is a visual reconstruction,
+// timed from that strike, never a delay applied to the event or sound.
+enum class Phase { Rest, Rising, Impact, Rebound, Checked, Return };
+struct ActionPose {
+    Phase phase;
+    float key, hammer;
+};
+ActionPose pose(const CourseMotion& course, Travel start = {}, bool slow = true);
+struct Shift {
+    float position, firstLoad;
+};
+Shift hammerShift(const CourseMotion& course, Phase phase, float current);
+
+// D2D may lose the device in either a cached layer or the main pass.
+struct RecreateTarget : std::runtime_error {
+    RecreateTarget() : std::runtime_error("Direct2D target lost") {}
+};
+
+bool observeMotion(ViewState& ui, const HostStats& stats, const HostStats& previous, bool playing);
+
+struct Instrument {
+    // The two board layers and the strip of reusable moving parts
+    // belong to a single render target.
+    Microsoft::WRL::ComPtr<ID2D1Bitmap> plate, bass, parts;
+    void draw(ID2D1RenderTarget& target, const Layout& layout, const ViewState& ui,
+              const Mechanism& mechanism, int rate, Box section, int hot);
+    void pedal(ID2D1RenderTarget& target, float x, float y, float amount);
+};
+
+} // namespace piano::desktop

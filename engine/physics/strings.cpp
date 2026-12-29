@@ -559,6 +559,7 @@ struct Bank final : Strings {
         for (int i = 0; i < 88; ++i) {
             const auto &key = keys[i];
             auto &course = out.courses[i];
+            course.firstLoad = course.strike ? key.contactWeight[0] : 1.f;
             course.impact = key.impactDelay < 0 ? -1.f : std::max(0.f, course.elapsed - key.impactDelay * key.dt);
             course.vibration = 0.f;
             if (!key.life)
