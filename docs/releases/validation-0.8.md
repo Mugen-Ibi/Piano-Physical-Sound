@@ -2,6 +2,8 @@
 
 [Windows 版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.8.0)・[操作ガイド](../../distribution/windows/MANUAL.md#ペダルと共鳴を観察する)・[10曲の照合値](../../distribution/masters/0.8.0.json)・[前版の音源と演奏](validation-0.7-stable.md)
 
+2026年12月30日 02:18:08（日本時間）に [b3bb125](https://github.com/Mugen-Ibi/Piano-Physical-Sound/commit/b3bb125adb22f8b59b3c4e74dfbae54924ea7495) を正式公開。公開後に全10点（562,286,947バイト）を認証なしで再取得し、全ファイルの SHA-256、ZIP の CRC、同梱された版とコミット、別添と同梱の WAV・MIDI の一致を確認した。
+
 ## 28秒の観察
 
 [「弦から弦へ」の動画](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.8.0/Atelier-inside.mp4)は、[同梱譜](../../examples/inside.piano)の再生を4回記録し、観察する鍵と表示を変えてつないだもの。音声は同じ譜面を曲頭から一度に書き出した [WAV](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.8.0/inside.wav) を使用。画像は [Windows の描画検査](../../tests/desktop_probe.md)から毎秒30枚、1,680 × 1,000、840枚。実際のアプリでは好きな鍵を選べる。
@@ -29,8 +31,17 @@ MSVC 19.52.37032、Release。配布前に product、verify、benchmarks を別�
 - 48 kHz、480フレームの `host_test --observe` で8、32、88鍵の平均負荷は5.66%、11.42%、23.28%。期限超過、空バッファー、非有限値、入力破棄ゼロ。88鍵では約0.039%のフレームで出力の少なくとも一方の絶対値が0.68を超えた。
 - 統合時の同一表示で、1,680 × 1,000、各90回の描画。ロール、内部、打弦力の1回当たりの UI スレッドの CPU 時間は 12.33、6.94、6.94 ms。音声処理の平均負荷は 6.14%、6.01%、5.85%。短い区間の各1回で、一般的な速度の優劣は判定できない。
 - 内部全体を表示した《月光》の通し再生では414.57秒、12,437回描画、音声負荷平均6.67%、最大ワーキングセット70.1 MiB未満。期限超過、イベント破棄、空バッファー、通知の途切れ、250 ms を超える描画停止ゼロ。
+- 正式版で打弦力を開いたまま同じ全曲を再生。414.58秒、12,436回描画、音声負荷平均6.85%、最大ワーキングセット62.83 MiB未満。上記5件数はすべて0。動画用に符号化した AAC と WAV の相互相関が最大となるずれは全4区間で0サンプル。実際の機器の映像と音の遅延を測る検査にはならない。
 
 ## 配布物を照合する
+
+[Windows と Linux の CI](https://github.com/Mugen-Ibi/Piano-Physical-Sound/actions/runs/52571680950) と[独立ビルド](https://github.com/Mugen-Ibi/Piano-Physical-Sound/actions/runs/52571687235)に合格。正式版 ZIP の39ファイルを展開して曲の切り替えを6組実行し、同梱 CLI で全曲を書き出して31点を再照合した。別途《月光》の3打の強さを変え、譜面と MIDI に保存し直して全32,897イベントの順序、種類、強さ等の値が期待どおりであることを確認。MIDI の時刻の最大絶対差は0.096002 msで、既存ファイルへの再保存は拒否された。
+
+|ファイル|SHA-256|
+|---|---|
+|[Atelier-0.8.0-Windows-x64.zip](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.8.0/Atelier-0.8.0-Windows-x64.zip)|`0ba2cc91ade892768d8e6ab5111415e5aa88595b94a4c19537211ec3cfa1d88a`|
+|Piano.exe|`38a1ef29bab75741ddc30b52750bbd49f9cb6d270b1087342d7016ca948a2634`|
+|atelier.exe|`a27c9ab7e66d6c8e21754632ceb24d3100d1f11b77bc5d6bed10a9e659cb0466`|
 
 [配布手順](../../distribution/README.md)でタグからビルドし、`check_kit.py` で全ファイルとマスターを照合する。再現性の確認には、同じコミットを独立にビルドした Windows CI の `Atelier-SHA256` と展開した両 EXE のファイル全体の SHA-256 を使う。
 

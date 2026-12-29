@@ -2,6 +2,11 @@
 
 [文書一覧](README.md)・[製品のビルド](../README.md#ソースからビルド)・[研究用の配置と分析テスト](../research/README.md)・[配布手順](../distribution/README.md)
 
+## 0.8.0 公開後
+
+- [0.8.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.8.0) は b3bb125。通常の CI と独立ビルドが成功し、公開した10ファイルを再取得して照合した。[配布物と実時間検証の結果](releases/validation-0.8.md)。
+- [R81](../research/experiments/clock81/README.md) は同じ指令を11回繰り返すときに1打だけ半周期動かすと、直後の基音と次の打鍵に大きな差が生じ、同じ間隔に戻すと収束した。実録の時刻と音色を分ける推定は信頼できる条件が少なく、発射速度や打鍵時刻に揺らぎは加えない。
+
 ## 0.8.0 の検証
 
 - [観察用の28秒と検証手順](releases/validation-0.8.md)。J と《月光》の演奏は 0.7.0 と共通。複数のライブ MIDI 入力が同じ鍵を重ねた時の早い離鍵を修正。独立した Windows ビルドの照合は[配布手順](../distribution/README.md)を参照。
