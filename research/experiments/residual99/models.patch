@@ -1,0 +1,99 @@
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index 6ca5d4f..abd204f 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -72,7 +72,51 @@ struct ForceHistory {
+
+ // No per-sample dispatch. Key owns the full contact and modal state
+ // of one course. Only damper commands and bridge output cross courses.
++inline int residualVariant = 0;
++struct Residual {
++    float tail{}, lateral{}, moment{}, lateralMoment{};
++    float rho{}, prior{}, free{}, feed{}, history{}, q{};
++    void prepare(const Scale &scale, const Regulation &r, const HammerDesign &felt, float dt) {
++        if (!residualVariant || scale.k < 88) return;
++        const float width = (.004f + .004f * felt.treble) / scale.length;
++        for (int n = 1; n <= 96; ++n) {
++            const float fn = partial(scale.f, scale.b, n);
++            if (fn > 96000.f) break;
++            const float omega = 2 * pi * fn;
++            float fraction = 1.f;
++            if (fn <= 16000.f) {
++                if (residualVariant != 4) continue;
++                const float half = .5f * omega * dt;
++                fraction -= half / std::tan(half);
++            }
++            const float shape = std::sin(pi * n * scale.point) * std::exp(-.5f * std::pow(pi * width * n, 2.f));
++            const float c = fraction * shape * shape / (scale.strings * scale.modalMass() * omega * omega);
++            const float beta = partition(r, n, fn).beta;
++            tail += c * (1 - beta);
++            lateral += c * beta;
++            moment += c * (1 - beta) / (omega * omega);
++            lateralMoment += c * beta / (omega * omega);
++        }
++    }
++    float reset(float weight, float dt) {
++        free = q = 0;
++        const float c = lateral + tail * weight;
++        float t = 4 * (lateralMoment + moment * weight);
++        rho = residualVariant == 3 && c ? (t - c * dt * dt) / (t + c * dt * dt) : 0.f;
++        prior = 0;
++        feed = residualVariant == 1 ? c : c * (.5f * (3.f - rho));
++        history = residualVariant == 1 ? 0 : c * (.5f * (1.f + rho));
++        return feed;
++    }
++    float advance(float push) {
++        q = free + feed * push;
++        prior = push;
++        free = rho * q - history * push;
++        return q;
++    }
++};
+ struct Key {
++    Residual residual;
+     float pendingAxial{};
+     int count{}, strings{}, midi{};
+     HammerDesign felt{};
+@@ -110,6 +154,7 @@ struct Key {
+         const float trim = r.trim;
+         strings = scale.strings;
+         felt = hammerDesign(k, t, f);
++        residual.prepare(scale, r, felt, 1 / rate);
+         midi = k;
+         speeds = hammerSpeeds(k);
+         dt = 1 / rate;
+@@ -237,6 +282,7 @@ struct Key {
+             projectionNorm += weight * weight;
+             compliance += (weight * weight - 1) * normalCompliance[j];
+         }
++        compliance += residual.reset(projectionNorm / strings, dt);
+         ContactSum y;
+         const auto [contactBrightness, next] = voicing(midi, velocity, brightness, soft, vh,
+                                                         felt.power, felt.periodRatio);
+@@ -315,7 +361,7 @@ struct Key {
+             V h = add(mul(z.hc, z.hx), mul(z.hs, z.hv));
+             projection.accumulate(i, mul(q, z.shape), mul(h, z.hProjection));
+         }
+-        return xh + dt * vh - sum(projection) - (bc * bx + bs * bv) * bShape;
++        return xh + dt * vh - sum(projection) - (bc * bx + bs * bv) * bShape - residual.free;
+     }
+     template <int S, bool uniform> ATELIER_FORCE_INLINE float hammer() {
+         const float freeCompression = predict<S, uniform>();
+@@ -335,7 +381,7 @@ struct Key {
+         if (--contact > 0 && vh < 0 && force == 0) {
+             if (retreat == 0)
+                 retreat = reach<S>();
+-            if (xh < -retreat)
++            if (xh < -retreat - std::max(std::abs(residual.q), std::abs(residual.free)))
+                 contact = 0;
+         }
+         if (history)
+@@ -459,7 +505,7 @@ struct Key {
+             across += .38f * transient.attackPickup * av;
+         }
+         if constexpr (impact) {
+-            compression = xh - sum(y) - bShape * bx;
++            compression = xh - sum(y) - bShape * bx - residual.advance(push);
+         }
+         if (axial.groups)
+             separate += axial.firstOnly ? axial.run<true>() : axial.run<false>();

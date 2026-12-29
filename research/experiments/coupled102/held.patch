@@ -1,0 +1,327 @@
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index 6ca5d4f..fe35019 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -10,7 +10,9 @@
+ #include "parameters/projection.h"
+ #include "parameters/touch.h"
+ #include <array>
++#include <cassert>
+ #include <cmath>
++#include <memory>
+
+ namespace piano::physics {
+ // This file is compiled twice. Give the two concrete types distinct,
+@@ -70,8 +72,37 @@ struct ForceHistory {
+     }
+ };
+
+-// No per-sample dispatch. Key owns the full contact and modal state
+-// of one course. Only damper commands and bridge output cross courses.
++// Response in [omega*q, q'] per unit velocity impulse. By linearity
++// the part kicked before the damped rotation contributes [s, c] at
++// the endpoint. Integrate the rest as a constant load, neglecting
++// loss within that term only. The free rotation keeps its decay.
++struct LoadResponse {
++    float x{}, v{};
++    static LoadResponse at(float share, double angle, float s, float c) {
++        const float dx = float((1 - std::cos(angle)) / angle);
++        const float dv = float(std::sin(angle) / angle);
++        return {(1 - share) * s + share * dx, (1 - share) * c + share * dv};
++    }
++};
++struct LoadBand {
++    V x{}, v{};
++    float prepare(int lane, float share, float angle, V s, V c) {
++        const auto response = LoadResponse::at(share, angle, simd::get(s, lane), simd::get(c, lane));
++        simd::set(x, lane, response.x);
++        simd::set(v, lane, response.v);
++        return response.x;
++    }
++    void apply(V impulse, V &position, V &velocity) const {
++        position = add(position, mul(x, impulse));
++        velocity = add(velocity, mul(v, impulse));
++    }
++};
++struct TrebleDrive {
++    LoadBand wire[3], lateral;
++};
++
++// Key owns the full contact and modal state of one course. Only damper
++// commands and bridge output cross courses.
+ struct Key {
+     float pendingAxial{};
+     int count{}, strings{}, midi{};
+@@ -88,6 +119,12 @@ struct Key {
+     float bassShare{}, bridgeDrive{}, excursionScale{}, slideLoss{};
+     float liftFromKey{}, fallStep{}, motion{}, normalCompliance[3]{}, contactWeight[3]{};
+     float fullCompliance{}, projectionNorm{};
++    // Only short treble courses need a separate force response. The
++    // unresolved modes contribute static flexibility in m/N, not sound.
++    std::unique_ptr<TrebleDrive[]> drives;
++    int driveCount{};
++    LoadResponse secondDrive{};
++    float startWeight{}, tailNormal{}, tailLateral{}, tailCompliance{}, halfTail{};
+     // Second tangential unison component, resolved only on the fundamental.
+     float bx{}, bv{}, bc{}, bs{}, bShape{}, bPickup{}, retreat{};
+     int contact{}, life{}, impactDelay{-1};
+@@ -118,7 +155,18 @@ struct Key {
+         contactGain = r.contactGain();
+         bassShare = 1 - ease((k - 35.f) / 16.f);
+         dtInvMass = dt / (strings * scale.modalMass());
++        const float bandLimit = std::min(.38f * rate, 16000.f);
+         compliance = dt * dt / felt.mass;
++        if (r.transition > 0) {
++            // Allocate once during bank construction, for resolved groups
++            // only. Neither note-on nor the rendering loop resizes this.
++            // Partial frequencies increase, so test each group's first lane.
++            while (driveCount * lanes < 96 && partial(f, b, driveCount * lanes + 1) <= bandLimit)
++                ++driveCount;
++            drives = std::make_unique<TrebleDrive[]>(driveCount);
++            startWeight = .5f * r.transition;
++            compliance = (1 - startWeight) * dt * dt / felt.mass;
++        }
+         dampRate = damperLoss(k, dt);
+         // Convert string excursion to relative felt clearance.
+         float cushion = ease((k - 63.f) / 7.f);
+@@ -127,22 +175,31 @@ struct Key {
+         axial.init(k, f, b, length, tension, strings, trim, dt);
+         // Static support reaction for a unit force at the strike point.
+         float missing = point;
++        const float width = (.004f + .004f * felt.treble) / length;
++        const float limit = drives ? 96000.f : bandLimit;
+         for (int n = 1; n <= 96; ++n) {
+             float fn = partial(f, b, n);
+-            if (fn > std::min(.38f * rate, 16000.f))
++            if (fn > limit)
+                 break;
++            const float shape = std::sin(pi * n * point) * std::exp(-.5f * std::pow(pi * width * n, 2.f));
++            const auto projection = partition(r, n, fn);
++            if (fn > bandLimit) {
++                const float omega = 2 * pi * fn;
++                const float c = r.transition * shape * shape / (strings * scale.modalMass() * omega * omega);
++                tailNormal += c * (1 - projection.beta);
++                tailLateral += c * projection.beta;
++                continue;
++            }
+             auto &z = g[(n - 1) / lanes];
+             int i = (n - 1) % lanes;
+             simd::set(z.felt, i, feltFootprint(t, fn, n));
+             count = (n + lanes - 1) / lanes;
+-            const float width = (.004f + .004f * felt.treble) / length;
+-            const auto projection = partition(r, n, fn);
++            auto *drive = drives ? &drives[count - 1] : nullptr;
+             const auto loss = lossRates(r, scale, projection, n, fn);
+             if (n <= 4)
+                 local.prepare(n - 1, localMode(r, n, fn, loss.wire + loss.bridge, dt));
+             const auto [split, fraction, separation] = lateralPair(r, n, fn);
+             const float cross = projection.beta;
+-            float shape = std::sin(pi * n * point) * std::exp(-.5f * std::pow(pi * width * n, 2.f));
+             // Subtract a band-limited estimate of the resolved reaction.
+             // Adjacent sine modes pull with opposite signs on the support.
+             // Use the same finite felt profile as the contact.
+@@ -169,18 +226,24 @@ struct Key {
+                 bc = secondary * std::cos(angle);
+                 bs = secondary * std::sin(angle);
+                 bShape = proj * strings * cross * fraction;
+-                compliance += bs * simd::get(z.impulse, i) * bShape;
++                if (drive)
++                    secondDrive = LoadResponse::at(r.transition, angle, bs, bc);
++                compliance += (drive ? secondDrive.x : bs) * simd::get(z.impulse, i) * bShape;
+             }
+             axial.project(n, strings, unit(2.4f * ease((k - 46.f) / 9.f) * cross));
+             simd::set(z.hProjection, i, proj * strings * cross * (1 - fraction));
+-            compliance += simd::get(z.hs, i) * simd::get(z.impulse, i) * simd::get(z.hProjection, i);
++            const float lateral = drive ? drive->lateral.prepare(i, r.transition, hw, z.hs, z.hc)
++                                        : simd::get(z.hs, i);
++            compliance += lateral * simd::get(z.impulse, i) * simd::get(z.hProjection, i);
+             const float decay = std::exp(-dt * loss.wire);
+             for (int j = 0; j < strings; ++j) {
+                 const float d = r.offsetCents(j, n, fn, b, strings);
+                 float w = 2 * pi * fn * std::exp2(d / 1200.f) * dt;
+                 simd::set(z.c[j], i, decay * std::cos(w));
+                 simd::set(z.s[j], i, decay * std::sin(w));
+-                float contribution = simd::get(z.s[j], i) * simd::get(z.impulse, i) * simd::get(z.shape, i);
++                const float response = drive ? drive->wire[j].prepare(i, r.transition, w, z.s[j], z.c[j])
++                                             : simd::get(z.s[j], i);
++                float contribution = response * simd::get(z.impulse, i) * simd::get(z.shape, i);
+                 normalCompliance[j] += contribution;
+                 compliance += contribution;
+             }
+@@ -211,6 +274,7 @@ struct Key {
+         axial.clear();
+         local.x = local.v = zero();
+         contact = life = 0;
++        halfTail = 0;
+         impactDelay = -1;
+         history = nullptr;
+         pendingAxial = 0;
+@@ -220,6 +284,13 @@ struct Key {
+         damperState->held = damperState->latched = false;
+     }
+     float strike(float velocity, float soft, float brightness) {
++        // Bank construction fixes both tables. A probe extending the
++        // mode bank after init would invalidate the drive coefficients.
++        if (drives && count != driveCount) {
++            assert(false && "modal bank changed after contact preparation");
++            contact = 0;
++            return 0;
++        }
+         const float pressure = launchPressure(velocity);
+         vh = launchSpeed(speeds, velocity, soft, pressure);
+         pendingAxial = midi < 44 ? vh : 0;
+@@ -237,6 +308,13 @@ struct Key {
+             projectionNorm += weight * weight;
+             compliance += (weight * weight - 1) * normalCompliance[j];
+         }
++        if (drives) {
++            // A wire's weight appears in both drive and observation.
++            // The common lateral mode is independent of the shift.
++            tailCompliance = tailLateral + tailNormal * (projectionNorm / strings);
++            compliance += 1.5f * tailCompliance;
++            halfTail = 0;
++        }
+         ContactSum y;
+         const auto [contactBrightness, next] = voicing(midi, velocity, brightness, soft, vh,
+                                                         felt.power, felt.periodRatio);
+@@ -315,16 +393,28 @@ struct Key {
+             V h = add(mul(z.hc, z.hx), mul(z.hs, z.hv));
+             projection.accumulate(i, mul(q, z.shape), mul(h, z.hProjection));
+         }
+-        return xh + dt * vh - sum(projection) - (bc * bx + bs * bv) * bShape;
++        const float freeCompression = xh + dt * vh - sum(projection) - (bc * bx + bs * bv) * bShape;
++        // Residual deflection C (1.5 F - .5 F_previous) has a known
++        // part and an implicit part already included in compliance.
++        if constexpr (S == 3)
++            if (drives)
++                return freeCompression + halfTail;
++        return freeCompression;
+     }
+     template <int S, bool uniform> ATELIER_FORCE_INLINE float hammer() {
+         const float freeCompression = predict<S, uniform>();
+         const Contact input{freeCompression, compression, compliance, dt, stiffnessN, felt.power, felt.hysteresis};
+         return solveContact(input);
+     }
+-    template <int S> ATELIER_FORCE_INLINE void advanceHammer(float force) {
+-        vh -= dt * force / felt.mass;
+-        xh += vh * dt;
++    template <int S, bool distributed> ATELIER_FORCE_INLINE void advanceHammer(float force) {
++        if constexpr (distributed) {
++            const float previous = vh;
++            vh -= dt * force / felt.mass;
++            xh += (startWeight * previous + (1 - startWeight) * vh) * dt;
++        } else {
++            vh -= dt * force / felt.mass;
++            xh += vh * dt;
++        }
+         if (force > 0) {
+             // A tiny interval can fall entirely between screen refreshes.
+             // Latch the actual first contact, including a delayed restrike.
+@@ -335,7 +425,9 @@ struct Key {
+         if (--contact > 0 && vh < 0 && force == 0) {
+             if (retreat == 0)
+                 retreat = reach<S>();
+-            if (xh < -retreat)
++            // The previous load can move the surface toward the hammer
++            // for this zero-force step only.
++            if (xh < (distributed ? -retreat - halfTail : -retreat))
+                 contact = 0;
+         }
+         if (history)
+@@ -346,10 +438,19 @@ struct Key {
+     enum class Loss { general, blowOnly, none };
+     template <int S, bool impact, Loss loss = Loss::general, bool uniform = false>
+     ATELIER_FORCE_INLINE float step(float damper, float &load, float &upper, float push = 0) {
++        // A batch may straddle the treble transition. Select per course,
++        // outside the modal loop, and only while a trichord is in contact.
++        if constexpr (impact && S == 3)
++            if (drives)
++                return evolve<S, impact, loss, uniform, true>(damper, load, upper, push);
++        return evolve<S, impact, loss, uniform, false>(damper, load, upper, push);
++    }
++    template <int S, bool impact, Loss loss, bool uniform, bool distributed>
++    ATELIER_FORCE_INLINE float evolve(float damper, float &load, float &upper, float push) {
+         constexpr bool open = loss == Loss::none;
+         constexpr bool lifted = loss != Loss::general;
+         if constexpr (impact) {
+-            advanceHammer<S>(push);
++            advanceHammer<S, distributed>(push);
+             load += push * contactGain;
+             upper += push * transferUpper;
+             // This extra strain belongs to the impact. A weak bass hammer
+@@ -374,9 +475,11 @@ struct Key {
+                 // A single collocated response per partial suffices over
+                 // the short contact interval. Ignore unison detuning here.
+                 if (tracking) {
+-                    V v = add(z.pulseV, impulse);
++                    V v = distributed ? z.pulseV : add(z.pulseV, impulse);
+                     V x = add(mul(z.hc, z.pulseX), mul(z.hs, v));
+                     z.pulseV = sub(mul(z.hc, v), mul(z.hs, z.pulseX));
++                    if constexpr (distributed)
++                        drives[i].lateral.apply(impulse, x, z.pulseV);
+                     z.pulseX = x;
+                     if (push > 0) {
+                         // Sum the squared contact weights. Una corda
+@@ -390,10 +493,15 @@ struct Key {
+             }
+             for (int j = 0; j < S; ++j) {
+                 V x = z.x[j], v = z.v[j];
+-                if constexpr (impact)
+-                    v = add(v, uniform ? impulse : mul(impulse, splat(contactWeight[j])));
++                V kick = impulse;
++                if constexpr (impact && !uniform)
++                    kick = mul(impulse, splat(contactWeight[j]));
++                if constexpr (impact && !distributed)
++                    v = add(v, kick);
+                 nx[j] = add(mul(z.c[j], x), mul(z.s[j], v));
+                 nv[j] = sub(mul(z.c[j], v), mul(z.s[j], x));
++                if constexpr (distributed)
++                    drives[i].wire[j].apply(kick, nx[j], nv[j]);
+                 tx = j == 0 ? nx[j] : add(tx, nx[j]);
+                 tv = j == 0 ? nv[j] : add(tv, nv[j]);
+             }
+@@ -404,10 +512,12 @@ struct Key {
+                 z.v[j] = open ? sub(nv[j], leakV) : mul(damp, sub(nv[j], leakV));
+             }
+             V v = z.hv;
+-            if constexpr (impact)
++            if constexpr (impact && !distributed)
+                 v = add(v, impulse);
+             V h = add(mul(z.hc, z.hx), mul(z.hs, v));
+             V hv = sub(mul(z.hc, v), mul(z.hs, z.hx));
++            if constexpr (distributed)
++                drives[i].lateral.apply(impulse, h, hv);
+             V slide = lifted ? freeDecay : sub(freeDecay, mul(splat(slideLoss), z.felt));
+             z.hv = open ? hv : mul(slide, hv);
+             z.hx = open ? h : mul(slide, h);
+@@ -439,11 +549,17 @@ struct Key {
+         float separate = 0;
+         if (bPickup != 0) {
+             float velocity = bv;
+-            if constexpr (impact)
++            if constexpr (impact && !distributed)
+                 velocity += simd::get(force, 0) * simd::get(g[0].impulse, 0);
+             float h = bc * bx + bs * velocity;
++            float v = bc * velocity - bs * bx;
++            if constexpr (distributed) {
++                const float impulse = push * simd::get(g[0].impulse, 0);
++                h += secondDrive.x * impulse;
++                v += secondDrive.v * impulse;
++            }
+             float slide = 1 - ((damper - pedalLoss) + slideLoss);
+-            bv = (bc * velocity - bs * bx) * slide;
++            bv = v * slide;
+             bx = h * slide;
+             separate = h * bPickup;
+         }
+@@ -460,6 +576,10 @@ struct Key {
+         }
+         if constexpr (impact) {
+             compression = xh - sum(y) - bShape * bx;
++            if constexpr (distributed) {
++                compression -= 1.5f * tailCompliance * push - halfTail;
++                halfTail = .5f * tailCompliance * push;
++            }
+         }
+         if (axial.groups)
+             separate += axial.firstOnly ? axial.run<true>() : axial.run<false>();

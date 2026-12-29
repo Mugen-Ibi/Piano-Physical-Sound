@@ -2,6 +2,12 @@
 
 [文書一覧](README.md)・[製品のビルド](../README.md#ソースからビルド)・[研究用の配置と分析テスト](../research/README.md)・[配布手順](../distribution/README.md)
 
+## 0.10.0 公開後
+
+- [正式版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.10.0) は `5a73f52`。独立ビルドと公開10ファイル、ガイド付き《月光》の全曲再生、展開物での編集と書き出しを[照合](releases/validation-0.10.md)。
+- [R101](../research/experiments/shock101/README.md) は剛体に打ち当てた Model D のハンマーの実測と比較。A5、A6、D7、F7 すべてで弱打の励振ピークが高く、強打との比が小さい。次はフェルトと実際の弦を結合させて、弱打で基音が消える条件を調べる。
+- [R99](../research/experiments/residual99/README.md) は高次モードの縮約を検査し、低い鍵の連打を変える全域版を棄却。[R100](../research/experiments/quadrature100/README.md) の高音限定の積分法 Z は数値参照に近づいた。[R102](../research/experiments/coupled102/README.md) で10万584打の強弱を確認したが、実録に対して最初の8 msが2資料で悪化し、別順序の試聴でも優劣を判断できず。各差分を研究用に保存した。
+
 ## 0.10.0 の検証
 
 - R97　[曲の構成と見どころ](guide/windows.md#曲の構成と見どころ)を追加。Windows で28検査と7組の無音切替を通過。ガイドを開き、1680 × 1000 の非表示ウィンドウで《月光》全曲を再生。28場面、12,436回の描画、音声負荷平均6.90%、期限超過・欠落0。描画の壁時計95パーセンタイル31.84 ms。開発機の1試行で、実スピーカーは未確認。

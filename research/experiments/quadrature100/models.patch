@@ -1,0 +1,271 @@
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index 6ca5d4f..d7a103e 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -11,6 +11,9 @@
+ #include "parameters/touch.h"
+ #include <array>
+ #include <cmath>
++#ifdef ATELIER_QUADRATURE100
++#include <stdexcept>
++#endif
+
+ namespace piano::physics {
+ // This file is compiled twice. Give the two concrete types distinct,
+@@ -70,6 +73,43 @@ struct ForceHistory {
+     }
+ };
+
++#ifdef ATELIER_QUADRATURE100
++// R100 only. The standalone, single-threaded driver chooses a case before
++// constructing each Key. The scalar contact solver remains unchanged.
++static_assert(lanes == 4);
++struct Trial100 {
++    char name;
++    bool tail, trapezoid, hold;
++};
++inline Trial100 trial100{};
++
++// Response of [omega*q, q'] per unit velocity impulse spread uniformly
++// over the step. Loss is retained on the free rotation, not integrated
++// into this forcing term. Post-rotation losses stay where they were.
++struct Hold100 {
++    float x{}, v{};
++    static Hold100 at(double angle) {
++        return {float((1 - std::cos(angle)) / angle), float(std::sin(angle) / angle)};
++    }
++};
++struct Band100 {
++    V x{}, v{};
++    float prepare(int lane, float angle) {
++        const auto r = Hold100::at(angle);
++        simd::set(x, lane, r.x);
++        simd::set(v, lane, r.v);
++        return r.x;
++    }
++    void drive(V impulse, V &position, V &velocity) const {
++        position = add(position, mul(x, impulse));
++        velocity = add(velocity, mul(v, impulse));
++    }
++};
++struct Group100 {
++    Band100 wire[3], lateral;
++};
++
++#endif
+ // No per-sample dispatch. Key owns the full contact and modal state
+ // of one course. Only damper commands and bridge output cross courses.
+ struct Key {
+@@ -101,6 +141,12 @@ struct Key {
+     LocalRadiation local;
+     std::array<Group, 96 / lanes> g{};
+     std::array<float, 128> speeds{};
++#ifdef ATELIER_QUADRATURE100
++    Trial100 trial = trial100;
++    std::array<Group100, 96 / lanes> held{};
++    Hold100 second{};
++    float tailNormal{}, tailLateral{}, tailCompliance{}, halfTail{};
++#endif
+
+     void init(int k, float rate) {
+         const auto scale = scaleAt(k);
+@@ -119,6 +165,12 @@ struct Key {
+         bassShare = 1 - ease((k - 35.f) / 16.f);
+         dtInvMass = dt / (strings * scale.modalMass());
+         compliance = dt * dt / felt.mass;
++#ifdef ATELIER_QUADRATURE100
++        if (k < 88 || k > 108 || strings != 3 || (rate != 44100 && rate != 48000 && rate != 96000))
++            throw std::runtime_error("R100 requires a short treble trichord at a study rate");
++        if (trial.trapezoid)
++            compliance = .5f * dt * dt / felt.mass;
++#endif
+         dampRate = damperLoss(k, dt);
+         // Convert string excursion to relative felt clearance.
+         float cushion = ease((k - 63.f) / 7.f);
+@@ -129,6 +181,19 @@ struct Key {
+         float missing = point;
+         for (int n = 1; n <= 96; ++n) {
+             float fn = partial(f, b, n);
++#ifdef ATELIER_QUADRATURE100
++            if (trial.tail && fn > 16000.f && fn <= 96000.f) {
++                // R99 B. No change to the resolved modes or radiation.
++                const float width = (.004f + .004f * felt.treble) / length;
++                const float shape = std::sin(pi * n * point) * std::exp(-.5f * std::pow(pi * width * n, 2.f));
++                const auto projection = partition(r, n, fn);
++                const float omega = 2 * pi * fn;
++                const float c = r.transition * shape * shape / (strings * scale.modalMass() * omega * omega);
++                tailNormal += c * (1 - projection.beta);
++                tailLateral += c * projection.beta;
++                continue;
++            }
++#endif
+             if (fn > std::min(.38f * rate, 16000.f))
+                 break;
+             auto &z = g[(n - 1) / lanes];
+@@ -169,18 +234,37 @@ struct Key {
+                 bc = secondary * std::cos(angle);
+                 bs = secondary * std::sin(angle);
+                 bShape = proj * strings * cross * fraction;
++#ifdef ATELIER_QUADRATURE100
++                float response = bs;
++                if (trial.hold) {
++                    second = Hold100::at(angle);
++                    response = second.x;
++                }
++                compliance += response * simd::get(z.impulse, i) * bShape;
++#else
+                 compliance += bs * simd::get(z.impulse, i) * bShape;
++#endif
+             }
+             axial.project(n, strings, unit(2.4f * ease((k - 46.f) / 9.f) * cross));
+             simd::set(z.hProjection, i, proj * strings * cross * (1 - fraction));
++#ifdef ATELIER_QUADRATURE100
++            float lateralResponse = trial.hold ? held[(n - 1) / lanes].lateral.prepare(i, hw) : simd::get(z.hs, i);
++            compliance += lateralResponse * simd::get(z.impulse, i) * simd::get(z.hProjection, i);
++#else
+             compliance += simd::get(z.hs, i) * simd::get(z.impulse, i) * simd::get(z.hProjection, i);
++#endif
+             const float decay = std::exp(-dt * loss.wire);
+             for (int j = 0; j < strings; ++j) {
+                 const float d = r.offsetCents(j, n, fn, b, strings);
+                 float w = 2 * pi * fn * std::exp2(d / 1200.f) * dt;
+                 simd::set(z.c[j], i, decay * std::cos(w));
+                 simd::set(z.s[j], i, decay * std::sin(w));
++#ifdef ATELIER_QUADRATURE100
++                float response = trial.hold ? held[(n - 1) / lanes].wire[j].prepare(i, w) : simd::get(z.s[j], i);
++                float contribution = response * simd::get(z.impulse, i) * simd::get(z.shape, i);
++#else
+                 float contribution = simd::get(z.s[j], i) * simd::get(z.impulse, i) * simd::get(z.shape, i);
++#endif
+                 normalCompliance[j] += contribution;
+                 compliance += contribution;
+             }
+@@ -237,6 +321,15 @@ struct Key {
+             projectionNorm += weight * weight;
+             compliance += (weight * weight - 1) * normalCompliance[j];
+         }
++#ifdef ATELIER_QUADRATURE100
++        if (soft != 0 || life || axial.groups || bPickup == 0 || projectionNorm != 3)
++            throw std::runtime_error("R100 requires an unshifted first blow with both lateral components");
++        if (trial.tail) {
++            tailCompliance = tailLateral + tailNormal * (projectionNorm / strings);
++            compliance += 1.5f * tailCompliance;
++            halfTail = 0;
++        }
++#endif
+         ContactSum y;
+         const auto [contactBrightness, next] = voicing(midi, velocity, brightness, soft, vh,
+                                                         felt.power, felt.periodRatio);
+@@ -315,6 +408,10 @@ struct Key {
+             V h = add(mul(z.hc, z.hx), mul(z.hs, z.hv));
+             projection.accumulate(i, mul(q, z.shape), mul(h, z.hProjection));
+         }
++#ifdef ATELIER_QUADRATURE100
++        if (trial.tail)
++            return xh + dt * vh - sum(projection) - (bc * bx + bs * bv) * bShape + halfTail;
++#endif
+         return xh + dt * vh - sum(projection) - (bc * bx + bs * bv) * bShape;
+     }
+     template <int S, bool uniform> ATELIER_FORCE_INLINE float hammer() {
+@@ -323,8 +420,14 @@ struct Key {
+         return solveContact(input);
+     }
+     template <int S> ATELIER_FORCE_INLINE void advanceHammer(float force) {
++#ifdef ATELIER_QUADRATURE100
++        const float previous = vh;
++        vh -= dt * force / felt.mass;
++        xh += (trial.trapezoid ? .5f * (previous + vh) : vh) * dt;
++#else
+         vh -= dt * force / felt.mass;
+         xh += vh * dt;
++#endif
+         if (force > 0) {
+             // A tiny interval can fall entirely between screen refreshes.
+             // Latch the actual first contact, including a delayed restrike.
+@@ -335,7 +438,11 @@ struct Key {
+         if (--contact > 0 && vh < 0 && force == 0) {
+             if (retreat == 0)
+                 retreat = reach<S>();
++#ifdef ATELIER_QUADRATURE100
++            if (xh < -retreat - halfTail)
++#else
+             if (xh < -retreat)
++#endif
+                 contact = 0;
+         }
+         if (history)
+@@ -370,6 +477,11 @@ struct Key {
+             V impulse = zero();
+             if constexpr (impact)
+                 impulse = mul(force, z.impulse);
++#ifdef ATELIER_QUADRATURE100
++            const V distributed = impulse;
++            if (trial.hold)
++                impulse = zero(); // no kick before rotation
++#endif
+             if constexpr (impact) {
+                 // A single collocated response per partial suffices over
+                 // the short contact interval. Ignore unison detuning here.
+@@ -394,6 +506,10 @@ struct Key {
+                     v = add(v, uniform ? impulse : mul(impulse, splat(contactWeight[j])));
+                 nx[j] = add(mul(z.c[j], x), mul(z.s[j], v));
+                 nv[j] = sub(mul(z.c[j], v), mul(z.s[j], x));
++#ifdef ATELIER_QUADRATURE100
++                if (impact && trial.hold)
++                    held[i].wire[j].drive(distributed, nx[j], nv[j]);
++#endif
+                 tx = j == 0 ? nx[j] : add(tx, nx[j]);
+                 tv = j == 0 ? nv[j] : add(tv, nv[j]);
+             }
+@@ -408,6 +524,10 @@ struct Key {
+                 v = add(v, impulse);
+             V h = add(mul(z.hc, z.hx), mul(z.hs, v));
+             V hv = sub(mul(z.hc, v), mul(z.hs, z.hx));
++#ifdef ATELIER_QUADRATURE100
++            if (impact && trial.hold)
++                held[i].lateral.drive(distributed, h, hv);
++#endif
+             V slide = lifted ? freeDecay : sub(freeDecay, mul(splat(slideLoss), z.felt));
+             z.hv = open ? hv : mul(slide, hv);
+             z.hx = open ? h : mul(slide, h);
+@@ -438,12 +558,27 @@ struct Key {
+         }
+         float separate = 0;
+         if (bPickup != 0) {
++#ifdef ATELIER_QUADRATURE100
++            const float impulse = impact ? push * simd::get(g[0].impulse, 0) : 0.f;
++            float velocity = bv;
++            if (impact && !trial.hold)
++                velocity += impulse;
++            float h = bc * bx + bs * velocity;
++            float v = bc * velocity - bs * bx;
++            if (impact && trial.hold) {
++                h += second.x * impulse;
++                v += second.v * impulse;
++            }
++            float slide = 1 - ((damper - pedalLoss) + slideLoss);
++            bv = v * slide;
++#else
+             float velocity = bv;
+             if constexpr (impact)
+                 velocity += simd::get(force, 0) * simd::get(g[0].impulse, 0);
+             float h = bc * bx + bs * velocity;
+             float slide = 1 - ((damper - pedalLoss) + slideLoss);
+             bv = (bc * velocity - bs * bx) * slide;
++#endif
+             bx = h * slide;
+             separate = h * bPickup;
+         }
+@@ -460,6 +595,12 @@ struct Key {
+         }
+         if constexpr (impact) {
+             compression = xh - sum(y) - bShape * bx;
++#ifdef ATELIER_QUADRATURE100
++            if (trial.tail) {
++                compression -= 1.5f * tailCompliance * push - halfTail;
++                halfTail = .5f * tailCompliance * push;
++            }
++#endif
+         }
+         if (axial.groups)
+             separate += axial.firstOnly ? axial.run<true>() : axial.run<false>();

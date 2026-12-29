@@ -32,3 +32,12 @@ Release 構成の product、verify、benchmarks をビルド。CTest 28件と分
 28秒の紹介映像は同じ音源を動かして画面を採取し、再生成した `inside.wav` を合わせた。1920 × 1080、30 fps、840枚。各フレームで注目する鍵を確認し、音源の時刻の重複は0。予定時刻との差の絶対値は平均2.23 ms、95パーセンタイル3.33 ms、最大10 ms。開始と終了で差の累積は0サンプル。48 kHz ステレオ AAC を復号し、0〜8、8〜12、12〜16、16〜28秒で元の WAV との左右平均の相互相関を測った。最大点はすべて0サンプル、左右を合わせた信号対誤差比は40.68〜44.96 dB。スピーカーと画面を撮影した測定とは異なる。
 
 [《月光》第3楽章の聴きどころ](../moonlight.md)・[同じ音声での全曲映像](validation-0.9.md)
+
+## 公開した版の確認
+
+[正式版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.10.0) は `5a73f52e3936b1782a2c30584b2ca4a2ea17b70d`。2026年12月30日 05:08:55（日本時間）に公開した。
+
+- [Windows と Linux の検査](https://github.com/Mugen-Ibi/Piano-Physical-Sound/actions/runs/52602317711)と[配布時の場所での再ビルド](https://github.com/Mugen-Ibi/Piano-Physical-Sound/actions/runs/52602324446)が成功。両 EXE の SHA-256 が、開発機の検査版、ZIP 用ビルド、ホスト上の独立した2つのビルドで一致。ホスト上で各 EXE の Defender 検査が完了し、ローカルの ZIP と両 EXE の検査でも検知・エラー・スキップなし。過去の開発版については[0.8.0 の経緯](validation-0.8.md)を参照。
+- 配布候補をガイド付きで全曲再生。414.578秒で28場面、12,437回描画、UI の平均 CPU 時間7.64 ms、更新間隔の95パーセンタイル35.94 ms、最大ワーキングセット77.24 MiB。平均音声負荷は6.82%。期限超過、起床の途切れ、空バッファ、入力脱落、描画の停止はいずれも0。
+- 展開した39ファイルを確認。全10譜面を読み、MIDI を含む6組の無音切替を実行。展開した CLI での出力を含め、全31点が[一覧](../../distribution/masters/0.10.0.json)と一致。《月光》第3楽章のうち3音の強さを別ファイルに保存し、MIDI でも再確認。32,897イベントの時刻の最大差は楽譜0 ms、MIDI 0.0961 ms未満。元の譜面は未変更。
+- 公開 URL から10ファイル、計563,177,644バイトを再取得した。すべての SHA-256、ZIP の CRC、内部のコミットと録音を照合。[Windows 版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.10.0/Atelier-0.10.0-Windows-x64.zip) は309,339,728バイト、SHA-256 は `cb900055e6671c08a9bc0b20771caaa9159c77b29f17895ca8bc068ef502937e`。
