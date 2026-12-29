@@ -12,6 +12,7 @@
 #include <map>
 #include <memory>
 #include <utility>
+#include <vector>
 
 namespace piano {
 struct HostStats;
@@ -58,6 +59,9 @@ enum Control {
     ForcePanel,
     KeepBlow,
     ResonanceView,
+    HistoryPanel,
+    HoldMotion,
+    MotionPlot,
     Follow,
     EditMode,
     SaveScore,
@@ -93,6 +97,41 @@ struct CapturedBlow {
     float speed{}, shift{};
 };
 
+// A UI-side record of the snapshots actually seen. No audio samples,
+// interpolation across releases or extra work on the rendering thread.
+struct MotionSample {
+    Mechanism mechanism;
+    std::array<Travel, 88> launch;
+};
+
+class MotionHistory {
+    static constexpr int capacity = 144;
+    std::vector<MotionSample> samples;
+    int first{}, cursor{-1}, through{-1}, rate{};
+    std::uint64_t epoch{};
+
+  public:
+    void clear();
+    void record(const Mechanism& now, const std::array<Travel, 88>& launch, int sampleRate);
+    struct Stamp {
+        std::uint64_t frame{}, epoch{};
+    };
+    Stamp end() const { return {last() < 0 ? 0 : at(last()).mechanism.frame, epoch}; }
+    void pin(Stamp painted, float fraction);
+    void step(int direction);
+    bool pinned() const { return cursor >= 0; }
+    int last() const { return pinned() ? through : int(samples.size()) - 1; }
+    int selected() const { return pinned() ? cursor : last(); }
+    const MotionSample& at(int i) const { return samples[(first + i) % capacity]; }
+    double secondsBack(int index) const;
+    bool gapBefore(int index) const;
+    double impactBack(int index, int course) const;
+    struct Press {
+        float begin{}, end{}; // Fraction of interval ending at this snapshot.
+    };
+    Press pressed(int index, int course) const;
+};
+
 // UI-thread state owned by Window. Draw only borrows it for a single paint.
 struct ViewState {
     float mx = -1, my = -1;
@@ -108,6 +147,8 @@ struct ViewState {
     bool interior{}, editing{}, numberEntry{};
     int focusKey = 60;
     bool follow = true, slowAction = true, forcePanel{}, showResonance = true;
+    bool historyPanel{};
+    MotionHistory history;
     CapturedBlow reference;
     std::array<Travel, 88> launch{};
     int noteIndex{}, previewKey = -1;
@@ -132,11 +173,14 @@ struct Layout {
     std::array<Box, 128> keys{};
     std::array<Hammer, 88> hammers{};
     CapturedBlow painted; // What the user saw when they chose to keep a blow.
+    MotionHistory::Stamp historyEnd{};
     int firstVisible{};
 
     bool resize(int pixelsWide, int pixelsHigh, bool interior = false);
     void setInterior(ViewState& ui, bool enable);
     void toggleForce(ViewState& ui);
+    void toggleHistory(ViewState& ui);
+    bool scrub(ViewState& ui, float x) const;
     bool stacked() const { return rack - bar > 660.f; }
     Box grand() const;
     void mapCourses(const Mechanism& mechanism, const ViewState& ui);

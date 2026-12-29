@@ -349,6 +349,98 @@ void damperSupports() {
     expect(launch().lift == 1, "undamped course stays clear");
 }
 
+void history() {
+    Layout layout;
+    ViewState ui;
+    ScoreEditor empty;
+    layout.setInterior(ui, true);
+    layout.resize(1180, 710, true);
+    layout.toggleHistory(ui);
+    auto& h = ui.history;
+    expect(ui.historyPanel && !ui.forcePanel && h.last() < 0 && !h.pinned(), "history initially empty");
+    h.pin(h.end(), .5f);
+    expect(!h.pinned() && !layout.scrub(ui, 10), "no scrub when empty");
+    Mechanism m;
+    for (int i = 1; i <= 365; ++i) {
+        m.frame = 1600 * i;
+        m.courses[39].speed = i * .01f;
+        if (i >= 361) {
+            m.courses[39].strike = i < 364 ? 1 : 2;
+            m.courses[39].impact = i == 361 ? -1.f : .015f;
+        }
+        ui.launch[39].residual = i * .002f;
+        h.record(m, ui.launch, 48000);
+    }
+    expect(h.last() < 150 && h.last() >= 60 && h.at(h.last()).mechanism.frame == m.frame,
+           "bounded rolling history");
+    expect(h.impactBack(h.last() - 4, 39) < 0 &&
+               std::abs(h.impactBack(h.last() - 3, 39) - .115) < 1.e-6 &&
+               h.impactBack(h.last() - 2, 39) < 0 &&
+               std::abs(h.impactBack(h.last() - 1, 39) - (.015 + 1. / 30)) < 1.e-6 &&
+               h.impactBack(h.last(), 39) < 0, "mark each positive contact once at the audio time");
+    layout.historyEnd = h.end();
+    layout.historyEnd.frame -= 1600;
+    layout.targets[MotionPlot] = xywh(75, 135, 415, 175);
+    layout.targets[HoldMotion] = xywh(450, 90, 70, 30);
+    expect(layout.hit(335, 150, ui, empty) == MotionPlot && layout.hit(480, 98, ui, empty) == HoldMotion,
+           "motion targets");
+    h.pin({300, h.end().epoch}, .8f);
+    expect(!h.pinned(), "expired paint cannot select another generation");
+    expect(layout.scrub(ui, 282.5f) && h.pinned() && h.at(h.last()).mechanism.frame == layout.historyEnd.frame &&
+               h.at(h.selected()).mechanism.frame == 334 * 1600 &&
+               h.at(h.selected()).launch[39].residual == 334 * .002f, "match painted time despite another tick");
+    m.frame += 1600;
+    h.record(m, ui.launch, 48000);
+    expect(h.at(h.last()).mechanism.frame == layout.historyEnd.frame, "pinned observations stay put");
+    h.step(1);
+    expect(h.at(h.selected()).mechanism.frame == 335 * 1600, "step forward");
+    expect(layout.scrub(ui, -1000) && h.secondsBack(h.selected()) == 2., "two-second limit");
+    h.step(-1);
+    expect(h.secondsBack(h.selected()) == 2., "no earlier steps");
+    expect(layout.scrub(ui, 4000) && !h.secondsBack(h.selected()), "pin last");
+    h.step(1);
+    expect(h.selected() == h.last(), "no later steps");
+    ++m.generation;
+    m.frame = layout.historyEnd.frame;
+    h.record(m, ui.launch, 48000);
+    h.record(m, ui.launch, 48000);
+    expect(!layout.scrub(ui, 300), "same frame in new song cannot match stale plot");
+    expect(!h.pinned() && !h.last(), "load resets and pause does not fill history");
+    expect(h.impactBack(0, 39) < 0, "no contact outside newly recorded range");
+    m.frame += 2400;
+    m.courses[39].strike++;
+    m.courses[39].elapsed = .04f;
+    m.courses[39].released = .01f;
+    h.record(m, ui.launch, 48000);
+    auto flick = h.pressed(1, 39);
+    expect(std::abs(flick.begin - .2f) < .0001f && std::abs(flick.end - .8f) < .0001f,
+           "resolve a short note entirely between repaints");
+    expect(h.pressed(1, 41).end == 0, "no false edges for an idle key");
+    h.pin(h.end(), .98f);
+    expect(h.selected() == 0 && h.secondsBack(h.selected()) == .05, "nonuniform clock");
+    m.frame = 720;
+    h.record(m, ui.launch, 48000);
+    expect(!h.pinned() && !h.last(), "backward frame");
+    m.frame += 4799;
+    h.record(m, ui.launch, 48000);
+    m.frame += 4800;
+    h.record(m, ui.launch, 48000);
+    m.frame += 9600;
+    h.record(m, ui.launch, 48000);
+    expect(!h.gapBefore(1) && h.gapBefore(2) && h.gapBefore(3), "exact 100 ms boundary");
+    h.pin(h.end(), 0);
+    h.record(m, ui.launch, 96000);
+    expect(!h.pinned() && !h.last(), "rate change");
+    h.pin(h.end(), 1);
+    layout.toggleForce(ui);
+    expect(!ui.historyPanel && ui.forcePanel && h.last() < 0 && !h.pinned() &&
+               layout.hit(335, 150, ui, empty) == None, "switch from frozen history");
+    layout.toggleHistory(ui);
+    h.record(m, ui.launch, 48000);
+    layout.setInterior(ui, false);
+    expect(!ui.historyPanel && !ui.forcePanel && h.last() < 0, "no persistence outside interior");
+}
+
 void movement() {
     CourseMotion m;
     expect(pose(m).phase == Phase::Rest, "untouched action");
@@ -535,6 +627,7 @@ int main() {
         transitions();
         interior();
         traceScale();
+        history();
         followRuns();
         for (bool slow : {false, true})
             for (bool hit : {false, true})

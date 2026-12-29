@@ -13,6 +13,7 @@
 #include <stdexcept>
 #include <string_view>
 #include <thread>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -79,7 +80,8 @@ class Timer {
 
 struct Options {
     double from{}, length{};
-    bool force{};
+    bool force{}, history{};
+    double ago{-1.};
     int pin{}, w = 1680, h = 1000;
     std::filesystem::path output;
     std::wstring mode;
@@ -104,6 +106,7 @@ class Playback {
     Playback(const std::filesystem::path& file, const Options& opt) : editor(loadScore(file)) {
         ui.interior = opt.mode != L"--bench-roll";
         ui.forcePanel = opt.force;
+        ui.historyPanel = opt.history;
         ui.source = file;
         if (opt.pin) {
             ui.focusKey = opt.pin;
@@ -185,6 +188,10 @@ void capture(Playback& play, const Options& opt) {
     frames.reserve(count);
     play.start();
     play.approach(opt.from);
+    // Save pre-roll once. Storing a complete ring per exposure multiplies
+    // memory by the number of video frames. Rebuild it from the observed
+    // clock and the recorded launch data when painting offline.
+    auto history = std::exchange(play.ui.history, MotionHistory{});
     double peak = 0, sum = 0;
     int duplicate = 0;
     long long firstOffset{}, drift{};
@@ -201,6 +208,7 @@ void capture(Playback& play, const Options& opt) {
         double error = std::abs(s.position - target);
         peak = std::max(error, peak);
         sum += error;
+        play.ui.history.clear();
         frames.push_back({s, play.ui});
     }
     play.stop();
@@ -224,7 +232,17 @@ void capture(Playback& play, const Options& opt) {
             << std::fixed << std::setprecision(8);
     }
     for (int i = 0; i < count; ++i) {
-        const auto& [s, ui] = frames[i];
+        auto& [s, ui] = frames[i];
+        if (opt.history) {
+            history.record(s.stats.mechanism, ui.launch, s.stats.rate);
+            if (opt.ago >= 0 && i == 0) {
+                history.pin(history.end(), float(1 - opt.ago / 2));
+                if (!history.pinned()) throw std::runtime_error("No history to review");
+                std::cout << "review_s=" << history.secondsBack(history.selected()) << '\n';
+            }
+            if (history.pinned()) ui.focusKey = frames.front().ui.focusKey;
+            ui.history = std::move(history);
+        }
         auto path = opt.output;
         if (sequence) {
             wchar_t name[32];
@@ -232,6 +250,7 @@ void capture(Playback& play, const Options& opt) {
             path /= name;
         }
         writeImage(path, opt.w, opt.h, ui, {play.editor, s.stats, true, true, false, s.position, {}});
+        if (opt.history) history = std::move(ui.history);
         if (sequence) {
             double target = opt.from + double(i) / fps;
             csv << i << ',' << target << ',' << s.position << ',' << (s.position - target) * 1000 << ','
@@ -313,7 +332,8 @@ void benchmark(Playback& play, const Options& opt) {
         throw std::runtime_error("Playback stopped before completion");
     std::sort(elapsed.begin(), elapsed.end());
     double average = (b.averageLoad * b.frames - a.averageLoad * a.frames) / (b.frames - a.frames);
-    std::cout << (play.ui.forcePanel ? (concert ? "concert-force" : "bench-force")
+    std::cout << (play.ui.historyPanel ? (concert ? "concert-history" : "bench-history")
+                  : play.ui.forcePanel ? (concert ? "concert-force" : "bench-force")
                   : concert          ? "concert"
                   : play.ui.interior ? "bench"
                                      : "bench-roll")
@@ -334,12 +354,22 @@ void benchmark(Playback& play, const Options& opt) {
 void probe(int argc, wchar_t** args) {
     Options opt;
     opt.force = argc >= 4 && std::wstring_view(args[3]) == L"--force";
-    int mode = opt.force ? 4 : 3;
+    std::wstring option = argc >= 4 ? args[3] : L"";
+    opt.history = option == L"--history" || option.starts_with(L"--history=");
+    if (option.starts_with(L"--history=")) {
+        size_t length = 0;
+        opt.ago = std::stod(option.substr(10), &length);
+        if (length != option.size() - 10 || !(opt.ago >= 0 && opt.ago <= 2 && opt.ago <= std::stod(args[2])))
+            throw std::runtime_error("Expected 0..2 seconds of available history");
+    }
+    int mode = (opt.force || opt.history) ? 4 : 3;
     if (argc > mode) opt.mode = args[mode];
     bool frames = opt.mode == L"--frames";
     int base = mode + (frames ? 3 : 1);
-    if ((opt.force && opt.mode == L"--bench-roll") || (argc != base && argc != base + 1 && argc != base + 3))
-        throw std::runtime_error("desktop_probe SCORE SECONDS [--force] NEW.png|--bench|--bench-roll|--concert|"
+    if (((opt.force || opt.history) && opt.mode == L"--bench-roll") ||
+        (opt.ago >= 0 && (opt.mode == L"--bench" || opt.mode == L"--concert")) ||
+        (argc != base && argc != base + 1 && argc != base + 3))
+        throw std::runtime_error("desktop_probe SCORE SECONDS [--force|--history[=AGE]] NEW.png|--bench|--bench-roll|--concert|"
                                  "--frames NEW_DIRECTORY LENGTH [MIDI_OR_0 [WIDTH HEIGHT]]");
     opt.from = std::stod(args[2]);
     opt.output = args[frames ? mode + 1 : mode];

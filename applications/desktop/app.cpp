@@ -178,6 +178,7 @@ struct Window {
         wasPlaying = true;
     }
     void seek() {
+        ui.history.clear();
         if (host.playing()) {
             host.playSnapshot(editor.snapshot(), offset);
             wasPlaying = true;
@@ -235,6 +236,7 @@ struct Window {
         endDrag();
         releaseLocal();
         wasPlaying = false;
+        ui.history.clear();
         offset = 0;
         host.panic();
     }
@@ -252,6 +254,7 @@ struct Window {
         host.start(deviceId, preferFast, diagnostic);
         host.observe(ui.interior);
         ui.launch = {};
+        ui.history.clear();
         stats = host.stats();
         host.params(ui.settings);
         if (midiIndex >= 0) {
@@ -277,6 +280,7 @@ struct Window {
             host.observe(true);
             stats = host.stats();
             ui.launch = {};
+            ui.history.clear();
         }
         ui.source = path;
         if (!host.running()) start();
@@ -408,7 +412,7 @@ struct Window {
                         L"保存\nCtrl + E    強弱を編集　　Ctrl + S    楽譜を別名保存\n"
                         L"F4    内部表示の切り替え　　弦をクリック、鍵盤を右クリック、または ← → で音を固定\n"
                         L"F5    断面のスロー・打弦同期　　F6    全体図・打弦力の切り替え\n"
-                        L"F7    共鳴する弦の表示・非表示\n"
+                        L"F7    共鳴する弦の表示・非表示　　F8    動きの履歴\n"
                         L"編集中    ← → 選択　↑ ↓ で 1 ずつ変更　F2 数値入力　F3 試聴\n"
                         L"Ctrl + Z / Ctrl + Y    "
                         L"元に戻す・やり直す\n\nペダル名で保持・解除、下のバーで深さを調整します。\n"
@@ -482,6 +486,7 @@ struct Window {
             ui.follow = false;
             break;
         case Follow:
+            if (ui.history.pinned()) break;
             ui.follow = !ui.follow;
             if (ui.follow && stats.lastPitch >= 21 && stats.lastPitch <= 108) ui.focusKey = stats.lastPitch;
             break;
@@ -491,6 +496,22 @@ struct Window {
         case ForcePanel:
             layout.toggleForce(ui);
             ui.noticeUntil = 0;
+            break;
+        case HistoryPanel:
+            layout.toggleHistory(ui);
+            ui.noticeUntil = 0;
+            break;
+        case HoldMotion:
+            if (ui.historyPanel) {
+                if (ui.history.pinned()) ui.history.clear();
+                else ui.history.pin(layout.historyEnd, 1);
+            }
+            break;
+        case MotionPlot:
+            if (layout.scrub(ui, ui.mx)) {
+                ui.dragging = MotionPlot;
+                SetCapture(wnd);
+            }
             break;
         case ResonanceView:
             ui.showResonance = !ui.showResonance;
@@ -627,6 +648,8 @@ struct Window {
             auto b = layout.targets.at(NoteSlider);
             float t = std::clamp((ui.mx - b.left) / (b.right - b.left), 0.f, 1.f);
             ui.dragValue = 1 + int(std::lround(126 * t));
+        } else if (ui.dragging == MotionPlot) {
+            if (ui.history.pinned()) layout.scrub(ui, ui.mx);
         } else if (ui.dragging == Keys) {
             int n = layout.hitKey(ui.mx, ui.my);
             if (n == mouseNote) return;
@@ -728,6 +751,10 @@ struct Window {
         }
         if (down && code == VK_F7 && ui.interior) {
             activate(ResonanceView);
+            return;
+        }
+        if (down && code == VK_F8 && ui.interior) {
+            activate(HistoryPanel);
             return;
         }
         if (down && ui.interior && (code == VK_LEFT || code == VK_RIGHT)) {
@@ -842,7 +869,16 @@ struct Window {
             return 0;
         }
         case WM_MOUSEWHEEL:
-            if (ui.canEdit(editor) && ui.dragging == None) {
+            if (ui.historyPanel && ui.dragging == None && layout.targets.count(MotionPlot)) {
+                POINT pt{GET_X_LPARAM(l), GET_Y_LPARAM(l)};
+                ScreenToClient(wnd, &pt);
+                float x = pt.x / layout.scale;
+                if (inside(layout.targets.at(MotionPlot), x, pt.y / layout.scale)) {
+                    if (!ui.history.pinned()) layout.scrub(ui, x);
+                    ui.history.step(GET_WHEEL_DELTA_WPARAM(w) > 0 ? 1 : -1);
+                    InvalidateRect(wnd, nullptr, FALSE);
+                }
+            } else if (ui.canEdit(editor) && ui.dragging == None) {
                 POINT pt{GET_X_LPARAM(l), GET_Y_LPARAM(l)};
                 ScreenToClient(wnd, &pt);
                 if (pt.y / layout.scale > bar && pt.y / layout.scale < layout.rack) {
@@ -1166,18 +1202,52 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
                        stats.mechanism.generation == still.generation;
             }))
             return stage;
+        stage = 10;
+        this->key(VK_F8, true);
+        if (!ui.historyPanel || ui.forcePanel || !waitFor([&] { return ui.history.last() > 5; })) return stage;
+        draw();
+        if (!layout.targets.count(MotionPlot) || !layout.targets.count(HoldMotion) ||
+            layout.targets.count(KeepBlow) || layout.targets.count(Courses)) return stage;
+        const auto plot = layout.targets.at(MotionPlot);
+        auto plotPoint = [&](float fraction) {
+            return MAKELPARAM(int((plot.left + (plot.right - plot.left) * fraction) * layout.scale),
+                              int((plot.top + plot.bottom) * layout.scale * .5f));
+        };
+        handle(WM_LBUTTONDOWN, MK_LBUTTON, plotPoint(.99f));
+        handle(WM_MOUSEMOVE, MK_LBUTTON, plotPoint(.86f));
+        handle(WM_LBUTTONUP, 0, plotPoint(.86f));
+        if (!ui.history.pinned() || ui.history.selected() == ui.history.last()) return stage;
+        int selected = ui.history.selected();
+        POINT wheel{GET_X_LPARAM(plotPoint(.86f)), GET_Y_LPARAM(plotPoint(.86f))};
+        if (!ClientToScreen(wnd, &wheel)) return stage;
+        handle(WM_MOUSEWHEEL, MAKEWPARAM(0, WHEEL_DELTA), MAKELPARAM(wheel.x, wheel.y));
+        if (ui.history.selected() != selected + 1) return stage;
+        handle(WM_MOUSEWHEEL, MAKEWPARAM(0, -WHEEL_DELTA), MAKELPARAM(wheel.x, wheel.y));
+        if (ui.history.selected() != selected) return stage;
+        auto current = stats.mechanism.frame;
+        if (!waitFor([&] { return music() && stats.mechanism.frame > current; }) ||
+            !ui.history.pinned() || ui.history.selected() != selected) return stage;
+        draw();
+        activate(HoldMotion);
+        if (ui.history.pinned() || !waitFor([&] { return ui.history.last() >= 0; })) return stage;
+        draw();
+        activate(HoldMotion);
+        if (!ui.history.pinned()) return stage;
+        stage = 8;
         draw();
         const auto barArea = layout.progress();
         ui.mx = (barArea.left + barArea.right) / 2;
         ui.my = (barArea.top + barArea.bottom) / 2;
         if (layout.hit(ui.mx, ui.my, ui, editor) != Timeline) return stage;
         activate(Timeline);
+        if (ui.history.pinned() || ui.history.last() >= 0) return stage;
         const double goal = (editor.score()->duration + 4.) / 2.;
         if (!waitFor([&] { return host.position() >= goal - .001 && host.position() < goal + 1.; }))
             return stage;
         activate(EditMode);
         draw();
-        if (ui.interior || ui.forcePanel || !ui.editing || !layout.targets.count(Overview)) return stage;
+        if (ui.interior || ui.forcePanel || ui.historyPanel || ui.history.pinned() || !ui.editing ||
+            !layout.targets.count(Overview)) return stage;
         activate(EditMode);
         draw();
         if (ui.editing || !layout.targets.count(Timeline)) return stage;

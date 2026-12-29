@@ -771,13 +771,100 @@ ActionPose pose(const CourseMotion& course, Travel start, bool slow) {
     return returning(remaining);
 }
 
+void MotionHistory::clear() {
+    ++epoch;
+    samples.clear();
+    first = rate = 0;
+    cursor = through = -1;
+}
+
+void MotionHistory::record(const Mechanism& now, const std::array<Travel, 88>& launch, int sampleRate) {
+    if (sampleRate <= 0 || !now.frame) return clear();
+    if (!samples.empty()) {
+        const auto& end = at(int(samples.size()) - 1).mechanism;
+        if (rate != sampleRate || end.generation != now.generation || now.frame < end.frame)
+            clear();
+        else if (pinned() || now.frame == end.frame)
+            return;
+    }
+    rate = sampleRate;
+    // The timer normally supplies about 60 snapshots per two seconds.
+    // Keep some headroom for irregular repaints and mouse dispatch.
+    if (samples.empty()) samples.reserve(capacity);
+    if (samples.size() < capacity)
+        samples.push_back({now, launch});
+    else {
+        samples[first] = {now, launch};
+        first = (first + 1) % capacity;
+    }
+}
+
+double MotionHistory::secondsBack(int index) const {
+    return double(at(last()).mechanism.frame - at(index).mechanism.frame) / rate;
+}
+
+bool MotionHistory::gapBefore(int index) const {
+    // Test before converting to seconds. A 100 ms stall must not change
+    // classification as the right edge moves.
+    return at(index).mechanism.frame - at(index - 1).mechanism.frame >= std::uint64_t((rate + 9) / 10);
+}
+
+double MotionHistory::impactBack(int index, int course) const {
+    const auto& c = at(index).mechanism.courses[course];
+    if (!c.strike || c.impact < 0 || (!index && c.impact > 0)) return -1.;
+    // First observation of positive force for this strike, independent
+    // of the drawing speed and of the distance between UI snapshots.
+    if (index) {
+        const auto& old = at(index - 1).mechanism.courses[course];
+        if (old.strike == c.strike && old.impact >= 0) return -1.;
+    }
+    return secondsBack(index) + c.impact;
+}
+
+MotionHistory::Press MotionHistory::pressed(int index, int course) const {
+    const auto& before = at(index - 1).mechanism.courses[course];
+    const auto& after = at(index).mechanism.courses[course];
+    if (!before.held && !after.held && after.strike == before.strike) return {};
+    // Both edges may fit between two repaints. Only the latest strike
+    // survives in the snapshot. Don't fabricate a gap in a repeated hold.
+    double span = double(at(index).mechanism.frame - at(index - 1).mechanism.frame) / rate;
+    auto edge = [span](float age) { return unit(float(1. - age / span)); };
+    return {before.held ? 0.f : edge(after.elapsed), after.held ? 1.f : edge(after.released)};
+}
+
+void MotionHistory::pin(Stamp painted, float fraction) {
+    if (samples.empty() || epoch != painted.epoch) return;
+    if (!pinned()) {
+        // Use the same right edge as the painted plot, even if a newer
+        // observation arrived before button-down.
+        int end = last();
+        while (end >= 0 && at(end).mechanism.frame > painted.frame) --end;
+        if (end < 0 || at(end).mechanism.frame != painted.frame) return;
+        through = cursor = end;
+    }
+    double requested = 2. * (1 - unit(fraction));
+    cursor = through;
+    for (int i = through - 1; i >= 0 && secondsBack(i) <= 2.; --i) {
+        if (std::abs(secondsBack(i) - requested) >= std::abs(secondsBack(cursor) - requested)) break;
+        cursor = i;
+    }
+}
+
+void MotionHistory::step(int direction) {
+    if (!pinned()) return;
+    int i = std::clamp(cursor + direction, 0, through);
+    if (secondsBack(i) <= 2.) cursor = i;
+}
+
 bool observeMotion(ViewState& ui, const HostStats& stats, const HostStats& previous, bool /*playing*/) {
     bool changed = false;
     const auto& now = stats.mechanism;
     const auto& old = previous.mechanism;
     bool reset = now.generation != old.generation || now.frame < old.frame;
     const bool advanced = now.frame != old.frame;
-    if (ui.follow && stats.lastPitch >= 21 && stats.lastPitch <= 108 && ui.focusKey != stats.lastPitch) {
+    if (reset) ui.history.clear();
+    if (ui.follow && !ui.history.pinned() && stats.lastPitch >= 21 && stats.lastPitch <= 108 &&
+        ui.focusKey != stats.lastPitch) {
         const int i = ui.focusKey - 21;
         const auto& before = old.courses[i];
         // A live run and a score both get one observation past the rise.
@@ -822,7 +909,8 @@ bool observeMotion(ViewState& ui, const HostStats& stats, const HostStats& previ
                                  (before.elapsed >= 0 && before.elapsed < .43f) ||
                                  (before.released >= 0 && before.released < .2f)));
     }
-    return changed;
+    if (ui.interior) ui.history.record(now, ui.launch, stats.rate);
+    return changed || (ui.historyPanel && advanced && !ui.history.pinned());
 }
 
 ContactScale::ContactScale(const HammerTrace* live, const HammerTrace* held) {
@@ -934,7 +1022,7 @@ void Instrument::draw(ID2D1RenderTarget& target, const Layout& layout, const Vie
         check(layer->GetBitmap(image.ReleaseAndGetAddressOf()));
     };
     float seconds = rate > 0 ? float(std::fmod(double(mechanism.frame) / rate, 3600.)) : 0;
-    if (!ui.forcePanel) {
+    if (!ui.forcePanel && !ui.historyPanel) {
         cacheLayer(plate, soundboard, SizeF(boardW, boardH), pixels);
         cacheLayer(bass, castingAndBass, SizeF(boardW, boardH), pixels);
         cacheLayer(parts, movingParts, SizeF(60, 17), SizeU(240, 68));
@@ -948,7 +1036,8 @@ void Instrument::draw(ID2D1RenderTarget& target, const Layout& layout, const Vie
     }
     Transform side(target, Matrix3x2F::Scale((area.right - area.left) / 550, (area.bottom - area.top) / 218) *
                                Matrix3x2F::Translation(area.left, area.top));
-    section(p, mechanism, ui.focusKey, ui.launch[ui.focusKey - 21], ui.slowAction, ui.showResonance, seconds);
+    const auto& launch = ui.history.pinned() ? ui.history.at(ui.history.selected()).launch : ui.launch;
+    section(p, mechanism, ui.focusKey, launch[ui.focusKey - 21], ui.slowAction, ui.showResonance, seconds);
 }
 
 void Instrument::pedal(ID2D1RenderTarget& target, float x, float y, float amount) {

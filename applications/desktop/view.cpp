@@ -519,12 +519,163 @@ struct PianoView::Scene {
         metric(3, L"力積", [](const HammerTrace& t) { return fixed(t.impulse * 1000, 2) + L" mN·s"; });
     }
 
+    void motionPlot() {
+        const auto& history = ui.history;
+        const auto a = layout.grand();
+        const float left = a.left + 11, right = a.right - 11, top = a.top + 5;
+        const float x0 = left + 84, x1 = right - 6, y0 = top + 47, y1 = a.bottom - 53;
+        const float row = (y1 - y0) / 4;
+        const bool pinned = history.pinned();
+        const int index = ui.focusKey - 21, last = history.last();
+        canvas.text(xywh(left, top, 132, 31), L"動きの履歴", 21, ink, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        button(HoldMotion, xywh(right - 109, top + 1, 109, 30), pinned ? L"現在に戻る" : L"表示を止める",
+               pinned, last >= 0, 1, 13);
+        if (last < 0) {
+            canvas.text(xywh(left, y0, right - left, y1 - y0),
+                        frame.running ? L"鍵を弾くと、直近 2 秒の動きを記録します" : L"出力を選んでください",
+                        16, mute, center);
+            return;
+        }
+        auto timeX = [&](int i) { return x1 - float(history.secondsBack(i)) * .5f * (x1 - x0); };
+        const auto& sample = history.at(history.selected());
+        const auto& m = sample.mechanism;
+        const auto& c = m.courses[index];
+        const bool open = c.undamped;
+        layout.historyEnd = history.end();
+        layout.targets[MotionPlot] = RectF(x0, y0, x1, y1);
+        float cursor = timeX(history.selected());
+        canvas.dot(left + 138, top + 16, 3.5f, pinned ? gold : mint);
+        wstring stamp = pinned ? L"記録  −" + fixed(history.secondsBack(history.selected()), 3) + L" 秒"
+                               : L"現在";
+        canvas.text(xywh(left + 150, top, 220, 31), pitch(ui.focusKey) + L"    " + stamp,
+                    15, pinned ? gold : mint, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        canvas.fill(RectF(x0, y0, x1, y1), 0x131b20, 3);
+        for (int i = 0; i <= 8; ++i) {
+            float x = x0 + (x1 - x0) * i / 8;
+            canvas.line(x, y0, x, y1, stroke, 1, i % 2 ? .35f : .8f);
+            if (!(i % 2)) {
+                float edge = i == 8 ? x - 46 : x - 23;
+                canvas.text(xywh(edge, y1 + 2, 46, 18), i < 8 ? L"−" + fixed(2 - i * .25, 1) : L"0 秒",
+                            12, mute, i < 8 ? center : endText, 1);
+            }
+        }
+        constexpr Color colors[] = {ink, gold, mint, 0xc2afed};
+        const wchar_t* labels[] = {L"鍵盤", L"ハンマー", L"弦の振幅", L"ダンパー"};
+        const wstring details[] = {c.held ? L"押鍵" : L"離鍵", ui.slowAction ? L"スロー" : L"打弦同期", L"拡大表示",
+                                   open ? L"なし" : fixed(c.lift * 100, 0) + L" %"};
+        for (int j = 0; j < 4; ++j) {
+            float y = y0 + (j + .5f) * row;
+            canvas.text(xywh(left, y - 18, 71, 18), labels[j], 13, colors[j], endText, 1);
+            canvas.text(xywh(left, y, 71, 17), details[j], 12, mute, endText);
+            canvas.line(x0, y + row * .5f, x1, y + row * .5f, stroke);
+        }
+        auto points = [&](int n) {
+            const auto& snapshot = history.at(n);
+            const auto& k = snapshot.mechanism.courses[index];
+            const auto action = pose(k, snapshot.launch[index], ui.slowAction);
+            return std::array<float, 5>{k.held ? 1.f : 0.f, action.hammer, k.vibration, k.lift, k.sympathetic};
+        };
+        auto level = [&](int j, float v) {
+            return y0 + ((j == 4 ? 2 : j) + 1) * row - 6 - (row - 12) * std::clamp(v, 0.f, 1.f);
+        };
+        int first = last;
+        while (first && history.secondsBack(first - 1) <= 2.) --first;
+        // The orange fiducial comes from the engine, never from the slow
+        // hammer animation. Missing observations don't invent new blows.
+        constexpr Color hit = 0xff9573;
+        for (int n = first; n <= last; ++n) {
+            double age = history.impactBack(n, index);
+            if (age < 0 || age > 2.) continue;
+            float x = x1 - float(age) * .5f * (x1 - x0);
+            canvas.line(x, y0 - 3, x, y1, hit, 1.3f, .75f);
+            canvas.dot(x, y0 - 3, 3.3f, hit);
+        }
+        // Join adjacent samples as one path per lane. Drawing individual
+        // anti-aliased segments leaves a visible seam at every sample.
+        std::array<ComPtr<ID2D1PathGeometry>, 5> curves;
+        std::array<ComPtr<ID2D1GeometrySink>, 5> pens;
+        bool active[5]{};
+        for (int j = 0; j < 5; ++j) {
+            checked(canvas.graphics->CreatePathGeometry(&curves[j]));
+            checked(curves[j]->Open(&pens[j]));
+        }
+        auto prev = points(first);
+        float from = timeX(first);
+        for (int n = first + 1; n <= last; ++n) {
+            float x = timeX(n);
+            auto next = points(n);
+            // A stall or a paused device is not a smooth trajectory.
+            bool gap = history.gapBefore(n);
+            const auto& before = history.at(n - 1).mechanism;
+            const auto& now = history.at(n).mechanism;
+            auto held = history.pressed(n, index);
+            float down = from + held.begin * (x - from);
+            float up = from + held.end * (x - from);
+            for (int j = 0; j < 5; ++j) {
+                auto& pen = pens[j];
+                if (gap || (open && j == 3) ||
+                    (j == 4 && (!ui.showResonance || std::max(prev[j], next[j]) < .03f))) {
+                    if (active[j]) pen->EndFigure(D2D1_FIGURE_END_OPEN);
+                    active[j] = false;
+                    continue;
+                }
+                float y = level(j, prev[j]);
+                if (!active[j]) pen->BeginFigure(Point2F(from, y), D2D1_FIGURE_BEGIN_HOLLOW);
+                active[j] = true;
+                if (j == 0) {
+                    if (up > down) canvas.fill(RectF(down, level(0, 1), up, level(0, 0)), mint, 0, .17f);
+                    if (!prev[j] && (next[j] || up > down)) {
+                        pen->AddLine(Point2F(down, level(0, 0)));
+                        pen->AddLine(Point2F(down, level(0, 1)));
+                    }
+                    if (!next[j] && (prev[j] || up > down)) {
+                        pen->AddLine(Point2F(up, level(0, 1)));
+                        pen->AddLine(Point2F(up, level(0, 0)));
+                    }
+                } else if (!prev[j] && next[j] > 0 && down > from &&
+                           (j == 1 || (j == 3 && before.rail == 0 && now.rail == 0))) {
+                    // A resting hammer and key-driven damper cannot rise
+                    // before the note-on that occurred between paints.
+                    pen->AddLine(Point2F(down, y));
+                } else if (j == 2 && !prev[j] && next[j] > 0) {
+                    double hitAgo = history.impactBack(n, index);
+                    // Do not start a quiet wire moving before first contact.
+                    if (hitAgo >= 0)
+                        pen->AddLine(Point2F(std::clamp(x1 - float(hitAgo) * .5f * (x1 - x0), from, x), y));
+                }
+                pen->AddLine(Point2F(x, level(j, next[j])));
+            }
+            prev = next;
+            from = x;
+        }
+        for (int j = 0; j < 5; ++j) {
+            if (active[j]) pens[j]->EndFigure(D2D1_FIGURE_END_OPEN);
+            checked(pens[j]->Close());
+            canvas.rt->DrawGeometry(curves[j].Get(), canvas.paint(j == 4 ? sky : colors[j]), j == 4 ? 1.5f : 1.9f);
+        }
+        canvas.line(cursor, y0 - 5, cursor, y1, pinned ? gold : ink, 1, .8f);
+        auto current = points(history.selected());
+        for (int j = 0; j < 4; ++j)
+            if (!open || j != 3) canvas.dot(cursor, level(j, current[j]), 3.1f, colors[j]);
+        if (!pinned && hoverAt(MotionPlot))
+            canvas.line(ui.mx, y0, ui.mx, y1, ink, 1, .55f);
+        auto depth = [](float v) { return fixed(v * 100, 0) + L"%"; };
+        canvas.line(x0 - 68, y1 + 30, x0 - 68, y1 + 42, hit, 1.5f);
+        canvas.dot(x0 - 68, y1 + 30, 3.3f, hit);
+        canvas.text(xywh(x0 - 60, y1 + 23, 64, 24), L"打弦時刻", 13, hit, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        canvas.text(xywh(x0, y1 + 23, x1 - x0, 24),
+                    L"ソフト  " + depth(m.soft) + L"　　 ソステヌート  " + depth(m.sostenuto) +
+                        L"　　 サステイン  " + depth(m.sustain),
+                    13, mute, center, 1);
+    }
     void interior() {
-        const auto& m = frame.stats.mechanism;
+        const auto* past = ui.history.pinned() ? &ui.history.at(ui.history.selected()) : nullptr;
+        const auto& m = past ? past->mechanism : frame.stats.mechanism;
         const auto& key = m.courses[ui.focusKey - 21];
-        auto action = pose(key, ui.launch[ui.focusKey - 21], ui.slowAction);
-        if (!ui.forcePanel) layout.mapCourses(m, ui);
-        int hot = !ui.forcePanel && ui.dragging == None ? layout.courseAt(ui.mx, ui.my) : -1;
+        auto action = pose(key, (past ? past->launch : ui.launch)[ui.focusKey - 21], ui.slowAction);
+        bool grand = !ui.forcePanel && !ui.historyPanel;
+        if (grand) layout.mapCourses(m, ui);
+        int hot = grand && ui.dragging == None ? layout.courseAt(ui.mx, ui.my) : -1;
         float divide = layout.stacked() ? 0.f : layout.width * .49f;
         float start = layout.stacked() ? (layout.rack + bar) * .5f : bar;
         float x = divide + 18;
@@ -541,20 +692,21 @@ struct PianoView::Scene {
             canvas.line(divide, bar + 1, divide, layout.rack, stroke);
         canvas.instrument.draw(*canvas.rt.Get(), layout, ui, m, frame.stats.rate, area, hot);
         if (ui.forcePanel) contactPlot();
+        else if (ui.historyPanel) motionPlot();
         else boardLegend();
 
         float row = y - 37;
         button(LowerKey, xywh(x, row, 31, 30), L"\uE76B", false, ui.focusKey > 21, 4, 12);
         canvas.text(xywh(x + 32, row, 60, 30), pitch(ui.focusKey), 21, gold, center, 1);
         button(HigherKey, xywh(x + 93, row, 31, 30), L"\uE76C", false, ui.focusKey < 108, 4, 12);
-        button(Follow, xywh(x + 135, row, 84, 30), ui.follow ? L"自動追従" : L"固定中", ui.follow, true, 1,
-               13);
+        button(Follow, xywh(x + 135, row, 84, 30), past ? L"履歴表示" : ui.follow ? L"自動追従" : L"固定中",
+               ui.follow && !past, !past, 1, 13);
         constexpr const wchar_t* phases[] = {L"待機", L"上昇", L"打弦", L"反発", L"保持", L"復帰"};
         canvas.text(xywh(x + 229, row, 61, 30), phases[int(action.phase)], 15,
                     action.phase == Phase::Rest ? mute : gold, center, 1);
         canvas.text(xywh(x + 298, row, w - 300, 30),
                     L"初速  " + (key.elapsed >= 0 ? fixed(key.speed, 2) : L"–") + L" m/s     " +
-                        (key.undamped ? L"ダンパーなし" : L"ダンパー  " + fixed(key.lift * 100, 0) + L"%"),
+                        (key.undamped ? L"ダンパーなし" : L"開度  " + fixed(key.lift * 100, 0) + L"%"),
                     14, ink, endText);
         auto label = [&](float u, float v, float width, const std::wstring& text, Color color = mute) {
             canvas.text(xywh(x + u * w / 550, y + v * h / 218, width * w / 550, 22), text, 13, color, center,
@@ -583,8 +735,9 @@ struct PianoView::Scene {
         canvas.fill(resonance, hoverAt(ResonanceView) ? hover : ui.showResonance ? 0x203749 : raised, 6);
         canvas.dot(x + 252, bottom + 18.5f, 3, ui.showResonance ? sky : mute);
         canvas.text(xywh(x + 259, bottom + 4, 68, 29), L"共鳴  F7", 13, ui.showResonance ? sky : mute, center, 1);
-        canvas.text(xywh(x + 340, bottom, w - 340, 38),
-                    L"動きは模式図・振動は拡大", 13, mute, endText);
+        button(HistoryPanel, xywh(x + 343, bottom + 4, 91, 29),
+               ui.historyPanel ? L"全体図  F8" : L"履歴  F8", ui.historyPanel, true, 1, 13);
+        canvas.text(xywh(x + 438, bottom, w - 438, 38), L"模式図・振動拡大", 12, mute, endText);
     }
     void stage(double current) {
         if (ui.interior) {
@@ -778,10 +931,10 @@ struct PianoView::Scene {
         } else if (hoverAt(Velocity)) {
             status = L"PC・マウスの基準ベロシティ　↑ ↓ で微調整　1〜9 で強弱を選択　Shift でアクセント";
         } else if (ui.interior) {
-            int key = ui.forcePanel ? -1 : layout.courseAt(ui.mx, ui.my);
+            int key = ui.forcePanel || ui.historyPanel ? -1 : layout.courseAt(ui.mx, ui.my);
             if (key >= 0)
                 status = pitch(key) + L"　クリックで断面を固定　← → で半音ずつ移動";
-            else if (hoverAt(Follow))
+            else if (hoverAt(Follow) && !ui.history.pinned())
                 status = ui.follow ? L"演奏中の音を自動で表示　クリックで今の鍵に固定"
                                    : L"クリックで打鍵の自動追従を再開";
             else if (hoverAt(SlowAction))
@@ -790,6 +943,11 @@ struct PianoView::Scene {
                 status = L"F6  で全体図と打弦力を切り替え　鍵盤を右クリックするとその音を固定できます";
             else if (hoverAt(ResonanceView))
                 status = L"F7  で青い共鳴の表示を切り替え　ペダルを踏んで弾くと、周りの弦にも振動が伝わります";
+            else if (hoverAt(HistoryPanel))
+                status = L"F8  で直近 2 秒の動きを見る　記録は内部表示を開いている間だけです";
+            else if (ui.historyPanel)
+                status = ui.history.pinned() ? L"履歴を表示中　ドラッグで移動　ホイールで 1 コマずつ　音と下の鍵盤は現在の演奏"
+                                             : L"グラフをドラッグして断面を確認　ハンマーは表示用の動き　弦の青は共鳴";
             else if (hoverAt(KeepBlow))
                 status = ui.reference.trace.midi ? L"保存していた基準の波形を消します"
                                                  : L"この一打を基準に残します　次の打鍵と同じ目盛りで比較できます";
