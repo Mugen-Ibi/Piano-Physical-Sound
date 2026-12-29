@@ -523,6 +523,7 @@ struct PianoView::Scene {
         const auto& m = frame.stats.mechanism;
         const auto& key = m.courses[ui.focusKey - 21];
         auto action = pose(key, ui.launch[ui.focusKey - 21], ui.slowAction);
+        if (!ui.forcePanel) layout.mapCourses(m, ui);
         int hot = !ui.forcePanel && ui.dragging == None ? layout.courseAt(ui.mx, ui.my) : -1;
         float divide = layout.stacked() ? 0.f : layout.width * .49f;
         float start = layout.stacked() ? (layout.rack + bar) * .5f : bar;
@@ -533,7 +534,6 @@ struct PianoView::Scene {
         x += (layout.width - x - 22 - w) * .5f;
         float y = (start + layout.rack - h) * .5f + 1;
         Box area = xywh(x, y, w, h);
-        if (!ui.forcePanel) layout.targets[Courses] = layout.grand();
         canvas.fill(RectF(divide, start + 1, layout.width, layout.rack), 0x161d20);
         if (layout.stacked())
             canvas.line(0, start, layout.width, start, stroke);

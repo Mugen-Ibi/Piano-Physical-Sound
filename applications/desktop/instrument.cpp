@@ -124,9 +124,9 @@ struct Course {
     Point front, bridge;
     bool wound;
     int wires;
+    static float frontX(int i) { return 34 + i / 87.f * 490; }
     explicit Course(int i) {
-        float u = i / 87.f;
-        front = {34 + u * 490, 232 - 5 * u};
+        front = {frontX(i), 232 - 5 * (i / 87.f)};
         wound = i + 21 < firstTriple;
         wires = wireCount(i + 21);
         float t = (i - 20) / 67.f;
@@ -134,6 +134,18 @@ struct Course {
                        : Point{57 + t * 462, 77 + 115 * t + 17 * std::sin(8 * t)};
     }
     Point at(float fraction) const { return between(front, bridge, fraction); }
+    float thickness() const { return wires == 1 ? 2.8f : wound ? 1.55f : .76f; }
+    float offset(int j) const { return (j - .5f * (wires - 1)) * (wound ? 2.35f : 1.46f); }
+    bool onWire(float dx) const {
+        // At this depth, measure perpendicular to each wire's outer stroke.
+        float slope = (bridge.x - front.x) / (bridge.y - front.y);
+        float radius = (thickness() + .6f) * .5f;
+        for (int j = 0; j < wires; ++j) {
+            float d = dx - offset(j);
+            if (d * d <= radius * radius * (1 + slope * slope)) return true;
+        }
+        return false;
+    }
 };
 
 constexpr float boardW = 560, boardH = 300;
@@ -214,9 +226,9 @@ void strings(Painter& p, int start, int stop) {
     for (int i = start; i < stop; ++i) {
         Course course(i);
         auto a = course.front, b = course.bridge, c = course.at(1.07f);
-        float thick = course.wires == 1 ? 2.8f : course.wound ? 1.55f : .76f;
+        float thick = course.thickness();
         for (int j = 0; j < course.wires; ++j) {
-            float offset = (j - .5f * (course.wires - 1)) * (course.wound ? 2.35f : 1.46f);
+            float offset = course.offset(j);
             float x = a.x + offset, y = b.x + offset;
             float shadow = course.wound ? 4.3f : 1;
             p.line(x + shadow, a.y + 1, y + shadow, b.y + 3, 0x241106, thick + 1, .48f);
@@ -351,6 +363,7 @@ void bank(Painter& p, const Mechanism& mechanism, const ViewState& ui, float sec
 // One small texture contains each moving part in three states.
 // Reuse its contours across 88 positions rather than tessellating
 // hundreds of identical rounded rectangles on every repaint.
+constexpr float hammerHalfWidth = 2.36f, hammerHeight = 11;
 void movingParts(Painter& p) {
     for (int i = 0; i < 3; ++i) {
         float x = i * 10.f + 5;
@@ -360,12 +373,13 @@ void movingParts(Painter& p) {
         p.box(x - 2.1f, 10.6f, 4.2f, 2.1f, i == 2 ? copper : i == 1 ? mint : 0xd4b88f);
         x += 30;
         p.box(x - 2.2f, 2.3f, 5.2f, 13, 0, .7f, .5f);
-        p.box(x - 2.36f, 1, 4.72f, 11, wine, 1);
-        p.box(x - 2.36f, 1, 4.72f, 8, i == 1 ? 0xffb461 : 0xd5b18b, 1.2f);
+        p.box(x - hammerHalfWidth, 1, 2 * hammerHalfWidth, hammerHeight, wine, 1);
+        p.box(x - hammerHalfWidth, 1, 2 * hammerHalfWidth, 8, i == 1 ? 0xffb461 : 0xd5b18b, 1.2f);
         p.box(x - 2.22f, 1, 4.44f, 4, i == 2 ? mint : bone, 1.3f);
     }
 }
-void actionRail(Painter& p, ID2D1Bitmap* parts, const Mechanism& mechanism, const ViewState& ui, int hot) {
+void actionRail(Painter& p, ID2D1Bitmap* parts, const Layout& layout, const Mechanism& mechanism,
+                const ViewState& ui, int hot) {
     auto drawPart = [&](int part, float x, float y) {
         p.target.DrawBitmap(parts, xywh(x - 5, y, 10, 17), 1, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR,
                             xywh(part * 10.f, 0, 10, 17));
@@ -374,19 +388,15 @@ void actionRail(Painter& p, ID2D1Bitmap* parts, const Mechanism& mechanism, cons
         const auto& m = mechanism.courses[i];
         const Course wire(i);
         bool focus = i + 21 == ui.focusKey, hover = i + 21 == hot;
-        // The bank and front keyboard always follow the actual contact
-        // packet, even while a selected action is shown in slow motion.
-        auto poseNow = pose(m, ui.launch[i], false);
-        float x = wire.front.x + hammerShift(m, poseNow.phase, mechanism.soft).position * 1.38f;
         if (!m.undamped) {
             auto d = wire.at(.09f);
             float y = d.y - 6 * m.lift;
             if (m.lift > .04f) p.line(d.x, y, d.x, d.y + 3, mint, 2.2f);
             drawPart(m.latched ? 2 : m.lift > .02f ? 1 : 0, d.x, y - 7);
         }
-        float y = 266 - poseNow.hammer * 17;
+        const auto [x, y, contact] = layout.hammers[i];
         p.line(x, 279, x, y, 0xbe804c, 2.2f);
-        drawPart(poseNow.phase == Phase::Impact ? 5 : m.held ? 4 : 3, x, y - 1);
+        drawPart(contact ? 5 : m.held ? 4 : 3, x, y - 1);
         if (m.held || m.latched || m.vibration > .01f)
             p.box(x - 2.25f, 278, 4.5f, 3, m.latched ? copper : m.held ? light : mint, .7f);
         if (focus || hover) {
@@ -676,19 +686,24 @@ ActionPose pose(const CourseMotion& course, Travel start, bool slow) {
     return {remaining > 0 ? Phase::Return : Phase::Rest, remaining, remaining * .6f};
 }
 
-bool observeMotion(ViewState& ui, const HostStats& stats, const HostStats& previous, bool playing) {
+bool observeMotion(ViewState& ui, const HostStats& stats, const HostStats& previous, bool /*playing*/) {
     bool changed = false;
     const auto& now = stats.mechanism;
     const auto& old = previous.mechanism;
     bool reset = now.generation != old.generation || now.frame < old.frame;
     const bool advanced = now.frame != old.frame;
-    // During a fast run, let the current blow reach the string
-    // before moving the side view. All courses remain live.
-    float age = now.courses[ui.focusKey - 21].elapsed;
-    if (ui.follow && stats.lastPitch >= 21 && stats.lastPitch <= 108 &&
-        (reset || !playing || age < 0 || age > (ui.slowAction ? .18f : .09f))) {
-        changed |= ui.focusKey != stats.lastPitch;
-        ui.focusKey = stats.lastPitch;
+    if (ui.follow && stats.lastPitch >= 21 && stats.lastPitch <= 108 && ui.focusKey != stats.lastPitch) {
+        const int i = ui.focusKey - 21;
+        const auto& before = old.courses[i];
+        // A live run and a score both get one observation past the rise.
+        // Check the previous pose so this frame can show contact. The rise
+        // is bounded even for a miss, and a restrike cannot extend it.
+        bool approaching = before.strike == now.courses[i].strike &&
+                           pose(before, ui.launch[i], ui.slowAction).phase == Phase::Rising;
+        if (reset || before.elapsed < 0 || (advanced && !approaching)) {
+            changed = true;
+            ui.focusKey = stats.lastPitch;
+        }
     }
     changed |= reset || now.rail != old.rail || now.soft != old.soft || now.sostenuto != old.sostenuto;
     if (ui.forcePanel) {
@@ -761,25 +776,53 @@ Box Layout::grand() const {
     return xywh((span - w) * .5f, (bar + base - h) * .5f, w, h);
 }
 
+void Layout::mapCourses(const Mechanism& mechanism, const ViewState& ui) {
+    targets[Courses] = grand();
+    // The bank tracks real contact even while the side action is slowed.
+    // Use these same positions for hover, drawing and the next mouse event.
+    for (int i = 0; i < 88; ++i) {
+        const auto& m = mechanism.courses[i];
+        auto current = pose(m, ui.launch[i], false);
+        float shift = hammerShift(m, current.phase, mechanism.soft).position;
+        hammers[i] = {Course::frontX(i) + shift * 1.38f, 266 - current.hammer * 17,
+                      current.phase == Phase::Impact};
+    }
+}
+
 int Layout::courseAt(float x, float y) const {
-    Box area = grand();
+    auto target = targets.find(Courses);
+    if (target == targets.end() || !inside(target->second, x, y)) return -1;
+    Box area = target->second;
     x = boardW * (x - area.left) / (area.right - area.left);
     y = boardH * (y - area.top) / (area.bottom - area.top);
-    // The front row is unambiguous, including under the crossing bass.
-    // Above it choose the closest course at this depth.
+    // A shifted head can extend into its neighbour's lane. Later heads
+    // are painted on top when launch and preview shifts differ.
+    if (y >= 249) {
+        for (int i = 87; i >= 0; --i) {
+            const auto& h = hammers[i];
+            if (y >= h.y && y < h.y + hammerHeight && std::abs(x - h.x) <= hammerHalfWidth)
+                return i + 21;
+        }
+    }
+    // Prefer the upper copper layer at a crossing. Retain the forgiving
+    // nearest-course target in the gaps and along the front rail.
     float best = 3.25f;
-    int key = -1;
+    int key = -1, visible = -1;
     for (int i = 0; i < 88; ++i) {
         Course c(i);
         if (y < c.bridge.y - 2 || y > 285) continue;
         Point pt = c.at(unit((y - c.front.y) / (c.bridge.y - c.front.y)));
+        if (y >= c.bridge.y && y <= c.front.y && c.onWire(x - pt.x)) {
+            if (c.wound) return i + 21;
+            visible = i + 21;
+        }
         float distance = std::abs(x - pt.x);
         if (distance < best) {
             key = i + 21;
             best = distance;
         }
     }
-    return key;
+    return visible >= 0 ? visible : key;
 }
 
 void Instrument::draw(ID2D1RenderTarget& target, const Layout& layout, const ViewState& ui,
@@ -815,7 +858,7 @@ void Instrument::draw(ID2D1RenderTarget& target, const Layout& layout, const Vie
         bank(p, mechanism, ui, seconds, hot, false);
         target.DrawBitmap(bass.Get(), xywh(0, 0, boardW, boardH));
         bank(p, mechanism, ui, seconds, hot, true);
-        actionRail(p, parts.Get(), mechanism, ui, hot);
+        actionRail(p, parts.Get(), layout, mechanism, ui, hot);
     }
     Transform side(target, Matrix3x2F::Scale((area.right - area.left) / 550, (area.bottom - area.top) / 218) *
                                Matrix3x2F::Translation(area.left, area.top));

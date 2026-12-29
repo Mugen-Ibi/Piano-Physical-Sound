@@ -55,9 +55,13 @@ void interior() {
     keyboard(layout, 840, 530, true);
     keyboard(layout, 2560, 1080, true);
     keyboard(layout, 1440, 1920, true);
-    for (auto [width, height] : {std::pair{1180, 710}, {840, 530}, {2560, 1080}, {1440, 1920}}) {
+    Mechanism motion;
+    for (auto [width, height] : {std::pair{1180, 710}, {840, 530}, {2560, 1080}, {1440, 1920}, {1680, 1000}}) {
         layout.resize(width, height, true);
-        Box area = layout.targets[Courses] = layout.grand();
+        Box area = layout.grand();
+        expect(layout.courseAt(area.left + 50, area.bottom - 30) == -1, "no stale map before repaint");
+        motion.soft = 0;
+        layout.mapCourses(motion, ui);
         expect(area.top > bar && area.bottom < layout.rack, "inspection stays within stage");
         expect(layout.hit(area.right - 1, area.top + 1, ui, editor) == None, "empty space above treble");
         for (int i = 0; i < 88; ++i) {
@@ -66,11 +70,33 @@ void interior() {
             expect(layout.hit(x, y, ui, editor) == Courses && layout.courseAt(x, y) == i + 21,
                    "88 selectable courses");
         }
+        motion.soft = 1;
+        layout.mapCourses(motion, ui);
+        for (int i = 0; i < 88; ++i) {
+            float x = area.left + (area.right - area.left) * (34 + i * 490.f / 87 + 3.4f) / 560;
+            float y = area.top + (area.bottom - area.top) * 269 / 300;
+            expect(layout.hit(x, y, ui, editor) == Courses && layout.courseAt(x, y) == i + 21,
+                   "shifted right edge across window sizes");
+        }
         Box seek = layout.progress();
         expect(layout.hit(seek.left + 1, seek.top + 1, ui, editor) == Timeline, "seek while watching action");
     }
+    layout.resize(1680, 1000, true);
+    layout.mapCourses(motion, ui);
+    auto click = [&](int x, int y) { return layout.courseAt(x / layout.scale, y / layout.scale); };
+    expect(click(379, 488) == 60, "C4 right edge at full shift");
+    expect(click(162, 330) == 27 && click(159, 330) == 41, "copper crossing and uncovered tenor");
+    expect(click(205, 270) == 29, "left wire of a wound pair covers the nearer tenor center");
+    motion.soft = 0;
+    auto& c4 = motion.courses[60 - 21];
+    c4.elapsed = c4.impact = .01f;
+    c4.attackSoft = 1;
+    expect(click(379, 488) == 60, "a new packet cannot move the previous paint's hit map");
+    layout.mapCourses(motion, ui);
+    expect(click(379, 465) == 60 && click(379, 488) == 61, "raised hammer keeps launch shift only at its head");
     layout.toggleForce(ui);
-    expect(ui.forcePanel && !layout.targets.count(Courses), "old strings cannot intercept graph input");
+    expect(ui.forcePanel && !layout.targets.count(Courses) && click(379, 465) == -1,
+           "old strings cannot intercept graph input");
     layout.targets[KeepBlow] = xywh(20, 110, 94, 28);
     expect(layout.hit(25, 118, ui, editor) == KeepBlow, "keep a stroke");
     layout.painted.trace.midi = ui.reference.trace.midi = 60;
@@ -131,6 +157,83 @@ void traceScale() {
     ui.showResonance = true;
     before = after;
     expect(!observeMotion(ui, after, before, true), "passive vibration freezes on pause");
+}
+
+void followRuns() {
+    for (bool song : {false, true}) {
+        for (int pitches : {2, 4}) {
+            // 80 ms per attack, with the UI observing every 33 ms. A slow
+            // first blow takes 98 ms; its note repeats after 160 ms in a trill.
+            ViewState ui;
+            ui.focusKey = 48;
+            ui.forcePanel = true;
+            HostStats stats;
+            stats.rate = 48000;
+            for (int ms = 0; ms <= 264; ms += 33) {
+                auto previous = stats;
+                stats.mechanism.frame = (ms + 1) * 48;
+                stats.lastPitch = 60 + ms / 80 % pitches;
+                for (int i = 0; i < pitches && ms >= i * 80; ++i) {
+                    auto& c = stats.mechanism.courses[60 + i - 21];
+                    int age = ms - i * 80;
+                    c.strike = 1 + age / (80 * pitches);
+                    c.elapsed = c.impact = (age % (80 * pitches)) * .001f;
+                    c.speed = 2;
+                    c.held = c.elapsed < .06f;
+                    c.released = c.held ? -1 : c.elapsed - .06f;
+                }
+                auto& trace = stats.contacts.recent;
+                trace.midi = stats.lastPitch;
+                trace.strike = stats.mechanism.courses[trace.midi - 21].strike;
+                observeMotion(ui, stats, previous, song);
+                int i = ui.focusKey - 21;
+                auto phase = pose(stats.mechanism.courses[i], ui.launch[i]).phase;
+                if (ms == 99 || ms == 198) {
+                    expect(ui.focusKey == (ms == 99 ? 60 : 61) && phase == Phase::Impact,
+                           "show the selected impact before following the next attack");
+                    expect(!observeMotion(ui, stats, stats, song) && ui.focusKey == i + 21,
+                           "paused observation cannot cut to a pending note");
+                }
+                if (ms == 132)
+                    expect(ui.focusKey == 61 && stats.contact(ui.focusKey) == &trace,
+                           "follow the next live pitch with its recent trace");
+                if (ms == 231)
+                    expect(ui.focusKey == (pitches == 2 ? 60 : 62), "trill follows both pitches");
+            }
+            ui.follow = false;
+            ui.focusKey = 35;
+            auto previous = stats;
+            ++stats.mechanism.frame;
+            observeMotion(ui, stats, previous, song);
+            expect(ui.focusKey == 35, "manual selection wins during a run");
+        }
+    }
+
+    ViewState ui;
+    HostStats before, now;
+    auto& c4 = before.mechanism.courses[60 - 21];
+    c4.strike = 1;
+    c4.speed = 2;
+    c4.elapsed = .03f;
+    c4.impact = .029f;
+    now = before;
+    now.lastPitch = 65;
+    now.mechanism.frame = 1600;
+    now.mechanism.courses[65 - 21].elapsed = .005f;
+    ui.slowAction = false;
+    observeMotion(ui, now, before, true);
+    expect(ui.focusKey == 65, "synchronized mode follows after its first contact");
+    ui.slowAction = true;
+    ui.focusKey = 60;
+    ++now.mechanism.courses[60 - 21].strike;
+    observeMotion(ui, now, before, true);
+    expect(ui.focusKey == 65, "a new same-key strike cannot extend the previous rise");
+    ui.focusKey = 60;
+    c4.elapsed = .15f;
+    c4.impact = -1;
+    now.mechanism.courses[60 - 21] = c4;
+    observeMotion(ui, now, before, false);
+    expect(ui.focusKey == 65, "a missed string cannot hold the view indefinitely");
 }
 
 void movement() {
@@ -319,6 +422,7 @@ int main() {
         transitions();
         interior();
         traceScale();
+        followRuns();
         movement();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
