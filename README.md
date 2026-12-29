@@ -4,15 +4,15 @@ Windows 11 x64 用の物理モデリングピアノ。88 鍵の手弾きと、GP
 
 [演奏を始める](#すぐに弾く)　·　[ソースの構成](#ソースの構成)　·　[ビルド](#ソースからビルド)　·　[研究の入口](research/README.md)　·　[文書一覧](docs/README.md)
 
-**[Atelier 0.7.0-beta.2　グランドの内部と《月光》の新演奏](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0-beta.2)**　プレリリース版です。F4 で88鍵の弦・ハンマー・ダンパーを観察し、気になる1鍵を断面で追えます。[9曲の譜面](examples)・[操作ガイド](distribution/windows/MANUAL.md)・[変更と制約](distribution/windows/CHANGELOG.md)。
+**[Atelier 0.7.0 をダウンロード](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.7.0/Atelier-0.7.0-Windows-x64.zip)**　Windows x64 版の ZIP を展開し、`Atelier/Piano.exe` を起動してください。9曲のステレオ WAV と MIDI は `Atelier/Recordings` にあります。[リリースと SHA-256](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0)・[操作ガイド](distribution/windows/MANUAL.md)・[変更点](distribution/windows/CHANGELOG.md)
 
-**[《月光》第3楽章の新演奏を聴く（WAV・約6分55秒）](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.7.0-beta.2/moonlight-iii.wav)**　3:23 に左手が歌い始め、6:18 のトリルから二つの低音へ向かいます。[同じ音源で従来演奏と11か所を比較](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.7.0-beta.2/moonlight-iii-comparison.wav)・[演奏の設計と試聴位置](docs/moonlight.md)・[beta.1 と比較試聴集](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0-beta.1)。
+**[《月光》第3楽章を聴く](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.7.0/moonlight-iii.wav)**　約6分55秒。0:29 と 2:03 で同じ旋律の歌い方が変わり、3:23 からは左手が歌います。6:25 の Adagio では二度目の低音に耳を澄ませてください。[ホール版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.7.0/moonlight-iii-hall.wav)・[演奏の設計と試聴位置](docs/moonlight.md)
 
-**[安定版 Atelier 0.6.0 をダウンロード](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.6.0)**　Windows x64 用の `Atelier-0.6.0-Windows-x64.zip` を展開し、`Atelier/Piano.exe` を起動してください。8曲のステレオ WAV と MIDI は `Atelier/Recordings` にあります。GitHub のソースアーカイブには実行ファイルと録音は入りません。
+**[グランドの中を見る](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.7.0/Atelier-interior.mp4)**　曲を再生しながら `F4` を押すと、88鍵の弦と1鍵の断面を観察できます。弦をクリックして固定し、`F5` で断面の動きを切り替えます。`Enter` で余韻の途中に止め、そのままもう一度押せば同じ響きから再開します。[画面全体](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.7.0/Atelier-interior.png)
 
-**0.6.0 の従来演奏**　[全曲を聴く（WAV・7分10秒）](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii.wav) ・ [0.5.0 と11か所を聴き比べる](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii-comparison.wav)
+**[11場面の聴き比べをダウンロード](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.7.0/Atelier-0.7.0-Listening.zip)**　別の ZIP をすべて展開し、`Listening/index.html` を開きます。旧版の音源と演奏を別々に切り替えられます。高音を強く弾いたときの変化は C → D、同じ楽器での弾き方の違いは B → D で聴けます。[比較用 WAV](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.7.0/moonlight-iii-comparison.wav)・[4条件の測定結果と制約](docs/releases/validation-0.7-stable.md)
 
-0.6.0 では強く弾いた中高音の立ち上がりと低音の余韻を調整し、《月光》の演奏を全曲にわたって改訂しました。第76小節で左手に移る旋律、コーダのトリルから二つの低音へ移る間合いを聴いてみてください。[音源と演奏の効果を分けた検証](docs/releases/validation-0.6.md)には、実際のピアノの録音から遠ざかった点も記しています。
+旧演奏の[0.6.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.6.0)、[0.7.0-beta.1](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0-beta.1)、最初の新解釈を収録した [0.7.0-beta.2](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0-beta.2) も入手できます。GitHub のソースアーカイブに実行ファイルや録音は含まれません。
 
 [コンサートグランドの音響モデル](docs/acoustics/grand.md)では、響板の振動と左右の位置に届く音を GPU であらかじめ計算し、手弾きでも書き出しでも同じ応答を使います。通常のビルドと演奏に CUDA や専用 GPU は不要です。音の出力はステレオで、WAV は 48 kHz・24 bit・2 チャンネルです。
 
@@ -91,7 +91,7 @@ cmake --install build-product --config Release --component Runtime --prefix buil
 | 製品を検証する | `cmake --preset verify` → `cmake --build --preset verify` → `ctest --preset verify` | `build-verify/` |
 | Windows の性能計測器を作る | `cmake --preset benchmarks` → `cmake --build --preset benchmarks` | `build-benchmarks/` |
 
-配布時のソースは [v0.6.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.6.0)、[v0.7.0-beta.1](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.7.0-beta.1)、[v0.7.0-beta.2](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.7.0-beta.2) に固定しています。各タグを使う場合は、その版の手順に従ってください。
+配布時のソースは [v0.7.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.7.0)、[v0.6.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.6.0)、[v0.7.0-beta.1](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.7.0-beta.1)、[v0.7.0-beta.2](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.7.0-beta.2) に固定しています。各タグを使う場合は、その版の手順に従ってください。
 
 ## 文書
 

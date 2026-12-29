@@ -1,6 +1,10 @@
-# Atelier 再開メモ　2026-12-29
+# Atelier 再開メモ　2026-12-30
 
 [文書一覧](README.md)・[製品のビルド](../README.md#ソースからビルド)・[研究用の配置と分析テスト](../research/README.md)・[配布手順](../distribution/README.md)
+
+## 0.7 正式版の検証
+
+[採用稿と確認結果](releases/validation-0.7-stable.md)。`fcca148` までの製品と研究記録は Windows と Linux の CI 成功。0.7.0 の譜面・MIDI・録音を28件固定し、Windows の product、verify、benchmarks をビルド。CTest 26件、研究の検査370件、無音の実時間全曲描画、停止と再開を確認。次の課題は主に中音の打撃と連打、短い打撃を見逃さず観察する方法。B2 は継続して未使用。
 
 ## 0.7 正式版に向けた開発
 
