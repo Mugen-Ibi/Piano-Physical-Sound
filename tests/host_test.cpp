@@ -224,11 +224,59 @@ void report(piano::Host& host, int voices, double cpu) {
               << ",\"nonfinite\":" << s.nonFinite
               << ",\"limited_ratio\":" << double(s.limited) / std::max(1., double(s.frames))
               << ",\"drops\":" << s.drops << ",\"event_ms\":" << s.inputMs
-              << ",\"max_event_ms\":" << s.maxInputMs << ",\"peak\":" << s.peak << ",\"cpu_one_core\":" << cpu
+              << ",\"max_event_ms\":" << s.maxInputMs << ",\"midi_offset_ms\":" << s.midiOffsetMs
+              << ",\"peak\":" << s.peak << ",\"cpu_one_core\":" << cpu
               << ",\"working_set_mib\":" << double(mem.WorkingSetSize) / 1048576. << "}" << std::endl;
     if (!host.running()) throw std::runtime_error(host.error());
     expect(s.callbacks > 20 && s.drops == 0 && s.peak > 0 && s.peak < 1 && s.nonFinite == 0,
            "Invalid output statistics");
+}
+
+// Simulate arrival at the WinMM parser, retaining OS wake-up jitter.
+// The driver, key sensors and loudspeakers are outside this experiment.
+void liveMidi(bool timed) {
+    for (int held : {8, 32, 88}) {
+        piano::Host host;
+        host.preserveMidiTiming(timed);
+        host.start({}, true, true);
+        host.observe(true);
+        auto send = [&](unsigned type, unsigned a, unsigned b) {
+            host.receiveMidi(type | (a << 8) | (b << 16));
+        };
+        auto pitch = [](int i) { return 21 + 37 * i % 88; };
+        for (int i = 0; i < held; ++i) send(0x90, pitch(i), 63);
+        std::this_thread::sleep_for(120ms);
+        auto t0 = std::chrono::steady_clock::now();
+        const auto cpu = processTime();
+        // 24 rolled chords against overlapping notes on channel 1.
+        constexpr int rolls = 24;
+        for (int i = 0; i < rolls; ++i) {
+            const auto start = t0 + 100ms * i;
+            std::this_thread::sleep_until(start);
+            send(0xb1, 64, (i % 4) * 32);
+            for (int j = 0; j < 4; ++j) {
+                std::this_thread::sleep_until(start + 3200us * j);
+                send(0x91, pitch((i + j) % held), 73 + j * 6);
+            }
+            std::this_thread::sleep_until(start + 55ms);
+            for (int j = 0; j < 4; ++j) send(0x81, pitch((i + j) % held), 0);
+        }
+        std::this_thread::sleep_until(t0 + 100ms * rolls + 100ms);
+        auto s = host.stats();
+        expect(s.inputs == held + 9 * rolls && s.sustain == 96, "MIDI roll event count or pedal");
+        for (int i = 0; i < 88; ++i)
+            expect(bool(s.keys[pitch(i)]) == (i < held), "MIDI roll overlapping releases");
+        expect(timed ? s.midiOffsetMs > 0 : s.midiOffsetMs == 0, "MIDI scheduling mode");
+        double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        report(host, held, (processTime() - cpu) / elapsed);
+        for (int i = 0; i < held; ++i) send(0x80, pitch(i), 0);
+        send(0xb1, 64, 0);
+        std::this_thread::sleep_for(100ms);
+        s = host.stats();
+        expect(!s.sustain && !s.drops && !s.nonFinite &&
+                   std::none_of(s.keys.begin(), s.keys.end(), [](int v) { return v; }), "MIDI final release");
+        host.stop();
+    }
 }
 
 // Exercise the same transport as Piano.exe, at actual wall-clock speed.
@@ -259,6 +307,10 @@ void replay(const std::filesystem::path& path) {
 } // namespace
 
 int main(int argc, char** argv) try {
+    if (argc == 2 && (std::string(argv[1]) == "--timing" || std::string(argv[1]) == "--immediate")) {
+        liveMidi(std::string(argv[1]) == "--timing");
+        return 0;
+    }
     if (argc > 1 && std::string(argv[1]) == "--queue-only") {
         expect(argc == 2, "Usage: host_test --queue-only");
         queueOnly();

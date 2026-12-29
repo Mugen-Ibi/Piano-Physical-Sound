@@ -4,6 +4,8 @@
 
 ## 0.8.0 公開後
 
+- [R82・R85](../research/experiments/midi82/README.md) で歯車に MIDI の受信間隔優先を追加。既定は即時発音。間隔優先は平均約半区間遅れる。外部機器の打鍵感は未確認。[R84](../tests/desktop_probe.md) は手弾きの追従とシフト時のクリックを修正。
+
 - [R83](../research/experiments/turn83/README.md) は保持音の左右の動きと音色の変化を分離。偏極間の放射の差を縮めた X は鍵46〜57には有効だが58〜69で再現せず棄却。左右が同じ録音を除き、[R70 の感度も確認](../research/experiments/front70/README.md#r83-でのステレオの再点検)。
 
 - [0.8.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.8.0) は b3bb125。通常の CI と独立ビルドが成功し、公開した10ファイルを再取得して照合した。[配布物と実時間検証の結果](releases/validation-0.8.md)。

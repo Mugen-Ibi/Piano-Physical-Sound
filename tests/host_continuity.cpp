@@ -30,16 +30,16 @@ struct HostTest {
     // Deliver a control message after the final callback sampled its queues.
     void finishDuringPause(bool resume) {
         auto& s = *host.state;
-        s.applyInputs();
+        s.applyInputs(480, ticks());
         window.playPause();
         if (resume) window.playPause();
         float block[960];
         s.render(block, 480);
         s.transition.apply(block, 480);
     }
-    std::vector<float> process(int frames) {
+    std::vector<float> process(int frames, u64 start = ticks()) {
         std::vector<float> audio(2 * frames);
-        host.state->synthesize(audio.data(), frames);
+        host.state->synthesize(audio.data(), frames, start);
         host.state->publishObservation();
         return audio;
     }
@@ -51,7 +51,215 @@ struct HostTest {
     void disconnectMidi() {
         expect(host.state->midi.send({Release, Midi}), "queue MIDI disconnect");
     }
+    // Synthetic QPC with 100 ticks per sample. Messages have the same
+    // representation as those queued by receiveMidi.
+    static u64 stamp(int sample) { return 1000000 + 100 * sample; }
+    void arrive(Action action, int number, int value, int sample, int channel = 0) {
+        expect(host.state->midi.send({action, number, value, stamp(sample), {}, channel}), "queue MIDI input");
+    }
+    std::vector<float> processAt(int frames, int end) {
+        host.state->secondsPerTick = 1. / (100 * host.state->info.rate);
+        return process(frames, stamp(end));
+    }
+    void saturateKey() { host.state->midiHeld[60][0] = UINT16_MAX; }
+
+    // Optional offline probe. Time the callback's synthesis and observation
+    // only. Exceeding a period here is not a measured device underrun.
+    void midiBurst(int frames, int held, int cc, bool timed) {
+        auto& s = *host.state;
+        if (timed) host.preserveMidiTiming(true);
+        for (int i = 0; i < held; ++i) host.note(21 + (37 * i) % 88, 82);
+        processAt(frames, frames); // Keep setup and the initial attack out of the burst.
+        LARGE_INTEGER frequency;
+        QueryPerformanceFrequency(&frequency);
+        const double budget = 1.e6 * frames / s.info.rate;
+        constexpr int warmup = 16, runs = 201;
+        std::array<double, runs> us{};
+        std::vector<float> audio(frames * 2);
+        int late = 0, missed = 0, splits = 0;
+        for (int pass = 0; pass < warmup + runs; ++pass) {
+            const int begin = (pass + 1) * frames;
+            // CC67 changes future attacks without disturbing held notes.
+            // Fill interior positions first. At 512, hit every frame, with ties.
+            int final = 0;
+            for (int i = 0; i < cc; ++i) {
+                final = (pass + i + 1) % 128;
+                arrive(Pedal, 67, final, begin + (i + 1) * frames / (cc + 1));
+            }
+            const auto before = s.inputSamples;
+            const auto start = ticks();
+            s.synthesize(audio.data(), frames, stamp(begin + frames));
+            s.publishObservation();
+            const auto elapsed = ticks() - start;
+
+            // Count actual interior boundaries, not messages. A change in
+            // the last pedal value tags each batch, including across wraps.
+            int boundaries = 0;
+            UINT32 previous = 0;
+            for (unsigned i = 0; i < s.scheduledCount; ++i) {
+                const auto offset = s.scheduled[i].offset;
+                if (offset != previous) ++boundaries;
+                previous = offset;
+            }
+            if (!pass) splits = boundaries;
+            expect(splits == boundaries, "unstable MIDI split count");
+            const auto d = s.instrument->diagnostics();
+            expect(int(d.held) == held && std::all_of(audio.begin(), audio.end(),
+                   [](float v) { return std::isfinite(v); }), "MIDI burst output");
+            const bool dispatched = s.inputSamples - before == u64(cc) && !s.midi.pending() &&
+                                    !s.drops && std::lround(d.soft * 127) == final;
+            if (pass < warmup) {
+                expect(dispatched, "MIDI burst warmup dispatch");
+                continue;
+            }
+            const double cost = elapsed * 1.e6 / frequency.QuadPart;
+            us[pass - warmup] = cost;
+            late += cost > budget;
+            missed += !dispatched;
+        }
+        std::sort(us.begin(), us.end());
+        std::printf("%d,%d,%d,%d,%d,%d,%d,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%d\n",
+                    s.info.rate, frames, held, cc, int(timed), splits, runs, budget, us[runs / 2],
+                    us[runs * 95 / 100], us[runs * 99 / 100], us.back(), late, missed);
+        std::fflush(stdout);
+        expect(!missed, "MIDI burst dispatch");
+    }
 };
+
+void midiStagger() {
+    HostTest live(48000), reference(48000);
+    live.host.preserveMidiTiming(true);
+    live.arrive(Note, 60, 90, 0);
+    live.arrive(Note, 67, 90, 240);
+    reference.host.note(60, 90);
+    auto first = reference.process(240);
+    reference.host.note(67, 90);
+    auto second = reference.process(240);
+    first.insert(first.end(), second.begin(), second.end());
+    expect(live.processAt(480, 480) == first, "preserve 5 ms MIDI stagger in 10 ms block");
+    expect(live.host.stats().midiOffsetMs == 2.5, "mean extra MIDI offset");
+    live.host.preserveMidiTiming(false);
+    live.arrive(Note, 72, 88, 950);
+    reference.host.note(72, 88);
+    expect(live.processAt(480, 960) == reference.process(480) && !live.host.stats().midiOffsetMs,
+           "disable timing at next block, do not delay lone note");
+}
+
+void midiIntervals(int rate) {
+    HostTest live(rate), reference(rate);
+    struct Input {
+        int stamp, offset;
+        Action action;
+        int a, b, channel{};
+    };
+    // Split an immediate reference exactly at the expected positions.
+    auto compare = [&](int frames, int end, std::initializer_list<Input> inputs) {
+        std::vector<float> wanted;
+        int position = 0;
+        auto advance = [&](int to) {
+            if (position == to) return;
+            auto audio = reference.process(to - position);
+            wanted.insert(wanted.end(), audio.begin(), audio.end());
+            position = to;
+        };
+        for (const auto& e : inputs) {
+            live.arrive(e.action, e.a, e.b, e.stamp, e.channel);
+            advance(e.offset);
+            const int status = e.action == Pedal ? 0xb0 : 0x90;
+            reference.host.receiveMidi(status | e.channel | (e.a << 8) | (e.b << 16));
+        }
+        advance(frames);
+        expect(live.processAt(frames, end) == wanted, "MIDI split-block PCM");
+    };
+    compare(64, 64, {{63, 0, Note, 43, 84}}); // Default, isolated attack.
+    live.host.preserveMidiTiming(true);
+    compare(127, 191, {{-30, 0, Note, 43, 0}, {185, 121, Note, 60, 89}});
+    compare(353, 544, {{196, 5, Pedal, 67, 105}, {196, 5, Note, 64, 107},
+                       {201, 10, Note, 67, 93}, {220, 29, Pedal, 66, 127},
+                       {236, 45, Note, 67, 0}, {237, 46, Note, 67, 105, 3},
+                       {245, 54, Note, 67, 0, 3}, {240, 54, Pedal, 67, 0},
+                       {544, 352, Pedal, 64, 117}, {549, 352, Note, 60, 0}});
+    expect(live.action().courses[67 - 21].strike == 2 && !live.host.stats().keys[67], "quick off/on/off");
+    compare(1, 545, {{545, 0, Pedal, 66, 0}});
+    compare(480, 1037, {{546, 0, Note, 64, 0}, {596, 39, Pedal, 64, 0}}); // 12 samples late.
+    compare(1500, 2537, {});
+    expect(!live.host.stats().drops, "timed input retained");
+}
+
+void midiWithSong() {
+    const Score score{{{.015, 1, 60, 97}, {.018, 2, 64, 48}, {.03, 0, 60, 0}}, .1};
+    HostTest live(48000), reference(48000);
+    live.host.preserveMidiTiming(true);
+    live.host.play(score);
+    reference.host.play(score);
+    expect(live.process(480) == reference.process(480), "score prefix");
+    live.arrive(Note, 60, 73, 720);
+    live.arrive(Note, 60, 0, 810);
+    auto expected = reference.process(240);
+    reference.host.receiveMidi(0x00493c90);
+    auto attack = reference.process(90);
+    reference.host.receiveMidi(0x00003c80);
+    auto tail = reference.process(150);
+    expected.insert(expected.end(), attack.begin(), attack.end());
+    expected.insert(expected.end(), tail.begin(), tail.end());
+    expect(live.processAt(480, 960) == expected && live.host.position() == .02 &&
+               live.host.stats().keys[60] == 97 && live.host.stats().sustain == 48,
+           "interleave with score, MIDI first on tie, song keeps key");
+}
+
+void midiInterruptions() {
+    const Score score{{{0., 1, 60, 84}, {.03, 0, 60, 0}}, .1};
+    HostTest test(48000);
+    auto& host = test.host;
+    host.preserveMidiTiming(true);
+    host.play(score);
+    test.process(480);
+    host.pause();
+    test.arrive(Note, 64, 99, 770);
+    test.processAt(480, 960);
+    expect(host.paused() && host.stats().keys[64] && !host.stats().keys[60], "pause with MIDI takeover");
+    host.play(score, .05);
+    test.arrive(Note, 64, 0, 1290);
+    test.processAt(480, 1440);
+    expect(host.playing() && !host.stats().keys[64] && !host.stats().keys[60] &&
+               std::abs(host.position() - .06) < 1.e-8, "seek after MIDI release");
+    host.pause();
+    test.processAt(480, 1920);
+    test.arrive(Note, 65, 96, 2300);
+    test.processAt(480, 2400);
+    expect(host.paused() && host.stats().keys[65], "MIDI takeover from frozen transport");
+    host.note(65, 85);
+    test.arrive(Note, 65, 0, 2700);
+    test.processAt(480, 2880);
+    expect(host.stats().keys[65] == 85 && !host.stats().midiOffsetMs, "local ownership, no deferred control");
+}
+
+void midiRecovery() {
+    HostTest test(48000);
+    auto& host = test.host;
+    host.preserveMidiTiming(true);
+    auto silent = [&] {
+        auto audio = test.processAt(480, 480);
+        expect(std::all_of(audio.begin(), audio.end(), [](float x) { return x == 0; }) &&
+                   !host.stats().lastPitch && !host.stats().sustain, "pending MIDI survived recovery");
+    };
+    test.arrive(Note, 60, 97, 240);
+    host.panic();
+    silent();
+    test.arrive(Pedal, 64, 100, 240);
+    test.saturateKey();
+    test.arrive(Note, 60, 97, 300);
+    silent();
+    for (int i = 0; i < 512; ++i) test.arrive(Pedal, 64, 89, i);
+    host.receiveMidi(0x00643c90);
+    silent();
+    silent();
+    expect(host.stats().drops == 2 && !host.stats().midiOffsetMs, "counter and ring overflow reset");
+    for (int i = 0; i < 512; ++i) test.arrive(Pedal, 64, i % 128, i);
+    test.processAt(512, 512);
+    expect(host.stats().sustain == 127 && host.stats().drops == 2 && host.stats().midiOffsetMs > 0,
+           "full queue without overflow");
+}
 
 void midiOverlap(int channel) {
     HostTest live(48000), reference(48000);
@@ -84,8 +292,9 @@ void midiOverlap(int channel) {
                !live.action().courses[60 - 21].held, "last matching release lowers the damper");
 }
 
-void midiOwnership() {
+void midiOwnership(bool timed) {
     HostTest t(48000);
+    t.host.preserveMidiTiming(timed);
     auto send = [&](int status, int number, int value) {
         t.host.receiveMidi(status | (number << 8) | (value << 16));
     };
@@ -120,6 +329,7 @@ void midiOwnership() {
     t.process(480);
     s = t.host.stats();
     expect(s.keys[47] && !s.keys[108] && !s.keys[21] && !s.sostenuto, "disconnect releases all MIDI channels");
+    expect(!s.midiOffsetMs, "mixed UI, resets and disconnect preserve immediate ordering");
     for (int reset : {0, 1, 2}) {
         if (reset == 1) {
             send(0x9f, 108, 71);
@@ -467,9 +677,23 @@ void commands() {
 }
 } // namespace piano
 
-int main() try {
+int main(int argc, char** argv) try {
+    if (argc == 2 && std::strcmp(argv[1], "--midi-burst") == 0) {
+        std::puts("rate,frames,held,cc67,timed,splits,blocks,budget_us,p50_us,p95_us,p99_us,max_us,"
+                  "over_budget_blocks,missed_dispatch_blocks");
+        for (int frames : {480, 128})
+            for (int held : {0, 8, 32, 88})
+                for (int cc : {0, 8, 64, 512})
+                    for (bool timed : {false, true}) piano::HostTest(48000).midiBurst(frames, held, cc, timed);
+        return 0;
+    }
+    piano::midiStagger();
+    for (int rate : {44100, 48000, 96000}) piano::midiIntervals(rate);
+    piano::midiWithSong();
+    piano::midiInterruptions();
+    piano::midiRecovery();
     for (int ch : {1, 0, 15}) piano::midiOverlap(ch);
-    piano::midiOwnership();
+    for (bool timed : {false, true}) piano::midiOwnership(timed);
     piano::traceDelivery();
     piano::traceFollow();
     for (int rate : {44100, 48000, 96000})

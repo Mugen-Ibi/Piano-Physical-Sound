@@ -33,7 +33,7 @@ struct Window {
     ViewState ui;
     std::array<bool, 128> pc{};
     int mouseNote = -1;
-    bool preferFast = true, wasPlaying{};
+    bool preferFast = true, preserveMidi{}, wasPlaying{};
     int sentDamper{}, sentSoft{}, sentSostenuto{};
     double offset{};
     std::wstring deviceId;
@@ -326,14 +326,15 @@ struct Window {
                              });
         }
     }
-    int menu(Control id, const std::vector<wstring>& items, int selected) {
+    int menu(Control id, const std::vector<wstring>& items, int selected, int second = -1) {
         HMENU popup = CreatePopupMenu();
         if (!popup) throw std::runtime_error("メニューを開けません");
         for (int i = 0; i < int(items.size()); ++i) {
             if (items[i].empty())
                 AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
             else
-                AppendMenuW(popup, MF_STRING | (i == selected ? MF_CHECKED : 0), i + 1, items[i].c_str());
+                AppendMenuW(popup, MF_STRING | (i == selected || i == second ? MF_CHECKED : 0),
+                            i + 1, items[i].c_str());
         }
         auto b = layout.targets.at(id);
         POINT p{LONG(b.right * layout.scale), LONG((b.bottom + 4) * layout.scale)};
@@ -342,11 +343,19 @@ struct Window {
         DestroyMenu(popup);
         return result - 1;
     }
+    void setMidiTiming(bool enabled) {
+        preserveMidi = enabled;
+        host.preserveMidiTiming(enabled);
+        say(enabled ? L"MIDI の受信間隔を優先します。発音が少し遅れます。"
+                    : L"MIDI の入力をすぐに鳴らします。");
+    }
     void setup() {
         switch (menu(
             Setup,
-            {L"低遅延を優先", L"標準バッファ", L"", L"出力を再接続", L"動作状況", L"キー操作", L"楽曲を閉じる"},
-            preferFast ? 0 : 1)) {
+            {L"低遅延を優先", L"標準バッファ", L"", L"MIDI　すぐに鳴らす",
+             L"MIDI　受信間隔を優先（発音が遅れます）", L"", L"出力を再接続", L"動作状況", L"キー操作",
+             L"楽曲を閉じる"},
+            preferFast ? 0 : 1, preserveMidi ? 4 : 3)) {
         case 0:
             preferFast = true;
             start();
@@ -356,9 +365,15 @@ struct Window {
             start();
             break;
         case 3:
+            setMidiTiming(false);
+            break;
+        case 4:
+            setMidiTiming(true);
+            break;
+        case 6:
             start();
             break;
-        case 4: {
+        case 7: {
             const auto& s = stats;
             wstring status = L"WASAPI  •  " + ui.deviceName + L"\n";
             status += s.lowLatency ? L"IAudioClient3" : L"標準";
@@ -373,13 +388,17 @@ struct Window {
             status += L"ピーク制御  " + fixed(100. * s.limited / std::max(1., double(s.frames)), 3) +
                       L"%     演算異常  " + std::to_wstring(s.nonFinite) + L"\n";
             status += L"入力待ち  " + fixed(s.inputMs, 2) + L" ms     入力欠落  " + std::to_wstring(s.drops) +
-                      L"\n\n";
-            status +=
-                L"待ち時間はアプリ内の入力と WASAPI キューの各平均です。\n物理的な入出力の遅延は含みません。";
+                      L"\n";
+            if (preserveMidi)
+                status += L"MIDI　受信間隔を優先     区間内の平均追加時間  " + fixed(s.midiOffsetMs, 2) + L" ms\n";
+            else
+                status += L"MIDI　すぐに鳴らす\n";
+            status += L"\n入力待ちと出力待ちはアプリ内の入力と WASAPI キューの各平均です。\n"
+                      L"物理的な入出力の遅延は含みません。";
             MessageBoxW(wnd, status.c_str(), L"オーディオの動作状況", MB_OK);
             break;
         }
-        case 5:
+        case 8:
             MessageBoxW(wnd,
                         L"A W S E D F T G Y H U J K O L P …    演奏\nZ / X    オクターブ移動\n↑ / ↓    "
                         L"ベロシティ\n1 〜 9    強弱の選択　　Shift ＋ 打鍵    アクセント\n"
@@ -397,7 +416,7 @@ struct Window {
                         L"を移動します。",
                         L"キー操作", MB_OK);
             break;
-        case 6:
+        case 9:
             if (editor.score() && mayDiscard()) {
                 panic();
                 editor = {};
@@ -1163,6 +1182,26 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
         draw();
         if (ui.editing || !layout.targets.count(Timeline)) return stage;
         activate(Silence);
+        if (!waitFor(clear)) return stage;
+        stage = 9;
+        // The two menu choices must neither restart the stream nor lose
+        // an overlapping key or pedal when the mode changes mid-gesture.
+        const auto before = stats.callbacks;
+        setMidiTiming(true);
+        host.receiveMidi(0x91 | (61 << 8) | (104 << 16));
+        Sleep(3);
+        host.receiveMidi(0x92 | (61 << 8) | (87 << 16));
+        host.receiveMidi(0xb2 | (64 << 8) | (52 << 16));
+        host.receiveMidi(0x82 | (61 << 8));
+        if (!preserveMidi || !waitFor([&] {
+                return stats.callbacks > before && stats.keys[61] == 87 && stats.sustain == 52;
+            })) return stage;
+        setMidiTiming(false);
+        if (preserveMidi || !waitFor([&] {
+                return !stats.midiOffsetMs && stats.keys[61] == 87 && stats.sustain == 52;
+            })) return stage;
+        host.receiveMidi(0x81 | (61 << 8));
+        host.receiveMidi(0xb2 | (64 << 8));
         return waitFor(clear) ? 0 : stage;
     } catch (const std::exception&) {
         return stage;
