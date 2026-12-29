@@ -282,9 +282,14 @@ struct Host::State {
     void command(Transport t) {
         cancelPickup();
         if (!alive) throw std::runtime_error("オーディオ出力が停止しています");
+        if (t.action == Panic) t.discard = {ui.published(), midi.published()};
         // Reserve one slot for Esc. A full queue already ends in Panic.
         if (!request.send(transport, t)) {
-            if (t.action == Panic) return;
+            if (t.action == Panic) {
+                // A second emergency stop with no room for a newer mark.
+                overflow = true;
+                return;
+            }
             throw std::runtime_error("再生操作が混み合っています");
         }
         // Pause and Resume also use the previous snapshot. Keep its lifetime
@@ -427,9 +432,24 @@ struct Host::State {
     }
 
     void applyInputs(UINT32 frames, u64 callbackStart) {
+        // Snapshot gestures first. If a panic misses this batch, gestures
+        // posted after that panic must wait for the next batch as well.
+        unsigned localCount = ui.pending(), midiCount = midi.pending();
         Transport t;
         bool panic{};
         bool requested = readTransport(transport, t, panic);
+        if (panic) {
+            auto discard = [this](auto& queue, unsigned mark, unsigned& count) {
+                const auto old = queue.upTo(mark);
+                count -= std::min(count, old);
+                Message msg;
+                for (unsigned i = 0; i < old && queue.read(msg); ++i)
+                    if (msg.action == SetParams) instrument->setParams(msg.params);
+            };
+            discard(ui, t.discard.local, localCount);
+            discard(midi, t.discard.midi, midiCount);
+            reset();
+        }
         const bool enabled = preserveTiming.load(std::memory_order_relaxed);
         bool timed = enabled && frames && callbackStart && !requested && !frozen;
         unsigned gestures = 0;
@@ -447,7 +467,7 @@ struct Host::State {
         Message m;
         for (auto source : {Local, Midi}) {
             auto& queue = source == Midi ? midi : ui;
-            const unsigned limit = source == Midi && timed ? queue.pending() : inputLimit;
+            const unsigned limit = source == Midi ? midiCount : localCount;
             for (unsigned budget = limit; budget && queue.read(m); --budget) {
                 if (m.time) {
                     const auto now = ticks();
@@ -523,10 +543,9 @@ struct Host::State {
                 if (frozen) transition.begin(info.rate);
                 frozen = false;
             } else if (t.prepared) {
-                if (panic) reset();
                 // A complete MIDI tap can be consumed by the previous callback
                 // between pollPickup's last input check and queue publication.
-                if (!panic && (live || touched || midiAttacks.load(std::memory_order_relaxed) != t.prepared->input)) {
+                if (live || touched || midiAttacks.load(std::memory_order_relaxed) != t.prepared->input) {
                     release(Song);
                     song = nullptr;
                     take = 0;
@@ -538,9 +557,7 @@ struct Host::State {
                     enter(t);
                 }
             } else {
-                if (panic)
-                    reset();
-                else if (!live && (take || t.action == Resume))
+                if (!panic && !live && (take || t.action == Resume))
                     reset(true);
                 else
                     release(Song);

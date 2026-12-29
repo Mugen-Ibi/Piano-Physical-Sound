@@ -109,6 +109,17 @@ void queueOnly() {
     Transport latest;
     bool panic{};
     expect(!readTransport(queue, latest, panic), "empty queue");
+    Ring<unsigned, 4> gestures;
+    unsigned event{};
+    for (unsigned i = 0; i < 10; ++i)
+        expect(gestures.send(i) && gestures.read(event) && event == i, "reuse input slots");
+    expect(gestures.send(52) && gestures.send(53), "old gestures");
+    const auto mark = gestures.published();
+    expect(gestures.send(54) && gestures.send(55) && gestures.upTo(mark) == 2, "partial discard");
+    expect(gestures.read(event) && gestures.upTo(mark) == 1, "partly consumed mark");
+    expect(gestures.read(event) && gestures.upTo(mark) == 0, "reached mark");
+    expect(gestures.read(event) && event == 54 && gestures.upTo(mark) == 0 && gestures.pending() == 1,
+           "consumer already beyond mark");
     for (unsigned i = 1; i <= 32; ++i) expect(queue.send({Begin, {}, ++refill.sent}), "initial fill");
     expect(!queue.send({Halt}), "reject overflow");
     for (auto end : {32u, 64u, 96u}) {
@@ -168,6 +179,7 @@ void queueOnly() {
     std::jthread producer([&](std::stop_token stop) {
         for (unsigned i = 1; i <= total; ++i) {
             Transport command{i % 17 ? Begin : Panic, {}, i};
+            if (command.action == Panic) command.discard = {i, i + 1};
             if (command.action == Begin) {
                 command.start.score = &score;
                 command.start.index = i;
@@ -190,6 +202,9 @@ void queueOnly() {
         const auto end = latest.generation;
         expect(seen < end && end <= seen + 32 && end <= total && panic == (end / 17 != seen / 17),
                "generation order and panic across batches");
+        if (panic)
+            expect(latest.discard.local == end / 17 * 17 && latest.discard.midi == end / 17 * 17 + 1,
+                   "last panic mark survives coalescing");
         if (end % 17) {
             expect(latest.action == Begin && latest.start.score == &score && latest.start.index == end &&
                        latest.start.attackSoft.back() == end % 128,

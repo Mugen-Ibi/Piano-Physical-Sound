@@ -27,11 +27,19 @@ template <class T, unsigned N = 512, unsigned Limit = N> struct Ring {
         head.store(h + 1, std::memory_order_release);
         return true;
     }
+    // Panic marks each input stream at its publication boundary. Capture
+    // only the producer's position. A consumer can already have advanced
+    // beyond the mark by the time it observes the command.
+    unsigned published() const noexcept { return head.load(std::memory_order_acquire); }
+    unsigned upTo(unsigned mark) const noexcept {
+        const auto n = mark - tail.load(std::memory_order_relaxed);
+        return n <= N ? n : 0;
+    }
     // Consumer only. A slot is published by send() and stays readable until
     // this consumer advances tail. Concurrent sends cannot extend a snapshot.
     unsigned pending() const noexcept {
         const auto t = tail.load(std::memory_order_relaxed);
-        return head.load(std::memory_order_acquire) - t;
+        return published() - t;
     }
     bool read(T& e) noexcept {
         auto t = tail.load(std::memory_order_relaxed);
@@ -45,11 +53,15 @@ template <class T, unsigned N = 512, unsigned Limit = N> struct Ring {
 
 enum Action { Note, Pedal, Release, ResetPedals, SetParams, Begin, Pause, Resume, Halt, Panic };
 struct PreparedStart;
+struct PanicMark {
+    unsigned local{}, midi{};
+};
 struct Transport {
     Action action{};
     PlaybackStart start{};
     std::uint64_t generation{}, take{}; // Only a fresh Begin starts a new take.
     PreparedStart* prepared{}; // Control thread owns this until the acknowledgement.
+    PanicMark discard{};
 };
 // Preserve all 32 ordinary commands. A 33rd packet is for panic only.
 using TransportQueue = Ring<Transport, 64, 32>;
@@ -90,6 +102,7 @@ bool readTransport(Queue& queue, Transport& latest, bool& panic) noexcept {
     panic = false;
     PreparedStart* ready = nullptr;
     std::uint64_t take = 0;
+    PanicMark discard{};
     for (unsigned i = 0; i < count; ++i) {
         if (!queue.read(latest)) return false;
         // An immediate pause or pause/resume must carry a queued entrance.
@@ -98,8 +111,12 @@ bool readTransport(Queue& queue, Transport& latest, bool& panic) noexcept {
             latest.prepared = ready;
         ready = latest.prepared;
         take = latest.take;
-        panic |= latest.action == Panic;
+        if (latest.action == Panic) {
+            panic = true;
+            discard = latest.discard;
+        }
     }
+    if (panic) latest.discard = discard;
     return count != 0;
 }
 } // namespace piano::host_detail

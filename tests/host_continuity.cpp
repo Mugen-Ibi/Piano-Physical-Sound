@@ -841,6 +841,56 @@ void pickupCommands() {
     expect(!host.preparing() && host.pollPickup() == Pickup::Idle, "join pending pickup on close");
 }
 
+void panicGesture() {
+    const auto score = std::make_shared<Score>(passage());
+    for (bool timed : {false, true})
+        for (int next = 0; next < 5; ++next) {
+            HostTest test(48000), control(48000);
+            auto& h = test.host;
+            h.preserveMidiTiming(timed);
+            h.note(51, 110);
+            h.receiveMidi(0x91 | (61 << 8) | (85 << 16));
+            h.cc(66, 127);
+            test.process(64);
+            h.panic();
+            h.receiveMidi(0xb1 | (64 << 8) | (54 << 16));
+            h.note(52, 121);
+            h.panic();
+            if (next == 1) h.halt();
+            if (next == 2 || next == 3) {
+                h.startPickup(score, .2, {});
+                finishPickup(h);
+            }
+            if (next == 4) h.playSnapshot(score, .2);
+            if (next != 3) {
+                for (Host* input : {&h, &control.host}) {
+                    input->note(77, 90);
+                    input->receiveMidi(0x93 | (49 << 8) | (83 << 16));
+                    input->receiveMidi(0xb3 | (67 << 8) | (43 << 16));
+                }
+            }
+            const auto audio = test.process(480);
+            const auto s = h.stats();
+            expect(!s.keys[51] && !s.keys[52] && !s.keys[61], "pre-panic keys leaked");
+            if (next == 3) {
+                expect(h.playing() && s.sostenuto && s.keys[60], "new pickup after panic");
+                continue;
+            }
+            expect(s.keys[77] == 90 && s.keys[49] == 83 && s.soft == 43, "panic silenced later gestures");
+            if (next == 4) {
+                expect(h.playing() && s.keys[60], "new score and later gestures");
+                continue;
+            }
+            expect(!s.sustain && !s.sostenuto && !h.playing() &&
+                       audio == control.process(480), "post-panic live piano must start clean");
+            if (next == 2) expect(h.pollPickup() == Pickup::Interrupted, "live tap beats the new pickup");
+            h.note(77, 0);
+            h.receiveMidi(0x83 | (49 << 8));
+            test.process(480);
+            expect(!h.stats().keys[77] && !h.stats().keys[49], "post-panic release ownership");
+        }
+}
+
 void pickupHandoff() {
     for (int timing = 0; timing < 3; ++timing) {
         HostTest t(48000);
@@ -1196,6 +1246,7 @@ int main(int argc, char** argv) try {
         for (int mode : {0, 1, 2}) piano::pickupSound(rate, mode);
     piano::pickupCommands();
     piano::pickupHandoff();
+    piano::panicGesture();
     for (int rate : {44100, 48000, 96000}) piano::pickupBoundary(rate);
     piano::pickupWindow();
     for (int rate : {44100, 48000, 96000})
