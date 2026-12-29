@@ -4,6 +4,8 @@
 
 ## 0.7 正式版の検証
 
+[v0.7.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0) は `a890f00`、CI [52552841502](https://github.com/Mugen-Ibi/Piano-Physical-Sound/actions/runs/52552841502) 成功。全11件を匿名取得して照合した。[Steinway D の開発用5区間](../research/experiments/voicing07/r4.md)では重心の平均誤差は縮小したが、差成分と帯域分布は全区間でわずかに悪化した。
+
 [採用稿と確認結果](releases/validation-0.7-stable.md)。`fcca148` までの製品と研究記録は Windows と Linux の CI 成功。0.7.0 の譜面・MIDI・録音を28件固定し、Windows の product、verify、benchmarks をビルド。CTest 26件、研究の検査370件、無音の実時間全曲描画、停止と再開を確認。次の課題は主に中音の打撃と連打、短い打撃を見逃さず観察する方法。B2 は継続して未使用。
 
 ## 0.7 正式版に向けた開発

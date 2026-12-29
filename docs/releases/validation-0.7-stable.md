@@ -2,6 +2,8 @@
 
 [正式版の配布ページ](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0)・[Windows の操作](../../distribution/windows/MANUAL.md)・[演奏の地図](../moonlight.md)・[譜面と録音の SHA-256](../../distribution/masters/0.7.0.json)
 
+2026年12月30日 00:36:16（日本時間）に `a890f007b9db8fbd9e322deff75c360f3c1ca3e6` を正式公開。公開後、全11ファイル（786,603,375 バイト）を認証なしでダウンロードして SHA-256 を照合した。[Windows x64 版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.7.0/Atelier-0.7.0-Windows-x64.zip)は `8ecd7bb63fc92eba01aa6a37bf27cec301a0ded6493ff2d84120cd3839865e7e`。配布版による [Steinway D の独奏トラックとの比較](../../research/experiments/voicing07/r4.md)も参照。
+
 ## 耳で確かめる
 
 最初に《月光》第3楽章の **0:29 と 2:03** を聴き比べる。初めは高いロの先まで旋律を歌わせ、同じ音形が戻ると左手を前に出し、指を早く上げる。3:23 では歌い手が左手に替わる。6:25 の Adagio に入ったら、二度目の低音が一度目の余韻にどう重なるかを聴く。

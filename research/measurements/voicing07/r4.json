@@ -1,0 +1,360 @@
+{
+  "split": "dev",
+  "seconds": 12,
+  "analysis_rate": 44100,
+  "window": 4410,
+  "hop": 882,
+  "band_edges_hz": [
+    25.0,
+    50.0,
+    62.99605249474366,
+    79.37005259840997,
+    100.0,
+    125.99210498948732,
+    158.74010519681997,
+    200.0,
+    251.98420997897463,
+    317.4802103936399,
+    400.0,
+    503.96841995794927,
+    634.9604207872798,
+    800.0,
+    1007.9368399158984,
+    1269.9208415745597,
+    1600.0,
+    2015.8736798317968,
+    2539.8416831491195,
+    3200.0,
+    4031.7473596635937,
+    5079.683366298239,
+    6400.0,
+    8063.494719327187,
+    10159.366732596478,
+    12800.0
+  ],
+  "band_floor_db": -50.0,
+  "gate_db": -35.0,
+  "engines": {
+    "baseline": {
+      "name": "atelier.exe",
+      "sha256": "86ded337ba5db8794e58aeb2f92032a1e96911afaff5b3084d1444f1dc8d1744"
+    },
+    "candidate": {
+      "name": "atelier.exe",
+      "sha256": "031bcdb78561120eb84c3cfb51d39df87ad68c32fff59cd2d22c314f3af04d63"
+    }
+  },
+  "summary": {
+    "centroid_hz_mae": {
+      "baseline": 53.81116056442706,
+      "candidate": 50.74737780263932,
+      "candidate_minus_baseline": -3.0637827617877407,
+      "candidate_lower": 2,
+      "ties": 0
+    },
+    "high_db_mae": {
+      "baseline": 3.3047712157943003,
+      "candidate": 3.3038034324943437,
+      "candidate_minus_baseline": -0.0009677832999564373,
+      "candidate_lower": 3,
+      "ties": 0
+    },
+    "side_db_mae": {
+      "baseline": 0.9413532659774964,
+      "candidate": 1.069936767799255,
+      "candidate_minus_baseline": 0.12858350182175862,
+      "candidate_lower": 0,
+      "ties": 0
+    },
+    "dynamic_range_db_mae": {
+      "baseline": 4.89040570531785,
+      "candidate": 4.992985494583983,
+      "candidate_minus_baseline": 0.10257978926613269,
+      "candidate_lower": 1,
+      "ties": 0
+    },
+    "spectral_db": {
+      "baseline": 7.19477214322326,
+      "candidate": 7.225148735917241,
+      "candidate_minus_baseline": 0.030376592693981054,
+      "candidate_lower": 0,
+      "ties": 0
+    },
+    "integrated_spectral_db": {
+      "baseline": 3.789249590380267,
+      "candidate": 3.816503633628755,
+      "candidate_minus_baseline": 0.027254043248488014,
+      "candidate_lower": 0,
+      "ties": 0
+    },
+    "envelope_db": {
+      "baseline": 5.064613733954291,
+      "candidate": 5.065609246919729,
+      "candidate_minus_baseline": 0.0009955129654388272,
+      "candidate_lower": 1,
+      "ties": 0
+    }
+  },
+  "details": [
+    {
+      "id": 5,
+      "notes": 79,
+      "clipped_overlaps": 0,
+      "active_frames": 595,
+      "frames": 596,
+      "wav_sha256": "c27aecd2c2aed2245fde2159a04695a34fc7c888e326b6f8a680a89402d2ef59",
+      "csv_sha256": "3fa4755de26704920b4d70ee2128f51f5ab8453aca8819ee0ece6f9944db80f6",
+      "score_sha256": "197ea4db6ee25e64c26b7559da9f674643cd1139ceb27b31fa94b4947f41fdfb",
+      "reference": {
+        "centroid_hz": 522.6585411986833,
+        "high_db": -33.235572456630315,
+        "side_db": -6.50701692556363,
+        "dynamic_range_db": 14.933700388674346
+      },
+      "baseline": {
+        "values": {
+          "centroid_hz": 523.1609903002818,
+          "high_db": -33.090207131963474,
+          "side_db": -7.227174798830729,
+          "dynamic_range_db": 5.338294479896325
+        },
+        "errors": {
+          "centroid_hz_mae": 0.5024491015984722,
+          "high_db_mae": 0.14536532466684093,
+          "side_db_mae": 0.720157873267099,
+          "dynamic_range_db_mae": 9.595405908778021,
+          "spectral_db": 7.0456536112287305,
+          "integrated_spectral_db": 3.1773692048784827,
+          "envelope_db": 5.3244942942368665
+        },
+        "wav_sha256": "5fe45a819a16b434cddedf44e301ae93f5cbb93b5d664053e81a589795552db4"
+      },
+      "candidate": {
+        "values": {
+          "centroid_hz": 523.7660854458742,
+          "high_db": -32.96928241272734,
+          "side_db": -7.285240447820799,
+          "dynamic_range_db": 5.222637981600109
+        },
+        "errors": {
+          "centroid_hz_mae": 1.1075442471908445,
+          "high_db_mae": 0.26629004390297695,
+          "side_db_mae": 0.7782235222571687,
+          "dynamic_range_db_mae": 9.711062407074238,
+          "spectral_db": 7.06924763910714,
+          "integrated_spectral_db": 3.217809763555153,
+          "envelope_db": 5.335934354192207
+        },
+        "wav_sha256": "5e12bada5ac655906240ba7815b9fcc951bfea2af67b5f1efd984b18baa08706"
+      }
+    },
+    {
+      "id": 18,
+      "notes": 95,
+      "clipped_overlaps": 0,
+      "active_frames": 596,
+      "frames": 596,
+      "wav_sha256": "f10081504847f9352ef159852a8079fb114ab5f6f7c73b6ea876d3410de62b1e",
+      "csv_sha256": "12111b4b42bb23dfac1004bb155ac2fa04df04c1fc37575fd5e580840f6ef37f",
+      "score_sha256": "de6da433f9a0eccc6f2419032899ecc44540944ac6feae27f34669d46e460c86",
+      "reference": {
+        "centroid_hz": 603.4882517778753,
+        "high_db": -29.059284198999006,
+        "side_db": -5.8728094168538885,
+        "dynamic_range_db": 15.519804725188614
+      },
+      "baseline": {
+        "values": {
+          "centroid_hz": 679.4366929801369,
+          "high_db": -29.588016943273573,
+          "side_db": -6.941129972333181,
+          "dynamic_range_db": 11.664863541777423
+        },
+        "errors": {
+          "centroid_hz_mae": 75.9484412022615,
+          "high_db_mae": 0.5287327442745671,
+          "side_db_mae": 1.0683205554792927,
+          "dynamic_range_db_mae": 3.8549411834111904,
+          "spectral_db": 7.373725603238866,
+          "integrated_spectral_db": 3.6725452259609477,
+          "envelope_db": 4.8061805256468135
+        },
+        "wav_sha256": "9427acaa1a2bda44135a2e3a1d932cf718a5084b40db32ae66ec66a2e2ddd149"
+      },
+      "candidate": {
+        "values": {
+          "centroid_hz": 663.3342950890052,
+          "high_db": -29.327822716221608,
+          "side_db": -7.1736059813064745,
+          "dynamic_range_db": 11.29143385173572
+        },
+        "errors": {
+          "centroid_hz_mae": 59.84604331112985,
+          "high_db_mae": 0.268538517222602,
+          "side_db_mae": 1.300796564452586,
+          "dynamic_range_db_mae": 4.228370873452894,
+          "spectral_db": 7.4283023692220915,
+          "integrated_spectral_db": 3.677225108198709,
+          "envelope_db": 4.82453649762085
+        },
+        "wav_sha256": "3ca0f26c7696fe7c0c32762e7f23426b9be83f9c38f56e175b40b7a68bf35be7"
+      }
+    },
+    {
+      "id": 27,
+      "notes": 141,
+      "clipped_overlaps": 0,
+      "active_frames": 596,
+      "frames": 596,
+      "wav_sha256": "0d9f3edd715249b1ebe98762349134acd41cf8d92b02f3e582331a0e736d7384",
+      "csv_sha256": "cd3e8589511b23e44ef9e8bc0aac640b09e4d8e83b19f668055836b7d9498ba5",
+      "score_sha256": "3e80aea9516e9ec5abdbef177aea18208273973170a963ac3f0d3be13b041158",
+      "reference": {
+        "centroid_hz": 672.7655832303604,
+        "high_db": -28.78188419190654,
+        "side_db": -5.30941771599906,
+        "dynamic_range_db": 12.327042555410088
+      },
+      "baseline": {
+        "values": {
+          "centroid_hz": 761.4320315022626,
+          "high_db": -26.780684450245577,
+          "side_db": -6.164812222979499,
+          "dynamic_range_db": 14.261984597731256
+        },
+        "errors": {
+          "centroid_hz_mae": 88.66644827190214,
+          "high_db_mae": 2.0011997416609617,
+          "side_db_mae": 0.8553945069804394,
+          "dynamic_range_db_mae": 1.9349420423211683,
+          "spectral_db": 7.498623846416821,
+          "integrated_spectral_db": 4.006464707226525,
+          "envelope_db": 5.686331992668253
+        },
+        "wav_sha256": "daaf079e1ccffd66ef44c6e548165d4cb7ac44ce221e5fddffea58a12060a3c9"
+      },
+      "candidate": {
+        "values": {
+          "centroid_hz": 750.6915280945398,
+          "high_db": -26.369020981787298,
+          "side_db": -6.420909537950358,
+          "dynamic_range_db": 13.943841379858046
+        },
+        "errors": {
+          "centroid_hz_mae": 77.92594486417931,
+          "high_db_mae": 2.412863210119241,
+          "side_db_mae": 1.1114918219512981,
+          "dynamic_range_db_mae": 1.616798824447958,
+          "spectral_db": 7.551976692055056,
+          "integrated_spectral_db": 4.063723225853492,
+          "envelope_db": 5.585403416183287
+        },
+        "wav_sha256": "787b6716b202903ac4dc66cd261df74e607c4ab9b54a60e5308c32a4136827b8"
+      }
+    },
+    {
+      "id": 32,
+      "notes": 108,
+      "clipped_overlaps": 0,
+      "active_frames": 580,
+      "frames": 596,
+      "wav_sha256": "33d48fb9ec6d00cbe6b1305de807147b2ec449b84eb603342b6b97bf794b1f3c",
+      "csv_sha256": "108d2b60379fb8972f3c27cf8bf7ddcc9b0a8017bca7bc2322f77bc825224a42",
+      "score_sha256": "81256c20c216501294a113c248f02351d40de25446248b3db4dd64da5dcaa659",
+      "reference": {
+        "centroid_hz": 683.7640732095027,
+        "high_db": -30.19654041843431,
+        "side_db": -4.373384976911782,
+        "dynamic_range_db": 18.051896623469997
+      },
+      "baseline": {
+        "values": {
+          "centroid_hz": 603.338613659202,
+          "high_db": -36.48080931831003,
+          "side_db": -5.969174155228567,
+          "dynamic_range_db": 12.532086539157769
+        },
+        "errors": {
+          "centroid_hz_mae": 80.42545955030073,
+          "high_db_mae": 6.28426889987572,
+          "side_db_mae": 1.5957891783167844,
+          "dynamic_range_db_mae": 5.519810084312228,
+          "spectral_db": 8.00978921724755,
+          "integrated_spectral_db": 4.072115346508839,
+          "envelope_db": 5.482826322628645
+        },
+        "wav_sha256": "2042a35f38ce88e8f40d6fa2da5c03eefeee0a5b33b7c443b07b6b333070361c"
+      },
+      "candidate": {
+        "values": {
+          "centroid_hz": 592.6479263150001,
+          "high_db": -36.23156465503331,
+          "side_db": -6.064961263177741,
+          "dynamic_range_db": 12.210402966085958
+        },
+        "errors": {
+          "centroid_hz_mae": 91.11614689450266,
+          "high_db_mae": 6.035024236599,
+          "side_db_mae": 1.691576286265959,
+          "dynamic_range_db_mae": 5.841493657384039,
+          "spectral_db": 8.026047114738795,
+          "integrated_spectral_db": 4.099675638438596,
+          "envelope_db": 5.558620753576876
+        },
+        "wav_sha256": "e6bcad00f108e9279ff5b15d672bff2e9da798258af22b1ef921435784e5f2d4"
+      }
+    },
+    {
+      "id": 73,
+      "notes": 112,
+      "clipped_overlaps": 0,
+      "active_frames": 596,
+      "frames": 596,
+      "wav_sha256": "426c072d3235960d1deb80d8973217a7fabb0afe2ae8e92b09f7837e62d09eed",
+      "csv_sha256": "0f2072dbc06238a48381204d02b9685eb447b2d28637a89234677796ccb5e985",
+      "score_sha256": "94ec553584212264d17a5cd7b0d42cee35beebba36d625c862413fc8939b46e6",
+      "reference": {
+        "centroid_hz": 368.21182198302057,
+        "high_db": -44.42775658732781,
+        "side_db": -8.550866664443754,
+        "dynamic_range_db": 7.944386858984
+      },
+      "baseline": {
+        "values": {
+          "centroid_hz": 391.72482667909304,
+          "high_db": -51.992045955821226,
+          "side_db": -9.01797088028762,
+          "dynamic_range_db": 4.397457551217357
+        },
+        "errors": {
+          "centroid_hz_mae": 23.51300469607247,
+          "high_db_mae": 7.564289368493412,
+          "side_db_mae": 0.4671042158438663,
+          "dynamic_range_db_mae": 3.546929307766643,
+          "spectral_db": 6.046068437984332,
+          "integrated_spectral_db": 4.017753467326542,
+          "envelope_db": 4.023235534590876
+        },
+        "wav_sha256": "400cf084de72b8b4c7956fab20637ec259d500c2ad364d212d64391bbca1a8b7"
+      },
+      "candidate": {
+        "values": {
+          "centroid_hz": 391.9530316792145,
+          "high_db": -51.96405774195571,
+          "side_db": -9.018462308513017,
+          "dynamic_range_db": 4.377185148423214
+        },
+        "errors": {
+          "centroid_hz_mae": 23.74120969619395,
+          "high_db_mae": 7.5363011546279,
+          "side_db_mae": 0.467595644069263,
+          "dynamic_range_db_mae": 3.567201710560786,
+          "spectral_db": 6.050169864463123,
+          "integrated_spectral_db": 4.024084432097826,
+          "envelope_db": 4.023551213025429
+        },
+        "wav_sha256": "c655524c0ac0c0da1e816c0018e06f11a0699ecd708628c1a369507176b55e16"
+      }
+    }
+  ]
+}
