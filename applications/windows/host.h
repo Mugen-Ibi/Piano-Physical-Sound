@@ -35,6 +35,7 @@ struct ContactReadout {
 struct HostStats : KeyboardState {
     int rate{}, channels{}, period{}, buffer{};
     double latencyMs{}, queuedMs{}, load{}, averageLoad{}, maxLoad{}, inputMs{}, maxInputMs{};
+    double midiOffsetMs{}; // Mean scheduled offset while enabled. Excluded from inputMs (queue only).
     std::uint64_t callbacks{}, overruns{}, gaps{}, drops{}, inputs{}, empty{}, nonFinite{}, limited{}, frames{};
     bool lowLatency{}, mmcss{};
     bool currentSignal{}; // Silent diagnostics only. A raw nonzero block in this playback generation.
@@ -66,6 +67,9 @@ class Host {
     void watchContact(int midi) noexcept; // 0 skips trace transfer. Requires observe(true).
 
     void midiInput(int index); // -1: disconnect
+    // Off by default. Reproduce QPC receipt spacing within the current
+    // callback. Even an isolated note may be delayed by up to frames - 1.
+    void preserveMidiTiming(bool enabled) noexcept;
     void params(Params value);
     void note(int pitch, int velocity); // velocity 0 releases
     void cc(int number, int value);
