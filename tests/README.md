@@ -1,5 +1,7 @@
 # 製品の回帰テスト
 
+[GitHub Actions](../.github/workflows/verify.yml) は main への変更と PR で Windows x64 のアプリ・全曲書き出し・展開後の譜面読み込み、Linux x64 の音源と C ABI を検査します。WASAPI 機器や実際のウィンドウはローカルで検証します。公開操作は含みません。
+
 リポジトリ直下から実行します。ルートの CMake 設定と `engine/`、`applications/`、`examples/`、`tests/` で完結します。Windows x64 で Python 3.10 以上が検出されると、標準ライブラリを使う CLI と全曲のテストも有効になります。
 
 ~~~powershell

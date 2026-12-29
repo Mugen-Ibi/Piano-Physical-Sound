@@ -1,0 +1,51 @@
+name: Atelier verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  product:
+    name: Windows x64 · piano, editor and repertoire
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cmake --preset verify
+      - run: cmake --build --preset verify -j 4
+      - name: Require the CLI and full repertoire tests
+        shell: pwsh
+        run: |
+          $suite = ctest --preset verify --show-only=json-v1 | ConvertFrom-Json
+          foreach ($test in 'cli', 'repertoire', 'mechanism', 'host_queue', 'layout') {
+            if ($test -notin $suite.tests.name) { throw "Missing test $test" }
+          }
+      - run: ctest --preset verify -j 2
+      - run: cmake --install build-verify --config Release --component Runtime --prefix build-verify/installed
+      - name: Check the installed finale
+        shell: pwsh
+        run: |
+          $score = ./build-verify/installed/atelier.exe check ./build-verify/installed/examples/moonlight-iii.piano | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $score.notes -ne 6532 -or $score.warningCount -ne 0) {
+            throw "Installed score failed validation"
+          }
+
+  core:
+    name: Linux x64 · engine and C ABI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cmake --preset verify -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build --preset verify -j 4
+      - run: ctest --preset verify -j 2
