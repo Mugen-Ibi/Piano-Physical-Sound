@@ -23,3 +23,18 @@
 - [共鳴弦の休止と復帰](../../tests/receiver_partitions.md)を初期化からの時計で決定。同一の演奏を一括と257フレーム単位で合成した378条件で、分割による不一致は245件から0件になった。異なる SIMD 経路間の一致を保証する検査ではない。
 - 0.8.0 の全10譜面、全10 MIDI、`prism.wav` のバイト列を維持。残る10本の WAV では各サンプルの差が最大1単位（24 bit PCM）。全11本で整数の上下限に達したサンプルは0。《月光》通常版は19,899,454フレーム、6分54.572秒、ピーク −6.19 dBFS。0.7.0 の[音源と演奏の比較](validation-0.7-stable.md)を聴く際は、録音のハッシュが異なることに注意。
 - [高音の余韻](../../research/experiments/tail86/README.md)と[異なる鍵のうなり](../../research/experiments/sync91/README.md)を検査し、調律や偏極は変えずに残した。《月光》終盤の[別解](../../research/experiments/arc88/README.md)も再生成できる。同梱演奏は[低音から組み立てた D](../moonlight.md)を維持した。
+
+## 0.9.0 公開後の照合
+
+[正式版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.9.0) は日本時間2026年12月30日3時58分11秒に公開。タグと配布物の対象は `bedd5f6efe5085d917e4714ac44c98c0b3042200`。[Windows・Linux の CI](https://github.com/Mugen-Ibi/Piano-Physical-Sound/actions/runs/52587418764) と [配布用のパスでの再ビルド](https://github.com/Mugen-Ibi/Piano-Physical-Sound/actions/runs/52587422638) が通過。GitHub の Windows 両ジョブ、ローカルの製品、検査、配布で GUI と CLI の各ファイルが一致。GitHub 上で Defender、ローカルで ZIP と両実行ファイルを Kaspersky Endpoint Security で検査し、検知0件。[以前の開発中の検知と確認範囲](validation-0.8.md)も参照。
+
+| ファイル | SHA-256 |
+|---|---|
+| [Windows x64 ZIP](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.9.0/Atelier-0.9.0-Windows-x64.zip) | `a27024d87ecc31cc5dd7bc795f3458822efdd6e0462f58ed4f1d2b70ef3047ed` |
+| Piano.exe | `0fa5f6176b038912d4ff7c17bb8c40988f244dce99348ece02a9d9ab454d45a5` |
+| atelier.exe | `6d054b4bc5bab058d64204fa4b86fb5b60ea6febe72e55dda5bbc4fc1c331626` |
+
+- 公開URLから認証なしで8件、計700,710,961バイトを再取得。全件の SHA-256、ZIP 内の CRC、版・コミットと単体で公開した3音源・演奏ファイルの同一性を照合。[ハッシュ一覧](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.9.0/SHA256SUMS.txt)。
+- 展開した39ファイル、10曲と MIDI、6組の再生切り替え、編集・保存と再読込を確認。展開した CLI から通常・ホールの WAV、MIDI を再生成し、譜面を含む31点が一致。《月光》の32,897イベントの最大時刻差は譜面保存で0、MIDI で0.096002 ms。
+- F8 の履歴を表示し、1,680×1,000の非表示画面で414.57秒連続再生。12,437回描画、UI スレッド平均8.18 ms、描画の経過時間の95%点34.25 ms、最大49.83 ms。作業セット最大61.88 MiB。音声負荷7.00%、期限超過、起床の途切れ、空バッファー、入力破棄は0。常に30 fpsを維持したという意味ではない。物理 MIDI と実スピーカーは未確認。
+- [全曲映像](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.9.0/Atelier-moonlight.mp4) は無音再生の状態を一度の演奏から記録し、[28か所の表示指定](../../tests/moonlight_views.txt)に従って1,920×1,080、30 fpsで描画した。指定音の不一致、重複フレーム、音源時計との累積ずれは0。目標と観測の絶対差は平均2.225、最大13.333 ms。[画面例](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.9.0/Atelier-history.png)は952コマ目（0始まり）。16章を譜面の小節に合わせ、配布WAVを48 kHzステレオ AAC に変換。連続復号した83区間で左右それぞれ相互相関の最大が遅延0標本、左右合算の信号対誤差比は最低40.85 dB。音の精密な比較には WAV を使う。

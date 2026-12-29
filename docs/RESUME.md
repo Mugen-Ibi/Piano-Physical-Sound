@@ -2,6 +2,12 @@
 
 [文書一覧](README.md)・[製品のビルド](../README.md#ソースからビルド)・[研究用の配置と分析テスト](../research/README.md)・[配布手順](../distribution/README.md)
 
+## 0.9.0 公開後
+
+- [正式版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.9.0) は `bedd5f6`。Windows の独立ビルドと配布物の両 EXE が一致。[公開8ファイルの照合と映像の同期](releases/validation-0.9.md)も確認。
+- [R92](../research/experiments/level92/README.md) は隣り合う鍵の音量を分解。B1全域の839組で実録の差の方が大きく、一律に平らにする根拠はない。ソフト全踏みで E1 → F1 に集中する変化は、複弦との接触を次に調べる。
+- [R93](../research/experiments/room93/README.md) は B♭3 と B3 で反射の交差項の符号が逆。反射全体を遅らせると他の鍵に差が移り、短い4経路だけでは主対象の差が十分縮まらないため両方棄却。
+
 ## 0.9.0 の検証
 
 - [確認内容](releases/validation-0.9.md)と[全曲の照合値](../distribution/masters/0.9.0.json)。[R87](../tests/action_motion.md) は断面の脱進、反発とダンパーの連動、[R90](../tests/desktop_probe.md#動きの履歴) は F8 の履歴とコマ送りを追加。音を止めずに直近2秒の動きを見直せる。

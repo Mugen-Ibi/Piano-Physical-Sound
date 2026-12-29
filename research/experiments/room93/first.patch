@@ -1,0 +1,44 @@
+diff --git a/engine/acoustics/room.h b/engine/acoustics/room.h
+index 76c1401..66d6875 100644
+--- a/engine/acoustics/room.h
++++ b/engine/acoustics/room.h
+@@ -51,6 +51,7 @@ struct Room {
+     // A short, close response drives eight longer diffuse paths. The two
+     // stages share neither state nor feedback. All storage is preallocated.
+     std::array<Delay, 8> paths, hall;
++    std::array<Delay, 2> extra;
+     std::array<Delay, 4> scatter;
+     std::array<float, 8> wall{};
+     float lowMid{}, lowSide{}, corner{}, edge{};
+@@ -66,6 +67,8 @@ struct Room {
+             d.alpha = .58f / (.58f + .42f * rate / 48000.f);
+         for (int n : {821, 1026, 1282, 1537, 1794, 2004, 2286, 2549})
+             paths[i++].tune(n, rate);
++        for (auto &d : extra)
++            d.tune(24, rate);
+
+         // Frequency-dependent wall absorption. Match the loop loss per
+         // second at DC and 4 kHz, even for unequal delays and device rates.
+@@ -91,6 +94,8 @@ struct Room {
+     void reset() {
+         for (auto &d : paths)
+             d.reset();
++        for (auto &d : extra)
++            d.reset();
+         for (auto &d : hall)
+             d.reset();
+         for (auto &d : scatter)
+@@ -165,8 +170,11 @@ struct Room {
+         float dl, dr;
+         late(dl, dr, a);
+         constexpr float send = 1.30f * .086f;
+-        reflect(l, left, send * (a[0] + a[3] - a[5] + a[6]), dl, amount);
+-        reflect(r, right, send * (a[1] - a[2] + a[4] + a[7]), dr, amount);
++        const float shortL = extra[0].tap(), shortR = extra[1].tap();
++        extra[0].write(a[0] + a[3]);
++        extra[1].write(a[1] - a[2]);
++        reflect(l, left, send * (shortL - a[5] + a[6]), dl, amount);
++        reflect(r, right, send * (shortR + a[4] + a[7]), dr, amount);
+     }
+ };
+ } // namespace piano::physics
