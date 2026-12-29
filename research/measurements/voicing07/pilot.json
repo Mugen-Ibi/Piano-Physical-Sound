@@ -1,0 +1,128 @@
+{
+  "parent": "3516f18",
+  "patch": "--- /dev/null\n+++ b/engine/trial.h\n@@ -0,0 +1,6 @@\n+#pragma once\n+#include <cstdlib>\n+inline float trial(const char *id, float fallback = 0) {\n+    const char *text = std::getenv(id);\n+    return text ? (float)std::atof(text) : fallback;\n+}\n--- a/engine/physics/action.h\n+++ b/engine/physics/action.h\n@@ -4,4 +4,5 @@\n #include <array>\n #include <bit>\n+#include \"trial.h\"\n #include <cmath>\n \n@@ -48,5 +49,5 @@\n         const float side = -.47f * std::sin(.014f * f);\n         ring.tune(i, f, dt, loss, weight, side);\n-        rise.tune(i, f, dt, loss * 4.f, weight, side);\n+        rise.tune(i, f, dt, loss * trial(\"RATIO\",4), weight, side);\n     }\n     void excite(const ImpactDirection &direction, float kick) {\n@@ -164,5 +165,5 @@\n             const auto &atKey = direction[k - firstImpact];\n             if (k > 80) {\n-                const float impulse = .2f * std::pow(speed * .25f, 1.36f) * ease((k - 80.f) / 13.f) *\n+                const float impulse = .2f * trial(\"IMPACT\",1) * std::pow(speed * .25f, 1.36f) * ease((k - 80.f) / 13.f) *\n                                       (1 - .45f * ease((k - 98.f) / 9.f));\n                 impact[0].excite(atKey[0], impulse);\n@@ -171,5 +172,5 @@\n                     impact[2].excite(atKey[2], .0045f * speed * ease((k - 87.f) / 16.f));\n             }\n-            const float drive = std::pow(speed * .25f, 1.18f) * (.085f * ease((k - 76.f) / 18.f));\n+            const float drive = trial(\"NEAR\",1)* std::pow(speed * .25f, 1.18f) * (.085f * ease((k - 76.f) / 18.f));\n             impact[3].excite(atKey[3], drive);\n             // More than 30 time constants of the slowest mode.\n--- a/engine/physics/modes.h\n+++ b/engine/physics/modes.h\n@@ -13,4 +13,5 @@\n     V tint, startTint, residual;\n     V pulseX, pulseV;\n+    V cB{}, sB{}, wB{}, xB{}, vB{}, consume{};\n };\n \n--- a/engine/physics/strings.cpp\n+++ b/engine/physics/strings.cpp\n@@ -8,4 +8,5 @@\n #include \"parameters/touch.h\"\n #include <array>\n+#include \"trial.h\"\n #include <cmath>\n \n@@ -122,8 +123,21 @@\n                 compliance += contribution;\n             }\n+            const float mid = ease((k - 52.f) / 7.f) * (1 - ease((k - 66.f) / 6.f));\n+            const float hi = ease((k - 71.f) / 7.f) * (1 - .80f * ease((k - 95.f) / 10.f));\n+            const float mixB = n == 1 ? mid * trial(\"MF\") + hi * trial(\"TF\")\n+                                    : mid * trial(\"MH\") + hi * trial(\"TH\");\n+            const float speedB = pi * trial(\"ETA\",.020f) * std::clamp(fn,trial(\"LOW\",550),trial(\"HIGH\",2000));\n+            const float wB = std::exp(-dt * speedB);\n+            const float q = wB * std::exp(-dt * (loss.bridge + loss.wire));\n+            const float aB = 2 * pi * fn * dt;\n+            simd::set(z.cB, i, q * std::cos(aB));\n+            simd::set(z.sB, i, q * std::sin(aB));\n+            simd::set(z.wB, i, 1-wB);\n+            simd::set(z.consume, i, mixB);\n             simd::set(z.contactBand, i, unit((fn - 400.f) / 1570.f) * unit((n - 1.f) / 1.4f));\n             const auto [pickup, bridgeRatio, side] = projectPressure(scale, r, n, fn, cross, loss.transfer);\n             if (n == 1) {\n                 transient = trebleResponse(r, fn, dt, strings, pickup);\n+                transient.attackPickup *= 1 - trial(\"TRANS\") * ease((k - 71.f) / 8.f) * (1 - ease((k - 96.f) / 10.f));\n                 bPickup = pickup * strings * cross * fraction;\n             }\n@@ -142,5 +156,5 @@\n     void reset() {\n         for (auto &z : g) {\n-            z.hx = z.hv = zero();\n+            z.hx = z.hv = z.xB = z.vB = zero();\n             for (int j = 0; j < 3; ++j)\n                 z.x[j] = z.v[j] = zero();\n@@ -200,4 +214,5 @@\n         compression = 0;\n         stiffnessN = felt.stiffness(velocity, vh, contactBrightness, pressure, soft, midi);\n+        stiffnessN *= 1 - trial(\"SHALLOW\") * (1 - ease((vh - .50f) / 2.50f)) * ease((midi - 61.f) / 14.f) * (1 - ease((midi - 87.f) / 10.f));\n         // A receding bass string may outrun the hammer for nearly a cycle.\n         // Allow delayed contacts. The excursion bound still retires a\n@@ -347,4 +362,9 @@\n             if (i < axial.groups)\n                 axial.capture<S>(i, tx, tv, h, hv);\n+            V oldX = z.xB;\n+            z.xB = add(mul(tx,z.wB),add(mul(z.cB,oldX),mul(z.sB,z.vB)));\n+            z.vB = add(mul(tv,z.wB),sub(mul(z.cB,z.vB),mul(z.sB,oldX)));\n+            tx = add(tx, mul(z.consume,sub(z.xB,tx)));\n+            tv = add(tv, mul(z.consume,sub(z.vB,tv)));\n             V forceAtBridge = add(mul(tx, z.pickup), mul(h, z.hPickup));\n             out = add(out, forceAtBridge);\n@@ -469,5 +489,5 @@\n             ax = av = bx = bv = 0;\n             for (int i = 0; i < count; ++i) {\n-                g[i].hx = g[i].hv = zero();\n+                g[i].hx = g[i].hv = g[i].xB = g[i].vB = zero();\n                 for (int j = 0; j < S; ++j)\n                     g[i].x[j] = g[i].v[j] = zero();\n",
+  "dll": "a5dc66b1b6afc0373927cc39e904849ffc04807a4ba9f1ddb6da8bfb6a1afc96",
+  "pilot": {
+    "control": {
+      "controls": {},
+      "Plath": 1.7425638510842671,
+      "Iowa": 2.812042074557592,
+      "BiVib": 3.3962602923450165
+    },
+    "taper": {
+      "controls": {
+        "TRANS": 0.6
+      },
+      "Plath": 1.5612819325672975,
+      "Iowa": 2.659566923536711,
+      "BiVib": 3.0487323583042043
+    },
+    "near": {
+      "controls": {
+        "IMPACT": 0.55,
+        "NEAR": 0.65
+      },
+      "Plath": 1.7029638376578604,
+      "Iowa": 2.791383269428655,
+      "BiVib": 3.2571450739976173
+    },
+    "long": {
+      "controls": {
+        "RATIO": 2.0
+      },
+      "Plath": 1.7247099956237932,
+      "Iowa": 2.8062598727940005,
+      "BiVib": 3.336477185581185
+    },
+    "soft": {
+      "controls": {
+        "SHALLOW": 0.2
+      },
+      "Plath": 1.7425638510842671,
+      "Iowa": 2.812042074557592,
+      "BiVib": 3.3962602923450165
+    },
+    "fund": {
+      "controls": {
+        "TF": 0.55,
+        "MF": 0.32
+      },
+      "Plath": 1.239206073190339,
+      "Iowa": 2.669483840511841,
+      "BiVib": 2.729109026580455
+    },
+    "har": {
+      "controls": {
+        "TH": 0.6,
+        "MH": 0.35
+      },
+      "Plath": 1.7333544040521442,
+      "Iowa": 2.8179034769374374,
+      "BiVib": 3.3849007522443464
+    },
+    "all": {
+      "controls": {
+        "TH": 0.6,
+        "TF": 0.55,
+        "MF": 0.32,
+        "MH": 0.35
+      },
+      "Plath": 1.2282321118913537,
+      "Iowa": 2.6790303405991756,
+      "BiVib": 2.715531532093262
+    },
+    "top": {
+      "controls": {
+        "TH": 0.65,
+        "TF": 0.6,
+        "TRANS": 0.4,
+        "MF": 0.32,
+        "MH": 0.35,
+        "IMPACT": 0.78,
+        "NEAR": 0.78
+      },
+      "Plath": 1.14752575279148,
+      "Iowa": 2.5859806166058448,
+      "BiVib": 2.3336064854313383
+    },
+    "slow": {
+      "controls": {
+        "TH": 0.8,
+        "TF": 0.64,
+        "MF": 0.32,
+        "MH": 0.35,
+        "ETA": 0.012,
+        "HIGH": 1350
+      },
+      "Plath": 0.9946557125904019,
+      "Iowa": 2.6842494408593804,
+      "BiVib": 2.1542527337438813
+    },
+    "quick": {
+      "controls": {
+        "TH": 0.7,
+        "TF": 0.5,
+        "MF": 0.32,
+        "MH": 0.35,
+        "ETA": 0.03
+      },
+      "Plath": 1.460540677934023,
+      "Iowa": 2.69566718463476,
+      "BiVib": 3.0506674293005878
+    },
+    "extend": {
+      "controls": {
+        "TH": 0.75,
+        "TF": 0.55,
+        "MF": 0.32,
+        "MH": 0.35,
+        "TRANS": 0.45,
+        "RATIO": 2.25,
+        "HIGH": 1240
+      },
+      "Plath": 1.1997945700296215,
+      "Iowa": 2.5810936360030228,
+      "BiVib": 2.2912759509270906
+    }
+  }
+}
