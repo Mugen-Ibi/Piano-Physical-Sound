@@ -1,4 +1,6 @@
-// String bank only. The independent action can sound before string contact.
+// The independent action can sound before string contact. Compare against
+// the isolated bank's bridge load, not the audio output.
+#include "atelier/piano.h"
 #include "physics/strings.h"
 #include "platform/cpu.h"
 #include <iostream>
@@ -18,6 +20,55 @@ struct Chunk {
 void advance(Strings &s, int frames) {
     for (int j = 0; j < frames; j += 64)
         Chunk{}.read(s, std::min(64, frames-j));
+}
+
+// Contact gain is exactly one below MIDI 33. Compare four simultaneous
+// hammers (including the AVX2 batch path) to four isolated, unobserved keys.
+void checkTrace(int rate, bool wide) {
+    piano::Piano model(rate, wide ? piano::Backend::AVX2 : piano::Backend::SSE2);
+    auto solo = wide ? piano::physics::makeAVX(rate) : piano::physics::makeSSE(rate);
+    model.observeContacts(true);
+    constexpr int pitches[]{21, 23, 25, 27}, velocities[]{1, 127, 45, 90};
+    for (int n = 0; n < 4; ++n)
+        model.noteOn(pitches[n], velocities[n]);
+    float audio[2 * 37];
+    for (int j = 0; j < rate / 30; j += 37)
+        model.render(audio, 37);
+    piano::HammerTrace trace;
+    for (int n = 0; n < 4; ++n) {
+        solo->reset();
+        solo->strike(pitches[n] - 21, float(velocities[n]), 0, 1);
+        if (!model.inspectContact(pitches[n], trace) || !trace.complete)
+            throw std::runtime_error("missing or unfinished blow");
+        int first = -1, loaded = 0, last = -1;
+        double sum = 0;
+        float peak = 0;
+        bool gap = false;
+        for (int j = 0; j < rate / 30; j += 64) {
+            Chunk{}.read(*solo, 64);
+            for (int i = 0; i < 64; ++i) {
+                const float force = solo->bridge.contact[i];
+                if (force > 0) {
+                    if (first < 0)
+                        first = j + i;
+                    gap |= last >= 0 && j + i > last + 1;
+                    last = j + i;
+                    ++loaded;
+                    sum += force;
+                    peak = std::max(peak, force);
+                }
+                if (first >= 0 && j + i - first < trace.count && trace.force[j + i - first] != force)
+                    throw std::runtime_error("sample differs from solo bridge load");
+            }
+        }
+        const int limit = (rate + 124) / 125;
+        if (first < 0 || std::abs(trace.delay * rate - first) > .001f || trace.peak != peak ||
+            std::abs(trace.impulse - sum / rate) > 2.e-8 || std::abs(trace.duration * rate - loaded) > .001f ||
+            trace.truncated != (last - first >= limit) || trace.count < std::min(limit, last - first + 1))
+            throw std::runtime_error("whole-blow statistics differ from solo bridge load");
+        if ((n == 0 && (!trace.truncated || trace.count != limit)) || (n == 1 && !gap))
+            throw std::runtime_error("expected a long soft blow and a separated recontact");
+    }
 }
 void checkUpperLoad(int rate, bool wide) {
     auto bank = wide ? piano::physics::makeAVX(rate) : piano::physics::makeSSE(rate);
@@ -95,7 +146,23 @@ void checkContactRoot(bool wide) {
 void check(int rate, bool wide, int block, int delay) {
     auto make = wide ? piano::physics::makeAVX : piano::physics::makeSSE;
     auto original = make(rate), repeated = make(rate);
+    piano::Piano model(rate, wide ? piano::Backend::AVX2 : piano::Backend::SSE2);
+    model.observeContacts(true);
+    piano::HammerTrace trace;
+    float audio[2 * 64];
+    auto render = [&](int n) {
+        for (int j = 0; j < n; j += 64)
+            model.render(audio, std::min(64, n - j));
+    };
     for (float una : {0.f, 1.f}) {
+        model.reset();
+        model.control(64, 127);
+        model.noteOn(21, 127);
+        render(rate / 25);
+        model.noteOff(21);
+        render(delay - rate / 25);
+        model.control(67, una ? 127 : 0);
+        model.noteOn(21, 1);
         for (auto *s : {original.get(), repeated.get()}) {
             s->reset();
             s->strike(0, 127, 0, 1);
@@ -113,6 +180,7 @@ void check(int rate, bool wide, int block, int delay) {
             Chunk a, b;
             a.read(*original, block);
             b.read(*repeated, block);
+            render(block);
             for (int i = 0; i < block; ++i) {
                 const float load = repeated->bridge.contact[i];
                 if (!std::isfinite(load) || load < 0 || original->bridge.contact[i] != 0)
@@ -127,6 +195,10 @@ void check(int rate, bool wide, int block, int delay) {
                     diff += dl*dl + dr*dr;
                 }
             }
+            if (!model.inspectContact(21, trace) || trace.strike != 2 ||
+                (first < 0 ? trace.delay != -1 || trace.count || trace.complete
+                           : std::abs(trace.delay * rate - first) > .001f || !trace.count || trace.force[0] <= 0))
+                throw std::runtime_error("incorrect first contact after a long free flight");
         }
         std::cout << "{\"rate\":" << rate << ",\"avx\":" << wide << ",\"soft\":" << una
                   << ",\"block\":" << block << ",\"first\":" << first << ",\"pre\":" << before
@@ -144,6 +216,8 @@ int main() try {
         if (wide && !piano::platform::avx2())
             continue;
         checkContactRoot(wide);
+        for (int rate : {44100, 48000, 88200, 96000})
+            checkTrace(rate, wide);
         for (int rate : {44100, 48000, 96000})
             checkUpperLoad(rate, wide);
         check(44100, wide, 37, 4831);
