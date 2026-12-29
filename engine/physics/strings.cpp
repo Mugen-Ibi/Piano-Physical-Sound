@@ -13,7 +13,15 @@
 #include <cmath>
 
 namespace piano::physics {
+// This file is compiled twice. Give the two concrete types distinct,
+// path-independent MSVC runtime names. File-local probes still use Bank.
+#if !defined(_MSC_VER)
 namespace {
+#elif defined(ATELIER_WIDE)
+inline namespace string_bank_avx2 {
+#else
+inline namespace string_bank_sse2 {
+#endif
 // Complex, rotating coordinates like the string bank. The state follows
 // the coherent part of the unison, including its decay and restrikes.
 // It only affects radiation, never the collocated hammer observation.

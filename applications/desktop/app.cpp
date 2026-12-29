@@ -16,7 +16,9 @@
 #include <utility>
 #include <vector>
 
-namespace {
+// Window appears in the type of the async export task. A named scope
+// keeps its MSVC runtime type name independent of the checkout directory.
+namespace piano::desktop::app {
 using namespace piano;
 using namespace piano::desktop;
 using std::wstring;
@@ -1166,9 +1168,10 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
         return stage;
     }
 }
-} // namespace
+} // namespace piano::desktop::app
 
 int WINAPI wWinMain(HINSTANCE app, HINSTANCE, PWSTR, int show) {
+    using namespace piano::desktop::app;
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     HRESULT com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     int result = 1, count{};

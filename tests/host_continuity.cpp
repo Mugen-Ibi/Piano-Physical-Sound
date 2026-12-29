@@ -10,7 +10,7 @@ void expect(bool ok, const char* message) {
 }
 
 struct HostTest {
-    Window window;
+    desktop::app::Window window;
     Host& host = window.host;
     explicit HostTest(int rate) {
         auto& s = *host.state;
@@ -346,14 +346,14 @@ void seekAfterLive(bool rewind, bool held) {
     if (!held) test.host.note(71, 0);
     test.process(480);
     if (rewind) {
-        w.activate(Rewind);
+        w.activate(desktop::Rewind);
         test.process(480);
     }
     w.layout.resize(1400, 900, false);
     const auto p = w.layout.progress();
     w.ui.mx = (p.left + p.right) / 2;
     w.ui.my = (p.top + p.bottom) / 2;
-    w.activate(Timeline);
+    w.activate(desktop::Timeline);
     test.process(480);
     w.update();
     w.playPause();
