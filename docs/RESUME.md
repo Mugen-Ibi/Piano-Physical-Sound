@@ -4,6 +4,8 @@
 
 ## 0.8.0 公開後
 
+- [R83](../research/experiments/turn83/README.md) は保持音の左右の動きと音色の変化を分離。偏極間の放射の差を縮めた X は鍵46〜57には有効だが58〜69で再現せず棄却。左右が同じ録音を除き、[R70 の感度も確認](../research/experiments/front70/README.md#r83-でのステレオの再点検)。
+
 - [0.8.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.8.0) は b3bb125。通常の CI と独立ビルドが成功し、公開した10ファイルを再取得して照合した。[配布物と実時間検証の結果](releases/validation-0.8.md)。
 - [R81](../research/experiments/clock81/README.md) は同じ指令を11回繰り返すときに1打だけ半周期動かすと、直後の基音と次の打鍵に大きな差が生じ、同じ間隔に戻すと収束した。実録の時刻と音色を分ける推定は信頼できる条件が少なく、発射速度や打鍵時刻に揺らぎは加えない。
 
