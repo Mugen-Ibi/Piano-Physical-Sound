@@ -13,6 +13,9 @@ def prepare(include: Path, directory: Path):
         for component in ("physics", "platform", "numerics", "parameters", "dsp"):
             for path in (root / component).rglob("*.h"):
                 headers[path.relative_to(root)] = path
+        geometry = root / "include/atelier/mechanism.h"
+        if geometry.is_file():
+            headers[geometry.relative_to(root)] = geometry
     for name, path in headers.items():
         target = directory / name
         target.parent.mkdir(exist_ok=True, parents=True)

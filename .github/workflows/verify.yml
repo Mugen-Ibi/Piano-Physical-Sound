@@ -46,6 +46,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check contact probes and the engine parameter inventory
+        run: |
+          python3 -B -m unittest research.tests.contactsolver_analysis
+          python3 -B -m research.parameters.inventory "$RUNNER_TEMP/atelier-parameters"
       - run: cmake --preset verify -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build --preset verify -j 4
       - run: ctest --preset verify -j 2

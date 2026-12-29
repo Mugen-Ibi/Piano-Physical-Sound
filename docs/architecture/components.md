@@ -78,6 +78,7 @@ flowchart TD
 | [偏極、損失、負荷](../../engine/parameters/coupling.h)・[圧力への投影](../../engine/parameters/projection.h) | 振幅の減衰率は秒の逆数。偏極の配分は接触点変位・放射に共用する。出力色付けだけを変更しても接触を変えない。共通の駒負荷やモード幅を変えると両方が変わる。 |
 | [主弦](../../engine/physics/strings.cpp) | 状態は ωq と速度、どちらも m/s。[隣接する倍音をまとめた配列](../../engine/physics/modes.h)の各レーンは別の部分音。接触と自由振動には同じ状態を使う。弦本数はテンプレートで決定。|
 | [力の解法](../../engine/numerics/contact.h) | 予測・現在の圧縮量 m、コンプライアンス m/N、時間 s、フェルト係数を受けて N を返す。最大7反復。観測付きでも同じ式を通る。|
+| [4鍵の同時解法](../../engine/numerics/contact4.h) | AVX2 で支持と弦数などの条件が合う4鍵をまとめる。反復終了は鍵ごと。単独の `Key::run` を通る R16 の観測と、[4鍵の検査](../../research/experiments/budget07/README.md)を併用する。|
 | [縦振動](../../engine/physics/axial.h) | 横振動の幾何学的な歪みから和周波数を計算する一方向近似。張力変動の完全な相互作用を解いていない。 |
 | [終端](../../engine/physics/termination.h)・[ペダル](../../engine/physics/pedal.h) | CC、押鍵、ラッチを受ける。実際のレール高さとペダル目標は区別する。主弦、受動弦、離鍵機構はそれぞれ落下の状態を持つ。共通の落下則とレール列を参照。 |
 | [駒](../../engine/physics/bridge.h)・[受動弦](../../engine/physics/receivers.h) | 減衰と投影を分け、受動弦から能動弦への二重帰還を避けている。駒の相互アドミタンスの完全解ではない。 |

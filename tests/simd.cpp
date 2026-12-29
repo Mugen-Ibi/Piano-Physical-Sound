@@ -1,6 +1,67 @@
 #include "physics/strings.h"
 #include "platform/cpu.h"
+#include <array>
+#include <cmath>
 #include <iostream>
+
+// Compare a group of live hammers against isolated keys on the same
+// backend. An isolated hammer must take the scalar contact solver. Local
+// bridge loads are independent before dispersion and sympathetic coupling.
+static bool checkChords(int rate) {
+    using namespace piano::physics;
+    auto together = makeAVX(rate);
+    std::array<std::unique_ptr<Strings>, 4> single;
+    for (auto& bank : single)
+        bank = makeAVX(rate);
+    constexpr int chords[][4]{{21, 22, 25, 28}, {29, 33, 34, 40}, {41, 48, 52, 58},
+                               {68, 69, 70, 71}, {54, 66, 83, 97}, {89, 95, 101, 108}};
+    constexpr int sizes[]{1, 7, 31, 64, 63};
+    constexpr float strength[]{1, 77.5f, 127, 43};
+    for (auto& chord : chords) {
+        together->reset();
+        for (auto& bank : single)
+            bank->reset();
+        for (int b = 0; b < 64; ++b) {
+            int n = sizes[b % 5];
+            float lift[64];
+            std::fill_n(lift, n, b < 20 ? 1.f : .52f);
+            auto render = [&](Strings& bank) {
+                float out[256]{};
+                bank.block(out, out + 64, n, lift, out + 128, out + 192);
+            };
+            for (int i = 0; i < 4; ++i) {
+                const int key = chord[i] - 21;
+                for (auto* bank : {together.get(), single[i].get()}) {
+                    if (b == 0 || b == 13 || b == 28 + i || b == 45)
+                        bank->strike(key, strength[(b + i) % 4], b == 13 ? .6f : 0.f, 1);
+                    if (b == 23)
+                        bank->dampers[key].held = false;
+                }
+            }
+            render(*together);
+            BridgeField::Buffer contact{}, upper{}, common{}, contrast{};
+            for (int i = 0; i < 4; ++i) {
+                render(*single[i]);
+                const int key = chord[i] - 21;
+                const auto& solo = single[i]->bridge;
+                for (int t = 0; t < n; ++t) {
+                    if (together->bridge.local[key][t] != solo.local[key][t])
+                        return false;
+                    contact[t] += solo.contact[t];
+                    upper[t] += solo.upper[t];
+                    common[t] += solo.common[t];
+                    contrast[t] += solo.contrast[t];
+                }
+            }
+            const auto& all = together->bridge;
+            for (int t = 0; t < n; ++t)
+                if (all.contact[t] != contact[t] || all.upper[t] != upper[t] ||
+                    all.common[t] != common[t] || all.contrast[t] != contrast[t])
+                    return false;
+        }
+    }
+    return true;
+}
 
 // Exercise both real code paths in one process, including overlapping
 // hammer contacts and half-damped re-strikes. Compare the signal before
@@ -9,6 +70,10 @@ int main() {
     if (!piano::platform::avx2())
         return 77;
     for (int rate : {44100, 48000, 96000}) {
+        if (!checkChords(rate)) {
+            std::cerr << "chord and individual bridge loads differ at " << rate << " Hz\n";
+            return 1;
+        }
         auto narrow = piano::physics::makeSSE(rate);
         auto wide = piano::physics::makeAVX(rate);
         double worst = -200, maxStep = 0, worstDrive = -200;

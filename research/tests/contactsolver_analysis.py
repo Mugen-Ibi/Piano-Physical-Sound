@@ -51,6 +51,17 @@ class ContactSolver(unittest.TestCase):
         observed = solver.instrument(source)
         self.assertEqual(observed.count("solveContact(input, stats)"), 1)
         self.assertEqual(observed.count("record(*this, push);"), 1)
+        self.assertIn("stalls = stats.stalls;\n        return force;", observed)
+        self.assertIn("recordedPrediction=freeCompression;", observed)
+        scalar = """#include "numerics/contact.h"
+struct Key {
+        float freeCompression = xh + dt * vh - sum(projection) - (bc * bx + bs * bv) * bShape;
+        const float force = solveContact(input);
+        compression = xh - sum(y) - bShape * bx;
+};"""
+        previous = solver.instrument(scalar)
+        self.assertIn("const float force = solveContact(input, stats);", previous)
+        self.assertNotIn("return force;", previous)
         for bad in ("", source * 2, source.replace("solveContact(input)", "unknown(input)")):
             with self.assertRaises(ValueError):
                 solver.instrument(bad)

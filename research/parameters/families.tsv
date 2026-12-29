@@ -34,6 +34,7 @@ hammer	parameters/felt.h	HammerDesign hammerDesign(	design	acoustics/model.md	le
 controls	parameters/controls.h	^	design	architecture/api.md	A06	公開コントローラーの許容範囲、ABIの識別子
 curves	numerics/curves.h	^	numeric	acoustics/model.md	legacy	鍵番号、曲線の補間、端値の固定
 contact	numerics/contact.h	^	numeric	rd07/contactsolver.md	R16	単方向の陰的な接触。mmへの変換、反復上限、収束幅、力の上限と散逸の制約
+contact_group	numerics/contact4.h	^	numeric	architecture/components.md	R16	独立した4鍵の接触力、単独解法と同じ力の制限、反復数と終了条件
 termination	physics/termination.h	^	estimate	dampers.md	legacy	ダンパーの有無、開放、落下時間、着座時の損失、押圧の補間
 footprint	physics/termination.h	float feltFootprint(	empirical	dampers.md	legacy	有限幅の足でのモード形状二乗の平均と損失補正
 grazing	physics/termination.h	void updateFoot(	empirical	rd07/pedal.md	legacy	振幅で変わる接触損失、滑り、平滑化、残値の打ち切り
@@ -43,7 +44,7 @@ modes	physics/strings.cpp	void init(int k, float rate)	design	acoustics/model.md
 rear_load	physics/strings.cpp	const float band =	empirical	rd07/treble-field.md	R22	打撃の支持反力、接触帯域、足に対する相対変位と追加の減衰
 strike_state	physics/strings.cpp	float strike(float velocity	empirical	rd07/restrike.md	R10	シフト配分、衝撃時の速さによる損失と接触時間の上限
 reach	physics/strings.cpp	float reach() const	numeric	rd07/hammer.md	R10	離脱後に後続の接触が起こり得る範囲を上から抑える
-solve	physics/strings.cpp	float hammer()	law	rd07/contactsolver.md	R16	モードの自由運動から力を求めてハンマーの運動量を更新
+solve	physics/strings.cpp	float predict()	law	rd07/contactsolver.md	R16	モードの自由運動から力を求めてハンマーの運動量を更新
 evolve	physics/strings.cpp	enum class Loss	numeric	rd07/restrike.md	R10-R30	同音弦、偏極、接触時の再配分、追加成分の更新
 paths	physics/strings.cpp	void mixOne(	empirical	acoustics/sympathetic.md	R30	共通・差・自鍵の比。AVX2の8標本混合を含む
 retire	physics/strings.cpp	enum class Rail	numeric	rd07/widebank.md	R30	ダンパーの時間発展、静音の打ち切りとモード消去

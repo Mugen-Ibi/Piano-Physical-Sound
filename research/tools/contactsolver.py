@@ -574,14 +574,19 @@ constexpr bool usingGradient = """ + ("true" if gradient else "false") + """;
 double recordedPrediction;
 int iters, stalls;
 struct Key {""")
-    prediction = "float freeCompression = xh + dt * vh - sum(projection) - (bc * bx + bs * bv) * bShape;"
+    # This observer calls Key::run on a single hammer. The grouped solver
+    # in Bank::block has its own per-key trace in experiments/budget07.
+    split = 'float predict()' in src
+    prediction = ("const float freeCompression = predict<S, uniform>();" if split else
+                  "float freeCompression = xh + dt * vh - sum(projection) - (bc * bx + bs * bv) * bShape;")
     insert(prediction, prediction + "\n        iters=stalls=0;\n        recordedPrediction=freeCompression;")
     if '#include "numerics/contact.h"' in src:
         if gradient:
             raise ValueError("The discrete-gradient experiment requires its original R16 source")
-        insert("const float force = solveContact(input);",
+        insert("return solveContact(input);" if split else "const float force = solveContact(input);",
                "ContactTrace stats;\n        const float force = solveContact(input, stats);\n"
-               "        iters = stats.iterations;\n        stalls = stats.stalls;")
+               "        iters = stats.iterations;\n        stalls = stats.stalls;" +
+               ("\n        return force;" if split else ""))
     else:
         insert("++it) {", "++it) {\n                ++iters;")
         if not gradient:
