@@ -50,7 +50,7 @@ struct Window {
         const bool playing = host.playing();
         view.draw(wnd, layout, ui,
                   {editor, stats, running, playing, job.valid(), playing ? host.position() : offset,
-                   running ? std::string{} : host.error()});
+                   running ? std::string{} : host.error(), host.preparing(), host.paused()});
     }
 
     void alert(const std::exception& e) const {
@@ -66,6 +66,7 @@ struct Window {
     }
     void pauseForEdit() {
         stopPreview();
+        host.cancelPickup();
         if (host.playing() || host.paused()) host.halt();
         wasPlaying = false;
     }
@@ -110,6 +111,7 @@ struct Window {
         InvalidateRect(wnd, nullptr, FALSE);
     }
     bool mayDiscard() {
+        host.cancelPickup();
         // Saving can finish while a later edit is being made, but the attack
         // indices must still refer to the very same document when it does.
         if (job.valid()) {
@@ -122,22 +124,50 @@ struct Window {
         return MessageBoxW(wnd, L"未保存のベロシティ変更を破棄しますか？", title,
                            MB_YESNO | MB_DEFBUTTON2 | MB_ICONWARNING) == IDYES;
     }
+    void clearPickupMotion() {
+        ui.history.clear();
+        ui.launch = {};
+        layout.painted.trace.midi = 0;
+        for (auto id : {KeepBlow, MotionPlot, HoldMotion}) layout.targets.erase(id);
+        stats.contacts.clear();
+        stats.mechanism = {};
+    }
     void update() {
         if (ui.previewKey >= 0 && GetTickCount64() >= previewUntil) stopPreview();
+        Pickup pickup;
+        try {
+            pickup = host.pollPickup();
+        } catch (...) {
+            host.cancelPickup();
+            InvalidateRect(wnd, nullptr, FALSE);
+            throw; // dispatch reports the error once, including during a save.
+        }
+        if (pickup == Pickup::Started) {
+            ui.history.clear();
+            wasPlaying = true;
+        } else if (pickup == Pickup::Interrupted) {
+            wasPlaying = false;
+            if (host.running() && !job.valid() && !stats.drops && !stats.nonFinite &&
+                ui.noticeUntil <= GetTickCount64())
+                say(L"手弾きを優先し、余韻付き再生を中止しました。");
+        }
         if (job.valid() && job.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
             if (auto saved = job.get()) editor.markSaved(*saved);
             say(L"保存しました    " + ui.destination.wstring());
         }
         auto previous = stats;
         stats = host.stats();
+        if (stats.pendingTransport && (pickup == Pickup::Preparing || pickup == Pickup::Started))
+            clearPickupMotion();
         // The audio thread clears all sources on overflow or an invalid sample.
         // Discard cached mouse latches and held shortcuts in the same recovery.
         if (previous.drops != stats.drops || previous.nonFinite != stats.nonFinite) {
             endDrag();
             releaseLocal();
         }
-        bool changed = previous.keys != stats.keys || previous.sustain != stats.sustain ||
-                       previous.sostenuto != stats.sostenuto || previous.soft != stats.soft ||
+        bool changed = pickup != Pickup::Idle || previous.keys != stats.keys ||
+                       previous.sustain != stats.sustain || previous.sostenuto != stats.sostenuto ||
+                       previous.soft != stats.soft ||
                        previous.lastPitch != stats.lastPitch || previous.lastVelocity != stats.lastVelocity;
         for (int i = 21; i <= 108; ++i) {
             ui.glow[i] = stats.keys[i] ? 1.f : ui.glow[i] * .86f;
@@ -153,7 +183,7 @@ struct Window {
         const double position = live ? host.position() : offset;
         const bool cut = followGuide(layout, ui, position);
         changed |= cut;
-        if (ui.interior && !stats.pendingTransport)
+        if (ui.interior && pickup != Pickup::Preparing && !stats.pendingTransport)
             changed |= observeMotion(ui, stats, previous, live || paused);
         // Request the newly chosen course before any faster attack can
         // replace it as the latest pitch in the next audio packet.
@@ -172,8 +202,30 @@ struct Window {
         ui.tour.restart(offset);
         if (followGuide(layout, ui, offset)) host.watchContact(ui.forcePanel ? ui.focusKey : 0);
     }
-    void playPause() {
+    void playAtOffset(bool withTail) {
+        if (withTail && offset > 0.) {
+            // startPickup halts the previous take. Keep the chosen cursor
+            // through that halt and never add preparation to the F8 history.
+            try {
+                host.startPickup(editor.snapshot(), offset, ui.settings);
+            } catch (...) {
+                host.cancelPickup();
+                InvalidateRect(wnd, nullptr, FALSE);
+                throw;
+            }
+            wasPlaying = false;
+            clearPickupMotion();
+        } else {
+            host.playSnapshot(editor.snapshot(), offset);
+            wasPlaying = true;
+        }
+    }
+    void playPause(bool withTail = false) {
         if (!editor.score()) return;
+        if (host.preparing()) {
+            host.cancelPickup();
+            return;
+        }
         stopPreview();
         releasePedals();
         if (host.playing()) {
@@ -184,18 +236,20 @@ struct Window {
         } else {
             if (wasPlaying) offset = 0; // Finished since the last paint.
             restartGuide();
-            host.playSnapshot(editor.snapshot(), offset);
+            playAtOffset(withTail);
+            return;
         }
         // A short tail can finish before the next UI timer tick.
         wasPlaying = true;
     }
-    void seek() {
+    void seek(bool withTail = false) {
         ui.history.clear();
         restartGuide();
-        if (host.playing()) {
-            host.playSnapshot(editor.snapshot(), offset);
-            wasPlaying = true;
+        if (withTail || host.playing()) {
+            if (withTail) stopPreview();
+            playAtOffset(withTail);
         } else {
+            host.cancelPickup();
             if (host.paused()) host.halt();
             wasPlaying = false;
         }
@@ -221,12 +275,12 @@ struct Window {
         layout.targets.clear();
         ui.noticeUntil = 0;
     }
-    void jumpTo(int section) {
+    void jumpTo(int section, bool withTail = false) {
         if (ui.dragging != None || ui.editing || section < 0 || section >= int(editor.sections().size())) return;
         if (ui.picker.visible()) showSections(false);
         releasePedals();
         offset = std::min(editor.score()->duration + 4., editor.sections()[section].seconds);
-        seek();
+        seek(withTail);
     }
     int touch(float position = .5f) const {
         return touchVelocity(ui.velocity, position, (GetKeyState(VK_SHIFT) & 0x8000) != 0);
@@ -313,6 +367,7 @@ struct Window {
         }
     }
     void load(const fs::path& path, bool autoplay = false) {
+        host.cancelPickup();
         ScoreEditor next(loadScore(path));
         if (!mayDiscard()) return;
         releaseLocal();
@@ -336,6 +391,7 @@ struct Window {
     void chooseFile(Control action) {
         bool open = action == Open;
         if (job.valid() || (!open && !editor.score())) return;
+        if (open) host.cancelPickup(); // A modal file dialog can dispatch WM_TIMER.
         bool piano = action == SaveScore && canSavePiano(*editor.score());
         bool midi = action == Midi || (action == SaveScore && !piano);
         std::vector<wchar_t> name(32768);
@@ -454,7 +510,10 @@ struct Window {
                         L"A W S E D F T G Y H U J K O L P …    演奏\nZ / X    オクターブ移動\n↑ / ↓    "
                         L"ベロシティ\n1 〜 9    強弱の選択　　Shift ＋ 打鍵    アクセント\n"
                         L"C    ソフト　　V    ソステヌート\nB    ハーフペダル　　Space    サステイン\n"
-                        L"Enter    再生・一時停止\nHome    曲頭に戻る\nEsc    "
+                        L"Enter    再生・一時停止・準備の中止　　Home    曲頭に戻る\n"
+                        L"Shift + Enter    停止位置や構成で選んだ区間から、直前の余韻を含めて再生\n"
+                        L"Shift + クリック    区間・ロール・進行バー・停止中の再生ボタン・「ここから再生」\n"
+                        L"直前の最大 4 秒を計算します。一時停止からはそのまま再開します。\nEsc    "
                         L"全音停止\nCtrl + O    楽曲を開く\nCtrl + M / Ctrl + W    MIDI / WAV "
                         L"保存\nCtrl + E    強弱を編集　　Ctrl + S    楽譜を別名保存\n"
                         L"F4    内部表示の切り替え　　弦をクリック、鍵盤を右クリック、または ← → で音を固定\n"
@@ -479,7 +538,7 @@ struct Window {
             break;
         }
     }
-    void activate(Control id) {
+    void activate(Control id, bool withTail = false) {
         if (id >= Overview && !ui.canEdit(editor)) return;
         if (id != NoteValue) finishNumber();
         if (id >= Courses && id <= Follow && id != ResonanceView && id != KeepBlow)
@@ -544,7 +603,7 @@ struct Window {
             showSections(false);
             break;
         case SectionItem:
-            jumpTo(ui.picker.hit(layout, int(editor.sections().size()), ui.mx, ui.my));
+            jumpTo(ui.picker.hit(layout, int(editor.sections().size()), ui.mx, ui.my), withTail);
             break;
         case PriorPage:
         case NextPage:
@@ -555,7 +614,7 @@ struct Window {
             int i = editor.sectionAt(host.playing() ? host.position() : offset);
             if (id == PriorSection)
                 while (i > 0 && editor.sections()[i - 1].seconds == editor.sections()[i].seconds) --i;
-            jumpTo(i + (id == PriorSection ? -1 : 1));
+            jumpTo(i + (id == PriorSection ? -1 : 1), withTail);
             break;
         }
         case Courses:
@@ -615,11 +674,13 @@ struct Window {
         case EditMode:
             if (editor.notes().empty()) break;
             if (!ui.editing) selectNote(editor.closestAttack(host.playing() ? host.position() : offset));
+            else host.cancelPickup();
             if (ui.interior) host.observe(false);
             layout.setEditing(ui, editor, !ui.editing);
             ui.noticeUntil = 0;
             break;
         case NoteValue:
+            host.cancelPickup();
             ui.numberEntry = true;
             ui.noticeUntil = 0;
             ui.digits.clear();
@@ -647,7 +708,7 @@ struct Window {
                 int column = layout.columnAt(layout.targets.at(Lane), ui.mx);
                 if (column >= int(editor.notes().size())) break;
                 selectNote(column);
-            }
+            } else host.cancelPickup();
             ui.dragValue = editor.notes()[ui.noteIndex].velocity;
             dragOrigin = ui.my;
             ui.dragging = id;
@@ -661,11 +722,10 @@ struct Window {
             stopPreview();
             releasePedals();
             offset = editor.notes()[ui.noteIndex].start;
-            host.playSnapshot(editor.snapshot(), offset);
-            wasPlaying = true;
+            playAtOffset(withTail);
             break;
         case Play:
-            playPause();
+            playPause(withTail);
             break;
         case Rewind:
             if (!editor.score()) break;
@@ -688,7 +748,7 @@ struct Window {
                 ui.noteIndex = editor.closestAttack(offset);
                 layout.reveal(ui.noteIndex, int(editor.notes().size()));
             }
-            seek();
+            seek(withTail);
             break;
         }
         case Soft:
@@ -835,7 +895,7 @@ struct Window {
                 return;
             }
             if (code == VK_RETURN) {
-                jumpTo(ui.picker.cursor());
+                jumpTo(ui.picker.cursor(), (GetKeyState(VK_SHIFT) & 0x8000) != 0);
                 return;
             }
             if (code == VK_PRIOR || code == VK_NEXT) {
@@ -914,7 +974,7 @@ struct Window {
             }
             switch (code) {
             case VK_RETURN:
-                playPause();
+                playPause((GetKeyState(VK_SHIFT) & 0x8000) != 0);
                 return;
             case VK_HOME:
                 activate(Rewind);
@@ -1033,7 +1093,7 @@ struct Window {
             ui.mx = GET_X_LPARAM(l) / layout.scale;
             ui.my = GET_Y_LPARAM(l) / layout.scale;
             if (message == WM_LBUTTONDOWN)
-                activate(layout.hit(ui.mx, ui.my, ui, editor));
+                activate(layout.hit(ui.mx, ui.my, ui, editor), (w & MK_SHIFT) != 0);
             else {
                 TRACKMOUSEEVENT tracking{sizeof(tracking), TME_LEAVE, wnd, 0};
                 TrackMouseEvent(&tracking);
@@ -1444,6 +1504,28 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
             activate(HigherKey);
             if (ui.tour.enabled || ui.follow) return stage;
             activate(Guide);
+            // The guide fingerprint identifies Inside, including a renamed
+            // copy. At 13 s its low chord has already been released. A cold
+            // start would send CC66 without capturing any of those keys.
+            if (cues.size() == 9 && editor.score()->events.size() == 261) {
+                stage = 13;
+                offset = 13.;
+                seek(true);
+                if (!host.preparing() || wasPlaying || ui.history.last() >= 0) return stage;
+                draw();
+                if (!waitFor([&] {
+                        if (host.preparing() || !host.playing() || stats.pendingTransport ||
+                            host.position() < 13. || !stats.sostenuto)
+                            return false;
+                        for (int midi : {48, 52, 55}) {
+                            const auto& bass = stats.mechanism.courses[midi - 21];
+                            if (!bass.latched || bass.held || bass.elapsed < .7f) return false;
+                        }
+                        return true;
+                    }))
+                    return stage;
+                stage = 12;
+            }
             load(first);
             if (ui.tour.enabled || ui.tour.current() || ui.picker.visible()) return stage;
             if (!waitFor(clear)) return stage;

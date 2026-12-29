@@ -9,8 +9,9 @@
 namespace piano::host_detail {
 
 // Single producer, single consumer. Only the producer writes head.
-template <class T, unsigned N = 512> struct Ring {
+template <class T, unsigned N = 512, unsigned Limit = N> struct Ring {
     static_assert(N && !(N & (N - 1))); // Preserve the slot index when the unsigned counters wrap.
+    static_assert(Limit && Limit <= N);
     static_assert(std::atomic<unsigned>::is_always_lock_free);
     static_assert(std::is_trivially_copyable_v<T>);
 
@@ -19,9 +20,9 @@ template <class T, unsigned N = 512> struct Ring {
     std::array<T, N> data{};
 
   public:
-    bool send(const T& e) noexcept {
+    bool send(const T& e, bool emergency = false) noexcept {
         auto h = head.load(std::memory_order_relaxed);
-        if (h - tail.load(std::memory_order_acquire) >= N) return false;
+        if (h - tail.load(std::memory_order_acquire) >= Limit + unsigned(emergency && Limit < N)) return false;
         data[h % N] = e;
         head.store(h + 1, std::memory_order_release);
         return true;
@@ -43,12 +44,15 @@ template <class T, unsigned N = 512> struct Ring {
 };
 
 enum Action { Note, Pedal, Release, ResetPedals, SetParams, Begin, Pause, Resume, Halt, Panic };
+struct PreparedStart;
 struct Transport {
     Action action{};
     PlaybackStart start{};
     std::uint64_t generation{}, take{}; // Only a fresh Begin starts a new take.
+    PreparedStart* prepared{}; // Control thread owns this until the acknowledgement.
 };
-using TransportQueue = Ring<Transport, 32>;
+// Preserve all 32 ordinary commands. A 33rd packet is for panic only.
+using TransportQueue = Ring<Transport, 64, 32>;
 
 // Control thread only. A pause can arrive before the audio thread consumes
 // a seek, or even the first Begin for a replacement score.
@@ -61,7 +65,7 @@ struct PlaybackRequest {
     bool send(TransportQueue& queue, Transport& command) noexcept {
         command.generation = generation + 1;
         command.take = command.action == Begin ? command.generation : take;
-        if (!queue.send(command)) return false;
+        if (!queue.send(command, command.action == Panic)) return false;
         generation = command.generation;
         take = command.take;
         score = command.start.score;
@@ -84,8 +88,16 @@ template <class Queue>
 bool readTransport(Queue& queue, Transport& latest, bool& panic) noexcept {
     const auto count = queue.pending();
     panic = false;
+    PreparedStart* ready = nullptr;
+    std::uint64_t take = 0;
     for (unsigned i = 0; i < count; ++i) {
         if (!queue.read(latest)) return false;
+        // An immediate pause or pause/resume must carry a queued entrance.
+        // Do not retain any pointer outside this single drain.
+        if ((latest.action == Pause || latest.action == Resume) && latest.take == take)
+            latest.prepared = ready;
+        ready = latest.prepared;
+        take = latest.take;
         panic |= latest.action == Panic;
     }
     return count != 0;

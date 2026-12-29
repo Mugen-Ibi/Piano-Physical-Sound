@@ -1,6 +1,7 @@
 // Compile the actual callback in this test only. No WASAPI endpoint,
 // worker thread, wall clock scheduling or public offline device API.
 #include "score/notation.h"
+#include <fstream>
 #include "../applications/desktop/app.cpp"
 #include "../applications/windows/host.cpp"
 
@@ -529,6 +530,305 @@ Score passage() {
              {.60, 1, 46, 92}, {.7, 0, 46, 0}}, .7};
 }
 
+// The preparer runs on a normal worker. Control publication remains explicit,
+// so all the callback/queue races below can be exercised without a sound card.
+void finishPickup(Host& host) {
+    const auto limit = GetTickCount64() + 10000;
+    for (;;) {
+        const auto status = host.pollPickup();
+        if (status == Pickup::Started) return;
+        expect(status == Pickup::Preparing && GetTickCount64() < limit, "pickup did not publish");
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+}
+
+// Optional comparison of the real callback with continuous playback. Store
+// only short stereo excerpts. No device, WAV encoder or reference recordings.
+void entrances(int argc, char** argv) {
+    constexpr int rate = 48000;
+    constexpr int block = rate/100;
+    using clock = std::chrono::steady_clock;
+    const ScoreEditor editor(loadScore(argv[2]));
+    const auto score = editor.snapshot();
+    std::vector<double> starts;
+    for (const auto& mark : editor.sections()) starts.push_back(mark.seconds);
+    for (int i = 4; i < argc; ++i) starts.push_back(std::stod(argv[i]));
+    expect(!starts.empty() && starts.size() <= 256, "provide 1..256 positions");
+    for (double s : starts)
+        expect(s >= 0 && s <= score->duration + 3.5, "position must allow a half-second window");
+    std::sort(starts.begin(), starts.end());
+    starts.erase(std::unique(starts.begin(), starts.end()), starts.end());
+    const std::filesystem::path folder(argv[3]);
+    expect(std::filesystem::create_directory(folder), "provide a new output directory");
+    HostTest run(rate);
+    run.host.observe(true);
+    run.host.playSnapshot(score);
+    std::puts("index,seconds,mode,prep_ms,first_ms,frames,held,latched,cc64,cc66,cc67");
+    std::vector<float> history;
+    long long end = 0;
+    for (std::size_t i = 0; i < starts.size(); ++i) {
+        const double seconds = starts[i];
+        const auto at = std::llround(seconds * rate);
+        const int width = int(std::min<long long>(2 * rate, std::llround((score->duration + 4)*rate) - at));
+        // Discard the previous window except the overlap. Render gaps once.
+        history.erase(history.begin(), history.begin() +
+                      std::clamp<long long>(2 * (at - end) + int(history.size()), 0, int(history.size())));
+        for (; end < at;) {
+            const int n = int(std::min<long long>(block, at - end));
+            run.process(n);
+            end += n;
+        }
+        for (; end < at + width;) {
+            const int n = int(std::min<long long>(block, at + width - end));
+            auto b = run.process(n);
+            history.insert(history.end(), b.begin(), b.end());
+            end += n;
+        }
+        expect(history.size() == 2 * std::size_t(width), "reference history");
+        auto write = [&](const char* label, const std::vector<float>& data) {
+            expect(std::all_of(data.begin(), data.end(), [](float x) { return std::isfinite(x); }),
+                   "nonfinite comparison");
+            std::ofstream out(folder / (std::to_string(i) + "-" + label + ".f32"), std::ios::binary);
+            out.exceptions(std::ios::failbit | std::ios::badbit);
+            out.write(reinterpret_cast<const char*>(data.data()), data.size() * sizeof(float));
+            out.close();
+        };
+        write("through", history);
+        for (const bool warm : {false, true}) {
+            HostTest test(rate);
+            test.host.observe(true);
+            const auto before = clock::now();
+            if (warm) {
+                test.host.startPickup(score, seconds, {});
+                finishPickup(test.host);
+            } else {
+                test.host.playSnapshot(score, seconds);
+            }
+            const auto queued = clock::now();
+            auto audio = test.process(block);
+            const auto after = clock::now();
+            const auto state = test.host.stats();
+            expect(test.host.playing() && !state.pendingTransport, "entrance publication");
+            int held = 0, latched = 0;
+            for (const auto& c : state.mechanism.courses) {
+                held += c.held;
+                latched += c.latched;
+            }
+            const auto label = warm ? "pickup" : "immediate";
+            std::printf("%zu,%.12f,%s,%.6f,%.6f,%d,%d,%d,%d,%d,%d\n", i, seconds, label,
+                        std::chrono::duration<double, std::milli>(queued - before).count(),
+                        std::chrono::duration<double, std::milli>(after - queued).count(),
+                        width, held, latched, state.sustain, state.sostenuto, state.soft);
+            std::fflush(stdout);
+            for (int pos = block; pos < width; pos += block) {
+                const auto b = test.process(std::min(block, width - pos));
+                audio.insert(audio.end(), b.begin(), b.end());
+            }
+            write(label, audio);
+        }
+    }
+}
+
+void pickupSound(int rate, int mode) {
+    HostTest reference(rate), test(rate);
+    auto score = std::make_shared<Score>(passage());
+    auto& host = test.host;
+    const double offset = mode ? .6 : .2;
+    // Even before the cursor in seconds, a rounded event can belong to the
+    // first audible frame. A precomputed key map by itself is insufficient.
+    if (mode == 2) score->events[12].seconds -= .25 / rate;
+    const int at = int(std::llround(rate * offset));
+    Params settings{.84f, .92f, 1.f, .74f, .9f, 1.1f};
+    for (auto* h : {&host, &reference.host}) {
+        h->params(settings);
+        h->observe(true);
+        h->watchContact(43);
+    }
+    reference.host.panic(); // Apply the knob values at reset, as in the offline renderer.
+    reference.host.play(*score);
+    reference.process(at);
+    host.startPickup(score, offset, settings);
+    expect(host.preparing() && !host.playing(), "pickup should not advance the cursor");
+    if (mode == 1) test.process(120); // Consume the halt before publication.
+    finishPickup(host);
+    expect(!host.preparing() && host.playing() && host.position() == offset, "new pickup command");
+    if (mode) {
+        host.pause(); // The audio thread has not seen the prepared Begin.
+        if (mode == 2) {
+            test.process(200);
+            expect(host.paused() && test.action().frame == u64(at) && !host.stats().keys[46],
+                   "pause carried the prepared state before a rounded attack");
+        }
+        host.resume();
+    }
+    int frames = 0;
+    for (int block : {1, 18, 269, 42, 241, rate/8}) {
+        const auto actual = test.process(block), wanted = reference.process(block);
+        if (!frames) expect(!actual[0] && !actual[1], "pickup starts at zero");
+        for (int i = 0; i < 2 * block; ++i)
+            if (frames + i/2 >= rate/250)
+                expect(actual[i] == wanted[i], "pickup differs after the four-ms ramp");
+        frames += block;
+        const auto a = host.stats(), b = reference.host.stats();
+        expect(host.position() == reference.host.position() && !a.pendingTransport &&
+                   a.keys == b.keys && a.lastPitch == b.lastPitch && a.lastVelocity == b.lastVelocity &&
+                   a.sostenuto == b.sostenuto && a.soft == b.soft && a.sustain == b.sustain &&
+                   a.mechanism.frame == u64(at + frames), "pickup controls, stamps and position");
+        for (int j = 0; j < 88; ++j) {
+            const auto& x = a.mechanism.courses[j];
+            const auto& y = b.mechanism.courses[j];
+            expect(x.strike == y.strike && x.elapsed == y.elapsed && x.released == y.released &&
+                       x.held == y.held && x.latched == y.latched && x.vibration == y.vibration,
+                   "pickup stroke or vibration");
+        }
+        if (!mode) expect(a.contact(43) && a.contact(43)->complete && a.contacts.restored(43) &&
+                          a.mechanism.courses[43-21].latched, "prepared sostenuto and earlier trace");
+        if (mode) expect(a.mechanism.courses[46-21].strike == 1, "duplicate or missing first attack");
+        expect(host.pollPickup() == Pickup::Idle, "pickup delivered more than once");
+    }
+}
+
+void pickupCommands() {
+    HostTest test(48000);
+    auto& host = test.host;
+    auto score = std::make_shared<Score>(passage());
+    host.observe(true);
+    host.watchContact(43);
+    std::weak_ptr<const Score> old = score;
+    host.startPickup(score, .55, {});
+    host.startPickup(score, .25, {});
+    const auto replacement = std::make_shared<Score>(passage());
+    host.startPickup(replacement, .2, {});
+    score.reset();
+    expect(!old.expired(), "worker must retain its old score");
+    host.observe(false);
+    host.observe(true);
+    finishPickup(host);
+    expect(old.expired() && host.position() == .2, "rapid pickup replacement");
+    host.watchContact(60);
+    test.process(512);
+    const auto a = host.stats();
+    expect(a.keys[60] && a.mechanism.courses[43-21].latched && !a.contact(60),
+           "new subscription must not inherit an earlier trace");
+    host.startPickup(replacement, .6, {});
+    test.process(240);
+    finishPickup(host);
+    host.halt();
+    test.process(240);
+    expect(!host.playing() && !host.stats().lastPitch && host.pollPickup() == Pickup::Idle,
+           "queued pickup superseded by halt");
+
+    for (int cancel = 0; cancel < 7; ++cancel) {
+        host.startPickup(replacement, .2, {});
+        switch (cancel) {
+        case 0: host.panic(); break;
+        case 1: host.cancelPickup(); break;
+        case 2: host.params({}); break;
+        case 3: host.note(56, 91); break;
+        case 4: host.cc(67, 54); break;
+        case 5:
+            host.receiveMidi(0x90 | (67 << 8) | (91 << 16));
+            host.receiveMidi(0x80 | (67 << 8));
+            break;
+        case 6: host.playSnapshot(replacement, .6); break;
+        }
+        const auto why = cancel >= 3 && cancel <= 5 ? Pickup::Interrupted : Pickup::Cancelled;
+        expect(host.pollPickup() == why && !host.preparing(), "pickup cancellation");
+        test.process(480);
+        expect(host.playing() == (cancel == 6) && !host.stats().sostenuto, "obsolete pickup played");
+        if (cancel == 3) expect(host.stats().keys[56] == 91, "new live attack suppressed");
+        if (cancel == 4) expect(host.stats().soft == 54, "new live pedal suppressed");
+        if (cancel == 5) expect(host.stats().lastPitch == 67, "new MIDI tap suppressed");
+        host.panic();
+        test.process(480);
+    }
+    host.startPickup(replacement, .2, {});
+    finishPickup(host);
+    host.receiveMidi(0x91 | (77 << 8) | (111 << 16)); // Between publication and consumption
+    test.process(512);
+    expect(host.stats().keys[77] == 111 && !host.stats().keys[60] && !host.stats().sostenuto &&
+               !host.playing() && host.pollPickup() == Pickup::Interrupted, "keep live MIDI at handoff");
+    host.receiveMidi(0x81 | (77 << 8));
+    test.process(512);
+    expect(!host.stats().keys[77] && !host.stats().keys[60], "preserve MIDI release ownership");
+    host.startPickup(replacement, .2, {});
+    finishPickup(host);
+    host.receiveMidi(0x91 | (74 << 8) | (89 << 16));
+    host.receiveMidi(0x81 | (74 << 8));
+    test.process(512);
+    expect(!host.playing() && host.stats().lastPitch == 74 && !host.stats().keys[74] &&
+               host.pollPickup() == Pickup::Interrupted, "keep an entire tap in the handoff block");
+    host.cc(64, 52);
+    test.process(512);
+    host.startPickup(replacement, .2, {});
+    finishPickup(host);
+    test.process(512);
+    expect(host.pollPickup() == Pickup::Interrupted && !host.playing() && host.stats().sustain == 52,
+           "never replace a held pedal");
+    host.cc(64, 0);
+    for (int i = 0; i < 64; ++i) host.startPickup(replacement, .2, {});
+    host.panic();
+    test.process(480);
+    expect(!host.preparing() && !host.playing(), "panic cancels rapid pickup");
+    for (int i = 0; i < 32; ++i) host.playSnapshot(replacement, .6);
+    host.panic();
+    host.panic();
+    test.process(480);
+    expect(!host.playing() && !host.stats().lastPitch, "panic reserved at queue saturation");
+    host.startPickup(replacement, .2, {});
+    host.stop();
+    expect(!host.preparing() && host.pollPickup() == Pickup::Idle, "join pending pickup on close");
+}
+
+void pickupWindow() {
+    using namespace desktop;
+    HostTest t(48000);
+    t.prepareWindow();
+    auto& w = t.window;
+    w.editor = ScoreEditor(notation::decode(
+        "tempo 0 60\nsection 0 A\nn 0.099 C4 0.15 91\nsection 0.1 B\nn 0.3 C4 0.2 63\nend 1",
+        notation::Format::Piano));
+    static constexpr GuideCue cues[] = {{0, Panel::Force, 60, false, L"test"}};
+    w.ui.tour.cues = cues;
+    w.activate(Guide);
+    w.jumpTo(1, true);
+    expect(w.host.preparing() && !w.wasPlaying && w.offset == .1, "prepare section from stopped");
+    w.playPause();
+    w.update();
+    expect(!w.host.preparing() && !w.host.playing() && w.offset == .1, "Enter cancels, keeps offset");
+    w.playPause(true);
+    t.process(64);
+    w.update();
+    w.jumpTo(0);
+    expect(!w.host.preparing() && !w.offset && !w.host.playing(), "normal jump supersedes pending pickup");
+    w.jumpTo(1, true);
+    const auto limit = GetTickCount64() + 10000;
+    while (w.host.preparing() && GetTickCount64() < limit) {
+        w.update();
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    t.process(1440);
+    w.update();
+    expect(w.host.playing() && w.wasPlaying && w.host.position() == .13 && w.stats.keys[60],
+           "window delivers requested pickup");
+    expect(w.stats.contact(60) && w.stats.contacts.restored(60) && !w.ui.tour.first.trace.midi,
+           "pre-roll strike one ms before the marker cannot be a reference");
+    t.process(9600);
+    w.update();
+    expect(w.ui.tour.first.trace.midi == 60 && !w.stats.contacts.restored(60),
+           "first post-marker blow can be a reference");
+    w.playPause();
+    t.process(1440);
+    w.update();
+    w.playPause(true);
+    expect(w.host.playing() && !w.host.preparing(), "pause must still resume exact state");
+    w.jumpTo(1, true);
+    w.panic();
+    t.process(64);
+    w.update();
+    expect(!w.host.playing() && !w.host.preparing() && !w.offset, "panic during preparation");
+}
+
 void continuous(int rate, int at) {
     const auto score = passage();
     HostTest reference(rate), test(rate);
@@ -772,6 +1072,10 @@ void commands() {
 } // namespace piano
 
 int main(int argc, char** argv) try {
+    if (argc >= 4 && std::strcmp(argv[1], "--entrances") == 0) {
+        piano::entrances(argc, argv);
+        return 0;
+    }
     if (argc == 2 && std::strcmp(argv[1], "--midi-burst") == 0) {
         std::puts("rate,frames,held,cc67,timed,splits,blocks,budget_us,p50_us,p95_us,p99_us,max_us,"
                   "over_budget_blocks,missed_dispatch_blocks");
@@ -792,6 +1096,10 @@ int main(int argc, char** argv) try {
     piano::traceFollow();
     piano::guidedTransport();
     piano::guidedHeldKey();
+    for (int rate : {44100, 48000, 96000})
+        for (int mode : {0, 1, 2}) piano::pickupSound(rate, mode);
+    piano::pickupCommands();
+    piano::pickupWindow();
     for (int rate : {44100, 48000, 96000})
         for (int frame : {rate / 5, rate * 3 / 5, rate * 4 / 5}) piano::continuous(rate, frame);
     for (int race : {0, 1, 2})

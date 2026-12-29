@@ -767,8 +767,10 @@ struct PianoView::Scene {
         int page = picker.page(layout), pages = picker.pageCount(layout, count);
         const float edge = layout.width - margin;
         canvas.text(xywh(margin, bar, 107, 54), L"曲の構成", 21, ink, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
-        canvas.text(xywh(margin + 115, bar, edge - margin - 428, 54),
+        canvas.text(RectF(margin + 115, bar, edge - 550, bar + 54),
                     displayLabel(frame.editor.score()->title), 16, mute);
+        canvas.text(RectF(edge - 540, bar, edge - 310, bar + 54),
+                    L"Shift + Enter　余韻を含めて再生", 14, gold, endText, 1);
         if (pages > 1) {
             button(PriorPage, xywh(edge - 292, bar + 11, 40, 32), L"\uE76B", false, page > 0, 4);
             canvas.text(xywh(edge - 252, bar + 11, 86, 32),
@@ -858,8 +860,11 @@ struct PianoView::Scene {
         canvas.line(0, layout.rack, layout.width, layout.rack, stroke);
         button(Open, xywh(margin, y, 136, 44), L"楽曲を開く", !score, !frame.saving);
         button(Rewind, xywh(181, y, 44, 44), L"\uE892", false, !!score, 4, 16);
-        button(Play, xywh(234, y, 58, 44), frame.playing ? L"\uE769" : L"\uE768", !!score,
-               score && frame.running, 4, 17);
+        if (frame.preparing)
+            button(Play, xywh(234, y, 58, 44), L"中止", true);
+        else
+            button(Play, xywh(234, y, 58, 44), frame.playing ? L"\uE769" : L"\uE768", !!score,
+                   score && frame.running, 4, 17);
         const auto& marks = frame.editor.sections();
         const bool markers = !marks.empty() && !ui.editing;
         auto progress = layout.progress(markers);
@@ -993,7 +998,15 @@ struct PianoView::Scene {
     void footer() {
         wstring status;
         Color c = mute;
-        if (frame.saving) {
+        if (frame.preparing) {
+            status = ui.picker.visible() ? L"余韻を準備中　「中止」で取り消し"
+                                         : L"余韻を準備中　Enter で中止";
+            if (frame.saving)
+                status += L"　　書き出し中　" + ui.destination.filename().wstring();
+            else if (ui.noticeUntil > GetTickCount64())
+                status += L"　　" + ui.notice;
+            c = gold;
+        } else if (frame.saving) {
             status = L"書き出し中    " + ui.destination.filename().wstring();
             c = gold;
         } else if (ui.noticeUntil > GetTickCount64()) {
@@ -1009,9 +1022,18 @@ struct PianoView::Scene {
             status = L"入力が集中したため全音を停止しました。";
             c = gold;
         } else if (ui.picker.visible()) {
-            status = L"矢印で選択　Enter またはクリックで移動　Tab で閉じる　緑の点は再生位置";
+            status = L"矢印で選択　Enter またはクリックで移動　Shift + クリックで余韻を含めて再生　緑の点は再生位置";
             if (ui.picker.pageCount(layout, int(frame.editor.sections().size())) > 1)
                 status += L"　Page Up / Down でページ移動";
+        } else if (frame.editor.score() && !ui.numberEntry && ui.dragging == None &&
+                   (hoverAt(Timeline) ||
+                    inside(layout.progress(!frame.editor.sections().empty() && !ui.editing), ui.mx, ui.my))) {
+            status = L"クリックで移動　Shift + クリックで直前の余韻を含めて再生";
+        } else if (hoverAt(PlaySelection) && !ui.numberEntry) {
+            status = L"選んだ音から再生　Shift + クリックで直前の余韻も聴けます";
+        } else if (hoverAt(Play) && !frame.playing && !ui.numberEntry) {
+            status = frame.paused ? L"Enter で一時停止した瞬間から再開"
+                                  : L"Enter で再生　Shift + Enter または Shift + クリックで直前の余韻も聴けます";
         } else if (const auto* cue = ui.tour.current()) {
             c = gold;
             status = L"ガイド　";
