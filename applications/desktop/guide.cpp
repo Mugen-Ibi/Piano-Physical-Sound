@@ -103,7 +103,9 @@ bool collectBlow(ViewState& ui, const HostStats& stats, double position) {
     if (stats.pendingTransport || !tour.enabled || !ui.forcePanel || !tour.current() || tour.first.trace.midi)
         return false;
     const auto* t = stats.contact(ui.focusKey);
-    if (!t || !t->complete || !t->count) return false;
+    // Rebuilding a held key makes a fresh, inspectable trace at the seek
+    // position. Only an actual new attack can become the guide reference.
+    if (!t || !t->complete || !t->count || stats.contacts.restored(ui.focusKey)) return false;
     // The focus key can already have a complete blow from an earlier passage.
     const auto& key = stats.mechanism.courses[ui.focusKey - 21];
     if (key.elapsed < 0 || key.elapsed > position - std::max(tour.start, tour.current()->seconds()) + .002)

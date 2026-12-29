@@ -446,6 +446,53 @@ void guidedTransport() {
     expect(!w.ui.tour.enabled && !w.ui.follow && w.ui.focusKey == 61, "manual override");
 }
 
+void guidedHeldKey() {
+    using namespace desktop;
+    HostTest t(48000);
+    t.prepareWindow();
+    auto& w = t.window;
+    auto advance = [&](int ms) {
+        t.process(48 * ms);
+        w.update();
+    };
+    // Inside's force comparison. Seek during the first C4.
+    w.editor = ScoreEditor(notation::decode(
+        "tempo 0 60\nn 8.25 C4 0.55 90\nsweep soft 9.25 9.82 0 127\nn 10.25 C4 0.55 90\nend 12",
+        notation::Format::Piano));
+    static constexpr GuideCue cues[] = {{240, Panel::Force, 60, false, L"Inside"}};
+    w.ui.tour.cues = cues;
+    w.activate(Guide);
+    w.offset = 8.5;
+    w.playPause();
+    advance(30);
+    const auto& first = w.ui.tour.first;
+    const auto* trace = w.stats.contact(60);
+    expect(trace && trace->complete && trace->count && !w.stats.pendingTransport &&
+               w.stats.contacts.restored(60) && !first.trace.midi, "restored C4 visible but not a reference");
+    const auto restored = trace->strike;
+    t.host.watchContact(62);
+    advance(300); // The last strike remains C4 after its release at 8.80.
+    expect(!w.stats.keys[60] && w.stats.contacts.recent.midi == 60 && w.stats.contacts.restored(60) &&
+               !first.trace.midi, "released restored blow in the recent slot");
+    t.host.note(62, 71);
+    advance(30);
+    expect(w.stats.contact(62) && !w.stats.contacts.restored(62) && w.stats.contacts.restored(60) &&
+               !first.trace.midi, "another pitch cannot relabel a restored blow");
+    t.host.note(62, 0);
+    advance(1430); // 10.29, after the second C4.
+    expect(first.trace.midi == 60 && first.trace.strike != restored && first.shift == 1 &&
+               !w.stats.contacts.restored(60), "real soft-pedal strike becomes the reference");
+    w.offset = 8.5;
+    w.seek();
+    advance(30);
+    expect(!first.trace.midi && w.stats.contacts.restored(60), "repeat seek clears the reference");
+    w.offset = 8.25;
+    w.seek();
+    advance(30);
+    expect(first.trace.midi == 60 && first.shift == 0 && !w.stats.contacts.restored(60),
+           "an actual onset exactly at the seek position remains eligible");
+}
+
 void traceFollow() {
     Score score{{{0., 1, 60, 90}, {.2, 1, 62, 89}, {.23, 1, 64, 76},
                  {.3, 0, 60, 0}, {.3, 0, 62, 0}, {.3, 0, 64, 0}}, .4};
@@ -744,6 +791,7 @@ int main(int argc, char** argv) try {
     piano::traceDelivery();
     piano::traceFollow();
     piano::guidedTransport();
+    piano::guidedHeldKey();
     for (int rate : {44100, 48000, 96000})
         for (int frame : {rate / 5, rate * 3 / 5, rate * 4 / 5}) piano::continuous(rate, frame);
     for (int race : {0, 1, 2})

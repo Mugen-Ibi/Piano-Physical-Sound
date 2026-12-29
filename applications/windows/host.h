@@ -23,7 +23,14 @@ struct KeyboardState {
 struct ContactReadout {
     // The detail view can dwell on a strike while the next one arrives.
     HammerTrace focus, recent;
-    void clear() noexcept { focus.midi = recent.midi = 0; }
+    bool focusRestored{}, recentRestored{};
+    void clear() noexcept {
+        focus.midi = recent.midi = 0;
+        focusRestored = recentRestored = false;
+    }
+    bool restored(int midi) const noexcept {
+        return focus.midi == midi ? focusRestored : recent.midi == midi && recentRestored;
+    }
     const HammerTrace* find(int midi, const Mechanism& motion) const noexcept {
         if (midi < 21 || midi > 108) return nullptr;
         const auto& c = motion.courses[midi - 21];

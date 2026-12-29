@@ -37,8 +37,14 @@ class Observation {
                 out = slots[reader].motion;
                 keyboard = slots[reader].keyboard;
                 const auto &traces = slots[reader].contacts;
-                if (traces.focus.midi) contacts.focus = traces.focus;
-                if (traces.recent.midi) contacts.recent = traces.recent;
+                if (traces.focus.midi) {
+                    contacts.focus = traces.focus;
+                    contacts.focusRestored = traces.focusRestored;
+                }
+                if (traces.recent.midi) {
+                    contacts.recent = traces.recent;
+                    contacts.recentRestored = traces.recentRestored;
+                }
                 return true;
             }
         }

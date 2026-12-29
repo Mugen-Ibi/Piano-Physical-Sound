@@ -208,6 +208,8 @@ struct Host::State {
     } transition;
     double secondsPerTick{}, inputSum{};
     std::array<std::array<int, 128>, Sources> keys{}, controls{};
+    // The latest blow on each course can still be inspected after key-up.
+    std::array<bool, 128> restoredStrike{};
     // One piano, but each Note On owns a matching release on its channel.
     // Only the audio thread modifies these counts, including after a panic.
     std::array<std::array<std::uint16_t, 16>, 128> midiHeld{};
@@ -240,7 +242,7 @@ struct Host::State {
             snapshots.back().first = t.generation;
     }
 
-    void key(Source source, int n, int v) {
+    void key(Source source, int n, int v, bool restored = false) {
         if (n < 21 || n > 108) return;
         keys[source][n] = v;
         int held = std::max({keys[Local][n], keys[Midi][n], keys[Song][n]});
@@ -249,6 +251,7 @@ struct Host::State {
             // F4 may have opened just after this block began but before
             // the command queue supplied the first live note.
             syncObservation();
+            restoredStrike[n] = restored;
             lastStrike.store(n * 128 + v, std::memory_order_relaxed);
             instrument->noteOn(n, v);
         } else if (!held)
@@ -305,6 +308,7 @@ struct Host::State {
         for (auto& c : pedals) c = 0;
         keys = {};
         controls = {};
+        restoredStrike = {};
         midiHeld = {};
         pedalChannel = {};
     }
@@ -489,7 +493,7 @@ struct Host::State {
         // depth it had at onset, including any live override now held.
         auto restore = [&](int n) {
             pedal(Song, 67, start.attackSoft[n]);
-            key(Song, n, start.keys[n]);
+            key(Song, n, start.keys[n], true);
         };
         // Rebuild the sostenuto edge before notes played after that edge.
         // Released notes are never re-attacked just to reconstruct a tail.
@@ -579,9 +583,11 @@ struct Host::State {
             snapshot.generation = epoch;
             readKeys(keyboard);
             if (int midi = watch.load(std::memory_order_relaxed)) {
-                instrument->inspectContact(midi, contacts.focus);
-                if (keyboard.lastPitch && keyboard.lastPitch != midi)
-                    instrument->inspectContact(keyboard.lastPitch, contacts.recent);
+                if (instrument->inspectContact(midi, contacts.focus))
+                    contacts.focusRestored = restoredStrike[midi];
+                if (keyboard.lastPitch && keyboard.lastPitch != midi &&
+                    instrument->inspectContact(keyboard.lastPitch, contacts.recent))
+                    contacts.recentRestored = restoredStrike[keyboard.lastPitch];
             }
         });
     }
