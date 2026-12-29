@@ -11,7 +11,9 @@
 
 ## 実行ファイルの照合
 
-Windows の [CI](../.github/workflows/verify.yml) は、テスト前に [両 EXE の SHA-256](verify_executables.ps1) とソースのコミットを `Atelier-SHA256` の行に出力します。公開前に、同じコミット・ビルド環境で作った `receipt.json` の `files`、展開した ZIP、CI の3点を照合します。コンパイラーや SDK の版が変わると、ソースが同じでも値が変わる場合があります。差があれば原因を確認します。
+Windows の [CI](../.github/workflows/verify.yml) は、テスト前に [両 EXE の SHA-256](verify_executables.ps1) とソースのコミットを `Atelier-SHA256` の行に出力します。MSVC では無名名前空間の型名にソースの絶対パスが影響し、通常の CI と配布ビルドで値が変わります。
+
+配布用のビルドではリポジトリを `D:/Work/Experiments/Piano-Physical-Sound` に置き、出力先を例として `artifacts/v80kit` にします。Actions の手動実行で同じコミットを選び、`kit` に `v80kit` と入力すると、[配布時と同じ場所にソースを展開](hosted_rebuild.ps1)する専用ジョブが走ります。公開前に、このジョブの出力、`receipt.json` の `files`、展開した ZIP の3点を照合します。コンパイラーや SDK の版が変わると値が変わる場合があります。差があれば原因を確認します。
 
 手動実行で `verify_07` を選ぶと、0.7.0 と 0.7.0-beta.2 のコミットも別の Windows ランナーでビルドし、公開 ZIP の両 EXE と照合します。検査はバイナリをアップロードしません。ホストの Defender が利用可能な場合のみファイルをスキャンします。`unavailable` は未実施です。ハッシュの一致は同じ内容であることを示すもので、ファイル自体の安全性を保証しません。
 

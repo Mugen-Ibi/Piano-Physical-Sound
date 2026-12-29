@@ -11,6 +11,10 @@ on:
         description: Check Windows executable hashes against the two 0.7 release archives
         type: boolean
         default: false
+      kit:
+        description: Rebuild at the Windows release path (e.g. v80kit), leave blank to skip
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -48,6 +52,21 @@ jobs:
             throw "Installed score failed validation"
           }
 
+  candidate:
+    if: github.event_name == 'workflow_dispatch' && inputs.kit != ''
+    name: Rebuild current Windows candidate at the release path
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        env:
+          ATELIER_RUNNER: ${{ runner.environment }}
+          ATELIER_KIT: ${{ inputs.kit }}
+        run: ./distribution/hosted_rebuild.ps1 -Root . -Kit $env:ATELIER_KIT
+
   published:
     if: github.event_name == 'workflow_dispatch' && inputs.verify_07
     name: Rebuild ${{ matrix.tag }} Windows executables
@@ -58,10 +77,12 @@ jobs:
       matrix:
         include:
           - tag: v0.7.0
+            kit: v70kit
             source: a890f007b9db8fbd9e322deff75c360f3c1ca3e6
             piano: b330aa0b051022759472473591cf504d918025a773be8f90dfa6b423870bb7c3
             cli: 031bcdb78561120eb84c3cfb51d39df87ad68c32fff59cd2d22c314f3af04d63
           - tag: v0.7.0-beta.2
+            kit: b2kit
             source: c95597546113dbd8cfd11e4d904d8ea259f806c2
             piano: 3d033912c102462f5b3ad2ffb959d50ddfbec1ce9c456f6833c922867f4d5124
             cli: 6296a5c6e47834226dafc8e99ccd39890ae764170ca8f54083aca1aa15c3f090
@@ -74,16 +95,12 @@ jobs:
           persist-credentials: false
           ref: ${{ matrix.source }}
           path: edition
-      - working-directory: edition
-        run: cmake --preset product
-      - working-directory: edition
-        run: cmake --build --preset product -j 4
       - name: Compare against the downloaded release
         shell: pwsh
         env:
           ATELIER_RUNNER: ${{ runner.environment }}
         run: >-
-          ./distribution/verify_executables.ps1 -HostedScan -Root edition -Bin build-product/Release
+          ./distribution/hosted_rebuild.ps1 -Root edition -Kit ${{ matrix.kit }}
           -ExpectedPiano ${{ matrix.piano }} -ExpectedCli ${{ matrix.cli }}
 
   core:
