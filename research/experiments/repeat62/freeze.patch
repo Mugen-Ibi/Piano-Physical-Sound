@@ -1,0 +1,14 @@
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -178,0 +179 @@
++        frozen = -1;
+@@ -186 +187,2 @@
+-    float repeated(float speed, float seconds) const {
++    float frozen = -1;
++    float repeated(float speed, float seconds) {
+@@ -191 +193 @@
+-        const float recoil = std::max(0.f, -vh);
++        const float recoil = frozen;
+@@ -198,0 +201,2 @@
++        if (previous && frozen < 0)
++            frozen = std::max(0.f, -vh);
