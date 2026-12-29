@@ -38,6 +38,7 @@ struct HostStats : KeyboardState {
     double midiOffsetMs{}; // Mean scheduled offset while enabled. Excluded from inputMs (queue only).
     std::uint64_t callbacks{}, overruns{}, gaps{}, drops{}, inputs{}, empty{}, nonFinite{}, limited{}, frames{};
     bool lowLatency{}, mmcss{};
+    bool pendingTransport{}; // The observation still belongs to an earlier command.
     bool currentSignal{}; // Silent diagnostics only. A raw nonzero block in this playback generation.
     float peak{}, left{}, right{};
     Mechanism mechanism;

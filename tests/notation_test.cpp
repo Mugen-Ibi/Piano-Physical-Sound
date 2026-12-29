@@ -69,6 +69,33 @@ void codecs() {
     rejects([] { analyzeScore(Score{}); });
 }
 
+void markers() {
+    auto tabbed = decode("title A\tB\nsection 0 A\tB\rC\nn 0 C4 1 60", Format::Piano);
+    auto flat = decode(encodeMidi(tabbed), Format::Midi);
+    expect(flat.title == "A B" && sectionMarks(flat).size() == 1 &&
+               sectionMarks(flat).front().label == "A B C" &&
+               sectionMarks(tabbed).front().label == "A\tB\rC", "single-line MIDI markers");
+    expect(sectionMarks(Score{}).empty() &&
+               sectionMarks(decode("n 0 C4 1 64", Format::Piano)).empty(), "no implicit markers");
+    auto score = decode("tempo 2 60\nsection 3 終結\nsection 1 A & B\nsection 2 転調\n"
+                        "section 2 第2主題　嬰ト短調  m.21\nn 2 C4,E4 1 70 RH -125\nend 4",
+                        Format::Piano);
+    auto check = [](const Score& s) {
+        const auto marks = sectionMarks(s);
+        expect(marks.size() == 4 && marks[0].label == "A & B" && marks[1].label == "転調" &&
+                   marks[2].label == "第2主題　嬰ト短調  m.21" && marks[3].label == "終結",
+               "UTF-8 labels or stable order at simultaneous markers");
+        const auto times = sectionTimes(s);
+        expect(times == std::vector<double>{.5, 1., 1., 2.}, "tempo change and anticipatory attack");
+        for (std::size_t i = 0; i < marks.size(); ++i)
+            expect(marks[i].seconds == times[i], "marker time differs from sectionTimes");
+    };
+    check(score);
+    setNoteVelocity(score, 1, 90);
+    check(decode(encodeText(score), Format::Piano));
+    check(decode(encodeMidi(score), Format::Midi));
+}
+
 void releaseLimits() {
     // At the last beat there is one note off and one implied CC64 release.
     std::string source = "n 0 C4 1 80\n";
@@ -93,6 +120,7 @@ int main() {
     try {
         timing();
         codecs();
+        markers();
         releaseLimits();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

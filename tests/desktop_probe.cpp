@@ -86,7 +86,7 @@ struct Cue {
 
 struct Options {
     double from{}, length{};
-    bool force{}, history{};
+    bool force{}, history{}, guide{}, sections{};
     double ago{-1.};
     int pin{}, w = 1680, h = 1000;
     std::filesystem::path output;
@@ -126,15 +126,26 @@ class Playback {
     double lastPosition = -1;
     Sample lo, hi;
     HostStats previous{};
+    Layout cueLayout;
 
   public:
     ViewState ui;
     ScoreEditor editor;
+    int cuts{};
     Playback(const std::filesystem::path& file, const Options& opt) : editor(loadScore(file)) {
         ui.interior = opt.mode != L"--bench-roll";
         ui.forcePanel = opt.force;
         ui.historyPanel = opt.history;
         ui.source = file;
+        ui.tour.cues = guideFor(*editor.score());
+        if (opt.guide) {
+            if (ui.tour.cues.empty()) throw std::runtime_error("This performance has no guide");
+            ui.tour.enabled = true;
+        }
+        if (opt.sections) {
+            if (editor.sections().empty()) throw std::runtime_error("No section marks");
+            ui.picker.open(editor.sectionAt(opt.from), int(editor.sections().size()));
+        }
         if (opt.pin) {
             ui.focusKey = opt.pin;
             ui.follow = false;
@@ -172,11 +183,17 @@ class Playback {
         return s;
     }
     void apply(const Sample& s) {
+        if (followGuide(cueLayout, ui, s.position)) {
+            ++cuts;
+            if (!ui.forcePanel) host.watchContact(0);
+        }
         if (ui.interior) observeMotion(ui, s.stats, previous, true);
         if (ui.forcePanel) {
             host.watchContact(ui.focusKey);
             const auto* t = s.stats.contact(ui.focusKey);
-            if (!ui.reference.trace.midi && t && t->complete && t->count) {
+            if (ui.tour.enabled)
+                collectBlow(ui, s.stats, s.position);
+            else if (!ui.reference.trace.midi && t && t->complete && t->count) {
                 const auto& course = s.stats.mechanism.courses[ui.focusKey - 21];
                 ui.reference = {*t, course.speed, course.attackSoft};
             }
@@ -271,7 +288,7 @@ void capture(Playback& play, const Options& opt) {
     }
     for (int i = 0; i < count; ++i) {
         auto& [s, ui] = frames[i];
-        if (opt.history || !opt.views.empty()) {
+        if (opt.history || opt.guide || !opt.views.empty()) {
             history.record(s.stats.mechanism, ui.launch, s.stats.rate);
             if (opt.ago >= 0 && i == 0) {
                 history.pin(history.end(), float(1 - opt.ago / 2));
@@ -288,7 +305,7 @@ void capture(Playback& play, const Options& opt) {
             path /= name;
         }
         writeImage(path, opt.w, opt.h, ui, {play.editor, s.stats, true, true, false, s.position, {}});
-        if (opt.history || !opt.views.empty()) history = std::move(ui.history);
+        if (opt.history || opt.guide || !opt.views.empty()) history = std::move(ui.history);
         if (sequence) {
             double target = opt.from + double(i) / fps;
             csv << i << ',' << target << ',' << s.position << ',' << (s.position - target) * 1000 << ','
@@ -370,13 +387,16 @@ void benchmark(Playback& play, const Options& opt) {
         throw std::runtime_error("Playback stopped before completion");
     std::sort(elapsed.begin(), elapsed.end());
     double average = (b.averageLoad * b.frames - a.averageLoad * a.frames) / (b.frames - a.frames);
-    std::cout << (play.ui.historyPanel ? (concert ? "concert-history" : "bench-history")
+    std::cout << (opt.guide ? (concert ? "concert-guide" : "bench-guide")
+                  : opt.sections ? "sections"
+                  : play.ui.historyPanel ? (concert ? "concert-history" : "bench-history")
                   : play.ui.forcePanel ? (concert ? "concert-force" : "bench-force")
                   : concert          ? "concert"
                   : play.ui.interior ? "bench"
                                      : "bench-roll")
               << " " << opt.w << "x" << opt.h << " "
-              << "samples=" << elapsed.size() << " start_s=" << before.position << " end_s=" << end.position
+              << "samples=" << elapsed.size() << " cuts=" << play.cuts
+              << " start_s=" << before.position << " end_s=" << end.position
               << " wall_s=" << wall << " ui_cpu_ms=" << cpuMs / elapsed.size()
               << " wall_p50_ms=" << elapsed[elapsed.size() / 2]
               << " wall_p95_ms=" << elapsed[elapsed.size() * 95 / 100] << " max_ms=" << elapsed.back()
@@ -393,6 +413,8 @@ void probe(int argc, wchar_t** args) {
     Options opt;
     opt.force = argc >= 4 && std::wstring_view(args[3]) == L"--force";
     std::wstring option = argc >= 4 ? args[3] : L"";
+    opt.guide = option == L"--guide";
+    opt.sections = option == L"--sections";
     opt.history = option == L"--history" || option.starts_with(L"--history=");
     if (option.starts_with(L"--history=")) {
         size_t length = 0;
@@ -401,14 +423,14 @@ void probe(int argc, wchar_t** args) {
             throw std::runtime_error("Expected 0..2 seconds of available history");
     }
     const bool views = option.starts_with(L"--views=");
-    int mode = (opt.force || opt.history || views) ? 4 : 3;
+    int mode = (opt.force || opt.history || opt.guide || opt.sections || views) ? 4 : 3;
     if (argc > mode) opt.mode = args[mode];
     bool frames = opt.mode == L"--frames";
     int base = mode + (frames ? 3 : 1);
-    if ((views && !frames) || ((opt.force || opt.history) && opt.mode == L"--bench-roll") ||
+    if ((views && !frames) || ((opt.force || opt.history || opt.guide || opt.sections) && opt.mode == L"--bench-roll") ||
         (opt.ago >= 0 && (opt.mode == L"--bench" || opt.mode == L"--concert")) ||
         (argc != base && argc != base + 1 && argc != base + 3))
-        throw std::runtime_error("desktop_probe SCORE SECONDS [--force|--history[=AGE]|--views=FILE] NEW.png|--bench|--bench-roll|--concert|"
+        throw std::runtime_error("desktop_probe SCORE SECONDS [--force|--history[=AGE]|--guide|--sections|--views=FILE] NEW.png|--bench|--bench-roll|--concert|"
                                  "--frames NEW_DIRECTORY LENGTH [MIDI_OR_0 [WIDTH HEIGHT]]");
     opt.from = std::stod(args[2]);
     opt.output = args[frames ? mode + 1 : mode];
@@ -423,7 +445,8 @@ void probe(int argc, wchar_t** args) {
         opt.w = std::stoi(args[base + 1]);
         opt.h = std::stoi(args[base + 2]);
     }
-    if ((opt.pin && (views || opt.pin < 21 || opt.pin > 108)) || opt.w < 600 || opt.h < 400 || opt.w > 4096 ||
+    if ((opt.pin && (views || opt.guide || opt.sections || opt.pin < 21 || opt.pin > 108)) ||
+        opt.w < 600 || opt.h < 400 || opt.w > 4096 ||
         opt.h > 4096)
         throw std::runtime_error("Invalid MIDI key or dimensions");
     Playback play(args[1], opt);

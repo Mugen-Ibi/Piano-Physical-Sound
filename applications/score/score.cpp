@@ -173,4 +173,15 @@ std::vector<double> sectionTimes(const Score& score) {
     }
     return times;
 }
+
+std::vector<SectionMark> sectionMarks(const Score& score) {
+    vector<SectionMark> marks;
+    if (score.notation) {
+        const auto& x = *score.notation;
+        marks.reserve(x.sections.size());
+        for (const auto& marker : x.sections)
+            marks.push_back({x.tempo.seconds(marker.beat), marker.label});
+    }
+    return marks;
+}
 } // namespace piano

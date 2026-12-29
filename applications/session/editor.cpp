@@ -8,6 +8,7 @@ namespace piano {
 
 ScoreEditor::ScoreEditor(Score loaded) : current(std::make_shared<Score>(std::move(loaded))) {
     if (!current->notation) throw std::invalid_argument("Expected a loaded score");
+    marks = sectionMarks(*current);
     std::array<size_t, 128> active{};
     for (size_t i = 0; i < current->events.size(); ++i) {
         const auto& e = current->events[i];
@@ -22,6 +23,12 @@ ScoreEditor::ScoreEditor(Score loaded) : current(std::make_shared<Score>(std::mo
             active[e.a] = 0;
         }
     }
+}
+
+int ScoreEditor::sectionAt(double seconds) const {
+    const auto next = std::upper_bound(marks.begin(), marks.end(), seconds,
+                                       [](double t, const SectionMark& mark) { return t < mark.seconds; });
+    return int(next - marks.begin()) - 1;
 }
 
 int ScoreEditor::closestAttack(double seconds) const {

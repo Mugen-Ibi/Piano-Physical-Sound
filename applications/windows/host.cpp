@@ -837,6 +837,7 @@ HostStats Host::stats() const {
     out.left = s.left;
     out.right = s.right;
     if (!running() || !s.observation.read(out.mechanism, out, out.contacts)) s.readKeys(out);
+    out.pendingTransport = out.transport != s.request.generation;
     return out;
 }
 void Host::observe(bool enabled) noexcept {

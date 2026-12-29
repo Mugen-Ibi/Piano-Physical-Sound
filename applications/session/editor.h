@@ -19,6 +19,8 @@ class ScoreEditor {
     const Score* score() const { return current.get(); }
     std::shared_ptr<const Score> snapshot() const { return current; }
     const std::vector<NoteBar>& notes() const { return roll; }
+    const std::vector<SectionMark>& sections() const { return marks; }
+    int sectionAt(double seconds) const; // last start at or before this time, or -1
     int lowest() const { return low; }
     int highest() const { return high; }
     int closestAttack(double seconds) const;
@@ -42,6 +44,7 @@ class ScoreEditor {
 
     std::shared_ptr<Score> current;
     std::vector<NoteBar> roll;
+    std::vector<SectionMark> marks;
     std::vector<Change> history;
     std::size_t cursor{};
     int changed{}, low = 108, high = 21;

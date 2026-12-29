@@ -46,7 +46,8 @@ bool Layout::resize(int pixelsWide, int pixelsHigh, bool interior) {
     return true;
 }
 
-Box Layout::progress() const {
+Box Layout::progress(bool sections) const {
+    if (sections) return xywh(310, rack + 39, width - margin - 310 - 264, 30);
     return xywh(477, rack + 19, width - margin - 477 - 264, 34);
 }
 int Layout::capacity() const {
@@ -68,6 +69,8 @@ int Layout::hitKey(float x, float y) const {
     return -1;
 }
 void Layout::setInterior(ViewState& ui, bool enable) {
+    ui.picker.close();
+    ui.tour.stop();
     ui.interior = enable;
     ui.forcePanel = false;
     ui.historyPanel = false;
@@ -110,6 +113,8 @@ bool Layout::scrub(ViewState& ui, float x) const {
 }
 
 void Layout::setEditing(ViewState& ui, const ScoreEditor& editor, bool enable) {
+    ui.picker.close();
+    ui.tour.stop();
     if (enable && ui.interior) setInterior(ui, false);
     ui.editing = enable && ui.hasSelection(editor);
     ui.numberEntry = false;
@@ -118,9 +123,12 @@ void Layout::setEditing(ViewState& ui, const ScoreEditor& editor, bool enable) {
     // The roll and tone controls share space with the velocity editor.
     targets.erase(Timeline);
     targets.erase(targets.lower_bound(Reset), targets.upper_bound(Room));
+    targets.erase(targets.lower_bound(Guide), targets.upper_bound(CloseSections));
     targets.erase(targets.lower_bound(EditMode), targets.end());
 }
 void Layout::resetSelection(ViewState& ui) {
+    ui.picker.close();
+    ui.tour = {};
     ui.reference.trace.midi = painted.trace.midi = 0;
     ui.editing = ui.numberEntry = false;
     ui.digits.clear();
@@ -129,11 +137,16 @@ void Layout::resetSelection(ViewState& ui) {
 }
 Control Layout::hit(float mx, float my, const ViewState& ui, const ScoreEditor& editor) const {
     if (targets.empty()) return None; // No paint for this document yet, including its progress bar.
-    if (editor.score() && inside(progress(), mx, my)) return Timeline;
+    const bool markers = !editor.sections().empty() && !ui.editing;
+    if (editor.score() && inside(progress(markers), mx, my)) return Timeline;
     for (auto& [id, rect] : targets) {
         if (!inside(rect, mx, my)) continue;
         if (id >= Rewind && id <= Wav && !editor.score()) continue;
         if (id >= Courses && id <= Follow && !ui.interior) continue;
+        if (id >= Sections && id <= CloseSections && !markers) continue;
+        if (id >= SectionItem && id <= CloseSections && !ui.picker.visible()) continue;
+        if (id == SectionItem && ui.picker.hit(*this, int(editor.sections().size()), mx, my) < 0) continue;
+        if (id == Guide && ui.tour.cues.empty()) continue;
         if (id == Courses && (ui.forcePanel || ui.historyPanel || courseAt(mx, my) < 0)) continue;
         if (id == KeepBlow && !ui.forcePanel) continue;
         if ((id == MotionPlot || id == HoldMotion) && !ui.historyPanel) continue;

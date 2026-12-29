@@ -223,7 +223,13 @@ string encodeMidi(const Score& score) {
         track += '\xff';
         track += char(type);
         appendVlq(track, int(bytes.size()));
-        track += bytes;
+        // The MIDI reader accepts only single-line titles and markers.
+        // Keep the marker on a round trip even for a tabbed .piano label.
+        if (type == 3 || type == 6) {
+            for (auto c : bytes)
+                track += c == '\t' || c == '\r' || c == '\n' ? ' ' : c;
+        } else
+            track += bytes;
     };
     if (!score.title.empty()) {
         check(score.title.size() <= 256 && validText(score.title), "invalid score title");
