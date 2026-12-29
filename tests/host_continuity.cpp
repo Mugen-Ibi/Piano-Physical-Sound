@@ -51,7 +51,29 @@ struct HostTest {
     void disconnectMidi() {
         expect(host.state->midi.send({Release, Midi}), "queue MIDI disconnect");
     }
+    // Synthetic QPC with 100 ticks per sample. Messages have the same
+    // representation as those queued by receiveMidi.
+    static u64 stamp(int sample) { return 1000000 + 100 * sample; }
+    void arrive(Action action, int number, int value, int sample, int channel = 0) {
+        expect(host.state->midi.send({action, number, value, stamp(sample), {}, channel}), "queue MIDI input");
+    }
+    std::vector<float> processAt(int frames, int end) {
+        host.state->secondsPerTick = 1. / (100 * host.state->info.rate);
+        return process(frames);
+    }
 };
+
+void midiStagger() {
+    HostTest live(48000), reference(48000);
+    live.arrive(Note, 60, 90, 0);
+    live.arrive(Note, 67, 90, 240);
+    reference.host.note(60, 90);
+    auto first = reference.process(240);
+    reference.host.note(67, 90);
+    auto second = reference.process(240);
+    first.insert(first.end(), second.begin(), second.end());
+    expect(live.processAt(480, 480) == first, "preserve 5 ms MIDI stagger in 10 ms block");
+}
 
 void midiOverlap(int channel) {
     HostTest live(48000), reference(48000);
@@ -468,6 +490,7 @@ void commands() {
 } // namespace piano
 
 int main() try {
+    piano::midiStagger();
     for (int ch : {1, 0, 15}) piano::midiOverlap(ch);
     piano::midiOwnership();
     piano::traceDelivery();
