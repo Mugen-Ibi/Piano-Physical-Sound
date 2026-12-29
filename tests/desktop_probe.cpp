@@ -10,6 +10,7 @@
 #include <iomanip>
 #include <iostream>
 #include <memory>
+#include <sstream>
 #include <stdexcept>
 #include <string_view>
 #include <thread>
@@ -78,6 +79,11 @@ class Timer {
     }
 };
 
+struct Cue {
+    int frame, key, slow;
+    std::string view;
+};
+
 struct Options {
     double from{}, length{};
     bool force{}, history{};
@@ -85,7 +91,28 @@ struct Options {
     int pin{}, w = 1680, h = 1000;
     std::filesystem::path output;
     std::wstring mode;
+    std::vector<Cue> views;
 };
+
+// View changes are at video frames. Never seek or reset audio at a cut.
+std::vector<Cue> readViews(const std::filesystem::path& path, int frames) {
+    std::ifstream input(path);
+    std::vector<Cue> result;
+    std::string line, extra;
+    while (std::getline(input, line)) {
+        if (line.empty() || line.front() == '#') continue;
+        std::istringstream fields(line);
+        Cue c{};
+        if (!(fields >> c.frame >> c.view >> c.key >> c.slow) || fields >> extra ||
+            (result.empty() ? c.frame != 0 : c.frame <= result.back().frame) || c.frame >= frames ||
+            (c.view != "board" && c.view != "force" && c.view != "history") ||
+            (c.key && (c.key < 21 || c.key > 108)) || (c.slow != 0 && c.slow != 1))
+            throw std::runtime_error("Invalid view cue");
+        result.push_back(c);
+    }
+    if (!input.eof() || result.empty()) throw std::runtime_error("Cannot read view sequence");
+    return result;
+}
 
 struct Sample {
     HostStats stats{};
@@ -125,6 +152,15 @@ class Playback {
         progress = Clock::now();
     }
     void stop() { host.stop(); }
+    void show(const Cue& cue) {
+        ui.historyPanel = cue.view == "history";
+        ui.forcePanel = cue.view == "force";
+        ui.slowAction = cue.slow != 0;
+        ui.follow = !cue.key;
+        if (cue.key) ui.focusKey = cue.key;
+        ui.reference.trace.midi = 0;
+        host.watchContact(ui.forcePanel ? ui.focusKey : 0);
+    }
     bool playing() const { return host.playing(); }
     Sample sample() {
         Sample s{host.stats(), host.position()};
@@ -195,7 +231,9 @@ void capture(Playback& play, const Options& opt) {
     double peak = 0, sum = 0;
     int duplicate = 0;
     long long firstOffset{}, drift{};
+    size_t cue = 0;
     for (int i = 0; i < count; ++i) {
+        if (cue < opt.views.size() && opt.views[cue].frame == i) play.show(opt.views[cue++]);
         double target = opt.from + double(i) / fps;
         Sample s = play.at(target, sequence);
         if (s.stats.drops) throw std::runtime_error("Dropped input while capturing");
@@ -233,7 +271,7 @@ void capture(Playback& play, const Options& opt) {
     }
     for (int i = 0; i < count; ++i) {
         auto& [s, ui] = frames[i];
-        if (opt.history) {
+        if (opt.history || !opt.views.empty()) {
             history.record(s.stats.mechanism, ui.launch, s.stats.rate);
             if (opt.ago >= 0 && i == 0) {
                 history.pin(history.end(), float(1 - opt.ago / 2));
@@ -250,7 +288,7 @@ void capture(Playback& play, const Options& opt) {
             path /= name;
         }
         writeImage(path, opt.w, opt.h, ui, {play.editor, s.stats, true, true, false, s.position, {}});
-        if (opt.history) history = std::move(ui.history);
+        if (opt.history || !opt.views.empty()) history = std::move(ui.history);
         if (sequence) {
             double target = opt.from + double(i) / fps;
             csv << i << ',' << target << ',' << s.position << ',' << (s.position - target) * 1000 << ','
@@ -362,14 +400,15 @@ void probe(int argc, wchar_t** args) {
         if (length != option.size() - 10 || !(opt.ago >= 0 && opt.ago <= 2 && opt.ago <= std::stod(args[2])))
             throw std::runtime_error("Expected 0..2 seconds of available history");
     }
-    int mode = (opt.force || opt.history) ? 4 : 3;
+    const bool views = option.starts_with(L"--views=");
+    int mode = (opt.force || opt.history || views) ? 4 : 3;
     if (argc > mode) opt.mode = args[mode];
     bool frames = opt.mode == L"--frames";
     int base = mode + (frames ? 3 : 1);
-    if (((opt.force || opt.history) && opt.mode == L"--bench-roll") ||
+    if ((views && !frames) || ((opt.force || opt.history) && opt.mode == L"--bench-roll") ||
         (opt.ago >= 0 && (opt.mode == L"--bench" || opt.mode == L"--concert")) ||
         (argc != base && argc != base + 1 && argc != base + 3))
-        throw std::runtime_error("desktop_probe SCORE SECONDS [--force|--history[=AGE]] NEW.png|--bench|--bench-roll|--concert|"
+        throw std::runtime_error("desktop_probe SCORE SECONDS [--force|--history[=AGE]|--views=FILE] NEW.png|--bench|--bench-roll|--concert|"
                                  "--frames NEW_DIRECTORY LENGTH [MIDI_OR_0 [WIDTH HEIGHT]]");
     opt.from = std::stod(args[2]);
     opt.output = args[frames ? mode + 1 : mode];
@@ -377,13 +416,14 @@ void probe(int argc, wchar_t** args) {
         opt.length = std::stod(args[mode + 2]);
         if (!(opt.length >= 1. / fps && opt.length <= 3604.))
             throw std::runtime_error("Invalid capture length");
+        if (views) opt.views = readViews(option.substr(8), int(std::lround(opt.length * fps)));
     }
     if (argc > base) opt.pin = std::stoi(args[base]);
     if (argc == base + 3) {
         opt.w = std::stoi(args[base + 1]);
         opt.h = std::stoi(args[base + 2]);
     }
-    if ((opt.pin && (opt.pin < 21 || opt.pin > 108)) || opt.w < 600 || opt.h < 400 || opt.w > 4096 ||
+    if ((opt.pin && (views || opt.pin < 21 || opt.pin > 108)) || opt.w < 600 || opt.h < 400 || opt.w > 4096 ||
         opt.h > 4096)
         throw std::runtime_error("Invalid MIDI key or dimensions");
     Playback play(args[1], opt);

@@ -2,6 +2,12 @@
 
 [文書一覧](README.md)・[製品のビルド](../README.md#ソースからビルド)・[研究用の配置と分析テスト](../research/README.md)・[配布手順](../distribution/README.md)
 
+## 0.9.0 の検証
+
+- [確認内容](releases/validation-0.9.md)と[全曲の照合値](../distribution/masters/0.9.0.json)。[R87](../tests/action_motion.md) は断面の脱進、反発とダンパーの連動、[R90](../tests/desktop_probe.md#動きの履歴) は F8 の履歴とコマ送りを追加。音を止めずに直近2秒の動きを見直せる。
+- [R89](../tests/receiver_partitions.md) は共鳴弦の休止を音源の時計に移した。分割で変化した245件を含む378件で出力一致。WAV の旧版との差は最大で24 bitの1単位。調律と演奏は維持。日常的な48 kHz の負荷と96 kHz の限界試験を分ける。
+- [R91](../research/experiments/sync91/README.md) は異なる鍵の基音の谷を比較。74〜76、80〜82の一部で時刻が揃うが、3〜7半音の組では一律に揃いすぎるという予測を棄却。
+
 ## 0.8.0 公開後
 
 - [R86](../research/experiments/tail86/README.md) の高音の保持。強打した鍵75〜88の上の部分音で、音量の回復が実録より小さい。基音は逆。実録の構造は同鍵の別の強さにも再現したが、2極と3極では先の位相と振幅を予測できる鍵が少ない。極の追加や打鍵ごとの乱数化を見送る。
