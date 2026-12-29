@@ -1,0 +1,86 @@
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index e9f5053..635248a 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -34,6 +34,37 @@ struct LocalRadiation {
+     }
+ };
+
++// R66: a lossless scattering section on the local normal readout.
++// The two components of each port are [omega*q, q'] as on the wire.
++struct Scatter {
++    V x{}, v{}, a{}, b{}, c{}, s{};
++    bool active{};
++    void prepare(int i, int k, int n, float f, float dt) {
++        const float share = ease((k - 26.f) / 9.f) * (1 - ease((k - 67.f) / 10.f)) *
++                            ease((f - 420.f) / 440.f) * (1 - ease((f - 4800.f) / 1400.f));
++        if (n < 2 || share <= 0) {
++            simd::set(a, i, 1.f);
++            return;
++        }
++        active = true;
++        const float frequency = 1000.f * std::exp2(std::round(16 * std::log2(f / 1000.f)) / 16);
++        const float phase = 2 * pi * frequency * dt;
++        const float rate = pi * .018f * std::clamp(f, 850.f, 3000.f) * std::max(.015f, share);
++        const float direct = std::exp(-rate * dt);
++        simd::set(a, i, direct);
++        simd::set(b, i, std::sqrt(1 - direct * direct));
++        simd::set(c, i, std::cos(phase));
++        simd::set(s, i, std::sin(phase));
++    }
++    void apply(V &tx, V &tv) {
++        V u = add(mul(b, tx), mul(a, x)), w = add(mul(b, tv), mul(a, v));
++        tx = sub(mul(a, tx), mul(b, x));
++        tv = sub(mul(a, tv), mul(b, v));
++        x = add(mul(c, u), mul(s, w));
++        v = sub(mul(c, w), mul(s, u));
++    }
++};
++
+ // No per-sample dispatch. Key owns the full contact and modal state
+ // of one course. Only damper commands and bridge output cross courses.
+ struct Key {
+@@ -63,6 +94,7 @@ struct Key {
+     Axial axial;
+     LocalRadiation local;
+     std::array<Group, 96 / lanes> g{};
++    std::array<Scatter, 96 / lanes> scatter{};
+     std::array<float, 128> speeds{};
+
+     void init(int k, float rate) {
+@@ -96,6 +128,7 @@ struct Key {
+                 break;
+             auto &z = g[(n - 1) / lanes];
+             int i = (n - 1) % lanes;
++            scatter[(n - 1) / lanes].prepare(i, k, n, fn, dt);
+             simd::set(z.felt, i, feltFootprint(t, fn, n));
+             count = (n + lanes - 1) / lanes;
+             const float width = (.004f + .004f * felt.treble) / length;
+@@ -166,6 +199,8 @@ struct Key {
+     }
+
+     void reset() {
++        for (auto &z : scatter)
++            z.x = z.v = zero();
+         for (auto &z : g) {
+             z.hx = z.hv = zero();
+             for (int j = 0; j < 3; ++j)
+@@ -389,6 +424,10 @@ struct Key {
+                     forceAtBridge = add(mul(tx, z.pickup), mul(h, z.hPickup));
+                 }
+             }
++            if (scatter[i].active) {
++                scatter[i].apply(tx, tv);
++                forceAtBridge = add(mul(tx, z.pickup), mul(h, z.hPickup));
++            }
+             out = add(out, forceAtBridge);
+             lateral = add(lateral, sub(mul(tv, z.side), mul(mul(hv, z.hPickup), splat(.75f))));
+         }
+@@ -511,6 +550,7 @@ struct Key {
+             ax = av = bx = bv = 0;
+             for (int i = 0; i < count; ++i) {
+                 g[i].hx = g[i].hv = zero();
++                scatter[i].x = scatter[i].v = zero();
+                 for (int j = 0; j < S; ++j)
+                     g[i].x[j] = g[i].v[j] = zero();
+             }
