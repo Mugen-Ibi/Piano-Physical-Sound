@@ -4,6 +4,9 @@
 
 ## 0.9.0 公開後
 
+- [R96](../research/experiments/leap96/README.md) は第41、42小節と反復、再現部の第136、137小節の12音で離鍵だけを変えた。16半音下がる下声に147〜153 msを取れたが、順序を変えた試聴で両者とも6組すべて保留。同梱 D を残す。
+- [R95](../research/experiments/capo95/README.md) はカポ側の短弦を調査。4〜7 kHzのうち主弦・和差音から離れた線は既知の実録音の2打で見つかったものの、3強度での再現なし。検査できた帯域は限られ、前部消音の比較は未実施。モデル追加を見送る。
+- [R94](../research/experiments/graze94/README.md) はソフト全踏みで複弦をかすめる整調。2か所の段差が縮み、独立側は連打の試作、作成側は音階の現行を選んだ。通常版を維持し、試作差分と28秒の比較生成器を保存。
 - [正式版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.9.0) は `bedd5f6`。Windows の独立ビルドと配布物の両 EXE が一致。[公開8ファイルの照合と映像の同期](releases/validation-0.9.md)も確認。
 - [R92](../research/experiments/level92/README.md) は隣り合う鍵の音量を分解。B1全域の839組で実録の差の方が大きく、一律に平らにする根拠はない。ソフト全踏みで E1 → F1 に集中する変化は、複弦との接触を次に調べる。
 - [R93](../research/experiments/room93/README.md) は B♭3 と B3 で反射の交差項の符号が逆。反射全体を遅らせると他の鍵に差が移り、短い4経路だけでは主対象の差が十分縮まらないため両方棄却。
