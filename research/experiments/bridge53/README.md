@@ -39,8 +39,8 @@ other では固有周波数を下げたときに2 kHz以下のモード数も変
 
 |課題|j番号|票 /24|両順一致 /12|試作−現行、ポイント|
 |---|---|---|---|---|
-|[自然さ](../../../measurements/rd07/bridge53-b.jsonl)|63, 64|9 / 3 / 12|3 / 1 / 4|+25.0 [−13.6, 60.7]|
-|[実録への近さ](../../../measurements/rd07/bridge53-c.jsonl)|65, 66|4 / 8 / 12|1 / 3 / 5|−16.7 [−45.5, 4.5]|
+|[自然さ](../../measurements/rd07/bridge53-b.jsonl)|63, 64|9 / 3 / 12|3 / 1 / 4|+25.0 [−13.6, 60.7]|
+|[実録への近さ](../../measurements/rd07/bridge53-c.jsonl)|65, 66|4 / 8 / 12|1 / 3 / 5|−16.7 [−45.5, 4.5]|
 
 - ペダル中の単音54Mで両問・両順が試作を選んだ。硬い唸り、ざらつきと残る細い音を指摘。包絡・スペクトル誤差の変化は−0.64・−0.09 dB。初動は+2.68 dBで、聴取窓は250 ms以降。立上りも改善したとはいえない。
 - 無踏みの単音57Fと連打54Pは、両順とも自然さで試作、実録への近さで現行。単音57Fの包絡が+3.25 dB、連打54Pの包絡が−1.48 dB。選択の確信は1〜2。低音21Fの連打は両順とも現行が自然、近さは順序で逆転。和音は3音の例で現行が両順で近く、他3件は両順差なし。どちらにも実録の揺れがないとの記述もあり、近さの同票を高い自然さとは数えない。
@@ -72,7 +72,7 @@ for n in q.names:
     assert [v for v in rows if v["style"] == "RE"] == h.read(r/n/"rows.json")
 ```
 
-`python -B -m research.experiments.bridge53.listen B <r> <new> --seed <seed>`。C も同様。比較元・入力のハッシュと刺激順を検査。集計は `python -m research.experiments.listening.votes measurements/rd07/bridge53-b.jsonl measurements/rd07/bridge53-c.jsonl`。
+`python -B -m research.experiments.bridge53.listen B <r> <new> --seed <seed>`。C も同様。比較元・入力のハッシュと刺激順を検査。集計は `python -m research.experiments.listening.votes research/measurements/rd07/bridge53-b.jsonl research/measurements/rd07/bridge53-c.jsonl`。
 
 |種|刺激封印 / 回答固定 SHA-256|
 |---|---|

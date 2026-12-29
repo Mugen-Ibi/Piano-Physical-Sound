@@ -1,4 +1,4 @@
-"""Optional offline checks for tools/impact.py using synthetic stereo signals."""
+"""Optional offline checks for research/tools/impact.py using synthetic stereo signals."""
 import sys
 import unittest
 from pathlib import Path
@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 from scipy.io import wavfile
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "research/tools"))
 import impact
 
 

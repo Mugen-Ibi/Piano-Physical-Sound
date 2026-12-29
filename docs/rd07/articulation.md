@@ -1,6 +1,6 @@
 # R27　同じ鍵を続けて押すときの機構と打音
 
-[計測表と試作差分](../../measurements/rd07/articulation.json)・[再測定](../../tools/articulation.py)・[解析器の試験](../../research/tests/articulation_analysis.py)。2026-12-26 UTC。基準は 9ee0f6414f23be0aa27403e5f6066dc7396459e6、Windows x64 Release、48 kHz。
+[計測表と試作差分](../../research/measurements/rd07/articulation.json)・[再測定](../../research/tools/articulation.py)・[解析器の試験](../../research/tests/articulation_analysis.py)。2026-12-26 UTC。基準は 9ee0f6414f23be0aa27403e5f6066dc7396459e6、Windows x64 Release、48 kHz。
 
 ## 連打のどの部分を説明するか
 
@@ -20,7 +20,7 @@
 
 **R27 は棄却する。** 実測速度を持たない MIDI でも、残振動が力積を変える。鍵を戻す時間が足りないという説明は、試聴に含まれた遅い3打と整合しない。高域に共鳴を増やすと一部の保持音の減衰を改善するが、連打の変化量はほぼ動かず、別の2台では高域の誤差が増えた。
 
-[試聴の選曲規則](../../tools/maps_pilot.py)を開発表の RE に当てた該当例は鍵24・速度72、57・36、105・112。変更の対象は最後の1例。試聴用の保管庫にはアクセスせず、今回は聴取判定を実施しなかった。予備試聴で比較した旧版と今回の基準版も異なる。
+[試聴の選曲規則](../../research/tools/maps_pilot.py)を開発表の RE に当てた該当例は鍵24・速度72、57・36、105・112。変更の対象は最後の1例。試聴用の保管庫にはアクセスせず、今回は聴取判定を実施しなかった。予備試聴で比較した旧版と今回の基準版も異なる。
 
 ## 離鍵からの復帰と打弦時刻
 
@@ -122,7 +122,7 @@ $env:PYTHONDONTWRITEBYTECODE=1
 $w='build-rd-articulation-replay'
 New-Item -ItemType Directory -Path $w -ErrorAction Stop
 git archive -o "$w/base.tar" 9ee0f64 CMakeLists.txt src tests tools examples README.md
-python -c "from pathlib import Path; import json,sys; w=Path(sys.argv[1]); data=json.loads(Path('measurements/rd07/articulation.json').read_bytes()); [(w/k).write_bytes(v.encode()) for k,v in data['replication'].items() if Path(k).name==k]" $w
+python -c "from pathlib import Path; import json,sys; w=Path(sys.argv[1]); data=json.loads(Path('research/measurements/rd07/articulation.json').read_bytes()); [(w/k).write_bytes(v.encode()) for k,v in data['replication'].items() if Path(k).name==k]" $w
 foreach($n in @('candidate','contact')){
   New-Item -ItemType Directory -Path "$w/$n"
   tar -xf "$w/base.tar" -C "$w/$n"
@@ -133,13 +133,13 @@ foreach($n in @('candidate','contact')){
 }
 python research/tests/articulation_analysis.py
 $base='out/rd07/mapsdevtreble22'
-python tools/articulation.py contact $base dev "$w/contactsDev" "$w/contact.exe"
-python tools/articulation.py render $base dev "$w/synthDev" "$w/candidate.exe"
-python tools/articulation.py compare $base dev "$w/dev.json" "$w/synthDev"
-python tools/articulation.py lags $base dev "$w/lagsDev.json" "$w/synthDev"
+python research/tools/articulation.py contact $base dev "$w/contactsDev" "$w/contact.exe"
+python research/tools/articulation.py render $base dev "$w/synthDev" "$w/candidate.exe"
+python research/tools/articulation.py compare $base dev "$w/dev.json" "$w/synthDev"
+python research/tools/articulation.py lags $base dev "$w/lagsDev.json" "$w/synthDev"
 ```
 
-- 検証と周辺群は同梱した verify.ps1 を参照。作業先を上の $w に合わせ、隔離した tools/dampers.py の max_workers を4から2へ変更し、同スクリプト内の参照先を $w/candidate/tools/dampers.py に合わせる。実行後は上の lags を入力 $w/baseCheck、分割 check、出力 $w/lagsCheck.json、比較先 $w/synthCheck に替える。M1 は [解析器](../../tools/articulation.py) の manifest を通し、既知の鍵録音だけを読む。予備群、保管庫、未使用の外部検証群を対象にしない。
+- 検証と周辺群は同梱した verify.ps1 を参照。作業先を上の $w に合わせ、隔離した research/tools/dampers.py の max_workers を4から2へ変更し、同スクリプト内の参照先を $w/candidate/tools/dampers.py に合わせる。実行後は上の lags を入力 $w/baseCheck、分割 check、出力 $w/lagsCheck.json、比較先 $w/synthCheck に替える。M1 は [解析器](../../research/tools/articulation.py) の manifest を通し、既知の鍵録音だけを読む。予備群、保管庫、未使用の外部検証群を対象にしない。
 - 初版は frozen.patch、提出用は candidate.patch。2個のループで外側と同名だった変数 j を index にして警告を解消した。固定版と再ビルドの実行コード領域 .text の SHA-256 は一致。ハッシュは JSON の先頭に収録。contact.patch は基準にだけ適用し、合成出力のハッシュと力積を検査する。
 - 開発過程を追う場合は、別の空フォルダをプロジェクト直下に置き、基準のソースと同梱スクリプトを展開する。src/piano.cpp、src/strings.cpp、src/strings.h をそれぞれ piano0.cpp、strings0.cpp、strings0.h としてそのフォルダ直下にもコピー。各段階で prototype.py、triple.py、overtones.py、grade.py、rail.py の順に一つずつ実行し、毎回 Release の CLI を probe.exe にコピーする。測定は順に pilot.py と screen.py、pilot2.py と further.py、pilot3.py、pilot4.py〜pilot6.py、pilot7.py と pilot8.py。further.py には triple 段階での sustain_test.exe を psustain.exe として置く。中間 WAV は同名なら再利用するため、別の実験と作業先を混用しない。
 - 拡張試験は候補ソースのルートへ上記 piano0.cpp を置き、sweepbuild.py を一度実行して CMake の obj に Release の sweep0、sweep1 をビルドし sweep.py を実行。負荷試験は基準の fastaction と perf を fastbase.exe、perfbase.exe として置き、候補の同ターゲットを obj/Release に用意して timing.py。dynamics は同時ワーカー上限のみ6から2へ下げた。

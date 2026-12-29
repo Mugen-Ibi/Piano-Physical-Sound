@@ -11,7 +11,7 @@
 
 ## 再現
 
-Windows x64、MSVC、CMake、Git、[研究環境](../../../../docs/architecture/research.md)。リポジトリ直下で実行する。`$d`、`$id` は毎回未使用のものを選ぶ。例の `$reference` は [R38a](../../../../docs/rd07/coupled.md) を再現したディレクトリ。`$control` は [R31p](../../../../docs/rd07/attack-result.md) の保存済みの全鍵データ。手元にない場合は3433956で独立にビルドした共有ライブラリに benchmarks/engine_grid.py を実行する。原版の作業先は artifacts/rd07/r38/full1。次の各段階を成功確認後に進める。
+Windows x64、MSVC、CMake、Git、[研究環境](../../../../docs/architecture/research.md)。リポジトリ直下で実行する。`$d`、`$id` は毎回未使用のものを選ぶ。例の `$reference` は [R38a](../../../../docs/rd07/coupled.md) を再現したディレクトリ。`$control` は [R31p](../../../../docs/rd07/attack-result.md) の保存済みの全鍵データ。手元にない場合は3433956で独立にビルドした共有ライブラリに research/benchmarks/engine_grid.py を実行する。原版の作業先は artifacts/rd07/r38/full1。次の各段階を成功確認後に進める。
 
 ~~~powershell
 $py = 'artifacts/research-env/Scripts/python.exe'
@@ -28,7 +28,7 @@ $models = 'control','A1','B1','A3','B3'
 & $py -B -m "$m.blocks" "$d/engines" "$d/blocks.json"
 New-Item -ItemType Directory -Path "$d/grid" -ErrorAction Stop
 foreach ($name in $models) {
-  & $py -B benchmarks/engine_grid.py "$d/engines/$name/build/Release/atelier_engine.dll" "$d/grid/$name.json"
+  & $py -B research/benchmarks/engine_grid.py "$d/engines/$name/build/Release/atelier_engine.dll" "$d/grid/$name.json"
   if ($LASTEXITCODE) { throw "格子試験 $name" }
 }
 & $py -B -m research.framework.regression "$d/engines" "$d/check" @models --jobs 3

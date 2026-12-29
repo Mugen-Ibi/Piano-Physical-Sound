@@ -25,7 +25,7 @@ def digest(path):
 def read(case):
     proof = json.loads((RUN / "proof.json").read_bytes())["observations"][case]
     earlier = ROOT / "artifacts/rd07/mechanism45/checked" / case / "trace.bin"
-    known = json.loads((ROOT / "measurements/rd07/mechanism-rebuild.json").read_bytes())
+    known = json.loads((ROOT / "research/measurements/rd07/mechanism-rebuild.json").read_bytes())
     check(digest(earlier) == known["hashes"][case] == proof["prior"], "R45a")
     # Read the speed and force from R45a. No signal processing on acoustic channels.
     records = np.memmap(earlier, "<f4", mode="r").reshape(176, 3 + 11520 * 13)

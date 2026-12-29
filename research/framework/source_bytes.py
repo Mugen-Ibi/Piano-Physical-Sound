@@ -13,13 +13,22 @@ from pathlib import Path
 
 from .provenance import ROOT, write_new
 
-SCOPE = ("CMakeLists.txt", "applications", "benchmarks", "docs", "engine", "research", "tests", "tools")
+SCOPE = ("CMakeLists.txt", "applications", "docs", "engine", "research", "tests")
+LEGACY = ("benchmarks", "tools")
 
 
 def tree(revision):
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("Require a full commit")
-    archive = subprocess.check_output(["git", "archive", "--format=tar", revision, "--", *SCOPE], cwd=ROOT)
+    # Old manifests bind both the file bytes and the paths at that revision.
+    # Measurement records have never been part of the source fingerprint.
+    legacy = subprocess.check_output(
+        ["git", "ls-tree", "--name-only", revision, "--", *LEGACY], cwd=ROOT, text=True
+    ).splitlines()
+    scope = (*SCOPE, *legacy)
+    archive = subprocess.check_output(
+        ["git", "archive", "--format=tar", revision, "--", *scope, ":(exclude)research/measurements"], cwd=ROOT
+    )
     result = {}
     with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as source:
         for member in source:
@@ -28,7 +37,8 @@ def tree(revision):
             name = member.name
             if (
                 not member.isfile()
-                or name.split("/")[0] not in SCOPE
+                or name.split("/")[0] not in scope
+                or name.startswith("research/measurements/")
                 or "\\" in name
                 or ":" in name
                 or ".." in name.split("/")

@@ -1,6 +1,6 @@
 # R47a　駒の後ろの弦に移るエネルギー
 
-[計画と仮定](plan.md) ・ [連成と積分](model.py) ・ [全条件](../../../measurements/rd07/duplex47/summary.json) ・ [独立検算と時刻間の調査](../duplexaudit/README.md)
+[計画と仮定](plan.md) ・ [連成と積分](model.py) ・ [全条件](../../measurements/rd07/duplex47/summary.json) ・ [独立検算と時刻間の調査](../duplexaudit/README.md)
 
 **後部を実装する優先度を上げる判定には至らなかった。** 主条件では20～200 msの変化が絶対値で1 dBを超えた鍵は0/47、420～600 msで14/47。D4～C8 の単一の部分音を対象にした結果で、前部弦やピアノ全体に対する結論ではない。後部が同調したときの現象は大きく、鍵ごとの実際の弦長と駒の応答の同定が先に必要になる。
 
@@ -30,14 +30,14 @@
 
 ## 再現
 
-入力は3433956の設計値であり未使用録音を含まない。入力表、実行前後の記録、全系列の圧縮 JSON と [独立検算結果](../../../measurements/rd07/duplex47/audit.json) を保存した。ファイルを変更せず、元の試作 DLL がない状態からも次で計算を検証できる。Python 3.13.14、NumPy 2.4.6、SciPy 1.17.1、Windows x64 で追試した。異なる BLAS の末尾ビット差は要調査として残す。
+入力は3433956の設計値であり未使用録音を含まない。入力表、実行前後の記録、全系列の圧縮 JSON と [独立検算結果](../../measurements/rd07/duplex47/audit.json) を保存した。ファイルを変更せず、元の試作 DLL がない状態からも次で計算を検証できる。Python 3.13.14、NumPy 2.4.6、SciPy 1.17.1、Windows x64 で追試した。異なる BLAS の末尾ビット差は要調査として残す。
 
 ~~~powershell
 $py = 'artifacts/research-env/Scripts/python.exe'
 $env:OPENBLAS_NUM_THREADS = '1'
 $env:OMP_NUM_THREADS = '1'
 & $py -X utf8 -B -m unittest research.experiments.duplex.test_model
-& $py -X utf8 -B -m research.experiments.duplex.study measurements/rd07/duplex47 --verify
+& $py -X utf8 -B -m research.experiments.duplex.study research/measurements/rd07/duplex47 --verify
 ~~~
 
 新規の設計抽出時は最後の引数群を未使用ディレクトリと `--source artifacts/rd07/contract41/win1/engines/base` に変更する。実験に固有の Native 版の入力と出力は `artifacts/rd07/duplex47/a1`。

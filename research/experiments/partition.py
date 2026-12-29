@@ -11,7 +11,7 @@ import numpy as np
 from research.framework import provenance as ledger
 from research.framework.native import Engine, Event, Library, MAX_FRAMES
 
-MATRIX = ledger.ROOT/"measurements/architecture/partition-inputs.json"
+MATRIX = ledger.ROOT/"research/measurements/architecture/partition-inputs.json"
 PARAMS = {1: "gain", 3: "resonance", 4: "room"}
 BACKENDS = {1: "sse2", 2: "avx2"}
 

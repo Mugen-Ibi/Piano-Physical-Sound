@@ -34,9 +34,9 @@ $env:ATELIER_CLI = "$d/atelier.exe"
 
 - 実験ごとに新しい ID とフォルダーを使う。開始時に start.json、成功・失敗時に finish.json を作る。出力の上書きを拒み、例外の発生も記録する。強制終了後の未完了記録は unfinished として残す。別途、採用・棄却・保留・対照の理由を decision.json に追加できる。一度記録した判断を訂正する際は新たに実験を起こし、旧 ID と変更理由を記載する。
 - 開始記録には実行時のチェックアウト、ソースファイルのハッシュ、実バイナリのハッシュ、取得できる CMake 設定、依存バージョン、環境、分割、指標、実装と制御値を記載。ソースと実体は別項目。コピーしたバイナリに手元の Git 版を誤帰属させない。別のツリーで作ったバイナリはビルド記録とハッシュを照合する。実行後にバイナリ自体を再検査する。
-- 参照音と演奏の識別子、生成音声のハッシュ、測定窓、指標と各試行は output 以下の従来形式の JSON。エンジン ID と新しい render 欄以外は全フィールドで一致を検査する。単音の field.json には [従来の対比較と再標本化](../../tools/field_compare.py)を利用できる。事前に決めた集計を変更しない。起動後の計測時間には実行環境の準備や事前検査の全ては含まない。
+- 参照音と演奏の識別子、生成音声のハッシュ、測定窓、指標と各試行は output 以下の従来形式の JSON。エンジン ID と新しい render 欄以外は全フィールドで一致を検査する。単音の field.json には [従来の対比較と再標本化](../../research/tools/field_compare.py)を利用できる。事前に決めた集計を変更しない。起動後の計測時間には実行環境の準備や事前検査の全ては含まない。
 - field の dev と check は楽器ごとの既存条件、b1 は既に検証で使用したグランドの反復組。maps と paired は dev と check のみ。B2 や MAPS の予約波形を指定する引数は設けていない。最終試験は[別の計画](../rd07/eartrial.md)に従う。
-- 実行キーと出力ダイジェストの照合は事故を検出する仕組み。第三者が全ファイルを書き換えられないことを保証する仕組みではない。採否に使う結果、負の結果、再現条件は measurements と docs に記録し、容量の大きい再生可能な作業ファイルとは分ける。
+- 実行キーと出力ダイジェストの照合は事故を検出する仕組み。第三者が全ファイルを書き換えられないことを保証する仕組みではない。採否に使う結果、負の結果、再現条件は research/measurements と docs に記録し、容量の大きい再生可能な作業ファイルとは分ける。
 
 ## 浮動小数点のまま研究する場合
 
@@ -56,7 +56,7 @@ with Engine("build-verify/Release/atelier_engine.dll", 96000) as model:
 
 ## 実証結果
 
-[測定値](../../measurements/architecture/batch.json)・[性能比較器](../../benchmarks/batch.py)・[回帰試験](../../research/tests/framework_analysis.py)。A06 の DLL と既存 treble22 CLI の同一物理モデルを使用。48 kHz、左右、24 bit。ディザーのシードは 13579、1標本2回の32ビット線形合同更新。音源からは float を受け取って [NumPy で同じ整数値を復元](../../research/framework/pcm.py)する。ハッシュには RIFF ヘッダーを含める。演奏はイベント順と時刻の丸め、4秒の余韻と末尾250 msのフェードも合わせる。MAPS は当該データで検査済みの単一トラック形式に限る。
+[測定値](../../research/measurements/architecture/batch.json)・[性能比較器](../../research/benchmarks/batch.py)・[回帰試験](../../research/tests/framework_analysis.py)。A06 の DLL と既存 treble22 CLI の同一物理モデルを使用。48 kHz、左右、24 bit。ディザーのシードは 13579、1標本2回の32ビット線形合同更新。音源からは float を受け取って [NumPy で同じ整数値を復元](../../research/framework/pcm.py)する。ハッシュには RIFF ヘッダーを含める。演奏はイベント順と時刻の丸め、4秒の余韻と末尾250 msのフェードも合わせる。MAPS は当該データで検査済みの単一トラック形式に限る。
 
 | 組 | 開発 | 反復 | 生成 WAV ハッシュの相違 | 測定結果の相違 |
 |---|---:|---:|---:|---:|
@@ -75,21 +75,21 @@ with Engine("build-verify/Release/atelier_engine.dll", 96000) as model:
 速度比は各対の CLI 時間 ÷ メモリ版時間の中央値。通常の割付で3秒音の最小値は0.96。実行中の他の作業、電力管理、ファイルシステムの影響を含む。合成演算そのものの高速化を示す比較ではない。別途3秒音48件について平均を測ると、合成47.55 ms、互換量子化1.22 ms、ハッシュ1.30 ms、倍精度への変換0.71 ms。長い音について計算量削減の主対象は依然として合成部分。
 
 ~~~powershell
-& $py benchmarks/batch.py $env:ATELIER_CLI $env:ATELIER_LIBRARY artifacts/batch-local.json --rounds 10
-& $py benchmarks/batch.py $env:ATELIER_CLI $env:ATELIER_LIBRARY artifacts/batch-fixed.json --rounds 10 --pin 6
+& $py research/benchmarks/batch.py $env:ATELIER_CLI $env:ATELIER_LIBRARY artifacts/batch-local.json --rounds 10
+& $py research/benchmarks/batch.py $env:ATELIER_CLI $env:ATELIER_LIBRARY artifacts/batch-fixed.json --rounds 10 --pin 6
 ~~~
 
 速度比較用の一時ファイルは実行ごとに新規フォルダーに作成する。製品版の CLI とファイル経路を通す回帰試験・デモ照合は継続する。研究用プロセス内の評価で代替できない WAV のヘッダー、実際の入出力や上書き防止も検査する。
 
-段階別の計測は benchmarks/batch.py の --parts を使う。アーカイブの --pin は後から追加したオプションであり、通常割付と固定時の両方を保存した。
+段階別の計測は research/benchmarks/batch.py の --parts を使う。アーカイブの --pin は後から追加したオプションであり、通常割付と固定時の両方を保存した。
 
 ## A07 の B1 再測定
 
-[同一録音による F1 との対比較](../../measurements/architecture/b1-A07.json)。開封後の再測定。88鍵の各10強度、F1 と A06 の差には F1 以降 A0 までの音響変更が含まれる。A0 と A06 の構造差は別途 A03 で固定した。平均 ERB 絶対誤差は 7.002 → 6.989 dB、帯域別 8.185 → 8.149 dB、強弱幅 10.221 → 10.210 dB。末尾は 7.782 → 7.787 dB と逆方向。鍵単位で4,096回の再標本化を行った記述的な区間は JSON に収録。幅と末尾の差は依然として大きい。聴覚上の同等性や別の楽器への適用の証拠には使わない。
+[同一録音による F1 との対比較](../../research/measurements/architecture/b1-A07.json)。開封後の再測定。88鍵の各10強度、F1 と A06 の差には F1 以降 A0 までの音響変更が含まれる。A0 と A06 の構造差は別途 A03 で固定した。平均 ERB 絶対誤差は 7.002 → 6.989 dB、帯域別 8.185 → 8.149 dB、強弱幅 10.221 → 10.210 dB。末尾は 7.782 → 7.787 dB と逆方向。鍵単位で4,096回の再標本化を行った記述的な区間は JSON に収録。幅と末尾の差は依然として大きい。聴覚上の同等性や別の楽器への適用の証拠には使わない。
 
 ~~~powershell
 & $py -m research.study run A07-b1-control field b1 $env:ATELIER_LIBRARY
-& $py tools/field_compare.py out/rd07/b1-freeze artifacts/experiments/A07-b1-control/output --out artifacts/b1-control.json
+& $py research/tools/field_compare.py out/rd07/b1-freeze artifacts/experiments/A07-b1-control/output --out artifacts/b1-control.json
 ~~~
 
 最初のフォルダーの準備は [F1 の手順](../rd07/freeze-1.md)。バイナリは新しいパスへ移しても同じ実行内容か確認する。旧版と同一の音を再現する場合は対応する Git 版を使用する。
@@ -98,7 +98,7 @@ with Engine("build-verify/Release/atelier_engine.dll", 96000) as model:
 
 [PCD R4](../reference-d.md) の既存10区間を [同じ指標](../acoustics/ensemble.md) で処理する。旧 holdout 5区間はすでに開封している。ここでは check として扱い、dev と合わせて最終評価から除く。使用するのは手元の録音と注釈のみ。製品には含めない。
 
-[照合結果](../../measurements/architecture/ensemble.json)。Windows で f32ccf6 の未変更の tools/ensemble.py と同版の CLI を実行し、その結果を新しい CLI 経路・メモリ経路と比べた。各12秒の dev 535音、check 508音で、10区間すべての注釈・楽譜・実録音・書き出し WAV の SHA-256、切り詰めた重複数、採用フレーム、特徴と誤差が一致した。楽譜の改行コードは OS に依存する。この試験は同一ホストで行った。演奏の再現精度については注釈の時刻精度、欠落したペダルと強弱に制約がある。
+[照合結果](../../research/measurements/architecture/ensemble.json)。Windows で f32ccf6 の未変更の tools/ensemble.py と同版の CLI を実行し、その結果を新しい CLI 経路・メモリ経路と比べた。各12秒の dev 535音、check 508音で、10区間すべての注釈・楽譜・実録音・書き出し WAV の SHA-256、切り詰めた重複数、採用フレーム、特徴と誤差が一致した。楽譜の改行コードは OS に依存する。この試験は同一ホストで行った。演奏の再現精度については注釈の時刻精度、欠落したペダルと強弱に制約がある。
 
 - メモリ経路はCSVから作った60 QPM のイベントだけを対象にする。共通の時刻を小数12桁とし、同じ鍵が重なれば直前の音を新しい打鍵で切る。入力時刻が同じ場合は順序を維持する。記譜全体の検証には引き続き CLI を使う。
 - 12秒を越す終端も発音し、4秒の余韻、末尾のフェード、ディザーを経た全体のハッシュを比較する。音響指標は先頭12秒に限り、44.1 kHz に変換する。ゲートは実録音から一度だけ決める。メモリ経路では合成音や楽譜を一時ファイルに出力しない。

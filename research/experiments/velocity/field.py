@@ -25,7 +25,7 @@ def study(prefix, root, paths, runs=ledger.RUNS):
         check(info["study"] == "field" and info["split"] == "dev" and info["method"] == "memory"
               and info["render"]["backend"] == "avx2" and info["engine"] == ledger.digest(dll)
               and info["variant"] == model["patch_sha256"] and info["revision"] == model["source"]["commit"]
-              and info["metric"] == ledger.digest(ledger.ROOT/"tools/field_study.py"), "Changed configuration")
+              and info["metric"] == ledger.digest(ledger.ROOT/"research/tools/field_study.py"), "Changed configuration")
         records[name], identity[name] = data, info
     base = records.pop("control")
     results = {}

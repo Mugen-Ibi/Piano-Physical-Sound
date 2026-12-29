@@ -37,7 +37,7 @@ def error(a, b, cols):
 
 
 def analyse(work):
-    source = ROOT / "measurements/rd07/command-law.json"
+    source = ROOT / "research/measurements/rd07/command-law.json"
     old = json.loads(source.read_text(encoding="utf8"))["pressure"]
     reference = {(r["width"], r["key"], r["v"]): r for r in old}
     assert len(reference) == len(old) == 47

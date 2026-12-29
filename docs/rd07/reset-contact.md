@@ -1,6 +1,6 @@
 # R41o　急速再打でのハンマーの置き直しと弦の戻り
 
-[計画](reset-contact-plan.md) ・ [全88鍵](../../measurements/rd07/reset-contacts.json) ・ [独立レビュー](../../research/experiments/impact/resetaudit/README.md) ・ [差の発生時刻](../../measurements/rd07/reset-audit.json)
+[計画](reset-contact-plan.md) ・ [全88鍵](../../research/measurements/rd07/reset-contacts.json) ・ [独立レビュー](../../research/experiments/impact/resetaudit/README.md) ・ [差の発生時刻](../../research/measurements/rd07/reset-audit.json)
 
 **末尾に力が残ったことだけでは MIDI 53 の環境差を説明できない。** 弦が速く戻る場合、接触面の近くで動きをやり直したときの相対初速は大きくなり得る。この影響を検査するには、同じ打撃直前の状態でハンマー位置だけを変える追加試験が必要である。
 

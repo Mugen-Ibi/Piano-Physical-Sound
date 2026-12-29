@@ -2,7 +2,7 @@
 
 **V1 と V3 は既存の制限内で長い譜面を解析できた。3案とも強い再打の荷重検査には失敗した。** 長い解析の改善と、ハンマーの判定、実録に対する評価は独立に扱う。製品へは統合しない。
 
-[事前条件と再現手順](free-timeout-plan.md)・[固定した結果](../../measurements/rd07/free-timeout.json)・[状態の一致](precision-tail.md)・[改修前の記録](precision-audio.md)・[集計器](../../research/experiments/coupled/free/timeout.py)
+[事前条件と再現手順](free-timeout-plan.md)・[固定した結果](../../research/measurements/rd07/free-timeout.json)・[状態の一致](precision-tail.md)・[改修前の記録](precision-audio.md)・[集計器](../../research/experiments/coupled/free/timeout.py)
 
 ## 無変更の製品試験
 
@@ -19,7 +19,7 @@ Windows x64、3433956 のテスト・CLI・演奏例。対照は R38h で取得�
 
 ## 解析だけの単独測定
 
-当該の長い譜面に対し、元と同じ CLI、解析コマンド、作業場所、制限時間で下記の順に1回ずつ実行。2026-12-27 04:24 UTC ごろ開始。他のビルド、取得と実験を停止した。成功時はすべて6,532音、20,664,219フレーム、制限処理の作動0。対照は前回 R38j と、標準出力をテキストとして読み改行を正規化してから UTF-8 にした長さとハッシュが一致した。生の改行コードは判定に含まれない。[独立検算](../../benchmarks/free/peer38/README.md)も参照。
+当該の長い譜面に対し、元と同じ CLI、解析コマンド、作業場所、制限時間で下記の順に1回ずつ実行。2026-12-27 04:24 UTC ごろ開始。他のビルド、取得と実験を停止した。成功時はすべて6,532音、20,664,219フレーム、制限処理の作動0。対照は前回 R38j と、標準出力をテキストとして読み改行を正規化してから UTF-8 にした長さとハッシュが一致した。生の改行コードは判定に含まれない。[独立検算](../../research/benchmarks/free/peer38/README.md)も参照。
 
 |案|終了状態|経過秒|ピーク dBFS|RMS dBFS|
 |---|---|---:|---:|---:|

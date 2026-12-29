@@ -2,7 +2,7 @@ from pathlib import Path
 import sys
 from hashlib import sha256
 
-sys.path[:0] = [".", "tools"]
+sys.path[:0] = [".", "research/tools"]
 from research.framework import variant as v
 
 here = Path(__file__).resolve().parent

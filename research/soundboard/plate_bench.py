@@ -99,7 +99,7 @@ if __name__ == "__main__":
     if args.out and args.out.exists():
         parser.error("output path already exists")
     report = dict(source_sha256=digest(Path(__file__).with_name("plate.cu")),
-                  build_script_sha256=digest(ROOT/"tools"/"build_plate.ps1"),
+                  build_script_sha256=digest(ROOT/"research/tools"/"build_plate.ps1"),
                   gpu=subprocess.check_output(
                       ["nvidia-smi", "--id=0", "--query-gpu=name,driver_version,memory.total",
                        "--format=csv,noheader"], text=True).strip(),

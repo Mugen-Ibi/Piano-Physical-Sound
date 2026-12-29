@@ -2,7 +2,7 @@
 
 **Newton 法で単精度の更新が止まったら、その解を保持する。950 N の上限を候補が越えたときは、境界の力を評価する。** この二点を変えた cap と、SSE・AVX2 で接触変位の加算順をそろえる ordered を分けて検証し、両方を採用候補とした。打鍵時の物性、フェルトの式、初速、時間刻み、最大7回の反復、力の上限、再打鍵時の探索時間は維持する。連打時に数十 N ずれる場合を直せる。最高音の微小な負仕事は残る。
 
-基準は e181edf。2026-12-26 UTC、Windows x64、MSVC 19.52 Release。結果の詳細と各案のソース差分は[測定表](../../measurements/rd07/contactsolver.json)、力の追試は[診断ツール](../../tools/contactsolver.py)にある。R10 の[接触の開始と再打鍵](restrike.md)、[初期励振の順序](hammer.md)をそのまま使った。機器と実演奏による評価は行っていない。
+基準は e181edf。2026-12-26 UTC、Windows x64、MSVC 19.52 Release。結果の詳細と各案のソース差分は[測定表](../../research/measurements/rd07/contactsolver.json)、力の追試は[診断ツール](../../research/tools/contactsolver.py)にある。R10 の[接触の開始と再打鍵](restrike.md)、[初期励振の順序](hammer.md)をそのまま使った。機器と実演奏による評価は行っていない。
 
 ## 連打で崩れる理由
 
@@ -96,7 +96,7 @@ center 単独は close の終了時に最大1.0645倍になり見送った。bot
 
 ## 聴取位置での音と処理負荷
 
-既知の Plath 59鍵と Iowa 有効44例は [field_study](../../tools/field_study.py) の dev に限定した。合成器に録音を渡さない。48 kHz、ステレオ浮動小数点、1打ずつリセットして350 ms生成。解析では左右別に20 Hzの3次高域通過を前後にかけ、片チャンネルでも最大振幅の12%に達した最初の位置を始点とした。録音側は読み取れる冒頭5秒以内（Iowa は既存の先頭部）の最大値を使った。20〜200 ms の Hann 窓、20 Hz〜16 kHzの左右合算パワーを正規化し、40個の ERB 帯域（−55 dBで下限）、2 kHz以上のパワー比、重心を比較した。以下は平均絶対誤差。機種や収録条件の違いを含み、聴覚的な同等性を示す試験ではない。
+既知の Plath 59鍵と Iowa 有効44例は [field_study](../../research/tools/field_study.py) の dev に限定した。合成器に録音を渡さない。48 kHz、ステレオ浮動小数点、1打ずつリセットして350 ms生成。解析では左右別に20 Hzの3次高域通過を前後にかけ、片チャンネルでも最大振幅の12%に達した最初の位置を始点とした。録音側は読み取れる冒頭5秒以内（Iowa は既存の先頭部）の最大値を使った。20〜200 ms の Hann 窓、20 Hz〜16 kHzの左右合算パワーを正規化し、40個の ERB 帯域（−55 dBで下限）、2 kHz以上のパワー比、重心を比較した。以下は平均絶対誤差。機種や収録条件の違いを含み、聴覚的な同等性を示す試験ではない。
 
 | 案 | Plath ERB dB | 高域比 dB | 重心 oct | Iowa ERB dB | 高域比 dB | 重心 oct |
 |---|---:|---:|---:|---:|---:|---:|
@@ -146,14 +146,14 @@ cap は e181edf の CTest から model、radiation、coupling、hammer、sustain
 
 最初の safe、adaptive、center の計測では、上限処理の中括弧のない else の直下に観測文を入れたため分岐が変わっていた。初回を破棄し、観測位置を候補算出直後に変更して全版を再ビルド、再測定した。観測コードの回帰テストにも含めた。
 
-[測定表](../../measurements/rd07/contactsolver.json)の variants の diff はすべて e181edf からの変更で、ordered は cap 込み、combo は taper + cap、otaper はさらに ordered を加えたもの。独立した加算順の差分は ordered_independent_patch。統合側では cap が abd4343、加算順が ef95ead。ここに載せた比較は他の開発中の変更を混ぜないよう独立したコピーで行った。
+[測定表](../../research/measurements/rd07/contactsolver.json)の variants の diff はすべて e181edf からの変更で、ordered は cap 込み、combo は taper + cap、otaper はさらに ordered を加えたもの。独立した加算順の差分は ordered_independent_patch。統合側では cap が abd4343、加算順が ef95ead。ここに載せた比較は他の開発中の変更を混ぜないよう独立したコピーで行った。
 
 Windows の MSVC x64 と CMake、Python 3.10 以降を用い、リポジトリ直下から以下を実行できる。作業先は新規ディレクトリを使う。AVX2 がなければ --avx と --paired を省く。--check は6個の個別再現例に対して1 mN超で失敗する。基準版の不具合を観測する場合は --check を外す。全格子の残差は CSV の res 列、仕事は work 列、終了時 E/E₀ は ratio 列。各標本の最大増加率 increase と初期値からの最大超過率 drift は work、restrikes、close、limit でのみ記録する。
 
 ~~~powershell
 python -B research/tests/contactsolver_analysis.py
-python -B tools/contactsolver.py --out build-r16-current --avx --paired --check
-python -B tools/contactsolver.py --out build-r16-current --check
+python -B research/tools/contactsolver.py --out build-r16-current --avx --paired --check
+python -B research/tools/contactsolver.py --out build-r16-current --check
 ~~~
 
 基準の係数を使う RK4 と独立した候補の追試例。ファイルを上書きしないよう、出力先が存在する場合は別名にする。候補を secant または both に替えるときは --gradient を付ける。
@@ -162,11 +162,11 @@ python -B tools/contactsolver.py --out build-r16-current --check
 New-Item -ItemType Directory build-r16-case -ErrorAction Stop
 git archive -o build-r16-case/ref.tar e181edf src
 tar -xf build-r16-case/ref.tar -C build-r16-case
-python -B tools/contactsolver.py --source build-r16-case/src/strings.cpp --out build-r16-case/base --reference
-python -X utf8 -c "import json,pathlib; d=json.load(open('measurements/rd07/contactsolver.json')); pathlib.Path('build-r16-case/change.patch').write_text(d['variants']['ordered']['diff'],newline='\n')"
+python -B research/tools/contactsolver.py --source build-r16-case/src/strings.cpp --out build-r16-case/base --reference
+python -X utf8 -c "import json,pathlib; d=json.load(open('research/measurements/rd07/contactsolver.json')); pathlib.Path('build-r16-case/change.patch').write_text(d['variants']['ordered']['diff'],newline='\n')"
 git apply --directory=build-r16-case build-r16-case/change.patch
-python -B tools/contactsolver.py --source build-r16-case/src/strings.cpp --out build-r16-case/test --avx --check --paired --grid singles work restrikes cadence close limit
-python -B tools/contactsolver.py --source build-r16-case/src/strings.cpp --out build-r16-case/test --check --grid singles work restrikes cadence close limit
+python -B research/tools/contactsolver.py --source build-r16-case/src/strings.cpp --out build-r16-case/test --avx --check --paired --grid singles work restrikes cadence close limit
+python -B research/tools/contactsolver.py --source build-r16-case/src/strings.cpp --out build-r16-case/test --check --grid singles work restrikes cadence close limit
 ~~~
 
 補助のビルド・音と負荷の測定はローカルの build-rd-contactsolver 内に置いた。audio_metrics.py、render.cpp、audiocmake.py が既知単音、cost.py と fixedcost.py が CPU、bench_extra.py が加算順の比較。入力の SHA-256、条件別の測定値、各試行の負荷を JSON に残した。再現用の主要な数値検査は録音、MIDI、音声デバイスを必要としない。

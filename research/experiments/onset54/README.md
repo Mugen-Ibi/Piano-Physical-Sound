@@ -20,4 +20,4 @@
 
 - a54 刺激 da4325ab6d8d535bdd9e217227b47fa8f129a35d246c1de4474ad7e6f0082018
 - 全回答固定 415fa57739a382cca64788fed361797b72ba5d3da656997877b1189024897bfc
-- [全192回答](../../../measurements/rd07/onset54-a.jsonl) 40f82f3fc5ed2de508d27045007c51b1ceb333c683d06546de35cf4a48d18ddc。valid かつ kind=primary を window ごとに集計。channel を事前の得点と混ぜない。
+- [全192回答](../../measurements/rd07/onset54-a.jsonl) 40f82f3fc5ed2de508d27045007c51b1ceb333c683d06546de35cf4a48d18ddc。valid かつ kind=primary を window ごとに集計。channel を事前の得点と混ぜない。

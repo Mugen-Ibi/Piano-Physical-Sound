@@ -1,6 +1,6 @@
 # R38　弦に伝えた仕事を保存する打弦の計算
 
-[事前の条件](coupled-plan.md)・[独立した導出](coupled-review.md)・[保存係数の検査](../../research/experiments/coupled/spectrum/review.md)・[独立再積分](../../research/experiments/coupled/audit/review.md)・[静止からの結果](../../measurements/rd07/coupled-impacts.json)・[再ビルドと異機種比較](../../measurements/rd07/coupled-repeat.json)・[再打鍵](../../research/experiments/coupled/return_test/report.md)
+[事前の条件](coupled-plan.md)・[独立した導出](coupled-review.md)・[保存係数の検査](../../research/experiments/coupled/spectrum/review.md)・[独立再積分](../../research/experiments/coupled/audit/review.md)・[静止からの結果](../../research/measurements/rd07/coupled-impacts.json)・[再ビルドと異機種比較](../../research/measurements/rd07/coupled-repeat.json)・[再打鍵](../../research/experiments/coupled/return_test/report.md)
 
 **次の比較に残すのは A1・B1 と A3・B3。** いずれも静止時と再打鍵で仕事の検査を通過した。A1 と B1 は元の速度依存の材料、A3 と B3 はフェルトの変形履歴を持つ。これらの番号は本試験内の計算方式を表す。実機のグランドやアップライトには対応しない。全て研究用の計算で、製品への採用や音響上の優劣は決めていない。
 

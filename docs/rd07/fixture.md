@@ -1,6 +1,6 @@
 # R36b　剛壁での最大力の差は装置で説明できるか
 
-[事前計画](fixture-plan.md)・[独立調査](fixture-review.md)・[二通りの運動方程式](../../research/experiments/material/fixture.py)・[図の照合器](../../research/experiments/material/trace_fixture.py)・[計算結果](../../measurements/rd07/fixture-inertia.json)・[図からの要約](../../measurements/rd07/fixture-figure.json)
+[事前計画](fixture-plan.md)・[独立調査](fixture-review.md)・[二通りの運動方程式](../../research/experiments/material/fixture.py)・[図の照合器](../../research/experiments/material/trace_fixture.py)・[計算結果](../../research/measurements/rd07/fixture-inertia.json)・[図からの要約](../../research/measurements/rd07/fixture-figure.json)
 
 **試験機の慣性は最大力と最大圧縮の差の大部分を説明する。正確な付加質量は未同定で、離脱位置の差も残った。** 楽器の質量設定には反映しない。
 

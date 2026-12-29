@@ -2,7 +2,7 @@
 
 For unreliable links, validate smaller HTTP ranges before joining them into
 the original 32 MiB cache files. The separate index and CRC checks in
-tools/bivib.py are still required. Sources remain in build-rd-ref.
+research/tools/bivib.py are still required. Sources remain in build-rd-ref.
 """
 import argparse
 from dataclasses import dataclass
@@ -12,7 +12,7 @@ from pathlib import Path
 import time
 from urllib.request import Request, urlopen
 
-from tools import bivib
+from research.tools import bivib
 
 
 CHUNK = 32 << 20

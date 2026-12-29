@@ -8,12 +8,12 @@
 
 |ID|条件|有効セッション|試作 / 現行 / 同票、Dは正答|両順で試作 / 現行 / 同票、Dは両方正答|参考区間|
 |---|---|---:|---|---|---|
-|[d](../../../measurements/rd07/wound57-d.jsonl)|full 自然さ|2|9 / 5 / 22|2 / 0 / 7|−11.1〜41.7|
-|[e](../../../measurements/rd07/wound57-e.jsonl)|full 近さ|1|5 / 1 / 12|片順のみ|5.6〜44.4|
-|[f](../../../measurements/rd07/wound57-f.jsonl)|full ABX|2|27/36|12/18|52.8〜94.4|
-|[g](../../../measurements/rd07/wound57-g.jsonl)|wide 自然さ|2|11 / 11 / 2|2 / 1 / 0|−37.5〜45.8|
-|[h](../../../measurements/rd07/wound57-h.jsonl)|wide 近さ|2|17 / 7 / 0|8 / 3 / 0|−50.0〜100|
-|[i](../../../measurements/rd07/wound57-i.jsonl)|wide ABX|2|22/24|11/12|75〜100|
+|[d](../../measurements/rd07/wound57-d.jsonl)|full 自然さ|2|9 / 5 / 22|2 / 0 / 7|−11.1〜41.7|
+|[e](../../measurements/rd07/wound57-e.jsonl)|full 近さ|1|5 / 1 / 12|片順のみ|5.6〜44.4|
+|[f](../../measurements/rd07/wound57-f.jsonl)|full ABX|2|27/36|12/18|52.8〜94.4|
+|[g](../../measurements/rd07/wound57-g.jsonl)|wide 自然さ|2|11 / 11 / 2|2 / 1 / 0|−37.5〜45.8|
+|[h](../../measurements/rd07/wound57-h.jsonl)|wide 近さ|2|17 / 7 / 0|8 / 3 / 0|−50.0〜100|
+|[i](../../measurements/rd07/wound57-i.jsonl)|wide ABX|2|22/24|11/12|75〜100|
 
 参考区間は鍵を単位に20,000回、種4907で復元抽出した中央95%。B・Cは試作率−現行率のポイント、Dは正答率%。極少数鍵で個体差やセッション差を網羅しない。特に e の残る1回から両順の支持を推定しない。DはA/Bを交換するとXも交換し、同じ演奏の正解記号が固定。fでBを25/36選ぶ偏りあり。
 
@@ -26,7 +26,7 @@
 
 ## 再現
 
-f031a34 の [listen.py](listen.py)、[R57c](README.md) の開発用結果。研究環境で `python -B -m research.experiments.wound57.listen d artifacts/rd07/r57/b1 artifacts/rd07/ears48/NEW --seed <種>`。dを各記号に変更し、新しい領域で生成する。集計は `python -B -m research.experiments.listening.votes measurements/rd07/wound57-d.jsonl` ほか同様。各行は実行名、種、最初の提示封印、回答固定、回答表の順。時刻を含む封印と刺激のハッシュを区別する。再生成時の波形は各回答のsha256で確認。
+f031a34 の [listen.py](listen.py)、[R57c](README.md) の開発用結果。研究環境で `python -B -m research.experiments.wound57.listen d artifacts/rd07/r57/b1 artifacts/rd07/ears48/NEW --seed <種>`。dを各記号に変更し、新しい領域で生成する。集計は `python -B -m research.experiments.listening.votes research/measurements/rd07/wound57-d.jsonl` ほか同様。各行は実行名、種、最初の提示封印、回答固定、回答表の順。時刻を含む封印と刺激のハッシュを区別する。再生成時の波形は各回答のsha256で確認。
 
 - d57、155103157579716351993302177344502693573、1e30d4d3a763fdfdea06f93f71637f9d07cdc920520b48927bb67c672eefdac7、60621ce001867e97ca95d3b32e19b4c59e36b33f47d8c1d9dc505121f8d9787e、6b31c5a976f7b85c5f8919235ff1c155e8c61d27c8dea3ce5b4d1702f3840679
 - e57、206616019930168159349763561366152117826、6408092a83b54e39768e8ce781857f2f274b94f5bf045b288f540354cbb387dc、50a5343ba207c2b94e5aaf2205a19af59f665e428571661d32edc5059bc282e0、78cea249c7b0645b369aa3cec643c4d2616dd9289b51a704f17ead45ce3f3e3d

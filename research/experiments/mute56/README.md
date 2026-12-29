@@ -8,9 +8,9 @@
 
 |課題|結果|両順一致|参考区間|
 |---|---|---|---|
-|[c ABX](../../../measurements/rd07/mute56-c.jsonl)|30/36正解|14/18両正解、2/18両誤答|71.1〜96.2%|
-|[d 自然さ](../../../measurements/rd07/mute56-d.jsonl)|現行20、mute 0、同票16|現行8、mute 0、同票6|現行−mute +38.2〜+72.2ポイント|
-|[e 実録への近さ](../../../measurements/rd07/mute56-e.jsonl)|現行17、mute 1、同票18|現行7、mute 0、同票8|現行−mute +25.0〜+62.5ポイント|
+|[c ABX](../../measurements/rd07/mute56-c.jsonl)|30/36正解|14/18両正解、2/18両誤答|71.1〜96.2%|
+|[d 自然さ](../../measurements/rd07/mute56-d.jsonl)|現行20、mute 0、同票16|現行8、mute 0、同票6|現行−mute +38.2〜+72.2ポイント|
+|[e 実録への近さ](../../measurements/rd07/mute56-e.jsonl)|現行17、mute 1、同票18|現行7、mute 0、同票8|現行−mute +25.0〜+62.5ポイント|
 
 - D は弱打12/12、反復12/12、強打6/12。27と42の強打だけ両順とも誤答。Bの選択は全22/36。実録と合成の識別試験とは異なる。
 - B・Cの両方で、単音21・27・66・108の弱打と反復21弱・93弱は現行に両順の支持。66弱で鍵が当たる感じ、108弱で硬い高音の下の厚み、93弱の連打で低い打音が重なるとの言及。102強反復の近さは逆順で反転。反復45・63ではDが両方正解でもB・Cでは両順同票。区別と好みを混同しない。
@@ -36,7 +36,7 @@
 
 - 2cc26b4、[R55a](../bottom55/README.md) と同じ手順で `research.experiments.mute56.model.SUITE` と `artifacts/rd07/r56/b1` を使う。反復28件の両回・全402の同一演奏が一致。control は R32 と全行一致。行ハッシュ `a8439b5eb2b2b135493e65a80d7d933caad4c9f5d2692113c928ace921556756` と `0207ea95d033421b58197c7e2b37c9ea130ea755a1e39ad431a63a946b72ea8f`。paired.run の timing.json は2回とも `da27bf409c7f588b754794ca60b1314b57a16870681de06233459a7db286c63d`。
 - [R54b](../sources54/README.md) の render.isolate で現行の発音検出後1.1秒まで同じ90件を別途検算。direct+plate+passive と mute の浮動小数点出力は最大絶対差1.88×10⁻⁷、最大相対RMS差5.37×10⁻⁷以内。この区間の再構成ピーク0.543、制限器の作動なし。
-- 3accb63 の `python -B -m research.experiments.mute56.listen c artifacts/rd07/r56/b1 artifacts/rd07/ears48/NEW --seed <種>`。c・d・eそれぞれ未使用のディレクトリへ。集計 `python -B -m research.experiments.listening.votes measurements/rd07/mute56-c.jsonl` ほか同様。各行に実行名、種、提示封印、回答固定、回答表。封印には時刻を含む。再生成は各刺激のハッシュで照合。
+- 3accb63 の `python -B -m research.experiments.mute56.listen c artifacts/rd07/r56/b1 artifacts/rd07/ears48/NEW --seed <種>`。c・d・eそれぞれ未使用のディレクトリへ。集計 `python -B -m research.experiments.listening.votes research/measurements/rd07/mute56-c.jsonl` ほか同様。各行に実行名、種、提示封印、回答固定、回答表。封印には時刻を含む。再生成は各刺激のハッシュで照合。
 
 - c56、45628538369821663205635188992218735922、fba75c201eca37e419118bbbe8fa0630b4e230c35199ab05bf552e52e7df5c53、bdfac62a78203e4a1a33133774e70737aece1e8685787b9bd790c00eb543966b、a4a629edcd87e6f30de39665c01938eb579ba87987b89943fce1dcacc227d7b5
 - d56、223586224714250188098651582535590454027、a175372bb466afc9a88fe103446c47fc11eea309161a23b2d1ae03c25d41462b、6e3a0314c484df0ffaa14021e637980a60041c633b4ec549ca0a635558f70d80、1e9f9a199a328f6dd4852b90ce1eb8fc4a515f9e87374376e6d3b07ed1a41407

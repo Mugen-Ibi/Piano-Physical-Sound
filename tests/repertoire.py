@@ -10,7 +10,6 @@ import sys
 from tempfile import TemporaryDirectory
 import wave
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from moonlight_audit import read_piano, tempo_map
 
 

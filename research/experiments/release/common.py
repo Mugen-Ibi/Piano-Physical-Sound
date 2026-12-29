@@ -9,7 +9,7 @@ from scipy.signal import butter, sosfiltfilt
 
 from research.framework import provenance as ledger
 
-sys.path.insert(0, str(ledger.ROOT / "tools"))
+sys.path.insert(0, str(ledger.ROOT / "research/tools"))
 import maps_study as m
 
 REFERENCE = m.maps.ROOT / "key"

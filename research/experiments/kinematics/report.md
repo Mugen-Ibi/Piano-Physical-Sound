@@ -86,4 +86,4 @@ python -B "$src/compact.py" "$out/new-run" "$out/new-result.json"
 
 ### 研究モジュールへの移植後
 
-`artifacts/rd07/kinematics-copy/first` で隔離ツリーから再ビルド。end と mid の両方で記録表、全荷重列、計測用に書き換えたソース、差分、回帰試験ソースが各バイト一致。再打鍵とレート別集計も一致。再ビルドにより2本の実行ファイルのハッシュとそれを含む全体の記録のハッシュは変わった。比較手順と識別情報を保存した [再検査](../../../measurements/rd07/kinematics-copy.json) を参照。
+`artifacts/rd07/kinematics-copy/first` で隔離ツリーから再ビルド。end と mid の両方で記録表、全荷重列、計測用に書き換えたソース、差分、回帰試験ソースが各バイト一致。再打鍵とレート別集計も一致。再ビルドにより2本の実行ファイルのハッシュとそれを含む全体の記録のハッシュは変わった。比較手順と識別情報を保存した [再検査](../../measurements/rd07/kinematics-copy.json) を参照。

@@ -12,7 +12,7 @@ Atelier 0.5 の開発記録。鍵盤の B でサステインを半分、Space �
 
 - 各録音を無踏み、部分踏み、全踏みの順に無音境界で分割する。合成音は左右平均。どちらも低域の環境音を避けるため基音の 0.75 倍から 5 kHz の帯域を通す。録音の発音点は各区間の最大絶対振幅の 6% を初めて超えた位置。
 - 発音後の離鍵時刻は無踏みの波形の減衰開始から概算した。C1、A1、G2、G3、D4、A4 に順に 950、1000、700、950、820、700 ms を固定し、全条件に共用する。録音には鍵盤センサーの時刻も CC 値もない。合成側は強度 76、CC64 を 0、64、127 に固定する。
-- 離鍵 60 ms 前を中心とする窓からの変化を測る。各窓は 60 ms。無踏みは離鍵後 50、100、150、250、400 ms、ほかは 100、250、400、700、1200 ms を中心に測る。窓内の平均二乗を dB に換算し、相対値を −32 dB で下限処理して環境雑音の影響を抑える。録音との差の絶対値を各条件 30 点で平均する。[測定記録](../measurements/dampers-dev.json)には下限処理前の各点も含めた。
+- 離鍵 60 ms 前を中心とする窓からの変化を測る。各窓は 60 ms。無踏みは離鍵後 50、100、150、250、400 ms、ほかは 100、250、400、700、1200 ms を中心に測る。窓内の平均二乗を dB に換算し、相対値を −32 dB で下限処理して環境雑音の影響を抑える。録音との差の絶対値を各条件 30 点で平均する。[測定記録](../research/measurements/dampers-dev.json)には下限処理前の各点も含めた。
 
 ## [打弦側の接触モデル](../engine/physics/termination.h)
 
@@ -78,10 +78,10 @@ E の 88 鍵ではワーキングセット 15.33 MiB、平均入力待ち 4.96 m
 
 ## 再測定
 
-研究資料は利用条件を確認して各自で用意する。図 1 の 6 ファイルを元の名前で同じディレクトリに置く。[比較ツール](../tools/dampers.py)が SHA-256 を照合する。開発用の Python、NumPy、SciPy は[他の音響評価](acoustics/grand.md)と共通。アプリの実行時に追加依存はない。出力先には新規ファイル名を使う。
+研究資料は利用条件を確認して各自で用意する。図 1 の 6 ファイルを元の名前で同じディレクトリに置く。[比較ツール](../research/tools/dampers.py)が SHA-256 を照合する。開発用の Python、NumPy、SciPy は[他の音響評価](acoustics/grand.md)と共通。アプリの実行時に追加依存はない。出力先には新規ファイル名を使う。
 
 ~~~powershell
-python tools/dampers.py build/Release/atelier.exe --reference build/aalto --out build/dampers.json
+python research/tools/dampers.py build/Release/atelier.exe --reference build/aalto --out build/dampers.json
 build/Release/expression_test.exe --sweep
 build/Release/host_test.exe --half-pedal
 ~~~

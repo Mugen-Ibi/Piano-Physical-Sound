@@ -7,7 +7,7 @@ from math import pi, sin
 from pathlib import Path
 from statistics import mean
 
-from tools import moonlight as score
+from research.tools import moonlight as score
 
 # Foreground energy at the printed dynamics and the intervening destinations.
 # Fractions are fractions of the printed bar, including the extended cadenza.

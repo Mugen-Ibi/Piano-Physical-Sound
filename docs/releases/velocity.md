@@ -15,7 +15,7 @@
 ## 聴き比べ
 
 - [タッチの聴き比べ](../../examples/touch.piano) は短い確認用の曲。0〜4秒は同じド・ミ・ソを、全音同じ強さ、ソを強調、ミを強調、ドを強調の順に弾く。4〜9秒は中央ハを強度 24、48、72、96、120 で弾く。音価とテンポは揃え、ペダルを使わない。
-- [光の綾](../../examples/prism.piano) は変ニ長調の16小節、266打鍵、強度17〜113。1、5、9、15小節に現れる「変ニ・ヘ・変イ・変ホ・ヘ」を追うと、和音の上、内声、左手、弱音での回帰を聴ける。四つの区間の [RMS](../../measurements/prism-velocity.json) は順に −38.29、−33.83、−27.62、−39.52 dBFS。
+- [光の綾](../../examples/prism.piano) は変ニ長調の16小節、266打鍵、強度17〜113。1、5、9、15小節に現れる「変ニ・ヘ・変イ・変ホ・ヘ」を追うと、和音の上、内声、左手、弱音での回帰を聴ける。四つの区間の [RMS](../../research/measurements/prism-velocity.json) は順に −38.29、−33.83、−27.62、−39.52 dBFS。
 - ZIP 内の `Atelier-0.4-Dynamics.wav` は同じ楽譜で強弱幅だけを変えた比較。冒頭を0秒から60%、8秒から140%で、左手の主題を16秒から60%、24秒から140%で聴ける。各抜粋は7秒で、平均二乗レベルを揃えた。曲全体の WAV は標準設定で収録した。
 
 ### 音響出力でも和音の内声を弾き分けられるか
@@ -49,7 +49,7 @@
 
 音量・明るさ・残響・共鳴は初期設定。各打鍵の前に音源を初期化し、押したままの打鍵後20〜200 msのステレオ RMS を記録した。表は 48 kHz、ソフトなしで鍵ごとに差を求め、88鍵分の dB 値を平均したもの。強弱幅の数値はベロシティ64付近の入力に対する傾きで、音量の倍率とは異なる。
 
-|入力の組|[0.3.0](../../measurements/dynamics-velocity-before.jsonl)|[0.4.0・60%](../../measurements/dynamics-width.jsonl)|[100%](../../measurements/dynamics-velocity.jsonl)|[140%](../../measurements/dynamics-width.jsonl)|
+|入力の組|[0.3.0](../../research/measurements/dynamics-velocity-before.jsonl)|[0.4.0・60%](../../research/measurements/dynamics-width.jsonl)|[100%](../../research/measurements/dynamics-velocity.jsonl)|[140%](../../research/measurements/dynamics-width.jsonl)|
 |---|---:|---:|---:|---:|
 |1 → 127|39.35 dB|45.50 dB|45.50 dB|45.50 dB|
 |32 → 116|24.02 dB|20.03 dB|24.45 dB|30.84 dB|
@@ -64,7 +64,7 @@
 
 [旧版の測定値](sound-0.2.md)を用い、同じ鍵、同じ強さの単音を再合成した。5秒間、ペダルなし、214通り。録音側の pp / mf / ff と入力 32 / 76 / 116 を便宜的に対応させた。各鍵の2段階のレベル差を dB で求め、録音との差の絶対値を平均した。録音の強さラベル、個体、収録状況が異なるため、どの実ピアノにも共通の目標とはいえない。校正にも使った既知の録音での比較。
 
-|比較|[旧版](../../measurements/velocity-acoustics-before.json)|[60%](../../measurements/velocity-acoustics-60.json)|[100%](../../measurements/velocity-acoustics-100.json)|[140%](../../measurements/velocity-acoustics-140.json)|
+|比較|[旧版](../../research/measurements/velocity-acoustics-before.json)|[60%](../../research/measurements/velocity-acoustics-60.json)|[100%](../../research/measurements/velocity-acoustics-100.json)|[140%](../../research/measurements/velocity-acoustics-140.json)|
 |---|---:|---:|---:|---:|
 |Steinway Model B　mf−pp、59鍵|3.72|5.25|3.02|6.28|
 |同　ff−mf、59鍵|3.14|2.00|1.94|2.04|
@@ -79,8 +79,8 @@
 
 4曲の抜粋各1区間と『光の綾』の全4セクションの冒頭、計8組を用いた。打鍵、離鍵、ペダルのイベント列を揃え、『光の綾』の和音は旧版用に音ごとに分割し、イベント列の一致を確認した。各4.4秒、24 kHzモノラルに変換し、標準偏差を合わせ、0.6秒の間隔を置いた。A/B順を無作為化し、対応を伏せた GPT の音声入力で各組を2回ずつ試聴した。自然さと強弱の明瞭さを別に記録した。
 
-- [旧版と標準の判定](../../measurements/velocity-ratings.csv)と[対応表](../../measurements/velocity-key.json)。強弱・声部の分離は新版2組、旧版1組、同等5組。自然さは全組同等だった。単音の測定だけで曲中の差を保証できないため、ユーザーが応答を調整できるようにした。
-- [60%と140%の判定](../../measurements/velocity-width-ratings.csv)と[対応表](../../measurements/velocity-width-key.json)。8組すべてで140%の方が強弱の違いを聞き取りやすかった。自然さは140%が5組、60%が1組、同等2組。60%が選ばれたのは『光の綾』の左手の主題で低音が滑らかに移る箇所。別の判定セッションで比較した両端の設定に対する結果であり、140%が常に最良という結論は出せない。
+- [旧版と標準の判定](../../research/measurements/velocity-ratings.csv)と[対応表](../../research/measurements/velocity-key.json)。強弱・声部の分離は新版2組、旧版1組、同等5組。自然さは全組同等だった。単音の測定だけで曲中の差を保証できないため、ユーザーが応答を調整できるようにした。
+- [60%と140%の判定](../../research/measurements/velocity-width-ratings.csv)と[対応表](../../research/measurements/velocity-width-key.json)。8組すべてで140%の方が強弱の違いを聞き取りやすかった。自然さは140%が5組、60%が1組、同等2組。60%が選ばれたのは『光の綾』の左手の主題で低音が滑らかに移る箇所。別の判定セッションで比較した両端の設定に対する結果であり、140%が常に最良という結論は出せない。
 
 これらは AI の少数の判断。人間の聴取評価と実物の MIDI 鍵盤による打鍵感、実録音と聞き分けられない品質はいずれも未確認。
 
@@ -88,9 +88,9 @@
 
 - 実行ファイルで6譜面、計4,552イベントを MIDI に書き出して再読込し、種類・値・順序が一致。最大時刻誤差は0.099 ms未満。標準設定で全曲ともピーク制御が動作したフレーム数は0。『光の綾』のピークは100%で −6.12、140%で −3.91 dBFS。ほかの曲で強打の和音を多用するときは出力メーターも確認する。
 - Windows の画面をオフスクリーンで描画し、模擬入力で53項目を確認した。和音の選択、1と127の入力、取り消し、再生時の編集、試聴、保存中の編集、再読込、未保存時の警告、マウス演奏、3つの表示サイズでの操作など。別の試験で10万音を変更し、別名保存、再読込後に全イベントを照合した。
-- [WASAPI 試験](../../measurements/host-velocity.jsonl)では実デバイスの出力を無音指定し、96 kHz、1,024フレーム周期で8・32・88鍵の各600再打鍵を測定した。88鍵の平均処理負荷は41.04%、最大81.31%、ワーキングセットは14.29 MiB。3条件とも処理期限超過、起床遅延、バッファ空、入力取りこぼしの記録は0。再生中に和音の1音を編集しても再生側が読み取る旧データが保たれることと、次の再生で更新が反映されることも確認する。実スピーカーの音切れや物理入力遅延は別途検証が必要。
+- [WASAPI 試験](../../research/measurements/host-velocity.jsonl)では実デバイスの出力を無音指定し、96 kHz、1,024フレーム周期で8・32・88鍵の各600再打鍵を測定した。88鍵の平均処理負荷は41.04%、最大81.31%、ワーキングセットは14.29 MiB。3条件とも処理期限超過、起床遅延、バッファ空、入力取りこぼしの記録は0。再生中に和音の1音を編集しても再生側が読み取る旧データが保たれることと、次の再生で更新が反映されることも確認する。実スピーカーの音切れや物理入力遅延は別途検証が必要。
 
-ビルド後にプロジェクト直下で実行する。Python の [音響評価](../../tools/velocity.py)には NumPy と SciPy が必要で、ネットワークアクセスはない。最後のコマンドは既定の出力機器を開く。
+ビルド後にプロジェクト直下で実行する。Python の [音響評価](../../research/tools/velocity.py)には NumPy と SciPy が必要で、ネットワークアクセスはない。最後のコマンドは既定の出力機器を開く。
 
 ```powershell
 ctest --test-dir build -C Release --output-on-failure
@@ -99,7 +99,7 @@ foreach ($rate in 44100,48000,96000) {
 }
 foreach ($width in 60,100,140) {
     foreach ($soft in 0,127) { .\build\Release\dynamics.exe 48000 $soft $width }
-    python tools\velocity.py build\Release\atelier.exe --dynamics $width
+    python research/tools\velocity.py build\Release\atelier.exe --dynamics $width
 }
 .\build\Release\host_test.exe --soak
 ```

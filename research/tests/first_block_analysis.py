@@ -8,13 +8,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "research/tools"))
 import first_block as fb
 
 
 class Analysis(unittest.TestCase):
     def test_formal_cross_checks(self):
-        archive = fb.ROOT / "measurements/rd07/first-block.json"
+        archive = fb.ROOT / "research/measurements/rd07/first-block.json"
         if "R31_RESULTS" in os.environ:
             folder = Path(os.environ["R31_RESULTS"])
             formal = {k: json.loads((folder / f"final-{k}.json").read_text(encoding="utf8"))

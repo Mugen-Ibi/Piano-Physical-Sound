@@ -1,6 +1,6 @@
 # R38h　打点の計算精度と開発録音での誤差
 
-**D1・D3・F1・F3 の統合を保留し、R31p を維持する。** 弦の状態を倍精度で保持しても、グランドの強弱幅と Iowa の5窓平均 ERB の誤差は全案で事前上限を超えて悪化した。[事前計画](precision-audio-plan.md)・[全測定値](../../measurements/rd07/precision-audio.json)・[測定コード](../../research/experiments/coupled/precision_audio/audio.py)・[集計コード](../../research/experiments/coupled/precision_audio/report.py)。
+**D1・D3・F1・F3 の統合を保留し、R31p を維持する。** 弦の状態を倍精度で保持しても、グランドの強弱幅と Iowa の5窓平均 ERB の誤差は全案で事前上限を超えて悪化した。[事前計画](precision-audio-plan.md)・[全測定値](../../research/measurements/rd07/precision-audio.json)・[測定コード](../../research/experiments/coupled/precision_audio/audio.py)・[集計コード](../../research/experiments/coupled/precision_audio/report.py)。
 
 ## 同じ打鍵を測った範囲
 
@@ -100,7 +100,7 @@ foreach ($name in $names) {
 
 ## R38j　150秒の上限を維持した単独実行
 
-[追試計画](timeout-plan.md)、[実行条件と全5件](../../measurements/rd07/precision-timeout.json)。2026-12-27 02:43:33 UTC から、開発データの取得、他の実験、ビルドを止め、元のテストが行った1譜面の解析だけを同じ環境で各1回実行した。対照は20.177秒で6,532打、20,664,219フレームを処理。ピーク −4.283 dBFS、RMS −29.544 dBFS、上限処理0フレーム、既存の解析値の検査を通過。D1、F1、F3、D3 はすべて150秒で打ち切り。プロセスの停止までにかかった付帯時間を完了までの所要時間として用いない。
+[追試計画](timeout-plan.md)、[実行条件と全5件](../../research/measurements/rd07/precision-timeout.json)。2026-12-27 02:43:33 UTC から、開発データの取得、他の実験、ビルドを止め、元のテストが行った1譜面の解析だけを同じ環境で各1回実行した。対照は20.177秒で6,532打、20,664,219フレームを処理。ピーク −4.283 dBFS、RMS −29.544 dBFS、上限処理0フレーム、既存の解析値の検査を通過。D1、F1、F3、D3 はすべて150秒で打ち切り。プロセスの停止までにかかった付帯時間を完了までの所要時間として用いない。
 
 他の実験と同時実行したことだけでは今回の時間切れを説明できない。実行順の影響、負荷の内訳、一般的な速度倍率は確定できない。音源の配布試験、残りの楽譜、往復動作、実時間音声出力はこの追試に含まれない。R38h の失敗は有効。次は[自由振動区間の計算](precision-tail-plan.md)を調べる。
 

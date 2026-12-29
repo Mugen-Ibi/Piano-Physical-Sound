@@ -2,7 +2,7 @@
 
 **採用は対数補間 log。4鍵の個別補正を残した。** 27個の節値を9個に減らせる点が理由。実録音との全体的な差が解消したという証拠はない。今回の比較で前の構造変更に音響的な利得を帰属させない。
 
-[事前計画](trim-plan.md)・[開発段階と選択](../../measurements/rd07/r32-dev.json)・[反復用、係数と他の奏法](../../measurements/rd07/r32-review.json)・[独立再計算](trim-independent.md)・[独立の数値](../../measurements/rd07/r32-independent.json)。出発点 aaebd9c をすべての対照に使った。開発・反復・統合用はすべて既知の録音。B2 は不使用。
+[事前計画](trim-plan.md)・[開発段階と選択](../../research/measurements/rd07/r32-dev.json)・[反復用、係数と他の奏法](../../research/measurements/rd07/r32-review.json)・[独立再計算](trim-independent.md)・[独立の数値](../../research/measurements/rd07/r32-independent.json)。出発点 aaebd9c をすべての対照に使った。開発・反復・統合用はすべて既知の録音。B2 は不使用。
 
 ## 仮説と実装
 
@@ -47,7 +47,7 @@ t = (k−21)/12 − i
 
 ## 統合後の照合 R32-U
 
-87ddf3e の音源に log だけを適用した。[測定記録](../../measurements/rd07/r32-integration.json)と[全鍵の基準](../../measurements/rd07/r32-grid.json)、[76条件とデモの基準](../../measurements/rd07/r32-signal.json)を分けて保存した。A0 と A06 の従来基準は変更しない。
+87ddf3e の音源に log だけを適用した。[測定記録](../../research/measurements/rd07/r32-integration.json)と[全鍵の基準](../../research/measurements/rd07/r32-grid.json)、[76条件とデモの基準](../../research/measurements/rd07/r32-signal.json)を分けて保存した。A0 と A06 の従来基準は変更しない。
 
 - Windows x64 Release の本体と選考時の DLL は、2 種の SIMD、4 標本化周波数、7 ブロック長、88 鍵の 4,928 バッファー、68,080,320 フレームの各群で float32 のハッシュが一致。製品 CLI の開発用 MAPS 402件と候補 DLL の PCM24 経路も WAV のハッシュ、特性値がすべて一致した。
 - A0 と比べ 76条件のうち12件は生信号が一致。9曲は入力・MIDI が全て一致し、WAV は全て変化した。デモを48 kHz、24 bit ステレオで38,141,103フレーム再生成した。全鍵では A06 から56群全てのハッシュが変化した。これが意図した音響変更を含む次の比較基準となる。演算時間はこの回の採否には使わない。
@@ -56,7 +56,7 @@ t = (k−21)/12 − i
 
 ## 再現方法
 
-[研究環境](../architecture/research.md)の準備後、同じ名称の実験がない作業用複製で実行する。各コマンドは成功を確認して進む。事前計画確定後の開発結果は [7e64cb2 の記録](../../measurements/rd07/r32-dev.json)に固定した。二次資料を開く前に開発結果と選択名を再照合する。以下は Windows x64 の PowerShell。Python は研究用の仮想環境を使う。
+[研究環境](../architecture/research.md)の準備後、同じ名称の実験がない作業用複製で実行する。各コマンドは成功を確認して進む。事前計画確定後の開発結果は [7e64cb2 の記録](../../research/measurements/rd07/r32-dev.json)に固定した。二次資料を開く前に開発結果と選択名を再照合する。以下は Windows x64 の PowerShell。Python は研究用の仮想環境を使う。
 
 ~~~powershell
 $r = 'artifacts/rd07/r32'
@@ -99,6 +99,6 @@ foreach ($s in 'dev','check') {
 
 `research.study run` と `research.compare`、`trim_metrics` は `--root "$r/runs"` を付けると原本の台帳から分けて同名で実行できる。試聴に用いた打鍵、2種類の強さ、同時打鍵とペダルを [trim_listen](../../research/experiments/trim_listen.py) に保存。再生成は `python -m research.experiments.trim_listen $v "$r/gesture"`。元の24 bit変換とディザーを適用し、冒頭4.8秒の48 kHzステレオを float の WAV に保存する。検算値には試聴時の再生音量を掛けない。
 
-Windows の同一経路で [25試行](../../measurements/rd07/r32-runs.json) を照合する場合は `python -m research.reproduce confirm measurements/rd07/r32-runs.json "$r/replica.json" --root "$r/runs"`。原本は5,685件分の WAV ハッシュを対象とする。同一打鍵を処置ごとに再利用しており、独立した試料数とは異なる。上記の [試聴区間](../../measurements/rd07/r32-gesture.json) は再実装後に再生成し、base と log の両ファイルを元の WAV とバイト照合済み。
+Windows の同一経路で [25試行](../../research/measurements/rd07/r32-runs.json) を照合する場合は `python -m research.reproduce confirm research/measurements/rd07/r32-runs.json "$r/replica.json" --root "$r/runs"`。原本は5,685件分の WAV ハッシュを対象とする。同一打鍵を処置ごとに再利用しており、独立した試料数とは異なる。上記の [試聴区間](../../research/measurements/rd07/r32-gesture.json) は再実装後に再生成し、base と log の両ファイルを元の WAV とバイト照合済み。
 
-別の出力先に再生成した[再現記録](../../measurements/rd07/r32-replica.json)でも、25試行の5,685件すべてで各 WAV の SHA-256 が一致した。既に開発に使用した入力の再現であり、新しい楽器への汎化は未検証。[MAPS での予備聴取](listen-maps.md)では、R32 も実録との違いを聴き分けられる条件が多い。
+別の出力先に再生成した[再現記録](../../research/measurements/rd07/r32-replica.json)でも、25試行の5,685件すべてで各 WAV の SHA-256 が一致した。既に開発に使用した入力の再現であり、新しい楽器への汎化は未検証。[MAPS での予備聴取](listen-maps.md)では、R32 も実録との違いを聴き分けられる条件が多い。

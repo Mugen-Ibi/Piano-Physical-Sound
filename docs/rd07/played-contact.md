@@ -1,8 +1,8 @@
 # R41i　音源が生成した接触入力での反復上限
 
-**今回の約2,767万回で、実際に適用された荷重と接触式の数値参照との差は最大70.76 µN。** [R41g の人工例](../../benchmarks/attack/power/README.md)と同程度の大きな打切り誤差は出なかった。最も差が大きかったのは、単精度計算で終了閾値に達して4回で止まった場合。通常の打鍵での精度を上げる対策を、常に反復数を増やす案だけに絞る根拠は得られなかった。
+**今回の約2,767万回で、実際に適用された荷重と接触式の数値参照との差は最大70.76 µN。** [R41g の人工例](../../research/benchmarks/attack/power/README.md)と同程度の大きな打切り誤差は出なかった。最も差が大きかったのは、単精度計算で終了閾値に達して4回で止まった場合。通常の打鍵での精度を上げる対策を、常に反復数を増やす案だけに絞る根拠は得られなかった。
 
-[事前条件](played-contact-plan.md)・[数値と極値の入力](../../measurements/rd07/played-contact.json)・[実装](../../benchmarks/attack/played/)・[入力となる通常版](first-step-abi.md)
+[事前条件](played-contact-plan.md)・[数値と極値の入力](../../research/measurements/rd07/played-contact.json)・[実装](../../research/benchmarks/attack/played)・[入力となる通常版](first-step-abi.md)
 
 ## 動作を変えないための検査
 
@@ -44,7 +44,7 @@
 ~~~powershell
 $p = 'artifacts/research-env/Scripts/python.exe'
 $env:OPENBLAS_NUM_THREADS = $env:OMP_NUM_THREADS = '1'
-$m = 'benchmarks.attack.played'
+$m = 'research.benchmarks.attack.played'
 $d = 'artifacts/rd07/contract41'
 $t = "$d/i1"
 & $p -B -X utf8 -m unittest "$m.test_played"

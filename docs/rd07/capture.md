@@ -1,6 +1,6 @@
 # 独立した実ピアノ収録の準備
 
-[固定済みの試験条件](eartrial.md)を満たすための、独自の打鍵指令と取得台帳を用意する。実録音、聴取者の隔離、第三者による管理はまだ実現していない。[作成器](../../tools/capture_plan.py)はファイルだけを扱う。楽器の操作、マイク入力、録音の送信は行わない。
+[固定済みの試験条件](eartrial.md)を満たすための、独自の打鍵指令と取得台帳を用意する。実録音、聴取者の隔離、第三者による管理はまだ実現していない。[作成器](../../research/tools/capture_plan.py)はファイルだけを扱う。楽器の操作、マイク入力、録音の送信は行わない。
 
 ## 試運転
 
@@ -8,9 +8,9 @@
 $exe = 'build-rd07/Release/atelier.exe'
 $dir = 'out/rd07/dry-test'
 python research/tests/capture_analysis.py
-python tools/capture_plan.py plan $dir $exe --instruments A B C D
-python tools/capture_plan.py render $dir $exe --workers 2
-python tools/capture_plan.py audit $dir $exe --workers 2
+python research/tools/capture_plan.py plan $dir $exe --instruments A B C D
+python research/tools/capture_plan.py render $dir $exe --workers 2
+python research/tools/capture_plan.py audit $dir $exe --workers 2
 ~~~
 
 新しいディレクトリを使う。練習の種は 7719。本試験用の台帳には移せない。MIDI は SMF 0、四分音符あたり500分割、毎分120拍。1 tick が1 ms。MIDI 読み取りを別の実装でも検査する。試運転では720件すべてを個別に合成し、開始位置、長さ、チャンネル、非有限値、ピーク、波形と正規化後の重複を検査する。別途必要な陽性対照24件に対しては実際の収録用 MIDI のみを作る。
@@ -31,8 +31,8 @@ $exe = 'path/to/frozen/atelier.exe'
 $dir = 'private/capture'
 $policy = 'private/custody.md'
 $ledger = 'private/excluded.csv'
-python tools/capture_plan.py plan $dir $exe --custody $policy --instruments G1 G2 G3 G4
-python tools/capture_plan.py render $dir $exe --workers 2
+python research/tools/capture_plan.py plan $dir $exe --custody $policy --instruments G1 G2 G3 G4
+python research/tools/capture_plan.py render $dir $exe --workers 2
 ~~~
 
 1. 本収録用の乱数種は都度生成する。抽出直後に表示する plan.json の SHA-256、実行ファイル、手順、スクリプト、Python と依存ライブラリの版を外部管理者が変更できない記録に残す。練習と実収録の分離は運用上も必須。素材は評価者・開発者へ渡さない。
@@ -42,11 +42,11 @@ python tools/capture_plan.py render $dir $exe --workers 2
 5. 記録済みのハッシュを下記に渡す。候補と手順、指令と波形の照合、除外台帳、セル別件数、重複検査を経た frozen.csv が作られる。台帳には使用済みの練習・予備試験も含める。各ハッシュの外部照合と本試験の登録は[独立試験手順](eartrial.md)を参照。作成器だけで利用可能な実録音が得られたことにはならない。
 
 ~~~powershell
-python tools/capture_plan.py freeze $dir $exe --custody $policy --ledger $ledger --plan-hash $recordedPlanHash
+python research/tools/capture_plan.py freeze $dir $exe --custody $policy --ledger $ledger --plan-hash $recordedPlanHash
 ~~~
 
 ## 試作時に見つかった問題
 
 最初の試運転は初打の86 ms前に CC64 を踏ませ、−80～+220 msから開始時刻を探した。実際にペダルの機構音を拾い、主打鍵より最大74 ms早くなった。そこで評価用の打鍵を上記の順番に変更し、次の打鍵やペダルに判定が引っ張られにくい探索窓に限定。合成器の発音時刻は変えていない。予備音も本試験の録音も採点していない段階での変更で、試聴条件や同等性の基準は従来通り。
 
-再試行は e181edf、練習用の4ラベル A–D。720件の合成と正規化後の重複検査が完了し、指令から検出までの最小 / 中央 / 最大は 0 / 1 / 15 ms、切り出し内ピークの最大は −0.677 dBFS。[試運転の内訳](../../measurements/rd07/practice-phase2.json)。デバイスの遅延、実録音との同期や音質を測った値ではない。
+再試行は e181edf、練習用の4ラベル A–D。720件の合成と正規化後の重複検査が完了し、指令から検出までの最小 / 中央 / 最大は 0 / 1 / 15 ms、切り出し内ピークの最大は −0.677 dBFS。[試運転の内訳](../../research/measurements/rd07/practice-phase2.json)。デバイスの遅延、実録音との同期や音質を測った値ではない。

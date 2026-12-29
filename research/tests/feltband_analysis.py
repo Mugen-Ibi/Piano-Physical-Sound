@@ -1,4 +1,4 @@
-"""Unit checks for tools/feltband.py. Does not require any recordings."""
+"""Unit checks for research/tools/feltband.py. Does not require any recordings."""
 from pathlib import Path
 import json
 import sys
@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'tools'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'research/tools'))
 import feltband as f
 
 

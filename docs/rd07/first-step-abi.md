@@ -2,7 +2,7 @@
 
 **通常の音源で first、predict、refresh、local の4案が各環境の現行版 3433956 とビット一致した。** 実験用のソルバーや計装だけで判断していた [R41b](first-step-precision.md) に対して、演奏側から丸めを変更したときの問題が公開経路にもあることを確認した。打鍵の時点から予測値を保存する旧 both は棄却を維持する。
 
-[条件と仮説](first-step-abi-plan.md)・[Windows の測定記録](../../measurements/rd07/first-step-abi-win.json)・[Ubuntu の測定記録](../../measurements/rd07/first-step-abi-linux.json)・[試作](../../benchmarks/attack/contract/models.py)・[ホスト](../../benchmarks/host/contract.cpp)・[検算器](../../benchmarks/host/signals.py)
+[条件と仮説](first-step-abi-plan.md)・[Windows の測定記録](../../research/measurements/rd07/first-step-abi-win.json)・[Ubuntu の測定記録](../../research/measurements/rd07/first-step-abi-linux.json)・[試作](../../research/benchmarks/attack/contract/models.py)・[ホスト](../../research/benchmarks/host/contract.cpp)・[検算器](../../research/benchmarks/host/signals.py)
 
 ## 範囲
 
@@ -26,7 +26,7 @@ Windows x64 と同一機の Ubuntu x86-64（WSL2）。Release の通常共有ラ
 |Windows|592|576|624|576|
 |Ubuntu|608|576|608|576|
 
-前回の[時間比較](first-step.md)の親は隔離版 9508a84。丸め変更に対応した案と現行版で計り直すまで、その結果を現行版に適用しない。Windows と Ubuntu での相互一致、録音との近さ、音質改善はこの結果から判断できない。[べき乗の相違](contact-environments.md)と[反復の制限](../../benchmarks/attack/power/README.md)は別に追う。
+前回の[時間比較](first-step.md)の親は隔離版 9508a84。丸め変更に対応した案と現行版で計り直すまで、その結果を現行版に適用しない。Windows と Ubuntu での相互一致、録音との近さ、音質改善はこの結果から判断できない。[べき乗の相違](contact-environments.md)と[反復の制限](../../research/benchmarks/attack/power/README.md)は別に追う。
 
 ## 再現
 
@@ -36,7 +36,7 @@ f4bcb2c の測定器を使用。Windows は下記の順。Ubuntu では同じリ
 $p = 'artifacts/research-env/Scripts/python.exe'
 $env:OPENBLAS_NUM_THREADS = $env:OMP_NUM_THREADS = '1'
 $d = 'artifacts/rd07/contract41/next'
-$b = 'benchmarks/attack/contract'
+$b = 'research/benchmarks/attack/contract'
 & $p -B -X utf8 "$b/test_contract.py"
 & $p -B -X utf8 "$b/models.py" "$d/engines"
 & $p -B -X utf8 "$b/proof.py" record "$d/engines" "$d/run"

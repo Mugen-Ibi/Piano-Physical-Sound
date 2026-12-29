@@ -31,7 +31,7 @@ NAMES = {
 def anchors():
     data = {}
     for run in ["m101", "u103", "v105", "e107", "j113"]:
-        path = p.ROOT / "measurements" / "demo07" / (run + "-audit.jsonl")
+        path = p.ROOT / "research/measurements/demo07" / (run + "-audit.jsonl")
         sources = next(x["inputs"] for x in map(json.loads, path.read_bytes().splitlines()) if "inputs" in x)
         for song, tracks in sources.items():
             for version, track in tracks.items():

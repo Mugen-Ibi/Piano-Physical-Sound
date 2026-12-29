@@ -10,10 +10,33 @@
 | モデルの試作を比較する | [experiments/](experiments)・[framework/](framework) | [試作と比較条件](experiments/carry60/model.py)・[C API の呼び出し](framework/native.py) |
 | 係数や響板を設計する | [parameters/](parameters)・[soundboard/](soundboard) | [係数一覧](parameters/quantities.tsv)・[CUDA の響板計算](soundboard/plate.cu) |
 | 解析方法を検査する | [research/tests/](tests) | [合成信号とライブラリの比較](tests/framework_analysis.py) |
-| 既存の計測器を使う | [tools/](../tools)・[benchmarks/](../benchmarks) | [音響比較](../tools/field_compare.py)・[Windows の処理時間](../benchmarks/performance.cpp) |
-| 結果と採否を追う | [measurements/](../measurements)・[実験ごとの記録](experiments) | [R60a の測定値](../measurements/rd07/carry60-a.jsonl)・[結果と判断](experiments/carry60/README.md) |
+| 音響を解析する | [tools/](tools) | [音響比較](tools/field_compare.py)・[聴取試験の準備](tools/eartrial.py) |
+| 処理時間と出力を比較する | [benchmarks/](benchmarks) | [Windows の処理時間](benchmarks/performance.cpp)・[音源出力の照合](benchmarks/engine_grid.py) |
+| 結果と採否を追う | [measurements/](measurements)・[実験ごとの記録](experiments) | [R60a の測定値](measurements/rd07/carry60-a.jsonl)・[結果と判断](experiments/carry60/README.md) |
 
-新しい試作は `research/experiments/<テーマ>/` に条件、コード、結果の読み方をまとめます。製品への採用が決まった変更は [engine/](../engine) または [applications/](../applications) と[製品テスト](../tests/README.md)に反映します。過去の実験が参照する計測器・測定原本はパスを維持しています。
+新しい試作は `research/experiments/<テーマ>/` に条件、コード、結果の読み方をまとめます。製品への採用が決まった変更は [engine/](../engine) または [applications/](../applications) と[製品テスト](../tests/README.md)に反映します。
+
+## 過去の実験を再現する
+
+測定値や保存したスナップショットには、実行時のパスとハッシュが残っています。記録中の `measurements/`、`benchmarks/`、`tools/` は、現在のツリーではそれぞれ `research/` の下にあります。製品の譜面照合だけは [tests/moonlight_audit.py](../tests/moonlight_audit.py) にあります。
+
+**当時の手順をそのまま実行する場合**は、実験記録にあるコミットを別の作業ツリーに展開します。下記はディレクトリ移行直前の構成を開く例です。実験ごとに指定された版がある場合は `$ref` を差し替えます。ローカルの録音、測定用の作業ファイル、ビルド済みバイナリは Git からは復元されません。
+
+~~~powershell
+$ref = '4984af6861e6958a0e67e70dbc145360eee7cd2c'
+git worktree add --detach artifacts/before-research-move $ref
+git -C artifacts/before-research-move status --short --branch
+~~~
+
+**過去の入力を照合する場合**は、現在のリポジトリ直下で次のコマンドを使えます。上の作業ツリーは不要です。履歴を含む Git リポジトリと Python を使います。
+
+~~~powershell
+python -B -X utf8 -m research.framework.source_bytes verify research/measurements/rd07/byte-map-6de8663.json
+python -B -X utf8 -m research.framework.source_bytes verify research/measurements/rd07/byte-map-fbc7479.json
+python -B -X utf8 -m research.experiments.archives artifacts/restored-variants
+~~~
+
+最初の2つは改行を含む[原本の照合](../docs/architecture/source-bytes.md)です。最後のコマンドは R25a・R25b・R26b・R26c の試作を、当時のコミットと[保存した差分](measurements/rd07/legacy-variants.json)から未使用の出力先に復元して照合します。元の測定値を更新する操作はありません。
 
 ## 分析テストを実行する
 

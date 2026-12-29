@@ -1,6 +1,6 @@
 # R39q・R39r　SSE2 の打鍵と保持、リンク後の検査
 
-[隔離選抜](../../benchmarks/sse/README.md)・[初回計画](sse-plan.md)・[追試計画](sse-repeat-plan.md)・[初回記録](../../measurements/rd07/r39-linked.json)・[short 追試](../../measurements/rd07/r39r-short.json)・[出力の検査](../../measurements/rd07/r39-buffers.json)
+[隔離選抜](../../research/benchmarks/sse/README.md)・[初回計画](sse-plan.md)・[追試計画](sse-repeat-plan.md)・[初回記録](../../research/measurements/rd07/r39-linked.json)・[short 追試](../../research/measurements/rd07/r39r-short.json)・[出力の検査](../../research/measurements/rd07/r39-buffers.json)
 
 3433956 対 9508a84。SSE2 の支持状態に合わせてダンパー処理を選ぶ。発音数、モード、ハンマーの反復回数、減衰の閾値は同じ。音色変更は意図していない。コード量、AVX2 の配置変化、1フレームの費用も含めて判断する。
 
@@ -75,7 +75,7 @@ SSE2 保持は基準先行−4.92%、候補先行−4.51%。自己対照+0.38%�
 
 ### long　seed 3947
 
-[追試記録](../../measurements/rd07/r39r-long.json)。両幅・両位相と全自己対照の32対、64起動、5,760,000コールを初回の後で1回だけ採取。1組の実行物ごとに60秒の音声を処理する。各行の超過の分母は版ごとに360,000コール。
+[追試記録](../../research/measurements/rd07/r39r-long.json)。両幅・両位相と全自己対照の32対、64起動、5,760,000コールを初回の後で1回だけ採取。1組の実行物ごとに60秒の音声を処理する。各行の超過の分母は版ごとに360,000コール。
 
 |入力|SIMD|経過 %|サイクル %|p99時間 %|超過 基準→候補|増加対|
 |---|---|---:|---:|---:|---:|---:|
@@ -88,7 +88,7 @@ SSE2 保持は基準先行−4.92%、候補先行−4.51%。自己対照+0.38%�
 
 ### R39s　期限を超える位置
 
-[集計処理](../../benchmarks/attack/locations.py)・[保存した内訳](../../measurements/rd07/r39-locations.json)。既存の全長計測データを使った探索的な分析。新しい計時なし。各起動に対し、再打のある呼び出し、次の1～4コール、次の5～15コールを固定して分類した。オフセット127は呼び出し内の最後の1標本から発音が始まる。初回・追試それぞれ4対で再打は480回。基準だけの超過、候補だけの超過、共通の超過を別々に集計した。打鍵後の 1～4 は打鍵した呼び出しを含めない。
+[集計処理](../../research/benchmarks/attack/locations.py)・[保存した内訳](../../research/measurements/rd07/r39-locations.json)。既存の全長計測データを使った探索的な分析。新しい計時なし。各起動に対し、再打のある呼び出し、次の1～4コール、次の5～15コールを固定して分類した。オフセット127は呼び出し内の最後の1標本から発音が始まる。初回・追試それぞれ4対で再打は480回。基準だけの超過、候補だけの超過、共通の超過を別々に集計した。打鍵後の 1～4 は打鍵した呼び出しを含めない。
 
 |AVX2 位相127|初回の基準のみ／候補のみ／共通|追試の基準のみ／候補のみ／共通|
 |---|---:|---:|
@@ -104,7 +104,7 @@ SSE2 保持は基準先行−4.92%、候補先行−4.51%。自己対照+0.38%�
 
 ## 波形、メモリ、移植性
 
-- [保存物照合](../../benchmarks/release_check.py) で Windows の同じ幅ごとに全鍵4,928バッファー（68,080,320ステレオフレーム）、76捕捉、9組のデモ出力を確認。入力 prism.piano の作業領域版では320行の改行がCRLF、Git原本はLF。別採取とし、出力も同じ。機器への試聴は含まない。
+- [保存物照合](../../research/benchmarks/release_check.py) で Windows の同じ幅ごとに全鍵4,928バッファー（68,080,320ステレオフレーム）、76捕捉、9組のデモ出力を確認。入力 prism.piano の作業領域版では320行の改行がCRLF、Git原本はLF。別採取とし、出力も同じ。機器への試聴は含まない。
 - CTest は候補で Windows 24件・Ubuntu 20件。両環境のインストール SDK 消費者はそれぞれ3件とC単独1件。長時間試験で観測した候補のピーク常駐メモリは最大55,914,496 B。再生ループで観測対象の C++ new、要求バイト、delete は0。CPU使用率はスレッドの処理時間と音声の長さから求めた。SSE2 位相0で64.65→62.12%、AVX2 位相0で39.13→39.02%。他プロセス、ヒープ全種、ハードウェアカウンター、メモリ帯域を包括する計測ではない。
 - SSE2 の試作時の strings.obj のコード量は97,702→197,139 B。強制 SSE2 で得た速度を SSE2 専用機に外挿しない。転送、ビルド、他の実験は計時から分離したが、OSの割込み、周波数、温度は制御していない。初回長時間の自己対照には1コール23,624.7 µsの外れ値も残す。
 
@@ -112,7 +112,7 @@ SSE2 保持は基準先行−4.92%、候補先行−4.51%。自己対照+0.38%�
 
 **9508a84 は統合保留。3433956 の音源を維持。** 実行物を変えた時の差と、同じ実行物で順序を変えたときの変動の双方を保持する。R41 の試作では比較対象を事前計画どおり 9508a84 とし、採用版での速度に読み替えない。
 
-[独立査読](../../benchmarks/attack/review39/README.md)は元の集計器を使わず計3,136起動・28,524,288コールの全76群を再計算し、全警報・判定が一致した。実際の計測用バイナリを検査した結果、wide のコンパイル済みコード222節と再配置記録は同じで、リンク後は18の render の相対仮想アドレスが一律64,144 B移動し、相対参照の変位が変わった。基準を先行する対と候補を先行する対で超過数の偏りもある。次は同じ計算のまま両幅の配置干渉を分離し、実行順を考慮した設計で検証する。
+[独立査読](../../research/benchmarks/attack/review39/README.md)は元の集計器を使わず計3,136起動・28,524,288コールの全76群を再計算し、全警報・判定が一致した。実際の計測用バイナリを検査した結果、wide のコンパイル済みコード222節と再配置記録は同じで、リンク後は18の render の相対仮想アドレスが一律64,144 B移動し、相対参照の変位が変わった。基準を先行する対と候補を先行する対で超過数の偏りもある。次は同じ計算のまま両幅の配置干渉を分離し、実行順を考慮した設計で検証する。
 
 ## 再実行
 
@@ -120,9 +120,9 @@ SSE2 保持は基準先行−4.92%、候補先行−4.51%。自己対照+0.38%�
 
 ~~~powershell
 $cap = 'artifacts/architecture/capacity'
-$bin = 'benchmarks/attack'
-python -B benchmarks/capacity/build.py 3433956 r39base
-python -B benchmarks/capacity/build.py 9508a84 r39q
+$bin = 'research/benchmarks/attack'
+python -B research/benchmarks/capacity/build.py 3433956 r39base
+python -B research/benchmarks/capacity/build.py 9508a84 r39q
 foreach ($tag in 'cold','short','long') {
     python -B "$bin/linked.py" record $tag "$cap/r39q-$tag" --exclusive
     if ($LASTEXITCODE) { throw $tag }
@@ -143,6 +143,6 @@ python -B "$bin/recheck_linked.py" $tag "$cap/r39q-$tag" "$cap/r39r-$tag" --out 
 R39s と独立検算には保存された初回・追試の両方が必要。
 
 ~~~powershell
-python -B benchmarks/attack/locations.py $cap measurements/rd07/r39-locations.json --verify
-python -B benchmarks/attack/review39/check.py
+python -B research/benchmarks/attack/locations.py $cap research/measurements/rd07/r39-locations.json --verify
+python -B research/benchmarks/attack/review39/check.py
 ~~~

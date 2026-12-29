@@ -103,7 +103,7 @@ def secondary(study, split, name, root):
 
 def review(root, probes):
     dev = trim_metrics.report(root, "development")
-    locked = json.loads((ledger.ROOT/"measurements/rd07/r32-dev.json").read_bytes())
+    locked = json.loads((ledger.ROOT/"research/measurements/rd07/r32-dev.json").read_bytes())
     require(dev == locked, "Development table or comparator changed")
     name = dev["selected"]
     validation = trim_metrics.report(root, "validation")

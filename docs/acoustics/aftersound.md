@@ -8,7 +8,7 @@ Atelier 0.5 の開発記録。比較元は[ダンパーを改訂した時点](..
 
 [コンサートグランドの開発用録音](grand.md)のうち MIDI 55〜76 の 14 鍵を対象とした。録音は Plath の Steinway コンサートグランド、強奏に対応させた合成はベロシティ 102。マイク位置と楽器の個体差を含む。開発用録音は同じ鍵を繰り返し参照しており、調整に使わなかった鍵での結果とは区別する。
 
-[測定コード](../../tools/aftersound.py)は左右のパワーを平均する。20 Hz ハイパスと発音位置の決め方は grand.py と同じ。24 kHz に変換し、80 ms のハン窓を 20 ms ずつ移動する。窓中心が 40〜160 ms、300〜650 ms、850〜1,500 ms の区間で、次の量を求める。
+[測定コード](../../research/tools/aftersound.py)は左右のパワーを平均する。20 Hz ハイパスと発音位置の決め方は grand.py と同じ。24 kHz に変換し、80 ms のハン窓を 20 ms ずつ移動する。窓中心が 40〜160 ms、300〜650 ms、850〜1,500 ms の区間で、次の量を求める。
 
 - 全体のレベルは 30 Hz 以上 10 kHz 未満のパワーを時間平均し、初期区間からの変化を測る。
 - 帯域・部分音ごとの比率は各区間の全体に対するパワー比を dB に換算し、−40 dB を下限とする。基音周波数と非調和係数は録音と合成で別々に推定。第 $n$ 部分音の中心 $f_n$ から片側 $\min(0.4 f_1,\max(24,0.006 f_n))$ Hz までを集計する。
@@ -27,7 +27,7 @@ Atelier 0.5 の開発記録。比較元は[ダンパーを改訂した時点](..
 | 同、850〜1,500 ms | 4.92 | 2.53 |
 | 2〜6 kHz の比率、850〜1,500 ms | 5.07 | 4.42 |
 
-たとえば F♯4 の基音が戻る量は実録 0.0 dB に対し 8.4 → 0.3 dB、E♭5 は実録 8.3 dB に対し 2.7 → 8.0 dB。C5 は 0.4 → 3.6 dB と変化しても実録の 11.5 dB に届かない。A4 は実録 0.4 dB に対し 1.0 → 1.4 dB と差が広がった。[測定記録](../../measurements/aftersound-dev.json)に各鍵の値と開発中の候補を収録した。
+たとえば F♯4 の基音が戻る量は実録 0.0 dB に対し 8.4 → 0.3 dB、E♭5 は実録 8.3 dB に対し 2.7 → 8.0 dB。C5 は 0.4 → 3.6 dB と変化しても実録の 11.5 dB に届かない。A4 は実録 0.4 dB に対し 1.0 → 1.4 dB と差が広がった。[測定記録](../../research/measurements/aftersound-dev.json)に各鍵の値と開発中の候補を収録した。
 
 ## 物理モデルで変えた箇所
 
@@ -66,8 +66,8 @@ Atelier 0.5 の開発記録。比較元は[ダンパーを改訂した時点](..
 同一ビルドで得た grand.py の測定結果と WAV を組み合わせる。出力先は新しく用意する。別途用意した研究用の録音は配布物に含めない。
 
 ~~~powershell
-python tools/grand.py build/Release/atelier.exe --reference build-grand/ref/plath --split dev --keep build/arc-tones --out build/arc-notes.json
-python tools/aftersound.py build/arc-notes.json --tones build/arc-tones --reference build-grand/ref/plath --out build/arc-result.json
+python research/tools/grand.py build/Release/atelier.exe --reference build-grand/ref/plath --split dev --keep build/arc-tones --out build/arc-notes.json
+python research/tools/aftersound.py build/arc-notes.json --tones build/arc-tones --reference build-grand/ref/plath --out build/arc-result.json
 build/Release/expression_test.exe --sweep
 build/Release/host_test.exe --half-pedal
 ~~~

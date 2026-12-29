@@ -7,9 +7,9 @@ from pathlib import Path
 root = next(
     p
     for p in (*Path(__file__).resolve().parents, Path.cwd(), *Path.cwd().parents)
-    if (p / "tools/moonlight.py").is_file()
+    if (p / "research/tools/moonlight.py").is_file()
 )
-sys.path.insert(0, str(root / "tools"))
+sys.path.insert(0, str(root / "research/tools"))
 import moonlight as score
 
 # Printed bar, pulse change in percent, weight in velocity units.

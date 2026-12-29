@@ -52,7 +52,7 @@ ctest --test-dir "$d/bin" -C Release --output-on-failure
 
 ## A04　ライブラリと実行環境の分離
 
-[照合記録](../../measurements/architecture/library.json)。A0 に対する構造変更だけを含む段階。物理式の変更はない。C++20 と CMake 3.24 以上、64ビットの x86、SSE2 を下限とする。AVX2 対応時は CPU と OS の拡張レジスター対応を確認し、初期化時に命令セットを選ぶ。CPU 判定とレーン操作を engine/platform にまとめた。MSVC 固有の SIMD メンバーを使う分岐はヘルパー内だけ。GCC のビルドは積和の縮約を無効化する。ARM と32ビットは未対応。
+[照合記録](../../research/measurements/architecture/library.json)。A0 に対する構造変更だけを含む段階。物理式の変更はない。C++20 と CMake 3.24 以上、64ビットの x86、SSE2 を下限とする。AVX2 対応時は CPU と OS の拡張レジスター対応を確認し、初期化時に命令セットを選ぶ。CPU 判定とレーン操作を engine/platform にまとめた。MSVC 固有の SIMD メンバーを使う分岐はヘルパー内だけ。GCC のビルドは積和の縮約を無効化する。ARM と32ビットは未対応。
 
 | 旧配置 | 現在の責務 |
 |---|---|
@@ -72,7 +72,7 @@ cmake --install artifacts/core --config Release --component SDK --prefix artifac
 cmake -S tests/sdk -B artifacts/client -A x64 "-DCMAKE_PREFIX_PATH=$((Resolve-Path artifacts/sdk).Path)"
 cmake --build artifacts/client --config Release -j 2
 ctest --test-dir artifacts/client -C Release --output-on-failure
-python -X utf8 tools/contactsolver.py --out artifacts/contact --check --reference
+python -X utf8 research/tools/contactsolver.py --out artifacts/contact --check --reference
 ~~~
 
 Windows の A04 全体ビルドで CTest 14/14。インストール済みのライブラリを別プロジェクトからリンクし発音を確認。Python の *_analysis.py は実行時のツリーで207/207。進行中の研究の試験も含むので、総数の固定はしない。厳密比較では手元の prism.piano の改行が CRLF、A0 の Git アーカイブは LF で、入力ハッシュだけが違い一度失敗した。楽譜・比較器は変えず、A0 の examples を --scores で指定した。入力、全9曲の WAV と MIDI、76条件の全38,180,928バイトが一致。測った範囲内で new の呼び出し0。経過時間の値は他の研究プロセスの影響を受けるため速度比較には使わない。
@@ -87,7 +87,7 @@ ctest --test-dir artifacts/linux --output-on-failure
 
 ## A06　公開インターフェース
 
-[API の契約と実行例](api.md)・[照合結果](../../measurements/architecture/api.json)。物理コンポーネントの分割に先立ち、外部から参照できる波形対照と再利用可能な計測経路を確保した。A05 の前後はこの API と A03 の両方で測る。Windows の A06 ビルドで17試験に合格。ソース、パラメーター、出力の既定値は A04 と同じ物理モデル。A0 の入力で再度76条件と全曲を厳密照合し一致した。
+[API の契約と実行例](api.md)・[照合結果](../../research/measurements/architecture/api.json)。物理コンポーネントの分割に先立ち、外部から参照できる波形対照と再利用可能な計測経路を確保した。A05 の前後はこの API と A03 の両方で測る。Windows の A06 ビルドで17試験に合格。ソース、パラメーター、出力の既定値は A04 と同じ物理モデル。A0 の入力で再度76条件と全曲を厳密照合し一致した。
 
 ## A07　研究用のメモリ経路
 
@@ -97,11 +97,11 @@ ctest --test-dir artifacts/linux --output-on-failure
 
 | ローカル版 | 差分 | 検証 |
 |---|---|---|
-| e8249c8 | [音源の責務を分離](components.md) | [構造変更の単独試験](../../measurements/architecture/a05.json) |
-| dd45ea7 / b5df9d8 | [記譜、再生制御、アプリの描画](apps.md)を分離 | [操作・描画の検証](../../measurements/architecture/apps.json) |
-| aaebd9c | [R30 の広幅経路](../rd07/widebank.md) | [R30 の対照](../../measurements/architecture/a08-r30.json)と[本体の波形](../../measurements/architecture/a08-main.json)。当初の本体の Windows 20件には後の layout は含まれない |
+| e8249c8 | [音源の責務を分離](components.md) | [構造変更の単独試験](../../research/measurements/architecture/a05.json) |
+| dd45ea7 / b5df9d8 | [記譜、再生制御、アプリの描画](apps.md)を分離 | [操作・描画の検証](../../research/measurements/architecture/apps.json) |
+| aaebd9c | [R30 の広幅経路](../rd07/widebank.md) | [R30 の対照](../../research/measurements/architecture/a08-r30.json)と[本体の波形](../../research/measurements/architecture/a08-main.json)。当初の本体の Windows 20件には後の layout は含まれない |
 | c78b7cd / 5c74228 | [DAZ 下の入力分類](api.md)、末尾ペダルと MIDI 量子化後の上限を修正 | [独立レビュー](independent-structure.md)後に両 OS で対象試験を再実行 |
-| f32ccf6 | 中断点からクリーンなソースを再展開 | [A08-u0](../../measurements/architecture/a08-u0.json) は同じ入力・演算幅で A0、A06 と一致。Windows 23件、Ubuntu 20件で失敗なし |
+| f32ccf6 | 中断点からクリーンなソースを再展開 | [A08-u0](../../research/measurements/architecture/a08-u0.json) は同じ入力・演算幅で A0、A06 と一致。Windows 23件、Ubuntu 20件で失敗なし |
 
 A08-u0 は 2026-12-26 20:50 UTC に git archive で f32ccf6 を新しいディレクトリに展開した。ソース tar の SHA-256 は 97abfd1a7cc45531842feee0664f19fc7d9ee77463a09d09d764e85163af511a。Win64 の MSVC Release と WSL 上の Ubuntu の GCC Release でビルドした。各 OS のインストール済み SDK に対して外部プロジェクトから C++、C 静的リンク、C 動的リンクの3件と、C コンパイラーのみの動的リンク1件を再実行し合格。実機上の音声供給やレイテンシーは測定していない。
 
@@ -111,4 +111,4 @@ A08-u0 は 2026-12-26 20:50 UTC に git archive で f32ccf6 を新しいディ�
 
 ## A08 追試　Windows の指示キューと操作対象
 
-9fe6d13 の[修正と繰り返し試験](apps.md)後、記録を含む d2ece2d を別の空の作業場所に展開。Windows Release の CTest は追加した host_queue を含む24件に合格し、[A08-u1](../../measurements/architecture/a08-u1.json)で76条件の浮動小数点出力と9曲の WAV・MIDI を再照合した。f32ccf6 と d2ece2d の engine ツリーに差はない。A08-u0 の接触力測定と全鍵試験は新たに実行した数に加えていない。
+9fe6d13 の[修正と繰り返し試験](apps.md)後、記録を含む d2ece2d を別の空の作業場所に展開。Windows Release の CTest は追加した host_queue を含む24件に合格し、[A08-u1](../../research/measurements/architecture/a08-u1.json)で76条件の浮動小数点出力と9曲の WAV・MIDI を再照合した。f32ccf6 と d2ece2d の engine ツリーに差はない。A08-u0 の接触力測定と全鍵試験は新たに実行した数に加えていない。

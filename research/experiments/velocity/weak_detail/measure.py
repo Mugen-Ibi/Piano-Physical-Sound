@@ -18,7 +18,7 @@ from ..weak import audio, models
 from . import features
 
 PLAN = ledger.ROOT / "docs/rd07/weak-components-plan.md"
-ORIGINAL = ledger.ROOT / "measurements/rd07/weak-response.json"
+ORIGINAL = ledger.ROOT / "research/measurements/rd07/weak-response.json"
 HARMONICS = Path(features.lines.__file__).with_name("summary.json")
 NAMES = ("control", "edge", "curve", "joint")
 RATE = compare.RATE

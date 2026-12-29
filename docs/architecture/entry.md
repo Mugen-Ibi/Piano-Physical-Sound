@@ -2,7 +2,7 @@
 
 **初打前の処理を描画入口で分けても、今回の通常版同士で公開出力は一致した。受動弦の内部速度にはゼロの符号差が残る。** この差が発音後の非ゼロのずれを生むという証拠はまだない。親が持つ分割依存はそのまま伝わる。速度と正しさを別に評価し、現行版は維持する。
 
-[事前条件](entry-plan.md)・[公開出力の集計](../../measurements/architecture/a10i-entry.json)・[分割依存](../../measurements/architecture/a10i-causality.json)・[独立検算](../../benchmarks/receiver/audit10i/README.md)・[全レーンの実測](../../research/experiments/receiver/lanes/README.md)・[その集計](../../measurements/architecture/a10k-lanes.json)
+[事前条件](entry-plan.md)・[公開出力の集計](../../research/measurements/architecture/a10i-entry.json)・[分割依存](../../research/measurements/architecture/a10i-causality.json)・[独立検算](../../research/benchmarks/receiver/audit10i/README.md)・[全レーンの実測](../../research/experiments/receiver/lanes/README.md)・[その集計](../../research/measurements/architecture/a10k-lanes.json)
 
 ## 公開 API と分割依存
 
@@ -26,7 +26,7 @@ $d = 'artifacts/architecture/entry/i1'
 $m = 'research.experiments.receiver.entry'
 & $p -B -X utf8 -m "$m.proof" verify $d
 & $p -B -X utf8 -m "$m.causality" verify $d
-& $p -B -X utf8 benchmarks/receiver/audit10i/check.py
+& $p -B -X utf8 research/benchmarks/receiver/audit10i/check.py
 ~~~
 
 [A10j の計時](entry-timing-plan.md)では事前審査を受け、j1 の浮動小数点の閾値比較を ea445b0 で整数と有理数に置き換えた。5% と10%ちょうどを超過に数えない。計画値は変更せず、実測前に作成した j2 で比較する。

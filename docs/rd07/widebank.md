@@ -1,6 +1,6 @@
 # R30　主弦の自由振動と駒への投影を軽くする
 
-2026-12-26 UTC。比較対象は d2d21c054dc70cdc4f5ff7d01733733639eeea50 と、[計測記録](../../measurements/rd07/widebank.json)の patch だけを加えた版。[計測器](../../tools/widebank.py)・[集計の試験](../../research/tests/widebank_analysis.py)・[R12 の測定法](performance.md)・[R24 の受動弦](receiver-perf.md)。新たな音響モデルや別言語への移植を含む統合版の性能は別に検証する。
+2026-12-26 UTC。比較対象は d2d21c054dc70cdc4f5ff7d01733733639eeea50 と、[計測記録](../../research/measurements/rd07/widebank.json)の patch だけを加えた版。[計測器](../../research/tools/widebank.py)・[集計の試験](../../research/tests/widebank_analysis.py)・[R12 の測定法](performance.md)・[R24 の受動弦](receiver-perf.md)。新たな音響モデルや別言語への移植を含む統合版の性能は別に検証する。
 
 **定常時の主弦処理を軽くする変更として採用を勧める。** 全踏み64・88鍵で、3レート × 3ブロック長の計18条件すべてで、楽器全体の定常平均スレッドサイクルが8.94～11.72%減った。96 kHz・全踏み88鍵では、32・64・192フレームで11.01・10.66・10.74%減。追加24対でも10.10・10.76・11.33%減った。64フレームの平均処理時間は274.8 → 245.4 µs。
 
@@ -219,16 +219,15 @@ $env:PYTHONUTF8 = "1"
 $replay = "build-r30-replay"
 New-Item -ItemType Directory $replay
 git archive --format=tar -o "$replay/base.tar" d2d21c054dc70cdc4f5ff7d01733733639eeea50 -- src tests tools CMakeLists.txt
+git archive --format=tar -o "$replay/driver.tar" 4984af6861e6958a0e67e70dbc145360eee7cd2c -- tools research/tests/widebank_analysis.py
 Push-Location $replay
 foreach ($t in "driver","base","work","base_sse","work_sse") {
     New-Item -ItemType Directory $t
     tar -xf base.tar -C $t
 }
-Copy-Item ../tools/widebank.py driver/tools/
-New-Item -ItemType Directory driver/research/tests
-Copy-Item ../research/tests/widebank_analysis.py driver/research/tests/
+tar -xf driver.tar -C driver
 python driver/research/tests/widebank_analysis.py
-python -c "import json,pathlib; p=pathlib.Path; d=json.loads(p('../measurements/rd07/widebank.json').read_text()); p('candidate.patch').write_bytes(d['patch'].encode())"
+python -c "import json,pathlib; p=pathlib.Path; d=json.loads(p('../research/measurements/rd07/widebank.json').read_text()); p('candidate.patch').write_bytes(d['patch'].encode())"
 foreach ($t in "work","work_sse") {
     git -C $t init -q
     git -C $t -c core.autocrlf=false apply ../candidate.patch

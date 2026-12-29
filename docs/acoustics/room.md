@@ -36,7 +36,7 @@ $$
 
 以下の数値と試聴は近接側に二段目の反射を使わなかった時点の結果。現行版の再測定は [R09](../rd07/room.md) に示した。
 
-[開発時の測定ファイル](../../measurements/room-dev.json)では近接版 8a33e8e を基準とする。比較用に旧版に残響の CLI 指定だけを加え、従来の GUI で選べた 200% も測った。以下は開発用録音と合成信号に対する調整結果。
+[開発時の測定ファイル](../../research/measurements/room-dev.json)では近接版 8a33e8e を基準とする。比較用に旧版に残響の CLI 指定だけを加え、従来の GUI で選べた 200% も測った。以下は開発用録音と合成信号に対する調整結果。
 
 1. 既存の遅延網全体を長い減衰に置き換えた試作 D1 は、隣り合う鍵の左右バランスが 13 dB 以上変わる組があり、許容値 11.5 dB を超えた。二段構成の試作 E1 も常時加えると [Steinway C の近接単音](../dampers.md)で無踏みの離鍵後の平均絶対誤差が 1.90 から 6.25 dB に増えた。このため、初期設定とホール用の調整範囲を分けた。
 2. 第一段の反射を受ける場合と、直接音を別の拡散器に送る並列構成を比較した。前者は低域の休符の誤差が小さくなる候補があり、二つの経路が時間をずらして立ち上がる。並列案 G3 と直列案 F2 の比較では、離鍵後 370〜470 ms の低音の誤差が 13.28、10.33 dB だった。いずれも係数や遅延長を含めた比較で、回路構成だけの効果は分離できない。
@@ -87,9 +87,9 @@ $$
 
 ~~~powershell
 $exe = "build/Release/atelier.exe"
-python -B tools/room.py build/Release/room_test.exe --out build/room-ir.json
-python -B tools/ensemble.py $exe $exe --room 200 --split dev --ref $pcd --keep build/hall --out build/hall.json
-python -B tools/carry.py --ref $pcd --split dev --music build/hall --out build/hall-gap.json
+python -B research/tools/room.py build/Release/room_test.exe --out build/room-ir.json
+python -B research/tools/ensemble.py $exe $exe --room 200 --split dev --ref $pcd --keep build/hall --out build/hall.json
+python -B research/tools/carry.py --ref $pcd --split dev --music build/hall --out build/hall-gap.json
 build/Release/dynamics.exe 48000 127 100 200
 build/Release/stereo_test.exe --hall
 build/Release/host_test.exe --hall

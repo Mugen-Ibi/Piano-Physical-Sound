@@ -15,7 +15,7 @@ from research.experiments.window53 import trim
 
 h, l, st, p, require = g.h, g.l, g.st, g.p, g.require
 HERE = Path(__file__).resolve().parent
-PREVIOUS = p.ROOT / "measurements/rd07/window53-w.jsonl"
+PREVIOUS = p.ROOT / "research/measurements/rd07/window53-w.jsonl"
 PIN = "0c05b89681a77ab36294901c302b11f0679bfe3658b00327729702a5a3415df0"
 MODES = ("reverse", "mono", "low", "high")
 

@@ -12,8 +12,8 @@ from pathlib import Path
 
 import numpy as np
 
-from benchmarks.host import differences
-from benchmarks.host.repeat import cases, play, report
+from research.benchmarks.host import differences
+from research.benchmarks.host.repeat import cases, play, report
 from research.framework import native
 from research.framework import provenance as ledger
 

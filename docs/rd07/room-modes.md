@@ -1,6 +1,6 @@
 # R18a　室の共振と左右への散乱
 
-[第3期](phase-3.md)で残った課題のうち、離鍵後の中域と左右の広がりを対象とした。比較基準は F1（c7eb5db）。設計に使ったのは合成インパルスから求める伝達特性だけ。選んだ案を既知の開発群、反復群の実録音に対して測った。**既定の室は維持する。** 反射に固有の強い共振を軽減できても、隣り合う鍵の定位や別のピアノの減衰に悪影響があった。[試作コードと測定表](../../measurements/rd07/room-modes.json)、[伝達の計算](../../tools/room_modes.py)、[対照となる鏡像法の試作](earlyroom.md)。
+[第3期](phase-3.md)で残った課題のうち、離鍵後の中域と左右の広がりを対象とした。比較基準は F1（c7eb5db）。設計に使ったのは合成インパルスから求める伝達特性だけ。選んだ案を既知の開発群、反復群の実録音に対して測った。**既定の室は維持する。** 反射に固有の強い共振を軽減できても、隣り合う鍵の定位や別のピアノの減衰に悪影響があった。[試作コードと測定表](../../research/measurements/rd07/room-modes.json)、[伝達の計算](../../research/tools/room_modes.py)、[対照となる鏡像法の試作](earlyroom.md)。
 
 ## 帰還だけを変えるとどうなるか
 
@@ -46,7 +46,7 @@
 $env:OPENBLAS_NUM_THREADS = 1
 $d = "build-rd-earlyfdn"
 New-Item -ItemType Directory "$d/tree" -Force
-python -c "import json,pathlib; r=json.load(open('measurements/rd07/room-modes.json')); [pathlib.Path('build-rd-earlyfdn',n).write_text(s,encoding='utf8',newline='\n') for n,s in r['scripts'].items()]"
+python -c "import json,pathlib; r=json.load(open('research/measurements/rd07/room-modes.json')); [pathlib.Path('build-rd-earlyfdn',n).write_text(s,encoding='utf8',newline='\n') for n,s in r['scripts'].items()]"
 git archive --format=zip --output="$d/F1.zip" c7eb5db
 Expand-Archive "$d/F1.zip" "$d/tree"
 cmake -S "$d/tree" -B "$d/obj" -A x64
@@ -65,9 +65,9 @@ foreach ($v in 'r30','s45') {
   $env:R18_NET = $v
   & "$d/obj/Release/dynamics.exe" > "$d/$v-dynamics.log"
   foreach ($split in 'dev','holdout') {
-    python tools/ensemble.py out/rd07/impact17.exe "$d/obj/Release/atelier.exe" --split $split --out "$d/$v-pcd$split.json"
+    python research/tools/ensemble.py out/rd07/impact17.exe "$d/obj/Release/atelier.exe" --split $split --out "$d/$v-pcd$split.json"
   }
-  python tools/pedal_study.py --baseline out/rd07/impact17.exe --candidate "$d/obj/Release/atelier.exe" --reference build-grand/damp1 --out "$d/$v-aalto.json"
+  python research/tools/pedal_study.py --baseline out/rd07/impact17.exe --candidate "$d/obj/Release/atelier.exe" --reference build-grand/damp1 --out "$d/$v-aalto.json"
 }
 Remove-Item Env:R18_NET
 python "$d/publish.py"

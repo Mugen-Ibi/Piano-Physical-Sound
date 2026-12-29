@@ -1,6 +1,6 @@
 # R56a　打音のない区間にも実録を選ぶ手掛かりがある
 
-[計画](plan.md)・[448件の記録](../../../measurements/rd07/precursor56-a.jsonl)。**判別のしやすさを全てピアノの音の差とみなせない。** 発音後120 msだけでも正答は56/64。直前40 msを含めると62/64だが、打音から遠い35 msだけで64/64。実録の無音部の模倣は行わない。音源は変更なし。
+[計画](plan.md)・[448件の記録](../../measurements/rd07/precursor56-a.jsonl)。**判別のしやすさを全てピアノの音の差とみなせない。** 発音後120 msだけでも正答は56/64。直前40 msを含めると62/64だが、打音から遠い35 msだけで64/64。実録の無音部の模倣は行わない。音源は変更なし。
 
 ## 直接聴取
 
@@ -32,5 +32,5 @@ GPT 6.3 Astraを指定した履歴のない16セッション。各条件4セッ�
 ## 再現
 
 - fff5db2 の提示、44cd676 の逆順検証、2511491 の採点。現行3433956。研究環境で `python -B -m research.experiments.precursor56.listen artifacts/rd07/r52/a1 artifacts/rd07/ears48/NEW --seed 310203821558070261526338109929107684529`。既存試行の領域を使い回さない。R52a の control は M1 と同一の波形ハッシュを全件要求。
-- 同モジュールの `listen` を `verify` に替えて新規提示ディレクトリを指定。続いて `level` に入力と提示ディレクトリを指定。回答集計は `python -B -m research.experiments.precursor56.score measurements/rd07/precursor56-a.jsonl`。音声自体と履歴の原本はローカルに限定。
+- 同モジュールの `listen` を `verify` に替えて新規提示ディレクトリを指定。続いて `level` に入力と提示ディレクトリを指定。回答集計は `python -B -m research.experiments.precursor56.score research/measurements/rd07/precursor56-a.jsonl`。音声自体と履歴の原本はローカルに限定。
 - 初回の封印 `6edd1bc561886b5cf2f898dbdbea84c574aebdfe10b9104b58f623acfa6c6da1`、回答固定 `667c09eb9ea691e8bf43987764a014d2f43c73705aab9765358d40f1bd538bc1`、回答表 `23cf681798d9cdf35ea550f63962426d733c0199bcc6b17d74a5f5952badf860`。時刻と環境を含む封印は再生成で変わるため、回答表の刺激ハッシュで照合。

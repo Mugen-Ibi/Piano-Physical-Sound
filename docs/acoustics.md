@@ -13,21 +13,21 @@
 リポジトリ直下で実行する。測定用の Python は本体のビルド・演奏には不要。実測環境は CPython 3.13.14（PSF License）、NumPy 2.4.6 と SciPy 1.17.1（ともに BSD-3-Clause、配布物には同梱ライブラリの別条件あり）。配列・FFT・WAV 読み取り・フィルター・ピーク抽出だけに使う。解析を音源から切り離し、必要に応じて他の数値処理環境へ置換可能とした。新しいバージョンへの更新時は自己検査と同じ WAV による比較を行う。
 
 ~~~powershell
-python tools/acoustics.py --self-test
-python tools/acoustics.py --report initial second third fourth fifth
-python tools/acoustics.py --validation --report initial fifth
-python tools/acoustics.py --run local1 --exe build/Release/atelier.exe
-python tools/acoustics.py --validation --run local1 --exe build/Release/atelier.exe
+python research/tools/acoustics.py --self-test
+python research/tools/acoustics.py --report initial second third fourth fifth
+python research/tools/acoustics.py --validation --report initial fifth
+python research/tools/acoustics.py --run local1 --exe build/Release/atelier.exe
+python research/tools/acoustics.py --validation --run local1 --exe build/Release/atelier.exe
 ~~~
 
 比較や新規レンダーには Git に含めた測定 CSV を使うため、外部通信は発生しない。実録音の再取得だけは、ネット接続時に以下を明示的に実行する。大学の固定 URL に対し各 AIFF の先頭1,235,312バイト以内（約7秒）を要求し、形式を確認の上で再計算し、取得範囲の SHA-256 を既存 CSV と照合する。公開元でファイルが変更された場合は既存の結果と混ぜずに調べ直す。
 
 ~~~powershell
-python tools/acoustics.py --fetch
-python tools/acoustics.py --validation --fetch
+python research/tools/acoustics.py --fetch
+python research/tools/acoustics.py --validation --fetch
 ~~~
 
-`build/reference/` に参照音の取得範囲と各回の WAV を保存する。計算値は `measurements/acoustic-名前.csv`、F 音は `-validation.csv` が末尾に付く。毎回未使用の英小文字始まりの名前を付ける。生成 WAV のハッシュはファイル全体に対する値で、コンパイラや浮動小数点演算の差で変わり得る。過去の試行は CSV で保存し、中間版の全ソースは保存していない。
+`build/reference/` に参照音の取得範囲と各回の WAV を保存する。計算値は `research/measurements/acoustic-名前.csv`、F 音は `-validation.csv` が末尾に付く。毎回未使用の英小文字始まりの名前を付ける。生成 WAV のハッシュはファイル全体に対する値で、コンパイラや浮動小数点演算の差で変わり得る。過去の試行は CSV で保存し、中間版の全ソースは保存していない。
 
 ## 解析の定義
 
@@ -49,14 +49,14 @@ python tools/acoustics.py --validation --fetch
 
 | 調整用 | 音程 | 重心 % | 高域比 | 1秒変化 | 2.275秒変化 | B % | 部分音 | 強弱幅 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| [初期](../measurements/acoustic-initial.csv) | 3.41 | 26.59 | 8.72 | 3.90 | 5.52 | 18.91 | 5.69 | 10.15 |
-| [第2版](../measurements/acoustic-second.csv) | 3.38 | 29.66 | 9.74 | 3.13 | 3.76 | 11.65 | 5.47 | 9.24 |
-| [第3版](../measurements/acoustic-third.csv) | 3.41 | 16.32 | 6.27 | 3.21 | 4.39 | 11.85 | 4.90 | 3.86 |
-| [第4版](../measurements/acoustic-fourth.csv) | 3.42 | 14.34 | 6.00 | 3.18 | 3.41 | 11.16 | 4.52 | 3.75 |
-| [第5版](../measurements/acoustic-fifth.csv) | 3.42 | 14.35 | 6.02 | 2.12 | 3.44 | 11.00 | 4.63 | 3.75 |
+| [初期](../research/measurements/acoustic-initial.csv) | 3.41 | 26.59 | 8.72 | 3.90 | 5.52 | 18.91 | 5.69 | 10.15 |
+| [第2版](../research/measurements/acoustic-second.csv) | 3.38 | 29.66 | 9.74 | 3.13 | 3.76 | 11.65 | 5.47 | 9.24 |
+| [第3版](../research/measurements/acoustic-third.csv) | 3.41 | 16.32 | 6.27 | 3.21 | 4.39 | 11.85 | 4.90 | 3.86 |
+| [第4版](../research/measurements/acoustic-fourth.csv) | 3.42 | 14.34 | 6.00 | 3.18 | 3.41 | 11.16 | 4.52 | 3.75 |
+| [第5版](../research/measurements/acoustic-fifth.csv) | 3.42 | 14.35 | 6.02 | 2.12 | 3.44 | 11.00 | 4.63 | 3.75 |
 | 第5版の集計件数 | 40 | 40 | 40 | 40 | 40 | 35 | 218 | 12 |
 
-- [録音の測定値](../measurements/acoustic-iowa.csv)と各版の音ごとの値は CSV に保存した。試行による欠測数の違いがあるため、B と部分音の誤差は完全に同一の母集団ではない。
+- [録音の測定値](../research/measurements/acoustic-iowa.csv)と各版の音ごとの値は CSV に保存した。試行による欠測数の違いがあるため、B と部分音の誤差は完全に同一の母集団ではない。
 - 初期版は弱打と強打の幅が C1 で約16 dB、C7 で約61 dB と偏り、C6 の mf は第2部分音が基音を上回った。第2版で B・出力・高音部のフェルト剛性を見直すと B は改善したが重心と高域比は悪化し、C8 の幅は約73 dB に拡大した。
 - 第3版は接触力を陰的に解き、高音部の有効質量、接触特性、打弦幅、部分音ごとの放射効率を調整した。C6 の mf の重心は初期の 2062 Hz から約 1053 Hz となり、録音の 1050 Hz に近づいた。一方、48 kHz で全88鍵を9強度で鳴らすと、打鍵後20〜200 ms の隣接鍵間の RMS 差が最大約6.9 dB あった。
 - 第4版は高周波で放射特性の細かい凹凸を抑え、響板の高域の共振幅を広げ、弦数の切替点付近の利得を補正した。第5版は高域のユニゾンのずれと駒の損失を減らし、C7 の mf の1秒変化を −34.3 dB から −22.8 dB に修正した（録音 −20.2 dB）。全体の1秒変化は改善。2.275秒変化と部分音の平均誤差は第4版よりわずかに増えた。
@@ -64,12 +64,12 @@ python tools/acoustics.py --validation --fetch
 
 ### 調整に使わなかった F1〜F7
 
-[同じ録音群から抽出した21件](../measurements/acoustic-iowa-validation.csv)をすべて残した。第5版のモデルを固定してから、初期版も同じ条件で比較した。
+[同じ録音群から抽出した21件](../research/measurements/acoustic-iowa-validation.csv)をすべて残した。第5版のモデルを固定してから、初期版も同じ条件で比較した。
 
 | 検証用 | 音程 | 重心 % | 高域比 | 1秒変化 | 2.275秒変化 | B % | 部分音 | 強弱幅 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| [初期](../measurements/acoustic-initial-validation.csv) | 3.94 | 28.95 | 6.96 | 4.58 | 8.70 | 25.92 | 5.69 | 7.68 |
-| [第5版](../measurements/acoustic-fifth-validation.csv) | 4.00 | 29.51 | 5.94 | 5.02 | 5.82 | 22.26 | 5.65 | 4.13 |
+| [初期](../research/measurements/acoustic-initial-validation.csv) | 3.94 | 28.95 | 6.96 | 4.58 | 8.70 | 25.92 | 5.69 | 7.68 |
+| [第5版](../research/measurements/acoustic-fifth-validation.csv) | 4.00 | 29.51 | 5.94 | 5.02 | 5.82 | 22.26 | 5.65 | 4.13 |
 | 第5版の集計件数 | 21 | 21 | 21 | 21 | 21 | 16 | 105 | 7 |
 
 強弱幅と後期減衰は改善した一方、1秒時点の減衰と重心の誤差はやや増えた。F3、F4 の mf は1秒時点で録音より相対的に約7〜8 dB 大きい。F7 の pp は録音側の重心が 772 Hz、合成が 2832 Hz と大きく異なった。録音では20〜200 ms のパワーの約61%が500 Hz 未満にあり、打鍵前 −100〜−20 ms の RMS は −86.6 dBFS、2.275秒付近は −83.8 dBFS。低域の打鍵音や暗騒音の寄与を無視できない。外れ値を含めた重心の絶対相対誤差の中央値は20.96%だった。
@@ -82,10 +82,10 @@ python tools/acoustics.py --validation --fetch
 
 計算上の差がどの程度聞こえるかを調べるため、同じ音名・強度の実録音と合成音を1組にした試聴ファイルを作れる。音量差に頼る判別を減らすため、両方に共通の20 Hz ハイパスをかけ、発音の20 ms 前から2.5秒切り出し、最初と最後を短くフェードする。実録音を48 kHz に変換し、発音後20〜200 ms の RMS を −30 dBFS に合わせ、両方に同じ追加減衰を適用してピークを0.25以下に抑える。最終的な試聴用 WAV はステレオ16 bit。測定用の元データは変更しない。実録音との結合はこの実験専用で、本体の発音には一切使わない。
 
-1. 上の `--fetch` と `--run local1` を実行済みなら、`python tools/acoustics.py --listen local1 person1` を実行する。`build/reference/listen-person1/` に、A1〜C7 の12組がランダムな順で保存される。新版のレンダーには別の実行名を、別の試聴者には別のセッション名を使う。
+1. 上の `--fetch` と `--run local1` を実行済みなら、`python research/tools/acoustics.py --listen local1 person1` を実行する。`build/reference/listen-person1/` に、A1〜C7 の12組がランダムな順で保存される。新版のレンダーには別の実行名を、別の試聴者には別のセッション名を使う。
 2. `answer-key.json` を開かず、`trial-01.wav` から順番に聴く。1ファイルの先が A、0.75秒の無音のあとが B。実録音が先か後かは組ごとに無作為に選ぶ。どちらが本物だと思うかを `responses.csv` の `recording` に A または B で、自然さを `a_naturalness` と `b_naturalness` にそれぞれ1（不自然）〜5（自然）の整数で記入する。立ち上がり、減衰、響き、違和感、再生環境などを `comments` に残せる。試行名は変更せず UTF-8 の CSV で保存する。
-3. 全12組に回答した後で `python tools/acoustics.py --score person1` を実行する。実録音を正しく選んだ組数と、それぞれの自然さの中央値を表示する。個人情報や回答を送信する機能はない。
+3. 全12組に回答した後で `python research/tools/acoustics.py --score person1` を実行する。実録音を正しく選んだ組数と、それぞれの自然さの中央値を表示する。個人情報や回答を送信する機能はない。
 
-0.5 で作成した試聴セットでは、CSV 末尾の `session` 列をそのまま残す。12個の WAV のハッシュから計算した識別子で回答と正解表を照合する。フォルダー内の `audition.html` で回答してダウンロードした CSV を使う場合は `python tools/audition.py build/reference/listen-person1 回答ファイル.csv` でも集計できる。以前の識別子のない試聴セットは従来の `--score` で採点できるが、取り違えの検出はできない。
+0.5 で作成した試聴セットでは、CSV 末尾の `session` 列をそのまま残す。12個の WAV のハッシュから計算した識別子で回答と正解表を照合する。フォルダー内の `audition.html` で回答してダウンロードした CSV を使う場合は `python research/tools/audition.py build/reference/listen-person1 回答ファイル.csv` でも集計できる。以前の識別子のない試聴セットは従来の `--score` で採点できるが、取り違えの検出はできない。
 
 同じ RMS でも聴感音量は完全には一致しない。録音室、マイク、暗騒音も手掛かりになるため、この実験だけで発音モデルの忠実度を決めない。機能確認には実際の2種類の音とテスト用の機械的な回答を使用した。12組のレベル差は最大0.00007 dB 未満で、未回答・再利用したセッション名・不正なパスを拒否した。**人による試聴結果は未取得**。

@@ -4,18 +4,18 @@
 
 |案と課題|試作 / 現行 / 差なし|両順一致の試作 / 現行 / 差なし|試作−現行の95%参考区間、ポイント|
 |---|---|---|---|
-|longer [自然さ81–82](../../../measurements/rd07/bottom55-b.jsonl)|1 / 1 / 22|0 / 0 / 10|−12.5〜12.5|
-|longer [近さ83–84](../../../measurements/rd07/bottom55-c.jsonl)|0 / 0 / 24|0 / 0 / 12|全て同票で評価不能|
-|railOnly [自然さ85–86](../../../measurements/rd07/bottom55-d.jsonl)|2 / 0 / 22|0 / 0 / 10|0〜20.8|
-|railOnly [近さ87–88](../../../measurements/rd07/bottom55-e.jsonl)|3 / 1 / 20|0 / 0 / 8|−8.3〜25.0|
+|longer [自然さ81–82](../../measurements/rd07/bottom55-b.jsonl)|1 / 1 / 22|0 / 0 / 10|−12.5〜12.5|
+|longer [近さ83–84](../../measurements/rd07/bottom55-c.jsonl)|0 / 0 / 24|0 / 0 / 12|全て同票で評価不能|
+|railOnly [自然さ85–86](../../measurements/rd07/bottom55-d.jsonl)|2 / 0 / 22|0 / 0 / 10|0〜20.8|
+|railOnly [近さ87–88](../../measurements/rd07/bottom55-e.jsonl)|3 / 1 / 20|0 / 0 / 8|−8.3〜25.0|
 
-- [longer のABX 89–90](../../../measurements/rd07/bottom55-f.jsonl) は7/12と6/12。13/24のうち5鍵は両順正解、3鍵は片方、4鍵は両順不正解。A9、B15。確信度1が22件、2が2件。鍵単位で2万回の復元抽出（種4907）による95%参考区間は29.2〜79.2%。表と同様にモデル自体の依存性は含まない。識別できないという証明でも、実録判別の試験でもない。
+- [longer のABX 89–90](../../measurements/rd07/bottom55-f.jsonl) は7/12と6/12。13/24のうち5鍵は両順正解、3鍵は片方、4鍵は両順不正解。A9、B15。確信度1が22件、2が2件。鍵単位で2万回の復元抽出（種4907）による95%参考区間は29.2〜79.2%。表と同様にモデル自体の依存性は含まない。識別できないという証明でも、実録判別の試験でもない。
 - railOnly は弱打33・36で低音の最初の厚みやざらつきへの言及があり、両課題とも片方の順で試作が選ばれた。逆順は同票。longer の自然さも36で打撃後の柔らかさ、81で高音の余韻が指摘されたが未再現。
 - 36では **基準の中盤の揺れが合成2案では弱い** との指摘が j83・84 と j88 で繰り返された。これは同じ録音の再利用。主観的な初動の評価と分けて、実録と現行の低域の振幅変動と上の部分音の干渉を調べる。今回の記述を検証用の独立証拠として再利用しない。
 
 ## 再現
 
-`python -B -m research.experiments.bottom55.listen b artifacts/rd07/r55/a1 <new> --seed <seed>`。c〜fも同様。集計は `python -B -m research.experiments.listening.votes measurements/rd07/bottom55-b.jsonl` 等。名称、種、提示、回答固定、採点記録の順。後3項はSHA-256。
+`python -B -m research.experiments.bottom55.listen b artifacts/rd07/r55/a1 <new> --seed <seed>`。c〜fも同様。集計は `python -B -m research.experiments.listening.votes research/measurements/rd07/bottom55-b.jsonl` 等。名称、種、提示、回答固定、採点記録の順。後3項はSHA-256。
 
 - b55、64355607225871650770254219226152509959、9859f5e04cbae035e3bfd41dc06ac576da458cbd7e12d6f7f8e7ffe07bfbe1ed、1cefc274076ddcc222a264a274432d7e6d4f706df6148c8279b05e740ebba6ee、f66e8ebf0fad49b0b9671e100d41c36032496aebfe5d548b4ad2d4d8d66dc83f
 - c55、36870801450524447729491447597843456688、2a1123137795180c2b6e29e45c310874416b44c6734cf24dd6af7d15ba4e6792、efd14e3fb8b4665ed88ebbec5cf86c72e28af50085435855549ce6e19e16bf9d、e163fec663e07dcde79fb45841a54648ac1a82a5161cf2e856de55ec703c01ac

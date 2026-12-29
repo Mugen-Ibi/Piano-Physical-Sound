@@ -43,7 +43,7 @@ def arms(original, trial, count, digest):
     # assignment to the archived challenge instead of comparing timestamps.
     if p.digest(manifest) != digest:
         suffix = "e" if trial == "full" else "h"
-        table = p.ROOT / f"measurements/rd07/wound57-{suffix}.jsonl"
+        table = p.ROOT / f"research/measurements/rd07/wound57-{suffix}.jsonl"
         require(
             p.digest(table)
             == {

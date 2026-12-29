@@ -40,7 +40,7 @@ $$
 
 ## 比較結果
 
-[測定記録](../../measurements/field-dev.json)に各試作と採用版 field の結果を収録した。独立検証用に分けた鍵と演奏は含めていない。
+[測定記録](../../research/measurements/field-dev.json)に各試作と採用版 field の結果を収録した。独立検証用に分けた鍵と演奏は含めていない。
 
 ### 出力機器を切り替えたときの変化
 
@@ -103,9 +103,9 @@ PCD の全帯域の左右差成分の誤差は1.25→0.98 dB、重心は77.8→6
 
 ~~~powershell
 python research/tests/spatial_analysis.py
-python tools/grand.py build/Release/atelier.exe --reference build-grand/ref/plath --split dev --keep build/spatial-tones --out build/spatial-notes.json
-python tools/ensemble.py build/baseline/atelier.exe build/Release/atelier.exe --ref build-grand/ref/pcd --split dev --keep build/spatial-music --out build/spatial-pcd.json
-python tools/spatial.py --reference build-grand/ref --tones build/spatial-tones --music build/spatial-music --split dev --out build/spatial-summary.json
+python research/tools/grand.py build/Release/atelier.exe --reference build-grand/ref/plath --split dev --keep build/spatial-tones --out build/spatial-notes.json
+python research/tools/ensemble.py build/baseline/atelier.exe build/Release/atelier.exe --ref build-grand/ref/pcd --split dev --keep build/spatial-music --out build/spatial-pcd.json
+python research/tools/spatial.py --reference build-grand/ref --tones build/spatial-tones --music build/spatial-music --split dev --out build/spatial-summary.json
 build/Release/stereo_test.exe
 build/Release/expression_test.exe --sweep
 ~~~

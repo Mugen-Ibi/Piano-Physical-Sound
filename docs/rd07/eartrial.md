@@ -2,7 +2,7 @@
 
 この手順は試験計画である。**本試験の成績は未取得**。対象は固定した GPT-6.3-Astra がこの音声入力経路で「どちらが実録音か」を当てる確率。対象のピアノ、強度、奏法、切り出し、質問を変えた場合や、人間の聴音への一般化は扱わない。左右の聞き分けも前提にしない。
 
-- [実装](../../tools/eartrial.py)・[固定条件](../../measurements/rd07/eartrial-design.json)・[人工信号の回帰試験](../../research/tests/eartrial_analysis.py)
+- [実装](../../research/tools/eartrial.py)・[固定条件](../../research/measurements/rd07/eartrial-design.json)・[人工信号の回帰試験](../../research/tests/eartrial_analysis.py)
 - Python、NumPy、SciPy を使用する。音声の生成、比較、集計はローカルで行い、このスクリプト自体は AI を呼ばない。判断者は GPT-6.3-Astra だけとする。
 - 調整用の試聴と本試験は別に管理する。既存の検証群や一度でも開発側が聞いた素材は調整用として扱う。予備試験で偶然に近い成績が出ても本試験に繰り上げない。
 
@@ -19,13 +19,13 @@ d02,release-low-pp,real/02.wav,model/02.wav,0,0
 `unit` は重複しない事象名。`stratum` は予備試験では任意の条件名。末尾 2 列は切り出し開始秒で、列または値の省略時は 0。出力は毎回未使用のフォルダーにする。
 
 ~~~powershell
-python tools/eartrial.py plan
+python research/tools/eartrial.py plan
 python research/tests/eartrial_analysis.py
-python tools/eartrial.py screen out/rd07/eartrial/s1 --repeats 4
-python tools/eartrial.py prepare out/rd07/eartrial/pairs.csv out/rd07/eartrial/p1 --controls 2
+python research/tools/eartrial.py screen out/rd07/eartrial/s1 --repeats 4
+python research/tools/eartrial.py prepare out/rd07/eartrial/pairs.csv out/rd07/eartrial/p1 --controls 2
 # 管理者が各回の responses.csv に全回答を記録して固定した後
-python tools/eartrial.py score out/rd07/eartrial/s1
-python tools/eartrial.py score out/rd07/eartrial/p1
+python research/tools/eartrial.py score out/rd07/eartrial/s1
+python research/tools/eartrial.py score out/rd07/eartrial/p1
 ~~~
 
 - `screen` は各 4 回の短音数、上昇・下降、音量変調、雑音・純音の計 16 問。質問は `public/questions.csv` にある。「前半が A、後半が B。必ず A または B を選び、聴こえた手掛かりを一文で記す。再生不能は INVALID」を共通に添える。`--stereo` は左右定位の診断を追加する。初期の伝送確認では左右差が不明瞭だったため本試験の合格条件から外した。ステレオ WAV でも内部でモノラル化、帯域制限、再標本化される可能性が残る。
@@ -82,8 +82,8 @@ audio("data:audio/wav;base64," + b64);
 {
   "attempt": 1,
   "listener": "GPT-6.3-Astra",
-  "design": "<measurements/rd07/eartrial-design.json>",
-  "tool": "<tools/eartrial.py>",
+  "design": "<research/measurements/rd07/eartrial-design.json>",
+  "tool": "<research/tools/eartrial.py>",
   "manifest": "<対象744行のCSV>",
   "candidate": "<固定した音源実行ファイル>",
   "exclusion_ledger": "<除外台帳CSV>",
@@ -93,12 +93,12 @@ audio("data:audio/wav;base64," + b64);
 
 ~~~powershell
 $base = 'out/rd07/eartrial'
-python tools/eartrial.py screen "$base/q" --registration "$base/reg.json"
+python research/tools/eartrial.py screen "$base/q" --registration "$base/reg.json"
 # 16 問を実施し、回答を固定。14 問以上正解した場合だけ続ける
-python tools/eartrial.py score "$base/q"
-python tools/eartrial.py prepare "$base/frozen.csv" "$base/f" --registration "$base/reg.json" --screen-dir "$base/q" --ledger "$base/excluded.csv"
+python research/tools/eartrial.py score "$base/q"
+python research/tools/eartrial.py prepare "$base/frozen.csv" "$base/f" --registration "$base/reg.json" --screen-dir "$base/q" --ledger "$base/excluded.csv"
 # 744 問を実施し、全回答を固定
-python tools/eartrial.py score "$base/f" --screen-dir "$base/q"
+python research/tools/eartrial.py score "$base/f" --screen-dir "$base/q"
 ~~~
 
 ツールは登録とハッシュの一致、群・音源の重複、除外台帳、配分、セッション ID、回答の完全性、試聴 WAV・正解表・設問の変更を検査する。同一の正規化信号の再使用も検査する。実行ファイルと手順書のハッシュは形式を検査し、現物との照合は管理者が行う。群の独立性、未使用の申告、近重複、実際のモデルや内部処理、セッション間の記憶、登録時刻の真正性は自動で保証できない。回答固定後は採点の再現用に音声、正解表、回答、各ハッシュ、実行環境をアクセス制限下で保管する。

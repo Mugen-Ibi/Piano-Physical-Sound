@@ -12,12 +12,12 @@
 
 [従来の測定環境](acoustics.md)と同じ Python、NumPy、SciPy を使用。動作確認は Python 3.13.14、NumPy 2.4.6、SciPy 1.17.1。外部の音源、サンプラー、DAW は起動しない。参照データは研究用のローカル測定に限定し、Git と配布物から除外する。演奏、合成、書き出し、通常のテスト、GPT 連携には一切不要。
 
-以下はそれぞれ独立して実行できる。初回は配布元の条件を確認してから対象を選ぶ。取得先は [reference_d.py](../tools/reference_d.py) に固定している。
+以下はそれぞれ独立して実行できる。初回は配布元の条件を確認してから対象を選ぶ。取得先は [reference_d.py](../research/tools/reference_d.py) に固定している。
 
 ~~~powershell
-python tools/reference_d.py pcd --fetch
-python tools/reference_d.py plath --fetch
-python tools/reference_d.py jh --fetch
+python research/tools/reference_d.py pcd --fetch
+python research/tools/reference_d.py plath --fetch
+python research/tools/reference_d.py jh --fetch
 ~~~
 
 保存先は `build-grand/ref/`。各コレクションの同名 CSV にファイルの SHA-256 と検査結果を出力する。再実行時に `--fetch` を省くと手元のデータだけを検査して WAV と一覧を再生成する。PCD の WAV・CSV・MIDI は保存した原本を検査する。通信が中断した場合は同じ取得コマンドで不足分を補える。
@@ -27,8 +27,8 @@ PCD と Plath は ZIP 末尾の SHA-256 を照合し、HTTP Range で必要な�
 単音の比較例を示す。実行ファイルのパスは使用する Release ビルドに合わせる。ベロシティの数値は比較用の仮定であり、実測したハンマー速度への換算精度を保証しない。
 
 ~~~powershell
-python tools/grand.py build/Release/atelier.exe --reference build-grand/ref/plath --layers f=102 --out build-grand/plath.json
-python tools/grand.py build/Release/atelier.exe --reference build-grand/ref/jh --layers p=42 m=76 --out build-grand/jh.json
+python research/tools/grand.py build/Release/atelier.exe --reference build-grand/ref/plath --layers f=102 --out build-grand/plath.json
+python research/tools/grand.py build/Release/atelier.exe --reference build-grand/ref/jh --layers p=42 m=76 --out build-grand/jh.json
 ~~~
 
 ## PCD 2.0.1 の R4
@@ -60,7 +60,7 @@ Niko Plath, [Influence of Playing on the Tonal Characteristics of a Concert Pian
 
 元の時刻、力、駒の加速度、左右の音圧を含む CSV の圧縮データを `source/<midi>.bin` に保存。左右の音圧を一律16 Pa で割り、`plath/<midi>-f.wav` にステレオ float32 で保存した。ゲインは全鍵共通。サンプルレートは50 kHz、262,144フレームで、力センサーのトリガー前102.4 ms を含む。トリガーと音響の発音位置にはずれがあるため、発音時刻を波形から検出する。
 
-取得した88鍵で力の正のピークは16.51–34.68 N、左右の音圧絶対値のピークは0.542–3.839 Pa。既存の [部分音推定](../tools/acoustics.py) で得た A4 は442.36 Hz、全鍵の推定値は A4 = 440 Hz の平均律から −10.25〜+40.56 cent の範囲。高域などで基本音しか検出できない例もある。各 WAV の照合値と推定に使った部分音数を `plath.csv` に残す。
+取得した88鍵で力の正のピークは16.51–34.68 N、左右の音圧絶対値のピークは0.542–3.839 Pa。既存の [部分音推定](../research/tools/acoustics.py) で得た A4 は442.36 Hz、全鍵の推定値は A4 = 440 Hz の平均律から −10.25〜+40.56 cent の範囲。高域などで基本音しか検出できない例もある。各 WAV の照合値と推定に使った部分音数を `plath.csv` に残す。
 
 ## jh の補助資料
 

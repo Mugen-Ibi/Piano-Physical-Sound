@@ -34,10 +34,10 @@
 
 ### 検査範囲と証跡
 
-[実行手順と項目定義](../../benchmarks/attack/precision/README.md)。MSVC 19.52.37032.0。各案288系列、2,304呼出、接触450,144回、左右計273,600値。自己対照と refresh は予測・自由圧縮・力・鍵順・長さ・出力の全比較に合格。全案で接触時の MXCSR 制御ビットと render 復帰時の MXCSR を確認した。例外トラップ、別のコンパイラ、非計装ビルド、聴感は対象外。4丸め方向間の変更は循環順の4組だけを試した。first 単独は今回の比較対象外。
+[実行手順と項目定義](../../research/benchmarks/attack/precision/README.md)。MSVC 19.52.37032.0。各案288系列、2,304呼出、接触450,144回、左右計273,600値。自己対照と refresh は予測・自由圧縮・力・鍵順・長さ・出力の全比較に合格。全案で接触時の MXCSR 制御ビットと render 復帰時の MXCSR を確認した。例外トラップ、別のコンパイラ、非計装ビルド、聴感は対象外。4丸め方向間の変更は循環順の4組だけを試した。first 単独は今回の比較対象外。
 
 ローカル原本は artifacts/rd07/fp41。検査前の plan.md の SHA-256 は d76a98d0b140a45faae21955e7836966c6a8daff6f902df2b3062fe8d4eb25ed。trial1/summary.json は a98d1b9f51e13c08e4a09ade4b6afeec9f22e9b863e5e1ee990a8c14bbdf28ec。各案の rows.json、manifest.json、instrument.diff を同じ試行の下に保存した。
 
 ## 別ビルドでの再検算
 
-改行を LF に揃えた後に trial2 を新規作成し、全4案で trial1 と rows.json のバイト列、集計が一致することを確認した。改行変更前の検査コードはローカルの `artifacts/rd07/fp41/first-tools` に保存。[trial2 の集計](../../measurements/rd07/first-step-precision.json)の SHA-256 は `f7dff959bf8d748e7f6e5ec5ddc6cfd8fe67c356058063723f0ba5e2387d44f7`。
+改行を LF に揃えた後に trial2 を新規作成し、全4案で trial1 と rows.json のバイト列、集計が一致することを確認した。改行変更前の検査コードはローカルの `artifacts/rd07/fp41/first-tools` に保存。[trial2 の集計](../../research/measurements/rd07/first-step-precision.json)の SHA-256 は `f7dff959bf8d748e7f6e5ec5ddc6cfd8fe67c356058063723f0ba5e2387d44f7`。

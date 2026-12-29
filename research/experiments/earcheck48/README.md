@@ -9,7 +9,7 @@ $env:OPENBLAS_NUM_THREADS=$env:MKL_NUM_THREADS=$env:OMP_NUM_THREADS=$env:NUMEXPR
 artifacts/research-env/Scripts/python.exe -X utf8 -B research/experiments/earcheck48/check.py
 ~~~
 
-照合先は [規定](../../../docs/rd07/eartrial.md)、[設計](../../../measurements/rd07/eartrial-design.json)、[判定](../../../tools/eartrial.py)、[採取](../../../tools/capture_plan.py)、[収録手順](../../../docs/rd07/capture.md)。開発試聴は本試験に合算しない。
+照合先は [規定](../../../docs/rd07/eartrial.md)、[設計](../../measurements/rd07/eartrial-design.json)、[判定](../../tools/eartrial.py)、[採取](../../tools/capture_plan.py)、[収録手順](../../../docs/rd07/capture.md)。開発試聴は本試験に合算しない。
 
 ## 主判定の意味と検出力
 

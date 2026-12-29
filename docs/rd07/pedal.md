@@ -2,11 +2,11 @@
 
 **弱く共鳴する弦にも、打った弦と同じフェルトの静圧と鍵ごとの落下時間を適用する案を統合試験に進める。** [Aalto の開発用単音](https://research.spa.aalto.fi/publications/papers/jasael-part-pedaling/)の部分踏みで、打った弦の部分音から外れた成分のレベル誤差が 14.16 → 4.42 dB に縮まった。一方、離鍵後の全帯域のレベル誤差は 2.18 → 2.28 dB に増えた。特に A4 で音が残りすぎる。
 
-[実験計画](plan.md)の基準 539016d と、受動弦だけを変更したビルドを比較した。[測定記録](../../measurements/rd07/pedal.json)の `patch` はこの差分、`aalto` は[再測定ツール](../../tools/pedal_study.py)の出力。既知の6鍵で設計・確認した。新しい楽器や聴覚上の識別性は評価していない。
+[実験計画](plan.md)の基準 539016d と、受動弦だけを変更したビルドを比較した。[測定記録](../../research/measurements/rd07/pedal.json)の `patch` はこの差分、`aalto` は[再測定ツール](../../research/tools/pedal_study.py)の出力。既知の6鍵で設計・確認した。新しい楽器や聴覚上の識別性は評価していない。
 
 ## 何が速く消えていたか
 
-[2007年の分析](https://research.spa.aalto.fi/publications/papers/jasa-piano-pedal/)では、部分音を除いた残差からペダルによる他弦の振動の変化を調べている。[2009年の分析と図1の試料](https://research.spa.aalto.fi/publications/papers/jasael-part-pedaling/)では、部分踏みの初期の自由振動、ダンパーとの接触、再び緩やかになる振動を区別している。ここでは図1の C1、A1、G2、G3、D4、A4 の無踏み、部分踏み、全踏みを使った。録音は [dampers.py](../../tools/dampers.py) で SHA-256 を照合した。録音から得た音声・鍵別スペクトルは音源に組み込んでいない。
+[2007年の分析](https://research.spa.aalto.fi/publications/papers/jasa-piano-pedal/)では、部分音を除いた残差からペダルによる他弦の振動の変化を調べている。[2009年の分析と図1の試料](https://research.spa.aalto.fi/publications/papers/jasael-part-pedaling/)では、部分踏みの初期の自由振動、ダンパーとの接触、再び緩やかになる振動を区別している。ここでは図1の C1、A1、G2、G3、D4、A4 の無踏み、部分踏み、全踏みを使った。録音は [dampers.py](../../research/tools/dampers.py) で SHA-256 を照合した。録音から得た音声・鍵別スペクトルは音源に組み込んでいない。
 
 [従来の測定](../acoustics/sympathetic.md)と同じく、録音はモノラル、合成は左右平均。公称基音の0.75倍と23 Hzの大きい方から6 kHzまでを通し、録音はピークの6%を最初に超えた位置、合成は100 msを起点にした。各テイクで基音と非調和係数を別々に推定した。窓長500 msの Hann 窓を1秒までゼロ詰めし、予測した第1〜59部分音から9 Hzと周波数の0.8%の大きい方より遠い成分を集計した。集計範囲は推定基音の0.75〜16倍を40〜3300 Hzに制限したもの。
 
@@ -76,11 +76,11 @@ CC64=64、速度76の離鍵誤差は D4 で 4.88 → 4.37 dB、G3 で 1.61 → 2
 
 ## 再測定
 
-[測定記録](../../measurements/rd07/pedal.json)の `patch` は LF の UTF-8 で保存して、基準539016dの新規コピーに適用する。比較対象の CLI はいずれも x64 Release。6つの研究用録音は同じフォルダーに元の名前で置く。
+[測定記録](../../research/measurements/rd07/pedal.json)の `patch` は LF の UTF-8 で保存して、基準539016dの新規コピーに適用する。比較対象の CLI はいずれも x64 Release。6つの研究用録音は同じフォルダーに元の名前で置く。
 
 ~~~powershell
 python -B research/tests/pedal_study_analysis.py
-python -B tools/pedal_study.py --baseline $base --candidate $candidate --reference $aalto --out build/rd06-pedal-repeat.json
+python -B research/tools/pedal_study.py --baseline $base --candidate $candidate --reference $aalto --out build/rd06-pedal-repeat.json
 ~~~
 
 `$base` と `$candidate` は各 atelier.exe へのパス。両ビルドの coupling_test、sustain_test、expression_test、expression_test --sweep を実行する。追加検査と負荷測定のソースは測定記録の `harness.probe_cpp` と `harness.perf_cpp`。各ビルドでそれぞれ probe.cpp と perf.cpp としてソースのルートに展開し、CMakeLists.txt の末尾に次を加え、probe と perf をビルドして実行する。負荷測定には論理CPU番号2が必要。検査コードは製品には不要。

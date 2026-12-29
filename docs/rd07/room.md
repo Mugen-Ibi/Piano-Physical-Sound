@@ -1,6 +1,6 @@
 # R09　部分音の間に残るエネルギーと近接反射
 
-[数値表・差分](../../measurements/rd07/room.json)・[測定](../../tools/valleys.py)・[室の設計](../acoustics/room.md)。1a18877 の室だけを変更した試作を比較した。録音の無音部の複写、雑音の足し合わせ、実測残響の畳み込みは行わない。
+[数値表・差分](../../research/measurements/rd07/room.json)・[測定](../../research/tools/valleys.py)・[室の設計](../acoustics/room.md)。1a18877 の室だけを変更した試作を比較した。録音の無音部の複写、雑音の足し合わせ、実測残響の畳み込みは行わない。
 
 ## 仮説を分ける
 
@@ -47,11 +47,11 @@ R10 の最初の接触延長、R11、R12 の上で a14 を本体に実装した�
 実験時のコードは JSON の patch.broad または patch.filtered を LF のまま 1a18877 の別ツリーに適用する。次は試作 a14。ここで作る環境変数は実験版専用。製品版はこれらを参照しない。ビルドは [README](../../README.md) に従い別フォルダーで行い、音声も新しい出力先を使う。
 
 ~~~powershell
-$d = Get-Content -Raw -Encoding utf8 measurements/rd07/room.json | ConvertFrom-Json
+$d = Get-Content -Raw -Encoding utf8 research/measurements/rd07/room.json | ConvertFrom-Json
 [IO.File]::WriteAllText("$PWD/r09.patch",$d.patch.filtered)
 git -C build-r09-base apply ../r09.patch
 $d.trials.a14.env.psobject.Properties | ForEach-Object { Set-Item "Env:$($_.Name)" ([string]$_.Value) }
-python tools/field_study.py build-r09-base/obj/Release/atelier.exe check out/repeat-a14
-python tools/valleys.py out/repeat-a14 out/repeat-valleys.json
-python tools/room.py build-rd07/Release/room_test.exe --out out/repeat-ir.json
+python research/tools/field_study.py build-r09-base/obj/Release/atelier.exe check out/repeat-a14
+python research/tools/valleys.py out/repeat-a14 out/repeat-valleys.json
+python research/tools/room.py build-rd07/Release/room_test.exe --out out/repeat-ir.json
 ~~~

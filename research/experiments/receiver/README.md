@@ -15,7 +15,7 @@ $here = 'artifacts/architecture/prefix'
 & $py -B -m research.experiments.prefix_suite "$here/check1" --audit
 ~~~
 
-[検出と出力比較](../prefix.py)には個別のバイナリと結果のパスを指定できる。上の[一括検査](../prefix_suite.py)は記録された R31p、R39q、[A10d](../../../benchmarks/receiver/README.md) の base、direct のオリジナル4版に対する手順。改めてビルドする場合は `--new-builds --r31p ... --r39q ... --base ... --direct ...` で指定。各ファイルの SHA-256 を示し、以前のハッシュと違う場合は original が false になる。
+[検出と出力比較](../prefix.py)には個別のバイナリと結果のパスを指定できる。上の[一括検査](../prefix_suite.py)は記録された R31p、R39q、[A10d](../../benchmarks/receiver/README.md) の base、direct のオリジナル4版に対する手順。改めてビルドする場合は `--new-builds --r31p ... --r39q ... --base ... --direct ...` で指定。各ファイルの SHA-256 を示し、以前のハッシュと違う場合は original が false になる。
 
 - t は CC64 を送る絶対フレーム、cut は空の初期状態で測った最初のリフトが正になる時刻を加えたもの。k 番目に起きる変化を検査するとき k 番目の出力は比較する過去に含めない。内部の位相はこの CC64 からの距離。full はそのまま、split は cut で C ABI の呼出を終え、次の呼出で後半も生成した波形。packet は cut に CC67=0 を追加。フレーム数は一致。
 - count は値の違いがある float の数。±0 の差も含む。first と last は0開始の絶対フレーム。peak と rms は比較範囲の左右の絶対差最大と二乗平均平方根。無音打鍵の対照でもペダル機構そのものは鳴る。差が発生する閾値の物理的正しさや可聴性は評価しない。
@@ -39,16 +39,16 @@ $run = "$here/q1"
 
 ## 速度試験
 
-全件一致した親・候補を組にして [既存の A10](../../../benchmarks/tail/README.md) の測定ループで試す。A10d で使った入力の160条件は展開した予定表と全イベントを照合する。下記のうち measure は同じ実験先で1回だけ、他のビルド、試験、大容量転送をすべて止めてから行う。
+全件一致した親・候補を組にして [既存の A10](../../benchmarks/tail/README.md) の測定ループで試す。A10d で使った入力の160条件は展開した予定表と全イベントを照合する。下記のうち measure は同じ実験先で1回だけ、他のビルド、試験、大容量転送をすべて止めてから行う。
 
 ~~~powershell
 $stage = "$here/measure1"
-$tool = 'benchmarks/receiver/prelude.py'
-& $py -B benchmarks/receiver/test_prelude.py
+$tool = 'research/benchmarks/receiver/prelude.py'
+& $py -B research/benchmarks/receiver/test_prelude.py
 & $py -B $tool prepare $run $stage
 & $py -B $tool check $run $stage
 & $py -B $tool measure $run $stage --exclusive
-& $py -B benchmarks/receiver/prelude_report.py $run $stage "$stage/report"
+& $py -B research/benchmarks/receiver/prelude_report.py $run $stage "$stage/report"
 ~~~
 
-録音や評価用データは使わない。測定中の DLL とスクリプトの変更は厳禁。実験先の A10 に入力、lock、照合用と計時用の原本を保存。done.json に両方の全原本のハッシュを記録する。[集計器](../../../benchmarks/receiver/prelude_report.py)は同じ4周、試験対象、処理時刻、カウンタ、全イベントを突き合わせる。summary.json の primary は4入力×2幅の変化率、warnings は合算4周の警報、repeated は2周以上の警報。detail.json は各周と合算で各条件・版・区間を対比する。時間の単位は µs。再生の無欠落や将来の速度の保証には使わない。
+録音や評価用データは使わない。測定中の DLL とスクリプトの変更は厳禁。実験先の A10 に入力、lock、照合用と計時用の原本を保存。done.json に両方の全原本のハッシュを記録する。[集計器](../../benchmarks/receiver/prelude_report.py)は同じ4周、試験対象、処理時刻、カウンタ、全イベントを突き合わせる。summary.json の primary は4入力×2幅の変化率、warnings は合算4周の警報、repeated は2周以上の警報。detail.json は各周と合算で各条件・版・区間を対比する。時間の単位は µs。再生の無欠落や将来の速度の保証には使わない。

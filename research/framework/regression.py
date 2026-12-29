@@ -18,7 +18,16 @@ from hashlib import sha256
 
 from . import provenance as ledger, variant
 
-INPUTS = ("CMakeLists.txt", "applications", "examples", "tests", "tools/moonlight_audit.py")
+INPUTS = ("CMakeLists.txt", "applications", "examples", "tests")
+
+
+def regression_inputs(commit):
+    # The score reader moved into tests. Select files from the model's
+    # revision, never from the working tree running the comparison.
+    legacy = "tools/moonlight_audit.py"
+    if variant.git("ls-tree", "--name-only", commit, "--", legacy):
+        return (*INPUTS, legacy)
+    return INPUTS
 
 
 def stage(model, folder):
@@ -26,7 +35,8 @@ def stage(model, folder):
     identity = variant.identity(model)
     identity.pop("changes")
     source = identity["source"]["commit"]
-    archive = variant.git("archive", "--format=tar", source, "--", *INPUTS)
+    inputs = regression_inputs(source)
+    archive = variant.git("archive", "--format=tar", source, "--", *inputs)
     folder.mkdir(parents=True)
     with tarfile.open(fileobj=io.BytesIO(archive)) as tf:
         for m in tf:
@@ -34,7 +44,7 @@ def stage(model, folder):
                 continue
             path = folder/m.name
             if (not m.isfile() or not path.resolve().is_relative_to(folder.resolve())
-                    or not any(Path(m.name).is_relative_to(n) for n in INPUTS)):
+                    or not any(Path(m.name).is_relative_to(n) for n in inputs)):
                 raise ValueError(m.name)
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("xb") as fp:

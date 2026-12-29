@@ -6,7 +6,7 @@ import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, sosfiltfilt
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "research/tools"))
 import maps_study as m
 
 KEYS = dict(P0=[21, 54, 69, 84, 93, 96], M0=[24, 27, 63, 66], F0=[45, 84, 102],

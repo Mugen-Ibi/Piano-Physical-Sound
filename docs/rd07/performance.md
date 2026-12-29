@@ -1,6 +1,6 @@
 # R12　小ブロックでの合成負荷
 
-2026-12-26 UTC。基準 1a18877e51de01fedaf2be5989d7f708deb8ab25。下記の候補だけを加えた隔離ビルドとの比較。後続の音響モデル変更を含む統合版には、そのまま数値を転用できない。[全条件の計測値](../../measurements/rd07/performance.json)・[計測器](../../benchmarks/performance.cpp)・[集計](../../tools/performance.py)。
+2026-12-26 UTC。基準 1a18877e51de01fedaf2be5989d7f708deb8ab25。下記の候補だけを加えた隔離ビルドとの比較。後続の音響モデル変更を含む統合版には、そのまま数値を転用できない。[全条件の計測値](../../research/measurements/rd07/performance.json)・[計測器](../../research/benchmarks/performance.cpp)・[集計](../../research/tools/performance.py)。
 
 ## 結論
 
@@ -21,7 +21,7 @@
 
 ## 主な測定値
 
-基準 → 候補。CPUは初回を含む合計時間から求めた1コア相当の負荷、平均とp99は定常区間の1コールあたり千サイクル、各変化率は対ごとに求めた中央値。初回は最初の1コールの経過時間。予算超過数は12回分の合計で、分母は [JSON](../../measurements/rd07/performance.json) の calls × 12。8鍵連続・同時88鍵の48 kHz・64フレームでは各18,432回。値の小さい条件ではスレッド時間の刻みの影響が大きい。
+基準 → 候補。CPUは初回を含む合計時間から求めた1コア相当の負荷、平均とp99は定常区間の1コールあたり千サイクル、各変化率は対ごとに求めた中央値。初回は最初の1コールの経過時間。予算超過数は12回分の合計で、分母は [JSON](../../research/measurements/rd07/performance.json) の calls × 12。8鍵連続・同時88鍵の48 kHz・64フレームでは各18,432回。値の小さい条件ではスレッド時間の刻みの影響が大きい。
 
 | kHz / フレーム / 入力 | CPU % | 平均 kcycle | 変化 % | p99 kcycle | 変化 % | 初回 µs | 予算超過数 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -98,7 +98,7 @@ Windows x64、Ryzen 7 260、MSVC 19.52.37032、Release、CMake 4.5.2、SDK 10.0.
 PowerShell。未使用の隔離先で基準と比較対象のソースをそれぞれ展開し、次の手順で各計測器を作る。既存の開発ツリーの CMakeLists.txt は変更しない。比較対象は上記3変更だけのもの。ローカル実験用差分 build-rd-performance/candidate.patch の SHA-256 は 125b8e7ea8ff29dcbd03ee9b5ecfa1e7c3133d731bcf21b748cd7886398d1181。差分を同じ JSON の patch_from_1a18877 に収録した。JSONの probe_sha256 は追加測定用オプションを含む再現用ソースの値。
 
 ~~~powershell
-python -c "import json,pathlib; d=json.load(open('measurements/rd07/performance.json', encoding='utf-8')); pathlib.Path('performance.patch').write_bytes(d['patch_from_1a18877'].encode())"
+python -c "import json,pathlib; d=json.load(open('research/measurements/rd07/performance.json', encoding='utf-8')); pathlib.Path('performance.patch').write_bytes(d['patch_from_1a18877'].encode())"
 $dir = "build-r12-replay"
 New-Item -ItemType Directory $dir
 git archive --format=tar -o "$dir/base.tar" 1a18877
@@ -119,7 +119,7 @@ target_link_libraries(perf PRIVATE model)
     cmake -S $tree -B "$tree/obj" -A x64
     cmake --build "$tree/obj" --config Release -j 2 --target perf
 }
-python tools/performance.py "$dir/base/obj/Release/perf.exe" "$dir/candidate/obj/Release/perf.exe" "$dir/run.json" --repeats 12
+python research/tools/performance.py "$dir/base/obj/Release/perf.exe" "$dir/candidate/obj/Release/perf.exe" "$dir/run.json" --repeats 12
 ~~~
 
 追加測定は出力名を変えて --follow-up --repeats 24 で実行する。SSE固定の確認では両方の隔離先の src/piano.cpp の IsProcessorFeaturePresent(PF_AVX2_INSTRUCTIONS_AVAILABLE) だけを false に置き換えて再ビルドし、出力名を変えて --check-only を指定する。通常の全条件計測にはAVX2対応CPUが必要。計測器のバイナリハッシュはビルド日時・パス等で変わり得る。信号の照合にはJSONの sha256 を使う。

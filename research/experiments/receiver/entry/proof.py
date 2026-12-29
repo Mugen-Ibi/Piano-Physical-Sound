@@ -9,7 +9,7 @@ from hashlib import sha256
 from itertools import product
 from pathlib import Path
 
-from benchmarks.host import signals
+from research.benchmarks.host import signals
 from research.experiments import partition, prefix
 from research.framework import native
 from research.framework.native import Engine, Event, Library

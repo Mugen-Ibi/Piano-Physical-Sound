@@ -1,6 +1,6 @@
 # R12b　打鍵と離鍵後の着地の処理負荷
 
-2026-12-26 UTC。[F1](freeze-1.md)（c7eb5dbc2567f8a825f6bf316921d5b784af3ec7）と、打鍵と着地に使う鍵別係数を構築時に求めた候補の隔離比較。[測定表と差分](../../measurements/rd07/fastaction.json)・[イベント計測器](../../benchmarks/fastaction.cpp)・[照合と集計](../../tools/fastaction.py)・[R12 の計測方法](performance.md)。後続の変更を含む統合版は別途計測が必要。
+2026-12-26 UTC。[F1](freeze-1.md)（c7eb5dbc2567f8a825f6bf316921d5b784af3ec7）と、打鍵と着地に使う鍵別係数を構築時に求めた候補の隔離比較。[測定表と差分](../../research/measurements/rd07/fastaction.json)・[イベント計測器](../../research/benchmarks/fastaction.cpp)・[照合と集計](../../research/tools/fastaction.py)・[R12 の計測方法](performance.md)。後続の変更を含む統合版は別途計測が必要。
 
 ## 結果
 
@@ -102,8 +102,8 @@ Windows x64 で未使用の作業ディレクトリを使う。基準版に同�
 $dir = "build-r12b-replay"
 New-Item -ItemType Directory $dir
 git archive --format=tar -o "$dir/base.tar" c7eb5db -- src tests CMakeLists.txt tools/performance.py
-python -c "import json,pathlib; d=json.load(open('measurements/rd07/fastaction.json',encoding='utf8')); pathlib.Path('$dir/candidate.patch').write_bytes(d['patch_from_c7eb5db'].encode())"
-Copy-Item tests/fastaction.cpp,tools/fastaction.py "$dir/"
+python -c "import json,pathlib; d=json.load(open('research/measurements/rd07/fastaction.json',encoding='utf8')); pathlib.Path('$dir/candidate.patch').write_bytes(d['patch_from_c7eb5db'].encode())"
+Copy-Item research/benchmarks/fastaction.cpp,research/tools/fastaction.py "$dir/"
 Push-Location $dir
 foreach ($variant in "base","cand","base_sse","cand_sse") {
     New-Item -ItemType Directory $variant
@@ -157,5 +157,5 @@ Pop-Location
 
 ~~~powershell
 cmake --build build-rd07 --config Release --target fastaction
-python tools/fastaction.py build-rd-fastaction/base/obj/Release/fastaction.exe build-rd07/Release/fastaction.exe out/rd07/verifyfast.json --check-only
+python research/tools/fastaction.py build-rd-fastaction/base/obj/Release/fastaction.exe build-rd07/Release/fastaction.exe out/rd07/verifyfast.json --check-only
 ~~~

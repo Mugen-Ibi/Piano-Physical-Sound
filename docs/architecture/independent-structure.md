@@ -10,12 +10,12 @@
 
 | 照合 | 独立に行った確認 | 根拠の範囲 |
 |---|---|---|
-| [A08-main](../../measurements/architecture/a08-main.json) | `b5df9d8` の Git アーカイブから engine の42ファイルを取り出し、相対パスと LF 化した各内容のハッシュから `engine_lf` を再計算して一致。保存された DLL、CLI、perf の SHA-256 も一致 | エンジンと記録の対応。ビルド全体の署名や全画面の動作確認は含まない |
-| [A0](../../measurements/architecture/before-signal.json) | 保存された A08 の生バッファー76本、38,180,928 バイトを再読。9曲の入力譜、WAV と MIDI も個別に再ハッシュして一致。計38,141,103 ステレオフレーム | 生バッファーには弦単体、響板単体も含む。WAV は48 kHz・24 bit。異なる処理系や任意の分割には外挿しない |
-| [全鍵](../../measurements/architecture/grid-a06.json) | 保存された A08 の全56組のハッシュと A06 の記録、A08 の集約値が一致 | 4周波数 × 2演算幅 × 7条件 × 88鍵。4,928本の元波形は保存されておらず、照合対象は実行時の記録 |
-| [接触](../../measurements/architecture/contact-a06.json) | R30 の保存済み12組の集計、[SSE2 の8ファイル・AVX2 の7ファイル](../../measurements/architecture/traces-a06.json)を再照合。91,344 イベント、42,067,349 フレーム中、力が正のものは3,339,430。力と接触終了の不一致は0 | 別途計装した弦と積分対照。全経路の SSE2 と AVX2 の出力一致や、実機に対する接触則の正しさまでは示さない |
+| [A08-main](../../research/measurements/architecture/a08-main.json) | `b5df9d8` の Git アーカイブから engine の42ファイルを取り出し、相対パスと LF 化した各内容のハッシュから `engine_lf` を再計算して一致。保存された DLL、CLI、perf の SHA-256 も一致 | エンジンと記録の対応。ビルド全体の署名や全画面の動作確認は含まない |
+| [A0](../../research/measurements/architecture/before-signal.json) | 保存された A08 の生バッファー76本、38,180,928 バイトを再読。9曲の入力譜、WAV と MIDI も個別に再ハッシュして一致。計38,141,103 ステレオフレーム | 生バッファーには弦単体、響板単体も含む。WAV は48 kHz・24 bit。異なる処理系や任意の分割には外挿しない |
+| [全鍵](../../research/measurements/architecture/grid-a06.json) | 保存された A08 の全56組のハッシュと A06 の記録、A08 の集約値が一致 | 4周波数 × 2演算幅 × 7条件 × 88鍵。4,928本の元波形は保存されておらず、照合対象は実行時の記録 |
+| [接触](../../research/measurements/architecture/contact-a06.json) | R30 の保存済み12組の集計、[SSE2 の8ファイル・AVX2 の7ファイル](../../research/measurements/architecture/traces-a06.json)を再照合。91,344 イベント、42,067,349 フレーム中、力が正のものは3,339,430。力と接触終了の不一致は0 | 別途計装した弦と積分対照。全経路の SSE2 と AVX2 の出力一致や、実機に対する接触則の正しさまでは示さない |
 
-再現には [構成と照合手順](components.md) と [照合器](../../benchmarks/equivalence.py) を使える。上表では独自にファイルを読み、照合器から独立して数え直した。全合成を再実行した結果は含めていない。ローカルの `a08-main.log` の Windows 20件には components が入り layout がない。[画面分割の記録](../../measurements/architecture/apps.json)の20件は A06 へのアプリ単独適用で、layout が入り components がない。2つの結果を UI 統合後の単一の試験として扱わない。
+再現には [構成と照合手順](components.md) と [照合器](../../research/benchmarks/equivalence.py) を使える。上表では独自にファイルを読み、照合器から独立して数え直した。全合成を再実行した結果は含めていない。ローカルの `a08-main.log` の Windows 20件には components が入り layout がない。[画面分割の記録](../../research/measurements/architecture/apps.json)の20件は A06 へのアプリ単独適用で、layout が入り components がない。2つの結果を UI 統合後の単一の試験として扱わない。
 
 ## 独自の入力で確認した問題
 

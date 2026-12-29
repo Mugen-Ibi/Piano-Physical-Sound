@@ -6,12 +6,12 @@ MAPS開発の同一個体、4鍵×3強弱の12録音を全課題で共用。j125
 
 |試行|変化|試作 / 現行 / 同票、Dは正答|両順で同じ判定、Dは両方正答|95%参考区間|
 |---|---|---|---|---|
-|[d](../../../measurements/rd07/twin58-d.jsonl) 自然さ|H2〜4|1 / 1 / 22|0 / 0 / 10|−12.5〜12.5|
-|[e](../../../measurements/rd07/twin58-e.jsonl) 近さ|H2〜4|3 / 4 / 17|1 / 0 / 7|−12.5〜0|
-|[f](../../../measurements/rd07/twin58-f.jsonl) D|H2〜4|13/24|4/12|41.7〜66.7|
-|[g](../../../measurements/rd07/twin58-g.jsonl) 自然さ|H5以上|1 / 22 / 1|0 / 10 / 0|−100〜−62.5|
-|[h](../../../measurements/rd07/twin58-h.jsonl) 近さ|H5以上|15 / 6 / 3|6 / 2 / 0|−33.3〜87.5|
-|[i](../../../measurements/rd07/twin58-i.jsonl) D|H5以上|24/24|12/12|100〜100|
+|[d](../../measurements/rd07/twin58-d.jsonl) 自然さ|H2〜4|1 / 1 / 22|0 / 0 / 10|−12.5〜12.5|
+|[e](../../measurements/rd07/twin58-e.jsonl) 近さ|H2〜4|3 / 4 / 17|1 / 0 / 7|−12.5〜0|
+|[f](../../measurements/rd07/twin58-f.jsonl) D|H2〜4|13/24|4/12|41.7〜66.7|
+|[g](../../measurements/rd07/twin58-g.jsonl) 自然さ|H5以上|1 / 22 / 1|0 / 10 / 0|−100〜−62.5|
+|[h](../../measurements/rd07/twin58-h.jsonl) 近さ|H5以上|15 / 6 / 3|6 / 2 / 0|−33.3〜87.5|
+|[i](../../measurements/rd07/twin58-i.jsonl) D|H5以上|24/24|12/12|100〜100|
 
 区間は試作率−現行率のポイント、Dは正答率%。4鍵を復元抽出した記述値（種4907、2万回）。100〜100は全て正解した同じ4鍵しか抽出できないため。母集団の区間ではない。Dは逆順でXの版を替え、正解位置が同じ。fでB選択17/24、iで12/24。
 
@@ -21,7 +21,7 @@ MAPS開発の同一個体、4鍵×3強弱の12録音を全課題で共用。j125
 
 ## 再現
 
-a94fbae の [listen.py](listen.py)、R58c。研究環境で `python -B -m research.experiments.twin58.listen d artifacts/rd07/r58/a1 artifacts/rd07/ears48/NEW --seed <種>`。dを各記号に変更し新規名へ。集計は `python -B -m research.experiments.listening.votes measurements/rd07/twin58-d.jsonl` 等。実行名、種、最初の提示封印、回答固定、回答表の順。封印には時刻を含む。波形は回答のsha256で検査。
+a94fbae の [listen.py](listen.py)、R58c。研究環境で `python -B -m research.experiments.twin58.listen d artifacts/rd07/r58/a1 artifacts/rd07/ears48/NEW --seed <種>`。dを各記号に変更し新規名へ。集計は `python -B -m research.experiments.listening.votes research/measurements/rd07/twin58-d.jsonl` 等。実行名、種、最初の提示封印、回答固定、回答表の順。封印には時刻を含む。波形は回答のsha256で検査。
 
 - d58、239375397816832295666153719998782713621、56d9e82e051b8f8d1ea42c559de1ce1f1ba22000955b7a6c4c02d59b6700296b、733efd2444a3a70c10f0c046caf7baec25fa1d69360bda96e3aa94eb6c4b4cec、bd238a5c9686e62467394faea9d371195474d0514b689579718c1332280837cb
 - e58、165834899870363346844894156498879091591、e9614e43dd098ebc4be03f32f9ca73319550ad4165851d2ddecf88607914975e、bbc5da5368619502375ab909998ae33c28207e266691da74666a4e954aca57b8、621721ddedf6e7bce94be5cace5ecc5efc2806fc8e288dd366b0cff139978af4

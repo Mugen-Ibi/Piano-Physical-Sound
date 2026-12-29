@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 import zlib
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'tools'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'research/tools'))
 import bivib as b
 
 

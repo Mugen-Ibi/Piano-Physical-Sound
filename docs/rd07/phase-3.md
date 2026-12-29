@@ -1,6 +1,6 @@
 # 第3期　離鍵、接触計算と高音の機構
 
-**[F1](freeze-1.md) は c7eb5db。** 2026-12-26、[測定表](../../measurements/rd07/freeze-1.json) は 539016d から F1 への変化。第2期に加えたのは、[R15 離鍵後に残る振動と戻り](keyoff.md)、[R16 接触力の収束と演算順序](contactsolver.md)、[R17 高い鍵の打撃](action.md)。R14 は保留。CLI を再ビルドして開発103音の WAV のハッシュと全測定行の一致を確認した。ビルド時の情報を含む実行ファイル自体のハッシュは異なった。
+**[F1](freeze-1.md) は c7eb5db。** 2026-12-26、[測定表](../../research/measurements/rd07/freeze-1.json) は 539016d から F1 への変化。第2期に加えたのは、[R15 離鍵後に残る振動と戻り](keyoff.md)、[R16 接触力の収束と演算順序](contactsolver.md)、[R17 高い鍵の打撃](action.md)。R14 は保留。CLI を再ビルドして開発103音の WAV のハッシュと全測定行の一致を確認した。ビルド時の情報を含む実行ファイル自体のハッシュは異なった。
 
 ## 未使用だった MAPS 反復用399件
 
@@ -16,7 +16,7 @@
 - 普通の打鍵の終了後は背景との混同が大きい。実録が背景より10 dB以上大きい20例に限ると、終了後320–450 ms は 9.84 → 9.71 dB。全87例の5.09 dBの低下をダンパーの改善量として解釈しない。短打52例で 5.85 → 5.68、連打12例で 5.48 → 6.32、同時打鍵179例で 4.61 → 4.06 dB。
 - 同音連打の再上昇誤差は開発28例で 0.404 dB 縮小したが、反復20例では 6.48 → 6.44 dB に留まる。特に無踏み12例では 7.07 → 7.17 dB と悪化した。
 - 反復用の高域は全奏法で誤差が増えた。最初の100 ms の符号付き平均差は普通 −1.47、短打 −1.73、連打 −1.38、同時打鍵 −0.81 dB。時間全体の大きな誤差には強度や減衰、反射、背景の影響が重なる。打撃の高域を一律に補う根拠は弱い。
-- [対応比較](../../tools/maps_compare.py)は実録音・MIDI のハッシュ、基準レベル、原点、評価窓を照合。重複した鍵や同じ和音をまとめて4096回再抽出した。音量の変化量の記述的な95%区間は表の順に [−2.18,−0.66]、[−0.42,−0.09]、[−0.09,+0.07]、[−0.29,−0.16] dB。注意つき事例を除くと点推定は −1.14、−0.25、−0.01、−0.22 dB。別の和音に共通する鍵の依存、同一機種・個体の制約が残る。予備群993例は使っていない。
+- [対応比較](../../research/tools/maps_compare.py)は実録音・MIDI のハッシュ、基準レベル、原点、評価窓を照合。重複した鍵や同じ和音をまとめて4096回再抽出した。音量の変化量の記述的な95%区間は表の順に [−2.18,−0.66]、[−0.42,−0.09]、[−0.09,+0.07]、[−0.29,−0.16] dB。注意つき事例を除くと点推定は −1.14、−0.25、−0.01、−0.22 dB。別の和音に共通する鍵の依存、同一機種・個体の制約が残る。予備群993例は使っていない。
 
 ## 既知の機種、PCD の演奏と選択の理由
 
@@ -30,18 +30,18 @@
 
 PCD 旧開発5区間では帯域の誤差が 7.246 → 7.198 dB、重心が 59.70 → 54.45 Hz。既知の反復5区間は 8.072 → 8.036 dB、121.50 → 122.11 Hz。4 kHz 以上の比は開発 2.655 → 3.307、反復 3.739 → 4.597 dB と悪化した。反復の側方成分も 1.412 → 1.430 dB。後続の調査では高域が減る速さ、空間の広がりと奏法の相互作用を優先する。
 
-R14 の試作 taper を F1 に重ねた[統合試験](../../measurements/rd07/surface-integration.json)は R16 を含む状態で比較した。弱打から強打への4 kHz 以上の変化量の誤差は Iowa 反復で3.81、C5 で4.65 dB減る。しかし C5 弱打は3.84 dB悪化した。PCD の同帯域でも開発と反復で方向が逆になった。この表層の散逸は着想として保持する。既定の音源に含めない。
+R14 の試作 taper を F1 に重ねた[統合試験](../../research/measurements/rd07/surface-integration.json)は R16 を含む状態で比較した。弱打から強打への4 kHz 以上の変化量の誤差は Iowa 反復で3.81、C5 で4.65 dB減る。しかし C5 弱打は3.84 dB悪化した。PCD の同帯域でも開発と反復で方向が逆になった。この表層の散逸は着想として保持する。既定の音源に含めない。
 
 ## 追試
 
 [第1期](phase-1.md)の単音計測、[凍結手順](freeze-1.md)の各録音を用意する。補助的な試作は測定表の patch を F1 に適用してビルドした。算出した特徴量のみを記録し、実録音は同梱しない。
 
 ~~~powershell
-python tools/maps_compare.py out/rd07/mapsdev06 out/rd07/mapsdevimpact17 out/rd07/f1-maps-dev.json
-python tools/maps_compare.py out/rd07/mapscheck06 out/rd07/mapscheckimpact17 out/rd07/f1-maps-check.json
-python tools/field_compare.py out/rd07/check06 out/rd07/checkimpact17 --out out/rd07/f1-field-check.json
-python tools/ensemble.py build-rd06/Release/atelier.exe out/rd07/impact17.exe --split holdout --keep out/rd07/pcdf1holdout --out out/rd07/pcdf1holdout.json
-python tools/feltband.py out/rd07/impact17.exe check out/rd07/r14combo-impact17-check
+python research/tools/maps_compare.py out/rd07/mapsdev06 out/rd07/mapsdevimpact17 out/rd07/f1-maps-dev.json
+python research/tools/maps_compare.py out/rd07/mapscheck06 out/rd07/mapscheckimpact17 out/rd07/f1-maps-check.json
+python research/tools/field_compare.py out/rd07/check06 out/rd07/checkimpact17 --out out/rd07/f1-field-check.json
+python research/tools/ensemble.py build-rd06/Release/atelier.exe out/rd07/impact17.exe --split holdout --keep out/rd07/pcdf1holdout --out out/rd07/pcdf1holdout.json
+python research/tools/feltband.py out/rd07/impact17.exe check out/rd07/r14combo-impact17-check
 ~~~
 
 開発と反復用の差を残すため、上記を dev でも確認した。どの表にも最終聴覚試験の結果は含まれない。

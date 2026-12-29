@@ -28,9 +28,9 @@ F1で新たに見つかった弱打の過大な段差と、旧版から残る最
 
 [R14](feltband.md) の開発用 MAPS NO 30鍵×3段階、Plath 59鍵、Iowa 44録音、[PCD](../reference-d.md) の旧開発5区間を用いた。MAPS はファイル名の鍵番号で分割してから MIDI と WAV を開く。予備群を解析しない。Iowa と C5 は弱・中・強に 32・76・116、Plath は強打に102を割り当てた代理値で、これらの強弱幅は参考値。
 
-- 単音は [feltband.py](../../tools/feltband.py) と同じステレオ解析。20 Hz の高域通過後、通常はピークの12%、MAPS は第1打の近傍のパワーで発音点を決める。パワー比と ERB は20～200 ms の Hann 窓、RMS は同区間の矩形窓、ピークは0～200 msの左右最大絶対値。ゲインをまたぐ絶対音量の差は採点しない。強弱幅は同じ鍵で強い側から弱い側を引いた量。matched はペダル状態が同じで、MAPS は両者の発音点を検出でき、MIDI との差が55 ms以内。全件を主とする。
-- 音高と各部分音は [acoustics.py](../../tools/acoustics.py) の推定器を使う。基音周波数と非調和性を各録音で推定し、第1～8部分音の中心±10 Hzまたは±0.6%の広い方でパワーを積算。20 Hz～16 kHzの総パワーに対する比を−55 dBで下限とし、上限15.9 kHz。非調和性が求まらない場合は基音のみ。両版と実録に共通する次数の絶対誤差を1録音ごとに平均してから全体を平均した。部分音に限らず音高推定にも低い信号や別のピークの影響は残る。
-- 時間変化は [field_study.py](../../tools/field_study.py) の5窓 ERB、850～1050、2100～2450 ms の相対レベル。PCD は [ensemble.py](../../tools/ensemble.py) の実録側で定めた有効枠に限定し、各12秒の誤差を平均。区間ごとの演奏イベント列も CLI と照合する。
+- 単音は [feltband.py](../../research/tools/feltband.py) と同じステレオ解析。20 Hz の高域通過後、通常はピークの12%、MAPS は第1打の近傍のパワーで発音点を決める。パワー比と ERB は20～200 ms の Hann 窓、RMS は同区間の矩形窓、ピークは0～200 msの左右最大絶対値。ゲインをまたぐ絶対音量の差は採点しない。強弱幅は同じ鍵で強い側から弱い側を引いた量。matched はペダル状態が同じで、MAPS は両者の発音点を検出でき、MIDI との差が55 ms以内。全件を主とする。
+- 音高と各部分音は [acoustics.py](../../research/tools/acoustics.py) の推定器を使う。基音周波数と非調和性を各録音で推定し、第1～8部分音の中心±10 Hzまたは±0.6%の広い方でパワーを積算。20 Hz～16 kHzの総パワーに対する比を−55 dBで下限とし、上限15.9 kHz。非調和性が求まらない場合は基音のみ。両版と実録に共通する次数の絶対誤差を1録音ごとに平均してから全体を平均した。部分音に限らず音高推定にも低い信号や別のピークの影響は残る。
+- 時間変化は [field_study.py](../../research/tools/field_study.py) の5窓 ERB、850～1050、2100～2450 ms の相対レベル。PCD は [ensemble.py](../../research/tools/ensemble.py) の実録側で定めた有効枠に限定し、各12秒の誤差を平均。区間ごとの演奏イベント列も CLI と照合する。
 - 対応差の区間は同じ鍵の各強度をまとめ、鍵を復元抽出した4,096回の2.5・97.5百分位。録音数の異なる鍵を選んだ場合も録音数で平均。個体差や別の録音環境のばらつきは含まない。
 
 ## 初速曲線だけで説明できる範囲
@@ -123,7 +123,7 @@ F1 の [R02 表層](contact.md) で剛性を最大28%下げる係数だけを0�
 
 ## 再現
 
-[解析器](../../tools/velocitylaw.py)、[テスト](../../research/tests/velocitylaw_analysis.py)、[測定表・試作差分](../../measurements/rd07/velocitylaw.json)。Windows x64、Visual Studio 18 2026、Release、Python 3.13、NumPy、SciPy、soundfile。参照データは[計画](plan.md)、[MAPS](maps.md)に従って既存のローカルキャッシュを使う。試作は別々に c7eb5db に適用する。試作名の割当と初速テーブル選択用の環境変数は探索用ビルドにだけある。候補は単独のソースでビルドし、計測器には同じモデルライブラリをリンクした。
+[解析器](../../research/tools/velocitylaw.py)、[テスト](../../research/tests/velocitylaw_analysis.py)、[測定表・試作差分](../../research/measurements/rd07/velocitylaw.json)。Windows x64、Visual Studio 18 2026、Release、Python 3.13、NumPy、SciPy、soundfile。参照データは[計画](plan.md)、[MAPS](maps.md)に従って既存のローカルキャッシュを使う。試作は別々に c7eb5db に適用する。試作名の割当と初速テーブル選択用の環境変数は探索用ビルドにだけある。候補は単独のソースでビルドし、計測器には同じモデルライブラリをリンクした。
 
 通常の単音・演奏の比較はリポジトリ直下で実行する。出力先は新規の JSON。集計表の paired は、両方の JSON を読み込んで解析器の paired 関数へ渡すと再現できる。signature は同じ順の鍵・指令・参照・合成 WAV と演奏注釈、譜面のハッシュ列から作成する。
 
@@ -134,12 +134,12 @@ $env:OMP_NUM_THREADS = '1'
 python -B research/tests/velocitylaw_analysis.py
 foreach ($t in 'base','safe') {
     foreach ($s in 'dev','check') {
-        python -B tools/velocitylaw.py "build-r20a/$t.exe" $s "build-r20a/results/$t-$s.json"
+        python -B research/tools/velocitylaw.py "build-r20a/$t.exe" $s "build-r20a/results/$t-$s.json"
     }
 }
 ~~~
 
-補助計測を含めて作り直すには、プロジェクト直下の新規 build-r20a に git archive c7eb5db を展開する。参照用の現行 tools と同じ階層に置き、その中に測定表の support の各値をキーと同じファイル名で UTF-8 で展開する。解析器だけは親の tools/velocitylaw.py を build-r20a/velocitylaw.py へコピー。F1 の src/strings.cpp、src/piano.cpp も同じ階層へ original.cpp、piano_base.cpp として複製する。CMakeLists.txt の末尾に add_executable(probe probe.cpp) と target_link_libraries(probe PRIVATE model) を別々の行で追加し、tests/dynamics.cpp は最大スレッド数だけ 6u から2uにする。以降は build-r20a 内で実行する。
+補助計測を含めて作り直すには、プロジェクト直下の新規 build-r20a に git archive c7eb5db を展開する。参照用の現行 tools と同じ階層に置き、その中に測定表の support の各値をキーと同じファイル名で UTF-8 で展開する。解析器だけは親の research/tools/velocitylaw.py を build-r20a/velocitylaw.py へコピー。F1 の src/strings.cpp、src/piano.cpp も同じ階層へ original.cpp、piano_base.cpp として複製する。CMakeLists.txt の末尾に add_executable(probe probe.cpp) と target_link_libraries(probe PRIVATE model) を別々の行で追加し、tests/dynamics.cpp は最大スレッド数だけ 6u から2uにする。以降は build-r20a 内で実行する。
 
 ~~~powershell
 $env:PYTHONPATH = (Resolve-Path ../tools).Path
@@ -184,4 +184,4 @@ python -B record.py
 
 ## 統合結果
 
-R22b と R24 を含む ec88353 相当の本体に、上記の接触時間と重複の修正を採用。初速曲線の変更は入れていない。比較対象のうち標準で音が変わる高音の未解決反力は R22b 固有である。[統合時の検査](../../measurements/rd07/velocity-merged.json)では標準の明るさ、強弱幅60%、CC67=127 の88鍵 × 127段で最大2.120 dB。最小速度域の逆転に対する回帰試験を expression に追加した。48 kHz、鍵60～72、明るさ50、75、100%、CC67=0、64、96、112、127、強弱幅60%、打鍵指令1～6の全1,170例。0–20 ms と20–200 ms とも速度方向の逆転なし。通常の CTest は14/14。極弱打のレベルの大きな変化と、CC67 の連続的な掃引で小さい逆方向の段差が残る点は上記のとおり。
+R22b と R24 を含む ec88353 相当の本体に、上記の接触時間と重複の修正を採用。初速曲線の変更は入れていない。比較対象のうち標準で音が変わる高音の未解決反力は R22b 固有である。[統合時の検査](../../research/measurements/rd07/velocity-merged.json)では標準の明るさ、強弱幅60%、CC67=127 の88鍵 × 127段で最大2.120 dB。最小速度域の逆転に対する回帰試験を expression に追加した。48 kHz、鍵60～72、明るさ50、75、100%、CC67=0、64、96、112、127、強弱幅60%、打鍵指令1～6の全1,170例。0–20 ms と20–200 ms とも速度方向の逆転なし。通常の CTest は14/14。極弱打のレベルの大きな変化と、CC67 の連続的な掃引で小さい逆方向の段差が残る点は上記のとおり。

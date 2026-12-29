@@ -17,7 +17,7 @@
 
 ## 評価
 
-[測定表](../../measurements/strain-dev.json)は開発用の強打録音と同じ鍵の合成音を対にした結果。MIDI 44～77 で鍵番号を3で割った余りが1の鍵を除き、23鍵を使った。速度102。録音と合成でそれぞれ推定した基音と非調和係数から、次数の和が4～37の同次または隣接する2つの部分音の周波数の和を求めた。
+[測定表](../../research/measurements/strain-dev.json)は開発用の強打録音と同じ鍵の合成音を対にした結果。MIDI 44～77 で鍵番号を3で割った余りが1の鍵を除き、23鍵を使った。速度102。録音と合成でそれぞれ推定した基音と非調和係数から、次数の和が4～37の同次または隣接する2つの部分音の周波数の和を求めた。
 
 - 20 Hz の高域通過処理後、左右いずれかが最大振幅の12%に達した時点を起点にする。50～350 ms と380～850 ms に Hann 窓を掛け、1秒分にゼロ詰めして左右のパワーを平均する。
 - 2250～5600 Hz にある和周波数 $f$ の前後 $r=\max(7,0.0025f)$ Hz のパワーを求める。最寄りの横振動部分音から $r+\max(12,0.006f)$ Hz 以下しか離れていない場合は両方の音から除く。残った帯域の合計を20 Hz～16 kHz に対する dB に換算する。下限は −75 dB。各鍵を等しく重み付けした平均絶対誤差を示す。奇数は隣り合う次数、偶数は同じ次数の和の近傍。近くに別の組み合わせの成分がある場合も区別しない。
@@ -56,8 +56,8 @@ WASAPI の無音出力で部分踏みを切り替えながら負荷を測った�
 同じ版の atelier.exe と評価用の Plath 録音を用意する。録音は同梱しない。比較する2つのビルドに別々の出力ディレクトリを指定し、次を実行する。分析と Python のテストにのみ NumPy と SciPy が必要。既存のファイルへの上書きは行わない。
 
 ~~~powershell
-python tools/grand.py ./atelier.exe --reference D:\ref\plath --split dev --keep tones --out grand.json
-python tools/strain.py grand.json --reference D:\ref\plath --tones tones --out strain.json
+python research/tools/grand.py ./atelier.exe --reference D:\ref\plath --split dev --keep tones --out grand.json
+python research/tools/strain.py grand.json --reference D:\ref\plath --tones tones --out strain.json
 python research/tests/strain_analysis.py
 ~~~
 

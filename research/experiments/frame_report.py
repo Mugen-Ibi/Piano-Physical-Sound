@@ -225,13 +225,13 @@ def analysis():
         hashes[path] = sha256(raw).hexdigest()
         return json.loads(raw)
 
-    original = load("measurements/rd07/r26.json")
-    frozen = load("measurements/rd07/r33a.json")
+    original = load("research/measurements/rd07/r26.json")
+    frozen = load("research/measurements/rd07/r33a.json")
     port, dev, checkset, trace = [load(f"artifacts/rd07/r33/{n}.json") for n in ("port", "dev", "check", "trace")]
     reports = (frozen, port, dev, checkset, trace)
     check(all(r["schema"] == 1 for r in reports) and [r["experiment"] for r in reports] ==
           ["R33a", "R26-port", "R33b", "R33b", "R33c"], "Wrong reports")
-    check(frozen["original"] == port["original"] == hashes["measurements/rd07/r26.json"]
+    check(frozen["original"] == port["original"] == hashes["research/measurements/rd07/r26.json"]
           and frozen["plan"] == trace["plan"] == ledger.digest(trial.frame.PLAN)
           and frozen["source"] == ledger.digest(trial.frame.__file__)
           and frozen["metrics"] == dev["metrics"]["field_compare.py"]
@@ -239,7 +239,7 @@ def analysis():
     check(dev["metrics"] == checkset["metrics"] and dev["script"] == checkset["script"] ==
           port["script"] == trace["sources"]["frame_trial.py"] == ledger.digest(trial.__file__)
           and trace["sources"]["low_modes.py"] == dev["metrics"]["low_modes.py"], "Wrong metrics")
-    for path in ("tools/field_compare.py", "tools/field_study.py", "tools/maps_study.py", "tools/low_modes.py",
+    for path in ("research/tools/field_compare.py", "research/tools/field_study.py", "research/tools/maps_study.py", "research/tools/low_modes.py",
                  "research/experiments/frame_trace.py"):
         name = Path(path).name
         check(ledger.digest(ROOT/path) == {**dev["metrics"], **trace["sources"]}[name], "Changed "+path)
@@ -263,7 +263,7 @@ def analysis():
     groups = {}
     for split, data in zip(SPLITS, (dev, checkset)):
         check(data["split"] == split and data["basis"] == "28792b5" and
-              data["cohort"] == hashes["measurements/rd07/r33a.json"] and
+              data["cohort"] == hashes["research/measurements/rd07/r33a.json"] and
               data["machines"] == {n: engines[n] for n in NAMES}, "Split provenance")
         groups[split] = trial_summary(stages[split], data)
     return dict(schema=1, experiment="R33bc", inputs=hashes, plan=frozen["plan"], script=ledger.digest(__file__),

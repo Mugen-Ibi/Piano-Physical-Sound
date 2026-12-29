@@ -2,13 +2,13 @@
 
 **採用したのは、打弦力の一部を響板と開いている弦へ送る構成 both。** 反復用の高音では、基音より下の帯域の相対レベル誤差が Iowa と MAPS で約0.2 dB 減り、無響室の Plath は0.18 dB 増えた。ペダルを踏んだ直後に他の弦へ渡す量を大幅に増やすと、強制的に発音元を止めた後も鳴りすぎた。実録音との大きな差は残る。
 
-[実装](../../engine/parameters/coupling.h)　[響板](../../engine/acoustics/field.h)　[測定](../../tools/treble_field.py)　[全比較と試作コード](../../measurements/rd07/treble-field.json)　[連打の分析](repeat-texture.md)
+[実装](../../engine/parameters/coupling.h)　[響板](../../engine/acoustics/field.h)　[測定](../../research/tools/treble_field.py)　[全比較と試作コード](../../research/measurements/rd07/treble-field.json)　[連打の分析](repeat-texture.md)
 
 ## 観察と評価条件
 
 F1 の開発用の高音で、打鍵後35–80 ms の基音より下の相対レベルは合成から実測を引くと Iowa で −8.62、MAPS で −4.73、Plath で +1.43 dB。高音のアクションと筐体の近接音を既に合成しているが、弦の帯域が高いと低い響板モードへの入力が小さい。既存の全弦向けの打弦力入力も MIDI 83 でゼロになる。[Bank §5.4.4、図5.15](https://home.mit.bme.hu/~bank/thesis/pianomod.pdf#page=69) は高い音で響板の低いモードへハンマーの力を直接送る方法を示す。今回の仮説は、実際に積分した接触力のうち、モード打ち切りや伝達特性で失う成分を近似して別経路に渡せば、アクションと弦の時間関係を保って弱い成分を補えるというもの。
 
-- 0fd8577、Windows x64 Release、48 kHz、既定値。F1 と同じ音を基準にした。対象は最初からダンパーがない MIDI 89–108。開発は Plath 14、Iowa 10、MAPS の NO・ST・RE 計50。反復は同じ順に6、34、41と C5 の3。MAPS は最初の一打を650 msまで。RE の2打目以降は[連打用の解析](../../tools/repeat_texture.py)へ分けた。
+- 0fd8577、Windows x64 Release、48 kHz、既定値。F1 と同じ音を基準にした。対象は最初からダンパーがない MIDI 89–108。開発は Plath 14、Iowa 10、MAPS の NO・ST・RE 計50。反復は同じ順に6、34、41と C5 の3。MAPS は最初の一打を650 msまで。RE の2打目以降は[連打用の解析](../../research/tools/repeat_texture.py)へ分けた。
 - 20 Hz の3次ハイパスを往復処理し、20–160 ms の両チャンネル共通の平均二乗を1とした。立ち上がり、35、80、160、300、500、650 ms を境界とする6窓。単音では850–1050、1350–1550、2100–2450 ms も記録。各窓内のハン窓の二乗和と FFT 長で補正した。左右のパワーを平均し、周波数や窓ごとの利得調整はしない。
 - 12平均律の公称基音を f とし、140 Hz–0.85 f を主に見る。40–160、160–350、350–1100 Hz、0.9–1.1 f、1.2 f–16 kHz、40 Hz–16 kHz も併記。重なる帯域は相関する。圧力の合計から発音部位を同定することはできない。
 - clean は実録音の帯域ごとのパワーが背景を10 dB 以上上回り、相対レベル −55 dB 以上で同期等の注意がない窓。背景は MAPS でファイル冒頭から110–320 ms、それ以外で原点の80–20 ms前。プリロール不足の C5 などは unknown として別集計し、all も保存。同期点は比較対象ごとに既存の方法で取得し、部分窓は動かさない。選別は実測側の信号と既存の同期注意に限定。母数と時間窓が違うため、時刻ごとの値から減衰定数を直接求めない。
@@ -51,6 +51,6 @@ g   = ease((key−78)/17) [ξ − Σ_n r_n / (1 + (f_n/3200)²)]
 - 研究コードは測定表の scripts から build-rd-treblefield に取り出せる。リポジトリの 0fd8577 を同ディレクトリの tree に展開し、cmake -S tree -B obj -A x64 をそこで実行。以降はリポジトリ直下から実行する。基準の出力フォルダー名は devimpact17、mapsdevimpact17、接頭辞を check にしたもの、下記 tf- のファイルを使う。variants.py、basis.py、search.py、scale.py、residual.py、closure.py、screen2.py、return.py screen、sustain.py の順。full.py dev,mapsdev,pcddev,tests both more neg、full.py check,mapscheck,pcdholdout both more の後、各構成で下記の測定を行う。locked.py は本体の候補パッチを生成する。
 
 ~~~powershell
-python tools/treble_field.py out/rd07/devimpact17 out/rd07/tf-devimpact17.json --maps out/rd07/mapsdevimpact17
-python tools/treble_field.py out/rd07/check22both out/rd07/tf-check22both.json --maps out/rd07/mapscheck22both
+python research/tools/treble_field.py out/rd07/devimpact17 out/rd07/tf-devimpact17.json --maps out/rd07/mapsdevimpact17
+python research/tools/treble_field.py out/rd07/check22both out/rd07/tf-check22both.json --maps out/rd07/mapscheck22both
 ~~~

@@ -122,7 +122,7 @@ def prepare(out, study, group, first, seed):
         booth.__file__,
         clips.__file__,
         clips.mr.__file__,
-        p.ROOT / "tools/moonlight_audit.py",
+        p.ROOT / "tests/moonlight_audit.py",
         Path(__file__).with_name("HEAR.md"),
         Path(__file__).with_name("plan.md"),
     ]

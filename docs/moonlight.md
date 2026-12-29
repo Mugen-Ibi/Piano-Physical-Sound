@@ -65,7 +65,7 @@
 
 ## 打鍵とペダル
 
-[生成器](../tools/moonlight.py)は各音の記譜上の位置・長さと、実際の打鍵・離鍵を分けて扱う。同じ音型でも、和声、何度目の出現か、どの声部が次の音を引き取るかによって動かす。乱数を加えていない。
+[生成器](../research/tools/moonlight.py)は各音の記譜上の位置・長さと、実際の打鍵・離鍵を分けて扱う。同じ音型でも、和声、何度目の出現か、どの声部が次の音を引き取るかによって動かす。乱数を加えていない。
 
 - **声部**　第2小節第4拍では低音82を拍の5 ms前に置き、内声71〜74は低い方から重ね、最上声95を拍の7.8 ms後に弾く。次の最上声は76。終止では逆に、最後の和音の最低音を102から106へ重くした。全曲のベロシティは20〜110。
 - **時間**　四分音符換算で毎分47〜245拍、テンポ指定は1,045件。自由なカデンツァの小音符も含む。第188小節のトリル35音には、間隔と強さの二つの列を与え、両者の頂点をずらした。最後は保持を短くして下降へつなぐ。同鍵の再打鍵前には約21 ms以上の間隔を取った。
@@ -74,11 +74,11 @@
 
 ## 譜面と再生の確認
 
-[別版との照合結果](../measurements/moonlight-iii-audit.json)では、タイ結合後の通常音6,376打鍵で音高・開始位置・記譜音価が一致した。時刻は四分音符の10万分の1まで照合。[照合プログラム](../tools/moonlight_audit.py)は別版の反復を独立に展開し、前打音など28組58音の音順とトリル10組98音の区間・交替・後打音も検査した。後打音18音はトリルの中に収めた。全6,532音で相違0件。旧稿とも全発音の記譜位置・音高・音価が同じである。
+[別版との照合結果](../research/measurements/moonlight-iii-audit.json)では、タイ結合後の通常音6,376打鍵で音高・開始位置・記譜音価が一致した。時刻は四分音符の10万分の1まで照合。[照合プログラム](../tests/moonlight_audit.py)は別版の反復を独立に展開し、前打音など28組58音の音順とトリル10組98音の区間・交替・後打音も検査した。後打音18音はトリルの中に収めた。全6,532音で相違0件。旧稿とも全発音の記譜位置・音高・音価が同じである。
 
 強弱記号130か所で、その時点の通常音の最大ベロシティの中央値は pp 43、p 59.5、f 95.5、ff 100、sf 100、fp 90。第103小節の fp は上記の版の差に注意。スタッカート付きの8分音符1,056音の押鍵率の中央値は45%、ほかの8分音符1,275音は56%。全スラー・ヘアピンの解釈や装飾の回数には判断の余地がある。初版との目視照合は異同と解釈の要所に限った。
 
-[全曲解析](../measurements/moonlight-iii.json)で警告0、同時押鍵最大10。左右各5音まで、最大の開きは左12半音、右14半音。ロールの最短押鍵は43.05 ms。演奏家による実際の運指の検証はしていない。MIDI 往復で打鍵・離鍵・ペダル38,630イベントの順序と値が一致し、時刻差は最大0.112 ms。原譜番号や声部名、ペダルの曲線を編集する場合は .piano を使う。
+[全曲解析](../research/measurements/moonlight-iii.json)で警告0、同時押鍵最大10。左右各5音まで、最大の開きは左12半音、右14半音。ロールの最短押鍵は43.05 ms。演奏家による実際の運指の検証はしていない。MIDI 往復で打鍵・離鍵・ペダル38,630イベントの順序と値が一致し、時刻差は最大0.112 ms。原譜番号や声部名、ペダルの曲線を編集する場合は .piano を使う。
 
 [音源と演奏を分けた比較・改訂過程・試聴と再生試験・残る課題](releases/validation-0.6.md)に詳しい結果をまとめた。試聴はAIが全曲を区切って行った。人の通し試聴やピアニストによる審査は行っていない。初回の演奏データの制作過程は[旧版の記録](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/v0.5.0/docs/moonlight.md)を参照。
 
@@ -89,9 +89,9 @@
 ~~~powershell
 Invoke-WebRequest 'https://raw.githubusercontent.com/craigsapp/beethoven-piano-sonatas/2d6627b8a2b085145b2be48e640fbb993771542b/kern/sonata14-3.krn' -OutFile sonata14-3.krn
 Invoke-WebRequest 'https://noctavepiano.com/partitions/beethoven-sonate-op27-2-3/beethoven-sonate-op27-2-3.mxl' -OutFile reference.mxl
-python tools/moonlight.py sonata14-3.krn rebuilt.piano
+python research/tools/moonlight.py sonata14-3.krn rebuilt.piano
 Get-FileHash examples/moonlight-iii.piano,rebuilt.piano
-python tools/moonlight_audit.py rebuilt.piano --mxl reference.mxl --exe .\atelier.exe
+python tests/moonlight_audit.py rebuilt.piano --mxl reference.mxl --exe .\atelier.exe
 .\atelier.exe analyze rebuilt.piano
 .\atelier.exe render rebuilt.piano rebuilt.wav
 .\atelier.exe render rebuilt.piano hall.wav --room 155

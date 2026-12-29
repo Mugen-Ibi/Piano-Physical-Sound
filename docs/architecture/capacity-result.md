@@ -2,7 +2,7 @@
 
 2026-12-26 21:32:30～21:48:52 UTC。Windows x64、MSVC 19.52.37032 Release、QPC 10 MHz。[事前計画](capacity-plan.md)（6ad1ae0）の全10組を実行した。A0 から A08 で多数鍵の保持中の処理は約9～11%短くなった。**主要4条件すべてで20%以上を安定して削減する基準は未達**。96 kHz の88鍵再打鍵には引き続き期限超過がある。構造分割のみの比較では改善・悪化の方向がそろわない。
 
-[集計データ](../../measurements/architecture/capacity.json)・[集計器](../../benchmarks/capacity/report.py)・[測定範囲と列の説明](capacity.md)。同時に他の精密試験を行わず、通常優先度・CPU固定なしで実行した。機器に出力せず、実時間を待たずに合成する。OSの割込み等を含む。マイク入力、実録音、GUI、ドライバー、実機の遅延と音切れ、聴取品質は調べていない。A08 は aaebd9c で、後続の修正版に対する測定ではない。
+[集計データ](../../research/measurements/architecture/capacity.json)・[集計器](../../research/benchmarks/capacity/report.py)・[測定範囲と列の説明](capacity.md)。同時に他の精密試験を行わず、通常優先度・CPU固定なしで実行した。機器に出力せず、実時間を待たずに合成する。OSの割込み等を含む。マイク入力、実録音、GUI、ドライバー、実機の遅延と音切れ、聴取品質は調べていない。A08 は aaebd9c で、後続の修正版に対する測定ではない。
 
 ## 主要4条件
 
@@ -56,11 +56,11 @@ cache の A08 で干渉配列を0から32 MiB にすると、定常平均は8鍵
 
 ~~~powershell
 $py = 'artifacts/research-env/Scripts/python.exe'
-& $py -B benchmarks/capacity/test_capacity.py
-& $py -B benchmarks/capacity/report.py formal artifacts/architecture/capacity/recheck.json
-Get-FileHash measurements/architecture/capacity.json,artifacts/architecture/capacity/recheck.json
+& $py -B research/benchmarks/capacity/test_capacity.py
+& $py -B research/benchmarks/capacity/report.py formal artifacts/architecture/capacity/recheck.json
+Get-FileHash research/measurements/architecture/capacity.json,artifacts/architecture/capacity/recheck.json
 ~~~
 
 ## 再集計とイベント位置の追試
 
-[独立した点検](../../benchmarks/phase/review.md)で、保存した全10組の生記録から元の集計をバイト単位で再現した。[A11](../../benchmarks/phase/result.md) では、96 kHz の再打鍵を64フレームの末尾に置くと、そのバッファーだけを調べた超過数はゼロになる。直後の2回は毎回超過した。同一バイナリの繰り返しでも超過数が変動した。[手順と対象版](../../benchmarks/phase/README.md)・[集計](../../benchmarks/phase/a11.json)。受動弦の末尾と分割による波形差は別の [A10](tail.md) で扱った。
+[独立した点検](../../research/benchmarks/phase/review.md)で、保存した全10組の生記録から元の集計をバイト単位で再現した。[A11](../../research/benchmarks/phase/result.md) では、96 kHz の再打鍵を64フレームの末尾に置くと、そのバッファーだけを調べた超過数はゼロになる。直後の2回は毎回超過した。同一バイナリの繰り返しでも超過数が変動した。[手順と対象版](../../research/benchmarks/phase/README.md)・[集計](../../research/benchmarks/phase/a11.json)。受動弦の末尾と分割による波形差は別の [A10](tail.md) で扱った。

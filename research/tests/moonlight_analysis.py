@@ -8,7 +8,7 @@ import wave
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "research/tools"))
 import decay_grid
 import moonlight_review as review
 

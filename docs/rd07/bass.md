@@ -1,6 +1,6 @@
 # R08　低音弦の打弦位置と弱打の接触
 
-基準は 6b15bfa。別のビルドで弦の計算だけを変更した。[測定値・各案の差分・入力ハッシュ](../../measurements/rd07/bass.json)と[分析スクリプト](../../tools/bass_study.py)を参照。開発録音に対する比較であり、金属的に聞こえるか、別の楽器でも有効かは未判定。
+基準は 6b15bfa。別のビルドで弦の計算だけを変更した。[測定値・各案の差分・入力ハッシュ](../../research/measurements/rd07/bass.json)と[分析スクリプト](../../research/tools/bass_study.py)を参照。開発録音に対する比較であり、金属的に聞こえるか、別の楽器でも有効かは未判定。
 
 ## 打弦位置
 
@@ -82,7 +82,7 @@ Iowa の19例に対する誤差。打弦位置だけ、弱打補正だけ、両�
 $env:OPENBLAS_NUM_THREADS = '1'
 $env:OMP_NUM_THREADS = '1'
 python research/tests/bass_study_analysis.py
-python tools/bass_study.py --build base build-rd-bass/base.exe --build strike build-rd-bass/strike.exe --build shallow build-rd-bass/shallow.exe --build combined build-rd-bass/combined.exe --build strong build-rd-bass/strong.exe --out build-rd-bass/repeat.json
+python research/tools/bass_study.py --build base build-rd-bass/base.exe --build strike build-rd-bass/strike.exe --build shallow build-rd-bass/shallow.exe --build combined build-rd-bass/combined.exe --build strong build-rd-bass/strong.exe --out build-rd-bass/repeat.json
 ctest --test-dir build-rd-bass/b -C Release -E repertoire --output-on-failure
 ~~~
 

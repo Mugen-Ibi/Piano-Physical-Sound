@@ -12,7 +12,7 @@ def audit(p, output):
         return json.loads(f.read_bytes())
     def sha(f):
         return hashlib.sha256(f.read_bytes()).hexdigest()
-    r,v,c,d=map(read,[p/'review.json',p/'validation.json',p/'combined.json',root/'measurements/rd07/r32-dev.json'])
+    r,v,c,d=map(read,[p/'review.json',p/'validation.json',p/'combined.json',root/'research/measurements/rd07/r32-dev.json'])
     assert v==r['validation'] and c['results']==r['combined']
     assert d['protocol']==v['protocol']==c['protocol']==sha(root/'docs/rd07/trim-plan.md')
     assert d['comparator']==v['comparator']==c['comparator']==sha(root/'research/experiments/trim_metrics.py')

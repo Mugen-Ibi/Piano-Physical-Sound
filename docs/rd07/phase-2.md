@@ -1,6 +1,6 @@
 # 第2期　駒の負荷、放射と再打鍵
 
-保存した統合点は e181edf、Windows x64 Release、CLI SHA-256 は 99ac0bc524fc7766c35a726a2ca857f0ece819974fb9cd545c4ce31d3a6580de。[対応する測定表](../../measurements/rd07/phase-2.json) は初版 539016d と[第1期](phase-1.md) 1a18877 をそれぞれ対照として残す。各音色への好みや聴覚的等価性の証拠にはできない。
+保存した統合点は e181edf、Windows x64 Release、CLI SHA-256 は 99ac0bc524fc7766c35a726a2ca857f0ece819974fb9cd545c4ce31d3a6580de。[対応する測定表](../../research/measurements/rd07/phase-2.json) は初版 539016d と[第1期](phase-1.md) 1a18877 をそれぞれ対照として残す。各音色への好みや聴覚的等価性の証拠にはできない。
 
 | 実験 | 採用・保留と判断材料 |
 |---|---|
@@ -26,7 +26,7 @@
 
 [MAPS 開発群](maps.md) の包絡誤差は基準版から NO 5.302 → 5.021、ST 3.679 → 3.592、RE 3.928 → 3.893、RAND 3.503 → 3.271 dB。スペクトルは同順に 6.561 → 6.842、6.720 → 6.748、6.040 → 6.056、5.018 → 5.160 dB と逆方向。PCD の既知の開発5区間では重心 59.70 → 54.56 Hz、帯域 7.246 → 7.213 dB、4 kHz 以上 2.655 → 3.303 dB。中間版を同一波形として接続できることを照合した。離鍵、強度で変化するフェルト、接触数値計算の再検討へ進む。
 
-[予備試聴の全回答](../../measurements/rd07/listen-phase2.json) は第1期の2組の開発素材を同じ設定で作り直し、順番と A/B を新しく無作為化。実装に関与していない GPT 6.3 Astra の新規2セッションが音声を直接受けた。予備の信号判別は8/8、間欠的に音が欠ける対照は4/4。実録音は各10/12、7/12で合計17/24、Iowa 11/12、Plath 6/12。A を選んだ回数は9、8、実際に A が正解の回数は7、3。第1期の21/24との差は、セッション内の依存、提示位置、素材の再使用の影響を分離できない。響きの揺れや機構の音、打撃後のきらつきは正答時にも誤答時にも挙がった。識別に使える手掛かりの候補としてのみ扱う。
+[予備試聴の全回答](../../research/measurements/rd07/listen-phase2.json) は第1期の2組の開発素材を同じ設定で作り直し、順番と A/B を新しく無作為化。実装に関与していない GPT 6.3 Astra の新規2セッションが音声を直接受けた。予備の信号判別は8/8、間欠的に音が欠ける対照は4/4。実録音は各10/12、7/12で合計17/24、Iowa 11/12、Plath 6/12。A を選んだ回数は9、8、実際に A が正解の回数は7、3。第1期の21/24との差は、セッション内の依存、提示位置、素材の再使用の影響を分離できない。響きの揺れや機構の音、打撃後のきらつきは正答時にも誤答時にも挙がった。識別に使える手掛かりの候補としてのみ扱う。
 
 [新しい自作演奏](../../examples/echo.piano) は 976ce5e で追加した。第2期の 48 kHz 24 bit ステレオで236打鍵、55.85秒に余韻4秒、ピーク −9.62 dBFS。設計側のモノ試聴では低い反復が明瞭で弱い中音は均質に聞こえ、高音の硬い印象が残った。盲検の評価には含めない。追加直前に CTest 14/14、作業時点の Python 99件を通過。新曲の譜面と MIDI は別に検査した。
 
@@ -35,10 +35,10 @@
 [計画](plan.md)に従い、各版を別のビルド先でコンパイルし、第1期のコマンドの実行ファイルと出力先を置き換える。PCD は同じ設定の前後の対を取る。下記は追加の検査。
 
 ~~~powershell
-python tools/band_decay.py out/rd07/checkr1268 out/rd07/checkphase2 out/rd07/band-check-phase2.json
-python tools/maps_study.py out/rd07/phase2.exe dev out/rd07/mapsdevphase2 --workers 3
-python tools/field_pilot.py out/rd07/devphase2 out/rd07/listen/j3 1
-python tools/field_pilot.py out/rd07/devphase2 out/rd07/listen/j4 2
+python research/tools/band_decay.py out/rd07/checkr1268 out/rd07/checkphase2 out/rd07/band-check-phase2.json
+python research/tools/maps_study.py out/rd07/phase2.exe dev out/rd07/mapsdevphase2 --workers 3
+python research/tools/field_pilot.py out/rd07/devphase2 out/rd07/listen/j3 1
+python research/tools/field_pilot.py out/rd07/devphase2 out/rd07/listen/j4 2
 ~~~
 
 採点とデータ管理は[試聴手順](eartrial.md)に従う。B1 および MAPS の反復用データはこの選択に使っていない。最終試験は未実施。

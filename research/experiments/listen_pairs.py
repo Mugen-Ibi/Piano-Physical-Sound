@@ -8,7 +8,7 @@ from scipy.io import wavfile
 
 from research.framework import provenance as ledger
 
-sys.path.insert(0, str(ledger.ROOT/"tools"))
+sys.path.insert(0, str(ledger.ROOT/"research/tools"))
 import eartrial as ear
 import maps_pilot as pilot
 

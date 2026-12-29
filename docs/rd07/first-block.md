@@ -1,6 +1,6 @@
 # R31　同時打鍵直後のハンマー接触と主弦の処理
 
-2026-12-26 UTC。[R30](widebank.md) に [記録](../../measurements/rd07/first-block.json) の先頭の `patch` だけを適用し、同じ合成入力で比較した。[計測器](../../tools/first_block.py)・[コールの試験](../../tests/first_block.cpp)・[境界条件](../../tests/first_block_edges.cpp)・[集計の試験](../../research/tests/first_block_analysis.py)。
+2026-12-26 UTC。[R30](widebank.md) に [記録](../../research/measurements/rd07/first-block.json) の先頭の `patch` だけを適用し、同じ合成入力で比較した。[計測器](../../research/tools/first_block.py)・[コールの試験](../../tests/first_block.cpp)・[境界条件](../../tests/first_block_edges.cpp)・[集計の試験](../../research/tests/first_block_analysis.py)。
 
 **AVX2 での同時打鍵の処理を軽くする変更として、統合試験に進めることを勧める。** 96 kHz の18条件すべてで、打鍵と最初の描画を合わせたスレッドサイクルが減った。通常の初打は8.22～10.27%、通常の再打鍵は6.60～10.42%、シフトを伴う強い再打鍵は3.84～4.81%減った。
 
@@ -94,18 +94,16 @@ $PSNativeCommandUseErrorActionPreference = $true
 $env:PYTHONUTF8 = "1"
 New-Item -ItemType Directory build-r31-replay
 git archive --format=tar -o build-r31-replay/base.tar d2d21c054dc70cdc4f5ff7d01733733639eeea50 -- src tests tools CMakeLists.txt
+git archive --format=tar -o "build-r31-replay/driver.tar" 4984af6861e6958a0e67e70dbc145360eee7cd2c -- tools tests/first_block.cpp tests/first_block_edges.cpp research/tests/first_block_analysis.py
 Push-Location build-r31-replay
 foreach ($t in "driver","base","dev") {
     New-Item -ItemType Directory $t
     tar -xf base.tar -C $t
     git -C $t init -q
 }
-Copy-Item ../tools/widebank.py,../tools/first_block.py driver/tools/
-Copy-Item ../tests/first_block*.cpp driver/tests/
-New-Item -ItemType Directory driver/research/tests
-Copy-Item ../research/tests/first_block_analysis.py driver/research/tests/
+tar -xf driver.tar -C driver
 foreach ($name in "widebank","first-block") {
-    python -c "import json,pathlib; p=pathlib.Path; d=json.loads(p('../measurements/rd07/$name.json').read_text()); p('$name.patch').write_bytes(d['patch'].encode())"
+    python -c "import json,pathlib; p=pathlib.Path; d=json.loads(p('../research/measurements/rd07/$name.json').read_text()); p('$name.patch').write_bytes(d['patch'].encode())"
 }
 foreach ($t in "base","dev") {
     git -C $t -c core.autocrlf=false apply ../widebank.patch
@@ -174,5 +172,5 @@ f = "tests/first_block_edges.cpp"
 data = Path(f).read_bytes()
 assert data.endswith(b"}\n")
 assert sha256(data[:-1]+b"\r\n").hexdigest() == json.loads(
-    Path("measurements/rd07/first-block.json").read_bytes())["sha256"][f]
+    Path("research/measurements/rd07/first-block.json").read_bytes())["sha256"][f]
 ~~~

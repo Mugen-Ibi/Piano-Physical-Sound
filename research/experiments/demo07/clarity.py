@@ -5,8 +5,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-ROOT = next(p for p in (Path.cwd(), *Path(__file__).resolve().parents) if (p / "tools/moonlight.py").is_file())
-sys.path.insert(0, str(ROOT / "tools"))
+ROOT = next(p for p in (Path.cwd(), *Path(__file__).resolve().parents) if (p / "research/tools/moonlight.py").is_file())
+sys.path.insert(0, str(ROOT / "research/tools"))
 import moonlight as score
 
 # Deviations in quarters/minute. A long breath over several local accelerations.

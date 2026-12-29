@@ -6,7 +6,7 @@
 
 - 8レーンの打弦中に限り、開放が確実で平滑化中の損失がどちらもゼロなら、制音の計算を省く。ダンパー落下時刻は更新する。残留損失、開放を保証しない入力、4レーンには従来の計算を使う。
 - 打弦対象の弦に渡す重みを一度判定し、すべて厳密に1なら、変位をそのまま合算する。シフトで異なる重みが必要なときは予測、励振、再投影すべてで反映する。接触式と反復回数の制限、部分音、ペダルと共鳴弦の扱いは同じ。
-- 18条件の通常出力、主弦直接測定2種の計54件で波形・直接測定の鍵ごとの力の列を照合。36件の境界検査を追加。[照合記録](../../measurements/rd07/attack-proof.json)。分割をまたぐ各鍵の発生サンプル番号を個別に検証する機能はない。
+- 18条件の通常出力、主弦直接測定2種の計54件で波形・直接測定の鍵ごとの力の列を照合。36件の境界検査を追加。[照合記録](../../research/measurements/rd07/attack-proof.json)。分割をまたぐ各鍵の発生サンプル番号を個別に検証する機能はない。
 
 ## 計時と訂正
 
@@ -20,7 +20,7 @@
 |最大時間|5条件で増加。88鍵・192フレームの強打シフト再打は2,826.5→3,464.5 µs|
 |64鍵・64フレームの初打|10→3回超過。ただし2対は候補の初回だけが超過|
 
-当初の[報告](../../measurements/rd07/attack-results.json)で `tail_cycles` は4,992～6,143フレームの正しい値だが、計画区間の1,152～4,991フレームを収録していなかった。[独立再集計](attack-review.md)で検出し、[生の計時列](../../measurements/rd07/attack-capture)の8列目と10列目（0始まり）から[両方の集計](../../measurements/rd07/attack-recount.json)を保存した。計画区間に力がゼロの接触予測も残る。今後の計測器は schema 2 で `transition_cycles` と `tail_cycles` を別々に返す。
+当初の[報告](../../research/measurements/rd07/attack-results.json)で `tail_cycles` は4,992～6,143フレームの正しい値だが、計画区間の1,152～4,991フレームを収録していなかった。[独立再集計](attack-review.md)で検出し、[生の計時列](../../research/measurements/rd07/attack-capture)の8列目と10列目（0始まり）から[両方の集計](../../research/measurements/rd07/attack-recount.json)を保存した。計画区間に力がゼロの接触予測も残る。今後の計測器は schema 2 で `transition_cycles` と `tail_cycles` を別々に返す。
 
 ## 回帰検査
 
@@ -28,12 +28,12 @@
 
 ## 再現
 
-[独立集計器](../../benchmarks/attack/recount.py) は保存した原本を Python 標準ライブラリで照合する。チェックを有効にして実行する。元の計測器一式は 4dc9542。元のスクリプトのハッシュを含む記録は新しい計測と分ける。
+[独立集計器](../../research/benchmarks/attack/recount.py) は保存した原本を Python 標準ライブラリで照合する。チェックを有効にして実行する。元の計測器一式は 4dc9542。元のスクリプトのハッシュを含む記録は新しい計測と分ける。
 
 ~~~powershell
-python -B benchmarks/attack/recount.py measurements/rd07
+python -B research/benchmarks/attack/recount.py research/measurements/rd07
 $py = 'artifacts/research-env/Scripts/python.exe'
-$tool = 'benchmarks/attack/replay.py'
+$tool = 'research/benchmarks/attack/replay.py'
 $d = 'artifacts/rd07/r31-new'
 & $py -B $tool build "$d/base" 28792b5
 & $py -B $tool build "$d/candidate" 28792b5 --r31

@@ -18,7 +18,7 @@
 
 ## 数値での比較
 
-[実測ファイル](../../measurements/impact-dev.json)に採用版、旧版と試作3通りの結果を保存した。対象は Plath の開発用強奏、音源のベロシティは102。演奏者の実測速度は不明。検証用に分けた鍵は含めない。表は鍵ごとに実録音との差の絶対値を取った平均で、単位は dB。
+[実測ファイル](../../research/measurements/impact-dev.json)に採用版、旧版と試作3通りの結果を保存した。対象は Plath の開発用強奏、音源のベロシティは102。演奏者の実測速度は不明。検証用に分けた鍵は含めない。表は鍵ごとに実録音との差の絶対値を取った平均で、単位は dB。
 
 | 測定対象 | 鍵数 | 8c0ae3b | 採用版 |
 |---|---:|---:|---:|
@@ -65,8 +65,8 @@
 
 ~~~powershell
 python research/tests/impact_analysis.py
-python tools/grand.py build/Release/atelier.exe --reference build-grand/ref/plath --split dev --keep build/impact-tones --out build/impact-notes.json
-python tools/impact.py build/impact-notes.json --tones build/impact-tones --reference build-grand/ref/plath --out build/impact-analysis.json
+python research/tools/grand.py build/Release/atelier.exe --reference build-grand/ref/plath --split dev --keep build/impact-tones --out build/impact-notes.json
+python research/tools/impact.py build/impact-notes.json --tones build/impact-tones --reference build-grand/ref/plath --out build/impact-analysis.json
 build/Release/atelier.exe analyze examples/steps.piano
 build/Release/atelier.exe render examples/steps.piano build/steps.wav
 build/Release/atelier.exe midi examples/steps.piano build/steps.mid

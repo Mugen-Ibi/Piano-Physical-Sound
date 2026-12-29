@@ -1,6 +1,6 @@
 # A05P　係数の根拠と検査範囲
 
-[全81分類と出典](../../research/parameters/families.tsv)・[47量の単位と依存先](../../research/parameters/quantities.tsv)・[初期値の数値範囲とファイル識別子](../../measurements/architecture/parameters-a08.json)・[演奏時に変更できる6制御](api.md)。
+[全81分類と出典](../../research/parameters/families.tsv)・[47量の単位と依存先](../../research/parameters/quantities.tsv)・[初期値の数値範囲とファイル識別子](../../research/measurements/architecture/parameters-a08.json)・[演奏時に変更できる6制御](api.md)。
 
 ## 設計上の境界
 

@@ -1,6 +1,6 @@
 # R42　強弱の音量差を近づけても残る音色差
 
-[測定前の条件](iso-response-plan.md)・[集計](../../measurements/rd07/velocity-response.json)・[再実行手順](../../research/experiments/velocity/response/README.md)・[開始点に対する感度](../../research/experiments/velocity/onset/results.md)
+[測定前の条件](iso-response-plan.md)・[集計](../../research/measurements/rd07/velocity-response.json)・[再実行手順](../../research/experiments/velocity/response/README.md)・[開始点に対する感度](../../research/experiments/velocity/onset/results.md)
 
 **指令と初速の対応は強弱による音量差の主要因の一つ。初速以外の指令依存も高域の変化に寄与した。** B1 で当該鍵の周辺11鍵を外しても、近傍の22鍵で音量幅をそろえると88鍵中80鍵で幅の誤差が減る。高域の幅では69鍵。高音の短い初動は登録した悪化上限を超えた。これらの診断用の対応表は実装へ移さない。
 

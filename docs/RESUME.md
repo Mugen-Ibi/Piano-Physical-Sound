@@ -36,7 +36,7 @@
 - DEMO07は音響3433956。音源比較 e107 は8曲22区間の両順で自然さの優劣保留、演奏選定はEchoだけ改訂、j113で《月光》の従来演奏を維持。9曲の分割聴取w117・f118で硬い強打、均質な反復、低音の重なり。96 kHzの無音出力で《月光》全曲に期限超過なし。シーク直後の再開修正0e66ea1と診断05e61bf・702eeedも main に含まれる。
 - [R60a](../research/experiments/carry60/README.md) は研究用の17条件を保存して中断。164・166小節の最低音を再打直前に約4.9 dB弱めても、後続4音の対残差比の変化は両方で +0.5 dB 未満。聴感未検証、未採用。次の課題の候補は強打、同音反復、低音の重なり。本人の意向で優先順位を決める。
 - 打弦 [R45f](../research/experiments/velocity/compliance45/plan.md) は curve-noL だけ次の検査に残した。未聴取。[R45g](../research/experiments/velocity/shockaudit45/README.md) は検算済み。R41p p1 の Win・Linux 集計 1ed94cf2 を検算、257標本ごとの再設定で効果が逆転し統合しない。
-- **後回し**　[A12b](architecture/frame-performance-plan.md) b1 初回976対完走。短時間の SSE2 held・one、長時間の AVX2 repeat0・SSE2 repeat127 で期限超過の警報。short と long 両方で予定の再検査が必要。[A12c](../benchmarks/mechanism/layout12/README.md) は相対アドレスの移動を特定、速度への因果は不明。採用せず待機。R41n n1 は未計時。R46e e1 は6本ビルド後に MSBuild が短縮した tlog 名に対応できず停止、性能・音響結論なし。
+- **後回し**　[A12b](architecture/frame-performance-plan.md) b1 初回976対完走。短時間の SSE2 held・one、長時間の AVX2 repeat0・SSE2 repeat127 で期限超過の警報。short と long 両方で予定の再検査が必要。[A12c](../research/benchmarks/mechanism/layout12/README.md) は相対アドレスの移動を特定、速度への因果は不明。採用せず待機。R41n n1 は未計時。R46e e1 は6本ビルド後に MSBuild が短縮した tlog 名に対応できず停止、性能・音響結論なし。
 
 ## 本人の試聴から課題を定めた後の再開手順
 

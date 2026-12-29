@@ -1,6 +1,6 @@
 # R28　打鍵指令、弦に届く速度、放射音の強弱幅
 
-**既定の初速曲線を維持する。** 弱い打鍵の初速だけを上げた work2 は、反復用の MAPS で本体の強弱幅の誤差を1.66 dB、BiVib のグランドで2.48 dB縮めた。ところが高音の打撃の強弱幅は2.33 dB悪化した。ただしこの打撃の差は、末尾の音より十分に強い録音だけに限ると逆方向になった。さらにソフトペダル全踏みで音量が逆転する47組があり、[既存試験](../../tests/dynamics.cpp)に違反する。高音で指令に応じて剛性を下げる項と初速曲線の相互作用を確認した。音源への組込みは見送り、[測定表と再試験用の差分](../../measurements/rd07/command-law.json)を残す。聴覚的な弁別能力は本実験で評価していない。
+**既定の初速曲線を維持する。** 弱い打鍵の初速だけを上げた work2 は、反復用の MAPS で本体の強弱幅の誤差を1.66 dB、BiVib のグランドで2.48 dB縮めた。ところが高音の打撃の強弱幅は2.33 dB悪化した。ただしこの打撃の差は、末尾の音より十分に強い録音だけに限ると逆方向になった。さらにソフトペダル全踏みで音量が逆転する47組があり、[既存試験](../../tests/dynamics.cpp)に違反する。高音で指令に応じて剛性を下げる項と初速曲線の相互作用を確認した。音源への組込みは見送り、[測定表と再試験用の差分](../../research/measurements/rd07/command-law.json)を残す。聴覚的な弁別能力は本実験で評価していない。
 
 ## 何が測れたか
 
@@ -13,7 +13,7 @@
 
 ## 比較の順序
 
-- 開発用は [R20a の単音解析器](../../tools/velocitylaw.py)の MAPS NO 90件・Iowa 44件・Plath 59件と、[PCD](../reference-d.md)の5区間。MAPS はマニフェスト中のファイル名で許可する鍵を選んでから開く。Iowa と C5 の P/M/F は32/76/116、Plath は102を仮に割り当てている。各資料の強弱を同じ物理量とみなして平均しない。
+- 開発用は [R20a の単音解析器](../../research/tools/velocitylaw.py)の MAPS NO 90件・Iowa 44件・Plath 59件と、[PCD](../reference-d.md)の5区間。MAPS はマニフェスト中のファイル名で許可する鍵を選んでから開く。Iowa と C5 の P/M/F は32/76/116、Plath は102を仮に割り当てている。各資料の強弱を同じ物理量とみなして平均しない。
 - PCD 開発5区間の実際の指令は最小49。弱打だけを変える試作では多声下でも同一 WAV になる場合がある。これは当該入力での再現性を示す。弱打を含む実演での妥当性はこの比較から言えない。
 - 強弱幅は同一鍵の強い側から弱い側を引いた量。発音点は MAPS では最初の打鍵近傍の2 msのパワー、他は全体ピークの12%に初めて達する点とした。0～20 ms の打撃、20～200 ms の本体、0～200 ms の左右最大絶対値、2・4 kHz 以上の成分比、第1～8部分音のうち共通に測れる次数の平均、5窓 ERB、850～1050 ms と2100～2450 msの相対レベルを区別する。PCD では実演から決めた有効枠に対する12秒ごとの誤差を平均。全件指標を維持し、補助集計を別に示す。対応する絶対誤差の差は鍵単位で4,096回復元抽出した百分位区間。独立の録音条件や聴覚的な効果は区間の対象外。
 
@@ -222,10 +222,10 @@ work2 の有無で幅100%、48 kHz、ソフトなしの1→127の強弱幅は48.
 |*d*|2 mm|静的レットオフ範囲の中点。式の0.002は2×mmからmへの換算係数で、もう一方の2が距離の数値|
 |*A*|1.5、無次元|制御余裕の探索値。実測した物性値ではない。変換後の仕事の導関数は0.5以上|
 
-[測定表](../../measurements/rd07/command-law.json)の freeze.patches.work2 が元の差分。support に独立したヘッダー rd28_work.h も保存した。**隔離したコピーでのみ試す。** ファイル移動後も関数本体が同じ場合、次のコマンドで移動先を指定し、ヘッダーを同じディレクトリに追加して呼び出す差分を生成できる。解析器は差分を出力するだけでソースを変更しない。出力先には未使用のファイル名を使う。
+[測定表](../../research/measurements/rd07/command-law.json)の freeze.patches.work2 が元の差分。support に独立したヘッダー rd28_work.h も保存した。**隔離したコピーでのみ試す。** ファイル移動後も関数本体が同じ場合、次のコマンドで移動先を指定し、ヘッダーを同じディレクトリに追加して呼び出す差分を生成できる。解析器は差分を出力するだけでソースを変更しない。出力先には未使用のファイル名を使う。
 
 ~~~powershell
-python -B tools/command_law.py patch engine/physics/strings.cpp --out build-rd-command/portable.patch
+python -B research/tools/command_law.py patch engine/physics/strings.cpp --out build-rd-command/portable.patch
 git apply --check build-rd-command/portable.patch
 ~~~
 
@@ -233,7 +233,7 @@ git apply --check build-rd-command/portable.patch
 
 ## 再現
 
-[解析器](../../tools/command_law.py)と[人工信号テスト](../../research/tests/command_law_analysis.py)。Windows x64、Visual Studio 18 2026、Python 3.13、NumPy、SciPy、soundfile を使用。波形・楽譜は同梱していない。[R20a](velocitylaw.md)と[B1](freeze-1.md)のローカル参照キャッシュおよび out/rd07/b1-before・b1-freeze の field.json が必要。ツール群は本記録時点のものを使用。出力の再利用を避けるため、検証用ディレクトリは毎回新規に用意する。
+[解析器](../../research/tools/command_law.py)と[人工信号テスト](../../research/tests/command_law_analysis.py)。Windows x64、Visual Studio 18 2026、Python 3.13、NumPy、SciPy、soundfile を使用。波形・楽譜は同梱していない。[R20a](velocitylaw.md)と[B1](freeze-1.md)のローカル参照キャッシュおよび out/rd07/b1-before・b1-freeze の field.json が必要。ツール群は本記録時点のものを使用。出力の再利用を避けるため、検証用ディレクトリは毎回新規に用意する。
 
 ~~~powershell
 $env:OPENBLAS_NUM_THREADS='1'
@@ -243,7 +243,7 @@ python -B research/tests/command_law_analysis.py
 New-Item -ItemType Directory build-rd-command
 git archive -o build-rd-command/base.tar ec88353
 tar -xf build-rd-command/base.tar -C build-rd-command
-python -B -c "import json,pathlib; s=json.load(open('measurements/rd07/command-law.json',encoding='utf8'))['support']; [pathlib.Path('build-rd-command',n).write_text(v,encoding='utf8',newline='\n') for n,v in s.items() if pathlib.Path(n).name==n]"
+python -B -c "import json,pathlib; s=json.load(open('research/measurements/rd07/command-law.json',encoding='utf8'))['support']; [pathlib.Path('build-rd-command',n).write_text(v,encoding='utf8',newline='\n') for n,v in s.items() if pathlib.Path(n).name==n]"
 Push-Location build-rd-command
 Copy-Item src/strings.cpp original.cpp
 (Get-Content tests/dynamics.cpp -Raw).Replace('1u, 6u','1u, 2u') | Set-Content -NoNewline tests/dynamics.cpp
@@ -253,7 +253,7 @@ cmake -S . -B b -G "Visual Studio 18 2026" -A x64 -DBUILD_TESTING=ON
 ./build.ps1 base
 Copy-Item base-atelier.exe base.exe
 Pop-Location
-python -B tools/velocitylaw.py build-rd-command/base.exe dev build-rd-command/base-dev.json
+python -B research/tools/velocitylaw.py build-rd-command/base.exe dev build-rd-command/base-dev.json
 ./build-rd-command/build.ps1 explore
 python -B build-rd-command/screen.py quick dev
 ./build-rd-command/build.ps1 stage2
@@ -262,7 +262,7 @@ python -B build-rd-command/controls.py build-rd-command/base.exe dev 60 80 120 1
 ./build-rd-command/validate.ps1
 ~~~
 
-dynamics.cpp は同時スレッド数の上限だけを変更した。probe.cpp は[R20a 測定表](../../measurements/rd07/velocitylaw.json)の support から取り出す。開発段階の各候補は探索用ビルドだけにある環境変数 R28 で切り替えた。既存の強弱幅の対照は CLI に --dynamics を追加する。候補と広い補償案は独立に再ビルドする。再実行時にビルド時刻に由来する実行ファイルの SHA-256、凍結日時、これらを含む JSON のハッシュは変わり得る。signature は単音・演奏の参照識別子と合成 WAV のハッシュ列を別々に要約したもの。
+dynamics.cpp は同時スレッド数の上限だけを変更した。probe.cpp は[R20a 測定表](../../research/measurements/rd07/velocitylaw.json)の support から取り出す。開発段階の各候補は探索用ビルドだけにある環境変数 R28 で切り替えた。既存の強弱幅の対照は CLI に --dynamics を追加する。候補と広い補償案は独立に再ビルドする。再実行時にビルド時刻に由来する実行ファイルの SHA-256、凍結日時、これらを含む JSON のハッシュは変わり得る。signature は単音・演奏の参照識別子と合成 WAV のハッシュ列を別々に要約したもの。
 
 分離後の置き場を模した C++ テストで、差分を直接適用した場合とヘッダーで切り出した場合の11,176値が全てビット一致した。初速が変わったのは1,971値。各鍵で変わる最後の指令は17～31で、32以上の整数入力は不変。幅設定で実効指令を変えた場合は元の整数値とは一致しない。再現時は次の手順で C++ テストと補助計測を続ける。
 

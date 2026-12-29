@@ -1,6 +1,6 @@
 # A01　Atelier 移行前の技術監査
 
-[移行基準 A0](migration.md)を対象とする。2026-12-26 07:42 UTC の作業フォルダー容量は進行中の測定、別ビルド、ローカル参照音を含む。[静的な数値とローカル集計](../../measurements/architecture/before.json)・[計数器](../../research/framework/audit.py)・[比較用の音声署名](../../measurements/architecture/before-signal.json)。
+[移行基準 A0](migration.md)を対象とする。2026-12-26 07:42 UTC の作業フォルダー容量は進行中の測定、別ビルド、ローカル参照音を含む。[静的な数値とローカル集計](../../research/measurements/architecture/before.json)・[計数器](../../research/framework/audit.py)・[比較用の音声署名](../../research/measurements/architecture/before-signal.json)。
 
 ## 境界と依存
 
@@ -79,7 +79,7 @@ Windows x64、Ryzen 7 260、Visual Studio 18、MSVC 14.52.37025、Release。Git 
 | 48 | 88鍵 | 307.2 | 500.0 | 1245.5 | 1245.5 | 0/563 |
 | 96 | 88鍵 | 359.3 | 593.6 | 892.5 | 1669.8 | 5/1125 |
 
-[比較プログラム](../../benchmarks/snapshot.py) は各0.75秒以上を1回ずつ測る。平常区間は最初の0.3秒を除く。実験中の他負荷もあり、期限保証や設計変更の優劣を判定するための単独データにはしない。C++ new の捕捉は各再生経路で0。スレッド外、直接 malloc、OS 内部まで検査したとはいえない。
+[比較プログラム](../../research/benchmarks/snapshot.py) は各0.75秒以上を1回ずつ測る。平常区間は最初の0.3秒を除く。実験中の他負荷もあり、期限保証や設計変更の優劣を判定するための単独データにはしない。C++ new の捕捉は各再生経路で0。スレッド外、直接 malloc、OS 内部まで検査したとはいえない。
 
 同じ48 kHz の弦だけの32鍵では SSE 平均135.1 µs、AVX2 91.3 µs。響板単体は平均5.9 µsでも1024フレーム境界の更新では平均112,562 cycles、その他は14,868 cycles。打鍵直後は接触解法を含み、発音数が増えると弦の回転とメモリ負荷が増える。多数鍵では弦、少数鍵の最大遅延では一部の畳み込みと瞬間的な打鍵を優先する。[R12](../rd07/performance.md)と[R24](../rd07/receiver-perf.md)の知見は基準が異なり、数値を転用しない。
 
@@ -90,5 +90,5 @@ Windows x64、Ryzen 7 260、Visual Studio 18、MSVC 14.52.37025、Release。Git 
 ~~~powershell
 cmake --build "$d/bin" --config Release -j 2 --target perf
 python research/framework/audit.py 3d23db6 "$d/audit.json" --local
-python benchmarks/snapshot.py "$d/bin/Release" "$d/signal" --scores "$d/source/examples" --compare measurements/architecture/before-signal.json
+python research/benchmarks/snapshot.py "$d/bin/Release" "$d/signal" --scores "$d/source/examples" --compare research/measurements/architecture/before-signal.json
 ~~~

@@ -51,13 +51,15 @@ def git(*args):
 def source_identity():
     # This is the tree observed at run start. A binary from another build
     # folder must never inherit the checkout's commit as its alleged origin.
-    trees = ('engine', 'research', 'tools')
+    trees = ('engine', 'research')
     files = [p for d in trees for p in (ROOT/d).rglob('*')
-             if p.is_file() and p.suffix in ('.h', '.cpp', '.inc', '.cmake', '.in', '.txt', '.py',
+             if not p.is_relative_to(ROOT/'research/measurements')
+             and p.is_file() and p.suffix in ('.h', '.cpp', '.inc', '.cmake', '.in', '.txt', '.py',
                                              '.tsv', '.cu')]
     files.append(ROOT/'CMakeLists.txt')
     return dict(checkout=git('rev-parse', 'HEAD'), engine_tree=git('rev-parse', 'HEAD:engine'),
-                modified=git('status', '--porcelain', '--', 'CMakeLists.txt', *trees),
+                modified=git('status', '--porcelain', '--', 'CMakeLists.txt', *trees,
+                             ':(exclude)research/measurements'),
                 files={p.relative_to(ROOT).as_posix(): digest(p) for p in sorted(files)})
 
 

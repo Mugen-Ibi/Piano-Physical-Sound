@@ -1,6 +1,6 @@
 # R31q　音源全体での検査
 
-[事前計画](attack-confirm.md)・[主弦を直接測定した R31p](attack.md)・[計測器](../../benchmarks/attack/confirm.py)・[総合集計](../../measurements/rd07/attack-integration.json)・[初打](../../measurements/rd07/attack-cold.json)・[再打鍵](../../measurements/rd07/attack-repeat.json)。基準 28792b5、候補 3433956。Windows x64 Release、通常優先度。2026-12-26 22:53～23:05 UTC。計時は合成のみ。再生装置、インタラクティブな操作時の遅延、ドロップアウト、音の聴き分けは評価していない。
+[事前計画](attack-confirm.md)・[主弦を直接測定した R31p](attack.md)・[計測器](../../research/benchmarks/attack/confirm.py)・[総合集計](../../research/measurements/rd07/attack-integration.json)・[初打](../../research/measurements/rd07/attack-cold.json)・[再打鍵](../../research/measurements/rd07/attack-repeat.json)。基準 28792b5、候補 3433956。Windows x64 Release、通常優先度。2026-12-26 22:53～23:05 UTC。計時は合成のみ。再生装置、インタラクティブな操作時の遅延、ドロップアウト、音の聴き分けは評価していない。
 
 全体の4組は延べ104条件、1,032プロセス、3,231,488呼出。生記録を A03 の集計器で再計算し、全組で一致した。版間の PCM は同じ幅・入力でバイト照合し、再生中の計測対象 C++ 確保・解放なし。先頭0.3秒を除く平均の対変化率中央値を表に示す。超過は初回を含むすべての呼出。負は短縮。AVX2 の日常試験は12対、SSE2 は6対、長時間試験は4対。
 
@@ -50,7 +50,7 @@ AVX2、96 kHz、64フレーム、60秒、各4対に120回ずつの同時打鍵�
 
 ## R31s　定常時の懸念に対する追試
 
-[計画](attack-guard-plan.md)と[集計](../../measurements/rd07/attack-guard.json)。23:06～23:08 UTC、各20対、同じファイル同士の各20対を併走順に組み込み、計320プロセス。平均と p99 は0.3秒を除いた後の、各対での変化率の中央値。最後の条件では57呼出が残るため、各試行の p99 は最大値。
+[計画](attack-guard-plan.md)と[集計](../../research/measurements/rd07/attack-guard.json)。23:06～23:08 UTC、各20対、同じファイル同士の各20対を併走順に組み込み、計320プロセス。平均と p99 は0.3秒を除いた後の、各対での変化率の中央値。最後の条件では57呼出が残るため、各試行の p99 は最大値。
 
 |幅・条件|平均時間 % [Q1, Q3]|平均サイクル %|p99 時間 %|超過|自己比較の超過|
 |---|---:|---:|---:|---:|---:|
@@ -61,11 +61,11 @@ AVX2、96 kHz、64フレーム、60秒、各4対に120回ずつの同時打鍵�
 
 88鍵の超過が増えたのは候補8対、自己比較10対。減ったのはそれぞれ11対と9対。他の3条件の候補で増えた対はなかった。4条件で平均が小幅に増加した。初回6対で観測した増加を取り消さず、追試で3%超の悪化や p99 の10%超の悪化が繰り返されなかったと判断する。
 
-[機械語の照合](../../measurements/rd07/attack-sse.json)では、4レーンの通常処理も単弦が1命令増、複弦が68命令増。三弦の命令数は同じで内容とリンク位置は異なる。4レーンにも小さい処理時間差が生じる余地はある。静的な命令数で特定の回の遅延を説明することはできない。
+[機械語の照合](../../research/measurements/rd07/attack-sse.json)では、4レーンの通常処理も単弦が1命令増、複弦が68命令増。三弦の命令数は同じで内容とリンク位置は異なる。4レーンにも小さい処理時間差が生じる余地はある。静的な命令数で特定の回の遅延を説明することはできない。
 
 ## 逸脱・独立点検と判断
 
-最初の R31s 集計で、自己比較の右側がラベル copy の場合にも r31p のキーを参照して例外が出た。計時完了後のエラーで、原計測を変更せず、右側を指定順に参照するよう訂正した。5ef0dfe の計測器のハッシュを固定して旧記録を再集計し、同じ版の対照と再配置箇所のテストを追加した。[独立検算](attack-audit.md)・[記録](../../measurements/rd07/attack-audit.json)では全8群で一致した。
+最初の R31s 集計で、自己比較の右側がラベル copy の場合にも r31p のキーを参照して例外が出た。計時完了後のエラーで、原計測を変更せず、右側を指定順に参照するよう訂正した。5ef0dfe の計測器のハッシュを固定して旧記録を再集計し、同じ版の対照と再配置箇所のテストを追加した。[独立検算](attack-audit.md)・[記録](../../research/measurements/rd07/attack-audit.json)では全8群で一致した。
 
 起動ごとのファイル照合を計画したが、標準 A03 では各組の開始時と事後の再集計、重点追試では各組の前後に行っていた。実行ファイルを差し替えた証拠はなく、各実行の PCM は照合したが、個別起動時のファイル同一性は証明できない。記録のない時点を事後の検査で補ったとは扱わない。
 
@@ -78,15 +78,15 @@ AVX2、96 kHz、64フレーム、60秒、各4対に120回ずつの同時打鍵�
 ~~~powershell
 $py = 'artifacts/research-env/Scripts/python.exe'
 $p = 'artifacts/architecture/capacity'
-$s = 'benchmarks/attack'
+$s = 'research/benchmarks/attack'
 & $py -B "$s/test_confirm.py"
-& $py -B benchmarks/capacity/build.py 28792b5 r32p
-& $py -B benchmarks/capacity/build.py 3433956 r31p
+& $py -B research/benchmarks/capacity/build.py 28792b5 r32p
+& $py -B research/benchmarks/capacity/build.py 3433956 r31p
 # ここから他のビルド、合成、転送を停止
-& $py -B benchmarks/capacity/run.py daily q3129 r32p r31p --backend avx2 --seed 3129 --repeats 12
-& $py -B benchmarks/capacity/run.py daily q3131 r32p r31p --backend sse2 --seed 3131 --repeats 6
-& $py -B benchmarks/capacity/run.py grid q3133 r32p r31p --backend avx2 --seed 3133 --repeats 4
-& $py -B benchmarks/capacity/run.py long q3135 r32p r31p --backend avx2 --seed 3135 --repeats 4
+& $py -B research/benchmarks/capacity/run.py daily q3129 r32p r31p --backend avx2 --seed 3129 --repeats 12
+& $py -B research/benchmarks/capacity/run.py daily q3131 r32p r31p --backend sse2 --seed 3131 --repeats 6
+& $py -B research/benchmarks/capacity/run.py grid q3133 r32p r31p --backend avx2 --seed 3133 --repeats 4
+& $py -B research/benchmarks/capacity/run.py long q3135 r32p r31p --backend avx2 --seed 3135 --repeats 4
 & $py -B "$s/confirm.py" record cold "$p/q3137" --exclusive
 & $py -B "$s/confirm.py" record repeat "$p/q3139" --exclusive
 & $py -B "$s/guard.py" record "$p/q3141" --exclusive

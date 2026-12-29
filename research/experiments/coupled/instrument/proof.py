@@ -44,7 +44,7 @@ def abi(x, binary):
 
 
 def grid(x, binary):
-    check(x["fixture"] == ledger.digest(ledger.ROOT/"benchmarks/engine_grid.py") and x["library"] == binary)
+    check(x["fixture"] == ledger.digest(ledger.ROOT/"research/benchmarks/engine_grid.py") and x["library"] == binary)
     groups = x["sweeps"]
     check(len(groups) == 56 and x["buffers"] == len(groups)*88 and x["frames"] == 68080320)
     keys = ("backend", "hz", "velocity", "pedal", "soft")

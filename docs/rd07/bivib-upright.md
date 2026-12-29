@@ -17,13 +17,13 @@ B2 を参照せずに選び凍結する次の統合候補と、[F1](freeze-1.md)
 最初の確認後に改善へ使えば B2 も反復群になる。単音、同じ機種系列、信号処理済みの冒頭をもつ。最終聴取専用の独立収録、和音やペダルを含む検証の代替にしない。
 
 ~~~powershell
-build-rd-ref/env/Scripts/python.exe tools/bivib.py --instrument upright --index --fetch
-build-rd-ref/env/Scripts/python.exe tools/bivib.py --instrument upright --fetch
-build-rd-ref/env/Scripts/python.exe tools/bivib.py --instrument upright
+build-rd-ref/env/Scripts/python.exe research/tools/bivib.py --instrument upright --index --fetch
+build-rd-ref/env/Scripts/python.exe research/tools/bivib.py --instrument upright --fetch
+build-rd-ref/env/Scripts/python.exe research/tools/bivib.py --instrument upright
 # 凍結後のみ
-python tools/field_study.py build-rd06/Release/atelier.exe b2 out/rd07/b2-before --workers 3
-python tools/field_study.py out/rd07/impact17.exe b2 out/rd07/b2-f1 --workers 3
-python tools/field_compare.py out/rd07/b2-before out/rd07/b2-f1 --out out/rd07/b2-change.json
+python research/tools/field_study.py build-rd06/Release/atelier.exe b2 out/rd07/b2-before --workers 3
+python research/tools/field_study.py out/rd07/impact17.exe b2 out/rd07/b2-f1 --workers 3
+python research/tools/field_compare.py out/rd07/b2-before out/rd07/b2-f1 --out out/rd07/b2-change.json
 ~~~
 
 同じ手順で新候補の実行ファイルと保存先を指定し、3本すべてを比較する。初回のダウンロード時に gateway timeout が出た場合、範囲を分割して個別に長さと HTTP Content-Range を確認し、元の領域を復元する。別のアーカイブと同じキャッシュを共有しない。

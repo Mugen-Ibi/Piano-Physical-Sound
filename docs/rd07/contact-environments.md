@@ -1,8 +1,8 @@
 # R41f　環境によって変わる打点と荷重
 
-**最近接丸めでも Windows と Ubuntu で100万点のうち291点の解法結果が異なる。** 入力の違いで36点、同じ入力の解法で255点。後者は反復中のべき乗の戻り値を渡すと全件で相手の結果を再現できた。これは [R41c](../../benchmarks/attack/edges/README.md) での「同じ環境内の first と基準との一致」と両立する。
+**最近接丸めでも Windows と Ubuntu で100万点のうち291点の解法結果が異なる。** 入力の違いで36点、同じ入力の解法で255点。後者は反復中のべき乗の戻り値を渡すと全件で相手の結果を再現できた。これは [R41c](../../research/benchmarks/attack/edges/README.md) での「同じ環境内の first と基準との一致」と両立する。
 
-[事前計画](../../benchmarks/attack/inputs/plan.md)・[実装と再現方法](../../benchmarks/attack/inputs/)・[集計と計測原本の識別情報](../../measurements/rd07/first-step-inputs.json)。最近接、FTZ・DAZ 無効、44.1、48、88.2、96 kHz、各25万打点。独立評価や実録の集合ではない。SSE2 と AVX2 では両環境で入力、出力、置換検査の全ファイルが各々バイト一致したため片幅の件数を示す。
+[事前計画](../../research/benchmarks/attack/inputs/plan.md)・[実装と再現方法](../../research/benchmarks/attack/inputs)・[集計と計測原本の識別情報](../../research/measurements/rd07/first-step-inputs.json)。最近接、FTZ・DAZ 無効、44.1、48、88.2、96 kHz、各25万打点。独立評価や実録の集合ではない。SSE2 と AVX2 では両環境で入力、出力、置換検査の全ファイルが各々バイト一致したため片幅の件数を示す。
 
 ## 入力と解法の交差
 

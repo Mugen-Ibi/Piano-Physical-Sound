@@ -2,7 +2,7 @@
 
 **curve は本体の強弱差を縮めるが、初動が実録に近づくかは開始点で変わる。joint は MAPS 高音で高域の強弱差を全16条件で悪化させた。** いずれも本体へ取り込まない。[R44b の判定](weak-response.md)も、[予備聴取](weak-listening.md)の識別結果も維持する。
 
-[事前計画](weak-components-plan.md)・[修正済みの全集計](../../measurements/rd07/weak-components.json)・[独立検算と検出限界](../../research/experiments/velocity/detail_peer/README.md)・[製品試験の記録](../../measurements/rd07/weak-regression.json)。
+[事前計画](weak-components-plan.md)・[修正済みの全集計](../../research/measurements/rd07/weak-components.json)・[独立検算と検出限界](../../research/experiments/velocity/detail_peer/README.md)・[製品試験の記録](../../research/measurements/rd07/weak-regression.json)。
 
 ## 開始点と初動
 

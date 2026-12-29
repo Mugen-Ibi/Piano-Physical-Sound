@@ -21,4 +21,4 @@
 
 - 刺激の封印 92d41c0d7478e2aa094d946f2f04be2811fd34b9474227034a852ef4d3937963
 - 回答固定 7fb8aab5bd1e71dff8ec951090ed3d16d472c821749dbb551d1b38f1a0a64144
-- [全224件](../../../measurements/rd07/onset54-d.jsonl) abaeca5603684cec9619b2cd1efbdd9115c21c5b653027d5bdb355b0e9c13715。valid かつ kind=primary のみを window と id 先頭文字で集計。ペアは midi、回数確認は kind=carrier。
+- [全224件](../../measurements/rd07/onset54-d.jsonl) abaeca5603684cec9619b2cd1efbdd9115c21c5b653027d5bdb355b0e9c13715。valid かつ kind=primary のみを window と id 先頭文字で集計。ペアは midi、回数確認は kind=carrier。

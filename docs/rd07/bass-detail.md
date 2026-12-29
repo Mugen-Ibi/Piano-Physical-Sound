@@ -4,11 +4,11 @@
 
 **採用は保留。** 複弦の高次のうなりを変えると、反復の通常打鍵で2–8 kHzの減衰量の平均絶対誤差が Plath で約0.50、Iowa で0.76、MAPS で0.64 dB減った。Iowa の後続レベルは逆に約0.55 dB悪化した。96次を超えるモードを加えると、最低域で再生計算も重くなる。
 
-[計画](plan.md)・[基準 F1](phase-3.md)・[測定表と差分](../../measurements/rd07/bass-detail.json)・[分析器](../../tools/bass_detail.py)・[合成信号による検査](../../research/tests/bass_detail_analysis.py)
+[計画](plan.md)・[基準 F1](phase-3.md)・[測定表と差分](../../research/measurements/rd07/bass-detail.json)・[分析器](../../research/tools/bass_detail.py)・[合成信号による検査](../../research/tests/bass_detail_analysis.py)
 
 ## 最低域で測った差
 
-[MAPS](maps.md) ENSTDkCl、連打 RE の最初の一打と、同じ鍵の普通の打鍵 NO を追った。表の前三列は40–200 ms の 2–3 kHz のパワーを、同じ窓の20 Hz–16 kHzの総パワーに対して表した dB。背景差は実録の同帯域で、打鍵前93–23 ms と比べた値。B は実録の先頭最大16次のピークから [acoustics.py](../../tools/acoustics.py) で推定した非調和係数。単位は百万分の一。強度は Iowa で32・76・116、Plath で102に置いた代理値で、MAPS でも実際のハンマー初速は未測定。
+[MAPS](maps.md) ENSTDkCl、連打 RE の最初の一打と、同じ鍵の普通の打鍵 NO を追った。表の前三列は40–200 ms の 2–3 kHz のパワーを、同じ窓の20 Hz–16 kHzの総パワーに対して表した dB。背景差は実録の同帯域で、打鍵前93–23 ms と比べた値。B は実録の先頭最大16次のピークから [acoustics.py](../../research/tools/acoustics.py) で推定した非調和係数。単位は百万分の一。強度は Iowa で32・76・116、Plath で102に置いた代理値で、MAPS でも実際のハンマー初速は未測定。
 
 | MIDI 24 | 実録 | F1 | 試作 lean | 背景差 | B |
 |---|---:|---:|---:|---:|---:|
@@ -124,7 +124,7 @@ F1 はすべての鍵を96次またはサンプルレートの38%か16 kHzのう
 
 ## 測定条件と選択過程
 
-- F1 c7eb5dbc2567f8a825f6bf316921d5b784af3ec7 の独立コピーで試作した。Windows x64 Release、MSVC 19.52、標準設定、CLI 48 kHz。開発・反復とも [field_study.py](../../tools/field_study.py) の dev・check と [maps_study.py](../../tools/maps_study.py) の同じ区分を使用。通常の保持音と連打の最初の音を分けた。別の機種・部屋・奏者の差を一つの平均にはしない。
+- F1 c7eb5dbc2567f8a825f6bf316921d5b784af3ec7 の独立コピーで試作した。Windows x64 Release、MSVC 19.52、標準設定、CLI 48 kHz。開発・反復とも [field_study.py](../../research/tools/field_study.py) の dev・check と [maps_study.py](../../research/tools/maps_study.py) の同じ区分を使用。通常の保持音と連打の最初の音を分けた。別の機種・部屋・奏者の差を一つの平均にはしない。
 - 探索では固定の候補数を事前登録していない。初期の横モード、縦モード、打弦等の対照は打撃後40–200、200–320 ms。回転支持・線密度の探索は40–200 ms から80 ms刻みの160 ms窓、最後は760–920 ms。診断用の合成では各録音の第1打だけを同じ MIDI 値で発音。踏み込み有りなら200 ms 前から全踏み。ペダルの連続値とタイミング、打鍵後の離鍵、同時打鍵、再打鍵はこの簡略比較に含めない。合成の起点は noteOn、参照は既存の発音検出時刻。打ち切りを含む最初の比較での実録 FFT は1 Hz、それ以外の160 ms 窓は2 Hz刻み。窓内の分解能はこの刻みより粗い。
 - 候補の選別では通常の長い単音を使い、背景を超える2–8 kHzで、各帯域が最初からどれだけ減ったかの絶対誤差を重視した。同程度の試作は初期レベルと後半レベル、偏りが増えた機種も比較した。単弦の周波数差まで変えると Iowa・MAPS の改善と Plath の悪化が両立した。複弦に対象を絞った。Ncap_10 と lean は開発での結果が近く、lean を反復前に選んだ。
 - 最終比較は元の各 MIDI と標準 tone を CLI へ渡す。既存の発音時刻と入力・出力の SHA-256 を照合。フィールドの起点は20 Hz 高域通過後の左右いずれかの振幅が最大の12%に達した時点。MAPS は既存の2 msのパワー検出。20 Hzの3次高域通過を前後に適用し、ステレオ各チャンネルを Hann 窓に掛け、左右の FFT パワーを加算。窓二乗和と FFT 長で補正する。40–200 msの20 Hz–16 kHzを同じ打鍵内で共通の基準とする。
@@ -172,9 +172,9 @@ Iowa では、初期のレベル誤差と減衰の誤差が互いを打ち消す
 ### 発音時刻と既存の指標の点検
 
 - 反復 MAPS の発音検出で警告のあった NO 2件と RE 1件を除くと、NO の減衰誤差の変化は lean −0.546、N10 −0.569 dB。RE の MIDI 22 弱打では、実録の発音検出が MIDI より185 ms遅く、2窓目が離鍵予定時刻を160 ms超えた。背景条件を満たす組はこの打鍵に0件で、主表の RE に影響しない。無条件の数値にはこの打鍵を含む。MIDI 24 の4件に警告はなかった。
-- 低音に限らず全鍵域を含む反復の [field_compare.py](../../tools/field_compare.py) の平均 ERB 誤差変化は lean / N10 の順に Plath −0.001 / −0.006、Iowa +0.005 / +0.002、C5 −0.005 / −0.004 dB。開発 Plath の body_high は +0.072 / +0.073 dB。反復 Plath の late は双方 +0.013 dB。
-- [maps_compare.py](../../tools/maps_compare.py) の反復では、和音205件で spectrum_mae が −0.012 / −0.013、air_mae が −0.087 / −0.090 dB。NO 87件では spectrum_mae が +0.007 / +0.001、RE 20件では off_320 が +0.017 / +0.017 dB。短音 ST 87件では spectrum_mae が +0.003 / −0.003 dB。
-- [PCD](../../tools/ensemble.py) は開発5区間の spectral_db の変化が両案とも約 +0.0001 dB。反復5区間は約 −0.0013 dB、うち4区間で同値。反復の integrated_spectral_db は両案とも0.0001 dB未満の増加。複数音で効果が確認できたとは言えない。
+- 低音に限らず全鍵域を含む反復の [field_compare.py](../../research/tools/field_compare.py) の平均 ERB 誤差変化は lean / N10 の順に Plath −0.001 / −0.006、Iowa +0.005 / +0.002、C5 −0.005 / −0.004 dB。開発 Plath の body_high は +0.072 / +0.073 dB。反復 Plath の late は双方 +0.013 dB。
+- [maps_compare.py](../../research/tools/maps_compare.py) の反復では、和音205件で spectrum_mae が −0.012 / −0.013、air_mae が −0.087 / −0.090 dB。NO 87件では spectrum_mae が +0.007 / +0.001、RE 20件では off_320 が +0.017 / +0.017 dB。短音 ST 87件では spectrum_mae が +0.003 / −0.003 dB。
+- [PCD](../../research/tools/ensemble.py) は開発5区間の spectral_db の変化が両案とも約 +0.0001 dB。反復5区間は約 −0.0013 dB、うち4区間で同値。反復の integrated_spectral_db は両案とも0.0001 dB未満の増加。複数音で効果が確認できたとは言えない。
 - 既存の F1 の開発103・402、反復198・399件の全1102組で、独立ビルドの出力 WAV の SHA-256 が既存分に一致した。演奏に40以下を含まない field 247、MAPS 501件では lean、N10 の出力も F1 と一致した。
 
 ## 合成信号、数値条件、回帰
@@ -221,7 +221,7 @@ PowerShell 7 で F1 を新規の作業場所 A、B に展開し、片方だけ�
 $env:OPENBLAS_NUM_THREADS = '1'
 $env:OMP_NUM_THREADS = '1'
 $env:MKL_NUM_THREADS = '1'
-$r = Get-Content -Raw -Encoding utf8 measurements/rd07/bass-detail.json | ConvertFrom-Json -AsHashtable
+$r = Get-Content -Raw -Encoding utf8 research/measurements/rd07/bass-detail.json | ConvertFrom-Json -AsHashtable
 [IO.File]::WriteAllText("$PWD/proposal.patch", $r.candidate.patch)
 git archive -o F1.tar c7eb5db
 foreach ($d in @('A', 'B')) {
@@ -236,17 +236,17 @@ foreach ($d in @('A', 'B')) {
     cmake -S $d -B "$d/obj" -A x64
     cmake --build "$d/obj" --config Release -j 3
     foreach ($split in @('dev', 'check')) {
-        python tools/field_study.py "$d/obj/Release/atelier.exe" $split "$d/field-$split" --workers 3
-        python tools/maps_study.py "$d/obj/Release/atelier.exe" $split "$d/maps-$split" --workers 3
+        python research/tools/field_study.py "$d/obj/Release/atelier.exe" $split "$d/field-$split" --workers 3
+        python research/tools/maps_study.py "$d/obj/Release/atelier.exe" $split "$d/maps-$split" --workers 3
     }
 }
 foreach ($split in @('dev','check')) {
-    python tools/bass_detail.py $split "A/field-$split" "A/maps-$split" "B/field-$split" "B/maps-$split" "B/bass-$split.json"
-    python tools/field_compare.py "A/field-$split" "B/field-$split" --brief --out "B/field-$split.json"
-    python tools/maps_compare.py "A/maps-$split" "B/maps-$split" "B/maps-$split.json"
+    python research/tools/bass_detail.py $split "A/field-$split" "A/maps-$split" "B/field-$split" "B/maps-$split" "B/bass-$split.json"
+    python research/tools/field_compare.py "A/field-$split" "B/field-$split" --brief --out "B/field-$split.json"
+    python research/tools/maps_compare.py "A/maps-$split" "B/maps-$split" "B/maps-$split.json"
 }
 foreach ($split in @('dev','holdout')) {
-    python tools/ensemble.py A/obj/Release/atelier.exe B/obj/Release/atelier.exe --split $split --out "B/pcd-$split.json"
+    python research/tools/ensemble.py A/obj/Release/atelier.exe B/obj/Release/atelier.exe --split $split --out "B/pcd-$split.json"
 }
 python research/tests/bass_detail_analysis.py
 python B/tools/contactsolver.py --out B/check-contact --paired --check
@@ -269,7 +269,7 @@ target_link_libraries(bassprobe PRIVATE model)
 同じ Release 設定で bassprobe をビルドし、screening.program を trial_screen.py として書き出して実行する。例は pilot。rotation、pair、stepped、last も同じ要領で検査できる。手順の差を減らすため、保存した探索表は開発実録の最終計測値を共通の分母・背景判定として診断用の生出力から再集計した。探索時の1 Hz刻みや時刻の丸めによる差がある。
 
 ~~~powershell
-python trial_screen.py measurements/rd07/bass-detail.json pilot pilot/obj/Release/bassprobe.exe result-pilot
+python trial_screen.py research/measurements/rd07/bass-detail.json pilot pilot/obj/Release/bassprobe.exe result-pilot
 ~~~
 
 負荷と出力の確認は、測定表の verification にあるプログラムと [性能試験](performance.md) の計測器を用いた。設定によって時刻、サイクル数、実行ファイルのハッシュは変わる。開発と反復のいずれも既知の資料を使う。知覚的な優劣、未使用楽器への一般化、実機 MIDI の遅延を判定する試験は行っていない。
@@ -278,9 +278,9 @@ N10 は同じ手順で candidate.patch を n10.patch に置き換える。測定
 
 ~~~powershell
 $env:PYTHONPATH = (Resolve-Path tools).Path
-python keymean.py measurements/rd07/bass-detail.json
+python keymean.py research/measurements/rd07/bass-detail.json
 python strict.py B/bass-dev.json B/bass-check.json
-python train.py measurements/rd07/bass-detail.json A/maps-dev
+python train.py research/measurements/rd07/bass-detail.json A/maps-dev
 ~~~
 
 検査環境の作り方を以下に示す。必要なコードは verification.programs にある。試験パッチと同じく、計測器を独立のコピーに置く。

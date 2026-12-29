@@ -106,6 +106,6 @@ def record(root, out):
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("root", type=Path)
-    a.add_argument("--out", type=Path, default=Path("measurements/demo07"))
+    a.add_argument("--out", type=Path, default=Path("research/measurements/demo07"))
     args = a.parse_args()
     record(args.root, args.out)

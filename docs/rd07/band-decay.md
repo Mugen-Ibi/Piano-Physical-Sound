@@ -1,6 +1,6 @@
 # R13　低音弦の上側の部分音が急に消える現象
 
-[比較表とパッチ](../../measurements/rd07/band-decay.json)・[解析ツール](../../tools/band_decay.py)・[自動試験](../../research/tests/band_decay_analysis.py)・[録音の割付](plan.md)
+[比較表とパッチ](../../research/measurements/rd07/band-decay.json)・[解析ツール](../../research/tools/band_decay.py)・[自動試験](../../research/tests/band_decay_analysis.py)・[録音の割付](plan.md)
 
 ## 問題
 
@@ -45,15 +45,15 @@ $$
 1a18877 を別の作業ツリーに展開し、数値表の patch.q を適用して Release をビルドする。プロセスに他の H_ から始まる実験設定のない状態で実施する。以下は q08。h 系列は patch.h、m 系列は patch.m に対応する。復元した試作 CLI と 1a18877 の CLI に同じ検証群を渡す。
 
 ~~~powershell
-$d = Get-Content -Raw -Encoding utf8 measurements/rd07/band-decay.json | ConvertFrom-Json
+$d = Get-Content -Raw -Encoding utf8 research/measurements/rd07/band-decay.json | ConvertFrom-Json
 [IO.File]::WriteAllText("$PWD/r13.patch",$d.patch.q)
 git -C build-r13-base apply ../r13.patch
 cmake -S build-r13-base -B build-r13-base/obj -A x64
 cmake --build build-r13-base/obj --config Release -j 3
 $d.trials.q08.env.psobject.Properties | ForEach-Object { Set-Item "Env:$($_.Name)" ([string]$_.Value) }
-python tools/field_study.py out/rd07/r1268.exe check out/band-old
-python tools/field_study.py build-r13-base/obj/Release/atelier.exe check out/band-q08
-python tools/band_decay.py out/band-old out/band-q08 out/band-check.json
+python research/tools/field_study.py out/rd07/r1268.exe check out/band-old
+python research/tools/field_study.py build-r13-base/obj/Release/atelier.exe check out/band-q08
+python research/tools/band_decay.py out/band-old out/band-q08 out/band-check.json
 python research/tests/band_decay_analysis.py
 ~~~
 

@@ -5,7 +5,7 @@ from pathlib import Path
 from hashlib import sha256
 import json
 
-sys.path[:0] = [".", "tools"]
+sys.path[:0] = [".", "research/tools"]
 from research.framework import variant
 
 from research.experiments.release import common

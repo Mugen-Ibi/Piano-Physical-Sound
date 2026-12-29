@@ -77,8 +77,11 @@ def check(k, target, device):
     files = receipt["files"]
     app = folder / "atelier.exe"
     final = {}
+    source = k / "Atelier-src"
+    # A previously built kit carries the source layout of its own commit.
+    records = source / "research/measurements" if (source / "research/measurements").is_dir() else source / "measurements"
     for panel in ("f118", "w117"):
-        lines = (k / f"Atelier-src/measurements/demo07/{panel}.jsonl").read_bytes().splitlines()
+        lines = (records / "demo07" / f"{panel}.jsonl").read_bytes().splitlines()
         info = json.loads(lines[0])
         require(info["valid"], "Missing coverage evidence")
         final.update(info["inputs"])

@@ -4,7 +4,7 @@
 
 ## 対象と再現
 
-MAPS 0.5 ENSTDkCl（Emiya、Badeau、David）の既知開発NO90件、BiVib 0.9.1（Papetti、Avanzini、Fontana、[配布元](https://zenodo.org/records/2573232)、CC BY-NC-SA 4.0）の既知B1蓋全開グランド880件。非営利研究のみ。各楽器を独立に記述した。個別音声・MIDI・個票・バイナリは配布しない。tools/maps_study.py、tools/field_study.py、tools/cohort_report.py のあるリポジトリ直下で、元の既知資料および out/rd07/mapsdevr32 のNOファイル名リストが必要。新しい作業先を用い、移動後は $pack を変更する。
+MAPS 0.5 ENSTDkCl（Emiya、Badeau、David）の既知開発NO90件、BiVib 0.9.1（Papetti、Avanzini、Fontana、[配布元](https://zenodo.org/records/2573232)、CC BY-NC-SA 4.0）の既知B1蓋全開グランド880件。非営利研究のみ。各楽器を独立に記述した。個別音声・MIDI・個票・バイナリは配布しない。research/tools/maps_study.py、research/tools/field_study.py、research/tools/cohort_report.py のあるリポジトリ直下で、元の既知資料および out/rd07/mapsdevr32 のNOファイル名リストが必要。新しい作業先を用い、移動後は $pack を変更する。
 
 ~~~powershell
 $pack = 'research/experiments/velocity'
@@ -28,6 +28,6 @@ noise は背景が取れた組数とその組での絶対誤差2項、仮想加�
 
 ## 後続試験との共有
 
-[observations.py](observations.py) の開発録音と測定関数を R37d、[R38d](../../../docs/rd07/coupled-audio-plan.md)、[R40a](../harmonics/README.md) で共有する。元の全970個票の [R37d 再現](../../../measurements/rd07/release-observations.json) と [R40a 再ビルド](../../../measurements/rd07/harmonic-rebuild.json) を確認した。R40a の original_binaries は旧ビルドとの照合であり、新しいビルドでの false は想定したもの。個票の照合からはバイナリや計算条件に関する項目を削除していない。
+[observations.py](observations.py) の開発録音と測定関数を R37d、[R38d](../../../docs/rd07/coupled-audio-plan.md)、[R40a](../harmonics/README.md) で共有する。元の全970個票の [R37d 再現](../../measurements/rd07/release-observations.json) と [R40a 再ビルド](../../measurements/rd07/harmonic-rebuild.json) を確認した。R40a の original_binaries は旧ビルドとの照合であり、新しいビルドでの false は想定したもの。個票の照合からはバイナリや計算条件に関する項目を削除していない。
 
 後続の打弦比較は [compare.py](compare.py) で既知の個票と入力の全ハッシュを確かめ、新しい候補を同じイベントで合成する。背景や検出時刻を基準から借りる部分と、候補ごとの検出による感度比較は別々に返す。[contrasts.py](contrasts.py) は単一の鍵とペダルに対応する強弱を作り、[field.py](field.py) は R32 の共通処理で他機種への影響を検査する。対照と各処置は独立 DLL。各モデル・各実験で入力、実装識別、集計法、採用判定は別に保存する。

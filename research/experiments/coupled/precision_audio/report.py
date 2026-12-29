@@ -83,7 +83,7 @@ def match(row, prior, original):
 
 def synthetic(args, start, rows):
     old_start, end, old = proof.audio.load(args.earlier, args.old_sound or args.earlier / "sound1")
-    recorded = ledger.ROOT / "measurements/rd07/coupled-audio.json"
+    recorded = ledger.ROOT / "research/measurements/rd07/coupled-audio.json"
     saved = proof.read(recorded)
     # R38d added contrasts.py and field.py to the directory after recording
     # its source inventory. Verify every original entry and all current inputs.

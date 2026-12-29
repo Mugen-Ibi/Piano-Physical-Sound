@@ -12,7 +12,7 @@
 
 ## 測定
 
-[測定器](../../tools/paired_pedal.py)は 20 Hz の高域通過後、各テイクのピークの6%を最初に超える標本を時刻0とする。基本周波数と非調和性を冒頭1.2秒で推定。40〜2,500 Hz 未満の区間で予測部分音から max(9 Hz, 周波数の0.8%) を超えて離れた成分を Blackman–Harris 窓で測る。主窓は110〜1,110 ms。窓内の信号を毎回音量調節しない。打鍵後20〜160 ms の全帯域平均二乗を**各テイクごと**に分母とする。同じ時間範囲を使うが、ペダル操作に伴うこの区間の絶対音圧差は失われる。録音ゲインが両テイクで等しいとの仮定も置かない。
+[測定器](../../research/tools/paired_pedal.py)は 20 Hz の高域通過後、各テイクのピークの6%を最初に超える標本を時刻0とする。基本周波数と非調和性を冒頭1.2秒で推定。40〜2,500 Hz 未満の区間で予測部分音から max(9 Hz, 周波数の0.8%) を超えて離れた成分を Blackman–Harris 窓で測る。主窓は110〜1,110 ms。窓内の信号を毎回音量調節しない。打鍵後20〜160 ms の全帯域平均二乗を**各テイクごと**に分母とする。同じ時間範囲を使うが、ペダル操作に伴うこの区間の絶対音圧差は失われる。録音ゲインが両テイクで等しいとの仮定も置かない。
 
 無踏みを D、全踏みを W、モデルと測定の符号付きレベル差を e とすると、ペダル差の誤差は e(W) − e(D)。二つの大きな誤差が相殺し得るので |e(D)| と |e(W)| も集計する。部分音の裾、部屋、機構、線スペクトルの推定誤差も含む。背景が測れない鍵は全件集計に残し、両テイクが背景を10 dB以上超える群からは除く。背景は発音前280〜40 ms。時刻を ±10 ms、マスクを0.75倍または1.5倍とする感度分析を併記する。
 
@@ -48,14 +48,14 @@ flash を even と比べると反復で無踏みは2.92 dB改善、全踏みは0
 
 - [MAPS](maps.md) の通常打鍵、発音終了後320〜450 ms で flash は開発90件の誤差が2.005 dB減り、反復87件も1.723 dB減った。ただし明瞭な録音に限ると開発28件では0.309 dB、反復20件では **0.000057 dB** しか減らない。反復で鍵を復元抽出した変化の95%区間は −0.000813〜+0.000928 dB。背景を含む窓に対し、人工的な持続を伸ばすことで値が改善した可能性がある。短い打鍵の明瞭な開発群は逆に +0.170 dB、同音連打の反復群は +0.152 dB。
 - 反復用の field で even は全機種の平均 ERB 誤差を0.079〜0.109 dB、帯域別誤差を0.600〜0.881 dB減らした。flash はそれぞれ0.065〜0.119、0.705〜0.910 dB減少。PCD の5区間では時間周波数の誤差が even で0.185、flash で0.235 dB減るが、区間を通算したスペクトルは +0.003、−0.001 dB程度の変化に留まる。
-- [低域の別検査](../../tools/low_modes.py)で鍵57以上の Plath 反復17音を集計。40〜160 Hz、110〜1,110 ms の全件誤差は基準6.01、even 4.28、flash 6.74 dB。flash の冒頭100 msは +0.82、260〜410 ms は +2.45、410〜610 ms は +2.78 dB。110〜1,110 msに実測が十分強く背景差も確保できた2音では even と flash がどちらも −5.81 dB。同じ条件で Iowa は13音、C5、MAPS無踏み・全踏みは0音。[B1 520音](held-floor.md)でも260 ms以降に40〜160 Hzが末尾より10 dB以上強い例は確認できていない。
+- [低域の別検査](../../research/tools/low_modes.py)で鍵57以上の Plath 反復17音を集計。40〜160 Hz、110〜1,110 ms の全件誤差は基準6.01、even 4.28、flash 6.74 dB。flash の冒頭100 msは +0.82、260〜410 ms は +2.45、410〜610 ms は +2.78 dB。110〜1,110 msに実測が十分強く背景差も確保できた2音では even と flash がどちらも −5.81 dB。同じ条件で Iowa は13音、C5、MAPS無踏み・全踏みは0音。[B1 520音](held-floor.md)でも260 ms以降に40〜160 Hzが末尾より10 dB以上強い例は確認できていない。
 - 4案とも近接ステレオ、ホール、強弱、サステイン、選択的な共鳴の5試験を通過した。単体の物理回帰の成功と聴取上の好みは別の評価事項である。
 
 **次の仮説**　速度による打撃変化を保持し、入力が確実に観測できる100〜260 ms付近で枠の応答を調べる。棚板の延長を自動採用せず、まず even を基準・bottom と比較し、背景条件、短打、機構音の駆動時刻を独立に点検する。単一観測点の強弱を材料固有の減衰とみなさない。
 
 ## 追試
 
-[測定値](../../measurements/rd07/r26.json)には比較元150ファイルのハッシュと条件、初期38例、4案の実機対、field、MAPS、PCD と低域の検査を含む。元の実行ファイルが同じでもパラメーター設定が異なるので、ハッシュだけで同一処置としない。[復元用の差分](../../measurements/rd07/legacy-variants.json)は初期ソースから実験時に変更したファイルに限定した。元の測定を再集計するには `python -m research.experiments.structure_metrics artifacts/r26-recount.json`。実行時に `build-rd-pair26` と `out/rd07` 内の原本を用いる。音声を読み込まない。field と MAPS は以前と同じ鍵・鍵組による4,096回復元抽出で、乱数種870264。
+[測定値](../../research/measurements/rd07/r26.json)には比較元150ファイルのハッシュと条件、初期38例、4案の実機対、field、MAPS、PCD と低域の検査を含む。元の実行ファイルが同じでもパラメーター設定が異なるので、ハッシュだけで同一処置としない。[復元用の差分](../../research/measurements/rd07/legacy-variants.json)は初期ソースから実験時に変更したファイルに限定した。元の測定を再集計するには `python -m research.experiments.structure_metrics artifacts/r26-recount.json`。実行時に `build-rd-pair26` と `out/rd07` 内の原本を用いる。音声を読み込まない。field と MAPS は以前と同じ鍵・鍵組による4,096回復元抽出で、乱数種870264。
 
 Windows x64 の MSVC Release、未使用の出力先を使う。復元先には研究用の音源コード、試験、ビルド定義だけを置き、配布物の作成には用いない。元の参照音はローカルの研究用キャッシュが必要。
 
@@ -75,10 +75,10 @@ $r = 'artifacts/rd07/replay26'
 $env:R26_frame = '0.55'
 $env:R26_bed = '0.46'
 $exe = "$r/build/R26c/Release/atelier.exe"
-python tools/paired_pedal.py $exe "$r/dev-flash" --split dev
-python tools/field_study.py $exe dev "$r/dev-field-flash"
-python tools/maps_study.py $exe dev "$r/dev-maps-flash"
-python tools/low_modes.py "$r/dev-field-flash" "$r/dev-low-flash.json" --maps "$r/dev-maps-flash"
+python research/tools/paired_pedal.py $exe "$r/dev-flash" --split dev
+python research/tools/field_study.py $exe dev "$r/dev-field-flash"
+python research/tools/maps_study.py $exe dev "$r/dev-maps-flash"
+python research/tools/low_modes.py "$r/dev-field-flash" "$r/dev-low-flash.json" --maps "$r/dev-maps-flash"
 ~~~
 
 [固定値による移植コード](../../research/experiments/structure.py)は製品の環境変数を読まない。従来の DLL 版対照は aaebd9c、新しい R32 の対照は28792b5。 `python -m research.experiments.structure "$r/fixed" --basis R22` で検査用の5ライブラリを別々に作れる。R22 は同じ音響基準を目指す移植先を指す。移植した処置は旧 CLI と照合してから R32 以降の追加実験に使う。

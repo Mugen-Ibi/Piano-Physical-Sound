@@ -2,7 +2,7 @@
 
 **統合試験に進める候補は smooth。** 1a18877 に対し、音の立ち上がりで左右差が不足する傾向が、主に高音で小さくなった。低音、持続中の定位、うなりにはほとんど効かない。既知の開発材料を繰り返し使った探索であり、聴覚的な識別の難しさや楽器間の再現性は判定していない。
 
-[計画](plan.md)・[測定値](../../measurements/rd07/projection.json)・[解析](../../tools/projection.py)・[合成信号による試験](../../research/tests/projection_analysis.py)
+[計画](plan.md)・[測定値](../../research/measurements/rd07/projection.json)・[解析](../../research/tools/projection.py)・[合成信号による試験](../../research/tests/projection_analysis.py)
 
 ## どこを変えたか
 
@@ -22,7 +22,7 @@ D は既存の分数遅延。遮断周波数は Pickup の斜入射と共通で�
 
 ## 開発用比較
 
-Plath D1 強打59鍵（MIDI番号の3剰余が1以外、速度102）と Iowa Model B の初期群のうち音高差が55セント以内の44例（16鍵）。比較音ごとに [field_study](../../tools/field_study.py) の20 Hz高域通過とピーク12%基準で揃え、0–20 msに Hann 窓を掛けた。各録音自身の全帯域パワーの −30 dB 以上を占める250–8000 Hzのオクターブ帯域を選び、同じ帯域で両合成音を評価。帯域内で Pₗ, Pᵣ を左右パワー、C を左×右複素共役の和とする。幅は 10 log₁₀(0.5 − Re(C)/(Pₗ+Pᵣ))、モノ成分は符号をプラスに変えたもの。録音との差の絶対値をまず打鍵内、次に楽器内で等重み平均した。
+Plath D1 強打59鍵（MIDI番号の3剰余が1以外、速度102）と Iowa Model B の初期群のうち音高差が55セント以内の44例（16鍵）。比較音ごとに [field_study](../../research/tools/field_study.py) の20 Hz高域通過とピーク12%基準で揃え、0–20 msに Hann 窓を掛けた。各録音自身の全帯域パワーの −30 dB 以上を占める250–8000 Hzのオクターブ帯域を選び、同じ帯域で両合成音を評価。帯域内で Pₗ, Pᵣ を左右パワー、C を左×右複素共役の和とする。幅は 10 log₁₀(0.5 − Re(C)/(Pₗ+Pᵣ))、モノ成分は符号をプラスに変えたもの。録音との差の絶対値をまず打鍵内、次に楽器内で等重み平均した。
 
 | 試作 | Plath 幅 MAE dB | Iowa 幅 MAE dB | 判断 |
 |---|---:|---:|---|
@@ -59,7 +59,7 @@ Plath D1 強打59鍵（MIDI番号の3剰余が1以外、速度102）と Iowa Mod
 
 - 0–20 ms の ERB 距離は Plath 3.545→3.520 dB、Iowa 5.715→5.672 dB。20–200 ms 基準のアタック相対レベルの MAE は +0.001、+0.013 dB。20–200 ms の ERB 距離は +0.0007、−0.0012 dB、5窓の平均は −0.0048、−0.0088 dB。
 - 20–1050 ms の4窓で測る従来の全帯域幅 MAE は +0.0001、+0.0006 dB。100–1000 ms の左右レベル差の変動と、うなりの誤差の変化は各0.001 dB未満。モノ化で長く残る高音の欠落や持続中の位相には別の対策が必要。
-- [PCD R4](../acoustics/ensemble.md) の旧開発5区間（5, 18, 27, 32, 73）のみを既存の注釈から同じ条件で演奏。全区間で幅の誤差と100 ms窓のスペクトル距離がわずかに下がった。平均はそれぞれ0.93091→0.92129、7.22242→7.21935 dB。包絡距離は5.05221→5.05250 dB。別に [spatial](../../tools/spatial.py) の25–8000 Hzの7帯域で調べると、幅の MAE は1.28390→1.27204 dB、モノ成分は0.57493→0.56881 dB、左右相関は0.15243→0.15001、虚部は0.35507→0.35528。
+- [PCD R4](../acoustics/ensemble.md) の旧開発5区間（5, 18, 27, 32, 73）のみを既存の注釈から同じ条件で演奏。全区間で幅の誤差と100 ms窓のスペクトル距離がわずかに下がった。平均はそれぞれ0.93091→0.92129、7.22242→7.21935 dB。包絡距離は5.05221→5.05250 dB。別に [spatial](../../research/tools/spatial.py) の25–8000 Hzの7帯域で調べると、幅の MAE は1.28390→1.27204 dB、モノ成分は0.57493→0.56881 dB、左右相関は0.15243→0.15001、虚部は0.35507→0.35528。
 
 ## 動作と負荷
 
@@ -73,13 +73,13 @@ Windows x64、MSVC Release。smooth は既存 CTest 13/13。44.1、48、96 kHz �
 
 ~~~powershell
 # 以下で差分を復元し、1a18877 の別作業ツリーに git apply して候補をビルドする。
-python -c "import json,pathlib; d=json.load(open('measurements/rd07/projection.json', encoding='utf-8')); pathlib.Path('projection.patch').write_bytes(d['patch_from_1a18877'].encode())"
+python -c "import json,pathlib; d=json.load(open('research/measurements/rd07/projection.json', encoding='utf-8')); pathlib.Path('projection.patch').write_bytes(d['patch_from_1a18877'].encode())"
 $dir = "build-rd-projection"
-python tools/field_study.py "$dir/baseline/atelier.exe" dev "$dir/retest-base" --workers 3
-python tools/field_study.py "$dir/smooth/atelier.exe" dev "$dir/retest-new" --workers 3
-python tools/projection.py "$dir/retest-base" "$dir/retest-new" --out "$dir/retest-side.json"
-python tools/field_compare.py "$dir/retest-base" "$dir/retest-new" --out "$dir/retest-pairs.json"
-python tools/ensemble.py "$dir/baseline/atelier.exe" "$dir/smooth/atelier.exe" --split dev --out "$dir/retest-pcd.json" --keep "$dir/retest-pcd"
+python research/tools/field_study.py "$dir/baseline/atelier.exe" dev "$dir/retest-base" --workers 3
+python research/tools/field_study.py "$dir/smooth/atelier.exe" dev "$dir/retest-new" --workers 3
+python research/tools/projection.py "$dir/retest-base" "$dir/retest-new" --out "$dir/retest-side.json"
+python research/tools/field_compare.py "$dir/retest-base" "$dir/retest-new" --out "$dir/retest-pairs.json"
+python research/tools/ensemble.py "$dir/baseline/atelier.exe" "$dir/smooth/atelier.exe" --split dev --out "$dir/retest-pcd.json" --keep "$dir/retest-pcd"
 python research/tests/projection_analysis.py
 ~~~
 

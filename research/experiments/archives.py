@@ -22,7 +22,7 @@ ARCHIVES = {
     "R26b": ("d2d21c0", "build-rd-pair26"),
     "R26c": ("d2d21c0", "artifacts/rd07/r26c"),
 }
-FROZEN = ledger.ROOT/"measurements/rd07/legacy-variants.json"
+FROZEN = ledger.ROOT/"research/measurements/rd07/legacy-variants.json"
 
 
 def relevant(path):

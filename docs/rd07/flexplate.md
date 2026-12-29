@@ -2,13 +2,13 @@
 
 **8点の分散荷重と、2点に横力のモーメントを加える方式をともに見送る。** 固定した長駒1点の応答では、同じ計算板の別の位置の左右差を高域で再現しにくい。ただし8点を補間すると特定の鍵で片側に偏り、横力の追加も複数楽器で安定した改善にならなかった。c7eb5db の合成器を維持する。
 
-[測定値・全パッチ](../../measurements/rd07/flexplate.json) ／ [解析](../../tools/flexplate.py) ／ [解析の試験](../../research/tests/flexplate_analysis.py) ／ [板の仮定](../plate.md) ／ [畳み込み](../acoustics/radiation.md)
+[測定値・全パッチ](../../research/measurements/rd07/flexplate.json) ／ [解析](../../research/tools/flexplate.py) ／ [解析の試験](../../research/tests/flexplate_analysis.py) ／ [板の仮定](../plate.md) ／ [畳み込み](../acoustics/radiation.md)
 
 ## 固定した2入力で失う情報
 
 [弦](../../engine/physics/strings.cpp)が分布響板へ送る能動弦の荷重は、MIDI 35以下で低音駒のみ、51以上で長駒のみとなる。間を平滑に混合する。個々の弦、アクション、共鳴弦、室、局所放射などは別に左右差を作る。以下の制約は**分布響板へ送る能動弦の経路**に限る。
 
-[既存モデル](../../research/soundboard/plate.cu)の駒中心線上でガウス荷重の中心だけを動かし、同じ板をCUDAで再積分した。座標は m、低音駒 B、長駒 T。入力順は各行の左から右。p0の生応答と[係数化](../../tools/bake_board.py)後の Q23 は既存のSHA-256と一致した。質量・剛性・損失・格子・観測点は不変、安定性の上限3.39446 < 4。計算は1組ずつ、RTX 5070 Laptop、割り当て約784 MiB、約15–16秒/組。録音や実測応答を係数に使わない。
+[既存モデル](../../research/soundboard/plate.cu)の駒中心線上でガウス荷重の中心だけを動かし、同じ板をCUDAで再積分した。座標は m、低音駒 B、長駒 T。入力順は各行の左から右。p0の生応答と[係数化](../../research/tools/bake_board.py)後の Q23 は既存のSHA-256と一致した。質量・剛性・損失・格子・観測点は不変、安定性の上限3.39446 < 4。計算は1組ずつ、RTX 5070 Laptop、割り当て約784 MiB、約15–16秒/組。録音や実測応答を係数に使わない。
 
 | 組 | 第1入力の y | 第2入力の y | 用途 |
 |---|---|---|---|
@@ -49,7 +49,7 @@ p7は微分前の G の積分で荷重を正規化する。保存時の二乗和
 
 ## 開発群での結果
 
-[固定した開発群](plan.md)の Plath 59鍵と Iowa 44打鍵。[field_study](../../tools/field_study.py)の4窓（20–200、220–400、400–600、850–1050 ms）で、実録音の各窓の総パワー比が −30 dB 以上の帯域だけを使う。幅は 10 log₁₀(0.5 − Re C/(L+R))、モノは符号をプラスに変える。L, R は左右パワー、C は左と右の複素共役との積の和。左右差は |10 log₁₀(R/L)|。1–8 kHzは1、2、4、8 kHzを境界にして打鍵内、楽器内の順に平均。対象は59、40打鍵。平均ERBは0–20 msも含む5窓の既存指標。表の単位は dB、各欄は Plath / Iowa のMAE。最大偏りは[既存試験](../../tests/stereo.cpp)の通常設定、3レート×3強度×88鍵。
+[固定した開発群](plan.md)の Plath 59鍵と Iowa 44打鍵。[field_study](../../research/tools/field_study.py)の4窓（20–200、220–400、400–600、850–1050 ms）で、実録音の各窓の総パワー比が −30 dB 以上の帯域だけを使う。幅は 10 log₁₀(0.5 − Re C/(L+R))、モノは符号をプラスに変える。L, R は左右パワー、C は左と右の複素共役との積の和。左右差は |10 log₁₀(R/L)|。1–8 kHzは1、2、4、8 kHzを境界にして打鍵内、楽器内の順に平均。対象は59、40打鍵。平均ERBは0–20 msも含む5窓の既存指標。表の単位は dB、各欄は Plath / Iowa のMAE。最大偏りは[既存試験](../../tests/stereo.cpp)の通常設定、3レート×3強度×88鍵。
 
 | 試作 | 全帯域幅 | 1–8 kHz 幅 | 平均ERB | 最大偏り |
 |---|---:|---:|---:|---:|
@@ -66,7 +66,7 @@ p7は微分前の G の積分で荷重を正規化する。保存時の二乗和
 
 Aの全案で上限10.5 dBを超えた。power は隣接鍵の差も11.66 dBで上限11.5 dBを超える。full の全帯域改善は主に1 kHz未満（3.781→3.691、7.132→6.946）。0–20 ms の1–8 kHz幅は2.426→2.646、2.939→3.273へ悪化した。
 
-Bでは1–8 kHzの絶対左右差と全帯域のうなり誤差が両楽器とも下がった minus を追加検査した。左右差は3.081→3.032、3.598→3.529 dB。ただし改善は26/59、19/40打鍵。[鍵単位の再標本化](../../tools/field_compare.py)4096回の変化の95%記述区間は −0.147〜+0.043、−0.199〜+0.050 dB。Iowaで同帯域のモノ化誤差は2.340→2.424 dB。開発中の選択が入るので独立の検定には使えない。
+Bでは1–8 kHzの絶対左右差と全帯域のうなり誤差が両楽器とも下がった minus を追加検査した。左右差は3.081→3.032、3.598→3.529 dB。ただし改善は26/59、19/40打鍵。[鍵単位の再標本化](../../research/tools/field_compare.py)4096回の変化の95%記述区間は −0.147〜+0.043、−0.199〜+0.050 dB。Iowaで同帯域のモノ化誤差は2.340→2.424 dB。開発中の選択が入るので独立の検定には使えない。
 
 ### minus の多声と実装
 
@@ -83,7 +83,7 @@ Bでは1–8 kHzの絶対左右差と全帯域のうなり誤差が両楽器と�
 
 - minus は関連CTest 10件に合格。既存の simd にモーメント2経路を加えた別試験も44.1、48、96 kHzで合格し、駒入力群の最悪残差は −117.08 dB。通常設定で最大隣接差10.24 dB、最小モノ比 −6.89 dB、レート間の最大偏り変化0.304 dB。全127強度の走査、実機演奏、外部リスナーによる判定は実施していない。
 - 分散量・モーメントをそれぞれゼロにした対照で、MIDI 21, 35, 38, 41, 57, 86, 108 の速度102の合成 WAV は全て stock とバイト一致。
-- [負荷測定器](../../benchmarks/performance.cpp)で予熱1組後、順を交代する6組のスレッドサイクル比の中央値は、48 kHz・128標本で単音1.186、12鍵再打鍵1.109、ペダルあり88鍵1.039、96 kHz・64標本の12鍵再打鍵1.100。処理中の計測対象の動的確保は0件。各組内で同一条件の出力ハッシュが一致し、非有限値や絶対値0.991超過なし。オフラインでブロック時間を超えた回数は順に0→0、3→0、0→1、0→1。別作業の並行実行があり、機器でのドロップアウト率を推定できない。
+- [負荷測定器](../../research/benchmarks/performance.cpp)で予熱1組後、順を交代する6組のスレッドサイクル比の中央値は、48 kHz・128標本で単音1.186、12鍵再打鍵1.109、ペダルあり88鍵1.039、96 kHz・64標本の12鍵再打鍵1.100。処理中の計測対象の動的確保は0件。各組内で同一条件の出力ハッシュが一致し、非有限値や絶対値0.991超過なし。オフラインでブロック時間を超えた回数は順に0→0、3→0、0→1、0→1。別作業の並行実行があり、機器でのドロップアウト率を推定できない。
 
 次に入力位置を増やす場合は、解いた中点を使って放射の位相と帯域エネルギーをともに検査する。強い位相変化を伴う位置では単純な圧力補間だけでなく、必要な空間刻みや各位置の伝搬遅延そのものが課題に残る。
 
@@ -98,7 +98,7 @@ $env:OMP_NUM_THREADS = '1'
 $d = 'build-r21-replay'
 New-Item -ItemType Directory $d | Out-Null
 git archive --format=tar --output="$d/base.tar" c7eb5db
-$j = Get-Content -Raw -Encoding utf8 measurements/rd07/flexplate.json | ConvertFrom-Json
+$j = Get-Content -Raw -Encoding utf8 research/measurements/rd07/flexplate.json | ConvertFrom-Json
 foreach ($p in $j.patches.psobject.Properties) {
     [IO.File]::WriteAllText("$PWD/$d/$($p.Name).patch", $p.Value)
 }
@@ -116,8 +116,8 @@ Push-Location "$d/tree-plate"
 foreach ($i in 1..7) {
     ./build-plate/plate.exe --pair $i --out p$i.bin > p$i.log
 }
-foreach ($i in 0..6) { python tools/bake_board.py p$i.bin src/p$i.inc }
-python tools/bake_moment.py p0.bin src/moment.inc
+foreach ($i in 0..6) { python research/tools/bake_board.py p$i.bin src/p$i.inc }
+python research/tools/bake_moment.py p0.bin src/moment.inc
 Pop-Location
 foreach ($t in 'base','sim','normalized','yaw') {
     $tree = "$d/tree-$t"
@@ -147,19 +147,19 @@ foreach ($p in $j.design.psobject.Properties) {
             Set-Item "Env:$($v.Name)" ([string]$v.Value)
         }
     }
-    python tools/field_study.py "$exe/atelier.exe" dev "$d/$name" --workers 2 @options
+    python research/tools/field_study.py "$exe/atelier.exe" dev "$d/$name" --workers 2 @options
     if ($name -ne 'bypass') { & "$exe/stereo_test.exe" > "$d/$name/stereo.jsonl" }
     foreach ($v in $vars) { Remove-Item "Env:$v" }
     $paths += "$d/$name"
 }
 python research/tests/flexplate_analysis.py
-python tools/flexplate.py --board "$d/tree-plate" --field @paths --out "$d/joint.json"
+python research/tools/flexplate.py --board "$d/tree-plate" --field @paths --out "$d/joint.json"
 $stock = "$d/base/Release/atelier.exe"
 $minus = "$d/yaw/Release/atelier.exe"
-python tools/maps_study.py $stock dev "$d/maps-stock" --workers 2
+python research/tools/maps_study.py $stock dev "$d/maps-stock" --workers 2
 $env:FLEX_SIGN = '-1'
-python tools/maps_study.py $minus dev "$d/maps-minus" --workers 2
-python tools/ensemble.py $stock $minus --split dev --out "$d/pcd-minus.json"
+python research/tools/maps_study.py $minus dev "$d/maps-minus" --workers 2
+python research/tools/ensemble.py $stock $minus --split dev --out "$d/pcd-minus.json"
 cmake --build "$d/yaw" --config Release --target model_test radiation_test coupling_test hammer_test sustain_test expression_test simd_test perf --parallel 2
 ctest --test-dir "$d/yaw" -C Release -R '^(model|radiation|coupling|hammer|sustain|stereo|stereo_hall|expression|simd|cli)$' -j 1
 git -c core.autocrlf=false apply --directory="$d/tree-yaw" "$d/torque-test.patch"

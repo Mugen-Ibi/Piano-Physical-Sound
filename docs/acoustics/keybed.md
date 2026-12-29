@@ -41,7 +41,7 @@ $$
 
 ## 比較結果
 
-[測定値と回帰試験](../../measurements/keybed-dev.json)を参照。変更前は 73a8652。以下はすべて開発用データによる平均絶対誤差。音域、発音時刻、ペダルを完全にそろえた実機比較は別途必要。
+[測定値と回帰試験](../../research/measurements/keybed-dev.json)を参照。変更前は 73a8652。以下はすべて開発用データによる平均絶対誤差。音域、発音時刻、ペダルを完全にそろえた実機比較は別途必要。
 
 | 80～120 Hz のパワー比の誤差 (dB) | 変更前 | 採用版 |
 |---|---:|---:|
@@ -77,14 +77,14 @@ $old = 'D:\before\atelier.exe'
 $new = 'D:\after\atelier.exe'
 $d = 'compare-after'
 New-Item -ItemType Directory -Path $d
-python tools/grand.py $new --split dev --reference D:\ref\plath --keep "$d/tones" --out "$d/tones.json"
-python tools/ensemble.py $old $new --split dev --ref D:\ref\pcd --keep "$d/music" --out "$d/pcd.json"
-python tools/dampers.py $new --reference D:\ref\aalto --keep "$d/damp" --out "$d/damp.json"
-python tools/keybed.py $d --plath D:\ref\plath --pcd D:\ref\pcd --aalto D:\ref\aalto --out "$d/keybed.json"
+python research/tools/grand.py $new --split dev --reference D:\ref\plath --keep "$d/tones" --out "$d/tones.json"
+python research/tools/ensemble.py $old $new --split dev --ref D:\ref\pcd --keep "$d/music" --out "$d/pcd.json"
+python research/tools/dampers.py $new --reference D:\ref\aalto --keep "$d/damp" --out "$d/damp.json"
+python research/tools/keybed.py $d --plath D:\ref\plath --pcd D:\ref\pcd --aalto D:\ref\aalto --out "$d/keybed.json"
 python research/tests/keybed_analysis.py
 ~~~
 
-比較前の測定では `$new` にも変更前の実行ファイルを設定し、別の出力フォルダーを使う。Aalto の比較を省くときは `dampers.py` の実行と `--aalto` の指定を省略できる。[解析プログラム](../../tools/keybed.py)はダウンロードも再生もしない。PCD では比較先の WAV、演奏データ、参照録音とレポートのハッシュを照合する。対象打鍵がない場合は集計を空にする。保留用を調べるときは grand.py と ensemble.py の両方を同じ区分にする。
+比較前の測定では `$new` にも変更前の実行ファイルを設定し、別の出力フォルダーを使う。Aalto の比較を省くときは `dampers.py` の実行と `--aalto` の指定を省略できる。[解析プログラム](../../research/tools/keybed.py)はダウンロードも再生もしない。PCD では比較先の WAV、演奏データ、参照録音とレポートのハッシュを照合する。対象打鍵がない場合は集計を空にする。保留用を調べるときは grand.py と ensemble.py の両方を同じ区分にする。
 
 ### 窓と母集団
 

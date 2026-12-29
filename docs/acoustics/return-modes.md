@@ -1,6 +1,6 @@
 # ダンパーが戻るときの筐体音
 
-離鍵後しばらくして「トン」と低く響く音を調べた。以前は鍵の戻る軽い雑音とペダルの機構音があっても、ダンパーが戻って筐体を揺らす成分が弱かった。[開発用の測定記録](../../measurements/return-modes-dev.json)では、変更前を f54d23d、変更後を試作 H の整理版としている。
+離鍵後しばらくして「トン」と低く響く音を調べた。以前は鍵の戻る軽い雑音とペダルの機構音があっても、ダンパーが戻って筐体を揺らす成分が弱かった。[開発用の測定記録](../../research/measurements/return-modes-dev.json)では、変更前を f54d23d、変更後を試作 H の整理版としている。
 
 ## 単音での比較
 
@@ -62,11 +62,11 @@ $old = 'D:\before\atelier.exe'
 $new = 'D:\after\atelier.exe'
 $d = 'compare-release'
 New-Item -ItemType Directory -Path $d
-python tools/ensemble.py $old $new --split dev --ref D:\ref\pcd --keep "$d/music" --out "$d/pcd.json"
-python tools/ensemble.py $old $new --room 200 --split dev --ref D:\ref\pcd --keep "$d/music200" --out "$d/pcd200.json"
-python tools/dampers.py $new --reference D:\ref\aalto --keep "$d/damp" --out "$d/damp.json"
-python tools/return_modes.py $d --split dev --pcd D:\ref\pcd --aalto D:\ref\aalto --hall --out "$d/returns.json"
+python research/tools/ensemble.py $old $new --split dev --ref D:\ref\pcd --keep "$d/music" --out "$d/pcd.json"
+python research/tools/ensemble.py $old $new --room 200 --split dev --ref D:\ref\pcd --keep "$d/music200" --out "$d/pcd200.json"
+python research/tools/dampers.py $new --reference D:\ref\aalto --keep "$d/damp" --out "$d/damp.json"
+python research/tools/return_modes.py $d --split dev --pcd D:\ref\pcd --aalto D:\ref\aalto --hall --out "$d/returns.json"
 python research/tests/return_analysis.py
 ~~~
 
-[解析ツール](../../tools/return_modes.py)は PCD の録音・譜面・合成音のハッシュ、Aalto の録音のハッシュ、合成用の指示と弦の応答を照合する。残響 200% を調べない場合は2回目の ensemble.py と --hall を省く。保留用は ensemble.py と return_modes.py の両方で --split holdout を使い、開発専用の dampers.py と --aalto を省く。
+[解析ツール](../../research/tools/return_modes.py)は PCD の録音・譜面・合成音のハッシュ、Aalto の録音のハッシュ、合成用の指示と弦の応答を照合する。残響 200% を調べない場合は2回目の ensemble.py と --hall を省く。保留用は ensemble.py と return_modes.py の両方で --split holdout を使い、開発専用の dampers.py と --aalto を省く。

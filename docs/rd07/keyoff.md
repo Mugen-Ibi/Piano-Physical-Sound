@@ -1,6 +1,6 @@
 # R15　離鍵、再打鍵と鍵盤の戻り
 
-2026-12-26 UTC。基準は 1a18877e51de01fedaf2be5989d7f708deb8ab25 の x64 Release。統合前の候補単独を評価した。[数値と試作の差分](../../measurements/rd07/keyoff.json)、[解析器](../../tools/keyoff.py)、[合成信号による解析器の試験](../../research/tests/keyoff_analysis.py)。
+2026-12-26 UTC。基準は 1a18877e51de01fedaf2be5989d7f708deb8ab25 の x64 Release。統合前の候補単独を評価した。[数値と試作の差分](../../research/measurements/rd07/keyoff.json)、[解析器](../../research/tools/keyoff.py)、[合成信号による解析器の試験](../../research/tests/keyoff_analysis.py)。
 
 **選択は M。** ごく短い打鍵では鍵盤が戻る間もダンパーを開いたままにし、高音域では鍵盤の復帰時に受けへ伝わる反力を加えた。[ハンマーの再接触](restrike.md)や[近接反射](room.md)とは別の試作である。無踏みの短打で離鍵後180 msまでの誤差が 3.57 → 2.84 dB、通常打鍵の包絡誤差が 5.03 → 4.12 dB になった。一方、無踏みの中・強打での再打鍵の立ち上がりは 3.62 → 3.64 dB。連打の区切りが甘い箇所は残っている。
 
@@ -119,7 +119,7 @@ MIDI 66 の長い尾は空間の経路への依存が強い。鍵盤の戻りを
 | R9 | −15.09 dB | 369.9 Hz | 99.2% |
 | room 0 | −32.89 dB | 369.9 Hz | 58.8% |
 
-基準の 48 kHz の Room で左右同じ振幅と位相の信号を入れ、直音を除いた読み出しだけの伝達関数を計算した。8本の遅延と壁の低域通過を並べた対角行列を D、帰還行列を F、符号付き入力を b として (I−DF)x=Db を周波数ごとに解く。`tools/keyoff.py` の `baseline_reflection_db` で 360～380 Hz を 0.01 Hz 刻みで調べると、369.76 Hz に −3.72 dB の局所最大があり、366 Hz は −10.57 dB、375 Hz は −10.52 dB。このピークと弦の基音が重なる。左右の信号は実際には異なり、定常応答だけで減衰を確定できない。反射の特定周波数への偏りは、連打の区切りを改善するために次に試す対象となる。
+基準の 48 kHz の Room で左右同じ振幅と位相の信号を入れ、直音を除いた読み出しだけの伝達関数を計算した。8本の遅延と壁の低域通過を並べた対角行列を D、帰還行列を F、符号付き入力を b として (I−DF)x=Db を周波数ごとに解く。`research/tools/keyoff.py` の `baseline_reflection_db` で 360～380 Hz を 0.01 Hz 刻みで調べると、369.76 Hz に −3.72 dB の局所最大があり、366 Hz は −10.57 dB、375 Hz は −10.52 dB。このピークと弦の基音が重なる。左右の信号は実際には異なり、定常応答だけで減衰を確定できない。反射の特定周波数への偏りは、連打の区切りを改善するために次に試す対象となる。
 
 ### 別の楽器・条件での確認
 
@@ -157,7 +157,7 @@ $env:OPENBLAS_NUM_THREADS = 1
 $w = "build-rd-keyoff/repro"
 New-Item -ItemType Directory -Path $w
 git archive --format=tar -o "$w/base.tar" 1a18877
-python -B -c "import json,pathlib,sys; d=json.load(open('measurements/rd07/keyoff.json',encoding='utf8')); p=pathlib.Path(sys.argv[1]); (p/'M.patch').write_bytes(d['trials']['M']['patch'].encode()); (p/'probe.cpp').write_bytes(d['harness'].encode())" $w
+python -B -c "import json,pathlib,sys; d=json.load(open('research/measurements/rd07/keyoff.json',encoding='utf8')); p=pathlib.Path(sys.argv[1]); (p/'M.patch').write_bytes(d['trials']['M']['patch'].encode()); (p/'probe.cpp').write_bytes(d['harness'].encode())" $w
 python -B research/tests/keyoff_analysis.py
 foreach ($n in "base","M") {
     $src = "$w/source-$n"
@@ -173,11 +173,11 @@ foreach ($n in "base","M") {
     ctest --test-dir $obj -C Release -E '^dynamics$' --output-on-failure -j 2
     $exe = "$obj/Release/atelier.exe"
     if ($n -eq "base") { $baseline = $exe }
-    python -B tools/maps_study.py $exe dev "$r/maps" --groups key --workers 2
-    python -B tools/keyoff.py "$r/maps" "$r/keys.json"
-    python -B tools/dampers.py $exe --reference build-grand/damp1 --keep "$r/damp" --out "$r/damp.json"
-    python -B tools/ensemble.py $baseline $exe --split dev --keep "$r/music" --out "$r/pcd.json"
-    python -B tools/return_modes.py $r --split dev --pcd build-grand/ref/pcd --aalto build-grand/damp1 --out "$r/return.json"
+    python -B research/tools/maps_study.py $exe dev "$r/maps" --groups key --workers 2
+    python -B research/tools/keyoff.py "$r/maps" "$r/keys.json"
+    python -B research/tools/dampers.py $exe --reference build-grand/damp1 --keep "$r/damp" --out "$r/damp.json"
+    python -B research/tools/ensemble.py $baseline $exe --split dev --keep "$r/music" --out "$r/pcd.json"
+    python -B research/tools/return_modes.py $r --split dev --pcd build-grand/ref/pcd --aalto build-grand/damp1 --out "$r/return.json"
     $q = "$obj/Release/key_probe.exe"
     foreach ($hz in 44100,48000,96000) { & $q $hz }
     foreach ($ms in 17,20,50) { & $q 48000 $ms 0 21 108 > "$r/sweep$ms.csv" }
@@ -185,7 +185,7 @@ foreach ($n in "base","M") {
     & "$obj/Release/expression_test.exe" --sweep
     & "$obj/Release/expression_test.exe" --sweep-treble
 }
-python -B tools/pedal_study.py --baseline $baseline --candidate $exe --reference build-grand/damp1 --jobs 1 --out "$w/pedal.json"
+python -B research/tools/pedal_study.py --baseline $baseline --candidate $exe --reference build-grand/damp1 --jobs 1 --out "$w/pedal.json"
 & "$w/build-M/Release/dynamics.exe"
 ```
 

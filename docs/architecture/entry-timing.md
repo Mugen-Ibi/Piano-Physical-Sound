@@ -2,7 +2,7 @@
 
 2026-12-27、Windows x64。**両方式とも採用保留。** 未打鍵区間では効果が大きい。一方、打鍵の瞬間や直後にも反復する退行があり、同じ DLL を繰り返した対照でも変動が大きい。[内部状態・分割位置](entry.md)の問題も残っている。
 
-[事前計画](entry-timing-plan.md) ・ [全体集計](../../measurements/architecture/entry-timing.json) ・ [独立再計算](../../benchmarks/receiver/audit10j/README.md) ・ [照合記録](../../measurements/architecture/entry-audit.json)
+[事前計画](entry-timing-plan.md) ・ [全体集計](../../research/measurements/architecture/entry-timing.json) ・ [独立再計算](../../research/benchmarks/receiver/audit10j/README.md) ・ [照合記録](../../research/measurements/architecture/entry-audit.json)
 
 ## 速度と期限
 
@@ -27,9 +27,9 @@
 $py = 'artifacts/research-env/Scripts/python.exe'
 $i = 'artifacts/architecture/entry/i1'
 $j = 'artifacts/architecture/entry/j2'
-& $py -X utf8 -B benchmarks/receiver/entry/report.py $i $j "$j/report" --verify
+& $py -X utf8 -B research/benchmarks/receiver/entry/report.py $i $j "$j/report" --verify
 if ($LASTEXITCODE) { throw 'Mismatch' }
-& $py -X utf8 -B benchmarks/receiver/audit10j/recount.py $j
+& $py -X utf8 -B research/benchmarks/receiver/audit10j/recount.py $j
 ~~~
 
 新しく記録するときは i1 と同じ6版を準備し、`prepare.py prepare` と `prepare.py measure` に同じ新規保存先を渡す。後者は専用時間で `--exclusive` を指定する。実機での音切れの有無や長時間の期限達成は未確認。

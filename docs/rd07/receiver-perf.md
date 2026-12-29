@@ -1,6 +1,6 @@
 # R24　受動弦の投影とモード更新にかかる処理時間
 
-2026-12-26 UTC。比較対象は R12b 統合後の `0fd8577c315b97867606dcc239dba1af388078dc` と、同じソースに受動弦の変更だけを加えた候補。[全条件と各案の差分](../../measurements/rd07/receiver-perf.json)・[状態照合用の入力](../../benchmarks/receiver_perf.cpp)・[計測と照合](../../tools/receiver_perf.py)・[R12 の計測法](performance.md)・[R12b のイベント試験](fastaction.md)。接触や他の処理も変更した統合版には別途検証が要る。
+2026-12-26 UTC。比較対象は R12b 統合後の `0fd8577c315b97867606dcc239dba1af388078dc` と、同じソースに受動弦の変更だけを加えた候補。[全条件と各案の差分](../../research/measurements/rd07/receiver-perf.json)・[状態照合用の入力](../../research/benchmarks/receiver_perf.cpp)・[計測と照合](../../research/tools/receiver_perf.py)・[R12 の計測法](performance.md)・[R12b のイベント試験](fastaction.md)。接触や他の処理も変更した統合版には別途検証が要る。
 
 **48 kHz・64フレーム、全踏み8鍵の定常平均スレッドサイクルは、受動弦の処理で60.73%、楽器全体で26.49%減った。** 合成全体の平均時間は 65.2 → 48.0 µs。ペダルを動かす連続8鍵は24.98%減、全踏み32鍵は13.58%減、同時88鍵は5.81%減。別の24対でも順に全踏み8鍵26.44%、連続8鍵25.78%、全踏み32鍵13.36%、同時88鍵5.49%減った。受動弦を含めた状態の照合結果から、この AVX2 経路を採用候補とする。
 
@@ -155,7 +155,7 @@ scalar1 は投影をスカラーで計算し、8モードだけをまとめた�
 
 ## 再現
 
-Windows x64 PowerShell で、未使用の隔離先を指定する。基準版の src、tests、tools、CMakeLists.txt のみを展開する。計測器は現行ツリーの tests/receiver_perf.cpp と tools/receiver_perf.py、比較対象に同梱の R12・R12b のツールを使う。
+Windows x64 PowerShell で、未使用の隔離先を指定する。基準版の src、tests、tools、CMakeLists.txt のみを展開する。計測器は現行ツリーの research/benchmarks/receiver_perf.cpp と research/tools/receiver_perf.py、比較対象に同梱の R12・R12b のツールを使う。
 
 ~~~powershell
 $env:PYTHONUTF8 = "1"
@@ -166,7 +166,7 @@ Push-Location $dir
 @'
 import json
 from pathlib import Path
-d = json.loads(Path('../measurements/rd07/receiver-perf.json').read_text(encoding='utf8'))
+d = json.loads(Path('../research/measurements/rd07/receiver-perf.json').read_text(encoding='utf8'))
 for name, patch in d['patches'].items():
     Path(name + '.patch').write_bytes(patch.encode())
 for name, trial in d['pilots'].items():
@@ -189,23 +189,23 @@ foreach ($t in "base","cand","base_sse","cand_sse","probe","probe_cand") {
     }
 }
 foreach ($s in "", "_sse") {
-    python ../tools/receiver_perf.py prepare "base$s" "cand$s"
+    python ../research/tools/receiver_perf.py prepare "base$s" "cand$s"
     foreach ($t in "base$s","cand$s") {
         cmake -S $t -B "$t/obj" -A x64
         cmake --build "$t/obj" --config Release -j 2 --target perf fastaction receiver_perf
     }
-    python ../tools/receiver_perf.py check "base$s" "cand$s" "check$s.json"
+    python ../research/tools/receiver_perf.py check "base$s" "cand$s" "check$s.json"
 }
 foreach ($t in "probe","probe_cand") {
     cmake -S $t -B "$t/obj" -A x64
     cmake --build "$t/obj" --config Release -j 2 --target perf
 }
-python ../tools/receiver_perf.py steady base cand steady.json --seed 2402 --repeats 12
-python ../tools/receiver_perf.py bank probe probe_cand bank.json --seed 2403 --repeats 10
-python ../tools/receiver_perf.py repeat base cand repeat.json --seed 2404 --repeats 24
-python ../tools/receiver_perf.py short base cand short.json --seed 2405 --repeats 8
-python ../tools/receiver_perf.py repeat base_sse cand_sse repeat_sse.json --seed 2406 --repeats 10
-python ../tools/receiver_perf.py short base cand short_again.json --seed 2407 --repeats 24
+python ../research/tools/receiver_perf.py steady base cand steady.json --seed 2402 --repeats 12
+python ../research/tools/receiver_perf.py bank probe probe_cand bank.json --seed 2403 --repeats 10
+python ../research/tools/receiver_perf.py repeat base cand repeat.json --seed 2404 --repeats 24
+python ../research/tools/receiver_perf.py short base cand short.json --seed 2405 --repeats 8
+python ../research/tools/receiver_perf.py repeat base_sse cand_sse repeat_sse.json --seed 2406 --repeats 10
+python ../research/tools/receiver_perf.py short base cand short_again.json --seed 2407 --repeats 24
 python base/tools/fastaction.py base/obj/Release/fastaction.exe cand/obj/Release/fastaction.exe action.json --repeats 10 --trials 13
 python -c "from pathlib import Path; p=Path('cand/tests/dynamics.cpp'); p.write_text(p.read_text().replace('hardware_concurrency(), 1u, 6u','hardware_concurrency(), 1u, 2u'),newline=chr(10))"
 cmake --build cand/obj --config Release -j 2 --target model_test radiation_test coupling_test hammer_test sustain_test stereo_test room_test expression_test simd_test dynamics
@@ -213,8 +213,8 @@ ctest --test-dir cand/obj -C Release -j 1 --output-on-failure -R '^(model|radiat
 Pop-Location
 ~~~
 
-予備案は未使用のディレクトリへ同じ基準を展開し、candidate.patch の代わりに各案の patch を1つだけ適用する。perf をビルドし、上の隔離先で `python ../tools/receiver_perf.py pilot base <案のディレクトリ> pilot.json --seed 2401 --repeats 6` を実行する。最初の基準単独プロファイルは probe の同じ8条件を各6回、表の順に合成した。実行ファイルのハッシュはビルド場所や日時にも依存する。
+予備案は未使用のディレクトリへ同じ基準を展開し、candidate.patch の代わりに各案の patch を1つだけ適用する。perf をビルドし、上の隔離先で `python ../research/tools/receiver_perf.py pilot base <案のディレクトリ> pilot.json --seed 2401 --repeats 6` を実行する。最初の基準単独プロファイルは probe の同じ8条件を各6回、表の順に合成した。実行ファイルのハッシュはビルド場所や日時にも依存する。
 
 ## 高音の反力と統合した結果
 
-本体に採用。9ee0f64 の [R22b](treble-field.md) と、それに上記の受動弦の高速化を加えた版を、別ツリーで再ビルドした。[統合時の差分と再照合](../../measurements/rd07/receiver-merged.json) は receiver_perf.py の check と同じ手順。大きなファイルの共有を避けるため、波形と途中の状態はダイジェストだけを記録した。4レート、各6分割、計506,921,472バイトの内部状態とステレオ出力、fastaction の4条件、R12 の9条件に差なし。R22b の追加のフィルター内部はトレース対象外。処理後の共鳴入力と出力は照合した。本体を通常どおりビルドした CTest は repertoire、dynamics を含めて14/14合格した。所要時間の比較値は冒頭の隔離試験に限る。
+本体に採用。9ee0f64 の [R22b](treble-field.md) と、それに上記の受動弦の高速化を加えた版を、別ツリーで再ビルドした。[統合時の差分と再照合](../../research/measurements/rd07/receiver-merged.json) は receiver_perf.py の check と同じ手順。大きなファイルの共有を避けるため、波形と途中の状態はダイジェストだけを記録した。4レート、各6分割、計506,921,472バイトの内部状態とステレオ出力、fastaction の4条件、R12 の9条件に差なし。R22b の追加のフィルター内部はトレース対象外。処理後の共鳴入力と出力は照合した。本体を通常どおりビルドした CTest は repertoire、dynamics を含めて14/14合格した。所要時間の比較値は冒頭の隔離試験に限る。

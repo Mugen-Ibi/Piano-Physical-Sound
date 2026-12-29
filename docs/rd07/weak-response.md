@@ -1,6 +1,6 @@
 # R44b　弱打のハンマー初速と整音の分離
 
-[固定計画](weak-response-plan.md)　[再計算可能な集計](../../measurements/rd07/weak-response.json)　[独立再集計](../../research/experiments/velocity/weak_peer/README.md)
+[固定計画](weak-response-plan.md)　[再計算可能な集計](../../research/measurements/rd07/weak-response.json)　[独立再集計](../../research/experiments/velocity/weak_peer/README.md)
 
 R31p（3433956）の弱打に対して、打弦の仕事の増分と弱打の高域を抑える整音の効果を分離した。使った実録は仮説の作成にも使った既知の開発群。すべての判定は同じ録音・同じ窓で行い、ゲインを再調整していない。
 

@@ -2,7 +2,7 @@
 
 **Windows 上で同じ現行版の明るさを1打だけ隣の単精度値に変えても、MIDI 53 の急速再打では差が広がった。** OS、コンパイラー、演算幅を変えずに再現できる。時刻と指令の列への依存が強い。全般的な数値発散、実機の故障、可聴性とは結びつけない。
 
-[事前条件](strike-sensitivity-plan.md)・[実装](../../research/experiments/impact/sensitivity.py)・[集計](../../measurements/rd07/strike-sensitivity.json)・[2環境での演奏条件](repeat-platform.md)
+[事前条件](strike-sensitivity-plan.md)・[実装](../../research/experiments/impact/sensitivity.py)・[集計](../../research/measurements/rd07/strike-sensitivity.json)・[2環境での演奏条件](repeat-platform.md)
 
 ## 単独の摂動
 

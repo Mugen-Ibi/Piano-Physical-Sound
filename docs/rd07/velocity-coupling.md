@@ -1,6 +1,6 @@
 # R40c　ソフトペダルの圧密と弱打の初速を分けた結果
 
-[事前計画](velocity-coupling-plan.md)・[実行手順](../../research/experiments/velocity/law/README.md)・[全条件の集計](../../measurements/rd07/velocity-coupling.json)・[R28 の47件と R40b の46件の差](../../research/experiments/velocity/discrepancy/README.md)
+[事前計画](velocity-coupling-plan.md)・[実行手順](../../research/experiments/velocity/law/README.md)・[全条件の集計](../../research/measurements/rd07/velocity-coupling.json)・[R28 の47件と R40b の46件の差](../../research/experiments/velocity/discrepancy/README.md)
 
 **今回の弱打補正は本体に採用しない。** ソフトペダルを深く踏んだときに速度を一段上げると本体音量が下がる現象は、シフトで変化する有効硬さに使う圧密指標を替えるだけで、測った範囲では解消できた。一方、ペダルに関係なく作用する初速補正は高音初動の強弱差を縮めすぎた。二つの現象を分けて扱う。
 

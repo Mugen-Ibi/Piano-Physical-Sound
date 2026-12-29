@@ -1,6 +1,6 @@
 # Steinway D の多声音源との比較
 
-[ensemble.py](../../tools/ensemble.py) は、同じ譜面を二つの Atelier で合成し、実際の演奏を収録したピアノ単独トラックとの距離を比較する。和音、連打、複数声部が重なったときの音色や強弱を、同じ区間ごとに調べるための試験である。
+[ensemble.py](../../research/tools/ensemble.py) は、同じ譜面を二つの Atelier で合成し、実際の演奏を収録したピアノ単独トラックとの距離を比較する。和音、連打、複数声部が重なったときの音色や強弱を、同じ区間ごとに調べるための試験である。
 
 ## 録音と評価区間
 
@@ -20,13 +20,13 @@ Python 3.10 以降、NumPy、SciPy、比較する二つの CLI を使う。入�
 開発用の実行例では、先に基準版、次に候補版の実行ファイルを指定する。
 
 ```powershell
-python tools/ensemble.py build-grand/v04.exe build-grand/felt.exe --split dev --out out/ensemble-dev.json --keep out/ensemble-dev
+python research/tools/ensemble.py build-grand/v04.exe build-grand/felt.exe --split dev --out out/ensemble-dev.json --keep out/ensemble-dev
 ```
 
 最終評価では、候補版に採用した実行ファイルと別の出力先を指定する。
 
 ```powershell
-python tools/ensemble.py build-grand/v04.exe build/Release/atelier.exe --split holdout --out out/ensemble-holdout.json
+python research/tools/ensemble.py build-grand/v04.exe build/Release/atelier.exe --split holdout --out out/ensemble-holdout.json
 ```
 
 `--split` を省くと開発用の 5 区間だけを読む。`--out` は新規の JSON ファイル名。`--keep` は任意で、指定すると生成した譜面と合成 WAV を新規フォルダーに残す。省略時は一時ファイルを終了時に削除する。入力の録音はコピーしない。生成した譜面や合成 WAV も手元の検証用として扱う。

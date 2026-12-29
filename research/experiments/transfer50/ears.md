@@ -6,8 +6,8 @@
 
 |問い|試作 / 現行 / 差なし|両順で試作 / 現行 / 差なし|A / B|試作と現行の選択割合の差、鍵の再抽出による95%範囲|
 |---|---|---|---|---|
-|[自然さ](../../../measurements/rd07/transfer50-b.jsonl) j29・30|1 / 3 / 20|0 / 1 / 10|1 / 3|−8.3ポイント、−23.1〜0.0|
-|[実録への近さ](../../../measurements/rd07/transfer50-c.jsonl) j31・32|6 / 2 / 16|1 / 0 / 7|2 / 6|+16.7ポイント、0.0〜35.7|
+|[自然さ](../../measurements/rd07/transfer50-b.jsonl) j29・30|1 / 3 / 20|0 / 1 / 10|1 / 3|−8.3ポイント、−23.1〜0.0|
+|[実録への近さ](../../measurements/rd07/transfer50-c.jsonl) j31・32|6 / 2 / 16|1 / 0 / 7|2 / 6|+16.7ポイント、0.0〜35.7|
 
 - 54P と69P の無踏みで実録への近さは両方とも後半 B を選び、対応する版は逆転。54の自然さは両順とも差なし。低域を強くすると間違いなく良くなるという予測は支持されない。
 - 63P 踏み込みだけは両順とも自然さは現行、実録への近さは試作。どちらにも打撃間の響きへの言及がある。質問の差と評価者の差は分離できない。
@@ -21,7 +21,7 @@
 ~~~powershell
 & $py -B -X utf8 -m research.experiments.transfer50.listen B artifacts/rd07/r50/b1 artifacts/rd07/ears48/replay50b --seed 162584178428078294765083263540731944401
 & $py -B -X utf8 -m research.experiments.transfer50.listen C artifacts/rd07/r50/b1 artifacts/rd07/ears48/replay50c --seed 62003292381133497195406881559378018423
-& $py -B -X utf8 -m research.experiments.listening.votes measurements/rd07/transfer50-b.jsonl measurements/rd07/transfer50-c.jsonl
+& $py -B -X utf8 -m research.experiments.listening.votes research/measurements/rd07/transfer50-b.jsonl research/measurements/rd07/transfer50-c.jsonl
 ~~~
 
 |方式|保存先|提示の封印 SHA-256|回答の固定 SHA-256|

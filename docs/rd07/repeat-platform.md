@@ -2,7 +2,7 @@
 
 **MIDI 53 の1鍵で環境差が大きくなった。** 48 kHz で打鍵間隔257標本、強さ1から127までを順に打ち、毎回ソフトペダルの指令を変更する入力。全鍵の条件でソフトペダルを0に保つと、最大絶対差は約0.989から0.00576に縮まった。100 ms・200 ms間隔で離鍵を含む別の試験では全履歴で最大差が0.000014未満だった。
 
-[事前の切り分け](repeat-platform-plan.md)・[集計結果](../../measurements/rd07/repeat-platform.json)・[元の比較](abi-platform.md)・[入力](../../benchmarks/host/repeat/cases.py)・[測定器](../../benchmarks/host/repeat/play.py)・[区間別集計](../../benchmarks/host/repeat/report.py)
+[事前の切り分け](repeat-platform-plan.md)・[集計結果](../../research/measurements/rd07/repeat-platform.json)・[元の比較](abi-platform.md)・[入力](../../research/benchmarks/host/repeat/cases.py)・[測定器](../../research/benchmarks/host/repeat/play.py)・[区間別集計](../../research/benchmarks/host/repeat/report.py)
 
 ## 何を再現したか
 
@@ -36,11 +36,11 @@ R41d の win1、linux1 の記録が必要。初回は未使用の名前で各 OS
 ~~~powershell
 $p = 'artifacts/research-env/Scripts/python.exe'
 $env:OPENBLAS_NUM_THREADS = $env:OMP_NUM_THREADS = '1'
-$m = 'benchmarks.host.repeat'
+$m = 'research.benchmarks.host.repeat'
 $d = 'artifacts/rd07/contract41'
 $t = "$d/j2"
 & $p -B -X utf8 -m unittest "$m.test_repeat"
 & $p -B -X utf8 -m "$m.play" verify $d $t
-wsl.exe -d Ubuntu --exec sh artifacts/architecture/linux-env.sh env CMAKE_GENERATOR=Ninja OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -B -X utf8 -m benchmarks.host.repeat.play verify $d $t
+wsl.exe -d Ubuntu --exec sh artifacts/architecture/linux-env.sh env CMAKE_GENERATOR=Ninja OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -B -X utf8 -m research.benchmarks.host.repeat.play verify $d $t
 & $p -B -X utf8 -m "$m.report" $d $t "$t/report" --verify
 ~~~

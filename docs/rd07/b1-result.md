@@ -2,7 +2,7 @@
 
 **遅い減衰の不足は縮小した。5区間平均の ERB 誤差はほぼ横ばい。低音と中音で強弱の幅がさらに広がった。** 2026-12-26 07:19 UTC。第1統合版 F1 の事前指定の全体4項目に警報はなかった。音域別では低音と中音の強弱幅に警報がある。これ以降 B1 を再び開いても、独立な検証回数として加算しない。
 
-[検証の事前計画](bivib.md)　[候補と手順の固定](freeze-1.md)　[全数値、信頼区間、整合性記録](../../measurements/rd07/b1-external.json)　[対応の照合](../../tools/cohort_report.py)
+[検証の事前計画](bivib.md)　[候補と手順の固定](freeze-1.md)　[全数値、信頼区間、整合性記録](../../research/measurements/rd07/b1-external.json)　[対応の照合](../../research/tools/cohort_report.py)
 
 ## 比較の来歴
 
@@ -43,6 +43,6 @@
 [凍結時のコマンド](freeze-1.md)で生成した2フォルダーを用いる。既存の b1-change.json と一致しない場合は停止する。
 
 ~~~powershell
-python tools/cohort_report.py out/rd07/b1-before out/rd07/b1-freeze build-rd-ref/bivib out/rd07/b1-verified.json --compare out/rd07/b1-change.json
+python research/tools/cohort_report.py out/rd07/b1-before out/rd07/b1-freeze build-rd-ref/bivib out/rd07/b1-verified.json --compare out/rd07/b1-change.json
 python research/tests/cohort_report_analysis.py
 ~~~

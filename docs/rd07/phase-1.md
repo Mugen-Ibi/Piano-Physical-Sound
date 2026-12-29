@@ -3,7 +3,7 @@
 
 ## 保存した版
 
-CLI と GUI は同じ C++ の物理モデルをリンクする。現時点の統合点は 1a18877、Windows x64 Release の CLI SHA-256 は 2d95eb9dfd23265b8546d4d783289ef4dd73e39d26d62aacb3db175963eed544。既存13試験に合格した。識別不能性、聴取品質または実機 MIDI 遅延を確かめた意味はない。[実験計画](plan.md) と [数値表](../../measurements/rd07/phase-1.json) を併読する。反復版では音響指標や聴取の改善が揃わないことがある。
+CLI と GUI は同じ C++ の物理モデルをリンクする。現時点の統合点は 1a18877、Windows x64 Release の CLI SHA-256 は 2d95eb9dfd23265b8546d4d783289ef4dd73e39d26d62aacb3db175963eed544。既存13試験に合格した。識別不能性、聴取品質または実機 MIDI 遅延を確かめた意味はない。[実験計画](plan.md) と [数値表](../../research/measurements/rd07/phase-1.json) を併読する。反復版では音響指標や聴取の改善が揃わないことがある。
 
 | ID | 変更 / 比較基準 | 動機と扱い |
 |---|---|---|
@@ -17,13 +17,13 @@ CLI と GUI は同じ C++ の物理モデルをリンクする。現時点の統
 
 ## R00 の試聴
 
-[回答記録](../../measurements/rd07/listen06.json) は [事前設計](eartrial.md) とは別の診断。[作成器](../../tools/field_pilot.py) が開発音から2組を選び、各試行の順序を無作為化した。ステレオ 48 kHz 16 bit、前後2.5秒ずつ、間に0.5秒の無音。同一の高域通過・開始点検出、前後端の2 msの処理、音ごとに全区間共通のゲインのみ。実装を知らない2つの新規 GPT 6.3 Astra セッションに WAV を直接提示した。事前の短音数、掃引、振幅変調、雑音の問題は合計8/8、意図的に間欠的な欠落を設けた陽性対照は4/4。対照に使用した音は診断用の本問と重複する。
+[回答記録](../../research/measurements/rd07/listen06.json) は [事前設計](eartrial.md) とは別の診断。[作成器](../../research/tools/field_pilot.py) が開発音から2組を選び、各試行の順序を無作為化した。ステレオ 48 kHz 16 bit、前後2.5秒ずつ、間に0.5秒の無音。同一の高域通過・開始点検出、前後端の2 msの処理、音ごとに全区間共通のゲインのみ。実装を知らない2つの新規 GPT 6.3 Astra セッションに WAV を直接提示した。事前の短音数、掃引、振幅変調、雑音の問題は合計8/8、意図的に間欠的な欠落を設けた陽性対照は4/4。対照に使用した音は診断用の本問と重複する。
 
 実録音を選べたのは各12/12と9/12で、合計21/24。Iowa は12/12、Plath は9/12。残響の揺れ、打撃の後の細かい成分、高音の残り方が手掛かりに挙がった。正解・不正解の双方で同じような感想があり、理由の因果説明には使わない。各セッション内の回答は独立としない。作業領域の共有、暗騒音やマイクの相違、左右定位の知覚経路の不確かさがあり、正式な同等性検定の対象外。
 
 ## R03 の対照
 
-弦の法線方向・接線方向が同じ場所で駒を駆動することから、遅い偏極の左右への放射係数を法線方向へ近づける仮説を置いた。旧版の室内反射なし、残響175%、板の経路なしでも測定。6b15bfa の複数の線形寄与を単独で出力し、各周波数帯と時間窓の二次形式で相互相関を含む予測を作り、差分進化法で候補を探した。立ち上がりを固定している代理計算を判定に使わず、C++ で再生成した [A–G の差分と実測値](../../measurements/rd07/field-prototypes.json) を残した。
+弦の法線方向・接線方向が同じ場所で駒を駆動することから、遅い偏極の左右への放射係数を法線方向へ近づける仮説を置いた。旧版の室内反射なし、残響175%、板の経路なしでも測定。6b15bfa の複数の線形寄与を単独で出力し、各周波数帯と時間窓の二次形式で相互相関を含む予測を作り、差分進化法で候補を探した。立ち上がりを固定している代理計算を判定に使わず、C++ で再生成した [A–G の差分と実測値](../../research/measurements/rd07/field-prototypes.json) を残した。
 
 - A–D は同じ直接音の向きに寄せて弱い偏極の放射効率を補う。A の左右差変動の誤差は Plath 1.04→0.76 dB、Iowa 1.13→0.69 dB。両方で八帯域の誤差が上がり、Iowa の平均 ERB は6.06→6.21 dB。B–D でも同様の引き換えが残った。
 - E–G は短弦で法線方向の差成分と左右の傾きをともに弱める。隣接鍵の左右差の最大変化は13.67、12.50、11.84 dB。既存の11.5 dB上限を全て超えた。音量変動の改善だけでは採用しない。
@@ -31,7 +31,7 @@ CLI と GUI は同じ C++ の物理モデルをリンクする。現時点の統
 
 ## 1a18877 での反復確認
 
-[単音測定](../../tools/field_study.py) と [対応比較](../../tools/field_compare.py) による平均絶対誤差。後期は2100–2450 msの20–200 ms比、初期高域は20–200 msの2 kHz以上の比。平均 ERB は0–20、20–200、220–400、400–600、850–1050 ms での40帯域の相対スペクトル誤差。帯域パワーを左右で足し、両者を同じ−55 dBで打ち切った。ERB上の距離がゼロに近づいても知覚等価は保証されない。全て dB、左が539016d。
+[単音測定](../../research/tools/field_study.py) と [対応比較](../../research/tools/field_compare.py) による平均絶対誤差。後期は2100–2450 msの20–200 ms比、初期高域は20–200 msの2 kHz以上の比。平均 ERB は0–20、20–200、220–400、400–600、850–1050 ms での40帯域の相対スペクトル誤差。帯域パワーを左右で足し、両者を同じ−55 dBで打ち切った。ERB上の距離がゼロに近づいても知覚等価は保証されない。全て dB、左が539016d。
 
 | 楽器 | 件数 | 平均 ERB | 初期高域 | 約1秒 | 後期 | 後期が背景より10 dB以上 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -48,10 +48,10 @@ PCD の旧開発用5区間を全版で同じ注釈から再生した。こちら
 [準備する収録データ](plan.md) とスクリプトの分割を確認する。例では各版を別の空ディレクトリにビルドして生成した CLI を指定する。生成先は既存フォルダーを避ける。
 
 ~~~powershell
-python tools/field_study.py build-rd06/Release/atelier.exe check out/rd07/check06
-python tools/field_study.py out/rd07/r1268.exe check out/rd07/checkr1268
-python tools/field_compare.py out/rd07/check06 out/rd07/checkr1268 --out out/rd07/check-phase1.json
-python tools/ensemble.py build-rd06/Release/atelier.exe out/rd07/r1268.exe --split dev --out out/rd07/pcd1268.json
+python research/tools/field_study.py build-rd06/Release/atelier.exe check out/rd07/check06
+python research/tools/field_study.py out/rd07/r1268.exe check out/rd07/checkr1268
+python research/tools/field_compare.py out/rd07/check06 out/rd07/checkr1268 --out out/rd07/check-phase1.json
+python research/tools/ensemble.py build-rd06/Release/atelier.exe out/rd07/r1268.exe --split dev --out out/rd07/pcd1268.json
 python research/tests/field_analysis.py
 ~~~
 

@@ -22,4 +22,4 @@ $py = (Resolve-Path artifacts/research-env/Scripts/python.exe).Path
 2. 製品の CTest と `research/tests/` の分析テストを実行し、9曲の譜面・MIDI、10点の WAV、実行ファイル、同梱文書と照合情報をまとめます。ZIP と同じ場所に `receipt.json` とログが残ります。
 3. 検査スクリプトが ZIP を展開し、ファイル一覧、版、譜面と MIDI の対応、音声のハッシュを照合します。既定ではオーディオ機器を開きません。
 
-この検査の比較対象は [DEMO07 の確定音源](../measurements/demo07) です。音を変えた場合は差分の確認が必要です。既存の測定記録や公開物は保存し、新しい候補には別の記録を残します。
+この検査の比較対象は [DEMO07 の確定音源](../research/measurements/demo07) です。音を変えた場合は差分の確認が必要です。既存の測定記録や公開物は保存し、新しい候補には別の記録を残します。

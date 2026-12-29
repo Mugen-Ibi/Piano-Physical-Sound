@@ -15,7 +15,7 @@
 
 [共通処理](../../research/experiments/release/common.py) は対象ファイル名の全件確認、開発分割の制限、MIDIの鍵数とペダルの照合、20 Hz 高域通過、初打時刻の推定を担当する。元の a は110〜320 ms、b と c は110〜210 msを背景に使う。d は別の窓丸めと B1 の最大値からの起点を持つため独立の時刻推定を残した。出力音声や楽曲を製品に持ち込まない。元の診断には無効化できないよう `python -O` を拒否する処理を加えた。
 
-各フォルダー内の計画、元の集計、元のバイナリや計測時のスクリプトを識別する値を保持した。移植前と移植後のファイルの対応は[再実行時の照合結果](../../measurements/rd07/release-port-full.json)にある。[照合器](../../research/experiments/release/verify.py) では a〜c の各208件と d の970件の個票ファイルの全バイトから SHA-256 を計算して比較し、集計値を照合した。識別情報の差は集計値の比較からのみ外した。b は最初の再実行で json の import が足りず中断。修正後に別の場所で再ビルドして計算した。
+各フォルダー内の計画、元の集計、元のバイナリや計測時のスクリプトを識別する値を保持した。移植前と移植後のファイルの対応は[再実行時の照合結果](../../research/measurements/rd07/release-port-full.json)にある。[照合器](../../research/experiments/release/verify.py) では a〜c の各208件と d の970件の個票ファイルの全バイトから SHA-256 を計算して比較し、集計値を照合した。識別情報の差は集計値の比較からのみ外した。b は最初の再実行で json の import が足りず中断。修正後に別の場所で再ビルドして計算した。
 
 リポジトリ直下で上表の a・b、[c](../../research/experiments/release_paths/README.md)、[d](../../research/experiments/velocity/README.md) の再現手順を実行する。出力先は未使用のものに変更する。照合の例は次のとおり。
 

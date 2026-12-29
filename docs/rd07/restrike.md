@@ -1,6 +1,6 @@
 # R10　動いている弦をもう一度打つ
 
-2026-12-26 UTC。基準は 1a18877、Windows x64 Release、MSVC 19.52。合成した試験打鍵だけを使った。[数値と実行ファイルのハッシュ](../../measurements/rd07/restrike.json)・[接触の追試](../../tools/restrike.py)・[設計の前提](../acoustics/model.md)。
+2026-12-26 UTC。基準は 1a18877、Windows x64 Release、MSVC 19.52。合成した試験打鍵だけを使った。[数値と実行ファイルのハッシュ](../../research/measurements/rd07/restrike.json)・[接触の追試](../../research/tools/restrike.py)・[設計の前提](../acoustics/model.md)。
 
 **第一候補は再打鍵時だけハンマーの追跡上限を 50 ms に延ばす変更。** 強弱を変える連打には、実際に加わった力から部分音ごとの伝達を更新する案も残す。前者を flight50、両方を入れたものを live50 と呼ぶ。さらにソフトペダル時の重みを揃えた評価候補が project。作業用の差分は build-rd-restrike 内。実機に対する音色・演奏感の改善、公開版への採用はこの実験で決めない。
 
@@ -100,16 +100,16 @@ CC67 を 127 と 64 で交互に切り替える別の 5 試行では、全 88 �
 
 ~~~powershell
 python -B research/tests/restrike_analysis.py
-python -B tools/restrike.py build-rd-restrike/src/strings.cpp build-rd-restrike/report-old
-python -B tools/restrike.py build-rd-restrike/project.cpp build-rd-restrike/report-new --include build-rd-restrike/src --dense --edges --weights
+python -B research/tools/restrike.py build-rd-restrike/src/strings.cpp build-rd-restrike/report-old
+python -B research/tools/restrike.py build-rd-restrike/project.cpp build-rd-restrike/report-new --include build-rd-restrike/src --dense --edges --weights
 ~~~
 
 作業用の展開先・試作・差分・全出力の比較用ドライバー・CSV は Git 対象外。新たな環境では 1a18877 の展開先か、比較したいソースファイルと対応するヘッダーを指定する。接触・力積・同一運動の対照・端点エネルギーは上のスクリプトで再検査できる。`--weights` は live・live50・project などでパルス推定の状態がある場合に指定し、両方の荷重仮説を同じ応答で比較する。全出力の窓別音響比較と CPU 試験はローカルの full.cpp、comparework.py、cost.cpp、cost50.cpp、costproject.cpp による。ソフトの重みの検算は上記の `--weights` と同じ処理をする weight.cpp、放射の比較は soft.cpp と soft.py、逆相の分析は phase.cpp による。
 
-試作用の差分は冒頭の基準コミットに対するもの。15案の差分は [数値表](../../measurements/rd07/restrike.json) の local_candidates に、元の SHA-256 とともに収録した。project を取り出す例を示す。
+試作用の差分は冒頭の基準コミットに対するもの。15案の差分は [数値表](../../research/measurements/rd07/restrike.json) の local_candidates に、元の SHA-256 とともに収録した。project を取り出す例を示す。
 
 ~~~powershell
-python -c "import json,pathlib; d=json.load(open('measurements/rd07/restrike.json',encoding='utf8')); pathlib.Path('project.patch').write_bytes(d['local_candidates']['project']['patch_from_1a18877'].encode())"
+python -c "import json,pathlib; d=json.load(open('research/measurements/rd07/restrike.json',encoding='utf8')); pathlib.Path('project.patch').write_bytes(d['local_candidates']['project']['patch_from_1a18877'].encode())"
 ~~~
 
 ## 採否

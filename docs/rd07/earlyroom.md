@@ -2,7 +2,7 @@
 
 **標準設定への採用は保留。** 早い拡散成分の中域を抑え、消えた初期反射の一部を幾何学的な経路で補った。短打と和音の制音後に残る中域は実測に近づいた。長音の制音後にはもともと足りなかった音がさらに弱まり、ペダルを踏まない Aalto の離鍵にも悪化があった。下記はすべて開発・反復測定であり、識別試験には使っていない。
 
-[実験計画](plan.md)・[対照 e181edf](phase-2.md)・[試作差分と測定値](../../measurements/rd07/earlyroom.json)・[離鍵解析](../../tools/earlyroom.py)。MAPS は既知の [MAPS 開発用試験打鍵](maps.md)402件に限定し、録音・MIDI のハッシュと分割を検査した。実録音は比較のみに使用。データの取得、未使用群の調査、演奏の変更、試聴による選別は行っていない。
+[実験計画](plan.md)・[対照 e181edf](phase-2.md)・[試作差分と測定値](../../research/measurements/rd07/earlyroom.json)・[離鍵解析](../../research/tools/earlyroom.py)。MAPS は既知の [MAPS 開発用試験打鍵](maps.md)402件に限定し、録音・MIDI のハッシュと分割を検査した。実録音は比較のみに使用。データの取得、未使用群の調査、演奏の変更、試聴による選別は行っていない。
 
 ## 音源と受音点
 
@@ -83,7 +83,7 @@ $w = "build-r18b-replay"
 New-Item -ItemType Directory $w
 git archive --format=tar -o "$w/base.tar" e181edf
 tar -xf "$w/base.tar" -C $w
-python -c "import json,pathlib; d=json.load(open('measurements/rd07/earlyroom.json', encoding='utf8')); pathlib.Path('$w/fixed.patch').write_bytes(d['patch']['fixed'].encode())"
+python -c "import json,pathlib; d=json.load(open('research/measurements/rd07/earlyroom.json', encoding='utf8')); pathlib.Path('$w/fixed.patch').write_bytes(d['patch']['fixed'].encode())"
 git apply --no-index "--directory=$w" "$w/fixed.patch"
 cmake -S $w -B "$w/obj" -A x64
 cmake --build "$w/obj" --config Release --parallel 2
@@ -91,14 +91,14 @@ ctest --test-dir "$w/obj" -C Release --output-on-failure
 $exe = "$w/obj/Release/atelier.exe"
 $dev = "out/rd07/mapsdevphase2"
 python -B research/tests/earlyroom_analysis.py
-python -B tools/earlyroom.py "$dev/results.json" $dev "$w/base.json"
-python -B tools/earlyroom.py "$dev/results.json" "$w/candidate" "$w/model.json" --render $exe
-python -B tools/pedal_study.py --baseline out/rd07/phase2.exe --candidate $exe --reference build-grand/damp1 --jobs 1 --out "$w/pedal.json"
-python -B tools/room.py "$w/obj/Release/room_test.exe" --out "$w/ir.json"
+python -B research/tools/earlyroom.py "$dev/results.json" $dev "$w/base.json"
+python -B research/tools/earlyroom.py "$dev/results.json" "$w/candidate" "$w/model.json" --render $exe
+python -B research/tools/pedal_study.py --baseline out/rd07/phase2.exe --candidate $exe --reference build-grand/damp1 --jobs 1 --out "$w/pedal.json"
+python -B research/tools/room.py "$w/obj/Release/room_test.exe" --out "$w/ir.json"
 foreach ($s in "dev","check") {
-    python -B tools/field_study.py $exe $s "$w/$s" --workers 2
-    python -B tools/field_compare.py "out/rd07/${s}phase2" "$w/$s" --out "$w/$s-delta.json"
-    python -B tools/valleys.py "$w/$s" "$w/$s-valleys.json" --workers 2
+    python -B research/tools/field_study.py $exe $s "$w/$s" --workers 2
+    python -B research/tools/field_compare.py "out/rd07/${s}phase2" "$w/$s" --out "$w/$s-delta.json"
+    python -B research/tools/valleys.py "$w/$s" "$w/$s-valleys.json" --workers 2
 }
 ~~~
 
@@ -113,12 +113,12 @@ foreach ($s in "dev","check") {
 次は strong1 を再測定する例。最初の再現手順で asymmetric を適用した別ビルドの実行ファイルを $exe に指定する。画像法を除いた対照は nospec1、遅い低域を除くときは short1 に替える。試作ごとに出力先も替える。
 
 ~~~powershell
-$d = Get-Content measurements/rd07/earlyroom.json -Raw -Encoding utf8 | ConvertFrom-Json
+$d = Get-Content research/measurements/rd07/earlyroom.json -Raw -Encoding utf8 | ConvertFrom-Json
 $t = $d.maps_dev.trials.strong1
 $names = "R18A","R18I","R18L","R18LO","R18HI","R18B","R18OFF","R18SK","R18S"
 $values = $t.settings + $t.offset_skew_separation
 for ($i=0; $i -lt $names.Count; ++$i) {
     Set-Item "Env:$($names[$i])" ([string]$values[$i])
 }
-python -B tools/earlyroom.py "$dev/results.json" "$w/strong1" "$w/strong1.json" --render $exe
+python -B research/tools/earlyroom.py "$dev/results.json" "$w/strong1" "$w/strong1.json" --render $exe
 ~~~

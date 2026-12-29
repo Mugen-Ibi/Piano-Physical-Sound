@@ -1,6 +1,6 @@
 # R43b　高音初動の判定を変えるのはどちらの開始点か
 
-[全条件](../../../../measurements/rd07/velocity-onset.json)・[R42](../../../../docs/rd07/iso-response.md)・[R40c](../../../../docs/rd07/velocity-coupling.md)
+[全条件](../../../measurements/rd07/velocity-onset.json)・[R42](../../../../docs/rd07/iso-response.md)・[R40c](../../../../docs/rd07/velocity-coupling.md)
 
 **録音側の開始点の違いだけで、高音初動の悪化と改善が入れ替わった。中強打から強打で増えた高域割合の誤差は全ての起点で残った。** 前者に合わせてハンマーの動きを変更するには、録音の弱打のどの成分を観測したかを別に調べる必要がある。後者は音源の初速と整音が組み合わさる部分の検査に進める。
 

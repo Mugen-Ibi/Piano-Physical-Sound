@@ -24,7 +24,7 @@
 
 ## 対照と追跡
 
-[試作別記録](../../../measurements/rd07/unison49.jsonl)に版・親、パッチ、エンジン、実行原本と録音ごとの誤差。Windows 11 AMD64 Family 25 Model 117、MSVC 19.52.37032 Release、Python 3.13.14、NumPy 2.4.6、SciPy 1.17.1、AVX2 48 kHz、C ABI 1、CLI PCM24相当、全設定1。乱数の外部指定なし。既知 MAPS RE 28演奏。各ビルドで2回ずつ、12条件×28演奏の生成と分析を再現した。異なる録音を増やしたわけではない。
+[試作別記録](../../measurements/rd07/unison49.jsonl)に版・親、パッチ、エンジン、実行原本と録音ごとの誤差。Windows 11 AMD64 Family 25 Model 117、MSVC 19.52.37032 Release、Python 3.13.14、NumPy 2.4.6、SciPy 1.17.1、AVX2 48 kHz、C ABI 1、CLI PCM24相当、全設定1。乱数の外部指定なし。既知 MAPS RE 28演奏。各ビルドで2回ずつ、12条件×28演奏の生成と分析を再現した。異なる録音を増やしたわけではない。
 
 - R49a 103cec6、非3弦はすべて不変。R49b b1 は親でもバッファー分割で波形差が出て停止。原因と [別の対照 R49b2](../pair49/full.md) を保存。0c360d8 の b2 では共鳴弦の退避だけ変えた reference と、同じ周波数に置いた coincident の全28演奏が完全一致。4条件×54検査で分割間一致、単弦も一致。退避の変更単独で20/28の PCM が現行から変化、最大差は24 bitの1段。揺れの対応誤差は表の精度で同じ。性能は未検査で製品に採用しない。
 - 計測 ecbbc49、beats.json の SHA-256 は a1 が 5378f685ae6a9f83c5669d8e2f8db7c734a91246739d987942fa0fc2c05bc001、b2 が 5124fc83fe69abdd317b987f31dfdf3f610d4f2f253fa642ec2dd9fff04c1951。未使用データの開封なし。和音・長時間の汎化は未確認。

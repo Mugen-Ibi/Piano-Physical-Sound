@@ -60,7 +60,7 @@ P・R は増加を抑えたが、通常の再打では大きな減少に偏っ�
 
 ## 検証と再現
 
-- [R38e/f の実装](../../research/experiments/coupled/precision/README.md)、[R38g の手順](../../research/experiments/coupled/handover/README.md)、[観測と全統計の保管](../../measurements/rd07/precision.json)。単発の精度に関係なく8案の各216比較で ABI の分割試験による出力不一致は0。音源間や任意の演奏の一致を意味しない。
+- [R38e/f の実装](../../research/experiments/coupled/precision/README.md)、[R38g の手順](../../research/experiments/coupled/handover/README.md)、[観測と全統計の保管](../../research/measurements/rd07/precision.json)。単発の精度に関係なく8案の各216比較で ABI の分割試験による出力不一致は0。音源間や任意の演奏の一致を意味しない。
 - [別計算](../../research/experiments/coupled/review_e/README.md)は単発・再打の荷重列と単発の切替を独立に検算。ダンパー、縦振動、筐体などを含めた全振動系の受動性は未証明。R38d の音響と旧 hammer 試験の失敗は残したまま、[R38h](precision-audio-plan.md) を行う。
 - 測定時のアーカイブは次のコマンドで再構成する。最後の引数に未使用名を指定する。同一の生測定と計測器が必要。各幅の測定出力と実行ファイルを照合してから、統計も完全に一致した2幅のうち1組を common に格納する。別ビルドとの比較ではホスト、時刻、各バイナリの識別を含むファイル全体の一致は求めない。
 

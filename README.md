@@ -64,7 +64,9 @@ Windows 11 x64 用の物理モデリングピアノ。88 鍵の手弾きと、GP
 | [applications/](applications) | Windows GUI、CLI、楽譜・MIDI、編集、再生、WAV 書き出し |
 | [examples/](examples) | 配布対象の9曲の譜面 |
 
-[製品のテスト](tests/README.md)と[配布物の作成](distribution/README.md)は独立して実行できます。実験、分析テスト、性能測定、測定原本は[研究用の目次](research/README.md)にまとめました。
+[製品の回帰テスト](tests/README.md)は `tests/` だけを追加すれば実行できます。製品のビルドと CTest は `research/` に依存しません。
+
+研究は [research/](research/README.md) に集約しています。[実験](research/experiments)・[分析ツール](research/tools)・[性能計測](research/benchmarks)・[測定記録](research/measurements)・[分析テスト](research/tests) を目的別に参照できます。[配布用 ZIP の作成](distribution/README.md)では、このうち分析テストと収録音の照合も実行します。
 
 ## ソースからビルド
 

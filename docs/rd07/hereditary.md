@@ -1,6 +1,6 @@
 # R36a　既報のフェルト模型に対する離散化
 
-[計画・導出](hereditary-plan.md)・[独立検算](hereditary-review.md)・[集計記録](../../measurements/rd07/hereditary-graded.json)・[連続解](../../research/experiments/material/published.py)・[割線](../../research/experiments/material/hereditary.h)・[測定](../../research/experiments/material/history_trial.py)
+[計画・導出](hereditary-plan.md)・[独立検算](hereditary-review.md)・[集計記録](../../research/measurements/rd07/hereditary-graded.json)・[連続解](../../research/experiments/material/published.py)・[割線](../../research/experiments/material/hereditary.h)・[測定](../../research/experiments/material/history_trial.py)
 
 ## 比較対象
 

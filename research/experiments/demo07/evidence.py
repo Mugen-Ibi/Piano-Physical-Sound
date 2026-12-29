@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path("tools").resolve()))
+sys.path.insert(0, str(Path("research/tools").resolve()))
 import moonlight_review as r
 
 old = Path("dist/0.6.0/Atelier")

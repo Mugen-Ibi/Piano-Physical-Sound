@@ -127,7 +127,7 @@ def one_side(report, side):
 def matched():
     """Estimate R25b against R22. MP uses the original development and repeat WAVs."""
     import multiplet  # tools is on the import path through research.compare
-    frozen = ledger.ROOT/"measurements/rd07"
+    frozen = ledger.ROOT/"research/measurements/rd07"
     original, mechanisms = [(frozen/f"{k}.json") for k in ("r25", "r26")]
     originals, secondary = (json.loads(p.read_bytes()) for p in (original, mechanisms))
     identified = dict(originals["inputs"])

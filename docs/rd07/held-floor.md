@@ -1,6 +1,6 @@
 # R29　音の持続と録音末尾の比較
 
-2026-12-26。対象は [B1 初回比較](b1-result.md)の後に反復用へ移した同一の880件。元の判断、閾値、対象の変更はない。解析器は [held_floor.py](../../tools/held_floor.py) と [floor_report.py](../../tools/floor_report.py)、[数値表](../../measurements/rd07/held-floor.json)、[人工信号での検査](../../research/tests/held_floor_analysis.py)。
+2026-12-26。対象は [B1 初回比較](b1-result.md)の後に反復用へ移した同一の880件。元の判断、閾値、対象の変更はない。解析器は [held_floor.py](../../research/tools/held_floor.py) と [floor_report.py](../../research/tools/floor_report.py)、[数値表](../../research/measurements/rd07/held-floor.json)、[人工信号での検査](../../research/tests/held_floor_analysis.py)。
 
 **2.1–2.45秒の相対レベル誤差は、録音末尾より10 dB以上強い531件でも 3.73 → 3.04 dB に縮小した。** 一方、最初の20 msは829件で 2.82 → 2.93 dB に増大。最も高い鍵だけでは2秒後の持続を判断できず、打鍵直後の差も残っている。
 
@@ -41,7 +41,7 @@
 [初回の2組](freeze-1.md)の全 WAV と field.json を保持して実行する。出力先は未使用のファイルを選ぶ。中間の配列は解析専用で配布しない。
 
 ~~~powershell
-python tools/held_floor.py out/rd07/b1-floor.npz out/rd07/b1-before out/rd07/b1-freeze --workers 2
-python tools/floor_report.py out/rd07/b1-floor.npz out/rd07/b1-floor.json
+python research/tools/held_floor.py out/rd07/b1-floor.npz out/rd07/b1-before out/rd07/b1-freeze --workers 2
+python research/tools/floor_report.py out/rd07/b1-floor.npz out/rd07/b1-floor.json
 python research/tests/held_floor_analysis.py
 ~~~

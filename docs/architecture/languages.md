@@ -1,8 +1,8 @@
 # A02　受動弦とハンマー接触の言語・コンパイラー比較
 
-[移行基準 A0](migration.md) の Windows x64 版を対象に、2 か所の計算を別々に、次に同時に交換する。コードは [benchmarks/languages](../../benchmarks/languages/) に隔離し、製品のビルドや音源には組み込まない。
+[移行基準 A0](migration.md) の Windows x64 版を対象に、2 か所の計算を別々に、次に同時に交換する。コードは [research/benchmarks/languages](../../research/benchmarks/languages) に隔離し、製品のビルドや音源には組み込まない。
 
-**[独立査読](languages-review.md) を経て C++ 継続を決定。15 候補すべてで新しい関数境界の導入を見送る。** [正式集計](../../measurements/architecture/languages.json)ではすべての計時出力が基準とビット一致した。一方で主要条件のどの対照に対しても、平均時間とスレッドサイクルを同時に 20% 削減できた反復は 0 回。p99 と期限の条件を外しても結論は変わらない。A0 から切り出した 2 か所に限る判断であり、現行版全体の移植や知覚品質は評価していない。
+**[独立査読](languages-review.md) を経て C++ 継続を決定。15 候補すべてで新しい関数境界の導入を見送る。** [正式集計](../../research/measurements/architecture/languages.json)ではすべての計時出力が基準とビット一致した。一方で主要条件のどの対照に対しても、平均時間とスレッドサイクルを同時に 20% 削減できた反復は 0 回。p99 と期限の条件を外しても結論は変わらない。A0 から切り出した 2 か所に限る判断であり、現行版全体の移植や知覚品質は評価していない。
 
 ## 正式測定とレビュー
 
@@ -33,7 +33,7 @@
 
 2026-12-26 UTC。予備実行で、単体 1 群の完全に閉じた支持では出力がゼロになることを確認した。正式計測前に 1・2 群の入力を両出力に寄与する位置と支持に変更し、信号の存在検査を追加した。予備データは集計に含めない。
 
-- [入力と採否条件](../../benchmarks/languages/plan.py) を正式ビルドより前に固定。全条件で非有限値、実時間経路で捕捉した C++ new、基準との float32 のビット差はすべて 0 を要求する。符号付きゼロも区別する。ピーク補正、時間合わせ、末尾の切り捨て、外れ値の除去は行わない。
+- [入力と採否条件](../../research/benchmarks/languages/plan.py) を正式ビルドより前に固定。全条件で非有限値、実時間経路で捕捉した C++ new、基準との float32 のビット差はすべて 0 を要求する。符号付きゼロも区別する。ピーク補正、時間合わせ、末尾の切り捨て、外れ値の除去は行わない。
 - 移行投資の目安を「同じ処理量で所要時間とスレッドサイクルをともに 20% 以上削減」と解釈する。比較対象ごとに、同じ反復内のブロック平均時間比・ループ全体のサイクル比が同時に 0.80 以下となる反復を 80% 以上必要とする。18 回中 15 回以上、16 回中 13 回以上。さらに同じ条件で全ブロックの p99 と期限超過数の増加を認めない。
 - R は r31・r88・wet・dense、H は h8・h88・attack・dense、RH は両者の和集合を主要条件とする。すべてで A0 と、同じ箇所を交換する MSVC C++、clang-cl C++ の両方に対して判定する。自分自身は除く。これは投資を絞る保守的な基準であり、母集団の信頼区間や言語一般の優劣を意味しない。
 - 独立レビューの指摘を受けて、正式計測前に A0-cl を分母とした R と RH の補足集計を追加した。新しい ABI を使わずに既存 C++ のコンパイラーだけを替える案と比べる。実行順・主要条件・採否には影響しない。
@@ -49,7 +49,7 @@
 | H | 打弦中の自由圧縮量を求めた直後から力を得るまでの片側接触の反復解法を交換する。 |
 | RH | R と H を同時に交換する。 |
 
-各交換箇所は ms-cpp・ms-c が MSVC、cl-cpp・cl-c が clang-cl の C++20 と C17、rust が Rust 2024。比較する全候補が [共通 C ABI](../../benchmarks/languages/abi.h) を使う。R は同じ [変換処理](../../benchmarks/languages/adapter.cpp) とともに測る。A0 と同じく各呼び出しは 1 群か 2 群、8～64 サンプルで、8 未満の短い部分は元の SSE 経路を使う。2 群では 2 本の独立した再帰を各サンプルで交互に進め、加算順序も保つ。端数の投影で重複するレーンは再計算し、再帰は各サンプル 1 回だけ進める。
+各交換箇所は ms-cpp・ms-c が MSVC、cl-cpp・cl-c が clang-cl の C++20 と C17、rust が Rust 2024。比較する全候補が [共通 C ABI](../../research/benchmarks/languages/abi.h) を使う。R は同じ [変換処理](../../research/benchmarks/languages/adapter.cpp) とともに測る。A0 と同じく各呼び出しは 1 群か 2 群、8～64 サンプルで、8 未満の短い部分は元の SSE 経路を使う。2 群では 2 本の独立した再帰を各サンプルで交互に進め、加算順序も保つ。端数の投影で重複するレーンは再計算し、再帰は各サンプル 1 回だけ進める。
 
 H は弦の AVX2 版だけに共通の外部関数呼び出しを挿入し、前後の投影や積分を含むコードを共用する。各候補の接触力は同じ 7 入力、最大 7 反復、許容残差、飽和処理、同じ静的 CRT の powf で計算する。C++ 版は元の計算本体をビルド時に抽出する。Piano の A0 は従来どおりクラス内の計算を使い、H 単体の A0 と H/ms-cpp は同じ抽出オブジェクトを呼ぶ。後者 2 条件の差も測定変動の対照になる。A0 と MSVC C++ 交換版の差には境界・インライン化・コード配置の影響がまとめて含まれる。
 
@@ -57,7 +57,7 @@ H は弦の AVX2 版だけに共通の外部関数呼び出しを挿入し、前
 
 ## 刺激と計時
 
-すべてアルゴリズムで生成した試験信号。楽曲・参照録音・MIDI ファイルは使わない。[試験プログラム](../../benchmarks/languages/probe.cpp) では毎回独立プロセスを起動し、スレッドを論理 CPU 6 に固定する。64 ブロックのウォームアップ後に新しい状態で開始する。初回ブロックも全期間の統計に含める。
+すべてアルゴリズムで生成した試験信号。楽曲・参照録音・MIDI ファイルは使わない。[試験プログラム](../../research/benchmarks/languages/probe.cpp) では毎回独立プロセスを起動し、スレッドを論理 CPU 6 に固定する。64 ブロックのウォームアップ後に新しい状態で開始する。初回ブロックも全期間の統計に含める。
 
 | 条件 | Hz | フレーム | 鍵数・群数 | ブロック数 / 反復 | 刺激 |
 |---|---:|---:|---:|---:|---|
@@ -75,14 +75,14 @@ H は弦の AVX2 版だけに共通の外部関数呼び出しを挿入し、前
 
 Piano では指令処理も計時する。フレーム間隔をサンプルレートの 1/32、attack は 1/128 の整数切り捨てとし、4 指令ごとに全対象鍵を同時に再打鍵、3 指令後に離鍵する。鍵数は指令対象であり、実際に振動中の弦数ではない。指令時刻で分割して render する。R 単体では A0 の調律関数と事前生成した駒入力、H 単体では 8 ブロック分の合成入力を繰り返す。H 単体は全鍵が毎サンプル接触解法を通る人工負荷で、音響パラメーターの検証には使わない。
 
-[実行順序](../../benchmarks/languages/run.py) はシード 261226 で条件の順を毎回入れ替え、各条件内では偶数水準の Williams 計画で候補の位置と隣り合う順序を均衡させる。Piano は 18 水準を 18 回、R 単体は 8 水準を 16 回、H 単体は 6 水準を 18 回。事前の照合に加え、計時した全出力を終了後に比較する。Piano は左右の生の float32、R は両バッファーと最終変位・速度、H は全接触力を対象にする。R はさらに 8～64 フレームの各長さで 1 群・2 群の両方を検査する。
+[実行順序](../../research/benchmarks/languages/run.py) はシード 261226 で条件の順を毎回入れ替え、各条件内では偶数水準の Williams 計画で候補の位置と隣り合う順序を均衡させる。Piano は 18 水準を 18 回、R 単体は 8 水準を 16 回、H 単体は 6 水準を 18 回。事前の照合に加え、計時した全出力を終了後に比較する。Piano は左右の生の float32、R は両バッファーと最終変位・速度、H は全接触力を対象にする。R はさらに 8～64 フレームの各長さで 1 群・2 群の両方を検査する。
 
 ## 指標の解釈
 
-- [集計器](../../benchmarks/languages/summarize.py) は各ブロックを QueryPerformanceCounter で挟み、反復を合わせた平均、最近順位法の p50・p95・p99・p99.9・最大、先頭ブロックの反復間中央値を求める。公称ブロック長を厳密に超えると期限超過とする。オフラインで連続実行した値で、実デバイスのドロップアウト率を示さない。単体にも同じ予算を仮置きする。タイマーの空読みコストは別記し、減算しない。
+- [集計器](../../research/benchmarks/languages/summarize.py) は各ブロックを QueryPerformanceCounter で挟み、反復を合わせた平均、最近順位法の p50・p95・p99・p99.9・最大、先頭ブロックの反復間中央値を求める。公称ブロック長を厳密に超えると期限超過とする。オフラインで連続実行した値で、実デバイスのドロップアウト率を示さない。単体にも同じ予算を仮置きする。タイマーの空読みコストは別記し、減算しない。
 - ループの前後で QueryThreadCycleTime と GetThreadTimes を読む。前者は OS が報告するスレッドサイクル、後者はユーザー・カーネル合計時間。thread_pct_audio は生成時間長、thread_pct_loop は計時ループの経過時間を分母とする。短い測定では CPU 時間の刻みが粗く、0 や 100% 超にもなり得る。整数のサイクルと壁時計を判定に使う。
 - プロセスのワーキングセット、最大値、プライベートバイトには試験用出力と計時記録も含む。確保の捕捉は実行スレッドの C++ new、配列版、アラインメント指定版。C の malloc、OS 内部、他スレッドまで網羅する保証はない。
-- [別ビルドの参照回数検査](../../benchmarks/languages/count.cpp) で、同じ出力を確認した MSVC C++ 版の論理的なアクセス順を追う。R は駒入力、支持、投影用一時配列、モード状態と出力、H 単体は 7 入力と 1 出力を数える。Piano 全体の欄では R 部分だけを数え、H は呼び出し数と力の有無・飽和数を数える。algorithmic_GB_s はこのバイト数を実測時間で割った処理量。model_hit_fraction は 32 KiB、64 B ライン、8 ウェイ、書込み割当て、真の LRU とした参照の推定ヒット率で、同一条件の候補で共通。実装ごとのレジスター退避、他の DSP、プリフェッチ、OS 負荷を含まない。DRAM 帯域や実機のキャッシュミスをハードウェアカウンターで測った値ではない。
+- [別ビルドの参照回数検査](../../research/benchmarks/languages/count.cpp) で、同じ出力を確認した MSVC C++ 版の論理的なアクセス順を追う。R は駒入力、支持、投影用一時配列、モード状態と出力、H 単体は 7 入力と 1 出力を数える。Piano 全体の欄では R 部分だけを数え、H は呼び出し数と力の有無・飽和数を数える。algorithmic_GB_s はこのバイト数を実測時間で割った処理量。model_hit_fraction は 32 KiB、64 B ライン、8 ウェイ、書込み割当て、真の LRU とした参照の推定ヒット率で、同一条件の候補で共通。実装ごとのレジスター退避、他の DSP、プリフェッチ、OS 負荷を含まない。DRAM 帯域や実機のキャッシュミスをハードウェアカウンターで測った値ではない。
 
 ## 再現
 
@@ -90,11 +90,11 @@ Windows x64、AVX2 と論理 CPU 6・7 が使用可能な環境で、MSVC x64 �
 
 ~~~powershell
 $run = 'replica1'
-python benchmarks/languages/build.py $run
-python benchmarks/languages/run.py $run validate
-python benchmarks/languages/run.py $run measure
-python benchmarks/languages/summarize.py $run "artifacts/architecture/languages/$run/result.json"
-python benchmarks/languages/audit/check_gate.py "artifacts/architecture/languages/$run"
+python research/benchmarks/languages/build.py $run
+python research/benchmarks/languages/run.py $run validate
+python research/benchmarks/languages/run.py $run measure
+python research/benchmarks/languages/summarize.py $run "artifacts/architecture/languages/$run/result.json"
+python research/benchmarks/languages/audit/check_gate.py "artifacts/architecture/languages/$run"
 ~~~
 
 各コマンドの成功を確認してから次へ進む。同名の作業フォルダーや結果ファイルは上書きしない。作業先の commands.log に全コンパイル・リンク引数、*.asm に逆アセンブル、reference/ に対照試料、timed/runs.ndjson と timed/ticks.bin に実行ごとのメタデータとリトルエンディアン 64 bit の全計時値が残る。build.py --quick と run.py の pilot は動作確認専用で、正式集計とは別に扱う。

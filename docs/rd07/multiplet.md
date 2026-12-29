@@ -2,11 +2,11 @@
 
 **反復3台で、中音の第2部分音以上の過剰な二線分裂と上ずりがともに小さくなった。** 統合評価の候補は tap3_6_2900。Iowa では一部の変動が弱すぎ、C5 の後期の部分音が弱すぎる。音色の変動が実機と同等という結論は出せない。
 
-[計画](plan.md)・[数値表](../../measurements/rd07/multiplet.json)・[局所分析](../../tools/multiplet.py)・[合成対照](../../research/tests/multiplet_analysis.py)
+[計画](plan.md)・[数値表](../../research/measurements/rd07/multiplet.json)・[局所分析](../../research/tools/multiplet.py)・[合成対照](../../research/tests/multiplet_analysis.py)
 
 ## 何を比較したか
 
-基準は c7eb5dbc2567f8a825f6bf316921d5b784af3ec7（R17）のアーカイブ。Windows x64、Release、48 kHz、標準設定の tone で3秒。開発は [field_study.py](../../tools/field_study.py) の dev（Plath 59、Iowa 44）。Plath は強打を速度102、Iowa は pp、mf、ff を速度32、76、116で近似する。各録音の奏者・個体・調律・マイク・室が違う。どの楽器も聴覚的な同等性を証明する材料にはしない。
+基準は c7eb5dbc2567f8a825f6bf316921d5b784af3ec7（R17）のアーカイブ。Windows x64、Release、48 kHz、標準設定の tone で3秒。開発は [field_study.py](../../research/tools/field_study.py) の dev（Plath 59、Iowa 44）。Plath は強打を速度102、Iowa は pp、mf、ff を速度32、76、116で近似する。各録音の奏者・個体・調律・マイク・室が違う。どの楽器も聴覚的な同等性を証明する材料にはしない。
 
 [Weinreich の講義、図7](https://www.speech.kth.se/music/5_lectures/weinreic/mistuned.html) では、柔らかい支持が弦の実効長を延ばし、質量性の支持が逆の効果を持つ。またユニゾンを別々に鳴らしたときの差から、同時に鳴らしたときのうなりを直接予測できない。[Capleton (2004)](https://doi.org/10.1121/1.1636461) は支持点の異方性で単線にも生じ得るうなりを結合弦の行列で考察した。これらを手掛かりに、単音信号から推定した二線間隔、法線・接線の周波数差、弦同士の調律差を区別する。
 
@@ -29,7 +29,7 @@
 
 ## 局所スペクトル
 
-[解析](../../tools/multiplet.py) は左右に 20 Hz・3次の往復高域通過を適用し、いずれかの振幅がピークの12%に達した時点から測る。既存の estimate_partials で音源ごとに基音と非調和係数 B を推定する。平均律から55 centを超える基音は対象外、B 不明なら基音だけを残す。7.5 kHz 未満、第16部分音まで。各予測中心で複素復調し、0.16–1.76秒を20 ms刻みの81点で分析する。窓は中心から±80 msと基音3周期の長い方を半幅とする cos⁴。左右の複素係数を二乗絶対値で合算する。
+[解析](../../research/tools/multiplet.py) は左右に 20 Hz・3次の往復高域通過を適用し、いずれかの振幅がピークの12%に達した時点から測る。既存の estimate_partials で音源ごとに基音と非調和係数 B を推定する。平均律から55 centを超える基音は対象外、B 不明なら基音だけを残す。7.5 kHz 未満、第16部分音まで。各予測中心で複素復調し、0.16–1.76秒を20 ms刻みの81点で分析する。窓は中心から±80 msと基音3周期の長い方を半幅とする cos⁴。左右の複素係数を二乗絶対値で合算する。
 
 録音の全時刻で対象の部分音が全次数・全時刻の最大値から−42 dBを超え、発音前が80 ms以上あれば発音20 ms前までの最大160 ms（Hann窓）の同周波数より全時刻10 dB以上大きい次数を残す。推定可能な次数の上限は3音源共通。副解析は発音前の測れる20 dB以上の組、及び全音源で各自の最大値から−36 dBを超える組。前者でも非定常な雑音や残響は分離できない。後者は結果依存の選択を含む。
 
@@ -169,7 +169,7 @@ exploratory.dev は基準・無変更対照を含む84条件、各条件は変�
 
 ## 再測定
 
-基準から別の作業ディレクトリを用意し、候補は測定表 candidate_patch と hammer_patch の差分を適用する。MSVC x64、CMake Release を使用した。共通の解析用ルート直下に [field_study.py](../../tools/field_study.py) の参照先と集計用の両版の CLI を置く。入手済みの録音を使う。出力先に過去の測定は置かない。
+基準から別の作業ディレクトリを用意し、候補は測定表 candidate_patch と hammer_patch の差分を適用する。MSVC x64、CMake Release を使用した。共通の解析用ルート直下に [field_study.py](../../research/tools/field_study.py) の参照先と集計用の両版の CLI を置く。入手済みの録音を使う。出力先に過去の測定は置かない。
 
 ~~~powershell
 $env:OPENBLAS_NUM_THREADS = '1'
@@ -177,10 +177,10 @@ $env:MKL_NUM_THREADS = '1'
 $env:OMP_NUM_THREADS = '1'
 python research/tests/multiplet_analysis.py
 foreach ($split in @('dev','check')) {
-    python tools/field_study.py base.exe $split "build-rd-multiplet/base-$split" --workers 2
-    python tools/field_study.py candidate.exe $split "build-rd-multiplet/candidate-$split" --workers 2
-    python tools/multiplet.py "build-rd-multiplet/base-$split" "build-rd-multiplet/candidate-$split" --out "build-rd-multiplet/$split.json"
+    python research/tools/field_study.py base.exe $split "build-rd-multiplet/base-$split" --workers 2
+    python research/tools/field_study.py candidate.exe $split "build-rd-multiplet/candidate-$split" --workers 2
+    python research/tools/multiplet.py "build-rd-multiplet/base-$split" "build-rd-multiplet/candidate-$split" --out "build-rd-multiplet/$split.json"
 }
 ~~~
 
-測定表の dev、check の sources と controls がこの結果。各音源の平均は実録・基準・候補、誤差は基準・候補の順。field は field.json の rows を変更域に制限し count を更新した後に [field_compare.build](../../tools/field_compare.py) を strata=False で実行した results。こちらの復元抽出は既存の4096回を使う。CPU は [performance.cpp](../../benchmarks/performance.cpp) の chord 48000 240 N 400 を用い、QPC 時間の合計を2秒で割った百分率を記録した。分析対照以外には雑音を加えず、基準と候補で同じ実録音と演奏条件を使用した。
+測定表の dev、check の sources と controls がこの結果。各音源の平均は実録・基準・候補、誤差は基準・候補の順。field は field.json の rows を変更域に制限し count を更新した後に [field_compare.build](../../research/tools/field_compare.py) を strata=False で実行した results。こちらの復元抽出は既存の4096回を使う。CPU は [performance.cpp](../../research/benchmarks/performance.cpp) の chord 48000 240 N 400 を用い、QPC 時間の合計を2秒で割った百分率を記録した。分析対照以外には雑音を加えず、基準と候補で同じ実録音と演奏条件を使用した。

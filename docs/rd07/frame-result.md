@@ -41,7 +41,7 @@
 
 ## 再検証の範囲
 
-[集計 JSON](../../measurements/rd07/r33bc.json)の `inputs` に6入力の SHA-256 を収録した。`comparisons` の名前は対照‐処置の順で、`change` は A、B、主量の MAE 差。`methods.changes` は `pair_order` 順の主量の差で、0件は値を省いた。`cross_signs` は `cross_order` 順の負・正の件数。
+[集計 JSON](../../research/measurements/rd07/r33bc.json)の `inputs` に6入力の SHA-256 を収録した。`comparisons` の名前は対照‐処置の順で、`change` は A、B、主量の MAE 差。`methods.changes` は `pair_order` 順の主量の差で、0件は値を省いた。`cross_signs` は `cross_order` 順の負・正の件数。
 
 [集計器](../../research/experiments/frame_report.py)は R26 移植記録（aaebd9c、5条件 × 開発36・反復18の計270出力）を R26 の報告ハッシュと照合した。R33b の全集計を保存行から再計算し、さらに主条件の MAE 差を整数単位で検算。R33c は保存済みの項、出力ハッシュ、残差記録を照合した。原音、DLL、波形からの再測定や聴取は実施していない。PCD、短打、連打、解除、初期衝撃の再現性、独立評価を含む後段の採用条件は未通過。
 
@@ -51,7 +51,7 @@
 $env:OPENBLAS_NUM_THREADS='1'
 $env:OMP_NUM_THREADS='1'
 artifacts/research-env/Scripts/python.exe -B -m unittest discover -s research/tests -p frame_report_analysis.py
-artifacts/research-env/Scripts/python.exe -B -m research.experiments.frame_report --verify measurements/rd07/r33bc.json
+artifacts/research-env/Scripts/python.exe -B -m research.experiments.frame_report --verify research/measurements/rd07/r33bc.json
 ```
 
 ### A12 以降に旧試験を再現する場合
@@ -79,7 +79,7 @@ Push-Location $old
 try {
     & $py -B -X utf8 -m unittest discover -s research/tests -p frame_report_analysis.py
     if ($LASTEXITCODE) { throw 'Tests' }
-    & $py -B -X utf8 -m research.experiments.frame_report --verify measurements/rd07/r33bc.json
+    & $py -B -X utf8 -m research.experiments.frame_report --verify research/measurements/rd07/r33bc.json
     if ($LASTEXITCODE) { throw 'Mismatch' }
 } finally { Pop-Location }
 ~~~

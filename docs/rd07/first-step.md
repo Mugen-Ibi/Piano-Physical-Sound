@@ -1,6 +1,6 @@
 # R41　打弦計算の初回反復と無荷重の打点予測
 
-[固定した条件](first-step-plan.md)・[ビルドと再現](../../benchmarks/attack/next/README.md)・[対ごとの集計](../../measurements/rd07/first-step.json)・[出力の照合](../../measurements/rd07/first-step-proof.json)・[独立監査](../../benchmarks/attack/peer41/README.md)
+[固定した条件](first-step-plan.md)・[ビルドと再現](../../research/benchmarks/attack/next/README.md)・[対ごとの集計](../../research/measurements/rd07/first-step.json)・[出力の照合](../../research/measurements/rd07/first-step-proof.json)・[独立監査](../../research/benchmarks/attack/peer41/README.md)
 
 **初回反復の分離 first と、予測の繰越しを併用する both が次の検査に進む。** 予測の繰越し単独は選抜しない。候補は R39q の隔離版 9508a84 上で検査した。現行 3433956 での効果、実機の時間制限、定常発音への波及はこの比較だけでは判断できない。
 
@@ -42,4 +42,4 @@ Windows x64、MSVC、96 kHz。通常の初打と再打・強いシフト再打�
 
 ## R41c の追加検査
 
-[境界値と丸めの検査](../../benchmarks/attack/edges/README.md)で、Windows と Ubuntu の各2ビルド、各17,600,560比較で first 単独の差異は0件。基準の反復回数には環境間の差がある。全音源での挙動と計時の検証は引き続き必要。
+[境界値と丸めの検査](../../research/benchmarks/attack/edges/README.md)で、Windows と Ubuntu の各2ビルド、各17,600,560比較で first 単独の差異は0件。基準の反復回数には環境間の差がある。全音源での挙動と計時の検証は引き続き必要。

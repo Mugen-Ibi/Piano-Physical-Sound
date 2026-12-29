@@ -15,16 +15,16 @@
 | 初期・調整用 | 3.41 | 26.59 | 8.72 | 3.90 | 5.52 | 18.91 | 5.69 | 10.15 |
 | 第5版・調整用 | 3.42 | 14.35 | 6.02 | 2.12 | 3.44 | 11.00 | 4.63 | 3.75 |
 | 第6版・調整用 | 3.50 | 14.63 | 6.15 | 2.20 | 3.60 | 10.84 | 4.53 | 3.80 |
-| [第7版・調整用](../../measurements/acoustic-seventh.csv) | 3.50 | 14.43 | 6.15 | 2.25 | 3.55 | 10.87 | 4.53 | 3.83 |
+| [第7版・調整用](../../research/measurements/acoustic-seventh.csv) | 3.50 | 14.43 | 6.15 | 2.25 | 3.55 | 10.87 | 4.53 | 3.83 |
 | 初期・検証用 | 3.94 | 28.95 | 6.96 | 4.58 | 8.70 | 25.92 | 5.69 | 7.68 |
 | 第5版・検証用 | 4.00 | 29.51 | 5.94 | 5.02 | 5.82 | 22.26 | 5.65 | 4.13 |
-| [第7版・検証用](../../measurements/acoustic-seventh-validation.csv) | 4.05 | 30.49 | 6.29 | 5.13 | 6.16 | 22.54 | 5.86 | 4.08 |
+| [第7版・検証用](../../research/measurements/acoustic-seventh-validation.csv) | 4.05 | 30.49 | 6.29 | 5.13 | 6.16 | 22.54 | 5.86 | 4.08 |
 
 第7版の B は調整用 33、検証用 16 件。部分音は 215、106 件、強弱幅は 12、7 鍵。検証群で強弱幅と後期の減衰は初期版より改善したが、重心と1秒減衰は悪化した。F7 弱打だけで重心の相対誤差が 256.81% になる。重心の中央値も 26.93% で、暗騒音の影響だけでは説明できない。中域での過度の純音感、金属的な成分の減衰や個々の鍵の放射特性の不一致が残る。
 
 ### アタックの選定と聴取
 
-平均スペクトルだけで選ぶと打鍵時の不自然さが残った。高音 mf の最初の 25 ms について、50 Hz から平均律の基音の 65% までの RMS を、発音後 20〜200 ms の全帯域 RMS に対する dB で比較した。45 Hz の3次ハイパス、チャンネル最大値の 12% による開始点、5次の帯域通過を前後方向に適用する。[再計算スクリプト](../../tools/attack.py)と[結果](../../measurements/attacks.csv)を参照。
+平均スペクトルだけで選ぶと打鍵時の不自然さが残った。高音 mf の最初の 25 ms について、50 Hz から平均律の基音の 65% までの RMS を、発音後 20〜200 ms の全帯域 RMS に対する dB で比較した。45 Hz の3次ハイパス、チャンネル最大値の 12% による開始点、5次の帯域通過を前後方向に適用する。[再計算スクリプト](../../research/tools/attack.py)と[結果](../../research/measurements/attacks.csv)を参照。
 
 | 音名 | 実録音 | 第5版 | 第6版 | 採用した第7版 |
 |---|---:|---:|---:|---:|
@@ -39,18 +39,18 @@
 
 | AI による聴取 | 正しく実録音を識別 | 自然さの中央値　実録音 / 合成 | 記録 |
 |---|---:|---:|---|
-| 第5版 | 12 / 12 | 5 / 3 | [回答](../../measurements/listen-codex1.csv)・[正解](../../measurements/listen-codex1.json) |
-| 第7版 | 12 / 12 | 5 / 3 | [回答](../../measurements/listen-codex2.csv)・[正解](../../measurements/listen-codex2.json) |
+| 第5版 | 12 / 12 | 5 / 3 | [回答](../../research/measurements/listen-codex1.csv)・[正解](../../research/measurements/listen-codex1.json) |
+| 第7版 | 12 / 12 | 5 / 3 | [回答](../../research/measurements/listen-codex2.csv)・[正解](../../research/measurements/listen-codex2.json) |
 
 高音の衝撃は聴き取れたが、全体の中央値は変わらなかった。実録音の背景雑音も識別の助けになり、ブラインド化で消せていない。これは AI による探索的な判断であり、人の耳による試験、ステレオ定位の試験、[ITU-R BS.1534](https://www.itu.int/rec/r-rec-bs.1534/en) 準拠の試験ではない。人用の回答欄は空のまま。別途、静かな環境での物理的な打鍵・音量を揃え、複数の聴取者に独立に評価してもらう必要がある。
 
 ### 不採用試作
 
-[Bank の縦振動研究](https://doi.org/10.1121/1.1868212)から、低中域で隣接する横振動モードの傾きの積を使い、最初の縦振動モードを一方向に駆動する方式も試した。共振周波数は 2500/L Hz。保守的な結合係数では C1 強打で差分が原音の約 −30.6 dB、C4 強打では −64.3 dB 程度。[試験結果](../../measurements/acoustic-axial.csv)は調整用重心 14.42%、部分音 4.53 dB、1秒減衰 2.25 dB。測定上の上積みは小さく、結合係数の独立した実測もないので採用を見送った。縦振動そのものが不要とは結論しない。
+[Bank の縦振動研究](https://doi.org/10.1121/1.1868212)から、低中域で隣接する横振動モードの傾きの積を使い、最初の縦振動モードを一方向に駆動する方式も試した。共振周波数は 2500/L Hz。保守的な結合係数では C1 強打で差分が原音の約 −30.6 dB、C4 強打では −64.3 dB 程度。[試験結果](../../research/measurements/acoustic-axial.csv)は調整用重心 14.42%、部分音 4.53 dB、1秒減衰 2.25 dB。測定上の上積みは小さく、結合係数の独立した実測もないので採用を見送った。縦振動そのものが不要とは結論しない。
 
 ### 88鍵・ペダル・共鳴
 
-[全鍵試験](../../tests/model_test.cpp) と [JSON Lines](../../measurements/model.jsonl)。全 88 鍵を 44.1 / 48 / 96 kHz、ベロシティ 15、32、76、116、127 で検査。20〜200 ms の RMS の順序が逆転した鍵は 0、ff−pp の最小差は全レートで 22.92 dB 超、隣接鍵の最大差は 4.00 dB 未満。合格条件は逆転ゼロ、最低 16 dB の強弱差、隣接 6 dB 未満とした。これらは実装上の回帰基準。全鍵強打、短い連打、調整範囲端の一部、異なるブロック長での出力と離鍵の残響も検査した。
+[全鍵試験](../../tests/model_test.cpp) と [JSON Lines](../../research/measurements/model.jsonl)。全 88 鍵を 44.1 / 48 / 96 kHz、ベロシティ 15、32、76、116、127 で検査。20〜200 ms の RMS の順序が逆転した鍵は 0、ff−pp の最小差は全レートで 22.92 dB 超、隣接鍵の最大差は 4.00 dB 未満。合格条件は逆転ゼロ、最低 16 dB の強弱差、隣接 6 dB 未満とした。これらは実装上の回帰基準。全鍵強打、短い連打、調整範囲端の一部、異なるブロック長での出力と離鍵の残響も検査した。
 
 C3、速度 79、125 ms 保持。離鍵 375〜625 ms 後の RMS はペダルなし −70.83、CC64=64 で −57.20、全開 −32.19 dBFS。ソステヌートは離鍵前に踏むと −32.65、離鍵後に踏むと −70.83 dBFS。E2 をサステイン全開、残響なしで鳴らし、共鳴経路の有無による差分は元信号比 −21.68 dB。これは機能の分離試験であり、実機とのペダル位置・伝達量の一致は未検証。
 
@@ -60,7 +60,7 @@ C3、速度 79、125 ms 保持。離鍵 375〜625 ms 後の RMS はペダルな�
 
 ## 2　Windows アプリ
 
-[初期のスケジューリング改善](../guide/windows.md)後、最終モデルでもリリースビルドの host_test --soak を再実行した。[ペダル調整前のデータ](../../measurements/host.jsonl)と[最終データ](../../measurements/host-final.jsonl)。Windows 11 Education 10.0.26300、Ryzen 7 260、96 kHz、1024 フレーム。既定機器上で WASAPI の出力を無音指定し、ペダルを踏みながら 600 回ずつ再打鍵した。
+[初期のスケジューリング改善](../guide/windows.md)後、最終モデルでもリリースビルドの host_test --soak を再実行した。[ペダル調整前のデータ](../../research/measurements/host.jsonl)と[最終データ](../../research/measurements/host-final.jsonl)。Windows 11 Education 10.0.26300、Ryzen 7 260、96 kHz、1024 フレーム。既定機器上で WASAPI の出力を無音指定し、ペダルを踏みながら 600 回ずつ再打鍵した。
 
 | 保持鍵 | コールバック数 | 平均 / 最大処理負荷 | 1 コア換算 CPU | ワーキングセット | イベント取り込み平均 |
 |---:|---:|---:|---:|---:|---:|
@@ -68,7 +68,7 @@ C3、速度 79、125 ms 保持。離鍵 375〜625 ms 後の RMS はペダルな�
 | 32 | 1680 | 17.40 / 30.21% | 17.52% | 13.75 MiB | 5.30 ms |
 | 88 | 1671 | 35.26 / 58.72% | 35.86% | 13.73 MiB | 4.55 ms |
 
-全 5016 区間で時間超過、長い起床間隔、空バッファ、非有限信号、イベント欠落は各 0。平均書き込み待機量は 8.53 ms。88 鍵のピーク制御率は約 0.15%。CPU はプロセスで計測した値で、GUI を含まない。機器内部、USB、鍵盤センサーやスピーカーを含む遅延とアナログ出力の音切れは測れていない。別途「引き潮の灯」改訂版を通常出力で[通し再生](../../measurements/tide-play.json)し、6405 区間で時間超過・入力欠落・起床間隔超過・空バッファ・非有限信号がすべて 0 だった。
+全 5016 区間で時間超過、長い起床間隔、空バッファ、非有限信号、イベント欠落は各 0。平均書き込み待機量は 8.53 ms。88 鍵のピーク制御率は約 0.15%。CPU はプロセスで計測した値で、GUI を含まない。機器内部、USB、鍵盤センサーやスピーカーを含む遅延とアナログ出力の音切れは測れていない。別途「引き潮の灯」改訂版を通常出力で[通し再生](../../research/measurements/tide-play.json)し、6405 区間で時間超過・入力欠落・起床間隔超過・空バッファ・非有限信号がすべて 0 だった。
 
 GUI は開発中の Windows 版で、起動引数から初稿を読み込み、再生、ピアノロールのシーク、一時停止、音量 68% への変更、マウス打鍵、WAV と MIDI の別名保存、終了を実操作した。WAV は 20,321,684 バイト、MIDI は再読込で 239 音。GUI の最終ビルドでは表記と初回のメーター更新も修正した。MIDI は 1 台列挙・開閉成功、物理入力は未受信。実鍵盤の Note On/Off や連続ペダルの実測と、ネットワークを物理的に遮断した別環境での動作は未確認。ネットワークを要求する起動手順はなく、コンパイル済み本体の直接依存は Windows 標準 DLL のみであることを dumpbin で確認した。
 
@@ -80,12 +80,12 @@ GUI は開発中の Windows 版で、起動引数から初稿を読み込み、�
 ctest --test-dir build -C Release --output-on-failure
 .\build\Release\model_test.exe
 .\build\Release\host_test.exe --soak
-python tools/acoustics.py --report initial fifth sixth seventh axial
-python tools/acoustics.py --validation --report initial fifth seventh
-python tools/acoustics.py --run mine
-python tools/acoustics.py --validation --run mine
-python tools/attack.py mine
-python tools/acoustics.py --listen mine listener1
+python research/tools/acoustics.py --report initial fifth sixth seventh axial
+python research/tools/acoustics.py --validation --report initial fifth seventh
+python research/tools/acoustics.py --run mine
+python research/tools/acoustics.py --validation --run mine
+python research/tools/attack.py mine
+python research/tools/acoustics.py --listen mine listener1
 ~~~
 
 Git に保存するのは測定値と楽譜。比較音源と試聴音声は各自のローカルキャッシュにだけ置く。自動試験が通っても音楽面と人による聴取の判定は別に行う。[作曲と改訂の評価](../guide/composition.md)を参照。

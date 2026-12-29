@@ -2,7 +2,7 @@
 
 **全88鍵を257標本おきに再打する入力では、48 kHz の環境差が他の周波数を大きく上回る。** 両方の SIMD 幅で誤差電力比が約 −19.33 dB、絶対差の最大は約0.989。同じ打撃間隔は48 kHzで約5.35 ms。これは通常のピアノの演奏より極端な負荷条件であり、この値を一般の演奏に当てはめない。
 
-[検査前の条件](abi-platform-plan.md)・[環境別の元データ](first-step-abi.md)・[集計](../../measurements/rd07/abi-platform.json)・[実装](../../benchmarks/host/differences.py)
+[検査前の条件](abi-platform-plan.md)・[環境別の元データ](first-step-abi.md)・[集計](../../research/measurements/rd07/abi-platform.json)・[実装](../../research/benchmarks/host/differences.py)
 
 ## 条件
 
@@ -31,15 +31,15 @@
 
 ## 再現
 
-[実行器の単体検査](../../benchmarks/host/test_differences.py)は、符号付きゼロ、状態と非有限、ステレオ入換え、極性、完全窓、Parseval の等式、誤差ゼロの処理を含む。R41d の win1 と linux1 の両記録が必要。既存の h1 では次の手順で再計算できる。初回は別の出力名で --verify を外す。
+[実行器の単体検査](../../research/benchmarks/host/test_differences.py)は、符号付きゼロ、状態と非有限、ステレオ入換え、極性、完全窓、Parseval の等式、誤差ゼロの処理を含む。R41d の win1 と linux1 の両記録が必要。既存の h1 では次の手順で再計算できる。初回は別の出力名で --verify を外す。
 
 ~~~powershell
 $p = 'artifacts/research-env/Scripts/python.exe'
 $env:OPENBLAS_NUM_THREADS = $env:OMP_NUM_THREADS = '1'
 $d = 'artifacts/rd07/contract41'
-& $p -B -X utf8 -m unittest benchmarks.host.test_differences
+& $p -B -X utf8 -m unittest research.benchmarks.host.test_differences
 if ($LASTEXITCODE) {throw 'test'}
-& $p -B -X utf8 -m benchmarks.host.differences $d "$d/h1" --verify
+& $p -B -X utf8 -m research.benchmarks.host.differences $d "$d/h1" --verify
 ~~~
 
 元の比較器とも件数を照合。1,368履歴の個票 rows.jsonl と集計 summary.json の再計算が一致した。集計の SHA-256 は `09d9793cb34265743f8e8d694b8bd952e6d10157584ae9160cce035b088331e4`。

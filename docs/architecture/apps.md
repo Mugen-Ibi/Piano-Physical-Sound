@@ -1,6 +1,6 @@
 # A05　楽譜・編集・再生開始位置の境界
 
-[構造移行](migration.md)のアプリ側。分岐点は A06 の 8962d46。照合用 CLI を先に作成し、同じコミットから展開した別ビルドでアプリ層の変更を確認する。独立した比較では音源・WAV レンダラー・CLI の実装を固定し、統合後の測定とは区別する。[試験記録](../../measurements/architecture/apps.json)。
+[構造移行](migration.md)のアプリ側。分岐点は A06 の 8962d46。照合用 CLI を先に作成し、同じコミットから展開した別ビルドでアプリ層の変更を確認する。独立した比較では音源・WAV レンダラー・CLI の実装を固定し、統合後の測定とは区別する。[試験記録](../../research/measurements/architecture/apps.json)。
 
 ## 依存と所有権
 
@@ -50,7 +50,7 @@ ctest --test-dir artifacts/apps-offline -R '^(score|notation|session)$' --output
 
 A06 だけに本変更を適用した Windows 版で既存17件と追加2件の CTest が全て通った。Ubuntu 26.04.1 の WSL、GCC 15.2.0、Ninja でも上の3件が通った。Linux での試験は対象を絞っており、デスクトップを移植したという意味ではない。
 
-Windows で A06 と候補の CLI に Git アーカイブ由来の同じ9曲を与えた。各曲で MIDI と先頭音を強さ97に変更した楽譜を保存し、この2ファイルと原譜の各々に check、notes、events を実行。2出力ファイルと9標準出力、全曲で計99件の SHA-256 が一致した。標準出力の時刻は CLI の出力精度で比較している。さらに [A0 の署名](../../measurements/architecture/before-signal.json) と候補の全9曲の入力、WAV、MIDI、フレーム数、WAV バイト数が一致した。計38,141,103フレーム、48 kHz、ステレオ24 bit。出力ファイルと実行バイナリの識別用ハッシュは別扱いとし、実行バイナリ同士の一致は要求しない。
+Windows で A06 と候補の CLI に Git アーカイブ由来の同じ9曲を与えた。各曲で MIDI と先頭音を強さ97に変更した楽譜を保存し、この2ファイルと原譜の各々に check、notes、events を実行。2出力ファイルと9標準出力、全曲で計99件の SHA-256 が一致した。標準出力の時刻は CLI の出力精度で比較している。さらに [A0 の署名](../../research/measurements/architecture/before-signal.json) と候補の全9曲の入力、WAV、MIDI、フレーム数、WAV バイト数が一致した。計38,141,103フレーム、48 kHz、ステレオ24 bit。出力ファイルと実行バイナリの識別用ハッシュは別扱いとし、実行バイナリ同士の一致は要求しない。
 
 CLI 比較の再現には、[復旧手順](migration.md)のコミットを 8962d46 に替えて作った A06 の CLI と候補の CLI を使う。次の例は Windows で候補のリポジトリ直下から実行する。改行も照合するので examples は A06 のアーカイブから読み込む。下記の old、new、scores は実際のビルド先と展開先に合わせる。出力先は CLI が書き込めるリポジトリ配下の新規フォルダーとする。
 
@@ -66,7 +66,7 @@ new = Path("artifacts/apps-check/Release/atelier.exe").resolve()
 scores = Path("artifacts/recovery/A06/source/examples").resolve()
 work = Path("artifacts/apps-compare").resolve()
 work.mkdir(parents=True)
-expected = json.loads(Path("measurements/architecture/apps.json").read_bytes())
+expected = json.loads(Path("research/measurements/architecture/apps.json").read_bytes())
 for name, hashes in expected["a06_cli"]["matched_sha256"].items():
     for tag, exe in (("a06", old), ("candidate", new)):
         source = scores / name
@@ -103,7 +103,7 @@ if render_examples(new, work, scores) != reference["examples"]:
 
 ## 独立レビュー後の修正　Windows の再生指示と再描画前の入力
 
-[独立レビュー](independent-structure.md)から2件を再現し、`9fe6d13` で修正した。旧版の再現器は32件の再生指示を読みながら64件を補充すると、1回で世代96まで進んだ。楽曲を閉じた状態でも、旧画面の強弱スライダー、数値欄、試聴、選択位置からの再生の4領域がクリックに反応した。[試験記録とローカル成果物のハッシュ](../../measurements/architecture/apps-repair.json)。
+[独立レビュー](independent-structure.md)から2件を再現し、`9fe6d13` で修正した。旧版の再現器は32件の再生指示を読みながら64件を補充すると、1回で世代96まで進んだ。楽曲を閉じた状態でも、旧画面の強弱スライダー、数値欄、試聴、選択位置からの再生の4領域がクリックに反応した。[試験記録とローカル成果物のハッシュ](../../research/measurements/architecture/apps-repair.json)。
 
 - [再生指示](../../applications/windows/transport.h)は単一書込み・単一読取りを維持する。音声側が読み始めた時点で公開済みの件数を一度だけ取得し、その範囲の全音停止をまとめて先に反映してから最後の指示を適用する。読取りは最大32件。処理中の補充は次回に残し、世代の受理通知も今回適用した分までに限る。満杯時の追加要求は従来どおり呼出元にエラーを返す。UI と MIDI の各512件の処理上限は変更しない。
 - [入力](../../applications/desktop/app.cpp)は楽曲の切替・閉鎖時に描画済みの操作領域と数値入力を破棄し、次の描画を要求する。編集の開始・終了時にも切り替わる領域を無効にする。[クリック判定](../../applications/desktop/layout.cpp)と音符の操作時に編集モードと選択範囲を検査する。編集画面の外でも既存の保存・履歴のショートカットは使える。

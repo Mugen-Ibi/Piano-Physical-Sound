@@ -13,7 +13,7 @@ from scipy.signal import resample_poly, sosfilt
 from research.experiments.listening.booth import require
 from research.framework import provenance as p
 
-sys.path.insert(0, str(p.ROOT / "tools"))
+sys.path.insert(0, str(p.ROOT / "research/tools"))
 import moonlight_review as mr
 
 BASE = Path("artifacts/demo07")

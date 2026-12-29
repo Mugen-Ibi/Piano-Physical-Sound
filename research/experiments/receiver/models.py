@@ -20,7 +20,7 @@ IDLE = {"rest": "base", "clock": "direct36"}
 
 def direct():
     """Use each archived hunk, including unchanged context, as a unique anchor."""
-    archive = ledger.ROOT / "benchmarks/receiver/snapshot/c1-d1-portable.zip"
+    archive = ledger.ROOT / "research/benchmarks/receiver/snapshot/c1-d1-portable.zip"
     with zipfile.ZipFile(archive) as z:
         patch = z.read("d1/direct.diff")
     if sha256(patch).hexdigest() != DIRECT:

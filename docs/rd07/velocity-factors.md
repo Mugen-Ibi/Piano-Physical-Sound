@@ -2,7 +2,7 @@
 
 **初速と伝達を一緒に変更すると、強打の高域を抑え過ぎる鍵が増えた。** 交互作用を除いた加法予測でも悪化は大きい。強弱をひとつの指令変換で補正する方式を製品に入れない。
 
-[計画](velocity-factors-plan.md)・[16通りの結果](../../measurements/rd07/velocity-factors.json)・[別実装の検算](../../research/experiments/velocity/factors/peer/README.md)。R42 の近傍鍵からの指令変換を、実打撃速度 V、硬さに入る速度 H、硬さに入る指令 C、部分音の伝達 T に分離した。ソフト0、明るさ1だけの診断。開発用 B1 880打、MAPS 90打。参照から変換を推定した同じ楽器を使うため、汎化や聴取の証拠にはできない。
+[計画](velocity-factors-plan.md)・[16通りの結果](../../research/measurements/rd07/velocity-factors.json)・[別実装の検算](../../research/experiments/velocity/factors/peer/README.md)。R42 の近傍鍵からの指令変換を、実打撃速度 V、硬さに入る速度 H、硬さに入る指令 C、部分音の伝達 T に分離した。ソフト0、明るさ1だけの診断。開発用 B1 880打、MAPS 90打。参照から変換を推定した同じ楽器を使うため、汎化や聴取の証拠にはできない。
 
 ## B1 グランドの111−56
 

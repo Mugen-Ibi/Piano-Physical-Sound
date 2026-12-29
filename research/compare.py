@@ -9,7 +9,7 @@ import sys
 
 from .framework import provenance as ledger
 
-sys.path.insert(0, str(ledger.ROOT / "tools"))
+sys.path.insert(0, str(ledger.ROOT / "research/tools"))
 import ensemble
 import field_compare
 import maps_compare

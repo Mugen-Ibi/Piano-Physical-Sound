@@ -11,13 +11,13 @@ Windows 11、Visual Studio 18 Build Tools の C++ x64、Windows SDK、PowerShell
 ```powershell
 ./tools/build_plate.ps1
 ./build-plate/plate.exe --rate 48000 --out build-plate/raw48.bin
-python tools/bake_board.py build-plate/raw48.bin build-plate/check.inc
+python research/tools/bake_board.py build-plate/raw48.bin build-plate/check.inc
 Get-FileHash build-plate/check.inc,engine/acoustics/board.inc
 ```
 
 `--out` には既存ディレクトリ内の新しい名前を指定する。既存ファイルを検出すると計算前に拒否し、実際の書き込みにも [CREATE_NEW](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) を使う。計算中に同名ファイルが作成されても上書きしない。入力の重複、未知のオプション、数値の末尾の文字、範囲外の指定をエラーにする。出力はヘッダーなしの little-endian float32。1フレームは低音駒左・右、長駒左・右の順で、各駒の2経路を合わせた二乗和は2。標準レート48 kHzで28,800フレーム、460,800バイト。レートは32,000〜192,000 Hzの整数に対応する。
 
-[係数化スクリプト](../tools/bake_board.py) は48 kHzの生応答を受け、左右のレベル比と位相差を維持する共通の最小位相フィルターで鋭い共振を抑える。12,288フレームまで窓を掛けて短縮し、Q23で保存する。計算結果を比較してから `engine/acoustics/board.inc` を更新し、アプリを再ビルドする。以下の響板単体の指標はこの補正前の値。
+[係数化スクリプト](../research/tools/bake_board.py) は48 kHzの生応答を受け、左右のレベル比と位相差を維持する共通の最小位相フィルターで鋭い共振を抑える。12,288フレームまで窓を掛けて短縮し、Q23で保存する。計算結果を比較してから `engine/acoustics/board.inc` を更新し、アプリを再ビルドする。以下の響板単体の指標はこの補正前の値。
 
 ## 形状・材料と運動方程式
 
@@ -94,7 +94,7 @@ CPU側で時間差分を取り、Blackman 窓付き sinc（半幅512内部ステ
 
 ## RTX 5070 Laptopでの計測
 
-2026年12月12日の [計測ログ](../measurements/plate-rtx5070.json) は同じビルドの連続2試行。ドライバー621.47、nvcc 13.5.37、Compute Capability 12.0、36 SM、128 bitバス。VRAMは nvidia-smi で8,151 MiB、CUDAのデバイス情報で8,123 MiB。演奏時の負荷や打鍵レイテンシーと分けて読む。
+2026年12月12日の [計測ログ](../research/measurements/plate-rtx5070.json) は同じビルドの連続2試行。ドライバー621.47、nvcc 13.5.37、Compute Capability 12.0、36 SM、128 bitバス。VRAMは nvidia-smi で8,151 MiB、CUDAのデバイス情報で8,123 MiB。演奏時の負荷や打鍵レイテンシーと分けて読む。
 
 | 48 kHzの生応答を生成 | 試行1 | 試行2 |
 |---|---:|---:|

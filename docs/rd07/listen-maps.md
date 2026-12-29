@@ -1,6 +1,6 @@
 # 予備試聴 M1　同じ音を逆順で聞く
 
-基準 [539016d](../../measurements/rd07/listen-maps06.json) と [F1](../../measurements/rd07/listen-maps-f1.json) を、開発用の普通の打鍵、短打、連打、同時打鍵で比較した。リンク先に全回答と正答、聴取者ごとの設問と音声のダイジェストを残す。評価者は実装情報や正答を与えない GPT 6.3 Astra の4つの新規セッション。セッションごとに一度に1〜3組、順に直接 WAV を提示し、1組につき一度で「どちらが実録音か」を問う。周波数解析、数値、ファイル情報、説明資料に依存した回答は許容しない。
+基準 [539016d](../../research/measurements/rd07/listen-maps06.json) と [F1](../../research/measurements/rd07/listen-maps-f1.json) を、開発用の普通の打鍵、短打、連打、同時打鍵で比較した。リンク先に全回答と正答、聴取者ごとの設問と音声のダイジェストを残す。評価者は実装情報や正答を与えない GPT 6.3 Astra の4つの新規セッション。セッションごとに一度に1〜3組、順に直接 WAV を提示し、1組につき一度で「どちらが実録音か」を問う。周波数解析、数値、ファイル情報、説明資料に依存した回答は許容しない。
 
 | 音源 | 実録音を選択 | A を選択 | A が実録音 | 信号確認 | 明白な欠落の対照 |
 |---|---:|---:|---:|---:|---:|
@@ -19,24 +19,24 @@
 
 ## 再現
 
-[作成器](../../tools/maps_pilot.py) は新しい乱数で順序を生成する。正解鍵とシードは private に置き、録音を配布しない。表示用 WAV と信号確認の設問だけを各評価者へ渡す。聞いた印象の記録は responses.csv に回収し、全員の回答を固定した後でのみ採点する。[聴取規定](eartrial.md)の本試験とは別。
+[作成器](../../research/tools/maps_pilot.py) は新しい乱数で順序を生成する。正解鍵とシードは private に置き、録音を配布しない。表示用 WAV と信号確認の設問だけを各評価者へ渡す。聞いた印象の記録は responses.csv に回収し、全員の回答を固定した後でのみ採点する。[聴取規定](eartrial.md)の本試験とは別。
 
 ~~~powershell
 $root = 'out/rd07/listen'
-python tools/maps_pilot.py "$root/j5" "$root/j6" --baseline out/rd07/mapsdev06 --candidate out/rd07/mapsdev06
-python tools/maps_pilot.py "$root/j7" "$root/j8" --baseline out/rd07/mapsdev06 --candidate out/rd07/mapsdevimpact17
+python research/tools/maps_pilot.py "$root/j5" "$root/j6" --baseline out/rd07/mapsdev06 --candidate out/rd07/mapsdev06
+python research/tools/maps_pilot.py "$root/j7" "$root/j8" --baseline out/rd07/mapsdev06 --candidate out/rd07/mapsdevimpact17
 # 全回答固定後
-python tools/maps_pilot.py "$root/j5" "$root/j6"
-python tools/maps_pilot.py "$root/j7" "$root/j8"
+python research/tools/maps_pilot.py "$root/j5" "$root/j6"
+python research/tools/maps_pilot.py "$root/j7" "$root/j8"
 foreach ($i in 5..8) {
-  python tools/eartrial.py score "$root/j$i/screen"
-  python tools/eartrial.py score "$root/j$i/task"
+  python research/tools/eartrial.py score "$root/j$i/screen"
+  python research/tools/eartrial.py score "$root/j$i/task"
 }
 ~~~
 
 ## R32 の追試（2026-12-26 UTC）
 
-設定と採点は本試験とは分けた。[匿名の回答と集計](../../measurements/rd07/listen-maps-r32.json)。音源の SHA-256 は `e7d8255618e47df4720af1567c380bfbd62203829767905bb00651c8a861a236`。R32 の本体と一致する。実装情報や正解を渡さない独立した2セッションで、GPT 6.3 Astra が設問を読んでステレオ WAV を1件ずつ直接聴き、選択と理由を順に固定。2組とも回答終了後に採点した。聴取経路での再生時の帯域、ステレオの保持は保証できない。
+設定と採点は本試験とは分けた。[匿名の回答と集計](../../research/measurements/rd07/listen-maps-r32.json)。音源の SHA-256 は `e7d8255618e47df4720af1567c380bfbd62203829767905bb00651c8a861a236`。R32 の本体と一致する。実装情報や正解を渡さない独立した2セッションで、GPT 6.3 Astra が設問を読んでステレオ WAV を1件ずつ直接聴き、選択と理由を順に固定。2組とも回答終了後に採点した。聴取経路での再生時の帯域、ステレオの保持は保証できない。
 
 | セッション | 信号確認 | 実録音を選択 | Aを選択 | Aが実録音 | 明白な欠落 |
 |---|---:|---:|---:|---:|---:|
@@ -50,7 +50,7 @@ foreach ($i in 5..8) {
 ~~~powershell
 $root = 'out/rd07/listen'
 # 新規の再実行には未使用の番号を使う
-python tools/maps_pilot.py "$root/j9" "$root/j10" --baseline out/rd07/mapsdev06 --candidate out/rd07/mapsdevr32
+python research/tools/maps_pilot.py "$root/j9" "$root/j10" --baseline out/rd07/mapsdev06 --candidate out/rd07/mapsdevr32
 # 両方の回答を固定してから
 python -B -m research.experiments.listen_pairs "$root/j9" "$root/j10" artifacts/results-r32.json
 ~~~

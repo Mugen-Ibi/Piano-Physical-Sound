@@ -17,7 +17,7 @@ from ..mechanism45 import analyze
 from ..mechanism45 import build as original
 
 HERE = Path(__file__).resolve().parent
-REFERENCE = p.ROOT / "measurements/rd07/mechanism-rebuild.json"
+REFERENCE = p.ROOT / "research/measurements/rd07/mechanism-rebuild.json"
 CASES = ("control", "curve")
 VELOCITIES = (12, 111)
 KEYS = range(21, 69)

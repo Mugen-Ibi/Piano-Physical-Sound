@@ -19,11 +19,11 @@ F1 は第2期に R15、R16 の解法・加算順、R17 を加えた構成。R14 
 
 ~~~powershell
 New-Item -ItemType Directory build-rd-b1
-python -c "import pathlib,subprocess; [pathlib.Path('build-rd-b1',s).write_bytes(subprocess.check_output(['git','show','c7c257c:tools/'+s])) for s in ('field_study.py','field_compare.py')]"
+python -c "import pathlib,subprocess; [pathlib.Path('build-rd-b1',s).write_bytes(subprocess.check_output(['git','show','c7c257c:research/tools/'+s])) for s in ('field_study.py','field_compare.py')]"
 $env:PYTHONPATH = (Resolve-Path tools).Path
 python build-rd-b1/field_study.py build-rd06/Release/atelier.exe b1 out/rd07/b1-before --workers 3
 python build-rd-b1/field_study.py out/rd07/impact17.exe b1 out/rd07/b1-freeze --workers 3
 python build-rd-b1/field_compare.py out/rd07/b1-before out/rd07/b1-freeze --out out/rd07/b1-change.json
-python tools/maps_study.py build-rd06/Release/atelier.exe check out/rd07/mapscheck06 --workers 3
-python tools/maps_study.py out/rd07/impact17.exe check out/rd07/mapscheckimpact17 --workers 3
+python research/tools/maps_study.py build-rd06/Release/atelier.exe check out/rd07/mapscheck06 --workers 3
+python research/tools/maps_study.py out/rd07/impact17.exe check out/rd07/mapscheckimpact17 --workers 3
 ~~~

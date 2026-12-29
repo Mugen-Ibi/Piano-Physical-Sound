@@ -2,7 +2,7 @@
 
 ## 第7版の診断
 
-[従来の単音評価](../acoustics.md)では発音後 1 秒と 2.275 秒の音量だけを比べていた。その間に生じる音量の谷と、その後の持ち直しを捉えるため、[時間変化の測定](../../tools/evolution.py)を追加した。同じ Iowa の録音と、ペダルを使わずに保持した同一音名・強度の合成音を比較した。
+[従来の単音評価](../acoustics.md)では発音後 1 秒と 2.275 秒の音量だけを比べていた。その間に生じる音量の谷と、その後の持ち直しを捉えるため、[時間変化の測定](../../research/tools/evolution.py)を追加した。同じ Iowa の録音と、ペダルを使わずに保持した同一音名・強度の合成音を比較した。
 
 | 対象 | 件数 | 300 ms　録音 / 合成 | 初期 / 後期の平均絶対誤差 | 音量の戻り　録音 / 合成 | 1秒時の高域　録音 / 合成（件数） |
 |---|---:|---:|---:|---:|---:|
@@ -34,11 +34,11 @@ A4 の mf の音量の戻りは録音 0.6 dB、合成 10.0 dB。ユニゾンの�
 単音測定で作成した CSV とローカルの録音・合成音キャッシュが必要。第7版の WAV が手元になければ、その版のソースからビルドして別名で測定し、コマンドの seventh をその名前に置き換える。複数の実行名を並べると各版を同じ録音に対して測定できる。
 
 ~~~powershell
-python tools/evolution.py --self-test
-python tools/evolution.py seventh --details
-python tools/evolution.py seventh --validation
-python tools/evolution.py seventh --loss
-python tools/evolution.py seventh --peaks
+python research/tools/evolution.py --self-test
+python research/tools/evolution.py seventh --details
+python research/tools/evolution.py seventh --validation
+python research/tools/evolution.py seventh --loss
+python research/tools/evolution.py seventh --peaks
 ~~~
 
 独立検証は比較するモデルを固定してから、単音測定と同じく `--test-set` を指定する。自己検査は 44.1 kHz と 48 kHz で毎秒 12 dB 減衰する 3 kHz の正弦波と人工的な谷を使い、窓の時刻、減衰係数、左右差、音量の戻りの計算を確認した。

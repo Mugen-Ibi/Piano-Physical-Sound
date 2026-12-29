@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "research/tools"))
 import moonlight as score
 
 old_pulse, old_shape, old_pedal = score.pulse, score.shape, score.pedal

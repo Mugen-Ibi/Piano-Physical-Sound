@@ -35,7 +35,7 @@ target_link_libraries(legacy PRIVATE model)
 """,
         encoding="utf8",
     )
-    data = json.loads((ROOT / "measurements/rd07/command-law.json").read_text(encoding="utf8"))
+    data = json.loads((ROOT / "research/measurements/rd07/command-law.json").read_text(encoding="utf8"))
     patch = data["freeze"]["patches"]["work2"].splitlines()[3:]
     original = "\n".join(s[1:] for s in patch if s.startswith(" "))
     patched = "\n".join(s[1:] for s in patch if s.startswith((" ", "+")))

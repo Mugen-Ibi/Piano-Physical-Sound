@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from benchmarks.attack.trace41 import collect, study
+from research.benchmarks.attack.trace41 import collect, study
 from research.framework import provenance as p
 
 require = study.require

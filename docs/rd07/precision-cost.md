@@ -2,7 +2,7 @@
 
 **自由振動をベクトル化した V1 と V3 は、倍精度の親と同じ入力で88鍵の処理サイクルを65～73%削減した。** それでも96 kHz、64フレーム、88鍵で両案とも全コールが期限超過した。スカラーの L1 では自由振動に専用の処理を用意しても遅くなった。V の2案は物理の研究に使えるが、製品版への採用を保留する。
 
-[計測前の条件](precision-cost-plan.md)・[数値と出力の照合](precision-tail.md)・[時間集計](../../measurements/rd07/precision-cost.json)・[独立検算](../../benchmarks/free/peer38/README.md)・[無変更の回帰と長い解析](free-timeout.md)
+[計測前の条件](precision-cost-plan.md)・[数値と出力の照合](precision-tail.md)・[時間集計](../../research/measurements/rd07/precision-cost.json)・[独立検算](../../research/benchmarks/free/peer38/README.md)・[無変更の回帰と長い解析](free-timeout.md)
 
 ## 比較したもの
 
@@ -48,7 +48,7 @@ R38e full1、R38k full2 の原本と計測器 5e090df を使用。既存の prep
 $p = 'artifacts/research-env/Scripts/python.exe'
 $env:OPENBLAS_NUM_THREADS = $env:OMP_NUM_THREADS = '1'
 $t = 'prep1'
-$b = 'benchmarks/free'
+$b = 'research/benchmarks/free'
 # & $p -B -X utf8 "$b/plan.py" build $t
 # & $p -B -X utf8 "$b/measure.py" proof $t
 & $p -B -X utf8 "$b/measure.py" check $t

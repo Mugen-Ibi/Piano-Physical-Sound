@@ -2,7 +2,7 @@
 
 **実録の識別は現行版18/24、curve 20/24。弱打の音量差を縮めても識別が難しくなったという結果は得られなかった。** 同じ12鍵を逆順でも使い、各版を別のセッションで評価した。2問の差から優劣や母集団の識別率は推定しない。
 
-[提示前の計画](weak-listening-plan.md)・[全回答・正解・照合用データ](../../measurements/rd07/weak-listening.json)・[実装](../../research/experiments/velocity/weak_detail/pilot.py)・[提示方法](../../research/experiments/listening/SESSION.md)。
+[提示前の計画](weak-listening-plan.md)・[全回答・正解・照合用データ](../../research/measurements/rd07/weak-listening.json)・[実装](../../research/experiments/velocity/weak_detail/pilot.py)・[提示方法](../../research/experiments/listening/SESSION.md)。
 
 ## 記録
 

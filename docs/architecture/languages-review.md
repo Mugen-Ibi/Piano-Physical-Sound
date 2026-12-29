@@ -4,7 +4,7 @@
 
 ## 何を独立に確認したか
 
-[独立集計器](../../benchmarks/languages/audit/summary_check.py) はリポジトリ直下で `python -B benchmarks/languages/audit/summary_check.py` として実行する。標準ライブラリのみ。計画の主要条件、対照、反復数を手で定義し、[正式集計](../../measurements/architecture/languages.json) だけを1回読んだ。実験側の集計器・判定器・decisions は使わなかった。
+[独立集計器](../../research/benchmarks/languages/audit/summary_check.py) はリポジトリ直下で `python -B research/benchmarks/languages/audit/summary_check.py` として実行する。標準ライブラリのみ。計画の主要条件、対照、反復数を手で定義し、[正式集計](../../research/measurements/architecture/languages.json) だけを1回読んだ。実験側の集計器・判定器・decisions は使わなかった。
 
 - 全132行の反復・ブロック・出力形状から 2,328 プロセス、15,360,000 ブロック、2,449,883,136 float32 を再計算。R は最終状態 16 float/群を加えた。各行の捕捉 new は 0。主要比較は重複する RH の単体を除いて A0 55、交換 MSVC C++ 44、交換 clang-cl C++ 44。各条件の対照集合を照合した。
 - **採否の独立な必要条件**。16 回中 13 回または 18 回中 15 回で両比が 0.80 以下なら、どちらの指標も中央の2点がともに 0.80 以下になる。保存された反復比中央値の最小値は時間 0.935653、サイクル 0.936121。丸めを考慮しても全143組が必要条件を満たさず、15候補とも不採用という判断は p99 や外れ値の最大値、成功数の判定実装に依存しない。保存済みの両指標同時成功数の合計は 0。中央値だけから成功数 0 までは証明できない。

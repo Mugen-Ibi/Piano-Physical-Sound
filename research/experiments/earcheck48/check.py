@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 root = Path(__file__).resolve().parents[3]
-d = json.loads((root / 'measurements/rd07/eartrial-design.json').read_text(encoding='utf-8-sig'))
+d = json.loads((root / 'research/measurements/rd07/eartrial-design.json').read_text(encoding='utf-8-sig'))
 assert d['protocol'] == 'eartrial-07.1'
 n = len(d['families']) * len(d['registers']) * len(d['dynamics']) * d['per_cell']
 r = sqrt(-log(d['alpha']) / (2*n))
@@ -64,7 +64,7 @@ for m in (16, 80, 180):
     print('block size, ICC, primary only:', m, .05, fsum(dist[lo:hi+1]))
 
 # Compare to current scorer with fabricated hits. All rows and columns average 1/2.
-sys.path.insert(0, str(root / 'tools'))
+sys.path.insert(0, str(root / 'research/tools'))
 import eartrial as ear
 assert isclose(ear.plan()['full_power_lower'], bound)
 targets, choices = [], []

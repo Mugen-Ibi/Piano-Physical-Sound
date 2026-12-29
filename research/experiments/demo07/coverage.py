@@ -123,7 +123,7 @@ def save(root):
         "covered_mono_frames": visited,
         "valid": full and r["valid"],
     }
-    out = p.ROOT / "measurements/demo07" / (root.name + ".jsonl")
+    out = p.ROOT / "research/measurements/demo07" / (root.name + ".jsonl")
     ledger.write_once(out, b"".join(ledger.compact(q) for q in [header, *obs]))
     print(header["valid"], len(obs), visited)
     for s in obs:

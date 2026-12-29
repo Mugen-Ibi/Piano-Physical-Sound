@@ -1,6 +1,6 @@
 # 高音のうなりと第2部分音
 
-Atelier 0.5 の開発記録。比較元は 9f3551b、採用した試作は I。[測定値と12候補の比較](../../measurements/voicing-dev.json)は、調整に使った録音での結果である。
+Atelier 0.5 の開発記録。比較元は 9f3551b、採用した試作は I。[測定値と12候補の比較](../../research/measurements/voicing-dev.json)は、調整に使った録音での結果である。
 
 E♭5 を強く打って保持すると、旧モデルでは打鍵から約 400 ms で基音が一度弱くなり、600 ms 付近で再び強くなる。比較した Steinway の録音ではその時点でも減衰が続く。さらに上の A5 では第2部分音が強く、打鍵直後の明るさが残り過ぎていた。音色を一律に暗くすると、E♭5 で既に弱い第2部分音がさらに弱くなる。
 
@@ -59,16 +59,16 @@ Release の CTest は 13 件すべて通過。[音源の試験](../../tests/mode
 
 ## 再測定
 
-新規の出力先とローカルの比較用録音を指定する。追加の Iowa 確認には [acoustics.py](../../tools/acoustics.py) で準備済みのキャッシュを使う。省略時は Plath のみを測る。
+新規の出力先とローカルの比較用録音を指定する。追加の Iowa 確認には [acoustics.py](../../research/tools/acoustics.py) で準備済みのキャッシュを使う。省略時は Plath のみを測る。
 
 ```powershell
 $exe = ".\build\Release\atelier.exe"
 $d = ".\build\voice-study"
 New-Item -ItemType Directory -Path $d
-python tools/grand.py $exe --split dev --reference D:\ref\plath --keep "$d/tones" --out "$d/tones.json"
-python tools/voicing.py "$d/tones.json" --tones "$d/tones" --reference D:\ref\plath --iowa $exe --out "$d/voicing.json"
+python research/tools/grand.py $exe --split dev --reference D:\ref\plath --keep "$d/tones" --out "$d/tones.json"
+python research/tools/voicing.py "$d/tones.json" --tones "$d/tones" --reference D:\ref\plath --iowa $exe --out "$d/voicing.json"
 python research/tests/voicing_analysis.py
 build/Release/expression_test.exe --sweep-treble
 ```
 
-[解析コード](../../tools/voicing.py)は 20 Hz ハイパスを往復適用し、ピークの 12% を超えた点から 20～200 ms の全帯域パワーを基準にする。測定窓の端は発音から 30、65、105、160、230、330、500、700、850、1,000、1,250、1,500 ms。各区間の Hann 窓のエネルギーで正規化し、平均律の周波数 $f$ と $2f$ の周囲をそれぞれ $\pm 0.21f$ で集計する。これはうなりの成分と伸びた部分音を含む帯域で、同じ帯域にある他の共鳴も入る。−50 dB を下限とし、区間ごとの絶対誤差を等重みで平均する。11窓は同じ音の時間変化を表し、独立な標本とは扱わない。
+[解析コード](../../research/tools/voicing.py)は 20 Hz ハイパスを往復適用し、ピークの 12% を超えた点から 20～200 ms の全帯域パワーを基準にする。測定窓の端は発音から 30、65、105、160、230、330、500、700、850、1,000、1,250、1,500 ms。各区間の Hann 窓のエネルギーで正規化し、平均律の周波数 $f$ と $2f$ の周囲をそれぞれ $\pm 0.21f$ で集計する。これはうなりの成分と伸びた部分音を含む帯域で、同じ帯域にある他の共鳴も入る。−50 dB を下限とし、区間ごとの絶対誤差を等重みで平均する。11窓は同じ音の時間変化を表し、独立な標本とは扱わない。

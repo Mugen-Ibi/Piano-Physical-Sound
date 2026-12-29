@@ -10,7 +10,7 @@ import sys
 from research.framework import provenance
 from research.experiments.trim import VARIANTS, REV, edits
 
-sys.path.insert(0, str(provenance.ROOT/"tools"))
+sys.path.insert(0, str(provenance.ROOT/"research/tools"))
 import field_compare as field
 
 LOCAL = {91, 92, 104, 105}
@@ -27,7 +27,7 @@ def read(root, name, split):
     if (variant["source"]["commit"] != REV or variant["changes"] != list(map(asdict, edits(name))) or
             run["engine"] != start["binary"]["sha256"] or run["split"] != split or
             settings["method"] != "memory" or settings["study"] != "field" or
-            settings["metric"] != provenance.digest(provenance.ROOT/"tools"/"field_study.py")):
+            settings["metric"] != provenance.digest(provenance.ROOT/"research/tools"/"field_study.py")):
         raise ValueError(f"Changed design {folder}")
     return run, dict(variant=variant["patch_sha256"], engine=run["engine"], metric=settings["metric"],
                      output=end["output_sha256"], trace=provenance.digest(folder/"finish.json"),

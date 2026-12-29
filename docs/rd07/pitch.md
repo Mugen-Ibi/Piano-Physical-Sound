@@ -18,13 +18,13 @@
 
 ## 計測法
 
-[解析スクリプト](../../tools/pitch_motion.py) は左右それぞれに3次20 Hz高域通過フィルタを往復適用し、いずれかの振幅が最大値の12%に達した時点を起点とする。各音から既存の estimate_partials で基音と $B$ を推定し、第1–16部分音（次数×基音が7500 Hz以下）を追う。$B$ が求まらなければ基音のみ。基音推定が平均律から55 centを超える録音は除く。推定した $B$ を合成器に設定する処理はない。
+[解析スクリプト](../../research/tools/pitch_motion.py) は左右それぞれに3次20 Hz高域通過フィルタを往復適用し、いずれかの振幅が最大値の12%に達した時点を起点とする。各音から既存の estimate_partials で基音と $B$ を推定し、第1–16部分音（次数×基音が7500 Hz以下）を追う。$B$ が求まらなければ基音のみ。基音推定が平均律から55 centを超える録音は除く。推定した $B$ を合成器に設定する処理はない。
 
 20 ms から40 ms刻みの45窓。長さは120 ms と公称基音6周期の長い方。窓 $w=\sin^4(πt/T)$ での各予測周波数の複素係数を $A$、窓を $-w'$ に置き換えた係数を $D$ とする。左右の和を取って $\mathrm{Im}\sum D\overline A/(2π\sum|A|^2)$ Hz だけ周波数を補正する。これは一つのスペクトル線に重なる成分の**見かけの周波数**で、個別の弦の瞬間周波数を分離できない。
 
 窓の開始時刻で前半20–380 ms、中盤420–980 ms、後半1020–1780 msに分ける。全音源でその区間の全窓が各音源・各音の線スペクトルの最大値から−40 dBを超える共通次数のみ残す。無音に近い成分での位相の飛びを減らすが、背景音や近い周波数の干渉は除けない。−30 dB でも再集計した。窓は重なるため、独立な標本単位は窓や次数としない。
 
-[測定表](../../measurements/rd07/pitch.json) の配列は次の順。まず各音・各区間で計算し、対象のある区間を音内で平均してから、各音を等重みで平均する。
+[測定表](../../research/measurements/rd07/pitch.json) の配列は次の順。まず各音・各区間で計算し、対象のある区間を音内で平均してから、各音を等重みで平均する。
 
 1. 区間の最後2窓と最初2窓の平均周波数の差を cent で求め、次数の中央値を取る。この符号付き変位が録音から外れた絶対値。
 2. 200 ms 離れた2窓の変化の絶対値を cent で求め、次数と時刻の中央値を取る。この変動量が録音から外れた絶対値。
@@ -77,7 +77,7 @@ Plath では全59音、Iowa では44音が基音の条件を満たした。Iowa 
 ~~~python
 import subprocess, sys
 from pathlib import Path
-sys.path.insert(0, "tools")
+sys.path.insert(0, "research/tools")
 from acoustics import collection
 exe, dest = Path(sys.argv[1]).resolve(strict=True), Path(sys.argv[2])
 dest.mkdir(parents=True)
@@ -89,7 +89,7 @@ for k, v in jobs:
 
 ~~~powershell
 python research/tests/pitch_motion_analysis.py
-python tools/pitch_motion.py --plath build-grand/ref/plath --tones build-rd-pitch/base build-rd-pitch/candidate --out build-rd-pitch/two.json
+python research/tools/pitch_motion.py --plath build-grand/ref/plath --tones build-rd-pitch/base build-rd-pitch/candidate --out build-rd-pitch/two.json
 ~~~
 
 集計対象は --tones で渡した全版の共通次数。掲載値を再計算する場合は、JSON の variants 配列と同じ順序で基準と候補の間に全試作のフォルダーを挿入する。2版だけなら次数や数値が変わり得る。新しい比較では必ず同じ呼び出しで両版を測定する。入力する合成音に対応する鍵・速度・版はファイル名とディレクトリ名で管理し、解析ツールでは音源の同一性を検査しない。

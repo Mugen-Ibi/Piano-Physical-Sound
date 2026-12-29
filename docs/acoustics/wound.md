@@ -21,7 +21,7 @@ $$
 
 ## 実測と選択
 
-[比較データ](../../measurements/wound-dev.json)の対象は[Plath D1 の開発用強奏](../reference-d.md)のうち MIDI 21〜44 の16鍵。合成はベロシティ102。実際のハンマー速度は不明。数値は録音と合成の差の平均絶対値で、小さいほど近い。
+[比較データ](../../research/measurements/wound-dev.json)の対象は[Plath D1 の開発用強奏](../reference-d.md)のうち MIDI 21〜44 の16鍵。合成はベロシティ102。実際のハンマー速度は不明。数値は録音と合成の差の平均絶対値で、小さいほど近い。
 
 | 指標 | 597bb82 | 採用版 |
 |---|---:|---:|
@@ -56,7 +56,7 @@ Plath 9鍵と Steinway C の中強奏3鍵で、実録音の次に旧版と採用
 
 ~~~powershell
 python research/tests/wound_analysis.py
-python tools/grand.py build/Release/atelier.exe --reference build-grand/ref/plath --split dev --keep build/wound-tones --out build/wound-notes.json
-python tools/wound.py build/wound-notes.json --tones build/wound-tones --reference build-grand/ref/plath --out build/wound-analysis.json
+python research/tools/grand.py build/Release/atelier.exe --reference build-grand/ref/plath --split dev --keep build/wound-tones --out build/wound-notes.json
+python research/tools/wound.py build/wound-notes.json --tones build/wound-tones --reference build-grand/ref/plath --out build/wound-analysis.json
 ctest --test-dir build -C Release --output-on-failure
 ~~~

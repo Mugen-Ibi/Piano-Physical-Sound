@@ -2,7 +2,7 @@
 
 **4案とも統合を見送る。** 単発の荷重列は倍精度の計算に近く、検査した打撃で正のエネルギー誤差が上限を超える例はなかった。ただし弦を単精度で更新すると、打点の予測位置と実際の位置がずれる。実録に対してはグランドで強弱幅の誤差が増え、Iowa で音色の誤差が増えた。採用済みの物理モデルは R31p のまま。
 
-[物理モデル](coupled.md)・[数値の規約](coupled-engine-plan.md)・[音響の規約](coupled-audio-plan.md)・[数値記録](../../measurements/rd07/coupled-native.json)・[音響記録](../../measurements/rd07/coupled-audio.json)・[実装と再現](../../research/experiments/coupled/instrument/README.md)。
+[物理モデル](coupled.md)・[数値の規約](coupled-engine-plan.md)・[音響の規約](coupled-audio-plan.md)・[数値記録](../../research/measurements/rd07/coupled-native.json)・[音響記録](../../research/measurements/rd07/coupled-audio.json)・[実装と再現](../../research/experiments/coupled/instrument/README.md)。
 
 ## 試した4案
 

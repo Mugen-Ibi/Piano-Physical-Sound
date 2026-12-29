@@ -14,7 +14,7 @@ from .framework import variant
 from .framework.render import Batch
 
 # The legacy metric modules keep their standalone entry points.
-sys.path.insert(0, str(log.ROOT/'tools'))
+sys.path.insert(0, str(log.ROOT/'research/tools'))
 import field_study
 import maps_study
 import paired_pedal

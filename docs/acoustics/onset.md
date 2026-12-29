@@ -1,11 +1,11 @@
 # 打鍵後 50 ms の測定
 
-[保持音の変化](evolution.md)に加えて、打鍵の瞬間から音が立ち上がる過程を [onset.py](../../tools/onset.py) で比較する。[単音測定](../acoustics.md)で作成した CSV と同じ録音・合成 WAV を使う。ローカルにない版は再ビルドして別名で測定し、実行名を置き換える。
+[保持音の変化](evolution.md)に加えて、打鍵の瞬間から音が立ち上がる過程を [onset.py](../../research/tools/onset.py) で比較する。[単音測定](../acoustics.md)で作成した CSV と同じ録音・合成 WAV を使う。ローカルにない版は再ビルドして別名で測定し、実行名を置き換える。
 
 ~~~powershell
-python tools/onset.py --self-test
-python tools/onset.py seventh transfer
-python tools/onset.py seventh transfer --validation --details
+python research/tools/onset.py --self-test
+python research/tools/onset.py seventh transfer
+python research/tools/onset.py seventh transfer --validation --details
 ~~~
 
 通常は A・C、`--validation` は F。別の検証群はモデルを固定した後に `--test-set` で指定する。録音の推定音程が平均律から 55 セント以内の MIDI 45〜104 を対象に、pp・mf・ff の各録音を同じ音名・強度の合成音と照合する。実行時にファイルの SHA-256 を CSV と照合し、発音開始時刻も CSV から取る。音声をダウンロードしたり録音を音源に組み込んだりする処理はない。
@@ -21,7 +21,7 @@ python tools/onset.py seventh transfer --validation --details
 | mid | 1.8〜5.5 kHz |
 | high | 6〜11.5 kHz |
 
-各帯域通過は6次の原型から設計し、全フィルターを前後方向に適用する。低音ではフィルターの応答が短い窓をまたぎ、打撃と弦の振動は完全には分離できない。第7版までの [4鍵の測定](../../tools/attack.py) とは窓、フィルター、開始位置が異なる。
+各帯域通過は6次の原型から設計し、全フィルターを前後方向に適用する。低音ではフィルターの応答が短い窓をまたぎ、打撃と弦の振動は完全には分離できない。第7版までの [4鍵の測定](../../research/tools/attack.py) とは窓、フィルター、開始位置が異なる。
 
 各窓の平均絶対誤差と、4窓を等しく重み付けした全体の平均絶対誤差を示す。末尾の参考値は、録音側の各窓が開始前 100〜30 ms の同じ帯域を 10 dB 以上上回る場合だけの集計。開始前の音声が 100 ms に満たない録音もこの参考値から外す。合成側の値で除外対象は変えない。
 

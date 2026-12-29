@@ -16,7 +16,7 @@
 
 ## 実行
 
-[固定行列](../../benchmarks/capacity/formal.py)は10組、合計3,168プロセス（事前確認を除く）。使用済みの名前は再利用しない。引数なしではビルドと配線を検査し、96 kHz・32フレームの短い単音だけを照合する。
+[固定行列](../../research/benchmarks/capacity/formal.py)は10組、合計3,168プロセス（事前確認を除く）。使用済みの名前は再利用しない。引数なしではビルドと配線を検査し、96 kHz・32フレームの短い単音だけを照合する。
 
 ~~~powershell
 $py = 'artifacts/research-env/Scripts/python.exe'

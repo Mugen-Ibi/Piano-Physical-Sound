@@ -11,7 +11,7 @@ from research.framework import provenance as ledger
 from research.reproduce import canonical
 
 PLAN = ledger.ROOT/"docs/rd07/frame-plan.md"
-ORIGINAL = ledger.ROOT/"measurements/rd07/r26.json"
+ORIGINAL = ledger.ROOT/"research/measurements/rd07/r26.json"
 WINDOWS = [[0, 100], [110, 260]]
 BAND = [40, 160]
 METRICS = ("A", "B", "decay")

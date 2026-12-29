@@ -13,7 +13,7 @@ from . import variants
 
 read, require = old.proof.read, old.require
 PLAN = ledger.ROOT / "docs/rd07/free-timeout-plan.md"
-PRIOR = ledger.ROOT / "measurements/rd07/precision-timeout.json"
+PRIOR = ledger.ROOT / "research/measurements/rd07/precision-timeout.json"
 ORDER = ("control", "L1", "V1", "V3")
 
 

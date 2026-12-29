@@ -2,7 +2,7 @@
 
 **試作 taper を R16 の解法修正との組合せ試験の候補とする。** 強弱の変化に伴う4 kHz以上の比率の誤差は Iowa・MAPS・C5 のいずれも縮小した。PCD の旧開発5区間では同帯域の平均絶対誤差が3.234→2.493 dBとなったが、ほぼ区間73の改善による。C5 の弱打、PCD の側方成分、MAPS の時間全体の誤差と隣接する速度での高域のばらつきには悪化が残る。単独で既定値への採用は勧めない。
 
-[第1期の統合点](phase-1.md) 1a18877 の独立コピーで評価した。[測定値と各試作の差分](../../measurements/rd07/feltband.json)・[解析器](../../tools/feltband.py)・[解析器のテスト](../../research/tests/feltband_analysis.py)。以下は既知のデータでのモデル比較。未使用楽器の評価や聴取による検証には使えない。放射、室内応答、弦の損失を同時には変えていない。
+[第1期の統合点](phase-1.md) 1a18877 の独立コピーで評価した。[測定値と各試作の差分](../../research/measurements/rd07/feltband.json)・[解析器](../../research/tools/feltband.py)・[解析器のテスト](../../research/tests/feltband_analysis.py)。以下は既知のデータでのモデル比較。未使用楽器の評価や聴取による検証には使えない。放射、室内応答、弦の損失を同時には変えていない。
 
 ## 音量と音色の切り分け
 
@@ -10,7 +10,7 @@
 
 - [計画](plan.md) に従い Plath の開発59鍵と反復29鍵、Iowa の開発44例と反復145例、C5 の反復24例を使用。Iowa は公称音高から55セントを超えるものをあらかじめ除外。MAPS はファイル名で NO かつ鍵番号が3の倍数の場合だけ MIDI と WAV を開く。PCD R4 は旧開発の 5・18・27・32・73 の5区間のみ。
 - Windows x64 Release・48 kHz の既定出力。参照・合成ともに20 Hzの3次高域通過を前後方向に適用。フィールド単音はどちらかのチャンネルでピークの12%に達した点から、MAPS は第1打の前100〜後240 ms 内の2 msパワーが最大値の0.004倍と事前背景の10倍を初めて超えた点から測定。MAPS の検出不能時は MIDI 時刻。基準版の MAPS 合成 WAV は第1期の開発測定と90件すべてハッシュが一致した。
-- 20〜200 ms の左右合算 Hann 窓パワーを 20 Hz〜16 kHz で正規化。2k・4k はそれぞれ2・4 kHz以上の比率を dB で表す。ERB は[既存の40帯域](../../tools/field_study.py)を各 −55 dB で打ち切った後の帯域別誤差。打撃の0〜20 ms、MAPS との照合用0〜100 msも別途記録した。重心は oct、レベルは20〜200 ms の窓関数なしの左右平均パワーを dB 化。収録ゲイン不明のため、総レベルは同一鍵の強弱差に用いる。
+- 20〜200 ms の左右合算 Hann 窓パワーを 20 Hz〜16 kHz で正規化。2k・4k はそれぞれ2・4 kHz以上の比率を dB で表す。ERB は[既存の40帯域](../../research/tools/field_study.py)を各 −55 dB で打ち切った後の帯域別誤差。打撃の0〜20 ms、MAPS との照合用0〜100 msも別途記録した。重心は oct、レベルは20〜200 ms の窓関数なしの左右平均パワーを dB 化。収録ゲイン不明のため、総レベルは同一鍵の強弱差に用いる。
 - 表は原則として各音・各帯域の平均絶対誤差。PF は同じ鍵で F から P を引いた上で比較する。PM と MF も同様。組になる2強度が揃わない鍵を別の組で代用しない。per10 はペダルが一致し、実録のレベル差が6 dB以上ある場合の、音量差10 dBあたりの高域比率変化。実録と合成でそれぞれ別のレベル差を分母とする。校正済みの初速差や局所微分とは異なる。
 - snr は実録で発音前100〜30 msより同じ帯域が10 dB以上強いときに限る。Hann 窓の二乗和と窓長で補正し、発音前区間不足と MAPS の発音点不明・55 ms超のずれを外す。強弱比較には両方の音の合格を求める。matched はこのうちペダルも一致した組。全件の結果も必ず残す。
 
@@ -162,7 +162,7 @@ firm は保持した低音の 850〜1050 ms、800〜1500 Hz のパワー比が 4
 
 ## 重なった音での変化
 
-[PCD の比較](../../tools/ensemble.py)は各12秒、44.1 kHz、100 ms窓を20 ms間隔で用いた。実録の95パーセンタイルから −35 dB より上のフレームを共通で採用し、25 Hz〜12.8 kHz未満で集計した。4 kHz以上の比率自体を dB で示す。
+[PCD の比較](../../research/tools/ensemble.py)は各12秒、44.1 kHz、100 ms窓を20 ms間隔で用いた。実録の95パーセンタイルから −35 dB より上のフレームを共通で採用し、25 Hz〜12.8 kHz未満で集計した。4 kHz以上の比率自体を dB で示す。
 
 | 区間 | 実録 | 基準 | taper |
 |---:|---:|---:|---:|
@@ -259,10 +259,10 @@ $env:MKL_NUM_THREADS = '1'
 python -B research/tests/feltband_analysis.py
 foreach ($version in 'base','candidate') {
     foreach ($split in 'dev','check') {
-        python -B tools/feltband.py "build-r14/$version.exe" $split "build-r14/cli-$version-$split"
+        python -B research/tools/feltband.py "build-r14/$version.exe" $split "build-r14/cli-$version-$split"
     }
 }
-python -B tools/ensemble.py build-r14/base.exe build-r14/candidate.exe --split dev --out build-r14/candidate-pcd.json
+python -B research/tools/ensemble.py build-r14/base.exe build-r14/candidate.exe --split dev --out build-r14/candidate-pcd.json
 ~~~
 
 詳細を再測定する場合は、build-r14 を新たに 1a18877 から展開した作業場所として使う。JSON の support 配下のソースはこの作業場所の直下へ同名で展開し、cmake_append だけは CMakeLists.txt の末尾に追記。tests/performance.cpp を performance.cpp として作業場所にコピーする。tests/dynamics.cpp は並列数の上限だけを 6u から 3u にした。基準の src/strings.cpp を original.cpp として作業場所の直下にも置く。基準・候補で別々に以下を実行し、Release の各実行ファイルを作業場所にコピーする。

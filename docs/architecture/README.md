@@ -4,7 +4,7 @@
 
 ## 境界
 
-0.5.0 から、[CUDA による響板設計](../plate.md) → [4経路の係数化](../../tools/bake_board.py) → [CPU での畳み込み](../acoustics/radiation.md) の順に処理する。最初の2段は楽器を設計し直すときだけ実行する。通常のビルドでは [board.inc](../../engine/acoustics/board.inc) をアプリに埋め込む。モデルと音響スレッドを分ける待ち行列は増やさない。
+0.5.0 から、[CUDA による響板設計](../plate.md) → [4経路の係数化](../../research/tools/bake_board.py) → [CPU での畳み込み](../acoustics/radiation.md) の順に処理する。最初の2段は楽器を設計し直すときだけ実行する。通常のビルドでは [board.inc](../../engine/acoustics/board.inc) をアプリに埋め込む。モデルと音響スレッドを分ける待ち行列は増やさない。
 
 ~~~text
 演奏者 → Windows GUI / WinMM → 入力キュー ┐
