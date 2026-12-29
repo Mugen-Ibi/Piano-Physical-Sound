@@ -1,0 +1,37 @@
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index acb5d41..bae1fea 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -10,0 +11 @@
++#include <cstdint>
+@@ -176,0 +178 @@ struct Key {
++        previous = 0;
+@@ -183 +185,12 @@ struct Key {
+-    float strike(float velocity, float soft, float brightness) {
++    std::uint64_t previous{};
++    float repeated(float speed, float seconds) const {
++        // R62. Ballistic return to the check, then acceleration over
++        // the available interval. The model retains commands even for
++        // intervals that would be impossible on a mechanical action.
++        constexpr float g = 9.80665f;
++        const float recoil = std::max(0.f, -vh);
++        const float back = .030f / (recoil + std::sqrt(recoil * recoil + .030f * g));
++        const float travel = std::min(.200f, .090f * std::pow(speed * speed + .004f * g, -.30f));
++        return speed * std::clamp((seconds - back) / travel, std::sqrt(1.f / 3.f), 1.f);
++    }
++    float strike(float velocity, float soft, float brightness, std::uint64_t frame) {
+@@ -185 +198,4 @@ struct Key {
+-        vh = launchSpeed(speeds, velocity, soft, pressure);
++        const float speed = launchSpeed(speeds, velocity, soft, pressure);
++        const float elapsed = float(frame - previous) * dt;
++        vh = previous && elapsed < .260f ? repeated(speed, elapsed) : speed;
++        previous = frame;
+@@ -568,0 +585 @@ struct Bank final : Strings {
++    std::uint64_t frame = 1;
+@@ -577,0 +595 @@ struct Bank final : Strings {
++        frame = 1;
+@@ -587 +605 @@ struct Bank final : Strings {
+-        return keys[key].strike(velocity, soft, brightness);
++        return keys[key].strike(velocity, soft, brightness, frame);
+@@ -605,0 +624 @@ struct Bank final : Strings {
++        frame += n;
