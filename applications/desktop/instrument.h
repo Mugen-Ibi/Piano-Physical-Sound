@@ -15,6 +15,14 @@ struct ActionPose {
     float key, hammer;
 };
 ActionPose pose(const CourseMotion& course, Travel start = {}, bool slow = true);
+
+// Side section only. Rotations are local to each part's parent in degrees.
+struct ActionLinks {
+    float key, wippen, jack, lever, hammer;
+    float lift, padBottom, rodJoint, feltBottom, railTop;
+};
+ActionLinks actionLinks(ActionPose action, const CourseMotion& course, Travel start, float rail);
+
 struct Shift {
     float position, firstLoad;
 };

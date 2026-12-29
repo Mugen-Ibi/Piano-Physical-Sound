@@ -2,6 +2,7 @@
 #include "desktop/view.h"
 #include "desktop/instrument.h"
 #include "score/notation.h"
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
@@ -236,6 +237,118 @@ void followRuns() {
     expect(ui.focusKey == 65, "a missed string cannot hold the view indefinitely");
 }
 
+void linkage(bool slow, bool hit) {
+    // Independently reconstruct the painted points in the section's local
+    // units. The artificial 10 ms contact delay exercises the live approach.
+    using D2D1::Matrix3x2F;
+    CourseMotion m;
+    m.speed = 2;
+    bool detached = false, struck = false, caught = false, raised = false, reset = false;
+    for (int step = 0; step <= 2000; ++step) {
+        m.elapsed = step * .00025f;
+        m.held = m.elapsed < .32f;
+        m.released = m.held ? -1 : m.elapsed - .32f;
+        m.impact = hit && step >= 40 ? m.elapsed - .010f : -1;
+        m.lift = m.held ? 1.f : 0.f;
+        auto action = pose(m, {}, slow);
+        auto a = actionLinks(action, m, {}, 0);
+        auto key = Matrix3x2F::Rotation(a.key, {181, 196});
+        auto wippen = Matrix3x2F::Rotation(a.wippen, {339, 152});
+        auto hammer = Matrix3x2F::Rotation(a.hammer, {232, 99});
+        auto jack = Matrix3x2F::Rotation(a.jack, {250.5f, 151}) * wippen;
+        auto unkey = Matrix3x2F::Rotation(-a.key, {181, 196});
+        auto unwippen = Matrix3x2F::Rotation(-a.wippen, {339, 152});
+        auto unlever = Matrix3x2F::Rotation(-a.lever, {294, 126});
+        auto capstan = unwippen.TransformPoint(key.TransformPoint({277, 163}));
+        expect(std::abs(capstan.y - 163) < .18f, "capstan follows wippen heel");
+        auto tip = jack.TransformPoint({250.5f, 124.38f});
+        auto roller = hammer.TransformPoint({254, 108});
+        auto toe = jack.TransformPoint({244.3f, 145});
+        float gap = std::hypot(tip.x - roller.x, tip.y - roller.y) - 10.5f;
+        expect(gap > -.04f && toe.y >= 139.07f, "jack clears roller and regulating button");
+        if (a.jack == 0) expect(std::abs(gap) < .004f, "jack drives roller along tangent");
+        if (action.phase == Phase::Rising && a.jack < -1) {
+            expect(std::abs(toe.y - 139.1f) < .16f && toe.x <= 245, "toe on regulating button");
+            detached |= gap > .1f && action.hammer < 1;
+        }
+        auto local = unlever.TransformPoint(unwippen.TransformPoint(roller));
+        expect(local.y <= 113.51f, "roller above repetition lever");
+        if (action.phase == Phase::Return && action.key < .95f)
+            expect(std::abs(local.y - 113.5f) < .01f, "lever supports roller during reset");
+        auto crown = hammer.TransformPoint({384, 51});
+        expect(crown.y >= 50.999f, "crown remains below wire");
+        if (action.phase == Phase::Impact) {
+            expect(m.impact >= 0 && crown.y == 51 && gap > 3, "force precedes contact, jack is clear");
+            struck = true;
+        }
+        // Sample the curved tail relative to the moving check felt.
+        float nearest = 100;
+        for (int i = 0; i <= 16; ++i) {
+            float t = i / 16.f, s = 1 - t;
+            auto bezier = [=](float a, float b, float c, float d) {
+                return s * s * s * a + 3 * s * t * (s * b + t * c) + t * t * t * d;
+            };
+            auto p = unkey.TransformPoint(hammer.TransformPoint(
+                {bezier(391, 391, 381, 380), bezier(109, 114, 116, 110)}));
+            float along = std::clamp((-8 * (p.x - 396) + 22 * (p.y - 134)) / 548, 0.f, 1.f);
+            nearest = std::min(nearest, std::hypot(p.x - 396 + 8 * along, p.y - 134 - 22 * along) - 2);
+        }
+        expect(nearest >= -.07f, "check felt compression stays small");
+        if (action.phase == Phase::Checked) {
+            expect(std::abs(nearest) < .08f && gap > 1, "tail caught with jack clear");
+            caught = true;
+        }
+        if (action.phase == Phase::Return && action.key < 1) {
+            raised |= action.hammer > .71f;
+            reset |= a.jack == 0 && action.key > .4f;
+        }
+        auto pickup = unkey.TransformPoint({436, a.padBottom});
+        expect(pickup.y <= 178.001f && (a.lift == 0 || pickup.y > 177.999f),
+               "unpedalled damper waits for the key tail and follows it");
+        expect(std::abs((171 - a.rodJoint) * 83 - (177 - a.padBottom) * 60) < .003f,
+               "underlever pivot, pickup and rod collinear");
+        expect(std::abs(a.rodJoint - a.feltBottom - (121 - 4 * 60.f / 83)) < .001f,
+               "damper rod length remains constant");
+    }
+    expect(detached && struck == hit && caught && raised && reset, "complete drive, escape and repetition");
+}
+
+void damperSupports() {
+    HostStats old, now;
+    ViewState ui;
+    constexpr int i = 60 - 21;
+    auto& previous = old.mechanism.courses[i];
+    auto& next = now.mechanism.courses[i];
+    previous.strike = 1;
+    previous.elapsed = previous.impact = .5f;
+    previous.lift = 1;
+    previous.held = true;
+    next.strike = 2;
+    next.held = true;
+    next.elapsed = next.impact = 0;
+    next.lift = 1;
+    auto launch = [&] {
+        observeMotion(ui, now, old, true);
+        auto start = ui.launch[i];
+        return actionLinks(pose(next, start), next, start, now.mechanism.rail);
+    };
+    expect(launch().lift == 1 && ui.launch[i].key < 1, "repeat retains prior key lift");
+    previous.held = false;
+    previous.released = .4f;
+    old.mechanism.rail = 1;
+    expect(launch().lift == 0, "a released sustain rail does not become key lift");
+    now.mechanism.rail = .46f;
+    auto half = launch();
+    expect(std::abs(half.lift - .5f) < .001f &&
+               std::abs(half.railTop - (175 - (177 - half.padBottom) * 37 / 83)) < .001f,
+           "half pedal supports the underlever at the rail");
+    next.latched = true;
+    expect(launch().lift == 1, "sostenuto stays above half pedal");
+    next.latched = false;
+    next.undamped = true;
+    expect(launch().lift == 1, "undamped course stays clear");
+}
+
 void movement() {
     CourseMotion m;
     expect(pose(m).phase == Phase::Rest, "untouched action");
@@ -423,6 +536,10 @@ int main() {
         interior();
         traceScale();
         followRuns();
+        for (bool slow : {false, true})
+            for (bool hit : {false, true})
+                linkage(slow, hit);
+        damperSupports();
         movement();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

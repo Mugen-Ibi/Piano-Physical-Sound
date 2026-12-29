@@ -85,6 +85,7 @@ std::pair<int, int> rollRange(const ScoreEditor& editor);
 
 struct Travel {
     float key{}, hammer{}, residual{}, induced{};
+    float damper{}; // Prior key lift only. Pedal supports are sampled live.
 };
 
 struct CapturedBlow {
