@@ -15,7 +15,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SONGS = ("moonlight-iii", "echo", "platform", "prism", "spindle", "steps", "tide", "touch", "tram")
+SONGS_07 = ("moonlight-iii", "echo", "platform", "prism", "spindle", "steps", "tide", "touch", "tram")
+SONGS = (*SONGS_07, "inside")
 GUIDES = ("README.md", "MANUAL.md", "NOTICES.md", "CHANGELOG.md")
 HALL = "moonlight-iii-hall.wav"
 
@@ -37,14 +38,14 @@ def inventory(folder):
     return {p.relative_to(folder).as_posix(): digest(p) for p in sorted(folder.rglob("*")) if p.is_file()}
 
 
-def runtime_names():
+def runtime_names(songs=SONGS):
     return {
         "Piano.exe",
         "atelier.exe",
         "VERSION.txt",
         *GUIDES,
-        *(f"examples/{s}.piano" for s in SONGS),
-        *(f"Recordings/{s}.{ext}" for s in SONGS for ext in ("mid", "wav")),
+        *(f"examples/{s}.piano" for s in songs),
+        *(f"Recordings/{s}.{ext}" for s in songs for ext in ("mid", "wav")),
         "Recordings/" + HALL,
     }
 

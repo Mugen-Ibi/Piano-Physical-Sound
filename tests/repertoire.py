@@ -92,7 +92,8 @@ def main():
     work.mkdir(exist_ok=True)
     with recordings(work) as folder:
         paths = sorted((root / "examples").glob("*.piano"))
-        expected = {"moonlight-iii", "echo", "platform", "prism", "spindle", "steps", "tide", "touch", "tram"}
+        expected = {"moonlight-iii", "echo", "platform", "prism", "spindle", "steps", "tide", "touch", "tram",
+                    "inside"}
         if {p.stem for p in paths} != expected:
             raise RuntimeError(f"unexpected examples inventory: {paths}")
         for path in paths:
@@ -140,6 +141,29 @@ def main():
                 for voice in ("cantus", "tenor"):
                     check(voices[voice]["meanVelocity"] > voices["figures"]["meanVelocity"] + 15,
                           "melody obscured by accompaniment")
+            if name == "inside":
+                check(score["warningCount"] == 0 and score["notes"] == 22 and score["seconds"] == 24,
+                      "mechanism study")
+                active, touches, captured = {}, [], []
+                controls = {64: 0, 66: 0, 67: 0}
+                for t, kind, key, value in before:
+                    if kind == 2:
+                        controls[key] = value
+                        if key == 66 and value >= 64:
+                            captured.append(sorted(active))
+                    elif kind == 1:
+                        active[key] = t
+                        if key == 60:
+                            touches.append((value, controls[64], controls[67]))
+                    else:
+                        start = active.pop(key)
+                        if key == 60 and t < 6:
+                            check(abs(t - start - .32) < 1.e-6, "different C4 gates")
+                check(touches == [(90, 0, 0), (90, 64, 0), (90, 127, 0), (90, 0, 0), (90, 0, 127)],
+                      "C4 pedal controls")
+                check(captured == [[48, 52, 55]] and not active, "hold the lower triad only")
+                check([k for t, kind, k, v in before if kind == 1 and 16 <= t < 20] == [24, 36, 96],
+                      "one, two and three strings")
             if name == "steps":
                 check(score["warningCount"] == 0 and score["notes"] == 66, "treble study")
                 check([v for _, kind, key, v in before if kind == 1 and key == 108] == [106],

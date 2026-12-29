@@ -10,7 +10,7 @@ Atelier は個人での試奏・試聴向けに用意した未署名の開発版
 
 照合資料は [Noctave の MusicXML](https://noctavepiano.com/en/sheet-music/beethoven-sonate-op27-2-3/)（[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)）と、その原入力である [Stewart Holmes / Mutopia #276](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=276)（[CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/)）です。これらは照合に限り、演奏生成には使用していません。外部の楽譜ファイルと録音は同梱していません。
 
-ほか8曲は Atelier のために作られた作品です。すべての WAV は同梱の演奏データをこの版の音源で合成しました。
+ほか9曲は Atelier のために作られた作品と練習用の音型です。すべての WAV は同梱の演奏データをこの版の音源で合成しました。
 
 ## 実行環境
 

@@ -12,6 +12,7 @@ from pathlib import Path
 from build_kit import (
     GUIDES,
     SONGS,
+    SONGS_07,
     digest,
     inventory,
     require,
@@ -34,6 +35,10 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
+def repertoire(version):
+    return SONGS_07 if version.startswith("0.7.") else SONGS
+
+
 def check_masters(source, version, files):
     require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z]+\.[0-9]+)?", version), "Invalid version")
     if version == "0.7.0-beta.1":
@@ -50,15 +55,16 @@ def check_masters(source, version, files):
             for n, row in info["inputs"].items():
                 expected[f"Recordings/{n}.wav"] = row["wav"]
                 expected[f"examples/{n}.piano"] = row["score"]
-        require(set(expected) == {f"Recordings/{n}.wav" for n in SONGS}
-                | {f"examples/{n}.piano" for n in SONGS}, "Missing DEMO07 masters")
+        require(set(expected) == {f"Recordings/{n}.wav" for n in SONGS_07}
+                | {f"examples/{n}.piano" for n in SONGS_07}, "Missing DEMO07 masters")
     else:
         # Independent exports were checked before the release commit.
         # Never infer a new master from the package being tested.
         record = read(source / "distribution/masters" / (version + ".json"))
         require(record["version"] == version, "Wrong master version")
         expected = record["files"]
-        require(set(expected) == {p for p in runtime_names() if p.startswith(("examples/", "Recordings/"))},
+        require(set(expected) == {p for p in runtime_names(repertoire(version))
+                                  if p.startswith(("examples/", "Recordings/"))},
                 "Incomplete recording inventory")
     for name, sha in expected.items():
         require(files[name] == sha, f"File differs from recorded master: {name}")
@@ -76,7 +82,8 @@ def retrieve(k, target):
         require(Path(str(f) + ".sha256").read_text("ascii") == sums({f.name: expected}), "Sidecar differs")
     require(container.stat().st_size == receipt["zip_bytes"], "Length differs")
     files = receipt["files"]
-    require(set(files) == runtime_names(), "Unexpected receipt entries")
+    songs = repertoire(version)
+    require(set(files) == runtime_names(songs), "Unexpected receipt entries")
     target.mkdir(parents=True, exist_ok=False)
     folder = target / "Atelier"
     with zipfile.ZipFile(container) as z:
@@ -89,7 +96,7 @@ def retrieve(k, target):
     source = k / "Atelier-src"
     with zipfile.ZipFile(code) as z:
         require(z.comment.decode("ascii") == commit, "Source commit")
-        for runtime, track in [(f"examples/{n}.piano", f"examples/{n}.piano") for n in SONGS] + [
+        for runtime, track in [(f"examples/{n}.piano", f"examples/{n}.piano") for n in songs] + [
             (n, "distribution/windows/" + n) for n in GUIDES
         ]:
             require((folder / runtime).read_bytes() == z.read("Atelier-src/" + track), track)
@@ -116,7 +123,8 @@ def check(k, target, device):
     def events(path):
         return list(map(json.loads, text([app, "events", path], folder).splitlines()))
 
-    for n in SONGS:
+    songs = repertoire(receipt["version"])
+    for n in songs:
         score = f"examples/{n}.piano"
         midi = f"Recordings/{n}.mid"
         s, m = [json.loads(text([app, "check", path], folder)) for path in (score, midi)]
@@ -149,7 +157,9 @@ def check(k, target, device):
         si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
         si.wShowWindow = subprocess.SW_HIDE
         result["wasapi"] = []
-        scores = [f"examples/{s}.piano" for s in SONGS] + ["Recordings/moonlight-iii.mid"]
+        scores = [f"examples/{s}.piano" for s in songs] + ["Recordings/moonlight-iii.mid"]
+        if len(scores) % 2:
+            scores.append(f"Recordings/{songs[-1]}.mid")
         for first, second in zip(scores[::2], scores[1::2], strict=True):
             cmd = [folder / "Piano.exe", "--check-playback", first, second]
             subprocess.run(cmd, startupinfo=si, cwd=folder, check=True, timeout=60)
@@ -163,7 +173,7 @@ def check(k, target, device):
         receipt["source"],
         len(files) + 1,
         "files",
-        len(SONGS),
+        len(songs),
         "scores",
         len(result["wasapi"] or []),
         "silent switches",
