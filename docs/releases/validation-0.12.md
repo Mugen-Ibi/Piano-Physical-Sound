@@ -38,3 +38,11 @@ Shift + Enter の準備中に、鍵盤などの雑音を作る乱数列を曲中
 - 同じ大きさで《月光》を F11 で通した。無音出力で414.572秒、12,437回描画。画面の更新間隔は95パーセンタイル35.98 ms、最大44.65 ms。平均 UI CPU 時間は7.24 ms、音声負荷6.65%、最大ワーキングセット62.78 MiB。期限超過、起床の途切れ、空バッファ、入力脱落、描画の停止は0。
 - 外部 MIDI 鍵盤、スピーカー、画面機器の遅延、人による聴感の優劣は未確認。
 - [以前の未配布バイナリ](validation-0.8.md)に続き、今回も別の実験用 GUI で保護ソフトが検知を報告した。対象は通算で3種類の開発用バイナリであり、いずれも配布に使用していない。原因や誤検知かどうかは未確定。0.12.0の候補は開発機で3構成33ファイルを個別に検査した。
+
+## 配布物と公開後の照合
+
+[0.12.0のコミット](https://github.com/Mugen-Ibi/Piano-Physical-Sound/commit/b6d6f8b6dd98482d646ef42a1aa2c6cd6eaa31d9)から配布物を再生成し、Windows の28試験、分析の372試験を通過。[通常の CI](https://github.com/Mugen-Ibi/Piano-Physical-Sound/actions/runs/52637473726)と[配布時のパスを含む CI](https://github.com/Mugen-Ibi/Piano-Physical-Sound/actions/runs/52637494053)でも成功した。ホスト上の Windows ビルド3回で Defender の検査が完了し、両実行ファイルの SHA-256 が開発機と配布物に一致した。開発機では ZIP と2つの EXE の個別検査で検知、エラー、スキップはいずれも0。検査結果は将来の安全性を保証しない。
+
+展開した39ファイルを確認。全10曲の楽譜を読み込み、MIDI を含む6組で曲を切り替え、無音再生に成功した。展開版で再生成した31点のハッシュがすべて一致。《月光》で3音の強さを変えて別名保存し、32,897イベントの時刻を照合した。最大の差は譜面で0 ms、MIDI で0.0961 ms未満。
+
+[正式版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.12.0)の11点、計569,468,594バイトを公開 URL から再取得。全 SHA-256、ZIP の CRC、内部のソース版と音源を確認した。[Windows 版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.12.0/Atelier-0.12.0-Windows-x64.zip)は309,373,323バイト、SHA-256 は `802820b7b5a6a591ed33d3ec0b787ee79c509cb690c84d120c584c7a4d5dc433`。

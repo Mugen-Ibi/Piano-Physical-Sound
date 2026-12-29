@@ -4,6 +4,8 @@
 
 ## 0.12.0
 
+[正式版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.12.0) は `b6d6f8b`。全曲再生、Windows の3回の独立ビルド、展開後の全31点の再生成、公開11点の[再取得と照合](releases/validation-0.12.md#配布物と公開後の照合)が完了。
+
 [弦のうなりと《月光》のタイ](releases/validation-0.12.md)を観察する。打弦モデルは0.11.0を維持。運指の変更は音高や打鍵時刻に影響しない。全31点のうち《月光》4点を更新した。
 
 - R117・118・133・140　[《月光》の低音のタイ](../research/experiments/recital07/ties.md)を6か所で復元し、旧版と MIDI のガイドも維持。第45・140小節の外声の延長は聴感で支持されず不採用。
