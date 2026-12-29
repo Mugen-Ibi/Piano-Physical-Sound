@@ -1,7 +1,7 @@
 """Build an offline listening companion from the verified 2 × 2 full renders.
 
 リポジトリのルートで Python 3.10 以上、NumPy、SciPy を使用する。
-concert.md の全曲 A.wav ～ D.wav と旧版の Atelier フォルダーを用意し、
+concert.md の concert.piano、全曲 A.wav ～ D.wav と旧版の Atelier フォルダーを用意し、
 新しい出力先を指定する。例として次のコマンドを実行する。
 
 python -B -m research.experiments.recital07.listen.build artifacts/recital-proof dist/0.7.0-beta.1/Atelier artifacts/Listening
@@ -47,9 +47,8 @@ def checked(path, expected):
 def build(masters, beta, out):
     audit = json.loads((HERE.parents[2] / "measurements/recital07/concert.json").read_bytes())
     conditions = audit["conditions"]
-    piano = Path("examples/moonlight-iii.piano")
-    old = review.Take(checked(beta / piano, conditions["A"]["score_sha256"]))
-    new = review.Take(checked(piano, conditions["D"]["score_sha256"]))
+    old = review.Take(checked(beta / "examples/moonlight-iii.piano", conditions["A"]["score_sha256"]))
+    new = review.Take(checked(masters / "concert.piano", conditions["D"]["score_sha256"]))
     takes = {label: (old if label in "AB" else new,
                      checked(masters / f"{label}.wav", conditions[label]["wav"]["sha256"]))
              for label in "ABCD"}

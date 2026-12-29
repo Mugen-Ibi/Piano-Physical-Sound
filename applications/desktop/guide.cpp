@@ -116,7 +116,11 @@ std::span<const GuideCue> guideFor(const Score& score) {
                      (e.type == 2 ? e.b : 0);
         h = (h ^ token) * 1099511628211ULL;
     }
-    if (n == 32897 && (h == 0x3082af42eb330a44ULL || h == 0xb1b9e96274df0a44ULL)) return moonlight;
+    // Each pair recognises the .piano score and its MIDI export, respectively.
+    if (n == 32897 &&
+        ((h == 0xb9c19bc56b91cc44ULL || h == 0x92ccf61249c5cc44ULL) ||  // held G#3 ties
+         (h == 0x3082af42eb330a44ULL || h == 0xb1b9e96274df0a44ULL)))   // earlier concert reading
+        return moonlight;
     if (n == 261 && (h == 0xd5edd3855a62bfa3ULL || h == 0xa97199a82baabfa3ULL)) return insidePiano;
     if (n == 44 && h == 0xa8a39366a314f315ULL) return touch;
     return {};

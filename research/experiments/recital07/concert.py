@@ -25,7 +25,9 @@ def run(kern, mxl, beta, exe, stems, folder, control=False):
         other = first if 65 <= i < 128 else alternative
         assert row == other[0][i], i
     folder.mkdir(parents=True)
-    path = Path("examples/moonlight-iii.piano")
+    # Audit the actual concert render input, even when the bundled reading changes.
+    path = stems / "concert.piano"
+    original = beta / "examples/moonlight-iii.piano"
     old_cli = beta / "atelier.exe"
     proof = {"kern": review.digest(kern), "mxl": review.digest(mxl),
              "original_engine": review.digest(old_cli), "new_engine": review.digest(exe),
@@ -44,7 +46,7 @@ def run(kern, mxl, beta, exe, stems, folder, control=False):
     data, recordings = {}, {}
     for label in "ABCD":
         cli = old_cli if label in "AC" else exe
-        source, result = (beta / path, old) if label in "AB" else (path, new)
+        source, result = (original, old) if label in "AB" else (path, new)
         wav = stems / (label + ".wav")
         midi = stems / (label + ".mid")
         entry = verify.report(cli, source, midi, wav, result)

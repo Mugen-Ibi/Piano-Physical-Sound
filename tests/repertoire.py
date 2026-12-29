@@ -32,6 +32,14 @@ def check_finale(path, events, check):
         elif kind == 0:
             strokes.append((keys.pop(key), key, t))
     check(len(strokes) == len(notes) and not keys, "incomplete key releases")
+    # The left little finger holds G#3 across the barline while the right
+    # thumb takes A4. Check the actual releases on both passes and the return.
+    for bar in (9, 11, 73, 75, 174, 176):
+        q = (bar - 1) * 4
+        start = q + (.5 if bar in (9, 73, 174) else 0)
+        release = at(start + .98 * (q + 8 - start)) - .006
+        check(any(key == 56 and abs(t - (at(start) - .006)) < 1e-6 and abs(end - release) < 1e-6
+                  for t, key, end in strokes), f"lost G#3 tie in bar {bar}")
     # Roll bars for mm.30/32, their repeat, and mm.126/128. The upper
     # neighbour of the trill must not cut off the held lower octave.
     for bar, key in [(30, 70), (32, 67), (94, 70), (96, 67), (189, 63), (191, 60)]:

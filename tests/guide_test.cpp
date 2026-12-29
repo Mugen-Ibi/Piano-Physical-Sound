@@ -16,6 +16,27 @@ namespace fs = std::filesystem;
 void expect(bool pass, const char* why) {
     if (!pass) throw std::runtime_error(why);
 }
+
+void checkEarlierFinale(const Score& score) {
+    // Restore the six earlier releases in memory, keeping the test independent
+    // of the research generator, the source edition and previous installations.
+    auto text = *score.notation->source;
+    constexpr std::string_view prefix = "foundation -6 ";
+    constexpr std::string_view held = "0.98";
+    size_t pos = 0;
+    for (const auto* gate : {"0.592363", "0.61772", "0.592235", "0.61764", "0.592192", "0.6176"}) {
+        pos = text.find(prefix, pos);
+        expect(pos != std::string::npos, "missing tied G#3");
+        pos += prefix.size();
+        expect(text.compare(pos, held.size(), held) == 0, "early G#3 release");
+        text.replace(pos, held.size(), gate);
+    }
+    auto earlier = notation::decode(text, notation::Format::Piano);
+    auto midi = notation::decode(notation::encodeMidi(earlier), notation::Format::Midi);
+    const auto* cues = guideFor(score).data();
+    expect(guideFor(earlier).data() == cues && guideFor(midi).data() == cues, "earlier finale guide");
+}
+
 void exercise(const fs::path& root, const char* name, size_t count, int markers) {
     auto score = loadScore(root / "examples" / (std::string(name) + ".piano"));
     std::cout << name << std::endl;
@@ -102,6 +123,7 @@ void exercise(const fs::path& root, const char* name, size_t count, int markers)
         }
     }
     if (markers == 27) {
+        checkEarlierFinale(score);
         for (const auto* source : {&score, &midi}) {
             const auto bars = sectionMarks(*source);
             // Visit the recapitulation out of order. A change of text

@@ -291,7 +291,7 @@ n 9:1 C5 0.5 76 inner -5 0.41
 n 9:1 G#5 0.5 82 inner 3 0.41
 n 9:1 G#2 0.5 78 inner 7 0.41
 n 9:1 C6 0.5 92 cantus 7 0.41
-n 9:1.5 G#3 7.5 67 foundation -6 0.592363
+n 9:1.5 G#3 7.5 67 foundation -6 0.98
 n 9:1.5 C4 0.5 60 counter -0.4 0.852007
 n 9:1.5 G#4 0.25 70 cantus 7.6 1.02
 n 9:1.75 G#5 0.25 59 pulse 4.2 0.79
@@ -349,7 +349,7 @@ tempo 11:1 172
 tempo 11:2 176
 tempo 11:3 179
 tempo 11:4 180
-n 11:1 G#3 8 67 foundation -6 0.61772
+n 11:1 G#3 8 67 foundation -6 0.98
 n 11:1 C4 0.5 55 counter 1 0.84864
 n 11:1 G#4 0.25 64 cantus 9 1.02
 n 11:1.25 G#5 0.25 48 pulse 6.6 0.79
@@ -2556,7 +2556,7 @@ n 73:1 C5 0.5 76 inner -5 0.41
 n 73:1 G#5 0.5 82 inner 3 0.41
 n 73:1 G#2 0.5 78 inner 7 0.41
 n 73:1 C6 0.5 92 cantus 7 0.41
-n 73:1.5 G#3 7.5 74 foundation -6 0.592235
+n 73:1.5 G#3 7.5 74 foundation -6 0.98
 n 73:1.5 C4 0.5 67 counter -0.4 0.84826
 n 73:1.5 G#4 0.25 65 cantus 7.6 1.02
 n 73:1.75 G#5 0.25 56 pulse 4.2 0.79
@@ -2614,7 +2614,7 @@ tempo 75:1 173
 tempo 75:2 177
 tempo 75:3 181
 tempo 75:4 184
-n 75:1 G#3 8 74 foundation -6 0.61764
+n 75:1 G#3 8 74 foundation -6 0.98
 n 75:1 C4 0.5 75 counter 1 0.84776
 n 75:1 G#4 0.25 72 cantus 9 1.02
 n 75:1.25 G#5 0.25 58 pulse 6.6 0.79
@@ -6108,7 +6108,7 @@ n 174:1 C5 0.5 76 inner -5 0.41
 n 174:1 G#5 0.5 82 inner 3 0.41
 n 174:1 G#2 0.5 78 inner 7 0.41
 n 174:1 C6 0.5 92 cantus 7 0.41
-n 174:1.5 G#3 7.5 74 foundation -6 0.592192
+n 174:1.5 G#3 7.5 74 foundation -6 0.98
 n 174:1.5 C4 0.5 67 counter -0.4 0.849197
 n 174:1.5 G#4 0.25 65 cantus 7.6 1.02
 n 174:1.75 G#5 0.25 56 pulse 4.2 0.79
@@ -6165,7 +6165,7 @@ n 175:4.75 G5 0.25 56 pulse 5 0.79
 tempo 176:2 178
 tempo 176:3 181
 tempo 176:4 184
-n 176:1 G#3 8 74 foundation -6 0.6176
+n 176:1 G#3 8 74 foundation -6 0.98
 n 176:1 C4 0.5 75 counter 1 0.84688
 n 176:1 G#4 0.25 72 cantus 9 1.02
 n 176:1.25 G#5 0.25 58 pulse 6.6 0.79
