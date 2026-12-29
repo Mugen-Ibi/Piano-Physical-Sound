@@ -140,7 +140,11 @@ struct LocalMode {
 };
 static inline LocalMode localMode(const Regulation &r, int n, float fn, float loss, float dt) {
     const float upper = ease((r.k - 71.f) / 7.f) * (1 - .8f * r.tip);
-    const float fraction = .22f * r.middleRegister + (n == 1 ? .465f : .60f) * upper;
+    // Transition from middle unisons to short wires. More of their
+    // coherent bridge motion radiates through the prompt path.
+    const float prompt = ease((r.k - 65.f) / 6.f) * (1 - ease((r.k - 74.f) / 4.f));
+    const float fraction = (.22f * r.middleRegister + (n == 1 ? .465f : .60f) * upper) *
+                           (1 - .8f * prompt);
     // Effective bandwidth of an unresolved group of board modes. Bound
     // the buildup time outside the midrange where modal density changes.
     const float eta = mix(.026f, .012f, upper);
