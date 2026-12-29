@@ -1,4 +1,4 @@
-# Atelier　0.7.0-beta.2
+# Atelier　0.7.0-dev.3
 
 鍵盤の動きから音を作る、Windows x64 用のピアノです。
 

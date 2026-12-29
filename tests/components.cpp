@@ -111,6 +111,20 @@ void calibration() {
             const auto v = projectPressure(s, r, n, fn, p.beta, loss.transfer);
             require(std::isfinite(v.pickup) && std::isfinite(v.side) && v.bridgeRatio > 0,
                     "finite projection", k, n);
+            if (n <= 4) {
+                for (float rate : {44100.f, 48000.f, 96000.f}) {
+                    const float lambda = loss.wire + loss.bridge;
+                    const auto local = localMode(r, n, fn, lambda, 1 / rate);
+                    const double radius = std::hypot(double(local.c), double(local.s));
+                    require(local.fraction >= 0 && local.fraction <= 1 &&
+                            ((k <= 55) == (local.fraction == 0)), "local readout", k, n);
+                    require(radius < 1 && local.drive > 0 && local.drive < 1, "local decay", k, n);
+                    // In the frame of a co-rotating, decaying unison the
+                    // homogeneous part and injected fraction must sum to one.
+                    require(std::abs(radius * std::exp(double(lambda) / rate) + local.drive - 1) < 3.e-7,
+                            "local buildup normalization", k, n);
+                }
+            }
         }
     }
 }

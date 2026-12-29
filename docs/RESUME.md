@@ -14,6 +14,7 @@
 - 内部表示 `ec597b8` と演奏 `7e13553` を統合。各時点の Windows と Linux の CI が成功。[beta.2 の検証](releases/validation-0.7-beta2.md)では音響計算を変えず、新演奏 C を全曲・ホール・MIDI と11対の比較に保存する。実録と高音の比較、再打の研究、歌と反復和音の再検討を継続。正式版での音源と演奏の交互作用は改めて検査する。
 - 2026-12-29 23:34 JST に [v0.7.0-beta.2](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0-beta.2) を公開。コミット `c955975` で[両OSのCI](https://github.com/Mugen-Ibi/Piano-Physical-Sound/actions/runs/52540769954)成功。9ファイルを公開URLから取得し、全数を配布前のSHA-256と照合。正式版の比較対象としてこの版の譜面と出力を凍結した。
 - [R61](../research/experiments/unison61/README.md) は同音弦ごとの接触を解く2案を棄却。28組の再打で立ち上がりの平均誤差がほぼ変わらず、88鍵の同時再打で処理時間が倍を超えた。打弦を細分化するだけの追試は行わない。
+- 音源には[V07 の J](../research/experiments/voicing07/integration.md)を統合。強打直後の突出を減らせた。比較用に H（0513a17）と I（c449874）を残す。実録の特定帯域や離鍵に一部悪化あり。9曲とホール版、旧版と新音源の繰り返し負荷、低音の一致、Steinway C の3種の離鍵を検査。96 kHz・64フレームでの全鍵の同時再打は新旧とも期限超過があり、実時間の通常条件と区別する。
 
 ## 0.7.0-beta.1 までの経緯
 

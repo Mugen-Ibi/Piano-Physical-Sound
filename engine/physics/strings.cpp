@@ -11,6 +11,29 @@
 
 namespace piano::physics {
 namespace {
+// Complex, rotating coordinates like the string bank. The state follows
+// the coherent part of the unison, including its decay and restrikes.
+// It only affects radiation, never the collocated hammer observation.
+struct LocalRadiation {
+    V c{}, s{}, drive{}, share{}, x{}, v{};
+    bool enabled{};
+
+    void prepare(int lane, const LocalMode &mode) {
+        simd::set(c, lane, mode.c);
+        simd::set(s, lane, mode.s);
+        simd::set(drive, lane, mode.drive);
+        simd::set(share, lane, mode.fraction);
+        enabled |= mode.fraction > 0;
+    }
+    void apply(V &tx, V &tv) {
+        const V prev = x;
+        x = add(mul(drive, tx), add(mul(c, prev), mul(s, v)));
+        v = add(mul(drive, tv), sub(mul(c, v), mul(s, prev)));
+        tx = add(tx, mul(share, sub(x, tx)));
+        tv = add(tv, mul(share, sub(v, tv)));
+    }
+};
+
 // No per-sample dispatch. Key owns the full contact and modal state
 // of one course. Only damper commands and bridge output cross courses.
 struct Key {
@@ -38,6 +61,7 @@ struct Key {
     // Scalar recurrence state precedes the modal bank. Keep the launch
     // table, read only at strike time, after the streaming data.
     Axial axial;
+    LocalRadiation local;
     std::array<Group, 96 / lanes> g{};
     std::array<float, 128> speeds{};
 
@@ -77,6 +101,8 @@ struct Key {
             const float width = (.004f + .004f * felt.treble) / length;
             const auto projection = partition(r, n, fn);
             const auto loss = lossRates(r, scale, projection, n, fn);
+            if (n <= 4)
+                local.prepare(n - 1, localMode(r, n, fn, loss.wire + loss.bridge, dt));
             const auto [split, fraction, separation] = lateralPair(r, n, fn);
             const float cross = projection.beta;
             float shape = std::sin(pi * n * point) * std::exp(-.5f * std::pow(pi * width * n, 2.f));
@@ -146,6 +172,7 @@ struct Key {
                 z.x[j] = z.v[j] = zero();
         }
         axial.clear();
+        local.x = local.v = zero();
         contact = life = 0;
         impactDelay = -1;
         pendingAxial = 0;
@@ -353,9 +380,16 @@ struct Key {
             }
             if (i < axial.groups)
                 axial.capture<S>(i, tx, tv, h, hv);
+            // The distributed plate has its own modal buildup.
             V forceAtBridge = add(mul(tx, z.pickup), mul(h, z.hPickup));
-            out = add(out, forceAtBridge);
             drive = add(drive, mul(forceAtBridge, z.bridgeRatio));
+            if constexpr (S == 3) {
+                if (i == 0 && local.enabled) {
+                    local.apply(tx, tv);
+                    forceAtBridge = add(mul(tx, z.pickup), mul(h, z.hPickup));
+                }
+            }
+            out = add(out, forceAtBridge);
             lateral = add(lateral, sub(mul(tv, z.side), mul(mul(hv, z.hPickup), splat(.75f))));
         }
         float separate = 0;
@@ -472,6 +506,7 @@ struct Key {
         }
         if (life <= 0 || quiet > .12f) {
             axial.clear();
+            local.x = local.v = zero();
             motion = 0;
             ax = av = bx = bv = 0;
             for (int i = 0; i < count; ++i) {
