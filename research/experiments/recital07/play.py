@@ -848,4 +848,3 @@ if __name__ == "__main__":
     result = score.serialize(*perform(args.kern))
     with args.output.open("x", encoding="utf-8", newline="\n") as output:
         output.write(result)
-
