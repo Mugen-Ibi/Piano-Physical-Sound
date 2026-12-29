@@ -2,6 +2,11 @@
 
 [文書一覧](README.md)・[製品のビルド](../README.md#ソースからビルド)・[研究用の配置と分析テスト](../research/README.md)・[配布手順](../distribution/README.md)
 
+## 0.7 公開後
+
+- [R69 のフェルト](../research/experiments/malleus69/README.md)は表層と芯の相対運動を解いた。鍵60の第6・7部分音は実録音によって目標が割れ、強打後の音色変化は3群とも遠ざかった。採用せず。
+- [R70 の局所放射](../research/experiments/front70/README.md)は全成分を板の振動に通す F で隣り合う鍵の定位が飛んだ。上の部分音だけを通す G では解消し、発音時の部分音間の左右差が実録に近づいたものの、初動に退行があり、8組の独立試聴では選好保留。音源は 0.7.0 の J を維持。両案とも差分を保存した。
+
 ## 0.7 正式版の検証
 
 [v0.7.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0) は `a890f00`、CI [52552841502](https://github.com/Mugen-Ibi/Piano-Physical-Sound/actions/runs/52552841502) 成功。全11件を匿名取得して照合した。[Steinway D の開発用5区間](../research/experiments/voicing07/r4.md)では重心の平均誤差は縮小したが、差成分と帯域分布は全区間でわずかに悪化した。

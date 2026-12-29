@@ -1,0 +1,87 @@
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index d02af63..47f8fdd 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -15,4 +15,44 @@
+ namespace piano::physics {
+ namespace {
++// R69: relative displacement of a bonded felt surface behind the
++// centre of mass. Condense the midpoint step into the contact solve.
++struct Crown {
++    float z{}, speed{}, freeSpeed{}, freeZ{}, inertia{}, spring{}, response{}, time{}, massOverK{};
++
++    float launch(int midi, float dt, float vh, float stiffness, const HammerDesign &felt) {
++        *this = {};
++        const float weight = ease((midi - 31.f) / 10.f) * (1 - ease((midi - 60.f) / 9.f));
++        if (weight == 0)
++            return 0;
++        const auto scale = scaleAt(midi);
++        const float force = scale.strings * scale.tension * vh / (2 * scale.f * scale.length);
++        const float travel = .001f * std::pow(force / stiffness, 1.f / felt.power);
++        const float k = 3 * force / travel;
++        const float c = .8f * std::sqrt(k * felt.mass / 8);
++        constexpr bool massless = false;
++        const float m = massless ? 0 : felt.mass / 8;
++        const float d = m + .5f * dt * c + .25f * dt * dt * k;
++        massOverK = m / k;
++        time = dt;
++        inertia = m / d;
++        spring = .5f * dt * k / d;
++        response = .5f * dt * weight / d;
++        return dt * response;
++    }
++    float predict() {
++        freeSpeed = inertia * speed - spring * z;
++        freeZ = z + time * freeSpeed;
++        return freeZ;
++    }
++    void advance(float force) {
++        const float driven = response * force;
++        z = freeZ + time * driven;
++        speed = 2 * (freeSpeed + driven) - speed;
++    }
++    float bound() const {
++        return std::sqrt(z * z + massOverK * speed * speed);
++    }
++};
++
+ // Complex, rotating coordinates like the string bank. The state follows
+ // the coherent part of the unison, including its decay and restrikes.
+@@ -44,4 +84,5 @@ struct Key {
+     int count{}, strings{}, midi{};
+     HammerDesign felt{};
++    Crown crown{};
+     float dt{}, dtInvMass{}, pan{}, dampRate{}, contactGain{};
+     float transferUpper{};
+@@ -231,4 +272,5 @@ struct Key {
+         compression = 0;
+         stiffnessN = felt.stiffness(velocity, vh, contactBrightness, pressure, soft, midi);
++        compliance += crown.launch(midi, dt, vh, stiffnessN, felt);
+         // A receding bass string may outrun the hammer for nearly a cycle.
+         // Allow delayed contacts. The excursion bound still retires a
+@@ -281,5 +323,5 @@ struct Key {
+             projection.accumulate(i, mul(q, z.shape), mul(h, z.hProjection));
+         }
+-        return xh + dt * vh - sum(projection) - (bc * bx + bs * bv) * bShape;
++        return xh + dt * vh - sum(projection) - (bc * bx + bs * bv) * bShape - crown.predict();
+     }
+     template <int S, bool uniform> ATELIER_FORCE_INLINE float hammer() {
+@@ -291,4 +333,5 @@ struct Key {
+         vh -= dt * force / felt.mass;
+         xh += vh * dt;
++        crown.advance(force);
+         if (force > 0) {
+             // A tiny interval can fall entirely between screen refreshes.
+@@ -300,5 +343,5 @@ struct Key {
+         if (--contact > 0 && vh < 0 && force == 0) {
+             if (retreat == 0)
+-                retreat = reach<S>();
++                retreat = reach<S>() + 1.001f * crown.bound();
+             if (xh < -retreat)
+                 contact = 0;
+@@ -424,4 +467,5 @@ struct Key {
+         if constexpr (impact) {
+             compression = xh - sum(y) - bShape * bx;
++            compression -= crown.z;
+         }
+         if (axial.groups)
