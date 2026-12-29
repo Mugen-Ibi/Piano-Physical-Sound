@@ -87,7 +87,7 @@ def observe(item, entry, engine):
                    recorded=classify(first[:, i]), J=classify(second[:, i]))
 
 
-def summary(rows):
+def summary(rows, rank=2):
     for name in sorted({r['name'] for r in rows}):
         for velocity in (None, 100, 111) if name == 'BiVib' else (None,):
             for upper in (True, False):
@@ -104,7 +104,8 @@ def summary(rows):
                                           n=len(take), keys=sorted({r['key'] for r in take}))
                     if fits:
                         details[label]['quartiles'] = {k: np.percentile([p[k] for p in fits], [25,50,75])
-                                                        .round(5).tolist() for k in ('gap','balance','err1','err2')}
+                                                        .round(5).tolist() for k in
+                                                        ['gap', 'balance'] + [f'err{i+1}' for i in range(rank)]}
                 hit = {r['key'] for r in part if r['recorded']['predicts'] and not r['J']['predicts']}
                 yield dict(source=name, v=velocity, upper=upper, n=len(part), keys=keys,
                            record_only=sorted(hit), **details)
