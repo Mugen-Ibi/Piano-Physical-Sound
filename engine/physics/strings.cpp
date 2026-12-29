@@ -2,6 +2,9 @@
 #include "physics/axial.h"
 #include "physics/modes.h"
 #include "numerics/contact.h"
+#ifdef ATELIER_WIDE
+#include "numerics/contact4.h"
+#endif
 #include "parameters/coupling.h"
 #include "parameters/felt.h"
 #include "parameters/projection.h"
@@ -265,7 +268,7 @@ struct Key {
 #ifdef ATELIER_WIDE
     ATELIER_FORCE_INLINE
 #endif
-    float hammer() {
+    float predict() {
         ContactSum projection;
         for (int i = 0; i < count; ++i) {
             const auto &z = g[i];
@@ -277,9 +280,14 @@ struct Key {
             V h = add(mul(z.hc, z.hx), mul(z.hs, z.hv));
             projection.accumulate(i, mul(q, z.shape), mul(h, z.hProjection));
         }
-        float freeCompression = xh + dt * vh - sum(projection) - (bc * bx + bs * bv) * bShape;
+        return xh + dt * vh - sum(projection) - (bc * bx + bs * bv) * bShape;
+    }
+    template <int S, bool uniform> ATELIER_FORCE_INLINE float hammer() {
+        const float freeCompression = predict<S, uniform>();
         const Contact input{freeCompression, compression, compliance, dt, stiffnessN, felt.power, felt.hysteresis};
-        const float force = solveContact(input);
+        return solveContact(input);
+    }
+    template <int S> ATELIER_FORCE_INLINE void advanceHammer(float force) {
         vh -= dt * force / felt.mass;
         xh += vh * dt;
         if (force > 0) {
@@ -295,17 +303,16 @@ struct Key {
             if (xh < -retreat)
                 contact = 0;
         }
-        return force;
     }
     // Extra amplitude loss from the hammer can outlast the contact even
     // with full damper clearance. It still affects both polarizations.
     enum class Loss { general, blowOnly, none };
     template <int S, bool impact, Loss loss = Loss::general, bool uniform = false>
-    ATELIER_FORCE_INLINE float step(float damper, float &load, float &upper) {
+    ATELIER_FORCE_INLINE float step(float damper, float &load, float &upper, float push = 0) {
         constexpr bool open = loss == Loss::none;
         constexpr bool lifted = loss != Loss::general;
-        const float push = impact ? hammer<S, uniform>() : 0.f;
         if constexpr (impact) {
+            advanceHammer<S>(push);
             load += push * contactGain;
             upper += push * transferUpper;
             // This extra strain belongs to the impact. A weak bass hammer
@@ -476,8 +483,65 @@ struct Key {
             mixOne(l, r, bass, longBridge, field, i, z.tone[i], z.stereo[i], z.drive[i]);
     }
 #endif
+    template <int S> ATELIER_FORCE_INLINE void observe(float a) {
+        float travel = std::abs(simd::get(g[0].x[S - 1], 0)) + .5f * std::abs(simd::get(g[0].x[S - 1], 1));
+        motion += (travel - motion) * (90 * dt);
+        quiet = std::abs(a) + std::abs(across) < .0000005f ? quiet + dt : 0;
+        --life;
+    }
     enum class Rail { full, partial, other };
     enum class Blow { off, weighted, uniform };
+#ifdef ATELIER_WIDE
+    // A contact lasts at most 50 ms after strike resets quiet and life.
+    // Require a full block of headroom independently of that invariant.
+    bool batchable() const {
+        return contact && life > BridgeField::frames && quiet < .1f && damperState->raised() && pedalLoss == 0 &&
+               slideLoss == 0 && contactWeight[0] == 1 && (strings < 2 || contactWeight[1] == 1) &&
+               (strings < 3 || contactWeight[2] == 1);
+    }
+    template <int S, Loss phase>
+    static void renderFour(Key *const *k, float *l, float *r, int n, float *bass, float *longBridge, BridgeField &field) {
+        // Predictions read no other key. Contact and upper accumulate in
+        // key order, and mixing is still ordered for each sample.
+        Output output[4];
+        auto pack = [k](auto read) { return _mm_setr_ps(read(*k[0]), read(*k[1]), read(*k[2]), read(*k[3])); };
+        ContactBatch batch{pack([](Key &x) { return x.compliance; }), _mm_set1_ps(k[0]->dt),
+                           pack([](Key &x) { return x.stiffnessN; }), pack([](Key &x) { return x.felt.power; }),
+                           pack([](Key &x) { return x.felt.hysteresis; })};
+        for (int i = 0; i < n; ++i) {
+            __m128 forces{};
+            const bool all = k[0]->contact && k[1]->contact && k[2]->contact && k[3]->contact;
+            // As soon as one hammer retires, finish the block with the
+            // individual solvers. No event or prediction crosses a block.
+            if (all) {
+                alignas(16) float free[4];
+                for (int j = 0; j < 4; ++j)
+                    free[j] = k[j]->predict<S, true>();
+                forces = batch.solve(_mm_load_ps(free), pack([](Key &x) { return x.compression; }));
+            }
+            for (int j = 0; j < 4; ++j) {
+                auto &x = *k[j];
+                damperHeight(x.liftFromKey, x.fallStep, true);
+                float loss = x.extraLoss;
+                if constexpr (phase == Loss::blowOnly)
+                    x.extraLoss = loss < 3.e-8f ? 0.f : loss * x.lossRetention;
+                float a;
+                if (x.contact) {
+                    float push = all ? simd::get(forces, j) : x.hammer<S, true>();
+                    a = x.step<S, true, phase, true>(loss, field.contact[i], field.upper[i], push);
+                } else
+                    a = x.step<S, false, phase>(loss, field.contact[i], field.upper[i]);
+                x.observe<S>(a);
+                output[j].tone[i] = a;
+                output[j].stereo[i] = x.across;
+                output[j].drive[i] = x.bridgeDrive;
+            }
+        }
+        for (int j = 0; j < 4; ++j)
+            k[j]->mixBlock(l, r, bass, longBridge, field, output[j], n);
+    }
+#endif
+
     template <int S>
     void run(float *l, float *r, int frames, const float *lift, float *bass, float *longBridge,
              BridgeField &field, Rail rail = Rail::other) {
@@ -535,7 +599,7 @@ struct Key {
                 updateFoot(gap, dampRate, motion, excursionScale, dt, pedalLoss, slideLoss);
                 float loss = pedalLoss + extraLoss;
                 extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;
-                a = contact ? step<S, true>(loss, field.contact[i], field.upper[i])
+                a = contact ? step<S, true>(loss, field.contact[i], field.upper[i], hammer<S, false>())
                             : (loss == 0 ? step<S, false, Loss::none>(0, field.contact[i], field.upper[i])
                                          : step<S, false>(loss, field.contact[i], field.upper[i]));
             } else {
@@ -547,12 +611,12 @@ struct Key {
                 // Retire the hammer on the original sample, including
                 // when the contact ends in the middle of this block.
                 if (blow != Blow::off && contact)
-                    a = step<S, true, phase, blow == Blow::uniform>(loss, field.contact[i], field.upper[i]);
+                    a = step<S, true, phase, blow == Blow::uniform>(
+                        loss, field.contact[i], field.upper[i], hammer<S, blow == Blow::uniform>());
                 else
                     a = step<S, false, phase>(loss, field.contact[i], field.upper[i]);
             }
-            float travel = std::abs(simd::get(g[0].x[S - 1], 0)) + .5f * std::abs(simd::get(g[0].x[S - 1], 1));
-            motion += (travel - motion) * (90 * dt);
+            observe<S>(a);
 #ifdef ATELIER_WIDE
             z.tone[i] = a;
             z.stereo[i] = across;
@@ -561,8 +625,7 @@ struct Key {
 #else
             mixOne(l, r, bass, longBridge, field, i, a, across, bridgeDrive);
 #endif
-            quiet = std::abs(a) + std::abs(across) < .0000005f ? quiet + dt : 0;
-            if (--life <= 0 || quiet > .12f)
+            if (life <= 0 || quiet > .12f)
                 break;
         }
 #ifdef ATELIER_WIDE
@@ -651,12 +714,45 @@ struct Bank final : Strings {
                 rail = Key::Rail::partial;
         }
 #endif
-        for (auto &key : keys) {
+        for (unsigned id = 0; id < keys.size(); ++id) {
+            auto &key = keys[id];
             // At this point only single and double courses have accumulated.
             // Process the tail even when every bass key has gone quiet.
             if (key.midi == firstTrichord)
                 disperse(l, r, n, bass, longBridge);
             if (key.life > 0) {
+#ifdef ATELIER_WIDE
+                // Gaps are silent. Never pass another sounding key or
+                // cross the boundary where the bass field is dispersed.
+                if (key.contact && rail != Key::Rail::other && key.batchable()) {
+                    Key *group[4]{&key};
+                    unsigned last = id, count = 1;
+                    bool none = key.extraLoss == 0;
+                    while (count < 4 && ++last < keys.size()) {
+                        auto &next = keys[last];
+                        if (key.strings != next.strings)
+                            break;
+                        if (next.life <= 0)
+                            continue;
+                        if (!next.batchable())
+                            break;
+                        none &= next.extraLoss == 0;
+                        group[count++] = &next;
+                    }
+                    if (count == 4 && (none || key.strings == 3)) {
+                        if (key.strings == 1)
+                            Key::renderFour<1, Key::Loss::none>(group, l, r, n, bass, longBridge, bridge);
+                        else if (key.strings == 2)
+                            Key::renderFour<2, Key::Loss::none>(group, l, r, n, bass, longBridge, bridge);
+                        else if (none)
+                            Key::renderFour<3, Key::Loss::none>(group, l, r, n, bass, longBridge, bridge);
+                        else
+                            Key::renderFour<3, Key::Loss::blowOnly>(group, l, r, n, bass, longBridge, bridge);
+                        id = last;
+                        continue;
+                    }
+                }
+#endif
                 switch (key.strings) {
                 case 1:
                     key.run<1>(l, r, n, lift, bass, longBridge, bridge, rail);
