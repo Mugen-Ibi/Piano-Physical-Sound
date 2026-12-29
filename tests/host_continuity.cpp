@@ -48,7 +48,94 @@ struct HostTest {
         host.state->instrument->inspect(result);
         return result;
     }
+    void disconnectMidi() {
+        expect(host.state->midi.send({Release, Midi}), "queue MIDI disconnect");
+    }
 };
+
+void midiOverlap(int channel) {
+    HostTest live(48000), reference(48000);
+    auto send = [&](int status, int value) {
+        live.host.receiveMidi(status | (60 << 8) | (value << 16));
+    };
+    live.host.observe(true);
+    reference.host.observe(true);
+    // Reference is the event sequence produced by the SMF reader when a
+    // second Note On interrupts an earlier note of the same pitch.
+    send(0x90, 71);
+    reference.host.note(60, 71);
+    expect(live.process(4800) == reference.process(4800), "initial MIDI note");
+    send(0x90 + channel, 108);
+    reference.host.note(60, 0);
+    reference.host.note(60, 108);
+    auto attack = live.process(480);
+    auto canonical = reference.process(480);
+    send(0x80, 42);
+    auto tail = live.process(1920);
+    const auto c = live.action().courses[60 - 21];
+    expect(c.held && c.strike == 2 && c.lift > .99f && live.host.stats().keys[60] == 108,
+           "earlier MIDI note-off cut off a later strike");
+    expect(attack == canonical && tail == reference.process(1920), "MIDI retrigger differs from SMF events");
+    send(0x8e, 0); // stray release from an unrelated channel
+    expect(live.process(2400) == reference.process(2400), "unmatched MIDI release");
+    send(0x90 + channel, 0);
+    reference.host.note(60, 0);
+    expect(live.process(4800) == reference.process(4800) && !live.host.stats().keys[60] &&
+               !live.action().courses[60 - 21].held, "last matching release lowers the damper");
+}
+
+void midiOwnership() {
+    HostTest t(48000);
+    auto send = [&](int status, int number, int value) {
+        t.host.receiveMidi(status | (number << 8) | (value << 16));
+    };
+    t.host.observe(true);
+    t.host.note(47, 55);
+    send(0x92, 47, 63);
+    send(0x92, 60, 84);
+    send(0x96, 60, 90);
+    send(0x96, 60, 93);
+    send(0x96, 72, 81);
+    send(0xb6, 64, 113);
+    send(0xb2, 64, 42);
+    send(0xb6, 67, 127);
+    send(0xb6, 123, 0);
+    t.process(960);
+    auto s = t.host.stats();
+    expect(s.keys[60] && !s.keys[72] && s.sustain == 42 && !s.soft &&
+               s.mechanism.courses[39].strike == 3, "CC123 keeps other channels without an extra strike");
+    send(0x82, 60, 0);
+    send(0xb2, 121, 0);
+    t.process(240);
+    s = t.host.stats();
+    expect(s.keys[47] == 63 && !s.keys[60] && !s.sustain, "controller reset keeps live notes");
+    send(0x9f, 108, 127);
+    send(0xb2, 120, 0);
+    t.process(240);
+    s = t.host.stats();
+    expect(s.keys[47] == 55 && s.keys[108], "CC120 respects local and other channel ownership");
+    send(0x90, 21, 32);
+    send(0xbf, 66, 127);
+    t.disconnectMidi();
+    t.process(480);
+    s = t.host.stats();
+    expect(s.keys[47] && !s.keys[108] && !s.keys[21] && !s.sostenuto, "disconnect releases all MIDI channels");
+    for (int reset : {0, 1, 2}) {
+        if (reset == 1) {
+            send(0x9f, 108, 71);
+            t.process(480);
+            t.host.panic();
+        } else if (reset == 2) {
+            for (int i = 0; i < 513; ++i) send(0x9f, 108, 71);
+        }
+        t.process(480);
+        send(0x90, 108, 69);
+        send(0x80, 108, 0);
+        t.process(480);
+        expect(!t.host.stats().keys[108], "MIDI holds survived reset");
+    }
+    expect(t.host.stats().drops, "MIDI overflow exercised");
+}
 
 void traceDelivery() {
     HostTest test(48000);
@@ -381,6 +468,8 @@ void commands() {
 } // namespace piano
 
 int main() try {
+    for (int ch : {1, 0, 15}) piano::midiOverlap(ch);
+    piano::midiOwnership();
     piano::traceDelivery();
     piano::traceFollow();
     for (int rate : {44100, 48000, 96000})

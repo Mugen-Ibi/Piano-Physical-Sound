@@ -78,6 +78,7 @@ struct Message {
     int a{}, b{};
     u64 time{};
     Params params{};
+    int channel{-1}; // -1 for the whole port on disconnect
 };
 
 void CALLBACK midiProc(HMIDIIN, UINT message, DWORD_PTR target, DWORD_PTR data, DWORD_PTR) {
@@ -204,6 +205,10 @@ struct Host::State {
     } transition;
     double secondsPerTick{}, inputSum{};
     std::array<std::array<int, 128>, Sources> keys{}, controls{};
+    // One piano, but each Note On owns a matching release on its channel.
+    // Only the audio thread modifies these counts, including after a panic.
+    std::array<std::array<std::uint16_t, 16>, 128> midiHeld{};
+    std::array<int, 4> pedalChannel{};
 
     void dropped() noexcept {
         ++drops;
@@ -245,11 +250,39 @@ struct Host::State {
             instrument->control(n, amount);
         }
     }
-    void resetPedals(Source source) {
-        for (int n : {64, 66, 67}) pedal(source, n, 0);
+    void midiOff(int channel, int n, bool all) {
+        auto& channels = midiHeld[n];
+        auto& held = channels[channel];
+        if (!held) return;
+        held = all ? 0 : held - 1;
+        if (std::none_of(channels.begin(), channels.end(), [](auto v) { return v != 0; }))
+            key(Midi, n, 0);
     }
-    void release(Source source) {
-        resetPedals(source);
+    void midiKey(int channel, int n, int velocity) {
+        if (n < 21 || n > 108) return;
+        if (!velocity) return midiOff(channel, n, false);
+        auto& held = midiHeld[n][channel];
+        if (held == UINT16_MAX) {
+            dropped(); // malformed stream, recover as for a lost message
+            return;
+        }
+        ++held;
+        // Match the SMF reader's release/attack pair without publishing an
+        // intermediate key-up or lifting a key also held by another source.
+        if (keys[Midi][n] && !keys[Local][n] && !keys[Song][n]) instrument->noteOff(n);
+        key(Midi, n, velocity);
+    }
+    void resetPedals(Source source, int channel = -1) {
+        for (int n : {64, 66, 67})
+            if (channel < 0 || pedalChannel[n - 64] == channel) pedal(source, n, 0);
+    }
+    void release(Source source, int channel = -1) {
+        resetPedals(source, channel);
+        if (source == Midi && channel >= 0) {
+            for (int n = 21; n <= 108; ++n) midiOff(channel, n, true);
+            return;
+        }
+        if (source == Midi) midiHeld = {};
         for (int n = 21; n <= 108; ++n)
             if (keys[source][n]) key(source, n, 0);
     }
@@ -259,6 +292,8 @@ struct Host::State {
         for (auto& c : pedals) c = 0;
         keys = {};
         controls = {};
+        midiHeld = {};
+        pedalChannel = {};
     }
     bool liveInput() const {
         for (auto source : {Local, Midi}) {
@@ -318,13 +353,19 @@ struct Host::State {
                 }
                 switch (m.action) {
                 case Note:
-                    key(source, m.a, m.b);
+                    if (source == Midi)
+                        midiKey(m.channel, m.a, m.b);
+                    else
+                        key(source, m.a, m.b);
                     break;
                 case Pedal:
+                    // As in an imported performance, a pedal is shared.
+                    // Channel release affects its most recent writer only.
+                    if (source == Midi && m.a >= 64 && m.a <= 67) pedalChannel[m.a - 64] = m.channel;
                     pedal(source, m.a, m.b);
                     break;
                 case Release:
-                    release(static_cast<Source>(m.a));
+                    release(static_cast<Source>(m.a), m.channel);
                     break;
                 case ResetPedals:
                     resetPedals(source);
@@ -741,6 +782,7 @@ void Host::receiveMidi(std::uint32_t message) noexcept {
         msg = {ResetPedals};
     else
         return;
+    msg.channel = static_cast<int>(message & 15);
     if (!state->midi.send(msg)) state->dropped();
 }
 void Host::panic() {
