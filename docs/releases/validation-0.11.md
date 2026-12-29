@@ -42,3 +42,10 @@ product、verify、benchmarks を Release でビルド。CTest 28件と分析テ
 - 無音の実出力、48 kHz・480フレームで8、32、88鍵の平均音声負荷は6.56、12.70、29.15%。3条件で期限超過、起床の途切れ、空バッファ、入力脱落、非有限値は0件。88鍵で音量制限が働いた標本は約0.040%。96 kHz・64フレームの全鍵同時連打には[従来からの余裕不足](validation-0.7-stable.md)がある。
 - 88鍵 × 127段の単音を44.1、48、96 kHz と48 kHzのソフトペダル64、127で検査。全55,880打で0〜20 msおよび20〜200 msの音量の逆転なし。[再生成した全31点](../../distribution/masters/0.11.0.json)が0.10.0と同一。
 - 外部 MIDI 鍵盤、物理スピーカー、画面機器の遅延、人による聴感評価は未検証。[以前の開発用アプリの検知と検査手順](validation-0.8.md)を引き継いだ。
+
+## 配布物と公開後の照合
+
+- [リリース時点のコミット](https://github.com/Mugen-Ibi/Piano-Physical-Sound/commit/e7135749105bf67a65468d47a1377fa5e2f6cc2d)で Windows の28試験と分析用の372試験を通過。[Windows と Linux](https://github.com/Mugen-Ibi/Piano-Physical-Sound/actions/runs/52623229924)、[配布用のパスでの再ビルド](https://github.com/Mugen-Ibi/Piano-Physical-Sound/actions/runs/52623276270)も成功。Windows の両 EXE は開発機・配布版・ホスト上の2回のビルドで SHA-256 が一致。ホスト上で Defender の検査が完了し、開発機でも ZIP と両 EXE の検査で検知・エラー・スキップなし。
+- 《月光》第3楽章をガイド付きで通した。414.574秒で28場面、49案内、12,435回描画。UI の平均 CPU 時間は7.70 ms、描画時間と更新間隔の95パーセンタイルは35.09 msと35.10 ms。最大ワーキングセット63.46 MiB、平均音声負荷6.77%。期限超過、起床の途切れ、空バッファ、入力脱落、描画の停止は0。
+- 展開した39ファイルを確認。全10譜面の読み込みと MIDI を含む6組の無音切替に成功。展開した CLI での再生成を含む31点が一致。《月光》の3音の強さを編集し、別名で保存。32,897イベントの時刻の最大差は楽譜0 ms、MIDI 0.0961 ms未満。
+- [公開版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.11.0)の10ファイル（計575,335,369バイト）を公開 URL から再取得し、SHA-256、ZIP の CRC、内部のコミットと音源を確認。[Windows 版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.11.0/Atelier-0.11.0-Windows-x64.zip) は309,355,263バイト、SHA-256 は `07ea8236f0044e7136f73f68cdcee2ab649076d62a8c12e3214c65a1fbb8ad69`。
