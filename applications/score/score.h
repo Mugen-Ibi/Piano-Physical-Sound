@@ -15,6 +15,11 @@ struct Event {
     int b;    // velocity or CC value
 };
 
+struct SectionMark {
+    double seconds;
+    std::string label; // UTF-8
+};
+
 struct Notation;
 struct Score {
     std::vector<Event> events;
@@ -31,7 +36,9 @@ void setNoteVelocity(Score& score, std::size_t eventIndex, int velocity);
 bool canSavePiano(const Score& score);
 void savePiano(const Score& score, const std::filesystem::path& path);
 void saveMidi(const Score& score, const std::filesystem::path& path);
-std::vector<double> sectionTimes(const Score& score); // ordered marker starts in seconds, no end sentinel
+// Explicit starts in score time, preserving source order at ties. No end sentinel.
+std::vector<double> sectionTimes(const Score& score);
+std::vector<SectionMark> sectionMarks(const Score& score);
 std::string analyzeScore(const Score& score); // UTF-8 JSON
 
 } // namespace piano

@@ -399,6 +399,53 @@ void traceDelivery() {
     test.process(192);
 }
 
+void guidedTransport() {
+    using namespace desktop;
+    HostTest t(48000);
+    t.prepareWindow();
+    auto& w = t.window;
+    w.editor = ScoreEditor(notation::decode(
+        "tempo 0 60\nsection 0 first\nn 0 C4 0.05 38\nsection 1 second\nn 1.1 C4 0.05 97\nend 2",
+        notation::Format::Piano));
+    static constexpr GuideCue cues[] = {{0, Panel::Force, 60, false, L"test"}};
+    w.ui.tour.cues = cues;
+    w.activate(Guide);
+    w.playPause();
+    t.process(1440);
+    w.update();
+    auto& first = w.ui.tour.first;
+    expect(first.trace.midi == 60 && !w.stats.pendingTransport, "guide sees initial blow");
+    const float soft = first.speed;
+    w.playPause();
+    t.process(480);
+    w.update();
+    expect(t.host.paused() && first.speed == soft, "guide retains reference while paused");
+    w.playPause();
+    t.process(96);
+    w.update();
+    w.activate(NextSection);
+    w.update(); // No callback has consumed Begin. The old strike is still readable.
+    expect(w.stats.pendingTransport && !first.trace.midi, "old blow at new position");
+    t.process(2400);
+    w.update();
+    expect(!w.stats.pendingTransport && !first.trace.midi, "silent start of second section");
+    t.process(4200);
+    w.update();
+    expect(first.trace.midi == 60 && first.speed > soft, "new reference after seek");
+    for (int i = 0; i < 500; ++i) t.process(480); // Include the four-second acoustic tail.
+    w.update();
+    expect(!t.host.playing() && !w.ui.tour.start && !first.trace.midi, "end clears section threshold");
+    w.playPause();
+    t.process(1440);
+    w.update();
+    expect(first.trace.midi == 60 && first.speed == soft, "guide captures again on replay");
+    w.editor.editVelocity(0, 64);
+    w.activate(Undo);
+    expect(!first.trace.midi && w.ui.tour.enabled, "undo clears reference");
+    w.activate(HigherKey);
+    expect(!w.ui.tour.enabled && !w.ui.follow && w.ui.focusKey == 61, "manual override");
+}
+
 void traceFollow() {
     Score score{{{0., 1, 60, 90}, {.2, 1, 62, 89}, {.23, 1, 64, 76},
                  {.3, 0, 60, 0}, {.3, 0, 62, 0}, {.3, 0, 64, 0}}, .4};
@@ -696,6 +743,7 @@ int main(int argc, char** argv) try {
     for (bool timed : {false, true}) piano::midiOwnership(timed);
     piano::traceDelivery();
     piano::traceFollow();
+    piano::guidedTransport();
     for (int rate : {44100, 48000, 96000})
         for (int frame : {rate / 5, rate * 3 / 5, rate * 4 / 5}) piano::continuous(rate, frame);
     for (int race : {0, 1, 2})

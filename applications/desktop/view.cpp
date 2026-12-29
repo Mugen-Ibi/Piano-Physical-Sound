@@ -159,8 +159,13 @@ struct PianoView::Scene {
         }
         canvas.text(xywh(78, 0, 144, bar), L"Atelier", 31, ink, DWRITE_TEXT_ALIGNMENT_LEADING, 2);
         canvas.line(196, 25, 196, 51, stroke);
-        canvas.text(xywh(215, 0, 175, bar), L"PHYSICAL  PIANO", 14, mute, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
-        button(Inside, xywh(356, 18, 114, 40),
+        bool guided = !ui.tour.cues.empty() && !ui.editing;
+        if (guided)
+            button(Guide, xywh(343, 18, 127, 40),
+                   ui.tour.enabled ? L"ガイド中  F9" : L"見どころ  F9", ui.tour.enabled);
+        else
+            canvas.text(xywh(215, 0, 135, bar), L"PHYSICAL  PIANO", 14, mute, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        button(Inside, xywh(guided ? 215.f : 356.f, 18, 114, 40),
                ui.interior ? (frame.editor.score() ? L"ピアノロール" : L"演奏画面") : L"内部を見る  F4");
         float right = layout.width - margin;
         canvas.dot(right - 664, 38, 4, frame.running ? mint : 0xf58b79);
@@ -257,14 +262,13 @@ struct PianoView::Scene {
         canvas.rt->PopAxisAlignedClip();
     }
 
-    void drawRoll(double current) {
+    void rollNotes(Box b, double current, double start, double finish) {
         const auto [bottomNote, topNote] = rollRange(frame.editor);
-        float x = margin, y = bar + (ui.editing ? 62 : 78), w = layout.divider - 2 * margin;
-        float h = ui.editing ? (layout.rack - y - 12) * .32f : layout.rack - y - 26;
-        float range = float(topNote - bottomNote + 1), duration = float(frame.editor.score()->duration + 4.);
-        float played = w * float(current) / duration;
-        Box b = xywh(x, y, w, h);
-        layout.targets[ui.editing ? Overview : Timeline] = b;
+        const float x = b.left, y = b.top, w = b.right - x, h = b.bottom - y;
+        const float range = float(topNote - bottomNote + 1);
+        const double duration = finish - start;
+        const bool inRange = start <= current && current <= finish;
+        const float played = inRange ? w * float((current - start) / duration) : 0;
         canvas.fill(b, panel, 5);
         for (int i = 1; i < 16; ++i)
             canvas.line(x + w * i / 16, y, x + w * i / 16, y + h, stroke, 1, i % 4 ? .38f : .8f);
@@ -275,17 +279,32 @@ struct PianoView::Scene {
         }
         canvas.fill(xywh(x, y, played, h), mint, 0, .04f);
         for (const auto& n : frame.editor.notes()) {
-            float px = x + float(n.start) * w / duration, py = y + h * (1 - (n.key - bottomNote + .5f) / range);
-            float len = std::max(1.7f, float(n.length) * w / duration);
-            bool playing = px <= x + played && px + len >= x + played && frame.playing;
+            if (n.start >= finish) break;
+            if (n.start + n.length < start) continue;
+            float px = x + float((std::max(n.start, start) - start) / duration) * w;
+            float py = y + h * (1 - (n.key - bottomNote + .5f) / range);
+            float end = x + float((std::min(n.start + n.length, finish) - start) / duration) * w;
+            float len = std::clamp(end - px, 1.7f, w);
+            bool playing = inRange && n.start <= current && n.start + n.length >= current && frame.playing;
             canvas.fill(xywh(px, py - 1.5f, len, 3.0f),
                         playing           ? ink
                         : px < x + played ? mint
                                           : gold,
                         1, playing ? 1.f : (ui.editing ? .18f : .38f) + n.velocity * .0048f);
         }
-        canvas.line(x + played, y, x + played, y + h, ink, 1.6f);
-        canvas.dot(x + played, y, 4, ink);
+        if (inRange) {
+            canvas.line(x + played, y, x + played, y + h, ink, 1.6f);
+            canvas.dot(x + played, y, 4, ink);
+        }
+    }
+    void drawRoll(double current) {
+        const auto [bottomNote, topNote] = rollRange(frame.editor);
+        float x = margin, y = bar + (ui.editing ? 62 : 78), w = layout.divider - 2 * margin;
+        float h = ui.editing ? (layout.rack - y - 12) * .32f : layout.rack - y - 26;
+        float range = float(topNote - bottomNote + 1), duration = float(frame.editor.score()->duration + 4.);
+        Box b = xywh(x, y, w, h);
+        layout.targets[ui.editing ? Overview : Timeline] = b;
+        rollNotes(b, current, 0, frame.editor.score()->duration + 4.);
         if (ui.editing) {
             const auto& note = frame.editor.notes()[ui.noteIndex];
             float px = x + w * float(note.start) / duration;
@@ -392,7 +411,8 @@ struct PianoView::Scene {
     void contactPlot() {
         const auto* live = frame.stats.contact(ui.focusKey);
         const auto& key = frame.stats.mechanism.courses[ui.focusKey - 21];
-        const auto* held = ui.reference.trace.midi ? &ui.reference.trace : nullptr;
+        const auto& reference = ui.tour.enabled ? ui.tour.first : ui.reference;
+        const auto* held = reference.trace.midi ? &reference.trace : nullptr;
         const bool ready = live && live->complete && live->count;
         if (ready) layout.painted = {*live, key.speed, key.attackSoft};
         const Box a = layout.grand();
@@ -405,9 +425,10 @@ struct PianoView::Scene {
             canvas.text(xywh(x + 15, top, 131, 31), label, 14, color, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
         };
         caption(left + 88, ui.focusKey, live ? key.speed : 0, mint);
-        if (held) caption(left + 239, held->midi, ui.reference.speed, gold);
-        button(KeepBlow, xywh(right - 109, top + 1, 109, 30), held ? L"基準を消す" : L"基準に残す",
-               false, held || ready, 1, 13);
+        if (held) caption(left + 239, held->midi, reference.speed, gold);
+        button(KeepBlow, xywh(right - 109, top + 1, 109, 30),
+               ui.tour.enabled ? L"手動で比較" : held ? L"基準を消す" : L"基準に残す",
+               false, ui.tour.enabled || held || ready, 1, 13);
 
         auto waiting = !frame.running ? L"オーディオの出力を選んでください"
                        : live && live->complete && !live->count ? L"弦に触れずにハンマーが戻りました"
@@ -739,7 +760,53 @@ struct PianoView::Scene {
                ui.historyPanel ? L"全体図  F8" : L"履歴  F8", ui.historyPanel, true, 1, 13);
         canvas.text(xywh(x + 438, bottom, w - 438, 38), L"模式図・振動拡大", 12, mute, endText);
     }
+    void sections(double current) {
+        const auto& marks = frame.editor.sections();
+        const auto& picker = ui.picker;
+        int count = int(marks.size()), here = frame.editor.sectionAt(current);
+        int page = picker.page(layout), pages = picker.pageCount(layout, count);
+        const float edge = layout.width - margin;
+        canvas.text(xywh(margin, bar, 107, 54), L"曲の構成", 21, ink, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        canvas.text(xywh(margin + 115, bar, edge - margin - 428, 54),
+                    displayLabel(frame.editor.score()->title), 16, mute);
+        if (pages > 1) {
+            button(PriorPage, xywh(edge - 292, bar + 11, 40, 32), L"\uE76B", false, page > 0, 4);
+            canvas.text(xywh(edge - 252, bar + 11, 86, 32),
+                        std::to_wstring(page + 1) + L" / " + std::to_wstring(pages), 15, ink, center, 3);
+            button(NextPage, xywh(edge - 166, bar + 11, 40, 32), L"\uE76C", false, page + 1 < pages, 4);
+        }
+        button(CloseSections, xywh(edge - 110, bar + 11, 110, 32), L"閉じる   Tab");
+        layout.targets[SectionItem] = RectF(margin, bar + 54, edge, layout.rack - 12);
+        const int over = picker.hit(layout, count, ui.mx, ui.my);
+        for (int i = picker.first(layout); i < picker.limit(layout, count); ++i) {
+            auto b = picker.item(layout, i);
+            bool chosen = picker.cursor() == i;
+            canvas.fill(b, i == over ? hover : chosen ? 0x37342d : raised, 5);
+            if (chosen) canvas.line(b.left + 2, b.top + 6, b.left + 2, b.bottom - 6, gold, 3);
+            if (i == here) canvas.dot(b.left + 14, (b.top + b.bottom) * .5f, 3.5f, mint);
+            canvas.text(RectF(b.left + 24, b.top, b.left + 87, b.bottom), timer(marks[i].seconds), 15,
+                        i == here ? mint : mute, DWRITE_TEXT_ALIGNMENT_LEADING, 3);
+            canvas.text(RectF(b.left + 91, b.top, b.right - 12, b.bottom), displayLabel(marks[i].label),
+                        15, chosen ? gold : ink, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        }
+        // Use spare rows on a short final page for a close look at the phrase.
+        const float bottom = picker.item(layout, picker.limit(layout, count) - 1).bottom;
+        if (layout.rack - bottom >= 119) {
+            const auto& selected = marks[over >= 0 ? over : picker.cursor()];
+            const int next = frame.editor.sectionAt(selected.seconds) + 1;
+            double until = next < count ? marks[next].seconds : frame.editor.score()->duration + 4.;
+            canvas.text(RectF(margin, bottom + 5, edge - 210, bottom + 42), displayLabel(selected.label),
+                        16, gold, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+            canvas.text(RectF(edge - 200, bottom + 5, edge, bottom + 42),
+                        timer(selected.seconds) + L"  –  " + timer(until), 15, mute, endText, 3);
+            rollNotes(RectF(margin, bottom + 43, edge, layout.rack - 12), current, selected.seconds, until);
+        }
+    }
     void stage(double current) {
+        if (ui.picker.visible()) {
+            sections(current);
+            return;
+        }
         if (ui.interior) {
             interior();
             return;
@@ -793,13 +860,32 @@ struct PianoView::Scene {
         button(Rewind, xywh(181, y, 44, 44), L"\uE892", false, !!score, 4, 16);
         button(Play, xywh(234, y, 58, 44), frame.playing ? L"\uE769" : L"\uE768", !!score,
                score && frame.running, 4, 17);
-        canvas.text(xywh(300, y, 170, 44), timer(pos) + L" / " + timer(score ? score->duration + 4 : 0), 16,
+        const auto& marks = frame.editor.sections();
+        const bool markers = !marks.empty() && !ui.editing;
+        auto progress = layout.progress(markers);
+        if (markers) {
+            const int i = frame.editor.sectionAt(pos);
+            const float right = progress.right, top = layout.rack + 7;
+            button(PriorSection, xywh(477, top, 38, 32), L"\uE76B", false,
+                   i > 0 && marks[i].seconds > marks.front().seconds, 4, 13);
+            chooser(Sections, xywh(522, top, right - 567, 32), L"構成",
+                    i < 0 ? L"曲の構成を見る" : displayLabel(marks[i].label));
+            button(NextSection, xywh(right - 38, top, 38, 32), L"\uE76C", false,
+                   i + 1 < int(marks.size()), 4, 13);
+        }
+        canvas.text(xywh(300, markers ? layout.rack + 1 : y, 170, 44),
+                    timer(pos) + L" / " + timer(score ? score->duration + 4 : 0), 16,
                     score ? ink : mute, center, 3);
-        float x = 477, w = layout.width - margin - x - 264, cy = y + 22;
+        float x = progress.left, w = progress.right - x, cy = (progress.top + progress.bottom) * .5f;
         canvas.line(x, cy, x + w, cy, stroke, 4);
         if (score) {
             float mark = x + w * float(pos / (score->duration + 4));
             canvas.line(x, cy, mark, cy, gold, 4);
+            if (markers && marks.size() <= 128)
+                for (const auto& section : marks) {
+                    float at = x + w * float(section.seconds / (score->duration + 4));
+                    canvas.line(at, cy - 5, at, cy + 5, at <= mark ? gold : mute, 1);
+                }
             canvas.dot(mark, cy, 5, gold);
         }
         button(Midi, xywh(layout.width - margin - 241, y, 115, 44), L"MIDI 保存", false,
@@ -922,6 +1008,19 @@ struct PianoView::Scene {
         } else if (frame.stats.drops) {
             status = L"入力が集中したため全音を停止しました。";
             c = gold;
+        } else if (ui.picker.visible()) {
+            status = L"矢印で選択　Enter またはクリックで移動　Tab で閉じる　緑の点は再生位置";
+            if (ui.picker.pageCount(layout, int(frame.editor.sections().size())) > 1)
+                status += L"　Page Up / Down でページ移動";
+        } else if (const auto* cue = ui.tour.current()) {
+            c = gold;
+            status = L"ガイド　";
+            if (!frame.playing) status += L"Enter で再生　";
+            status += cue->caption;
+        } else if (hoverAt(Guide)) {
+            status = L"F9 で見どころに合わせて内部を表示　Enter で再生　鍵盤の右クリックで手動に戻る";
+        } else if (hoverAt(Sections) || hoverAt(PriorSection) || hoverAt(NextSection)) {
+            status = L"Tab で曲の構成を開く　Page Up / Down で前後の区間へ　再生中はそのまま続きます";
         } else if (hoverAt(Inside)) {
             status = L"F4  で内部表示を切り替え　鍵盤を右クリックするとその音を固定できます";
         } else if (hoverAt(Sustain) || hoverAt(SustainDepth) || hoverAt(Soft) || hoverAt(SoftDepth)) {

@@ -50,6 +50,29 @@ void editing() {
                notation::encodeText(*saving).find("80,127") != std::string::npos, "notation version isolation");
 }
 
+void sections() {
+    ScoreEditor empty;
+    expect(empty.sections().empty() && empty.sectionAt(0) == -1, "empty editor has no section");
+    ScoreEditor unmarked(notation::decode("n 0 C4 1 60", notation::Format::Piano));
+    expect(unmarked.sections().empty() && unmarked.sectionAt(1.) == -1, "unmarked score");
+
+    ScoreEditor editor(notation::decode("section 2 B\nsection 1 A\nsection 2 C\nn 0 C4 4 60",
+                                        notation::Format::Piano));
+    const auto& marks = editor.sections();
+    expect(marks.size() == 3 && marks[0].label == "A" && marks[1].label == "B" && marks[2].label == "C",
+           "cached marker order");
+    expect(editor.sectionAt(.49) == -1 && editor.sectionAt(.5) == 0 && editor.sectionAt(.99) == 0 &&
+               editor.sectionAt(1.) == 2 && editor.sectionAt(2.) == 2 && editor.sectionAt(6.) == 2,
+           "before, at, between, tied starts, end and tail");
+    const auto playing = editor.snapshot();
+    const auto* cached = marks.data();
+    editor.editVelocity(0, 80);
+    expect(editor.score() != playing.get() && editor.sections().data() == cached &&
+               editor.sectionAt(1.) == 2 && marks[2].label == "C", "markers after detaching a score");
+    expect(editor.undo() == 0 && editor.redo() == 0 && editor.sections().data() == cached &&
+               editor.sectionAt(.5) == 0, "velocity history preserves markers");
+}
+
 void playback() {
     static_assert(std::is_trivially_copyable_v<PlaybackStart>);
     Score score;
@@ -93,6 +116,7 @@ void controls() {
 int main() {
     try {
         editing();
+        sections();
         playback();
         controls();
     } catch (const std::exception& error) {

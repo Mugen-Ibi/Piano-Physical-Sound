@@ -3,6 +3,8 @@
 #include "session/editor.h"
 #include "session/performance.h"
 #include "atelier/piano.h"
+#include "guide.h"
+#include "sections.h"
 #include <windows.h>
 #include <d2d1.h>
 #include <array>
@@ -63,6 +65,14 @@ enum Control {
     HoldMotion,
     MotionPlot,
     Follow,
+    Guide,
+    Sections,
+    PriorSection,
+    NextSection,
+    SectionItem,
+    PriorPage,
+    NextPage,
+    CloseSections,
     EditMode,
     SaveScore,
     Undo,
@@ -95,6 +105,25 @@ struct Travel {
 struct CapturedBlow {
     HammerTrace trace;
     float speed{}, shift{};
+};
+
+struct Tour {
+    std::span<const GuideCue> cues;
+    bool enabled{};
+    int index{-1};
+    double start{};
+    CapturedBlow first;
+
+    const GuideCue* current() const { return index < 0 ? nullptr : &cues[index]; }
+    void restart(double position = 0) {
+        start = position;
+        index = -1;
+        first.trace.midi = 0;
+    }
+    void stop() {
+        enabled = false;
+        restart();
+    }
 };
 
 // A UI-side record of the snapshots actually seen. No audio samples,
@@ -150,6 +179,8 @@ struct ViewState {
     bool historyPanel{};
     MotionHistory history;
     CapturedBlow reference;
+    Tour tour;
+    SectionPicker picker;
     std::array<Travel, 88> launch{};
     int noteIndex{}, previewKey = -1;
     std::wstring digits;
@@ -185,7 +216,7 @@ struct Layout {
     Box grand() const;
     void mapCourses(const Mechanism& mechanism, const ViewState& ui);
     int courseAt(float x, float y) const;
-    Box progress() const;
+    Box progress(bool sections = false) const;
     int capacity() const;
     void reveal(int noteIndex, int count);
     int columnAt(Box lane, float x) const;

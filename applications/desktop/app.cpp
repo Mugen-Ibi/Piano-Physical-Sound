@@ -144,14 +144,21 @@ struct Window {
             if (!editor.score() && !stats.keys[i] && ui.glow[i] > .01f) changed = true;
         }
         const bool live = host.playing(), paused = host.paused();
-        if (ui.interior) changed |= observeMotion(ui, stats, previous, live || paused);
-        // Request the newly chosen course before any faster attack can
-        // replace it as the latest pitch in the next audio packet.
-        if (ui.forcePanel) host.watchContact(ui.focusKey);
         if (paused)
             offset = host.position(); // Actual audio boundary, once acknowledged.
-        else if (!live && wasPlaying)
+        else if (!live && wasPlaying) {
             offset = 0;
+            ui.tour.restart();
+        }
+        const double position = live ? host.position() : offset;
+        const bool cut = followGuide(layout, ui, position);
+        changed |= cut;
+        if (ui.interior && !stats.pendingTransport)
+            changed |= observeMotion(ui, stats, previous, live || paused);
+        // Request the newly chosen course before any faster attack can
+        // replace it as the latest pitch in the next audio packet.
+        if (ui.forcePanel || cut) host.watchContact(ui.forcePanel ? ui.focusKey : 0);
+        if (live) changed |= collectBlow(ui, stats, position);
         if (live || (wasPlaying && !paused) || changed ||
             std::max({stats.left, stats.right, previous.left, previous.right}) > .003f ||
             GetTickCount64() - lastPaint > 400) {
@@ -161,6 +168,10 @@ struct Window {
         wasPlaying = live || paused;
     }
 
+    void restartGuide() {
+        ui.tour.restart(offset);
+        if (followGuide(layout, ui, offset)) host.watchContact(ui.forcePanel ? ui.focusKey : 0);
+    }
     void playPause() {
         if (!editor.score()) return;
         stopPreview();
@@ -172,6 +183,7 @@ struct Window {
             host.resume();
         } else {
             if (wasPlaying) offset = 0; // Finished since the last paint.
+            restartGuide();
             host.playSnapshot(editor.snapshot(), offset);
         }
         // A short tail can finish before the next UI timer tick.
@@ -179,6 +191,7 @@ struct Window {
     }
     void seek() {
         ui.history.clear();
+        restartGuide();
         if (host.playing()) {
             host.playSnapshot(editor.snapshot(), offset);
             wasPlaying = true;
@@ -186,6 +199,34 @@ struct Window {
             if (host.paused()) host.halt();
             wasPlaying = false;
         }
+    }
+    void movePicker(int dx, int dy, int pages) {
+        const auto before = ui.picker.page(layout);
+        const int total = int(editor.sections().size());
+        if (pages)
+            ui.picker.pageBy(layout, total, pages);
+        else
+            ui.picker.move(layout, total, dx, dy);
+        if (before != ui.picker.page(layout)) {
+            for (auto id : {SectionItem, PriorPage, NextPage}) layout.targets.erase(id);
+        }
+    }
+    void showSections(bool show) {
+        if (ui.dragging != None || ui.editing || editor.sections().empty()) return;
+        if (show)
+            ui.picker.open(editor.sectionAt(host.playing() ? host.position() : offset),
+                           int(editor.sections().size()));
+        else
+            ui.picker.close();
+        layout.targets.clear();
+        ui.noticeUntil = 0;
+    }
+    void jumpTo(int section) {
+        if (ui.dragging != None || ui.editing || section < 0 || section >= int(editor.sections().size())) return;
+        if (ui.picker.visible()) showSections(false);
+        releasePedals();
+        offset = std::min(editor.score()->duration + 4., editor.sections()[section].seconds);
+        seek();
     }
     int touch(float position = .5f) const {
         return touchVelocity(ui.velocity, position, (GetKeyState(VK_SHIFT) & 0x8000) != 0);
@@ -235,6 +276,8 @@ struct Window {
     void panic() {
         endDrag();
         releaseLocal();
+        if (ui.picker.visible()) showSections(false);
+        ui.tour.stop();
         wasPlaying = false;
         ui.history.clear();
         offset = 0;
@@ -253,6 +296,9 @@ struct Window {
         wasPlaying = false;
         host.start(deviceId, preferFast, diagnostic);
         host.observe(ui.interior);
+        ui.tour.restart();
+        followGuide(layout, ui, offset);
+        host.watchContact(ui.forcePanel ? ui.focusKey : 0);
         ui.launch = {};
         ui.history.clear();
         stats = host.stats();
@@ -273,6 +319,7 @@ struct Window {
         if (editor.score()) panic();
         editor = std::move(next);
         resetSelection();
+        ui.tour.cues = guideFor(*editor.score());
         if (ui.interior) {
             // A first file may open after live play, without an old score
             // to stop. Expire observations without cutting held MIDI notes.
@@ -413,6 +460,8 @@ struct Window {
                         L"F4    内部表示の切り替え　　弦をクリック、鍵盤を右クリック、または ← → で音を固定\n"
                         L"F5    断面のスロー・打弦同期　　F6    全体図・打弦力の切り替え\n"
                         L"F7    共鳴する弦の表示・非表示　　F8    動きの履歴\n"
+                        L"F9    見どころガイド（月光・弦から弦へ・タッチの聴き比べ）\n"
+                        L"Tab    曲の構成　　Page Up / Down    前後の区間へ\n"
                         L"編集中    ← → 選択　↑ ↓ で 1 ずつ変更　F2 数値入力　F3 試聴\n"
                         L"Ctrl + Z / Ctrl + Y    "
                         L"元に戻す・やり直す\n\nペダル名で保持・解除、下のバーで深さを調整します。\n"
@@ -433,6 +482,8 @@ struct Window {
     void activate(Control id) {
         if (id >= Overview && !ui.canEdit(editor)) return;
         if (id != NoteValue) finishNumber();
+        if (id >= Courses && id <= Follow && id != ResonanceView && id != KeepBlow)
+            ui.tour.stop();
         switch (id) {
         case Output: {
             auto devices = Host::devices();
@@ -474,6 +525,39 @@ struct Window {
             ui.launch = {};
             ui.noticeUntil = 0;
             break;
+        case Guide:
+            if (ui.editing || ui.tour.cues.empty() || ui.dragging != None) break;
+            if (ui.picker.visible()) showSections(false);
+            if (ui.tour.enabled) {
+                ui.tour.stop();
+            } else {
+                if (!ui.interior) activate(Inside);
+                ui.tour.enabled = true;
+                followGuide(layout, ui, host.playing() ? host.position() : offset);
+            }
+            ui.noticeUntil = 0;
+            break;
+        case Sections:
+            showSections(!ui.picker.visible());
+            break;
+        case CloseSections:
+            showSections(false);
+            break;
+        case SectionItem:
+            jumpTo(ui.picker.hit(layout, int(editor.sections().size()), ui.mx, ui.my));
+            break;
+        case PriorPage:
+        case NextPage:
+            movePicker(0, 0, id == PriorPage ? -1 : 1);
+            break;
+        case PriorSection:
+        case NextSection: {
+            int i = editor.sectionAt(host.playing() ? host.position() : offset);
+            if (id == PriorSection)
+                while (i > 0 && editor.sections()[i - 1].seconds == editor.sections()[i].seconds) --i;
+            jumpTo(i + (id == PriorSection ? -1 : 1));
+            break;
+        }
         case Courses:
             if (int key = layout.courseAt(ui.mx, ui.my); key >= 0) {
                 ui.focusKey = key;
@@ -519,7 +603,9 @@ struct Window {
             break;
         case KeepBlow:
             if (!ui.forcePanel || !layout.targets.count(KeepBlow)) break;
-            if (ui.reference.trace.midi)
+            if (ui.tour.enabled)
+                ui.tour.stop();
+            else if (ui.reference.trace.midi)
                 ui.reference.trace.midi = 0;
             else if (layout.painted.trace.midi)
                 ui.reference = layout.painted;
@@ -543,6 +629,8 @@ struct Window {
             if (id == Undo ? editor.canUndo() : editor.canRedo()) {
                 pauseForEdit();
                 focusNote(id == Undo ? editor.undo() : editor.redo());
+                ui.history.clear();
+                restartGuide();
                 ui.noticeUntil = 0;
             }
             break;
@@ -592,8 +680,8 @@ struct Window {
         case Timeline: {
             if (!editor.score()) break;
             releasePedals();
-            Box area =
-                inside(layout.progress(), ui.mx, ui.my) ? layout.progress() : layout.targets.at(Timeline);
+            Box progress = layout.progress(!editor.sections().empty() && !ui.editing);
+            Box area = inside(progress, ui.mx, ui.my) ? progress : layout.targets.at(Timeline);
             offset = std::clamp((ui.mx - area.left) / (area.right - area.left), 0.f, 1.f) *
                      (editor.score()->duration + 4.);
             if (ui.editing) {
@@ -737,6 +825,32 @@ struct Window {
                 activate(code == 'Y' || (GetKeyState(VK_SHIFT) & 0x8000) ? Redo : Undo);
             return;
         }
+        if (down && code == VK_TAB && !ui.editing) {
+            activate(Sections);
+            return;
+        }
+        if (down && ui.picker.visible()) {
+            if (code == VK_LEFT || code == VK_RIGHT || code == VK_UP || code == VK_DOWN) {
+                movePicker((code == VK_RIGHT) - (code == VK_LEFT), (code == VK_DOWN) - (code == VK_UP), 0);
+                return;
+            }
+            if (code == VK_RETURN) {
+                jumpTo(ui.picker.cursor());
+                return;
+            }
+            if (code == VK_PRIOR || code == VK_NEXT) {
+                activate(code == VK_PRIOR ? PriorPage : NextPage);
+                return;
+            }
+        }
+        if (down && !ui.editing && (code == VK_PRIOR || code == VK_NEXT)) {
+            activate(code == VK_PRIOR ? PriorSection : NextSection);
+            return;
+        }
+        if (down && code == VK_F9) {
+            activate(Guide);
+            return;
+        }
         if (down && code == VK_F4) {
             activate(Inside);
             return;
@@ -869,11 +983,15 @@ struct Window {
             return 0;
         }
         case WM_MOUSEWHEEL:
-            if (ui.historyPanel && ui.dragging == None && layout.targets.count(MotionPlot)) {
+            if (ui.picker.visible() && ui.dragging == None) {
+                activate(GET_WHEEL_DELTA_WPARAM(w) > 0 ? PriorPage : NextPage);
+                InvalidateRect(wnd, nullptr, FALSE);
+            } else if (ui.historyPanel && ui.dragging == None && layout.targets.count(MotionPlot)) {
                 POINT pt{GET_X_LPARAM(l), GET_Y_LPARAM(l)};
                 ScreenToClient(wnd, &pt);
                 float x = pt.x / layout.scale;
                 if (inside(layout.targets.at(MotionPlot), x, pt.y / layout.scale)) {
+                    ui.tour.stop();
                     if (!ui.history.pinned()) layout.scrub(ui, x);
                     ui.history.step(GET_WHEEL_DELTA_WPARAM(w) > 0 ? 1 : -1);
                     InvalidateRect(wnd, nullptr, FALSE);
@@ -897,6 +1015,7 @@ struct Window {
             ui.my = GET_Y_LPARAM(l) / layout.scale;
             if (ui.interior && ui.dragging == None && layout.targets.count(Keys)) {
                 if (int key = layout.hitKey(ui.mx, ui.my); key >= 0) {
+                    ui.tour.stop();
                     ui.focusKey = key;
                     ui.follow = false;
                     if (ui.forcePanel) host.watchContact(key);
@@ -936,7 +1055,8 @@ struct Window {
             InvalidateRect(wnd, nullptr, FALSE);
             return 0;
         case WM_KEYDOWN:
-            if (!(l & (1L << 30)) || ((ui.editing || ui.interior) && w >= VK_LEFT && w <= VK_DOWN))
+            if (!(l & (1L << 30)) ||
+                ((ui.editing || ui.interior || ui.picker.visible()) && w >= VK_LEFT && w <= VK_DOWN))
                 key(int(w), true);
             InvalidateRect(wnd, nullptr, FALSE);
             return 0;
@@ -1065,7 +1185,7 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
             return stage;
         activate(Play);
         if (!waitFor([&] { return host.position() > pause && music(); })) return stage;
-        const auto area = layout.progress();
+        const auto area = layout.progress(!editor.sections().empty());
         ui.mx = (area.left + area.right) / 2;
         ui.my = (area.top + area.bottom) / 2;
         activate(Timeline);
@@ -1235,7 +1355,7 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
         if (!ui.history.pinned()) return stage;
         stage = 8;
         draw();
-        const auto barArea = layout.progress();
+        const auto barArea = layout.progress(!editor.sections().empty());
         ui.mx = (barArea.left + barArea.right) / 2;
         ui.my = (barArea.top + barArea.bottom) / 2;
         if (layout.hit(ui.mx, ui.my, ui, editor) != Timeline) return stage;
@@ -1272,7 +1392,63 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
             })) return stage;
         host.receiveMidi(0x81 | (61 << 8));
         host.receiveMidi(0xb2 | (64 << 8));
-        return waitFor(clear) ? 0 : stage;
+        if (!waitFor(clear)) return stage;
+        stage = 11;
+        if (editor.sections().size() > 1) {
+            activate(Sections);
+            draw();
+            if (!ui.picker.visible() || layout.targets.count(Timeline) || !layout.targets.count(SectionItem))
+                return stage;
+            if (ui.picker.pageCount(layout, int(editor.sections().size())) > 1) {
+                activate(NextPage);
+                if (layout.targets.count(SectionItem)) return stage;
+                activate(PriorPage);
+                draw();
+            }
+            ui.picker.open(1, int(editor.sections().size()));
+            draw();
+            auto item = ui.picker.item(layout, 1);
+            ui.mx = (item.left + item.right) / 2;
+            ui.my = (item.top + item.bottom) / 2;
+            if (layout.hit(ui.mx, ui.my, ui, editor) != SectionItem) return stage;
+            activate(SectionItem);
+            if (offset != editor.sections()[1].seconds || host.playing() || ui.picker.visible()) return stage;
+            activate(Rewind);
+        }
+        stage = 12;
+        if (!ui.tour.cues.empty()) {
+            activate(Guide);
+            draw();
+            if (!ui.interior || !ui.tour.enabled || ui.tour.index || !layout.targets.count(Guide)) return stage;
+            const auto& cues = ui.tour.cues;
+            auto force = std::find_if(cues.begin(), cues.end(), [](auto& c) { return c.view == Panel::Force; });
+            if (force == cues.end()) return stage;
+            offset = force->seconds();
+            seek();
+            activate(Play);
+            if (!waitFor([&] { return music() && ui.tour.first.trace.midi == force->key; })) return stage;
+            activate(Play);
+            if (!waitFor([&] { return host.paused(); })) return stage;
+            draw();
+            if (!ui.forcePanel || ui.tour.current() != &*force || !layout.targets.count(KeepBlow)) return stage;
+            activate(Rewind);
+            if (ui.tour.index || ui.tour.first.trace.midi || host.playing()) return stage;
+            activate(Play);
+            if (!waitFor(music)) return stage;
+            const int next = editor.sectionAt(host.position()) + 1;
+            if (next < int(editor.sections().size())) {
+                activate(NextSection);
+                if (!waitFor([&] { return host.playing() && host.position() >= editor.sections()[next].seconds; }))
+                    return stage;
+            }
+            activate(HigherKey);
+            if (ui.tour.enabled || ui.follow) return stage;
+            activate(Guide);
+            load(first);
+            if (ui.tour.enabled || ui.tour.current() || ui.picker.visible()) return stage;
+            if (!waitFor(clear)) return stage;
+        }
+        return 0;
     } catch (const std::exception&) {
         return stage;
     }
