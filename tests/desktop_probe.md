@@ -50,6 +50,6 @@ $score = 'examples/moonlight-iii.piano'
 
 動きの確認には同じ鍵に固定し、異なる秒数で別ファイルを作ります。弦の振動量は音源のモードから求めた包絡です。図の振動数と振幅、鍵盤やレバーの軌道、打弦前後の所要時間は見やすく調整しています。離鍵直後の短い間は断面の復帰動作が数値より遅れて見えます。F6 以上にはダンパーがなく、離鍵後も弦が自然に減衰します。
 
-製品本体の `Piano.exe --check-playback` では通常画面の検査に続けて、段階 7 で内部表示と PC 打鍵、ソステヌート、ソフト、模擬 MIDI 入力によるハーフペダルと高音、段階 8 で楽曲再生、シーク、編集との切り替えを確認します。
+製品本体の `Piano.exe --check-playback` では通常画面の検査に続けて、段階 7 で内部表示と PC 打鍵、ソステヌート、ソフト、模擬 MIDI 入力によるハーフペダルと高音、段階 8 で楽曲再生、シーク、編集との切り替え、段階 9 で MIDI 受信間隔の設定変更と重なった打鍵の解除を確認します。
 
 構造の参考にした [ヤマハのアクション解説](https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism003.html)、[グランドピアノのペダル](https://www.yamaha.com/en/musical_instrument_guide/piano/selection/)、[Steinway の構造資料](https://www.steinway.com/pianos/steinway/grand/model-d/)では、反復機構、ダンパーの位置、ペダルによる変化、響板やフレームの構成を確認できます。図は Atelier の弦数と消音域に合わせて描いた模式図です。
