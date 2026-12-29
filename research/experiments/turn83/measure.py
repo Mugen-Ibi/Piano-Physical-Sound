@@ -45,6 +45,8 @@ def measure(entry, engines):
     if pin and pin != checksum:
         raise ValueError('Reference digest mismatch')
     rate, raw = field.read(path)
+    if np.array_equal(raw[:, 0], raw[:, 1]):
+        return None
     signals = [(field.align(rate, raw)[0], rate)]
     digests = [checksum]
     for engine in engines:
@@ -92,7 +94,9 @@ def summarize(rows):
                                 return None
                             ref = x[:, 0:1]
                             residual = np.median(x[:, 1:]-ref, axis=0)
-                            ratio = np.median(x[:, 1:, 2]/np.maximum(ref[:, :, 2], 1.e-12), axis=0)
+                            if np.any(ref[:, :, 2] <= 0):
+                                raise ValueError("No reference stereo motion")
+                            ratio = np.median(x[:, 1:, 2]/ref[:, :, 2], axis=0)
                             return dict(n=len(x), delta=residual.round(5).tolist(),
                                         ratio=ratio.round(5).tolist())
                         yield dict(keys=[lo, hi], source=name, strong=loud, width=width,
@@ -109,7 +113,7 @@ def main():
     engines = [Batch(args.library), Batch(args.library, controls={'room': 0.})]
     entries = [e for split in ('dev', 'b1') for e in field.entries(split) if 46 <= e[1] <= 88]
     with ThreadPoolExecutor(3) as pool:
-        rows = list(pool.map(lambda e: measure(e, engines), entries))
+        rows = [row for row in pool.map(lambda e: measure(e, engines), entries) if row is not None]
     digest = sha256(json.dumps(rows, allow_nan=False, separators=(',', ':')).encode()).hexdigest()
     result = dict(library=field.sha(args.library), n=len(rows), rows=digest, groups=list(summarize(rows)))
     with args.output.open('x', encoding='utf8', newline='\n') as stream:
