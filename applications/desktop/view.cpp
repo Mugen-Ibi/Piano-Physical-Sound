@@ -14,7 +14,7 @@ using namespace D2D1;
 using std::wstring;
 using Color = unsigned;
 constexpr Color background = 0x101518, panel = 0x181f22, raised = 0x232d31, hover = 0x2d393d, stroke = 0x344044,
-                ink = 0xf3f0e8, mute = 0xaab7b8, gold = 0xefc58b, mint = 0x87d9bd;
+                ink = 0xf3f0e8, mute = 0xaab7b8, gold = 0xefc58b, mint = 0x87d9bd, sky = 0x8acbff;
 constexpr auto center = DWRITE_TEXT_ALIGNMENT_CENTER, endText = DWRITE_TEXT_ALIGNMENT_TRAILING;
 
 wstring wide(const std::string& text) {
@@ -81,9 +81,6 @@ struct PianoView::Canvas {
         brush.Reset();
         rt.Reset();
         window.Reset();
-    }
-    void finish() {
-        if (FAILED(rt->EndDraw())) discardTarget();
     }
     ID2D1SolidColorBrush* paint(Color c, float alpha = 1) {
         brush->SetColor(ColorF(c, alpha));
@@ -383,10 +380,13 @@ struct PianoView::Scene {
         if (frame.editor.dirty()) title = L"* " + title;
         canvas.text(xywh(right - 242 * k, top, 242 * k, 32), title, score ? 16 : 23, ink, endText, 2);
         canvas.text(xywh(right - 180 * k, top + 34, 180 * k, 22), L"弦をクリックして固定", 13, mute, endText);
-        canvas.dot(right - 150, top + 72, 3, mint);
-        canvas.text(xywh(right - 140, top + 60, 61, 24), L"振動", 13, mint);
-        canvas.dot(right - 93, top + 72, 3, 0xfa9960);
-        canvas.text(xywh(right - 84, top + 60, 88, 24), L"ソステヌート", 13, 0xfa9960);
+        auto legend = [&](float at, const wchar_t* name, Color c) {
+            canvas.dot(right - at, top + 72, 3, c);
+            canvas.text(xywh(right - at + 10, top + 60, 58, 24), name, 13, c);
+        };
+        legend(ui.showResonance ? 168.f : 116.f, L"主弦", mint);
+        if (ui.showResonance) legend(116, L"共鳴", sky);
+        legend(64, L"選択保持", 0xfa9960);
     }
 
     void contactPlot() {
@@ -561,7 +561,9 @@ struct PianoView::Scene {
                         1);
         };
         label(14, 6, 131, L"正面　弦 " + std::to_wstring(key.wires) + L" 本");
-        label(175, 19, 50, L"弦", key.vibration > .01f && action.phase != Phase::Rising ? mint : mute);
+        const bool passive = ui.showResonance && key.sympathetic > .04f && action.phase != Phase::Rising;
+        const bool direct = key.vibration > .065f && action.phase != Phase::Rising;
+        label(175, 19, 50, passive && !direct ? L"共鳴" : L"弦", direct ? mint : passive ? sky : mute);
         label(260, 5, 95, L"ハンマー");
         canvas.line(x + w * .627f, y + h * .08f, x + w * .68f, y + h * .08f, stroke);
         canvas.line(x + w * .68f, y + h * .08f, x + w * .69f, y + h * .19f, stroke);
@@ -577,7 +579,11 @@ struct PianoView::Scene {
                ui.slowAction ? L"断面のみスロー" : L"断面  打弦同期", ui.slowAction, true, 1, 13);
         button(ForcePanel, xywh(x + 125, bottom + 4, 105, 29),
                ui.forcePanel ? L"全体図  F6" : L"打弦力  F6", false, true, 1, 13);
-        canvas.text(xywh(x + 239, bottom, w - 239, 38),
+        auto resonance = layout.targets[ResonanceView] = xywh(x + 239, bottom + 4, 95, 29);
+        canvas.fill(resonance, hoverAt(ResonanceView) ? hover : ui.showResonance ? 0x203749 : raised, 6);
+        canvas.dot(x + 252, bottom + 18.5f, 3, ui.showResonance ? sky : mute);
+        canvas.text(xywh(x + 259, bottom + 4, 68, 29), L"共鳴  F7", 13, ui.showResonance ? sky : mute, center, 1);
+        canvas.text(xywh(x + 340, bottom, w - 340, 38),
                     L"動きは模式図・振動は拡大", 13, mute, endText);
     }
     void stage(double current) {
@@ -782,6 +788,8 @@ struct PianoView::Scene {
                 status = L"F5 で断面の速さを切り替え　音と打弦力の記録は変わりません";
             else if (hoverAt(ForcePanel))
                 status = L"F6  で全体図と打弦力を切り替え　鍵盤を右クリックするとその音を固定できます";
+            else if (hoverAt(ResonanceView))
+                status = L"F7  で青い共鳴の表示を切り替え　ペダルを踏んで弾くと、周りの弦にも振動が伝わります";
             else if (hoverAt(KeepBlow))
                 status = ui.reference.trace.midi ? L"保存していた基準の波形を消します"
                                                  : L"この一打を基準に残します　次の打鍵と同じ目盛りで比較できます";
@@ -861,12 +869,14 @@ void PianoView::draw(HWND wnd, Layout& layout, const ViewState& ui, const Frame&
     try {
         canvas->begin(wnd, area.right, area.bottom, layout.scale);
         Scene{*canvas, layout, ui, frame}.draw();
-        canvas->finish();
+        if (SUCCEEDED(canvas->rt->EndDraw())) return;
     } catch (const RecreateTarget&) {
         // Let the next normal timer tick retry. Keep the editor, input
         // subscriptions and audio stream alive even during a GPU reset.
-        canvas->discardTarget();
     }
+    canvas->discardTarget();
+    layout.painted.trace.midi = 0;
+    layout.targets.clear();
 }
 
 void PianoView::drawStill(IWICBitmap& bitmap, const ViewState& ui, const Frame& frame) {

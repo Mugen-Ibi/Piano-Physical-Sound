@@ -228,6 +228,9 @@ struct Host::State {
         int held = std::max({keys[Local][n], keys[Midi][n], keys[Song][n]});
         down[n].store(held, std::memory_order_relaxed);
         if (v) {
+            // F4 may have opened just after this block began but before
+            // the command queue supplied the first live note.
+            syncObservation();
             lastStrike.store(n * 128 + v, std::memory_order_relaxed);
             instrument->noteOn(n, v);
         } else if (!held)
@@ -390,13 +393,16 @@ struct Host::State {
             if (start.keys[n] && !start.captured[n]) restore(n);
         pedal(Song, 67, start.cc[67]);
     }
-    void synthesize(float* out, UINT32 frames) {
+    void syncObservation() noexcept {
         const auto token = observation.token();
         if (token != observer) {
             instrument->observeContacts(false);
             if (token & 1) instrument->observeContacts(true);
             observer = token;
         }
+    }
+    void synthesize(float* out, UINT32 frames) {
+        syncObservation();
         applyInputs();
         if (frozen)
             std::fill_n(out, frames * 2, 0.f);

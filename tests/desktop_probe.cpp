@@ -11,6 +11,7 @@
 #include <iostream>
 #include <memory>
 #include <stdexcept>
+#include <string_view>
 #include <thread>
 #include <vector>
 
@@ -207,6 +208,7 @@ void capture(Playback& play, const Options& opt) {
     const auto& course = first.stats.mechanism.courses[frames.front().ui.focusKey - 21];
     std::cout << "position=" << first.position << " focus=" << frames.front().ui.focusKey
               << " elapsed=" << course.elapsed << " impact=" << course.impact << " speed=" << course.speed
+              << " vibration=" << course.vibration << " sympathetic=" << course.sympathetic
               << " lift=" << course.lift << " sustain=" << first.stats.sustain << " soft=" << first.stats.soft
               << '\n';
     std::ofstream csv;

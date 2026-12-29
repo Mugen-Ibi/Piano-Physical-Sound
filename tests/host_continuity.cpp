@@ -102,6 +102,35 @@ void traceDelivery() {
     test.process(192);
 }
 
+void traceFollow() {
+    Score score{{{0., 1, 60, 90}, {.2, 1, 62, 89}, {.23, 1, 64, 76},
+                 {.3, 0, 60, 0}, {.3, 0, 62, 0}, {.3, 0, 64, 0}}, .4};
+    HostTest test(48000);
+    test.prepareWindow();
+    auto& window = test.window;
+    window.activate(desktop::Inside);
+    window.activate(desktop::ForcePanel);
+    test.host.play(score);
+    test.process(8000);
+    window.update();
+    expect(window.ui.focusKey == 60 && window.stats.contact(60), "starting trace");
+    test.process(2112);
+    window.update();
+    expect(window.ui.focusKey == 62 && window.stats.contact(62), "follow next blow");
+    test.process(1440);
+    window.update();
+    expect(window.ui.focusKey == 62 && window.stats.lastPitch == 64 &&
+               window.stats.contact(62) && window.stats.contact(64),
+           "keep focused trace after a fast following blow");
+    test.host.pause();
+    test.process(192);
+    window.update();
+    window.activate(desktop::Follow);
+    expect(!window.ui.follow && window.ui.focusKey == 62, "pause and pin");
+    window.activate(desktop::Follow);
+    expect(window.ui.follow && window.ui.focusKey == 64, "follow most recent attack while paused");
+}
+
 Score passage() {
     return {{{0., 2, 67, 100}, {0., 1, 43, 89}, {.02, 2, 66, 127}, {.04, 0, 43, 0},
              {.05, 2, 67, 0}, {.06, 2, 64, 118}, {.07, 1, 60, 83}, {.08, 1, 72, 91},
@@ -353,6 +382,7 @@ void commands() {
 
 int main() try {
     piano::traceDelivery();
+    piano::traceFollow();
     for (int rate : {44100, 48000, 96000})
         for (int frame : {rate / 5, rate * 3 / 5, rate * 4 / 5}) piano::continuous(rate, frame);
     for (int race : {0, 1, 2})

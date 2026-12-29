@@ -52,7 +52,8 @@ class Observation {
 
     // Audio thread. A stalled reader costs no retries, queue backlog,
     // pointer reclamation or allocation. The latest frame wins.
-    // Latch once before dispatching any notes. An off/on during that block
+    // Latch before each new launch as well as at the start of a block.
+    // An off/on while rendering earlier notes
     // must never relabel the old instrument history as a new subscription.
     unsigned token() const noexcept {
         return subscription.load(std::memory_order_acquire);

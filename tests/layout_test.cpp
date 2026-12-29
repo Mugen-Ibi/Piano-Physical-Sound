@@ -122,6 +122,15 @@ void traceScale() {
     expect(!observeMotion(ui, after, before, true), "stable paused trace");
     after.contacts.focus.strike++;
     expect(!after.contact(60), "wrong strike number");
+    after = before;
+    after.mechanism.frame++;
+    after.mechanism.courses[40].sympathetic = .7f;
+    expect(observeMotion(ui, after, before, true), "passive course must animate even if never struck");
+    ui.showResonance = false;
+    expect(!observeMotion(ui, after, before, true), "hidden resonance should let display idle");
+    ui.showResonance = true;
+    before = after;
+    expect(!observeMotion(ui, after, before, true), "passive vibration freezes on pause");
 }
 
 void movement() {

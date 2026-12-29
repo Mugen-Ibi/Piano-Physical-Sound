@@ -127,7 +127,6 @@ struct Window {
             say(L"保存しました    " + ui.destination.wstring());
         }
         auto previous = stats;
-        host.watchContact(ui.forcePanel ? ui.focusKey : 0);
         stats = host.stats();
         // The audio thread clears all sources on overflow or an invalid sample.
         // Discard cached mouse latches and held shortcuts in the same recovery.
@@ -144,6 +143,9 @@ struct Window {
         }
         const bool live = host.playing(), paused = host.paused();
         if (ui.interior) changed |= observeMotion(ui, stats, previous, live || paused);
+        // Request the newly chosen course before any faster attack can
+        // replace it as the latest pitch in the next audio packet.
+        if (ui.forcePanel) host.watchContact(ui.focusKey);
         if (paused)
             offset = host.position(); // Actual audio boundary, once acknowledged.
         else if (!live && wasPlaying)
@@ -266,6 +268,14 @@ struct Window {
         if (editor.score()) panic();
         editor = std::move(next);
         resetSelection();
+        if (ui.interior) {
+            // A first file may open after live play, without an old score
+            // to stop. Expire observations without cutting held MIDI notes.
+            host.observe(false);
+            host.observe(true);
+            stats = host.stats();
+            ui.launch = {};
+        }
         ui.source = path;
         if (!host.running()) start();
         if (autoplay) playPause();
@@ -377,6 +387,7 @@ struct Window {
                         L"保存\nCtrl + E    強弱を編集　　Ctrl + S    楽譜を別名保存\n"
                         L"F4    内部表示の切り替え　　弦をクリック、鍵盤を右クリック、または ← → で音を固定\n"
                         L"F5    断面のスロー・打弦同期　　F6    全体図・打弦力の切り替え\n"
+                        L"F7    共鳴する弦の表示・非表示\n"
                         L"編集中    ← → 選択　↑ ↓ で 1 ずつ変更　F2 数値入力　F3 試聴\n"
                         L"Ctrl + Z / Ctrl + Y    "
                         L"元に戻す・やり直す\n\nペダル名で保持・解除、下のバーで深さを調整します。\n"
@@ -451,13 +462,17 @@ struct Window {
             break;
         case Follow:
             ui.follow = !ui.follow;
+            if (ui.follow && stats.lastPitch >= 21 && stats.lastPitch <= 108) ui.focusKey = stats.lastPitch;
             break;
         case SlowAction:
             ui.slowAction = !ui.slowAction;
             break;
         case ForcePanel:
             layout.toggleForce(ui);
-            host.watchContact(ui.forcePanel ? ui.focusKey : 0);
+            ui.noticeUntil = 0;
+            break;
+        case ResonanceView:
+            ui.showResonance = !ui.showResonance;
             ui.noticeUntil = 0;
             break;
         case KeepBlow:
@@ -579,6 +594,7 @@ struct Window {
                 drag();
             }
         }
+        host.watchContact(ui.forcePanel ? ui.focusKey : 0);
     }
     void drag() {
         if ((ui.dragging == Lane || ui.dragging == NoteSlider) && !ui.canEdit(editor)) return;
@@ -687,6 +703,10 @@ struct Window {
         }
         if (down && code == VK_F6 && ui.interior) {
             activate(ForcePanel);
+            return;
+        }
+        if (down && code == VK_F7 && ui.interior) {
+            activate(ResonanceView);
             return;
         }
         if (down && ui.interior && (code == VK_LEFT || code == VK_RIGHT)) {
@@ -822,6 +842,7 @@ struct Window {
                 if (int key = layout.hitKey(ui.mx, ui.my); key >= 0) {
                     ui.focusKey = key;
                     ui.follow = false;
+                    if (ui.forcePanel) host.watchContact(key);
                     InvalidateRect(wnd, nullptr, FALSE);
                 }
             } else if (!ui.editing && ui.dragging == None && !editor.notes().empty() &&
@@ -1017,6 +1038,11 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
         activate(Inside);
         draw();
         if (!ui.interior || layout.targets.count(Timeline) || !layout.targets.count(Courses)) return stage;
+        if (!layout.targets.count(ResonanceView) || !ui.showResonance) return stage;
+        activate(ResonanceView);
+        draw();
+        if (ui.showResonance) return stage;
+        activate(ResonanceView);
         if (!layout.targets.count(SlowAction) || !ui.slowAction) return stage;
         activate(SlowAction);
         if (ui.slowAction) return stage;
@@ -1067,6 +1093,11 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
             }))
             return stage;
         if (!waitFor([&] { return stats.contact(96) && stats.contact(96)->complete; })) return stage;
+        if (!waitFor([&] {
+                for (const auto& c : stats.mechanism.courses)
+                    if (!c.strike && c.sympathetic > .03f) return true;
+                return false;
+            })) return stage;
         draw();
         if (layout.painted.trace.midi != 96 || ui.reference.trace.midi != 60 ||
             layout.painted.shift < .99f || ui.reference.shift > .01f)

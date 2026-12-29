@@ -57,6 +57,7 @@ enum Control {
     SlowAction,
     ForcePanel,
     KeepBlow,
+    ResonanceView,
     Follow,
     EditMode,
     SaveScore,
@@ -83,7 +84,7 @@ Box xywh(float x, float y, float w, float h);
 std::pair<int, int> rollRange(const ScoreEditor& editor);
 
 struct Travel {
-    float key{}, hammer{}, residual{};
+    float key{}, hammer{}, residual{}, induced{};
 };
 
 struct CapturedBlow {
@@ -105,7 +106,7 @@ struct ViewState {
     std::filesystem::path source, destination;
     bool interior{}, editing{}, numberEntry{};
     int focusKey = 60;
-    bool follow = true, slowAction = true, forcePanel{};
+    bool follow = true, slowAction = true, forcePanel{}, showResonance = true;
     CapturedBlow reference;
     std::array<Travel, 88> launch{};
     int noteIndex{}, previewKey = -1;
