@@ -1,0 +1,162 @@
+diff --git a/engine/physics/bridge.h b/engine/physics/bridge.h
+index 0c911b9..86fa162 100644
+--- a/engine/physics/bridge.h
++++ b/engine/physics/bridge.h
+@@ -9,9 +9,12 @@ struct BridgeField {
+     static constexpr int frames = 64;
+     using Buffer = std::array<float, frames>;
+     Buffer common{}, contrast{}, contact{};
++    Buffer frontM{}, frontS{};
+     Buffer upper{}; // Unresolved bridge reaction of short strings.
+     std::array<Buffer, 88> local{};
+     void reset(int n) {
++        std::fill_n(frontM.begin(), n, 0.f);
++        std::fill_n(frontS.begin(), n, 0.f);
+         std::fill_n(common.begin(), n, 0.f);
+         std::fill_n(contrast.begin(), n, 0.f);
+         std::fill_n(contact.begin(), n, 0.f);
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index d02af63..dca41d1 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -1,4 +1,5 @@
+ #include "physics/strings.h"
++#include "dsp/modal.h"
+ #include "physics/axial.h"
+ #include "physics/modes.h"
+ #include "numerics/contact.h"
+@@ -14,6 +15,73 @@
+
+ namespace piano::physics {
+ namespace {
++// Shared two-port readout of the local bridge. The existing synthetic
++// plate's dominant pressure directions are coordinates in mid/side space.
++// No string, passive drive or plate-convolution input sees the result.
++struct Front {
++    struct Modes {
++        __m128 m{}, s{}, c{}, d{}, x{}, v{};
++    };
++    std::array<Modes, 4> modes{};
++    float mm{}, ms{}, ss{};
++
++    explicit Front(int rate) {
++        constexpr float axes[][3] = {
++            {161, .9934245f, .1144892f}, {227, .9999655f, .0083036f},
++            {302, .9973158f, .0732206f}, {354, .9917555f, .1281449f},
++            {402, .7941689f, .6076970f}, {452, .8756681f, -.4829134f},
++            {572, .9912111f, .1322900f}, {636, .9753723f, -.2205647f},
++            {834, .5932783f, .8049974f}, {1065, .9577749f, .2875190f},
++            {1127, .8567216f, .5157792f}, {1216, .1503857f, .9886274f},
++            {1382, .6619082f, -.7495849f}, {1567, .0507244f, .9987127f},
++            {1788, .0546736f, -.9985043f}, {1888, .9820591f, -.1885733f}};
++        float a = 1, b = 0, c = 1;
++        for (int i = 0; i < 16; ++i) {
++            auto &z = modes[i / 4];
++            auto [hz, u, w] = axes[i];
++            const float k = std::sqrt(pi * .032f * hz / rate);
++            const float pole = std::exp(-1.f / rate);
++            const float angle = 2 * pi * hz / rate;
++            const float m = k * u, s = k * w;
++            simd::set(z.m, i % 4, m);
++            simd::set(z.s, i % 4, s);
++            simd::set(z.c, i % 4, pole * std::cos(angle));
++            simd::set(z.d, i % 4, pole * std::sin(angle));
++            a += m * m;
++            b += m * s;
++            c += s * s;
++        }
++        float det = a * c - b * b;
++        mm = c / det;
++        ms = -b / det;
++        ss = a / det;
++    }
++    void reset() {
++        for (auto &z : modes)
++            z.x = z.v = _mm_setzero_ps();
++    }
++    void run(float m, float s, float &left, float &right) {
++        // Rows of G are the scaled directions. Solve (I+G'G)h = u-G'v.
++        __m128 a{}, b{};
++        for (auto &z : modes) {
++            a = _mm_add_ps(a, _mm_mul_ps(z.m, z.v));
++            b = _mm_add_ps(b, _mm_mul_ps(z.s, z.v));
++        }
++        float p = m - dsp::sum4(a), q = s - dsp::sum4(b);
++        const float mid = 2 * (mm * p + ms * q), side = 2 * (ms * p + ss * q);
++        // v += 2Gh. Before rotation, the increase of squared norm
++        // equals |u|^2 - |2h-u|^2. Only return the pressure difference.
++        for (auto &z : modes) {
++            __m128 t = _mm_add_ps(_mm_mul_ps(z.m, _mm_set1_ps(mid)), _mm_mul_ps(z.s, _mm_set1_ps(side)));
++            __m128 v = _mm_add_ps(z.v, t);
++            z.v = _mm_sub_ps(_mm_mul_ps(z.c, v), _mm_mul_ps(z.d, z.x));
++            z.x = _mm_add_ps(_mm_mul_ps(z.c, z.x), _mm_mul_ps(z.d, v));
++        }
++        left += (mid - 2 * m) + (side - 2 * s);
++        right += (mid - 2 * m) - (side - 2 * s);
++    }
++};
++
+ // Complex, rotating coordinates like the string bank. The state follows
+ // the coherent part of the unison, including its decay and restrikes.
+ // It only affects radiation, never the collocated hammer observation.
+@@ -40,6 +108,7 @@ struct LocalRadiation {
+ // No per-sample dispatch. Key owns the full contact and modal state
+ // of one course. Only damper commands and bridge output cross courses.
+ struct Key {
++    float frontShare{};
+     float pendingAxial{};
+     int count{}, strings{}, midi{};
+     HammerDesign felt{};
+@@ -77,6 +146,7 @@ struct Key {
+         strings = scale.strings;
+         felt = hammerDesign(k, t, f);
+         midi = k;
++        frontShare = ease((k - 40.f) / 6.f) * ease((78.f - k) / 6.f);
+         speeds = hammerSpeeds(k);
+         dt = 1 / rate;
+         damperState->alwaysOpen = k >= firstUndamped;
+@@ -444,6 +514,8 @@ struct Key {
+         const float position = 2 * bassShare - 1;
+         l[i] += a * (1 - pan) + stereo;
+         r[i] += a * (1 + pan) - stereo;
++        field.frontM[i] += frontShare * a;
++        field.frontS[i] += frontShare * (stereo - pan * a);
+         bass[i] += drive * bassShare;
+         longBridge[i] += drive * (1 - bassShare);
+         // Project the motion at the source, before dispersion on the
+@@ -472,6 +544,8 @@ struct Key {
+             V drive = _mm256_load_ps(z.drive + i);
+             accumulate(l, add(mul(a, splat(1 - pan)), stereo));
+             accumulate(r, sub(mul(a, splat(1 + pan)), stereo));
++            accumulate(field.frontM.data(), mul(splat(frontShare), a));
++            accumulate(field.frontS.data(), mul(splat(frontShare), sub(stereo, mul(a, splat(pan)))));
+             accumulate(bass, mul(drive, splat(bassShare)));
+             accumulate(longBridge, mul(drive, splat(1 - bassShare)));
+             V load = add(mul(splat(.70f), a), mul(splat(.30f), drive));
+@@ -646,7 +720,8 @@ struct Bank final : Strings {
+     Key::Output scratch[4]{};
+ #endif
+     __m128 delay[8]{}, pole{};
+-    explicit Bank(int rate) {
++    Front front;
++    explicit Bank(int rate) : front(rate) {
+         pole = _mm_set1_ps(std::exp(-2 * pi * 160.f / rate));
+         for (int i = 0; i < 88; ++i) {
+             keys[i].damperState = &dampers[i];
+@@ -654,6 +729,7 @@ struct Bank final : Strings {
+         }
+     }
+     void reset() override {
++        front.reset();
+         for (auto &k : keys)
+             k.reset();
+         for (auto &d : delay)
+@@ -775,6 +851,8 @@ struct Bank final : Strings {
+                 }
+             }
+         }
++        for (int i = 0; i < n; ++i)
++            front.run(bridge.frontM[i], bridge.frontS[i], l[i], r[i]);
+     }
+ };
+ } // namespace
