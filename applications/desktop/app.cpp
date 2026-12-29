@@ -142,18 +142,18 @@ struct Window {
             if (!editor.score() && !stats.keys[i] && ui.glow[i] > .01f) changed = true;
         }
         if (ui.interior) changed |= observeMotion(ui, stats, previous, host.playing());
-        bool live = host.playing();
-        if (host.paused())
+        const bool live = host.playing(), paused = host.paused();
+        if (paused)
             offset = host.position(); // Actual audio boundary, once acknowledged.
         else if (!live && wasPlaying)
             offset = 0;
-        if (live || wasPlaying || changed ||
+        if (live || (wasPlaying && !paused) || changed ||
             std::max({stats.left, stats.right, previous.left, previous.right}) > .003f ||
             GetTickCount64() - lastPaint > 400) {
             lastPaint = GetTickCount64();
             InvalidateRect(wnd, nullptr, FALSE);
         }
-        wasPlaying = live;
+        wasPlaying = live || paused;
     }
 
     void playPause() {
@@ -163,11 +163,23 @@ struct Window {
         if (host.playing()) {
             host.pause();
             offset = host.position();
-            wasPlaying = false;
-        } else if (host.paused())
+        } else if (host.paused()) {
             host.resume();
-        else
+        } else {
+            if (wasPlaying) offset = 0; // Finished since the last paint.
             host.playSnapshot(editor.snapshot(), offset);
+        }
+        // A short tail can finish before the next UI timer tick.
+        wasPlaying = true;
+    }
+    void seek() {
+        if (host.playing()) {
+            host.playSnapshot(editor.snapshot(), offset);
+            wasPlaying = true;
+        } else {
+            if (host.paused()) host.halt();
+            wasPlaying = false;
+        }
     }
     int touch(float position = .5f) const {
         return touchVelocity(ui.velocity, position, (GetKeyState(VK_SHIFT) & 0x8000) != 0);
@@ -489,6 +501,7 @@ struct Window {
             releasePedals();
             offset = editor.notes()[ui.noteIndex].start;
             host.playSnapshot(editor.snapshot(), offset);
+            wasPlaying = true;
             break;
         case Play:
             playPause();
@@ -501,8 +514,7 @@ struct Window {
                 ui.noteIndex = 0;
                 layout.reveal(ui.noteIndex, int(editor.notes().size()));
             }
-            if (host.playing()) host.playSnapshot(editor.snapshot());
-            else if (host.paused()) host.halt();
+            seek();
             break;
         case Timeline: {
             if (!editor.score()) break;
@@ -515,8 +527,7 @@ struct Window {
                 ui.noteIndex = editor.closestAttack(offset);
                 layout.reveal(ui.noteIndex, int(editor.notes().size()));
             }
-            if (host.playing()) host.playSnapshot(editor.snapshot(), offset);
-            else if (host.paused()) host.halt();
+            seek();
             break;
         }
         case Soft:

@@ -153,6 +153,7 @@ struct Host::State {
     std::thread worker;
     HMIDIIN midiHandle{};
     std::atomic<bool> alive{}, overflow{}, active{};
+    std::atomic<u64> ended{}; // Last take to finish naturally, independent of a pending pause.
     std::atomic<u64> seen{}, silentSignal{}, count{}, late{}, gaps{}, drops{}, inputCount{}, empty{}, nonFinite{}, limited{},
         total{};
     std::atomic<double> cursor{}, load{}, maxLoad{}, average{}, waitMs{}, maxWait{}, queued{};
@@ -172,7 +173,8 @@ struct Host::State {
     std::unique_ptr<Piano> instrument;
     std::uint32_t epoch{};
     const Score* song{};
-    u64 next{}, frame{}, take{}, inputSamples{};
+    u64 next{}, frame{}, inputSamples{};
+    u64 take{}; // Also identifies a mixed tail after releasing the score for live input.
     bool frozen{};
     // Output only. Never feed the transition back into the strings or room.
     struct Transition {
@@ -262,9 +264,13 @@ struct Host::State {
         }
         return false;
     }
-    void reset() {
+    void reset(bool smooth = false) {
         frozen = false;
-        transition = {};
+        take = 0;
+        if (smooth)
+            transition.begin(info.rate);
+        else
+            transition = {};
         ++epoch;
         instrument->reset();
         clearKeys();
@@ -275,10 +281,16 @@ struct Host::State {
     void applyInputs() {
         Transport t;
         bool panic{};
-        const bool requested = readTransport(transport, t, panic);
+        bool requested = readTransport(transport, t, panic);
+        // A pause (or a rapid pause/resume) posted while rendering the
+        // terminal block must not resurrect its old cursor or held notes.
+        if (requested && !panic && (t.action == Pause || t.action == Resume) && ended == t.take) {
+            seen = t.generation;
+            requested = false;
+        }
         // A preview note can arrive in the same buffer as halt/edit. Detach
         // the old score before the first such gesture, not after its attack.
-        bool detach = requested && !panic && song && t.action != Resume && !liveInput();
+        bool detach = requested && !panic && take && t.action != Resume && !liveInput();
         Message m;
         for (auto source : {Local, Midi}) {
             auto& queue = source == Midi ? midi : ui;
@@ -296,7 +308,7 @@ struct Host::State {
                     if (!m.b || (m.action == Note && (m.a < 21 || m.a > 108)) ||
                         (m.action == Pedal && m.a != 64 && m.a != 66 && m.a != 67))
                         continue;
-                    reset();
+                    reset(true);
                     detach = false;
                 }
                 switch (m.action) {
@@ -335,8 +347,10 @@ struct Host::State {
                 if (frozen) transition.begin(info.rate);
                 frozen = false;
             } else {
-                if (panic || (!live && (song || t.action == Resume)))
+                if (panic)
                     reset();
+                else if (!live && (take || t.action == Resume))
+                    reset(true);
                 else
                     release(Song);
                 song = t.action == Pause ? nullptr : start.score;
@@ -409,6 +423,7 @@ struct Host::State {
             if (time >= song->duration + 4.) {
                 release(Song);
                 song = nullptr;
+                ended = take;
                 active = false;
             }
         }
@@ -601,6 +616,7 @@ void Host::start(const std::wstring& id, bool lowLatency, bool mute) {
     s.lastError.clear();
     s.request = {};
     s.frozen = false;
+    s.take = s.ended = 0;
     s.transition = {};
     s.overflow = s.active = false;
     s.seen = s.silentSignal = s.inputSamples = s.inputCount = 0;
@@ -729,7 +745,7 @@ void Host::pause() {
     s.command({Pause, start});
 }
 bool Host::paused() const {
-    return running() && state->request.paused;
+    return running() && state->request.paused && state->ended != state->request.take;
 }
 void Host::resume() {
     if (!paused()) return;
@@ -743,11 +759,12 @@ void Host::halt() {
 }
 bool Host::playing() const {
     if (!running()) return false;
+    if (state->ended == state->request.take) return false;
     if (state->seen != state->request.generation) return state->request.playing;
     return state->active;
 }
 double Host::position() const {
-    if (!running()) return state->cursor;
+    if (!running() || state->ended == state->request.take) return state->cursor;
     return state->request.position(state->seen, state->cursor);
 }
 } // namespace piano

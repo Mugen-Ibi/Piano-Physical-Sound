@@ -1,5 +1,7 @@
 // Compile the actual callback in this test only. No WASAPI endpoint,
 // worker thread, wall clock scheduling or public offline device API.
+#include "score/notation.h"
+#include "../applications/desktop/app.cpp"
 #include "../applications/windows/host.cpp"
 
 namespace piano {
@@ -8,12 +10,32 @@ void expect(bool ok, const char* message) {
 }
 
 struct HostTest {
-    Host host;
+    Window window;
+    Host& host = window.host;
     explicit HostTest(int rate) {
         auto& s = *host.state;
         s.info.rate = rate;
         s.instrument = std::make_unique<Piano>(rate);
         s.alive = true;
+    }
+    ~HostTest() {
+        if (window.wnd) DestroyWindow(window.wnd);
+    }
+    void prepareWindow() {
+        window.wnd = CreateWindowW(L"STATIC", L"", 0, 0, 0, 1, 1, HWND_MESSAGE, nullptr, GetModuleHandle(nullptr), nullptr);
+        expect(window.wnd != nullptr, "message window");
+        window.editor = ScoreEditor(Score{{{0., 1, 43, 122}, {0., 1, 60, 119}, {.3, 0, 43, 0}, {.3, 0, 60, 0}},
+                                          .3, {}, std::make_shared<Notation>()});
+    }
+    // Deliver a control message after the final callback sampled its queues.
+    void finishDuringPause(bool resume) {
+        auto& s = *host.state;
+        s.applyInputs();
+        window.playPause();
+        if (resume) window.playPause();
+        float block[960];
+        s.render(block, 480);
+        s.transition.apply(block, 480);
     }
     std::vector<float> process(int frames) {
         std::vector<float> audio(2 * frames);
@@ -85,6 +107,94 @@ void continuous(int rate, int at) {
     }
     expect(peak > 1.e-7f, "nontrivial reference tail");
     std::printf("%d Hz pause=%d matched=%d stereo frames peak=%g\n", rate, at, total - rate / 250, peak);
+}
+
+void terminalBlock(int race, bool paint) {
+    HostTest test(48000);
+    test.prepareWindow();
+    auto& w = test.window;
+    w.offset = 4.29;
+    w.playPause();
+    test.process(240);
+    w.update();
+    if (race) {
+        test.finishDuringPause(race == 2);
+        test.process(480);
+    } else {
+        w.playPause();
+        test.process(480);
+        w.update();
+        expect(test.host.paused() && w.offset == 4.295, "five milliseconds from end");
+        w.playPause();
+        test.process(480);
+    }
+    expect(!test.host.playing() && !test.host.paused() && test.host.position() >= 4.3, "natural end wins");
+    if (paint) {
+        w.update();
+        expect(w.offset == 0, "rewind even if resume completed before timer");
+    }
+    w.playPause();
+    test.process(480);
+    expect(test.host.playing() && test.host.position() == .01 && test.host.stats().keys[43], "restart from zero");
+}
+
+void discontinuity(int mode) {
+    HostTest test(48000);
+    test.prepareWindow();
+    auto& w = test.window;
+    w.playPause();
+    const auto prefix = test.process(4800);
+    switch (mode) {
+    case 0: w.pauseForEdit(); break;
+    case 1: test.host.playSnapshot(w.editor.snapshot(), 1.); break;
+    case 2: w.playPause(); test.host.note(71, 90); break;
+    case 3: test.host.note(71, 90); w.playPause(); break;
+    case 4: test.host.panic(); break;
+    }
+    const auto out = test.process(480);
+    if (mode == 4) {
+        expect(std::all_of(out.begin(), out.end(), [](float x) { return x == 0; }), "immediate panic");
+        return;
+    }
+    expect(std::abs(prefix.back()) > .01f && prefix.back() == out[1] && prefix[prefix.size() - 2] == out[0],
+           "smooth transport edge on both channels");
+    if (mode < 2)
+        expect(std::all_of(out.begin() + 384, out.end(), [](float x) { return x == 0; }), "bounded transition");
+    else
+        expect(test.host.stats().keys[71] == 90, "same-block takeover keeps live attack");
+}
+
+void seekAfterLive(bool rewind, bool held) {
+    HostTest test(48000);
+    test.prepareWindow();
+    auto& w = test.window;
+    w.playPause();
+    test.process(4800);
+    test.host.note(71, 90);
+    test.process(480);
+    w.playPause();
+    test.process(480);
+    if (!held) test.host.note(71, 0);
+    test.process(480);
+    if (rewind) {
+        w.activate(Rewind);
+        test.process(480);
+    }
+    w.layout.resize(1400, 900, false);
+    const auto p = w.layout.progress();
+    w.ui.mx = (p.left + p.right) / 2;
+    w.ui.my = (p.top + p.bottom) / 2;
+    w.activate(Timeline);
+    test.process(480);
+    w.update();
+    w.playPause();
+    const auto out = test.process(480);
+    expect(std::abs(test.host.position() - 2.16) < .001, "seek survived GUI timer");
+    if (held)
+        expect(test.host.stats().keys[71] && test.action().courses[71 - 21].strike == 1, "held live note preserved");
+    else
+        expect(!test.host.stats().lastPitch && std::all_of(out.begin(), out.end(), [](float x) { return x == 0; }),
+               "released mixed tail discarded before rest");
 }
 
 void commands() {
@@ -191,6 +301,11 @@ void commands() {
 int main() try {
     for (int rate : {44100, 48000, 96000})
         for (int frame : {rate / 5, rate * 3 / 5, rate * 4 / 5}) piano::continuous(rate, frame);
+    for (int race : {0, 1, 2})
+        for (bool paint : {false, true}) piano::terminalBlock(race, paint);
+    for (int mode = 0; mode < 5; ++mode) piano::discontinuity(mode);
+    for (bool rewind : {false, true})
+        for (bool held : {false, true}) piano::seekAfterLive(rewind, held);
     piano::commands();
     return 0;
 } catch (const std::exception& e) {
