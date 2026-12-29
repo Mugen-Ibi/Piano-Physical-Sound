@@ -12,6 +12,9 @@
 namespace piano {
 using namespace physics;
 constexpr int quantum = BridgeField::frames;
+// Check for sleeping receivers every four quanta. An unaligned
+// callback then needs at most one extra split per 256 samples.
+constexpr int sleepPeriod = 4 * quantum;
 
 struct Piano::Model {
     const bool wide;
@@ -57,7 +60,8 @@ struct Piano::Model {
         strings->block(l, r, n, lift, bass, longBridge);
         action.returns.collect(strings->dampers, lift, n);
         auto &bridge = strings->bridge;
-        receivers.block(bridge, strings->dampers, lift, n, railActive, wide, sym, symBass);
+        receivers.block(bridge, strings->dampers, lift, n, railActive, wide, sym, symBass,
+                        clock % sleepPeriod == 0);
         for (int i = 0; i < n; ++i) {
             const auto path = action.next(mechanical[i], events[i], i);
             const acoustics::StringField drive{l[i], r[i], bass[i], longBridge[i], bridge.upper[i], sym[i], symBass[i]};
@@ -229,13 +233,15 @@ void Piano::control(int cc, int value) {
     }
 }
 void Piano::render(float *out, int frames) {
-    if (frames > 0)
-        m->clock += frames;
     unsigned csr = _mm_getcsr();
     _mm_setcsr(csr | 0x8040u); // flush denormals locally
     while (frames > 0) {
-        int n = std::min(frames, quantum);
+        // Keep receiver sleep checks on the same sample grid across
+        // caller buffer boundaries and MIDI event splits.
+        const int untilCheck = sleepPeriod - int(m->clock % sleepPeriod);
+        const int n = std::min(std::min(frames, quantum), untilCheck);
         m->block(out, n);
+        m->clock += n;
         out += n * 2;
         frames -= n;
     }

@@ -25,6 +25,7 @@ struct BridgeLoad {
 
 struct ReceiverDamper {
     float remaining{}, step{}, loss{};
+    bool asleep{true}; // Both banks have been cleared.
 };
 // Four passive modes per SIMD vector. The short and long bridges can
 // excite each other through the body, most strongly on their own side.
@@ -74,25 +75,25 @@ struct Receivers {
     }
     void reset() {
         load.reset();
-        for (auto &key : receiver)
-            key.remaining = 0;
-        for (auto &bank : sympathetic)
-            for (auto &p : bank)
-                p.x = p.v = _mm_setzero_ps();
+        for (int k = 0; k < 88; ++k)
+            stop(k);
     }
     void arm(int index, float speed) {
         receiver[index].remaining = damperLift(speed);
     }
     void stop(int index) {
         receiver[index].remaining = 0;
+        receiver[index].asleep = true;
         for (auto &p : sympathetic[index])
             p.x = p.v = _mm_setzero_ps();
     }
 
     // Filter the unresolved reaction in place for both the body and
     // the receivers. Never feed it back to the hammer in this model.
+    // The caller splits at every sleep checkpoint, before its first sample.
     void block(BridgeField &bridge, const std::array<Damper, 88> &dampers,
-               const float *lift, int n, bool railActive, bool wide, float *sym, float *symBass) {
+               const float *lift, int n, bool railActive, bool wide, float *sym, float *symBass,
+               bool checkpoint = true) {
         int openCourses = 0;
         float excess[BridgeField::frames]{};
         for (int k = 0; k < firstUndamped - 21; ++k) {
@@ -131,18 +132,25 @@ struct Receivers {
             auto &key = dampers[k];
             bool free = key.raised();
             auto &bank = sympathetic[k];
-            auto &stop = receiver[k];
-            if (!free && !railActive && stop.remaining == 0 && bank[0].silent() && bank[1].silent())
-                continue;
+            auto &damper = receiver[k];
+            if (!free && damper.remaining == 0) {
+                // Only the lift at this instant decides retirement. A later
+                // lift in the block may wake the string, starting from zero.
+                if (!damper.asleep && checkpoint && lift[0] == 0 && bank[0].silent() && bank[1].silent())
+                    stop(k);
+                if (damper.asleep && !railActive)
+                    continue;
+            }
+            damper.asleep = false;
             const float location = 1 - ease((k - 14.f) / 16.f);
             const auto *support = free ? &held : &onRail;
-            if (!free && stop.remaining > 0) {
+            if (!free && damper.remaining > 0) {
                 for (int i = 0; i < n; ++i)
-                    falling[pending].set(i, std::max(lift[i], damperHeight(stop.remaining, stop.step, false)));
+                    falling[pending].set(i, std::max(lift[i], damperHeight(damper.remaining, damper.step, false)));
                 support = &falling[pending];
             }
             if (wide && n >= 8) {
-                jobs[pending++] = {&bank[0], &bank[1], support, bridge.local[k].data(), location, stop.loss};
+                jobs[pending++] = {&bank[0], &bank[1], support, bridge.local[k].data(), location, damper.loss};
                 if (pending == 2) {
                     receiveAVX(jobs, pending, bridge, n, sym, symBass);
                     pending = 0;
@@ -151,7 +159,7 @@ struct Receivers {
             }
             const float position = 2 * location - 1;
             for (int i = 0; i < n; ++i) {
-                dsp::Vec4 damp = _mm_set1_ps(1 - stop.loss * support->pressure[i]);
+                dsp::Vec4 damp = _mm_set1_ps(1 - damper.loss * support->pressure[i]);
                 const float own = bridge.local[k][i];
                 const float remote = bridge.common[i] - own;
                 const float gradient = bridge.contrast[i] - position * own;

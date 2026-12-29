@@ -3,6 +3,7 @@
 #include "parameters/keyboard.h"
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <iostream>
 #include <numbers>
 #include <stdexcept>
@@ -27,6 +28,70 @@ double level(const Audio &a) {
         energy += x * x;
     }
     return 10 * std::log10(energy / a.size() + 1e-18);
+}
+void receiverPartitions(piano::Backend backend) {
+    if (!piano::available(backend))
+        return;
+    constexpr int rate = 44100;
+    piano::Piano p(rate, backend);
+    auto play = [&](int block, bool pulses) {
+        p.reset();
+        Audio out(2 * rate);
+        int pos = 0;
+        auto until = [&](int end) {
+            while (pos < end) {
+                const int n = std::min(end - pos, block - pos % block);
+                p.render(out.data() + 2 * pos, n);
+                pos += n;
+            }
+        };
+        if (pulses) {
+            // Reopen after seating. Some blocks straddle the first nonzero lift.
+            p.noteOn(97, 127);
+            until(320);
+            p.noteOff(97);
+            for (int i = 0; i < 11; ++i) {
+                const int start = int(std::nearbyint(rate * (15 + 73 * i) / 1000.0));
+                until(start);
+                p.control(64, 127);
+                until(start + 88);
+                p.control(64, 0);
+            }
+        } else {
+            // R49b2. The last pedal release lets quiet receivers go to sleep.
+            p.control(64, 127);
+            p.noteOn(97, 113);
+            until(4851);
+            p.noteOff(97);
+            until(6174);
+            p.control(67, 94);
+            until(6394);
+            p.noteOn(97, 26);
+            until(9261);
+            p.control(64, 48);
+            until(10584);
+            p.noteOff(97);
+            until(12789);
+            p.control(67, 0);
+            until(14994);
+            p.noteOn(97, 73);
+            until(22050);
+            p.noteOff(97);
+            until(26901);
+            p.control(64, 0);
+        }
+        until(rate);
+        return out;
+    };
+    for (bool pulses : {false, true}) {
+        auto reference = play(rate, pulses);
+        require(level(reference) > -100, "silent receiver partition test");
+        for (int block : {257, 1}) {
+            auto split = play(block, pulses);
+            require(std::memcmp(reference.data(), split.data(), split.size() * sizeof(float)) == 0,
+                    "receiver sleep or wake depends on buffer size");
+        }
+    }
 }
 void shortRelease(int rate) {
     using namespace piano::physics;
@@ -105,6 +170,8 @@ double tail(int cc, int value, int mode = 0) {
 }
 } // namespace
 int main() try {
+    for (auto backend : {piano::Backend::SSE2, piano::Backend::AVX2})
+        receiverPartitions(backend);
     piano::Piano piano(48000);
     require(level(take(piano, 4800)) < -170, "no silent idle");
     piano.reset();
