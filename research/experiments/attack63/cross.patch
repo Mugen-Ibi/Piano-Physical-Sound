@@ -1,0 +1,22 @@
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index acb5d41..84142bd 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -413,13 +413,14 @@ struct Key {
+         if (axial.groups)
+             separate += axial.firstOnly ? axial.run<true>() : axial.run<false>();
+         if constexpr (S == 3) {
+-            // Re[(u+iv)^2] rejects DC and retains the sum frequencies
+-            // of the three wires, distinct from the stiff second partial.
++            // Mix the common displacement with its local bridge response.
++            // Re(z*y) retains sum frequencies during the bridge buildup.
+             if (transient.stretchGain > 0) {
+                 auto &z = g[0];
+                 float u = simd::get(z.x[0], 0) + simd::get(z.x[1], 0) + simd::get(z.x[2], 0);
+                 float v = simd::get(z.v[0], 0) + simd::get(z.v[1], 0) + simd::get(z.v[2], 0);
+-                separate += transient.stretchGain * (u * u - v * v);
++                separate += transient.stretchGain *
++                            (u * simd::get(local.x, 0) - v * simd::get(local.v, 0));
+             }
+         }
+         bridgeDrive = sum(drive) + separate;
