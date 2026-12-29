@@ -37,6 +37,31 @@ struct LocalRadiation {
     }
 };
 
+// Keep the samples out of the per-key streaming data. A new stroke resets
+// just the counters, including when two note-ons arrive without a render.
+struct ForceHistory {
+    struct Totals {
+        double sum{};
+        float peak{};
+        int loaded{}, count{};
+        bool truncated{};
+    } totals;
+    int window{};
+    decltype(HammerTrace::force) force{};
+
+    void append(float value) noexcept {
+        if (value > 0) {
+            totals.sum += value;
+            totals.peak = std::max(totals.peak, value);
+            ++totals.loaded;
+            if (totals.count == window)
+                totals.truncated = true;
+        }
+        if (totals.loaded && totals.count < window)
+            force[totals.count++] = value;
+    }
+};
+
 // No per-sample dispatch. Key owns the full contact and modal state
 // of one course. Only damper commands and bridge output cross courses.
 struct Key {
@@ -59,6 +84,7 @@ struct Key {
     float bx{}, bv{}, bc{}, bs{}, bShape{}, bPickup{}, retreat{};
     int contact{}, life{}, impactDelay{-1};
     Damper *damperState{};
+    ForceHistory *history{};
     float targetTransmission{};
     bool tracking{};
     // Scalar recurrence state precedes the modal bank. Keep the launch
@@ -178,6 +204,7 @@ struct Key {
         local.x = local.v = zero();
         contact = life = 0;
         impactDelay = -1;
+        history = nullptr;
         pendingAxial = 0;
         tracking = false;
         ax = av = bx = bv = 0;
@@ -303,6 +330,8 @@ struct Key {
             if (xh < -retreat)
                 contact = 0;
         }
+        if (history)
+            history->append(force);
     }
     // Extra amplitude loss from the hammer can outlast the contact even
     // with full damper clearance. It still affects both polarizations.
@@ -494,12 +523,18 @@ struct Key {
 #ifdef ATELIER_WIDE
     // A contact lasts at most 50 ms after strike resets quiet and life.
     // Require a full block of headroom independently of that invariant.
+    // Weighted groups become expensive once some hammers are in
+    // free flight. Include launch (zero compression), skip a gap at
+    // block entry. This only selects a solver, never retires a hammer.
     bool batchable() const {
         return contact && life > BridgeField::frames && quiet < .1f && damperState->raised() && pedalLoss == 0 &&
-               slideLoss == 0 && contactWeight[0] == 1 && (strings < 2 || contactWeight[1] == 1) &&
+               slideLoss == 0 && (compression >= 0 || uniformWeights());
+    }
+    bool uniformWeights() const {
+        return contactWeight[0] == 1 && (strings < 2 || contactWeight[1] == 1) &&
                (strings < 3 || contactWeight[2] == 1);
     }
-    template <int S, Loss phase>
+    template <int S, Loss phase, bool uniform = true>
     static void renderFour(Key *const *k, Output (&output)[4], float *l, float *r, int n, float *bass,
                            float *longBridge, BridgeField &field) {
         // Predictions read no other key. Contact and upper accumulate in
@@ -516,7 +551,7 @@ struct Key {
             if (all) {
                 alignas(16) float free[4];
                 for (int j = 0; j < 4; ++j)
-                    free[j] = k[j]->predict<S, true>();
+                    free[j] = k[j]->predict<S, uniform>();
                 forces = batch.solve(_mm_load_ps(free), pack([](Key &x) { return x.compression; }));
             }
             for (int j = 0; j < 4; ++j) {
@@ -526,13 +561,14 @@ struct Key {
                 if constexpr (phase == Loss::blowOnly) {
                     // A mixed group can include a course that would have
                     // used Loss::none. Preserve even its signed zero.
-                    if (loss != 0.f)
+                    // A weighted strike always uses blowOnly, even at zero.
+                    if (!uniform || loss != 0.f)
                         x.extraLoss = loss < 3.e-8f ? 0.f : loss * x.lossRetention;
                 }
                 float a;
                 if (x.contact) {
-                    float push = all ? simd::get(forces, j) : x.hammer<S, true>();
-                    a = x.step<S, true, phase, true>(loss, field.contact[i], field.upper[i], push);
+                    float push = all ? simd::get(forces, j) : x.hammer<S, uniform>();
+                    a = x.step<S, true, phase, uniform>(loss, field.contact[i], field.upper[i], push);
                 } else
                     a = x.step<S, false, phase>(loss, field.contact[i], field.upper[i]);
                 x.observe<S>(a);
@@ -646,11 +682,14 @@ struct Bank final : Strings {
     Key::Output scratch[4]{};
 #endif
     __m128 delay[8]{}, pole{};
+    std::array<ForceHistory, 88> histories{};
     explicit Bank(int rate) {
         pole = _mm_set1_ps(std::exp(-2 * pi * 160.f / rate));
         for (int i = 0; i < 88; ++i) {
             keys[i].damperState = &dampers[i];
             keys[i].init(i + 21, float(rate));
+            // All sample instants in [0, 8 ms), including 353 at 44.1 kHz.
+            histories[i].window = (8 * rate + 999) / 1000;
         }
     }
     void reset() override {
@@ -688,7 +727,30 @@ struct Bank final : Strings {
             course.vibration = std::sqrt(radius / (.12f + radius));
         }
     }
+    void forgetContacts() noexcept override {
+        for (auto &key : keys)
+            key.history = nullptr;
+    }
+    bool inspectContact(int index, HammerTrace &out) const noexcept override {
+        const auto &key = keys[index];
+        if (!key.history)
+            return false;
+        const auto &totals = key.history->totals;
+        out.delay = key.impactDelay < 0 ? -1.f : key.impactDelay * key.dt;
+        out.peak = totals.peak;
+        out.impulse = float(totals.sum * key.dt);
+        out.duration = totals.loaded * key.dt;
+        out.count = totals.count;
+        out.complete = !key.contact;
+        out.truncated = totals.truncated;
+        std::copy_n(key.history->force.begin(), totals.count, out.force.begin());
+        return true;
+    }
     float strike(int key, float velocity, float soft, float brightness) override {
+        if (observing) {
+            histories[key].totals = {};
+            keys[key].history = &histories[key];
+        }
         return keys[key].strike(velocity, soft, brightness);
     }
     // First-order all-pass sections spread the low-frequency arrival
@@ -736,6 +798,7 @@ struct Bank final : Strings {
                 if (key.contact && rail != Key::Rail::other && key.batchable()) {
                     Key *group[4]{&key};
                     unsigned last = id, count = 1;
+                    const bool uniform = key.uniformWeights();
                     bool none = key.extraLoss == 0;
                     while (count < 4 && ++last < keys.size()) {
                         auto &next = keys[last];
@@ -743,13 +806,19 @@ struct Bank final : Strings {
                             break;
                         if (next.life <= 0)
                             continue;
-                        if (!next.batchable())
+                        if (!next.batchable() || next.uniformWeights() != uniform)
                             break;
                         none &= next.extraLoss == 0;
                         group[count++] = &next;
                     }
                     if (count == 4 && (none || key.strings == 3)) {
-                        if (key.strings == 1)
+                        // Shift may differ across the four keys. Each prediction,
+                        // impulse and projection uses that key's launch weights.
+                        if (!uniform && key.strings == 2)
+                            Key::renderFour<2, Key::Loss::blowOnly, false>(group, scratch, l, r, n, bass, longBridge, bridge);
+                        else if (!uniform)
+                            Key::renderFour<3, Key::Loss::blowOnly, false>(group, scratch, l, r, n, bass, longBridge, bridge);
+                        else if (key.strings == 1)
                             Key::renderFour<1, Key::Loss::none>(group, scratch, l, r, n, bass, longBridge, bridge);
                         else if (key.strings == 2)
                             Key::renderFour<2, Key::Loss::none>(group, scratch, l, r, n, bass, longBridge, bridge);

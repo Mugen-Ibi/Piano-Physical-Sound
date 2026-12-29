@@ -88,6 +88,7 @@ void Piano::setSampleRate(int rate) {
     if (m->sampleRate != rate) {
         auto replacement = std::make_unique<Model>(rate, m->wide);
         replacement->params = m->params;
+        replacement->strings->observing = m->strings->observing;
         replacement->generation = m->generation;
         m.swap(replacement);
     }
@@ -128,6 +129,13 @@ void Piano::inspect(Mechanism &out) const noexcept {
         // Sample without advancing a second time.
         float remaining = m->receivers.receiver[i].remaining;
         course.lift = std::max(railLift, damperHeight(remaining, 0, damper.raised()));
+        // Both quadratures of all eight passive modes, even on unstruck courses.
+        dsp::Vec4 energy = _mm_setzero_ps();
+        for (const auto &p : m->receivers.sympathetic[i])
+            energy = _mm_add_ps(energy, _mm_add_ps(_mm_mul_ps(p.x, p.x), _mm_mul_ps(p.v, p.v)));
+        const float radius = std::sqrt(dsp::sum4(energy));
+        // Exclude the residual below the receiver sleep floor. See tests/receiver_motion.md.
+        course.sympathetic = radius > 3.e-12f ? radius / (.002f + radius) : 0.f;
         course.strike = stroke.count;
         course.speed = stroke.speed;
         course.attackSoft = stroke.soft;
@@ -135,6 +143,19 @@ void Piano::inspect(Mechanism &out) const noexcept {
         course.released = stroke.count && !damper.held ? float(m->clock - stroke.off) * m->dt : -1.f;
     }
     m->strings->inspect(out);
+}
+void Piano::observeContacts(bool enable) noexcept {
+    if (!enable && m->strings->observing)
+        m->strings->forgetContacts();
+    m->strings->observing = enable;
+}
+bool Piano::inspectContact(int midi, HammerTrace &out) const noexcept {
+    if (midi < 21 || midi > 108 || !m->strings->inspectContact(midi - 21, out))
+        return false;
+    out.midi = midi;
+    out.rate = m->sampleRate;
+    out.strike = m->strokes[midi - 21].count;
+    return true;
 }
 void Piano::reset() {
     m->reset();

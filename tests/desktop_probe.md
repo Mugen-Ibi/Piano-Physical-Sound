@@ -13,6 +13,8 @@ $probe = 'build-verify/Release/desktop_probe.exe'
 $score = 'examples/moonlight-iii.piano'
 & $probe $score 2.56 build-verify/interior.png
 & $probe $score 2.56 build-verify/inspect.png 76 1680 1000
+& $probe $score 2.56 --force build-verify/force.png 0 1680 1000
+& $probe $score 1 --force --bench 0 1180 710
 & $probe $score 0 --frames build-verify/action-clip 12 0 1680 1000
 & $probe $score 1 --bench 0 1180 710
 & $probe $score 1 --bench-roll 0 1180 710
@@ -20,6 +22,8 @@ $score = 'examples/moonlight-iii.piano'
 ```
 
 引数は譜面、開始秒、出力先またはモード、固定する MIDI 番号、幅、高さの順です。`--frames` ではモードの直後に新規ディレクトリと収録秒数を入れます。音の指定は省略または 0 で自動追従、21〜108 で固定します。既定の画像サイズは 1680 × 1000 です。
+
+`--force` は全体図を打弦力に切り替えます。静止画、`--frames`、`--bench`、`--concert` で、最初に観察できた完結済みの一打を基準に残し、以後の打撃に重ねます。未打鍵の鍵に固定すると案内が出ます。判定の元になる [接触力の検査](hammer_trace.md) と、アプリの `--check-playback` の段階7・8で、鍵・ペダルから波形への対応、一時停止中の切り替え、編集に入るときの破棄も確認できます。
 
 ## 静止画と連番 PNG
 

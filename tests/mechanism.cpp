@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
 namespace {
 void check(bool condition, const char *what) {
@@ -13,10 +14,93 @@ void check(bool condition, const char *what) {
     }
 }
 
+void sameState(const piano::Mechanism &a, const piano::Mechanism &b,
+               const piano::Diagnostics &x, const piano::Diagnostics &y) {
+    check(a.frame == b.frame && a.generation == b.generation && a.sustain == b.sustain &&
+          a.rail == b.rail && a.soft == b.soft && a.sostenuto == b.sostenuto, "mechanism clock or pedals");
+    check(x.sampleRate == y.sampleRate && x.backend == y.backend && x.held == y.held && x.latched == y.latched &&
+          x.sustain == y.sustain && x.rail == y.rail && x.sostenuto == y.sostenuto && x.soft == y.soft,
+          "diagnostics changed");
+    for (int i = 0; i < 88; ++i) {
+        const auto &p = a.courses[i], &q = b.courses[i];
+        check(p.wires == q.wires && p.held == q.held && p.latched == q.latched && p.undamped == q.undamped &&
+              p.lift == q.lift && p.vibration == q.vibration && p.speed == q.speed && p.attackSoft == q.attackSoft &&
+              p.firstLoad == q.firstLoad && p.elapsed == q.elapsed && p.released == q.released &&
+              p.impact == q.impact && p.strike == q.strike, "course motion changed");
+    }
+}
+
+void receiverMotion(int rate, piano::Backend backend) {
+    using namespace piano;
+    Piano observed(rate, backend), reference(rate, backend);
+    Mechanism view;
+    const auto &low = view.courses[48 - 21], &middle = view.courses[60 - 21], &open = view.courses[91 - 21];
+    auto advance = [&](int frames) {
+        std::array<float, 514> a{}, b{};
+        while (frames > 0) {
+            const int n = std::min(frames, 257);
+            observed.render(a.data(), n);
+            reference.render(b.data(), n);
+            observed.inspect(view);
+            check(std::memcmp(a.data(), b.data(), 2 * n * sizeof(float)) == 0, "inspection changed audio");
+            for (const auto &c : view.courses)
+                check(c.sympathetic >= 0 && c.sympathetic <= 1, "passive envelope out of range");
+            frames -= n;
+        }
+    };
+    int previous = -1;
+    for (int depth : {0, 64, 127}) {
+        for (auto *p : {&observed, &reference}) {
+            p->reset();
+            p->control(64, depth);
+        }
+        observed.inspect(view);
+        for (const auto &c : view.courses)
+            check(!c.sympathetic, "reset left a passive mode ringing");
+        advance(rate / 10);
+        for (const auto &c : view.courses)
+            check(!c.sympathetic, "rail movement alone excited a receiver");
+        observed.noteOn(60, 90);
+        reference.noteOn(60, 90);
+        advance(rate / 5);
+        check(middle.sympathetic > .1f && middle.vibration > 0, "own-course passive drive missing");
+        observed.noteOff(60);
+        reference.noteOff(60);
+        advance(3 * rate / 10);
+        check(!low.strike && !low.vibration && (depth ? low.sympathetic > .2f : !low.sympathetic),
+              "unstruck octave did not follow the pedal");
+        const int spread = int(std::count_if(view.courses.begin(), view.courses.end(),
+            [](const CourseMotion &c) { return !c.strike && c.sympathetic > .2f; }));
+        check(spread > previous, "passive spread did not increase with pedal depth");
+        previous = spread;
+        if (!depth) {
+            const float high = open.sympathetic;
+            check(!open.strike && !open.vibration && high > .1f, "open receiver missing without pedal");
+            advance(rate / 2);
+            check(open.sympathetic > 0 && open.sympathetic < high, "open receiver did not decay naturally");
+        } else {
+            const float high = open.sympathetic;
+            observed.stopCourse(48);
+            reference.stopCourse(48);
+            observed.inspect(view);
+            check(!low.sympathetic && open.sympathetic == high && high > 0, "selective passive stop");
+            observed.control(64, 0);
+            reference.control(64, 0);
+            advance(rate);
+            check(!middle.sympathetic && open.sympathetic > 0, "seated and open receivers decayed alike");
+        }
+    }
+    observed.control(120, 0);
+    observed.inspect(view);
+    for (const auto &c : view.courses)
+        check(!c.sympathetic, "panic left a passive mode ringing");
+}
+
 void run(int rate, piano::Backend backend) {
     using namespace piano;
     Piano piano(rate, backend), reference(rate, backend);
-    Mechanism view;
+    Mechanism view, comparison;
+    HammerTrace trace;
     auto &middle = view.courses[60 - 21];
     auto &other = view.courses[64 - 21];
     auto &high = view.courses[89 - 21];
@@ -37,17 +121,37 @@ void run(int rate, piano::Backend backend) {
             piano.render(a.data(), n);
             reference.render(b.data(), n);
             piano.inspect(view);
-            check(a == b, "observation altered the rendered sound");
+            reference.inspect(comparison);
+            check(std::memcmp(a.data(), b.data(), 2 * n * sizeof(float)) == 0, "observation altered the rendered sound");
+            sameState(view, comparison, piano.diagnostics(), reference.diagnostics());
             frames -= n;
         }
     };
     piano.inspect(view);
     for (int k = 21; k <= 108; ++k) {
         const auto &key = view.courses[k - 21];
-        check(key.undamped == (k >= 89) && key.lift == (k >= 89), "open register");
+        check(key.undamped == (k >= 89) && key.lift == (k >= 89 ? 1.f : 0.f), "open register");
         check(key.wires == (k < 29 ? 1 : k < 41 ? 2 : 3), "course count");
         check(key.elapsed < 0 && key.released < 0 && key.impact < 0 && !key.vibration, "quiet start");
     }
+    piano.observeContacts(true);
+    note(60, 87);
+    check(piano.inspectContact(60, trace) && !trace.count && trace.delay == -1 && !trace.complete,
+          "pending contact");
+    advance(1);
+    check(piano.inspectContact(60, trace) && trace.count == 1 && trace.force[0] > 0 && !trace.complete,
+          "one rendered sample");
+    check(!reference.inspectContact(60, trace) && trace.count == 1, "off by default, failed read unchanged");
+    piano.observeContacts(true);
+    check(piano.inspectContact(60, trace) && trace.count == 1, "repeated enable");
+    piano.observeContacts(false);
+    note(64, 90);
+    piano.observeContacts(true);
+    advance(7);
+    check(!piano.inspectContact(60, trace) && !piano.inspectContact(64, trace),
+          "no partial capture when enabled in flight");
+    piano.reset();
+    reference.reset();
     note(60, 87);
     check(middle.elapsed == 0 && middle.held && middle.impact < 0 && middle.lift == 1, "pre-contact");
     advance(rate / 10);
@@ -62,6 +166,8 @@ void run(int rate, piano::Backend backend) {
     note(60, 0);
     note(64, 0);
     note(89, 0);
+    check(piano.inspectContact(60, trace) && trace.complete && trace.strike == 1 && trace.count > 0,
+          "release retains the most recent blow");
     check(middle.released == 0 && !middle.held && middle.latched && !other.latched, "selective capture");
     advance(rate / 120);
     check(middle.lift == 1 && other.lift > 0 && other.lift < 1 && high.lift == 1, "free fall");
@@ -79,6 +185,9 @@ void run(int rate, piano::Backend backend) {
     note(60, 87);
     check(middle.speed < original && middle.strike == 2 && middle.released < 0 && middle.impact < 0,
           "una corda and retrigger");
+    check(piano.inspectContact(60, trace) && trace.strike == 2 && !trace.count && !trace.complete &&
+          trace.delay == -1 && !trace.peak && !trace.impulse && !trace.duration && !trace.truncated,
+          "restrike clears contact before rendering");
     advance(rate / 8);
     pedal(121, 0);
     check(middle.firstLoad == 0 && middle.attackSoft == 1 && !view.soft, "last blow remains shifted");
@@ -108,21 +217,64 @@ void run(int rate, piano::Backend backend) {
     advance(rate / 50);
     for (const auto &key : view.courses)
         check(key.held && key.impact >= 0 && key.vibration > 0 && key.vibration <= 1, "all-key observation");
+    advance(rate / 25);
+    for (int k = 21; k <= 108; ++k) {
+        const auto &key = view.courses[k - 21];
+        check(piano.inspectContact(k, trace) && trace.midi == k && trace.rate == rate &&
+              trace.strike == key.strike && trace.complete && trace.count > 0 &&
+              trace.count <= (rate + 124) / 125 && trace.force[0] > 0 &&
+              std::abs(key.elapsed - key.impact - trace.delay) < 1.e-6f, "all-key capture");
+        double sum = 0;
+        float peak = 0;
+        int loaded = 0;
+        for (int i = 0; i < trace.count; ++i) {
+            const float force = trace.force[i];
+            check(force >= 0 && force <= 950, "unilateral force");
+            sum += force;
+            peak = std::max(peak, force);
+            loaded += force > 0;
+        }
+        if (trace.truncated)
+            check(trace.count == (rate + 124) / 125 && trace.duration * rate > loaded + .5f &&
+                  trace.peak >= peak, "later contact missing");
+        else
+            check(std::abs(trace.duration * rate - loaded) < .001f && trace.peak == peak &&
+                  std::abs(trace.impulse - sum / rate) < 1.e-7, "force statistics");
+    }
     pedal(66, 127);
     check(middle.latched && !high.latched, "an open course has no damper to capture");
     piano.stopCourse(64);
+    reference.stopCourse(64);
     piano.inspect(view);
     check(!other.vibration && !other.held && !other.strike && middle.held, "stop one course");
+    check(!piano.inspectContact(64, trace) && piano.inspectContact(60, trace), "single stop");
     const auto before = view.generation;
     pedal(120, 0);
     check(view.generation != before && view.frame == 0 && !middle.strike && !middle.vibration &&
           middle.impact < 0 && !middle.held && high.undamped, "panic reset");
+    check(!piano.inspectContact(60, trace) && !piano.inspectContact(20, trace) && !piano.inspectContact(109, trace),
+          "panic or invalid pitch");
+    note(60, 1);
+    note(60, 120);
+    piano.render(nullptr, 0);
+    check(piano.inspectContact(60, trace) && trace.strike == 2 && !trace.count, "two launches without render");
+    piano.setSampleRate(rate == 48000 ? 44101 : 48000);
+    check(!piano.inspectContact(60, trace), "rate change clears capture");
+    piano.noteOn(21, 1);
+    check(piano.inspectContact(21, trace) && trace.rate == piano.diagnostics().sampleRate && trace.strike == 1,
+          "rate change keeps observer enabled");
+    std::array<float, 800> samples{};
+    piano.render(samples.data(), 400);
+    check(piano.inspectContact(21, trace) && trace.count == (trace.rate + 124) / 125 && trace.truncated &&
+          !trace.complete, "full display window before solver retirement");
 }
 } // namespace
 
 int main() {
     for (auto backend : {piano::Backend::SSE2, piano::Backend::AVX2})
         if (piano::available(backend))
-            for (auto rate : {44100, 48000, 96000})
+            for (auto rate : {44100, 48000, 88200, 96000}) {
                 run(rate, backend);
+                receiverMotion(rate, backend);
+            }
 }

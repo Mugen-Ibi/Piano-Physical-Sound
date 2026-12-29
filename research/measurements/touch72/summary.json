@@ -1,0 +1,103 @@
+{
+  "sha256": {
+    "score": "43f3cc8d8e60a68c5b2604ae4d39dcce4bc8d37512cd99a0220224cce09c5ed2",
+    "observed": "729f160d0be5cede36469dedb924b8fce9533042cb5ab609a914ebad61ec4c0a",
+    "contacts_csv": "92bcbc9fa9a3b328cd50082290c17573e92e3b433d9e85753f3eff8f73a44d3d"
+  },
+  "attacks": 6532,
+  "chords": 1432,
+  "repeat_pairs": 1980,
+  "contrast_pairs": 708,
+  "reversed_impulse_pairs": [],
+  "post_hoc": {
+    "smaller_contrast_pairs": 1194,
+    "reversed_smaller": 156,
+    "slower_contrast_pairs": 2108,
+    "reversed_slower_lines": [
+      [
+        4165,
+        4239
+      ]
+    ]
+  },
+  "delay_frames": {
+    "0": 6527,
+    "1": 4,
+    "7": 1
+  },
+  "late_lines": [],
+  "truncated_lines": [
+    3189
+  ],
+  "missing_lines": [],
+  "ref_delay_frames": {
+    "0": 6531,
+    "1": 1
+  },
+  "ref_late_lines": [],
+  "ref_truncated_lines": [],
+  "ref_missing_lines": [],
+  "impulse": {
+    "ratio_line": [
+      [
+        0.750009,
+        4007
+      ],
+      [
+        1.395476,
+        5334
+      ]
+    ],
+    "repeat_ratio_line": [
+      [
+        0.801295,
+        7040
+      ],
+      [
+        1.341966,
+        1871
+      ]
+    ],
+    "double_or_half_lines": [],
+    "max_spread": 1.460709,
+    "max_spread_lines": [
+      1870,
+      1871,
+      1872,
+      1873
+    ],
+    "double_spread_chords": []
+  },
+  "peak": {
+    "ratio_line": [
+      [
+        0.577894,
+        5381
+      ],
+      [
+        1.817642,
+        3189
+      ]
+    ],
+    "repeat_ratio_line": [
+      [
+        0.577894,
+        5381
+      ],
+      [
+        1.817642,
+        3189
+      ]
+    ],
+    "double_or_half_lines": [],
+    "max_spread": 1.914622,
+    "max_spread_lines": [
+      72,
+      73,
+      74,
+      75,
+      76
+    ],
+    "double_spread_chords": []
+  }
+}

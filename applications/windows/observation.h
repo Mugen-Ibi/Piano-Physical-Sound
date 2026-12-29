@@ -10,6 +10,7 @@ class Observation {
     struct Packet {
         Mechanism motion;
         KeyboardState keyboard;
+        ContactReadout contacts;
         unsigned subscription{};
     };
     static constexpr unsigned fresh = 4;
@@ -26,7 +27,8 @@ class Observation {
         if (bool(value & 1) != on)
             subscription.store(value + 1, std::memory_order_release);
     }
-    bool read(Mechanism &out, KeyboardState &keyboard) noexcept {
+    bool read(Mechanism &out, KeyboardState &keyboard, ContactReadout &contacts) noexcept {
+        contacts.clear();
         const auto current = subscription.load(std::memory_order_relaxed);
         if (current & 1) {
             if (middle.load(std::memory_order_acquire) & fresh)
@@ -34,6 +36,9 @@ class Observation {
             if (slots[reader].subscription == current) {
                 out = slots[reader].motion;
                 keyboard = slots[reader].keyboard;
+                const auto &traces = slots[reader].contacts;
+                if (traces.focus.midi) contacts.focus = traces.focus;
+                if (traces.recent.midi) contacts.recent = traces.recent;
                 return true;
             }
         }
@@ -47,11 +52,18 @@ class Observation {
 
     // Audio thread. A stalled reader costs no retries, queue backlog,
     // pointer reclamation or allocation. The latest frame wins.
-    template <class Sample> void publish(Sample sample) noexcept {
-        const auto current = subscription.load(std::memory_order_acquire);
+    // Latch before each new launch as well as at the start of a block.
+    // An off/on while rendering earlier notes
+    // must never relabel the old instrument history as a new subscription.
+    unsigned token() const noexcept {
+        return subscription.load(std::memory_order_acquire);
+    }
+    template <class Sample> void publish(unsigned current, Sample sample) noexcept {
         if (!(current & 1))
             return;
-        sample(slots[writer].motion, slots[writer].keyboard);
+        auto &packet = slots[writer];
+        packet.contacts.clear();
+        sample(packet.motion, packet.keyboard, packet.contacts);
         slots[writer].subscription = current;
         writer = middle.exchange(writer | fresh, std::memory_order_acq_rel) & ~fresh;
     }

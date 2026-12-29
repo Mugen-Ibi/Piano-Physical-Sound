@@ -1,0 +1,64 @@
+{
+  "dll_sha256": [
+    "e760a4fcde2bbdc6b27ee9872a4ee8a42ceffde783f63f0fe24b35630dcee82c",
+    "2ab2b498a8e1827bddeeda5e0a4380acdec1e7a63838293174f02ddf26b8f677"
+  ],
+  "checks": [
+    {
+      "rate": 44100,
+      "backend": "avx2",
+      "blocks": 640,
+      "frames": 917166,
+      "pcm_sha256": "90f2bb6a5fda1c8eb750e59dd7d2a869baa4f16fde258c67d706033ecb5d5208"
+    },
+    {
+      "rate": 48000,
+      "backend": "avx2",
+      "blocks": 640,
+      "frames": 917166,
+      "pcm_sha256": "313dd5930607c48fbb13c18aeac49d4544362cb10ed043910d025818484a5d1f"
+    },
+    {
+      "rate": 88200,
+      "backend": "avx2",
+      "blocks": 640,
+      "frames": 917166,
+      "pcm_sha256": "2c67a78a96bdcf60f526a7ff49e32d55571bf1cca73b8bb1d9bc95ec72f4f516"
+    },
+    {
+      "rate": 96000,
+      "backend": "avx2",
+      "blocks": 640,
+      "frames": 917166,
+      "pcm_sha256": "4df17c89bbb6c7681cfa6c6728613961d879542914d882d25aa86b52b1cd0181"
+    },
+    {
+      "rate": 44100,
+      "backend": "sse2",
+      "blocks": 640,
+      "frames": 917166,
+      "pcm_sha256": "6d63a010cf2a128d31c861dd4f6791e738d5177f212d5f377baea39da9e470de"
+    },
+    {
+      "rate": 48000,
+      "backend": "sse2",
+      "blocks": 640,
+      "frames": 917166,
+      "pcm_sha256": "9702a0f9ddaa02c285280fd1e52dc1dacc712829f75eab8c80a14d2d872500f4"
+    },
+    {
+      "rate": 88200,
+      "backend": "sse2",
+      "blocks": 640,
+      "frames": 917166,
+      "pcm_sha256": "d8b59ac359c3d8dbe2b91a0c50ab0db5d01c228d54dba41be82c125dbcbb7a4d"
+    },
+    {
+      "rate": 96000,
+      "backend": "sse2",
+      "blocks": 640,
+      "frames": 917166,
+      "pcm_sha256": "3812ee89e164fcafaa856a01c0d982ac45d36d4276d2704c7d0d477cb93ebfb8"
+    }
+  ]
+}

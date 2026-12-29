@@ -2,6 +2,12 @@
 
 [文書一覧](README.md)・[製品のビルド](../README.md#ソースからビルド)・[研究用の配置と分析テスト](../research/README.md)・[配布手順](../distribution/README.md)
 
+## 0.8 の検証
+
+- 内部の観察に [`F6` の打弦力と `F7` の共鳴](../distribution/windows/MANUAL.md#ペダルと共鳴を観察する)を追加。新しい譜面は [弦から弦へ](../examples/inside.piano)。[受動弦](../tests/receiver_motion.md)の青は音源内部のエネルギーを見やすく変換したもの。C++ はライブラリと利用側の両方を再ビルドする。
+- [R72](../research/experiments/touch72/README.md) で《月光》全6,532打の力を取得。力の大小だけでは音量の順位は決まらない。[R74](../research/experiments/budget74/README.md) のシフト時の打弦計算は B を採用。96 kHz・64フレーム、全鍵再打の期限超過は残る。
+- [R75](../research/experiments/release75/README.md) では、離鍵直後の落ち方と400 ms後の音量を分けた。低音の離鍵を一律に遅くする根拠は得られなかった。
+
 ## 0.7 公開後
 
 - [R69 のフェルト](../research/experiments/malleus69/README.md)は表層と芯の相対運動を解いた。鍵60の第6・7部分音は実録音によって目標が割れ、強打後の音色変化は3群とも遠ざかった。採用せず。

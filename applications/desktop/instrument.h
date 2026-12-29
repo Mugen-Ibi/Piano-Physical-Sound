@@ -27,6 +27,14 @@ struct RecreateTarget : std::runtime_error {
 
 bool observeMotion(ViewState& ui, const HostStats& stats, const HostStats& previous, bool playing);
 
+// Both strokes use the same axes. Time starts at each first positive force.
+struct ContactScale {
+    float ms = 1, newtons{};
+    explicit ContactScale(const HammerTrace* live, const HammerTrace* held);
+    int sample(const HammerTrace& t, float position) const;
+    static int peakSample(const HammerTrace& t);
+};
+
 struct Instrument {
     // The two board layers and the strip of reusable moving parts
     // belong to a single render target.

@@ -40,6 +40,7 @@ struct HostTest {
     std::vector<float> process(int frames) {
         std::vector<float> audio(2 * frames);
         host.state->synthesize(audio.data(), frames);
+        host.state->publishObservation();
         return audio;
     }
     Mechanism action() const {
@@ -48,6 +49,87 @@ struct HostTest {
         return result;
     }
 };
+
+void traceDelivery() {
+    HostTest test(48000);
+    auto& host = test.host;
+    host.observe(true);
+    host.note(21, 1);
+    test.process(960);
+    auto s = host.stats();
+    expect(s.mechanism.courses[0].strike && !s.contact(21), "overview omits sample transfer");
+    host.watchContact(21);
+    host.receiveMidi(0x00643c90);
+    test.process(960);
+    s = host.stats();
+    expect(s.contact(21) && s.contact(21)->complete && s.contact(21)->truncated &&
+               s.contact(21)->count == 384 && s.contact(60) && s.contact(60)->peak > 1 &&
+               !s.contact(61) && !s.contact(0), "inspect the previous blow and a new MIDI strike");
+    const auto strike = s.contact(21)->strike;
+    host.note(21, 0);
+    host.note(21, 115);
+    test.process(1);
+    s = host.stats();
+    expect(s.contact(21) && s.contact(21)->strike != strike && !s.contact(21)->complete &&
+               !s.contact(60), "never combine two strikes");
+    host.observe(false);
+    host.observe(true);
+    test.process(960);
+    s = host.stats();
+    expect(!s.contact(21) && s.mechanism.courses[0].strike, "rapid resubscribe drops old traces");
+    host.panic();
+    test.process(1);
+    Score score{{{0., 1, 21, 99}, {.2, 0, 21, 0}}, .4};
+    host.play(score);
+    test.process(1920);
+    host.pause();
+    test.process(192);
+    s = host.stats();
+    expect(host.paused() && s.contact(21) && s.contact(21)->complete, "inspect score on pause");
+    host.watchContact(0);
+    test.process(192);
+    s = host.stats();
+    expect(!s.contact(21) && !s.contacts.recent.midi, "hide plot");
+    host.watchContact(21);
+    test.process(192);
+    s = host.stats();
+    expect(s.contact(21) && s.contact(21)->complete, "inspect a frozen blow");
+    host.play(score, .3);
+    test.process(192);
+    s = host.stats();
+    expect(!s.contact(21) && !s.contacts.recent.midi, "seek clears previous blow");
+    host.halt();
+    test.process(192);
+}
+
+void traceFollow() {
+    Score score{{{0., 1, 60, 90}, {.2, 1, 62, 89}, {.23, 1, 64, 76},
+                 {.3, 0, 60, 0}, {.3, 0, 62, 0}, {.3, 0, 64, 0}}, .4};
+    HostTest test(48000);
+    test.prepareWindow();
+    auto& window = test.window;
+    window.activate(desktop::Inside);
+    window.activate(desktop::ForcePanel);
+    test.host.play(score);
+    test.process(8000);
+    window.update();
+    expect(window.ui.focusKey == 60 && window.stats.contact(60), "starting trace");
+    test.process(2112);
+    window.update();
+    expect(window.ui.focusKey == 62 && window.stats.contact(62), "follow next blow");
+    test.process(1440);
+    window.update();
+    expect(window.ui.focusKey == 62 && window.stats.lastPitch == 64 &&
+               window.stats.contact(62) && window.stats.contact(64),
+           "keep focused trace after a fast following blow");
+    test.host.pause();
+    test.process(192);
+    window.update();
+    window.activate(desktop::Follow);
+    expect(!window.ui.follow && window.ui.focusKey == 62, "pause and pin");
+    window.activate(desktop::Follow);
+    expect(window.ui.follow && window.ui.focusKey == 64, "follow most recent attack while paused");
+}
 
 Score passage() {
     return {{{0., 2, 67, 100}, {0., 1, 43, 89}, {.02, 2, 66, 127}, {.04, 0, 43, 0},
@@ -299,6 +381,8 @@ void commands() {
 } // namespace piano
 
 int main() try {
+    piano::traceDelivery();
+    piano::traceFollow();
     for (int rate : {44100, 48000, 96000})
         for (int frame : {rate / 5, rate * 3 / 5, rate * 4 / 5}) piano::continuous(rate, frame);
     for (int race : {0, 1, 2})

@@ -14,7 +14,7 @@ using namespace D2D1;
 using std::wstring;
 using Color = unsigned;
 constexpr Color background = 0x101518, panel = 0x181f22, raised = 0x232d31, hover = 0x2d393d, stroke = 0x344044,
-                ink = 0xf3f0e8, mute = 0xaab7b8, gold = 0xefc58b, mint = 0x87d9bd;
+                ink = 0xf3f0e8, mute = 0xaab7b8, gold = 0xefc58b, mint = 0x87d9bd, sky = 0x8acbff;
 constexpr auto center = DWRITE_TEXT_ALIGNMENT_CENTER, endText = DWRITE_TEXT_ALIGNMENT_TRAILING;
 
 wstring wide(const std::string& text) {
@@ -81,9 +81,6 @@ struct PianoView::Canvas {
         brush.Reset();
         rt.Reset();
         window.Reset();
-    }
-    void finish() {
-        if (FAILED(rt->EndDraw())) discardTarget();
     }
     ID2D1SolidColorBrush* paint(Color c, float alpha = 1) {
         brush->SetColor(ColorF(c, alpha));
@@ -370,27 +367,7 @@ struct PianoView::Scene {
         button(PlaySelection, xywh(x + 95, layout.rack - 54, w - 95, 38), L"ここから再生", false,
                frame.running);
     }
-    void interior() {
-        const auto& m = frame.stats.mechanism;
-        const auto& key = m.courses[ui.focusKey - 21];
-        auto action = pose(key, ui.launch[ui.focusKey - 21], ui.slowAction);
-        int hot = ui.dragging == None ? layout.courseAt(ui.mx, ui.my) : -1;
-        float divide = layout.stacked() ? 0.f : layout.width * .49f;
-        float start = layout.stacked() ? (layout.rack + bar) * .5f : bar;
-        float x = divide + 18;
-        float w = layout.width - x - 22;
-        float h = std::min(layout.rack - start - 86, w * .49f);
-        w = std::min(w, h * 2.9f);
-        x += (layout.width - x - 22 - w) * .5f;
-        float y = (start + layout.rack - h) * .5f + 1;
-        Box area = xywh(x, y, w, h);
-        layout.targets[Courses] = layout.grand();
-        canvas.fill(RectF(divide, start + 1, layout.width, layout.rack), 0x161d20);
-        if (layout.stacked())
-            canvas.line(0, start, layout.width, start, stroke);
-        else
-            canvas.line(divide, bar + 1, divide, layout.rack, stroke);
-        canvas.instrument.draw(*canvas.rt.Get(), layout, ui, m, frame.stats.rate, area, hot);
+    void boardLegend() {
         // Label the empty space above the treble bend.
         Box a = layout.grand();
         float k = (a.right - a.left) / 560, sy = (a.bottom - a.top) / 300;
@@ -403,10 +380,168 @@ struct PianoView::Scene {
         if (frame.editor.dirty()) title = L"* " + title;
         canvas.text(xywh(right - 242 * k, top, 242 * k, 32), title, score ? 16 : 23, ink, endText, 2);
         canvas.text(xywh(right - 180 * k, top + 34, 180 * k, 22), L"弦をクリックして固定", 13, mute, endText);
-        canvas.dot(right - 150, top + 72, 3, mint);
-        canvas.text(xywh(right - 140, top + 60, 61, 24), L"振動", 13, mint);
-        canvas.dot(right - 93, top + 72, 3, 0xfa9960);
-        canvas.text(xywh(right - 84, top + 60, 88, 24), L"ソステヌート", 13, 0xfa9960);
+        auto legend = [&](float at, const wchar_t* name, Color c) {
+            canvas.dot(right - at, top + 72, 3, c);
+            canvas.text(xywh(right - at + 10, top + 60, 58, 24), name, 13, c);
+        };
+        legend(ui.showResonance ? 168.f : 116.f, L"主弦", mint);
+        if (ui.showResonance) legend(116, L"共鳴", sky);
+        legend(64, L"選択保持", 0xfa9960);
+    }
+
+    void contactPlot() {
+        const auto* live = frame.stats.contact(ui.focusKey);
+        const auto& key = frame.stats.mechanism.courses[ui.focusKey - 21];
+        const auto* held = ui.reference.trace.midi ? &ui.reference.trace : nullptr;
+        const bool ready = live && live->complete && live->count;
+        if (ready) layout.painted = {*live, key.speed, key.attackSoft};
+        const Box a = layout.grand();
+        const float left = a.left + 11, right = a.right - 11, top = a.top + 5;
+        canvas.text(xywh(left, top, 84, 31), L"打弦力", 21, ink, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        auto caption = [&](float x, int midi, float speed, Color color) {
+            canvas.dot(x + 4, top + 16, 3.5f, color);
+            auto label = pitch(midi);
+            if (speed > 0) label += L"  " + fixed(speed, 2) + L" m/s";
+            canvas.text(xywh(x + 15, top, 131, 31), label, 14, color, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        };
+        caption(left + 88, ui.focusKey, live ? key.speed : 0, mint);
+        if (held) caption(left + 239, held->midi, ui.reference.speed, gold);
+        button(KeepBlow, xywh(right - 109, top + 1, 109, 30), held ? L"基準を消す" : L"基準に残す",
+               false, held || ready, 1, 13);
+
+        auto waiting = !frame.running ? L"オーディオの出力を選んでください"
+                       : live && live->complete && !live->count ? L"弦に触れずにハンマーが戻りました"
+                       : live && !live->count ? L"弦に近づいています"
+                       : ui.follow ? L"鍵を弾くと、弦に伝わる力が見えます"
+                                   : pitch(ui.focusKey) + L" を弾いてください";
+        if ((!live || !live->count) && !held) {
+            const float mid = (a.top + a.bottom) * .5f;
+            canvas.text(xywh(left, mid - 24, right - left, 32), waiting, 18, ink, center, 1);
+            canvas.text(xywh(left, mid + 14, right - left, 26),
+                        L"一打を基準に残すと、次の打鍵を重ねて比べられます", 14, mute, center);
+            return;
+        }
+
+        ContactScale scale(live, held);
+        const Box grid = RectF(left + 51, top + 64, right - 24, a.bottom - 93);
+        const float w = grid.right - grid.left, h = grid.bottom - grid.top;
+        const bool reading = ui.dragging == None && inside(grid, ui.mx, ui.my);
+        const float pos = (ui.mx - grid.left) / w;
+        const float guide = grid.top - 25;
+        canvas.text(xywh(left, guide, 39, 20), L"N", 13, mute, endText, 1);
+        canvas.text(xywh(grid.right - 4, grid.bottom + 3, 28, 20), L"ms", 13, mute, endText, 1);
+        auto tickLabel = [](float value) {
+            auto s = fixed(value, 3);
+            while (s.back() == L'0') s.pop_back();
+            if (s.back() == L'.') s.pop_back();
+            return s;
+        };
+        for (int i = 0; i <= 4; ++i) {
+            const float x = grid.left + i * w * .25f, y = grid.bottom - i * h * .25f;
+            canvas.line(grid.left, y, grid.right, y, stroke, 1, i ? .66f : 1.f);
+            canvas.line(x, grid.top, x, grid.bottom, stroke, 1, i ? .45f : 1.f);
+            canvas.text(xywh(left - 5, y - 10, 44, 20), tickLabel(scale.newtons * i / 4), 13, mute, endText, 3);
+            canvas.text(xywh(x - 23, grid.bottom + 3, 46, 20), tickLabel(scale.ms * i / 4), 13, mute, center, 3);
+        }
+        if (reading) canvas.line(ui.mx, grid.top, ui.mx, grid.bottom, ink, 1, .72f);
+        auto drawTrace = [&](const HammerTrace* t, Color color, bool reference) {
+            if (!t || !t->count) return;
+            auto point = [&](int n) {
+                return Point2F(grid.left + w * (n * 1000.f / (t->rate * scale.ms)),
+                               grid.bottom - h * (t->force[n] / scale.newtons));
+            };
+            // The optional area uses implicit closure for the fill only. Do
+            // not draw a closing stroke that could look like another sample.
+            ComPtr<ID2D1PathGeometry> curve;
+            ComPtr<ID2D1GeometrySink> sink;
+            checked(canvas.graphics->CreatePathGeometry(&curve));
+            checked(curve->Open(&sink));
+            auto first = point(0);
+            sink->BeginFigure(Point2F(grid.left, grid.bottom), D2D1_FIGURE_BEGIN_FILLED);
+            sink->SetSegmentFlags(D2D1_PATH_SEGMENT_FORCE_UNSTROKED);
+            sink->AddLine(first);
+            sink->SetSegmentFlags(D2D1_PATH_SEGMENT_FORCE_ROUND_LINE_JOIN);
+            auto last = first;
+            for (int i = 1; i < t->count && i * 1000 <= scale.ms * t->rate; ++i) {
+                last = point(i);
+                sink->AddLine(last);
+            }
+            sink->SetSegmentFlags(D2D1_PATH_SEGMENT_FORCE_UNSTROKED);
+            sink->AddLine(Point2F(last.x, grid.bottom));
+            sink->EndFigure(D2D1_FIGURE_END_OPEN);
+            checked(sink->Close());
+            canvas.rt->FillGeometry(curve.Get(), canvas.paint(color, reference ? .065f : .12f));
+            canvas.rt->DrawGeometry(curve.Get(), canvas.paint(color, reference ? .85f : 1.f), reference ? 1.6f : 2.f);
+            if (int i = ContactScale::peakSample(*t); i >= 0) {
+                const auto peak = point(i);
+                canvas.dot(peak.x, peak.y, 5, color, .25f);
+                canvas.dot(peak.x, peak.y, 2.5f, color);
+            }
+            if (reading) {
+                const int i = scale.sample(*t, pos);
+                wstring number = L"記録範囲外";
+                if (i >= 0) {
+                    const auto p = point(i);
+                    canvas.dot(p.x, p.y, 4, color);
+                    canvas.dot(p.x, p.y, 2, background);
+                    number = fixed(i * 1000. / t->rate, 3) + L" ms   " + fixed(t->force[i], 3) + L" N";
+                }
+                canvas.text(xywh(grid.left + (reference ? w * .5f : 0), guide, w * .5f, 20),
+                            number, 14, color, reference ? endText : DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+            }
+        };
+        drawTrace(held, gold, true);
+        drawTrace(live, mint, false);
+        if (!reading) {
+            wstring hint = !live || !live->count ? waiting : !live->complete ? L"記録中"
+                                                  : L"音源の計算値　最初の接触が 0 ms";
+            if ((live && live->truncated) || (held && held->truncated))
+                hint = L"波形は先頭 8 ms まで　数値は範囲外の力を含みます";
+            canvas.text(xywh(grid.left, guide, w, 20), hint, 13, mute);
+        }
+
+        const float column = (right - left) / 4;
+        auto metric = [&](int i, const wchar_t* name, auto format) {
+            float x = left + column * i, base = a.bottom - 66;
+            if (i) canvas.line(x, base + 4, x, a.bottom - 8, stroke);
+            canvas.text(xywh(x, base, column, 18), name, 13, mute, center);
+            auto number = [&](const HammerTrace* t) { return t && t->count ? format(*t) : L"–"; };
+            canvas.text(xywh(x, base + 18, column, held ? 22.f : 33.f), number(live),
+                        held ? 16 : 18, mint, center, 1);
+            if (held) canvas.text(xywh(x, base + 40, column, 20), number(held), 14, gold, center, 1);
+        };
+        metric(0, L"最大の力", [](const HammerTrace& t) { return fixed(t.peak, 2) + L" N"; });
+        metric(1, L"最大になる時刻", [](const HammerTrace& t) {
+            int i = ContactScale::peakSample(t);
+            return i < 0 ? L"8 ms 以降" : fixed(i * 1000. / t.rate, 2) + L" ms";
+        });
+        metric(2, L"接触の合計", [](const HammerTrace& t) { return fixed(t.duration * 1000, 2) + L" ms"; });
+        metric(3, L"力積", [](const HammerTrace& t) { return fixed(t.impulse * 1000, 2) + L" mN·s"; });
+    }
+
+    void interior() {
+        const auto& m = frame.stats.mechanism;
+        const auto& key = m.courses[ui.focusKey - 21];
+        auto action = pose(key, ui.launch[ui.focusKey - 21], ui.slowAction);
+        int hot = !ui.forcePanel && ui.dragging == None ? layout.courseAt(ui.mx, ui.my) : -1;
+        float divide = layout.stacked() ? 0.f : layout.width * .49f;
+        float start = layout.stacked() ? (layout.rack + bar) * .5f : bar;
+        float x = divide + 18;
+        float w = layout.width - x - 22;
+        float h = std::min(layout.rack - start - 86, w * .49f);
+        w = std::min(w, h * 2.9f);
+        x += (layout.width - x - 22 - w) * .5f;
+        float y = (start + layout.rack - h) * .5f + 1;
+        Box area = xywh(x, y, w, h);
+        if (!ui.forcePanel) layout.targets[Courses] = layout.grand();
+        canvas.fill(RectF(divide, start + 1, layout.width, layout.rack), 0x161d20);
+        if (layout.stacked())
+            canvas.line(0, start, layout.width, start, stroke);
+        else
+            canvas.line(divide, bar + 1, divide, layout.rack, stroke);
+        canvas.instrument.draw(*canvas.rt.Get(), layout, ui, m, frame.stats.rate, area, hot);
+        if (ui.forcePanel) contactPlot();
+        else boardLegend();
 
         float row = y - 37;
         button(LowerKey, xywh(x, row, 31, 30), L"\uE76B", false, ui.focusKey > 21, 4, 12);
@@ -426,7 +561,9 @@ struct PianoView::Scene {
                         1);
         };
         label(14, 6, 131, L"正面　弦 " + std::to_wstring(key.wires) + L" 本");
-        label(175, 19, 50, L"弦", key.vibration > .01f && action.phase != Phase::Rising ? mint : mute);
+        const bool passive = ui.showResonance && key.sympathetic > .04f && action.phase != Phase::Rising;
+        const bool direct = key.vibration > .065f && action.phase != Phase::Rising;
+        label(175, 19, 50, passive && !direct ? L"共鳴" : L"弦", direct ? mint : passive ? sky : mute);
         label(260, 5, 95, L"ハンマー");
         canvas.line(x + w * .627f, y + h * .08f, x + w * .68f, y + h * .08f, stroke);
         canvas.line(x + w * .68f, y + h * .08f, x + w * .69f, y + h * .19f, stroke);
@@ -439,9 +576,15 @@ struct PianoView::Scene {
         label(16, 135, 125, shifted ? L"右へシフト" : L"鍵盤", shifted ? mint : mute);
         float bottom = y + h + 1;
         button(SlowAction, xywh(x, bottom + 4, 116, 29),
-               ui.slowAction ? L"断面  スロー" : L"断面  打弦同期", ui.slowAction, true, 1, 13);
-        canvas.text(xywh(x + 126, bottom, w - 126, 38),
-                    L"動きは模式図・振動は拡大　数値は音源から取得", 13, mute, center);
+               ui.slowAction ? L"断面のみスロー" : L"断面  打弦同期", ui.slowAction, true, 1, 13);
+        button(ForcePanel, xywh(x + 125, bottom + 4, 105, 29),
+               ui.forcePanel ? L"全体図  F6" : L"打弦力  F6", false, true, 1, 13);
+        auto resonance = layout.targets[ResonanceView] = xywh(x + 239, bottom + 4, 95, 29);
+        canvas.fill(resonance, hoverAt(ResonanceView) ? hover : ui.showResonance ? 0x203749 : raised, 6);
+        canvas.dot(x + 252, bottom + 18.5f, 3, ui.showResonance ? sky : mute);
+        canvas.text(xywh(x + 259, bottom + 4, 68, 29), L"共鳴  F7", 13, ui.showResonance ? sky : mute, center, 1);
+        canvas.text(xywh(x + 340, bottom, w - 340, 38),
+                    L"動きは模式図・振動は拡大", 13, mute, endText);
     }
     void stage(double current) {
         if (ui.interior) {
@@ -635,17 +778,30 @@ struct PianoView::Scene {
         } else if (hoverAt(Velocity)) {
             status = L"PC・マウスの基準ベロシティ　↑ ↓ で微調整　1〜9 で強弱を選択　Shift でアクセント";
         } else if (ui.interior) {
-            int key = layout.courseAt(ui.mx, ui.my);
+            int key = ui.forcePanel ? -1 : layout.courseAt(ui.mx, ui.my);
             if (key >= 0)
                 status = pitch(key) + L"　クリックで断面を固定　← → で半音ずつ移動";
             else if (hoverAt(Follow))
                 status = ui.follow ? L"演奏中の音を自動で表示　クリックで今の鍵に固定"
                                    : L"クリックで打鍵の自動追従を再開";
             else if (hoverAt(SlowAction))
-                status = L"F5 で断面の打鍵を切り替え　音と左の全体図は常に演奏に同期";
+                status = L"F5 で断面の速さを切り替え　音と打弦力の記録は変わりません";
+            else if (hoverAt(ForcePanel))
+                status = L"F6  で全体図と打弦力を切り替え　鍵盤を右クリックするとその音を固定できます";
+            else if (hoverAt(ResonanceView))
+                status = L"F7  で青い共鳴の表示を切り替え　ペダルを踏んで弾くと、周りの弦にも振動が伝わります";
+            else if (hoverAt(KeepBlow))
+                status = ui.reference.trace.midi ? L"保存していた基準の波形を消します"
+                                                 : L"この一打を基準に残します　次の打鍵と同じ目盛りで比較できます";
             else if (hoverAt(Keys) || hoverAt(LowerKey) || hoverAt(HigherKey))
                 status = L"左クリックで演奏　右クリックで断面を固定　← → で半音ずつ移動";
-            else
+            else if (ui.forcePanel) {
+                status = L"波形にマウスを合わせて各点を確認";
+                if (const auto* t = frame.stats.contact(ui.focusKey); t && t->count)
+                    status += L"　緑は指令から " + fixed(t->delay * 1000, 3) + L" ms で接触";
+                if (ui.reference.trace.midi)
+                    status += L"　金は基準の打鍵（ソフト " + fixed(ui.reference.shift * 100, 0) + L"%）";
+            } else
                 status = L"鍵盤を右クリックして固定　← → で移動　F4 で戻る　　C  ソフト　V  ソステヌート　B  "
                          L"ハーフ　Space  サステイン";
         } else if (!ui.editing && hoverAt(Dynamics)) {
@@ -713,12 +869,14 @@ void PianoView::draw(HWND wnd, Layout& layout, const ViewState& ui, const Frame&
     try {
         canvas->begin(wnd, area.right, area.bottom, layout.scale);
         Scene{*canvas, layout, ui, frame}.draw();
-        canvas->finish();
+        if (SUCCEEDED(canvas->rt->EndDraw())) return;
     } catch (const RecreateTarget&) {
         // Let the next normal timer tick retry. Keep the editor, input
         // subscriptions and audio stream alive even during a GPU reset.
-        canvas->discardTarget();
     }
+    canvas->discardTarget();
+    layout.painted.trace.midi = 0;
+    layout.targets.clear();
 }
 
 void PianoView::drawStill(IWICBitmap& bitmap, const ViewState& ui, const Frame& frame) {

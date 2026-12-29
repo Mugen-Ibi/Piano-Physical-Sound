@@ -298,6 +298,7 @@ void castingAndBass(Painter& p) {
     }
 }
 
+constexpr Color sky = 0x8acbff;
 void bank(Painter& p, const Mechanism& mechanism, const ViewState& ui, float seconds, int hot, bool bass) {
     int split = firstTriple - 21;
     for (int i = bass ? 0 : split; i < (bass ? split : 88); ++i) {
@@ -307,8 +308,26 @@ void bank(Painter& p, const Mechanism& mechanism, const ViewState& ui, float sec
         float vibration = unit(m.vibration);
         bool focus = i + 21 == ui.focusKey, hover = i + 21 == hot;
 
+        // A narrow blue strand on the same course. Avoid a second halo on
+        // a fresh blow, where the direct motion dominates the picture.
+        if (ui.showResonance && m.sympathetic > .12f && vibration < .32f) {
+            float glow = unit((m.sympathetic - .12f) * 1.75f) * (1 - smooth(vibration / .32f));
+            float bow = 2.6f * glow * std::sin(seconds * (13 + i * .083f) + i);
+            p.line(a.x, a.y, b.x, b.y, 0x082d52, 3.8f, .77f * glow);
+            p.line(a.x, a.y, b.x, b.y, sky, 3.f, .36f * glow);
+            Point prev = a;
+            for (int j = 1; j <= 8; ++j) {
+                float t = j * .125f;
+                Point next = wire.at(t);
+                next.x += 4 * t * (1 - t) * bow;
+                p.line(prev.x, prev.y, next.x, next.y, sky, 1.55f, glow);
+                prev = next;
+            }
+        }
+
         if (vibration > .002f || hover || focus) {
-            Color tone = hover ? 0xffffff : vibration > .002f ? 0x86ffdf : light;
+            Color tone = hover ? 0xffffff : vibration > .002f ? 0x86ffdf
+                         : ui.showResonance && m.sympathetic > .12f ? sky : light;
             float glow = unit(2.6f * vibration);
             float strength = hover || focus ? 1.f : glow;
             p.line(a.x, a.y, b.x, b.y, 0x1b1411, 4.5f, .65f * strength);
@@ -561,7 +580,7 @@ void endView(Painter& p, int count, Shift rail, float lift) {
     p.oval(x, 40, 3, 3, shift > .01f ? mint : light);
 }
 
-void section(Painter& p, const Mechanism& state, int key, Travel start, bool slow, float seconds) {
+void section(Painter& p, const Mechanism& state, int key, Travel start, bool slow, bool resonance, float seconds) {
     const auto& m = state.courses[key - 21];
     auto action = pose(m, start, slow);
     bool contact = action.phase == Phase::Impact;
@@ -574,7 +593,10 @@ void section(Painter& p, const Mechanism& state, int key, Travel start, bool slo
     // supports are fixed. The real per-course modal envelope drives it.
     // During the enlarged approach show only motion from the previous
     // blow. Do not show a stationary wire vibrating before it is struck.
-    float glow = unit((action.phase == Phase::Rising ? start.residual : m.vibration) * 1.4f);
+    const bool rising = action.phase == Phase::Rising;
+    const float direct = unit((rising ? start.residual : m.vibration) * 1.4f);
+    const float passive = resonance ? unit(((rising ? start.induced : m.sympathetic) - .03f) * 1.25f) : 0.f;
+    float glow = std::max(direct, passive * .72f);
     Path wire(*p.factory.Get(), {179, 51});
     float phase = std::sin(seconds * (15.f + key * .082f));
     float harmonic = .27f * std::sin(seconds * 27.f);
@@ -585,8 +607,9 @@ void section(Painter& p, const Mechanism& state, int key, Travel start, bool slo
         wire.line(179 + 358 * t, y);
     }
     wire.finish(false);
-    if (glow > .005f) p.stroke(wire, mint, 7, .16f * glow);
-    Color color = glow > .09f ? mint : m.wires < 3 ? copper : 0xcdd6d2;
+    if (passive > 0) p.stroke(wire, sky, 10, .18f * passive);
+    if (direct > .005f) p.stroke(wire, mint, 7, .16f * direct);
+    Color color = direct > .09f ? mint : passive > .01f ? sky : m.wires < 3 ? copper : 0xcdd6d2;
     p.stroke(wire, color, m.wires == 1 ? 2.65f : 1.75f);
     for (float x : {179.f, 537.f})
         p.bolt(x, 51, 4);
@@ -668,6 +691,13 @@ bool observeMotion(ViewState& ui, const HostStats& stats, const HostStats& previ
         ui.focusKey = stats.lastPitch;
     }
     changed |= reset || now.rail != old.rail || now.soft != old.soft || now.sostenuto != old.sostenuto;
+    if (ui.forcePanel) {
+        const auto* a = stats.contact(ui.focusKey);
+        const auto* b = previous.contact(ui.focusKey);
+        changed |= (a == nullptr) != (b == nullptr) ||
+                   (a && b && (a->count != b->count || a->complete != b->complete ||
+                               a->impulse != b->impulse || a->truncated != b->truncated));
+    }
     for (size_t i = 0; i < now.courses.size(); ++i) {
         const auto& key = now.courses[i];
         const auto& before = old.courses[i];
@@ -678,17 +708,48 @@ bool observeMotion(ViewState& ui, const HostStats& stats, const HostStats& previ
             const auto from = pose(before, ui.launch[i], ui.slowAction);
             ui.launch[i] = reset || !key.strike
                                ? Travel{}
-                               : Travel{std::min(from.key, .68f), std::min(from.hammer, .57f), before.vibration};
+                               : Travel{std::min(from.key, .68f), std::min(from.hammer, .57f),
+                                        before.vibration, before.sympathetic};
             changed = true;
         }
         // While paused, a moving course can stay at the same non-zero
         // amplitude indefinitely. Its motion only advances on the audio clock.
+        const float visible = i == size_t(ui.focusKey - 21) ? .03f : .12f;
         changed |= key.lift != before.lift ||
+                   (advanced && ui.showResonance && (key.sympathetic > visible || before.sympathetic > visible)) ||
                    (advanced && (key.vibration > .002f || before.vibration > .002f ||
                                  (before.elapsed >= 0 && before.elapsed < .43f) ||
                                  (before.released >= 0 && before.released < .2f)));
     }
     return changed;
+}
+
+ContactScale::ContactScale(const HammerTrace* live, const HammerTrace* held) {
+    float limit = .1f;
+    for (const auto* t : {live, held}) {
+        if (!t || !t->count) continue;
+        limit = std::max(limit, t->peak * 1.05f);
+        int end = t->count;
+        while (end && t->force[end - 1] == 0) --end;
+        while (ms < 8 && (t->truncated || end * 1050.f > ms * t->rate)) ms *= 2;
+    }
+    const float unit = std::pow(10.f, std::floor(std::log10(limit)));
+    for (float n : {1.f, 1.2f, 1.6f, 2.f, 2.4f, 3.2f, 4.f, 5.f, 6.f, 8.f, 10.f}) {
+        newtons = unit * n;
+        if (newtons >= limit) break;
+    }
+}
+
+int ContactScale::sample(const HammerTrace& t, float position) const {
+    if (position < 0 || position > 1 || !t.count) return -1;
+    const int n = int(std::lround(position * ms * t.rate / 1000));
+    return n < t.count ? n : -1; // Don't extrapolate beyond the recorded samples.
+}
+
+int ContactScale::peakSample(const HammerTrace& t) {
+    for (int i = 0; i < t.count; ++i)
+        if (t.force[i] == t.peak) return i;
+    return -1; // The strongest contact can be later than the drawing window.
 }
 
 Box Layout::grand() const {
@@ -743,12 +804,12 @@ void Instrument::draw(ID2D1RenderTarget& target, const Layout& layout, const Vie
         check(layer->EndDraw());
         check(layer->GetBitmap(image.ReleaseAndGetAddressOf()));
     };
-    cacheLayer(plate, soundboard, SizeF(boardW, boardH), pixels);
-    cacheLayer(bass, castingAndBass, SizeF(boardW, boardH), pixels);
-    cacheLayer(parts, movingParts, SizeF(60, 17), SizeU(240, 68));
-    target.DrawBitmap(plate.Get(), b);
     float seconds = rate > 0 ? float(std::fmod(double(mechanism.frame) / rate, 3600.)) : 0;
-    {
+    if (!ui.forcePanel) {
+        cacheLayer(plate, soundboard, SizeF(boardW, boardH), pixels);
+        cacheLayer(bass, castingAndBass, SizeF(boardW, boardH), pixels);
+        cacheLayer(parts, movingParts, SizeF(60, 17), SizeU(240, 68));
+        target.DrawBitmap(plate.Get(), b);
         Transform map(target,
                       Matrix3x2F::Scale(w / boardW, h / boardH) * Matrix3x2F::Translation(b.left, b.top));
         bank(p, mechanism, ui, seconds, hot, false);
@@ -758,7 +819,7 @@ void Instrument::draw(ID2D1RenderTarget& target, const Layout& layout, const Vie
     }
     Transform side(target, Matrix3x2F::Scale((area.right - area.left) / 550, (area.bottom - area.top) / 218) *
                                Matrix3x2F::Translation(area.left, area.top));
-    section(p, mechanism, ui.focusKey, ui.launch[ui.focusKey - 21], ui.slowAction, seconds);
+    section(p, mechanism, ui.focusKey, ui.launch[ui.focusKey - 21], ui.slowAction, ui.showResonance, seconds);
 }
 
 void Instrument::pedal(ID2D1RenderTarget& target, float x, float y, float amount) {

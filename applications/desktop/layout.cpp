@@ -29,6 +29,7 @@ bool Layout::resize(int pixelsWide, int pixelsHigh, bool interior) {
                (interior ? std::clamp(height * .19f, 136.f, 240.f) : std::clamp(height * .29f, 200.f, 300.f));
     rack = keyboard - 145;
     targets.clear();
+    painted.trace.midi = 0;
 
     float keyWidth = (width - 2 * margin) / 52, heightWhite = bottom - keyboard;
     targets[Keys] = D2D1::RectF(margin, keyboard, width - margin, bottom);
@@ -68,11 +69,21 @@ int Layout::hitKey(float x, float y) const {
 }
 void Layout::setInterior(ViewState& ui, bool enable) {
     ui.interior = enable;
+    ui.forcePanel = false;
+    ui.reference.trace.midi = painted.trace.midi = 0;
     ui.editing = ui.numberEntry = false;
     ui.digits.clear();
     // The height of the keyboard changes with the view. Ignore even the
     // transport until a repaint produces the new hit map.
     targets.clear();
+}
+
+void Layout::toggleForce(ViewState& ui) {
+    if (!ui.interior || ui.dragging != None) return;
+    ui.forcePanel = !ui.forcePanel;
+    painted.trace.midi = 0;
+    targets.erase(Courses);
+    targets.erase(KeepBlow);
 }
 
 void Layout::setEditing(ViewState& ui, const ScoreEditor& editor, bool enable) {
@@ -87,6 +98,7 @@ void Layout::setEditing(ViewState& ui, const ScoreEditor& editor, bool enable) {
     targets.erase(targets.lower_bound(EditMode), targets.end());
 }
 void Layout::resetSelection(ViewState& ui) {
+    ui.reference.trace.midi = painted.trace.midi = 0;
     ui.editing = ui.numberEntry = false;
     ui.digits.clear();
     firstVisible = ui.noteIndex = 0;
@@ -99,7 +111,8 @@ Control Layout::hit(float mx, float my, const ViewState& ui, const ScoreEditor& 
         if (!inside(rect, mx, my)) continue;
         if (id >= Rewind && id <= Wav && !editor.score()) continue;
         if (id >= Courses && id <= Follow && !ui.interior) continue;
-        if (id == Courses && courseAt(mx, my) < 0) continue;
+        if (id == Courses && (ui.forcePanel || courseAt(mx, my) < 0)) continue;
+        if (id == KeepBlow && !ui.forcePanel) continue;
         if (id == EditMode && editor.notes().empty()) continue;
         if (id >= SaveScore && !ui.canEdit(editor)) continue;
         if ((id == Timeline || (id >= Reset && id <= Room)) && ui.editing) continue;

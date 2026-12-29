@@ -55,6 +55,9 @@ enum Control {
     LowerKey,
     HigherKey,
     SlowAction,
+    ForcePanel,
+    KeepBlow,
+    ResonanceView,
     Follow,
     EditMode,
     SaveScore,
@@ -81,7 +84,12 @@ Box xywh(float x, float y, float w, float h);
 std::pair<int, int> rollRange(const ScoreEditor& editor);
 
 struct Travel {
-    float key{}, hammer{}, residual{};
+    float key{}, hammer{}, residual{}, induced{};
+};
+
+struct CapturedBlow {
+    HammerTrace trace;
+    float speed{}, shift{};
 };
 
 // UI-thread state owned by Window. Draw only borrows it for a single paint.
@@ -98,7 +106,8 @@ struct ViewState {
     std::filesystem::path source, destination;
     bool interior{}, editing{}, numberEntry{};
     int focusKey = 60;
-    bool follow = true, slowAction = true;
+    bool follow = true, slowAction = true, forcePanel{}, showResonance = true;
+    CapturedBlow reference;
     std::array<Travel, 88> launch{};
     int noteIndex{}, previewKey = -1;
     std::wstring digits;
@@ -116,10 +125,12 @@ struct Layout {
     float divider{}, rack{}, keyboard{}, bottom{};
     std::map<Control, Box> targets;
     std::array<Box, 128> keys{};
+    CapturedBlow painted; // What the user saw when they chose to keep a blow.
     int firstVisible{};
 
     bool resize(int pixelsWide, int pixelsHigh, bool interior = false);
     void setInterior(ViewState& ui, bool enable);
+    void toggleForce(ViewState& ui);
     bool stacked() const { return rack - bar > 660.f; }
     Box grand() const;
     int courseAt(float x, float y) const;

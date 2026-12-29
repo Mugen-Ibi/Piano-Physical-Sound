@@ -1,0 +1,171 @@
+{
+  "score": "065e1afb8059aa6e3ad64c785383a6a6e69e7637fa2075c8bb5e60cc96b65a59",
+  "full_float32": "e25b269b97cf66b9393b2abcfec97ab87ba23f156d5a32dc641b05221281123f",
+  "rows": [
+    {
+      "event": "first_off",
+      "seconds": 0.649667,
+      "response": {
+        "-60": {
+          "db_vs_mix": -10.7535,
+          "db_vs_pre": 0.0,
+          "resonance_change": -0.0545,
+          "resonance_residual": -33.595
+        },
+        "150": {
+          "db_vs_mix": -1.856,
+          "db_vs_pre": -1.8453,
+          "resonance_change": -0.0996,
+          "resonance_residual": -28.4891
+        },
+        "400": {
+          "db_vs_mix": -1.9283,
+          "db_vs_pre": -3.2825,
+          "resonance_change": -0.0583,
+          "resonance_residual": -28.4304
+        }
+      },
+      "jump_ratio": 0.3076,
+      "mix_drop": 5.3784,
+      "drop": 0.5099,
+      "begin_ms": 0.0,
+      "tilt": -0.1975,
+      "at150": -2.0408,
+      "at400": -3.0163,
+      "broad_drop": 0.5056,
+      "broad_peak": -0.6453
+    },
+    {
+      "event": "sostenuto_up",
+      "seconds": 4.672792,
+      "response": {
+        "-60": {
+          "db_vs_mix": -19.8839,
+          "db_vs_pre": 0.0,
+          "resonance_change": 1.3401,
+          "resonance_residual": -9.8666
+        },
+        "150": {
+          "db_vs_mix": -33.1572,
+          "db_vs_pre": -5.5849,
+          "resonance_change": 0.5027,
+          "resonance_residual": -13.3023
+        },
+        "400": {
+          "db_vs_mix": -41.2537,
+          "db_vs_pre": -19.7916,
+          "resonance_change": 0.6817,
+          "resonance_residual": -15.632
+        }
+      },
+      "jump_ratio": 0.3319,
+      "mix_drop": 2.2127,
+      "drop": 3.0355,
+      "begin_ms": 190.0,
+      "tilt": 0.6077,
+      "at150": -6.1373,
+      "at400": -21.1762,
+      "broad_drop": 2.9322,
+      "broad_peak": -0.2566
+    },
+    {
+      "event": "final_off",
+      "seconds": 54.469625,
+      "response": {
+        "-60": {
+          "db_vs_mix": -3.9498,
+          "db_vs_pre": 0.0,
+          "resonance_change": 0.2397,
+          "resonance_residual": -17.1574
+        },
+        "150": {
+          "db_vs_mix": -3.5517,
+          "db_vs_pre": -1.6066,
+          "resonance_change": 0.378,
+          "resonance_residual": -17.2424
+        },
+        "400": {
+          "db_vs_mix": -2.9079,
+          "db_vs_pre": -3.2604,
+          "resonance_change": 0.439,
+          "resonance_residual": -17.6882
+        }
+      },
+      "jump_ratio": 0.3159,
+      "mix_drop": 0.5105,
+      "drop": 0.4849,
+      "begin_ms": 10.0,
+      "tilt": 0.6911,
+      "at150": -1.8856,
+      "at400": -3.2777,
+      "broad_drop": 0.4749,
+      "broad_peak": -0.5436
+    },
+    {
+      "event": "cc64_cross_64",
+      "seconds": 55.147417,
+      "response": {
+        "-60": {
+          "db_vs_mix": -2.2643,
+          "db_vs_pre": 0.0,
+          "resonance_change": 0.0621,
+          "resonance_residual": -18.9145
+        },
+        "150": {
+          "db_vs_mix": -1.4343,
+          "db_vs_pre": -1.5196,
+          "resonance_change": -0.3864,
+          "resonance_residual": -18.899
+        },
+        "400": {
+          "db_vs_mix": -0.5647,
+          "db_vs_pre": -11.068,
+          "resonance_change": -0.9794,
+          "resonance_residual": -15.8137
+        }
+      },
+      "jump_ratio": 0.3982,
+      "mix_drop": 1.6142,
+      "drop": 1.4769,
+      "begin_ms": 200.0,
+      "tilt": -0.1422,
+      "at150": -1.7657,
+      "at400": -11.2071,
+      "broad_drop": 1.4652,
+      "broad_peak": -0.2047
+    },
+    {
+      "event": "pedal_up",
+      "seconds": 56.110354,
+      "response": {
+        "-60": {
+          "db_vs_mix": -0.392,
+          "db_vs_pre": 0.0,
+          "resonance_change": -0.1189,
+          "resonance_residual": -23.0638
+        },
+        "150": {
+          "db_vs_mix": -0.2495,
+          "db_vs_pre": -11.9877,
+          "resonance_change": -0.1347,
+          "resonance_residual": -22.4495
+        },
+        "400": {
+          "db_vs_mix": -0.678,
+          "db_vs_pre": -24.3319,
+          "resonance_change": -0.3293,
+          "resonance_residual": -23.2396
+        }
+      },
+      "jump_ratio": 0.5823,
+      "mix_drop": 2.9137,
+      "drop": 2.8462,
+      "begin_ms": 0.0,
+      "tilt": 0.5494,
+      "at150": -11.8627,
+      "at400": -24.6509,
+      "broad_drop": 2.863,
+      "broad_peak": -3.496
+    }
+  ]
+}

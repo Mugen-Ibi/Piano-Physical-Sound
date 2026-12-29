@@ -93,6 +93,8 @@ void run(const uint32_t rate, const uint32_t backend) {
     const unsigned n = rate / 5;
     std::vector<float> a(n * 2), b(n * 2);
     auto before = allocations, freed = releases;
+    piano::HammerTrace trace;
+    direct.observeContacts(true);
     unsigned start = 0;
     for (const auto &e : sequence) {
         if (e.offset > start)
@@ -113,9 +115,18 @@ void run(const uint32_t rate, const uint32_t backend) {
             break;
         }
         }
+        if (e.type == ATELIER_NOTE_ON)
+            CHECK(direct.inspectContact(int(e.id), trace) && !trace.count);
         start = e.offset;
     }
     direct.render(a.data() + 2 * start, int(n - start));
+    CHECK(direct.inspectContact(21, trace) && trace.complete && trace.count > 0);
+    direct.observeContacts(false);
+    CHECK(!direct.inspectContact(21, trace));
+    direct.observeContacts(true);
+    direct.noteOn(21, 80);
+    direct.reset();
+    CHECK(!direct.inspectContact(21, trace));
     CHECK(allocations == before && releases == freed);
     const unsigned previous = _mm_getcsr();
     for (const unsigned block : {n, 1u, 7u, 32u, 127u, 192u, 1024u}) {

@@ -166,11 +166,13 @@ struct Host::State {
     TransportQueue transport;
     PlaybackRequest request;
     Observation observation;
+    std::atomic<int> watch{};
     // Control thread only. Never increment or release references in synthesis.
     std::vector<std::pair<u64, std::shared_ptr<const Score>>> snapshots;
 
     // Below here: audio thread only during playback.
     std::unique_ptr<Piano> instrument;
+    unsigned observer{};
     std::uint32_t epoch{};
     const Score* song{};
     u64 next{}, frame{}, inputSamples{};
@@ -226,6 +228,9 @@ struct Host::State {
         int held = std::max({keys[Local][n], keys[Midi][n], keys[Song][n]});
         down[n].store(held, std::memory_order_relaxed);
         if (v) {
+            // F4 may have opened just after this block began but before
+            // the command queue supplied the first live note.
+            syncObservation();
             lastStrike.store(n * 128 + v, std::memory_order_relaxed);
             instrument->noteOn(n, v);
         } else if (!held)
@@ -388,7 +393,16 @@ struct Host::State {
             if (start.keys[n] && !start.captured[n]) restore(n);
         pedal(Song, 67, start.cc[67]);
     }
+    void syncObservation() noexcept {
+        const auto token = observation.token();
+        if (token != observer) {
+            instrument->observeContacts(false);
+            if (token & 1) instrument->observeContacts(true);
+            observer = token;
+        }
+    }
     void synthesize(float* out, UINT32 frames) {
+        syncObservation();
         applyInputs();
         if (frozen)
             std::fill_n(out, frames * 2, 0.f);
@@ -440,6 +454,19 @@ struct Host::State {
         out.transport = seen.load(std::memory_order_relaxed);
     }
 
+    void publishObservation() noexcept {
+        observation.publish(observer, [&](Mechanism& snapshot, KeyboardState& keyboard, ContactReadout& contacts) {
+            instrument->inspect(snapshot);
+            snapshot.generation = epoch;
+            readKeys(keyboard);
+            if (int midi = watch.load(std::memory_order_relaxed)) {
+                instrument->inspectContact(midi, contacts.focus);
+                if (keyboard.lastPitch && keyboard.lastPitch != midi)
+                    instrument->inspectContact(keyboard.lastPitch, contacts.recent);
+            }
+        });
+    }
+
     void run(std::promise<void>& ready, const std::wstring& id, bool lowLatency, bool mute) {
         _mm_setcsr(_mm_getcsr() | 0x8040); // FTZ/DAZ, private audio thread
         Apartment com(COINIT_MULTITHREADED);
@@ -452,6 +479,7 @@ struct Host::State {
         info.buffer = static_cast<int>(stream.frames);
         info.lowLatency = stream.fast;
         instrument = std::make_unique<Piano>(info.rate);
+        observer = 0;
         ++epoch;
         std::vector<float> stereo(2 * stream.frames);
         LARGE_INTEGER frequency;
@@ -518,11 +546,7 @@ struct Host::State {
                 nonFinite += invalid;
                 reset();
             }
-            observation.publish([&](Mechanism& snapshot, KeyboardState& keyboard) noexcept {
-                instrument->inspect(snapshot);
-                snapshot.generation = epoch;
-                readKeys(keyboard);
-            });
+            publishObservation();
             // The decaying UI meters may still show the previous score.
             // Confirm a raw buffer from this command in silent diagnostics.
             if (mute && song && !frozen && std::max(l, r) > 1.e-6f)
@@ -686,11 +710,14 @@ HostStats Host::stats() const {
     out.peak = s.peak;
     out.left = s.left;
     out.right = s.right;
-    if (!running() || !s.observation.read(out.mechanism, out)) s.readKeys(out);
+    if (!running() || !s.observation.read(out.mechanism, out, out.contacts)) s.readKeys(out);
     return out;
 }
 void Host::observe(bool enabled) noexcept {
     state->observation.enable(enabled);
+}
+void Host::watchContact(int midi) noexcept {
+    state->watch.store(midi >= 21 && midi <= 108 ? midi : 0, std::memory_order_relaxed);
 }
 void Host::note(int pitch, int velocity) {
     if (pitch >= 21 && pitch <= 108) state->send({Note, pitch, std::clamp(velocity, 0, 127), ticks()});

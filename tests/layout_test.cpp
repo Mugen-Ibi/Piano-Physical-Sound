@@ -69,12 +69,68 @@ void interior() {
         Box seek = layout.progress();
         expect(layout.hit(seek.left + 1, seek.top + 1, ui, editor) == Timeline, "seek while watching action");
     }
+    layout.toggleForce(ui);
+    expect(ui.forcePanel && !layout.targets.count(Courses), "old strings cannot intercept graph input");
+    layout.targets[KeepBlow] = xywh(20, 110, 94, 28);
+    expect(layout.hit(25, 118, ui, editor) == KeepBlow, "keep a stroke");
+    layout.painted.trace.midi = ui.reference.trace.midi = 60;
+    layout.toggleForce(ui);
+    expect(!layout.targets.count(KeepBlow) && !layout.painted.trace.midi &&
+               ui.reference.trace.midi == 60, "reference survives board inspection");
+    layout.toggleForce(ui);
     layout.setEditing(ui, editor, true);
+    expect(!ui.forcePanel && !ui.reference.trace.midi, "editor closes trace inspection");
     expect(!ui.interior && ui.editing && !layout.targets.count(Courses), "direct edit from inspection");
     layout.setInterior(ui, true);
     expect(!ui.editing && layout.targets.empty(), "leave editor for inspection");
+    layout.toggleForce(ui);
+    ui.reference.trace.midi = 46;
     layout.resetSelection(ui);
+    expect(ui.forcePanel && !ui.reference.trace.midi, "new document starts without a reference");
     expect(ui.interior && layout.targets.empty(), "inspection persists on new file");
+}
+
+void traceScale() {
+    HammerTrace a, b;
+    a.rate = 48000;
+    a.peak = 37;
+    a.count = 108;
+    a.force[24] = a.force[25] = 37;
+    ContactScale narrow(&a, nullptr);
+    expect(narrow.ms == 1 && narrow.newtons == 40 && ContactScale::peakSample(a) == 24,
+           "ignore trailing zeros, first peak sets marker");
+    expect(narrow.sample(a, .5f) == 24 && narrow.sample(a, -.1f) == -1 && narrow.sample(a, 1.1f) == -1,
+           "snap to raw samples");
+    b.rate = 44100;
+    b.count = 353;
+    b.truncated = true;
+    b.peak = 112;
+    b.force[100] = 100;
+    ContactScale both(&a, &b);
+    expect(both.ms == 8 && both.newtons >= b.peak && both.sample(a, .5f) == -1 &&
+               both.sample(b, .5f) == 176 && both.sample(b, 1) == -1 && ContactScale::peakSample(b) < 0,
+           "different rates, no invented end or peak");
+    HostStats before, after;
+    ViewState ui;
+    ui.forcePanel = true;
+    before.mechanism.frame = after.mechanism.frame = 800;
+    before.mechanism.courses[39].elapsed = after.mechanism.courses[39].elapsed = .5f;
+    after.contacts.focus = a;
+    after.contacts.focus.midi = 60;
+    expect(observeMotion(ui, after, before, true), "redraw on paused trace transfer");
+    before = after;
+    expect(!observeMotion(ui, after, before, true), "stable paused trace");
+    after.contacts.focus.strike++;
+    expect(!after.contact(60), "wrong strike number");
+    after = before;
+    after.mechanism.frame++;
+    after.mechanism.courses[40].sympathetic = .7f;
+    expect(observeMotion(ui, after, before, true), "passive course must animate even if never struck");
+    ui.showResonance = false;
+    expect(!observeMotion(ui, after, before, true), "hidden resonance should let display idle");
+    ui.showResonance = true;
+    before = after;
+    expect(!observeMotion(ui, after, before, true), "passive vibration freezes on pause");
 }
 
 void movement() {
@@ -262,6 +318,7 @@ int main() {
         editing(layout);
         transitions();
         interior();
+        traceScale();
         movement();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
