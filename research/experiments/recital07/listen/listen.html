@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Atelier ｜ 月光 第3楽章の聴き比べ</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --ink:#10352b; --green:#0c503d; --gold:#89580c; --rule:#82988c; --paper:#f3f5ef;
+  --book:Georgia,"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;
+  font:clamp(16px,min(1.55vw,2.32vh),24px)/1.5 "Yu Gothic UI","Hiragino Sans",Meiryo,sans-serif;
+  color:var(--ink); background:var(--paper); accent-color:var(--green);
+}
+body{width:96%;max-width:min(1472px,69rem);margin:auto}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,nav,header,.score,footer,#question,#bars{font-family:var(--book)}
+header,footer,.line,.brand,.title,.heading,.player,.actions,label{display:flex;align-items:center}
+header,footer,.heading{justify-content:space-between}
+header{padding:.26rem .58rem .45rem;border-bottom:1px solid var(--ink)}
+.brand{font-size:1.04rem;font-weight:700;letter-spacing:.05em}
+.brand i{font:italic 2.25rem/1.09 Georgia,serif;letter-spacing:-.03em}
+.brand span{border-left:1px solid var(--ink);margin-left:1.1rem;padding-left:1.1rem}
+.version,footer,#hint,#map,#support{font-size:max(.9rem,14px);color:#39584c}
+.version{font-family:"Segoe UI",sans-serif}
+main{display:grid;grid-template-columns:22.7% minmax(0,1fr);gap:4%;margin:1.5rem .36rem 1.28rem}
+h2,h3{font-size:1.42rem;line-height:1.5;letter-spacing:.02em;-webkit-text-stroke:.022em}
+aside h2{margin:.25rem .21rem .69rem}
+small{font:400 1rem var(--book);margin-left:1rem;color:#39584c}
+button,select{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:1px solid currentColor;
+  border-radius:6px;cursor:pointer;min-height:44px;padding:0}
+button:disabled{cursor:default;opacity:.36}
+:focus-visible,.track:has(:focus-visible){outline:3px solid var(--gold);outline-offset:3px}
+button:hover:enabled{background:#dce8df}
+nav button{display:flex;align-items:center;width:100%;height:2.62rem;
+  text-align:left;border:none;border-bottom:1px solid var(--rule);border-radius:0;font-weight:700;font-size:1.05rem}
+nav i{font:italic 1.23rem Georgia,serif;text-align:center;width:3.2rem}
+nav button[aria-current=true],button[aria-pressed=true],#play{
+  color:var(--paper);background:var(--green);border-color:var(--green)}
+nav button[aria-current=true]:hover,button[aria-pressed=true]:hover,#play:hover{background:#083e30}
+#choose{display:none}
+.score{padding-bottom:.72rem;border-bottom:1px solid var(--rule)}
+h1{font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;font-size:2.5rem;letter-spacing:.04em;line-height:1.29}
+h1 i{font:italic 1.66rem Georgia,serif;letter-spacing:0;margin-left:1.35rem}
+.score p{margin-top:.18rem;font-size:1.10rem;font-weight:700;letter-spacing:.025em}
+.score span{font:1.18rem Georgia,serif}
+.heading{margin:1.05rem 0 .62rem}
+.heading h2{font-size:2.05rem}
+#bars{margin-left:1.32rem;font-size:1.05rem;font-weight:700;color:var(--gold)}
+.line{gap:.65rem}
+.line button{display:grid;place-items:center;width:2.5rem;height:2.16rem}
+.line svg{width:1.25rem;height:1.25rem;min-width:21px;min-height:21px;stroke:currentColor;fill:none;stroke-width:2}
+#question{font-size:1.03rem;font-weight:700;line-height:1.75;letter-spacing:.03em}
+.player{gap:1.1rem;margin:1.5rem 0 1.8rem}
+#play{border-radius:50%;width:3.26rem;height:3.26rem;display:grid;place-items:center;flex:none}
+#play svg{width:1.52rem;height:1.52rem;fill:currentColor}
+.track{position:relative;color:var(--green);flex:1;height:max(44px,2.6rem)}
+.track svg,.track input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.track input{opacity:0;cursor:pointer}
+#cursor{position:absolute;left:0;top:10%;height:80%;width:2px;background:currentColor;pointer-events:none}
+#cursor::before{position:absolute;content:"";border-radius:50%;background:currentColor;
+  width:.65rem;height:.65rem;top:50%;left:50%;transform:translate(-50%,-50%)}
+#clock{font:.92rem "Segoe UI",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+#voices,#pairs{display:grid;grid-template-columns:repeat(4,1fr);gap:.63rem}
+#voices button{display:flex;align-items:center;height:4.15rem;text-align:left;line-height:1.33;
+  font-weight:600;letter-spacing:.04em}
+#voices i{width:38%;text-align:center;font:italic 2.1rem Georgia,serif}
+#voices button[aria-label]{justify-content:center}
+#voices span{border-left:1px solid;padding-left:11%}
+#hint,#map{margin-top:.57rem}
+h3{margin:1.15rem 0 .6rem}
+#pairs{grid-template-columns:repeat(3,1fr);gap:.87rem}
+#pairs button{height:2.4rem;font:600 1.03rem var(--book)}
+#pairs button.live{background:#dce8df;box-shadow:inset 0 0 0 1px}
+#pairs i{font:italic 1.19rem Georgia,serif}
+#pairs span{margin-left:1rem}
+.actions{gap:2rem;flex-wrap:wrap;margin-top:1rem;font-size:max(.9rem,15px);font-weight:600;letter-spacing:.05em}
+label{gap:.8rem;min-height:44px;cursor:pointer}
+label input{margin:0;width:max(19px,1.2rem);height:max(19px,1.2rem);cursor:pointer}
+footer{border-top:1px solid var(--rule);padding:.54rem;color:var(--ink)}
+footer a{color:inherit;text-decoration:none;font-weight:600;padding:.12rem 0}
+footer a:hover{text-decoration:underline;text-underline-offset:4px}
+#error{color:#922a19}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:1001px) and (min-aspect-ratio:8/5){
+  main{margin-block:1.18rem .65rem}
+}
+@media(max-width:1000px){
+  body{width:93%}
+  main{display:block;margin:1.1rem 0}
+  header,footer{padding-inline:0}
+  aside{display:none}
+  #choose{display:block;width:100%;height:2.8rem;margin-top:1.25rem;padding:0 .5rem}
+  .heading{margin-top:.82rem}
+  .score p{font-size:.96rem}
+  .score span{font-size:1rem}
+  .player{margin:1.1rem 0}
+}
+@media(max-width:610px){
+  body{width:90%}
+  .brand{font-size:.84rem}
+  .brand i{font-size:1.82rem}
+  .brand span{margin-left:.65rem;padding-left:.65rem}
+  .version{font-size:.8rem}
+  h1{font-size:clamp(22px,6.4vw,34px)}
+  h1 i{font-size:.65em;margin-left:.8rem}
+  .score p{font-size:max(12px,3.2vw);letter-spacing:0;margin-top:.45rem;word-break:keep-all}
+  .score span{font-size:1em}
+  .heading h2{font-size:1.36rem;line-height:1.45}
+  .title{display:block}
+  #bars{margin:0;font-size:.9rem}
+  .line{gap:.44rem}
+  .line button{width:44px}
+  .track svg path{stroke-width:3}
+  #question{font-size:1rem;line-height:1.6}
+  #hint,#map{font-size:14px}
+  .player{gap:.78rem}
+  #clock{font-size:.86rem}
+  #voices{grid-template-columns:repeat(2,1fr);gap:.53rem}
+  #voices button{height:3.7rem}
+  h3{margin-top:.78rem;font-size:1.18rem}
+  #pairs{gap:.47rem}
+  #pairs button{height:3.6rem;font-size:.91rem}
+  #pairs span{display:block;margin-left:0}
+  #pairs i{font-size:1.09rem}
+  .actions{margin-top:.6rem;gap:.1rem 1rem;font-size:.89rem;letter-spacing:0}
+  label{gap:.48rem}
+  footer{flex-wrap:wrap;gap:.25rem;font-size:.78rem}
+  footer a{padding:.75rem 0}
+}
+</style>
+<header>
+  <div class="brand"><i>Atelier</i><span>演奏の聴き比べ</span></div>
+  <div class="version">0.7.0</div>
+</header>
+<main>
+<aside>
+  <h2>聴きどころ<small>11 場面</small></h2>
+  <nav aria-label="聴きどころ" id="nav"></nav>
+</aside>
+<article>
+  <div class="score">
+    <h1>月光&nbsp; 第3楽章<i lang="it">Presto agitato</i></h1>
+    <p>ベートーヴェン　ピアノソナタ 第14番　<span>Op. 27 No. 2</span></p>
+  </div>
+  <select id="choose" aria-label="聴きどころ"></select>
+  <div class="heading">
+    <div class="title"><h2 id="title"></h2><span id="bars"></span></div>
+    <div class="line">
+      <button id="prev" aria-label="前の場面"><svg viewBox="0 0 24 24"><path d="M16 3L7 12l9 9"/></svg></button>
+      <button id="next" aria-label="次の場面"><svg viewBox="0 0 24 24"><path d="M8 3l9 9-9 9"/></svg></button>
+    </div>
+  </div>
+  <p id="question"></p>
+  <div class="player">
+    <button id="play" aria-label="再生">
+      <svg viewBox="0 0 24 24"><path id="symbol" d="M6 2L22 12 6 22Z"/></svg>
+    </button>
+    <div class="track">
+      <svg viewBox="0 0 720 102" preserveAspectRatio="none" aria-hidden="true">
+        <path id="wave" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <span id="cursor"></span>
+      <input type="range" id="seek" aria-label="再生位置" min="0" max="1000" step="10" value="0">
+    </div>
+    <div id="clock"></div>
+  </div>
+  <audio id="audio" preload="metadata"></audio>
+  <p id="status" class="sr" role="status"></p>
+  <p id="error" role="alert"></p>
+  <div id="voices" role="group" aria-label="版を選ぶ"></div>
+  <p id="hint">再生中に版を切り替えると、同じ場面の頭から聴けます。</p>
+  <p id="map" role="status"></p>
+  <h3>続けて聴く</h3>
+  <div id="pairs" role="group" aria-label="続けて聴く"></div>
+  <div class="actions">
+    <label><input type="checkbox" id="balance" checked>音量をそろえる</label>
+    <label><input type="checkbox" id="hide">版名を隠す</label>
+  </div>
+  <p id="support"></p>
+</article>
+</main>
+<footer>
+  <span>48 kHz / 24 bit PCM　ステレオ</span>
+  <a href="README.txt" target="_blank" rel="noopener">聴き方と出典</a>
+</footer>
+<noscript>操作には JavaScript が必要です。音声は audio フォルダーからも直接開けます。</noscript>
+<script>
+"use strict";
+const scenes = __SCENES__;
+const $ = id => document.getElementById(id);
+const audio = $("audio"), balance = $("balance"), hide = $("hide");
+const labels = ["A","B","C","D"];
+const pad = n => String(n).padStart(2,"0");
+const time = s => "0:" + pad(Math.floor(s));
+const caption = k => hide.checked ? String(order.indexOf(k)+1) : k;
+let order = labels.slice(), current = "A", scene, follow, track, timer;
+balance.checked = true;
+hide.checked = false;
+
+function position() {
+  const fraction = Math.min(1, audio.currentTime / (track.frames/48000));
+  $("cursor").style.left = 100*fraction + "%";
+  $("seek").value = Math.round(1000*fraction);
+  $("seek").setAttribute("aria-valuetext", Math.round(100*fraction)+"%");
+  const clock = hide.checked ? "" : time(audio.currentTime)+" / "+time(track.frames/48000);
+  if ($("clock").textContent !== clock) $("clock").textContent = clock;
+}
+function progress() {
+  position();
+  if (!audio.paused) timer = requestAnimationFrame(progress);
+}
+function gain() {
+  const volume = balance.checked ? track.gain : 1;
+  audio.volume = volume;
+  if (Math.abs(audio.volume-volume) > .0001) {
+    balance.checked = false;
+    balance.disabled = true;
+    audio.volume = 1;
+    $("support").textContent = "このブラウザーでは音量をそろえられないため、元の音量で再生します。";
+  }
+}
+function cancelPair() {
+  follow = null;
+  for (const b of $("pairs").children) b.classList.remove("live");
+}
+function play() {
+  audio.play().catch(e => {
+    if (e.name !== "AbortError") {
+      cancelPair();
+      $("error").textContent = "再生できません。フォルダーをすべて展開するか、audio 内の WAV を直接開いてください。";
+    }
+  });
+}
+function select(k, start=false, next=null) {
+  audio.pause();
+  cancelPair();
+  follow = next;
+  current = k;
+  track = scenes[scene].tracks[k];
+  $("error").textContent = "";
+  audio.src = track.url;
+  audio.load();
+  gain();
+  reflect();
+  $("wave").setAttribute("d", hide.checked ? "M0 51H720" :
+    track.peaks.map((h,i) => "M"+(4*i+2)+" "+(51-h/2)+"v"+Math.max(1,h)).join(""));
+  Array.from($("voices").children).forEach((b,i) => b.setAttribute("aria-pressed",order[i]===k));
+  if (start) play();
+}
+function change(i) {
+  scene = i;
+  $("choose").value = i;
+  $("prev").disabled = i===0;
+  $("next").disabled = i===scenes.length-1;
+  Array.from($("nav").children).forEach((b,j)=>b.setAttribute("aria-current",i===j));
+  const s = scenes[i];
+  $("title").textContent = s.title;
+  $("bars").textContent = "第"+s.bars+"小節";
+  $("question").textContent = s.question;
+  select(current);
+}
+function buttons() {
+  $("clock").hidden = hide.checked;
+  $("voices").replaceChildren();
+  $("pairs").replaceChildren();
+  for (const k of order) {
+    const button = document.createElement("button");
+    const mark = document.createElement("i");
+    mark.textContent = caption(k);
+    button.append(mark);
+    if (hide.checked) button.setAttribute("aria-label","試聴 "+caption(k));
+    else {
+      const detail = document.createElement("span");
+      detail.append("AC".includes(k) ? "旧音源" : "新音源", document.createElement("br"),
+                    "AB".includes(k) ? "旧演奏" : "新演奏");
+      button.append(detail);
+    }
+    button.onclick = () => select(k,!audio.paused);
+    $("voices").append(button);
+  }
+  const pairs = hide.checked ? [[0,1],[1,2],[2,3]] : [[0,3,"全体"],[1,3,"演奏"],[2,3,"音源"]];
+  for (const [a,b,description] of pairs) {
+    const button = document.createElement("button");
+    const mark = document.createElement("i");
+    mark.textContent = caption(order[a])+" → "+caption(order[b]);
+    button.append(mark);
+    if (description) {
+      const detail = document.createElement("span");
+      detail.textContent = description;
+      button.append(detail);
+    }
+    button.setAttribute("aria-label", mark.textContent+" "+(description || "")+" 続けて聴く");
+    button.onclick = () => {
+      select(order[a],true,order[b]);
+      button.classList.add("live");
+    };
+    $("pairs").append(button);
+  }
+}
+hide.onchange = () => {
+  if (hide.checked) {
+    for (let i=order.length-1;i>0;i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [order[i],order[j]] = [order[j],order[i]];
+    }
+    current = order[0];
+    $("map").textContent = "順番はランダムです。チェックを外すと版名がわかります。";
+  } else {
+    $("map").textContent = "先ほどの順番　"+order.map((k,i) => (i+1)+" = "+k).join("　");
+    order = labels.slice();
+  }
+  buttons();
+  select(current);
+};
+function reflect() {
+  const paused = audio.paused;
+  $("play").setAttribute("aria-label",paused ? "再生" : "一時停止");
+  $("symbol").setAttribute("d",paused ? "M6 2L22 12 6 22Z" : "M5 3h5v18H5zM14 3h5v18h-5z");
+  $("status").textContent = paused ? "" : caption(current)+" を再生中"+(follow ? "　次は "+caption(follow) : "");
+  cancelAnimationFrame(timer);
+  progress();
+}
+audio.onplay = audio.onpause = reflect;
+audio.onended = () => {
+  if (!audio.ended) return;
+  if (follow) select(follow,true);
+  else $("status").textContent = "再生が終わりました";
+};
+audio.onerror = () => {
+  cancelPair();
+  $("error").textContent = "音声を開けません。フォルダー全体を展開し、audio 内の WAV をご確認ください。";
+};
+$("play").onclick = () => audio.paused ? play() : audio.pause();
+$("seek").oninput = e => {
+  if (audio.readyState) audio.currentTime = track.frames/48000 * e.target.value/1000;
+  position();
+};
+balance.onchange = gain;
+scenes.forEach((s,i) => {
+  const b = document.createElement("button"), n = document.createElement("i");
+  n.textContent = pad(i+1);
+  b.append(n,s.title);
+  b.onclick = () => change(i);
+  $("nav").append(b);
+  $("choose").add(new Option(n.textContent+"　"+s.title,i));
+});
+$("prev").onclick = () => change(scene-1);
+$("next").onclick = () => change(scene+1);
+$("choose").onchange = e => change(Number(e.target.value));
+buttons();
+change(0);
+</script>
+</html>
