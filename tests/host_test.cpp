@@ -25,33 +25,44 @@ void observations() {
     host_detail::Observation feed;
     Mechanism result;
     KeyboardState inputs;
+    ContactReadout traces;
     auto publish = [&](unsigned serial) {
-        feed.publish([&](Mechanism& m, KeyboardState& keyboard) {
+        feed.publish(feed.token(), [&](Mechanism& m, KeyboardState& keyboard, ContactReadout& contacts) {
             m.frame = serial;
             for (auto& c : m.courses) c.strike = serial;
+            contacts.focus.midi = 60;
+            contacts.focus.strike = serial;
+            contacts.focus.force.front() = float(serial);
+            if (serial & 1) {
+                contacts.recent.midi = 21;
+                contacts.recent.force.back() = float(serial);
+            }
             keyboard.transport = serial;
             keyboard.keys[60] = serial % 128;
         });
     };
     bool called = false;
-    feed.publish([&](Mechanism&, KeyboardState&) { called = true; });
+    feed.publish(feed.token(), [&](Mechanism&, KeyboardState&, ContactReadout&) { called = true; });
     expect(!called, "closed inspector must skip acquisition");
     feed.enable(true);
     publish(1);
     publish(2);
-    feed.read(result, inputs);
+    feed.read(result, inputs, traces);
     expect(result.frame == 2, "busy painter skips old frames");
     feed.enable(true);
-    feed.read(result, inputs);
+    feed.read(result, inputs, traces);
     expect(result.frame == 2, "reader retains last frame");
     publish(3);
+    auto old = feed.token();
     feed.enable(false);
     feed.enable(true);
-    feed.read(result, inputs);
+    feed.publish(old, [](Mechanism& m, KeyboardState&, ContactReadout&) { m.frame = 4; });
+    feed.read(result, inputs, traces);
+    expect(!traces.focus.midi && !traces.recent.midi, "invalidate old contacts");
     expect(result.frame == 0, "do not replay stale view on reopen");
     publish(4);
     feed.disconnect();
-    feed.read(result, inputs);
+    feed.read(result, inputs, traces);
     expect(result.frame == 0, "device change");
 
     constexpr unsigned end = 50000;
@@ -62,9 +73,15 @@ void observations() {
     while (result.frame != end) {
         expect(std::chrono::steady_clock::now() < limit, "observation timeout");
         auto last = result.frame;
-        if (feed.read(result, inputs))
+        if (feed.read(result, inputs, traces)) {
             expect(inputs.transport == result.frame && inputs.keys[60] == int(result.frame % 128),
                    "keyboard and mechanics from different packets");
+            expect(traces.focus.midi == 60 && traces.focus.strike == result.frame &&
+                       traces.focus.force.front() == float(result.frame) &&
+                       (result.frame & 1 ? traces.recent.midi == 21 &&
+                                              traces.recent.force.back() == float(result.frame)
+                                        : !traces.recent.midi), "incoherent hammer trace");
+        }
         expect(result.frame >= last, "inspector went backward");
         for (const auto& c : result.courses)
             expect(c.strike == result.frame, "torn observation");

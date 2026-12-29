@@ -20,6 +20,18 @@ struct KeyboardState {
     std::uint64_t transport{}; // Independent of the instrument clock.
 };
 
+struct ContactReadout {
+    // The detail view can dwell on a strike while the next one arrives.
+    HammerTrace focus, recent;
+    void clear() noexcept { focus.midi = recent.midi = 0; }
+    const HammerTrace* find(int midi, const Mechanism& motion) const noexcept {
+        if (midi < 21 || midi > 108) return nullptr;
+        const auto& c = motion.courses[midi - 21];
+        const auto& t = focus.midi == midi ? focus : recent;
+        return t.midi == midi && t.strike == c.strike && c.elapsed >= 0 ? &t : nullptr;
+    }
+};
+
 struct HostStats : KeyboardState {
     int rate{}, channels{}, period{}, buffer{};
     double latencyMs{}, queuedMs{}, load{}, averageLoad{}, maxLoad{}, inputMs{}, maxInputMs{};
@@ -28,6 +40,9 @@ struct HostStats : KeyboardState {
     bool currentSignal{}; // Silent diagnostics only. A raw nonzero block in this playback generation.
     float peak{}, left{}, right{};
     Mechanism mechanism;
+    ContactReadout contacts;
+    const HammerTrace* contact(int midi) const & noexcept { return contacts.find(midi, mechanism); }
+    const HammerTrace* contact(int) const && = delete;
 };
 
 class Host {
@@ -48,6 +63,7 @@ class Host {
     std::string error() const;
     HostStats stats() const;
     void observe(bool enabled) noexcept;
+    void watchContact(int midi) noexcept; // 0 skips trace transfer. Requires observe(true).
 
     void midiInput(int index); // -1: disconnect
     void params(Params value);
