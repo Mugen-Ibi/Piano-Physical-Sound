@@ -1,0 +1,2315 @@
+{
+  "csv_sha256": "08d84d65d256db764520e74c17264e2e38ce81b926e1e26c69e50f992d74bd07",
+  "cases": [
+    {
+      "rate": 48000,
+      "keys": 88,
+      "first": 21,
+      "kind": 1,
+      "all": {
+        "n": 9600,
+        "mean_cycle_delta_pct": [
+          -0.436,
+          0.903,
+          -0.483,
+          0.055,
+          0.062,
+          2.866,
+          0.043,
+          0.611,
+          -0.092,
+          0.744
+        ],
+        "paired_median_pct": 0.058,
+        "by_first_pct": [
+          -0.092,
+          0.744
+        ],
+        "base": {
+          "mean_cycles": 1146725.24,
+          "median_cycles": 1097694.0,
+          "mean_us": 303.655,
+          "median_us": 289.5,
+          "p99_us": 742.601,
+          "late": 3,
+          "peak_us": 1502.9,
+          "peak_cycles": 1319964,
+          "peak_pair": 3,
+          "peak_i": 878
+        },
+        "trial": {
+          "mean_cycles": 1151565.501,
+          "median_cycles": 1107177.0,
+          "mean_us": 304.768,
+          "median_us": 292.0,
+          "p99_us": 612.902,
+          "late": 3,
+          "peak_us": 1877.0,
+          "peak_cycles": 1396582,
+          "peak_pair": 3,
+          "peak_i": 49
+        }
+      },
+      "strike": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -18.159,
+          -16.575,
+          -17.42,
+          -14.803,
+          -21.439,
+          -14.189,
+          -17.421,
+          -14.903,
+          -17.99,
+          -17.112
+        ],
+        "paired_median_pct": -17.266,
+        "by_first_pct": [
+          -17.99,
+          -14.903
+        ],
+        "base": {
+          "mean_cycles": 2854199.633,
+          "median_cycles": 2819147.5,
+          "mean_us": 755.474,
+          "median_us": 744.1,
+          "p99_us": 874.015,
+          "late": 1,
+          "peak_us": 1460.2,
+          "peak_cycles": 4817491,
+          "peak_pair": 4,
+          "peak_i": 320
+        },
+        "trial": {
+          "mean_cycles": 2368103.96,
+          "median_cycles": 2329091.5,
+          "mean_us": 631.083,
+          "median_us": 614.5,
+          "p99_us": 903.004,
+          "late": 1,
+          "peak_us": 1411.1,
+          "peak_cycles": 2781027,
+          "peak_pair": 1,
+          "peak_i": 320
+        }
+      },
+      "post1": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -2.382,
+          -1.564,
+          -2.833,
+          -2.854,
+          -2.624,
+          2.561,
+          -2.712,
+          -0.448,
+          -4.369,
+          -3.2
+        ],
+        "paired_median_pct": -2.668,
+        "by_first_pct": [
+          -2.712,
+          -1.564
+        ],
+        "base": {
+          "mean_cycles": 2022710.8,
+          "median_cycles": 2007824.5,
+          "mean_us": 534.195,
+          "median_us": 529.8,
+          "p99_us": 569.344,
+          "late": 0,
+          "peak_us": 768.7,
+          "peak_cycles": 2782923,
+          "peak_pair": 8,
+          "peak_i": 385
+        },
+        "trial": {
+          "mean_cycles": 1981157.14,
+          "median_cycles": 1964774.0,
+          "mean_us": 529.939,
+          "median_us": 517.75,
+          "p99_us": 726.436,
+          "late": 1,
+          "peak_us": 1493.6,
+          "peak_cycles": 2037599,
+          "peak_pair": 9,
+          "peak_i": 833
+        }
+      },
+      "post2": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          13.07,
+          14.698,
+          13.343,
+          12.848,
+          11.807,
+          18.024,
+          14.156,
+          15.263,
+          10.533,
+          13.215
+        ],
+        "paired_median_pct": 13.279,
+        "by_first_pct": [
+          13.07,
+          14.698
+        ],
+        "base": {
+          "mean_cycles": 1557848.287,
+          "median_cycles": 1538061.5,
+          "mean_us": 411.83,
+          "median_us": 405.35,
+          "p99_us": 460.43,
+          "late": 0,
+          "peak_us": 522.9,
+          "peak_cycles": 1981843,
+          "peak_pair": 8,
+          "peak_i": 386
+        },
+        "trial": {
+          "mean_cycles": 1770984.493,
+          "median_cycles": 1752176.5,
+          "mean_us": 467.409,
+          "median_us": 462.25,
+          "p99_us": 542.247,
+          "late": 0,
+          "peak_us": 701.0,
+          "peak_cycles": 2662307,
+          "peak_pair": 5,
+          "peak_i": 898
+        }
+      },
+      "late_phase": {
+        "n": 7050,
+        "mean_cycle_delta_pct": [
+          -0.862,
+          0.682,
+          -0.109,
+          -0.252,
+          0.781,
+          2.931,
+          0.239,
+          0.686,
+          0.151,
+          1.178
+        ],
+        "paired_median_pct": 0.461,
+        "by_first_pct": [
+          0.151,
+          0.686
+        ],
+        "base": {
+          "mean_cycles": 1100564.661,
+          "median_cycles": 1101108.0,
+          "mean_us": 291.336,
+          "median_us": 290.4,
+          "p99_us": 421.655,
+          "late": 2,
+          "peak_us": 1502.9,
+          "peak_cycles": 1319964,
+          "peak_pair": 3,
+          "peak_i": 878
+        },
+        "trial": {
+          "mean_cycles": 1106463.339,
+          "median_cycles": 1108694.0,
+          "mean_us": 292.703,
+          "median_us": 292.3,
+          "p99_us": 399.404,
+          "late": 1,
+          "peak_us": 1877.0,
+          "peak_cycles": 1396582,
+          "peak_pair": 3,
+          "peak_i": 49
+        }
+      }
+    },
+    {
+      "rate": 48000,
+      "keys": 8,
+      "first": 48,
+      "kind": 1,
+      "all": {
+        "n": 9600,
+        "mean_cycle_delta_pct": [
+          -2.1,
+          -1.525,
+          0.25,
+          -0.069,
+          -1.773,
+          -1.412,
+          -1.725,
+          -0.756,
+          -1.242,
+          -1.185
+        ],
+        "paired_median_pct": -1.327,
+        "by_first_pct": [
+          -1.725,
+          -1.185
+        ],
+        "base": {
+          "mean_cycles": 215961.643,
+          "median_cycles": 196478.0,
+          "mean_us": 56.958,
+          "median_us": 51.5,
+          "p99_us": 109.1,
+          "late": 0,
+          "peak_us": 920.7,
+          "peak_cycles": 399783,
+          "peak_pair": 4,
+          "peak_i": 244
+        },
+        "trial": {
+          "mean_cycles": 213464.227,
+          "median_cycles": 195719.0,
+          "mean_us": 56.437,
+          "median_us": 51.3,
+          "p99_us": 94.9,
+          "late": 0,
+          "peak_us": 923.9,
+          "peak_cycles": 242753,
+          "peak_pair": 7,
+          "peak_i": 816
+        }
+      },
+      "strike": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -15.46,
+          -14.611,
+          -12.962,
+          -13.25,
+          -14.007,
+          -16.241,
+          -13.641,
+          -13.093,
+          -13.436,
+          -14.574
+        ],
+        "paired_median_pct": -13.824,
+        "by_first_pct": [
+          -13.641,
+          -14.574
+        ],
+        "base": {
+          "mean_cycles": 420115.207,
+          "median_cycles": 414575.0,
+          "mean_us": 110.957,
+          "median_us": 109.0,
+          "p99_us": 164.151,
+          "late": 0,
+          "peak_us": 203.8,
+          "peak_cycles": 505227,
+          "peak_pair": 4,
+          "peak_i": 768
+        },
+        "trial": {
+          "mean_cycles": 360726.933,
+          "median_cycles": 358439.0,
+          "mean_us": 94.927,
+          "median_us": 94.2,
+          "p99_us": 109.792,
+          "late": 0,
+          "peak_us": 118.2,
+          "peak_cycles": 450608,
+          "peak_pair": 2,
+          "peak_i": 128
+        }
+      },
+      "post1": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -11.659,
+          -10.66,
+          -7.089,
+          -9.795,
+          -11.335,
+          -12.599,
+          -11.839,
+          -9.358,
+          -9.711,
+          -7.893
+        ],
+        "paired_median_pct": -10.227,
+        "by_first_pct": [
+          -11.335,
+          -9.795
+        ],
+        "base": {
+          "mean_cycles": 382706.14,
+          "median_cycles": 378162.0,
+          "mean_us": 100.974,
+          "median_us": 99.45,
+          "p99_us": 142.722,
+          "late": 0,
+          "peak_us": 149.6,
+          "peak_cycles": 569709,
+          "peak_pair": 5,
+          "peak_i": 897
+        },
+        "trial": {
+          "mean_cycles": 343633.227,
+          "median_cycles": 341749.0,
+          "mean_us": 90.868,
+          "median_us": 89.8,
+          "p99_us": 119.503,
+          "late": 0,
+          "peak_us": 165.4,
+          "peak_cycles": 446816,
+          "peak_pair": 9,
+          "peak_i": 193
+        }
+      },
+      "post2": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          12.471,
+          9.21,
+          10.828,
+          9.31,
+          9.873,
+          8.454,
+          8.718,
+          9.902,
+          9.959,
+          10.971
+        ],
+        "paired_median_pct": 9.887,
+        "by_first_pct": [
+          9.959,
+          9.31
+        ],
+        "base": {
+          "mean_cycles": 284224.653,
+          "median_cycles": 282199.0,
+          "mean_us": 74.781,
+          "median_us": 74.1,
+          "p99_us": 81.361,
+          "late": 0,
+          "peak_us": 90.7,
+          "peak_cycles": 345542,
+          "peak_pair": 5,
+          "peak_i": 898
+        },
+        "trial": {
+          "mean_cycles": 312555.84,
+          "median_cycles": 310647.0,
+          "mean_us": 82.269,
+          "median_us": 81.6,
+          "p99_us": 95.354,
+          "late": 0,
+          "peak_us": 113.3,
+          "peak_cycles": 405851,
+          "peak_pair": 0,
+          "peak_i": 642
+        }
+      },
+      "late_phase": {
+        "n": 7050,
+        "mean_cycle_delta_pct": [
+          -2.183,
+          -1.21,
+          0.96,
+          0.717,
+          -1.798,
+          -1.128,
+          -1.564,
+          -0.494,
+          -0.73,
+          -0.793
+        ],
+        "paired_median_pct": -0.96,
+        "by_first_pct": [
+          -1.564,
+          -0.793
+        ],
+        "base": {
+          "mean_cycles": 211441.185,
+          "median_cycles": 202167.0,
+          "mean_us": 55.799,
+          "median_us": 53.1,
+          "p99_us": 88.7,
+          "late": 0,
+          "peak_us": 920.7,
+          "peak_cycles": 399783,
+          "peak_pair": 4,
+          "peak_i": 244
+        },
+        "trial": {
+          "mean_cycles": 209691.079,
+          "median_cycles": 201029.0,
+          "mean_us": 55.425,
+          "median_us": 52.8,
+          "p99_us": 86.351,
+          "late": 0,
+          "peak_us": 923.9,
+          "peak_cycles": 242753,
+          "peak_pair": 7,
+          "peak_i": 816
+        }
+      }
+    },
+    {
+      "rate": 48000,
+      "keys": 8,
+      "first": 48,
+      "kind": 2,
+      "all": {
+        "n": 9600,
+        "mean_cycle_delta_pct": [
+          0.047,
+          4.187,
+          0.535,
+          4.665,
+          4.095,
+          7.097,
+          0.965,
+          2.686,
+          1.876,
+          6.253
+        ],
+        "paired_median_pct": 3.39,
+        "by_first_pct": [
+          0.965,
+          4.665
+        ],
+        "base": {
+          "mean_cycles": 221641.658,
+          "median_cycles": 204822.0,
+          "mean_us": 58.721,
+          "median_us": 53.7,
+          "p99_us": 134.7,
+          "late": 1,
+          "peak_us": 1555.8,
+          "peak_cycles": 318232,
+          "peak_pair": 2,
+          "peak_i": 374
+        },
+        "trial": {
+          "mean_cycles": 228823.628,
+          "median_cycles": 208995.0,
+          "mean_us": 60.641,
+          "median_us": 54.9,
+          "p99_us": 134.701,
+          "late": 1,
+          "peak_us": 1790.5,
+          "peak_cycles": 457057,
+          "peak_pair": 7,
+          "peak_i": 724
+        }
+      },
+      "strike": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -6.452,
+          -0.994,
+          -1.359,
+          2.914,
+          -0.46,
+          3.901,
+          -2.607,
+          -1.106,
+          -0.708,
+          -2.346
+        ],
+        "paired_median_pct": -1.05,
+        "by_first_pct": [
+          -1.359,
+          -0.994
+        ],
+        "base": {
+          "mean_cycles": 508160.853,
+          "median_cycles": 506934.5,
+          "mean_us": 134.526,
+          "median_us": 133.5,
+          "p99_us": 184.05,
+          "late": 0,
+          "peak_us": 194.2,
+          "peak_cycles": 562880,
+          "peak_pair": 1,
+          "peak_i": 448
+        },
+        "trial": {
+          "mean_cycles": 503411.993,
+          "median_cycles": 488159.0,
+          "mean_us": 132.781,
+          "median_us": 129.8,
+          "p99_us": 197.162,
+          "late": 0,
+          "peak_us": 216.7,
+          "peak_cycles": 776048,
+          "peak_pair": 2,
+          "peak_i": 832
+        }
+      },
+      "post1": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -4.386,
+          1.759,
+          -3.862,
+          1.716,
+          -1.089,
+          0.484,
+          -2.608,
+          -1.327,
+          0.54,
+          -1.294
+        ],
+        "paired_median_pct": -1.192,
+        "by_first_pct": [
+          -2.608,
+          0.484
+        ],
+        "base": {
+          "mean_cycles": 467838.68,
+          "median_cycles": 461987.5,
+          "mean_us": 123.614,
+          "median_us": 121.55,
+          "p99_us": 168.853,
+          "late": 0,
+          "peak_us": 173.0,
+          "peak_cycles": 523813,
+          "peak_pair": 4,
+          "peak_i": 385
+        },
+        "trial": {
+          "mean_cycles": 463049.44,
+          "median_cycles": 449281.0,
+          "mean_us": 123.209,
+          "median_us": 118.3,
+          "p99_us": 198.673,
+          "late": 0,
+          "peak_us": 258.4,
+          "peak_cycles": 539745,
+          "peak_pair": 3,
+          "peak_i": 449
+        }
+      },
+      "post2": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          2.322,
+          10.083,
+          0.693,
+          7.877,
+          7.317,
+          7.084,
+          7.082,
+          6.265,
+          5.533,
+          7.074
+        ],
+        "paired_median_pct": 7.078,
+        "by_first_pct": [
+          5.533,
+          7.084
+        ],
+        "base": {
+          "mean_cycles": 345873.567,
+          "median_cycles": 322974.0,
+          "mean_us": 91.106,
+          "median_us": 85.5,
+          "p99_us": 120.602,
+          "late": 0,
+          "peak_us": 122.6,
+          "peak_cycles": 467298,
+          "peak_pair": 0,
+          "peak_i": 770
+        },
+        "trial": {
+          "mean_cycles": 366990.447,
+          "median_cycles": 360904.0,
+          "mean_us": 97.4,
+          "median_us": 96.75,
+          "p99_us": 144.928,
+          "late": 0,
+          "peak_us": 176.8,
+          "peak_cycles": 420264,
+          "peak_pair": 7,
+          "peak_i": 450
+        }
+      },
+      "late_phase": {
+        "n": 7050,
+        "mean_cycle_delta_pct": [
+          0.652,
+          4.733,
+          0.835,
+          5.073,
+          4.009,
+          8.52,
+          1.122,
+          3.38,
+          2.009,
+          6.71
+        ],
+        "paired_median_pct": 3.695,
+        "by_first_pct": [
+          1.122,
+          5.073
+        ],
+        "base": {
+          "mean_cycles": 211961.334,
+          "median_cycles": 206339.0,
+          "mean_us": 56.295,
+          "median_us": 54.2,
+          "p99_us": 90.8,
+          "late": 1,
+          "peak_us": 1555.8,
+          "peak_cycles": 318232,
+          "peak_pair": 2,
+          "peak_i": 374
+        },
+        "trial": {
+          "mean_cycles": 219817.96,
+          "median_cycles": 210890.0,
+          "mean_us": 58.194,
+          "median_us": 55.3,
+          "p99_us": 101.053,
+          "late": 1,
+          "peak_us": 1790.5,
+          "peak_cycles": 457057,
+          "peak_pair": 7,
+          "peak_i": 724
+        }
+      }
+    },
+    {
+      "rate": 48000,
+      "keys": 8,
+      "first": 48,
+      "kind": 3,
+      "all": {
+        "n": 9600,
+        "mean_cycle_delta_pct": [
+          -1.895,
+          -0.163,
+          -1.091,
+          -0.02,
+          -0.479,
+          -2.564,
+          -7.923,
+          -1.975,
+          -2.703,
+          -2.576
+        ],
+        "paired_median_pct": -1.935,
+        "by_first_pct": [
+          -1.975,
+          -1.895
+        ],
+        "base": {
+          "mean_cycles": 194780.189,
+          "median_cycles": 177892.0,
+          "mean_us": 51.201,
+          "median_us": 46.6,
+          "p99_us": 102.6,
+          "late": 0,
+          "peak_us": 222.0,
+          "peak_cycles": 638363,
+          "peak_pair": 9,
+          "peak_i": 897
+        },
+        "trial": {
+          "mean_cycles": 190530.405,
+          "median_cycles": 177133.0,
+          "mean_us": 50.426,
+          "median_us": 46.4,
+          "p99_us": 87.201,
+          "late": 0,
+          "peak_us": 1062.4,
+          "peak_cycles": 222649,
+          "peak_pair": 7,
+          "peak_i": 604
+        }
+      },
+      "strike": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -18.11,
+          -16.257,
+          -16.655,
+          -16.888,
+          -18.617,
+          -20.707,
+          -22.158,
+          -20.175,
+          -20.257,
+          -18.07
+        ],
+        "paired_median_pct": -18.364,
+        "by_first_pct": [
+          -18.07,
+          -18.617
+        ],
+        "base": {
+          "mean_cycles": 394512.473,
+          "median_cycles": 389541.0,
+          "mean_us": 104.45,
+          "median_us": 102.35,
+          "p99_us": 130.83,
+          "late": 0,
+          "peak_us": 178.4,
+          "peak_cycles": 433920,
+          "peak_pair": 9,
+          "peak_i": 0
+        },
+        "trial": {
+          "mean_cycles": 320293.567,
+          "median_cycles": 313302.0,
+          "mean_us": 85.317,
+          "median_us": 82.35,
+          "p99_us": 138.624,
+          "late": 0,
+          "peak_us": 181.7,
+          "peak_cycles": 432403,
+          "peak_pair": 2,
+          "peak_i": 832
+        }
+      },
+      "post1": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -12.677,
+          -7.58,
+          -10.413,
+          -11.206,
+          -12.895,
+          -15.377,
+          -16.543,
+          -12.702,
+          -13.371,
+          -16.883
+        ],
+        "paired_median_pct": -12.799,
+        "by_first_pct": [
+          -12.702,
+          -12.895
+        ],
+        "base": {
+          "mean_cycles": 344242.62,
+          "median_cycles": 338715.0,
+          "mean_us": 91.493,
+          "median_us": 89.0,
+          "p99_us": 150.218,
+          "late": 0,
+          "peak_us": 222.0,
+          "peak_cycles": 638363,
+          "peak_pair": 9,
+          "peak_i": 897
+        },
+        "trial": {
+          "mean_cycles": 299449.747,
+          "median_cycles": 294716.0,
+          "mean_us": 79.169,
+          "median_us": 77.4,
+          "p99_us": 126.05,
+          "late": 0,
+          "peak_us": 136.0,
+          "peak_cycles": 426332,
+          "peak_pair": 1,
+          "peak_i": 385
+        }
+      },
+      "post2": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          5.446,
+          7.689,
+          7.67,
+          4.932,
+          4.313,
+          0.931,
+          -2.351,
+          3.747,
+          4.224,
+          0.023
+        ],
+        "paired_median_pct": 4.268,
+        "by_first_pct": [
+          3.747,
+          4.313
+        ],
+        "base": {
+          "mean_cycles": 218459.067,
+          "median_cycles": 214305.0,
+          "mean_us": 57.331,
+          "median_us": 56.2,
+          "p99_us": 78.599,
+          "late": 0,
+          "peak_us": 93.6,
+          "peak_cycles": 356921,
+          "peak_pair": 9,
+          "peak_i": 898
+        },
+        "trial": {
+          "mean_cycles": 226318.14,
+          "median_cycles": 224167.0,
+          "mean_us": 59.552,
+          "median_us": 58.8,
+          "p99_us": 83.589,
+          "late": 0,
+          "peak_us": 93.0,
+          "peak_cycles": 259440,
+          "peak_pair": 8,
+          "peak_i": 706
+        }
+      },
+      "late_phase": {
+        "n": 7050,
+        "mean_cycle_delta_pct": [
+          -0.689,
+          0.305,
+          -0.381,
+          0.973,
+          0.299,
+          -1.187,
+          -6.68,
+          -0.845,
+          -1.563,
+          -0.507
+        ],
+        "paired_median_pct": -0.598,
+        "by_first_pct": [
+          -0.507,
+          -0.689
+        ],
+        "base": {
+          "mean_cycles": 189800.099,
+          "median_cycles": 179788.0,
+          "mean_us": 49.867,
+          "median_us": 47.1,
+          "p99_us": 81.551,
+          "late": 0,
+          "peak_us": 192.6,
+          "peak_cycles": 261716,
+          "peak_pair": 8,
+          "peak_i": 184
+        },
+        "trial": {
+          "mean_cycles": 187774.908,
+          "median_cycles": 179409.0,
+          "mean_us": 49.773,
+          "median_us": 47.0,
+          "p99_us": 83.902,
+          "late": 0,
+          "peak_us": 1062.4,
+          "peak_cycles": 222649,
+          "peak_pair": 7,
+          "peak_i": 604
+        }
+      }
+    },
+    {
+      "rate": 48000,
+      "keys": 1,
+      "first": 60,
+      "kind": 1,
+      "all": {
+        "n": 9600,
+        "mean_cycle_delta_pct": [
+          2.429,
+          3.752,
+          -1.654,
+          2.749,
+          3.511,
+          3.912,
+          0.502,
+          2.474,
+          1.095,
+          -0.672
+        ],
+        "paired_median_pct": 2.452,
+        "by_first_pct": [
+          2.749,
+          1.095
+        ],
+        "base": {
+          "mean_cycles": 84967.153,
+          "median_cycles": 76618.0,
+          "mean_us": 22.367,
+          "median_us": 19.9,
+          "p99_us": 48.901,
+          "late": 0,
+          "peak_us": 1011.9,
+          "peak_cycles": 236683,
+          "peak_pair": 6,
+          "peak_i": 513
+        },
+        "trial": {
+          "mean_cycles": 86480.315,
+          "median_cycles": 78895.0,
+          "mean_us": 22.636,
+          "median_us": 20.5,
+          "p99_us": 47.401,
+          "late": 0,
+          "peak_us": 129.0,
+          "peak_cycles": 193444,
+          "peak_pair": 5,
+          "peak_i": 611
+        }
+      },
+      "strike": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          3.312,
+          4.101,
+          -1.352,
+          2.404,
+          2.006,
+          2.508,
+          -2.437,
+          0.803,
+          0.562,
+          -1.527
+        ],
+        "paired_median_pct": 1.404,
+        "by_first_pct": [
+          2.404,
+          0.562
+        ],
+        "base": {
+          "mean_cycles": 106942.353,
+          "median_cycles": 104687.0,
+          "mean_us": 28.027,
+          "median_us": 27.2,
+          "p99_us": 43.477,
+          "late": 0,
+          "peak_us": 50.0,
+          "peak_cycles": 114548,
+          "peak_pair": 7,
+          "peak_i": 512
+        },
+        "trial": {
+          "mean_cycles": 108009.493,
+          "median_cycles": 106963.0,
+          "mean_us": 28.178,
+          "median_us": 27.9,
+          "p99_us": 32.106,
+          "late": 0,
+          "peak_us": 33.0,
+          "peak_cycles": 118721,
+          "peak_pair": 0,
+          "peak_i": 256
+        }
+      },
+      "post1": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          2.363,
+          3.784,
+          -1.278,
+          1.736,
+          3.383,
+          0.44,
+          -7.991,
+          2.669,
+          -1.23,
+          2.252
+        ],
+        "paired_median_pct": 1.994,
+        "by_first_pct": [
+          2.252,
+          -1.23
+        ],
+        "base": {
+          "mean_cycles": 103928.253,
+          "median_cycles": 101652.0,
+          "mean_us": 33.437,
+          "median_us": 26.5,
+          "p99_us": 39.906,
+          "late": 0,
+          "peak_us": 1011.9,
+          "peak_cycles": 236683,
+          "peak_pair": 6,
+          "peak_i": 513
+        },
+        "trial": {
+          "mean_cycles": 104451.607,
+          "median_cycles": 103549.0,
+          "mean_us": 27.289,
+          "median_us": 27.0,
+          "p99_us": 32.581,
+          "late": 0,
+          "peak_us": 34.5,
+          "peak_cycles": 132376,
+          "peak_pair": 9,
+          "peak_i": 1
+        }
+      },
+      "post2": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          3.695,
+          3.894,
+          0.547,
+          3.639,
+          4.598,
+          1.628,
+          -2.393,
+          3.988,
+          0.364,
+          2.617
+        ],
+        "paired_median_pct": 3.128,
+        "by_first_pct": [
+          3.639,
+          0.547
+        ],
+        "base": {
+          "mean_cycles": 82383.987,
+          "median_cycles": 80412.0,
+          "mean_us": 21.426,
+          "median_us": 20.9,
+          "p99_us": 31.502,
+          "late": 0,
+          "peak_us": 40.3,
+          "peak_cycles": 153996,
+          "peak_pair": 6,
+          "peak_i": 514
+        },
+        "trial": {
+          "mean_cycles": 84197.033,
+          "median_cycles": 83446.0,
+          "mean_us": 22.171,
+          "median_us": 21.7,
+          "p99_us": 26.897,
+          "late": 0,
+          "peak_us": 69.8,
+          "peak_cycles": 119480,
+          "peak_pair": 6,
+          "peak_i": 194
+        }
+      },
+      "late_phase": {
+        "n": 7050,
+        "mean_cycle_delta_pct": [
+          2.42,
+          3.092,
+          -1.062,
+          2.845,
+          3.497,
+          4.044,
+          1.25,
+          2.468,
+          2.073,
+          -1.252
+        ],
+        "paired_median_pct": 2.444,
+        "by_first_pct": [
+          2.845,
+          2.073
+        ],
+        "base": {
+          "mean_cycles": 84274.813,
+          "median_cycles": 76619.0,
+          "mean_us": 22.12,
+          "median_us": 19.9,
+          "p99_us": 49.202,
+          "late": 0,
+          "peak_us": 417.0,
+          "peak_cycles": 91034,
+          "peak_pair": 5,
+          "peak_i": 357
+        },
+        "trial": {
+          "mean_cycles": 85886.373,
+          "median_cycles": 79273.0,
+          "mean_us": 22.497,
+          "median_us": 20.6,
+          "p99_us": 47.5,
+          "late": 0,
+          "peak_us": 129.0,
+          "peak_cycles": 193444,
+          "peak_pair": 5,
+          "peak_i": 611
+        }
+      }
+    },
+    {
+      "rate": 48000,
+      "keys": 24,
+      "first": 76,
+      "kind": 1,
+      "all": {
+        "n": 9600,
+        "mean_cycle_delta_pct": [
+          -1.603,
+          0.033,
+          0.103,
+          -1.138,
+          1.174,
+          1.316,
+          1.578,
+          -3.608,
+          -0.539,
+          -0.556
+        ],
+        "paired_median_pct": -0.253,
+        "by_first_pct": [
+          -0.556,
+          0.103
+        ],
+        "base": {
+          "mean_cycles": 211060.532,
+          "median_cycles": 191546.0,
+          "mean_us": 55.762,
+          "median_us": 50.2,
+          "p99_us": 141.7,
+          "late": 0,
+          "peak_us": 867.7,
+          "peak_cycles": 219236,
+          "peak_pair": 3,
+          "peak_i": 781
+        },
+        "trial": {
+          "mean_cycles": 210353.101,
+          "median_cycles": 192305.0,
+          "mean_us": 55.568,
+          "median_us": 50.4,
+          "p99_us": 103.0,
+          "late": 0,
+          "peak_us": 903.7,
+          "peak_cycles": 307613,
+          "peak_pair": 4,
+          "peak_i": 637
+        }
+      },
+      "strike": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -28.451,
+          -27.464,
+          -28.427,
+          -27.879,
+          -25.382,
+          -26.457,
+          -24.183,
+          -28.518,
+          -28.283,
+          -27.46
+        ],
+        "paired_median_pct": -27.672,
+        "by_first_pct": [
+          -27.464,
+          -28.283
+        ],
+        "base": {
+          "mean_cycles": 542747.96,
+          "median_cycles": 539365.0,
+          "mean_us": 143.499,
+          "median_us": 141.9,
+          "p99_us": 167.618,
+          "late": 0,
+          "peak_us": 207.1,
+          "peak_cycles": 550743,
+          "peak_pair": 5,
+          "peak_i": 832
+        },
+        "trial": {
+          "mean_cycles": 394843.687,
+          "median_cycles": 388593.0,
+          "mean_us": 103.893,
+          "median_us": 102.15,
+          "p99_us": 140.98,
+          "late": 0,
+          "peak_us": 161.3,
+          "peak_cycles": 613707,
+          "peak_pair": 4,
+          "peak_i": 896
+        }
+      },
+      "post1": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          2.107,
+          1.432,
+          -0.209,
+          0.727,
+          4.518,
+          1.911,
+          3.403,
+          0.386,
+          1.38,
+          0.248
+        ],
+        "paired_median_pct": 1.406,
+        "by_first_pct": [
+          0.727,
+          2.107
+        ],
+        "base": {
+          "mean_cycles": 192373.373,
+          "median_cycles": 190409.0,
+          "mean_us": 50.419,
+          "median_us": 49.9,
+          "p99_us": 62.522,
+          "late": 0,
+          "peak_us": 68.5,
+          "peak_cycles": 260958,
+          "peak_pair": 7,
+          "peak_i": 897
+        },
+        "trial": {
+          "mean_cycles": 195423.013,
+          "median_cycles": 193063.0,
+          "mean_us": 51.511,
+          "median_us": 50.6,
+          "p99_us": 76.655,
+          "late": 0,
+          "peak_us": 82.5,
+          "peak_cycles": 205581,
+          "peak_pair": 0,
+          "peak_i": 129
+        }
+      },
+      "post2": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          0.428,
+          0.626,
+          0.732,
+          0.744,
+          4.281,
+          1.269,
+          3.969,
+          3.9,
+          -1.592,
+          1.354
+        ],
+        "paired_median_pct": 1.006,
+        "by_first_pct": [
+          1.269,
+          0.732
+        ],
+        "base": {
+          "mean_cycles": 190423.8,
+          "median_cycles": 188892.0,
+          "mean_us": 50.252,
+          "median_us": 49.55,
+          "p99_us": 62.516,
+          "late": 0,
+          "peak_us": 90.4,
+          "peak_cycles": 206339,
+          "peak_pair": 3,
+          "peak_i": 2
+        },
+        "trial": {
+          "mean_cycles": 193417.72,
+          "median_cycles": 189271.0,
+          "mean_us": 51.816,
+          "median_us": 49.6,
+          "p99_us": 87.957,
+          "late": 0,
+          "peak_us": 186.2,
+          "peak_cycles": 361094,
+          "peak_pair": 7,
+          "peak_i": 66
+        }
+      },
+      "late_phase": {
+        "n": 7050,
+        "mean_cycle_delta_pct": [
+          -0.818,
+          0.853,
+          1.317,
+          -0.287,
+          2.487,
+          2.377,
+          2.561,
+          -2.501,
+          0.54,
+          0.626
+        ],
+        "paired_median_pct": 0.74,
+        "by_first_pct": [
+          0.626,
+          1.317
+        ],
+        "base": {
+          "mean_cycles": 208701.561,
+          "median_cycles": 192305.0,
+          "mean_us": 55.064,
+          "median_us": 50.4,
+          "p99_us": 86.902,
+          "late": 0,
+          "peak_us": 758.7,
+          "peak_cycles": 221891,
+          "peak_pair": 3,
+          "peak_i": 860
+        },
+        "trial": {
+          "mean_cycles": 210170.451,
+          "median_cycles": 193064.0,
+          "mean_us": 55.457,
+          "median_us": 50.6,
+          "p99_us": 90.102,
+          "late": 0,
+          "peak_us": 903.7,
+          "peak_cycles": 307613,
+          "peak_pair": 4,
+          "peak_i": 637
+        }
+      }
+    },
+    {
+      "rate": 96000,
+      "keys": 88,
+      "first": 21,
+      "kind": 0,
+      "all": {
+        "n": 9600,
+        "mean_cycle_delta_pct": [
+          -0.184,
+          0.589,
+          -3.564,
+          0.806,
+          -0.157,
+          0.653,
+          2.791,
+          3.729,
+          -0.804,
+          1.188
+        ],
+        "paired_median_pct": 0.621,
+        "by_first_pct": [
+          -0.184,
+          0.806
+        ],
+        "base": {
+          "mean_cycles": 963781.035,
+          "median_cycles": 933837.0,
+          "mean_us": 254.95,
+          "median_us": 246.3,
+          "p99_us": 374.302,
+          "late": 5,
+          "peak_us": 1405.9,
+          "peak_cycles": 1157625,
+          "peak_pair": 1,
+          "peak_i": 382
+        },
+        "trial": {
+          "mean_cycles": 968451.904,
+          "median_cycles": 940664.0,
+          "mean_us": 256.568,
+          "median_us": 247.9,
+          "p99_us": 376.506,
+          "late": 8,
+          "peak_us": 1893.3,
+          "peak_cycles": 1843018,
+          "peak_pair": 0,
+          "peak_i": 277
+        }
+      }
+    },
+    {
+      "rate": 96000,
+      "keys": 88,
+      "first": 21,
+      "kind": 1,
+      "all": {
+        "n": 9600,
+        "mean_cycle_delta_pct": [
+          -0.22,
+          0.381,
+          -1.843,
+          -1.136,
+          -0.398,
+          1.2,
+          -0.963,
+          1.431,
+          -1.072,
+          3.463
+        ],
+        "paired_median_pct": -0.309,
+        "by_first_pct": [
+          -0.963,
+          1.2
+        ],
+        "base": {
+          "mean_cycles": 1191365.302,
+          "median_cycles": 1050661.0,
+          "mean_us": 316.119,
+          "median_us": 277.2,
+          "p99_us": 777.302,
+          "late": 177,
+          "peak_us": 3215.9,
+          "peak_cycles": 7334903,
+          "peak_pair": 3,
+          "peak_i": 128
+        },
+        "trial": {
+          "mean_cycles": 1192290.447,
+          "median_cycles": 1059764.0,
+          "mean_us": 315.567,
+          "median_us": 279.4,
+          "p99_us": 626.002,
+          "late": 23,
+          "peak_us": 1869.9,
+          "peak_cycles": 1505063,
+          "peak_pair": 2,
+          "peak_i": 684
+        }
+      },
+      "strike": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -23.817,
+          -19.077,
+          -21.023,
+          -26.045,
+          -20.025,
+          -20.815,
+          -22.242,
+          -18.46,
+          -20.397,
+          -14.601
+        ],
+        "paired_median_pct": -20.606,
+        "by_first_pct": [
+          -21.023,
+          -19.077
+        ],
+        "base": {
+          "mean_cycles": 3030981.24,
+          "median_cycles": 2956454.0,
+          "mean_us": 817.737,
+          "median_us": 782.6,
+          "p99_us": 1756.591,
+          "late": 150,
+          "peak_us": 3215.9,
+          "peak_cycles": 7334903,
+          "peak_pair": 3,
+          "peak_i": 128
+        },
+        "trial": {
+          "mean_cycles": 2402549.407,
+          "median_cycles": 2378969.0,
+          "mean_us": 643.242,
+          "median_us": 628.55,
+          "p99_us": 1040.208,
+          "late": 13,
+          "peak_us": 1341.8,
+          "peak_cycles": 2696064,
+          "peak_pair": 7,
+          "peak_i": 128
+        }
+      },
+      "post1": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -12.19,
+          -12.309,
+          -12.917,
+          -12.169,
+          -14.356,
+          -13.539,
+          -13.436,
+          -14.056,
+          -13.689,
+          -10.416
+        ],
+        "paired_median_pct": -13.177,
+        "by_first_pct": [
+          -13.436,
+          -12.309
+        ],
+        "base": {
+          "mean_cycles": 2409670.093,
+          "median_cycles": 2387124.5,
+          "mean_us": 637.371,
+          "median_us": 630.25,
+          "p99_us": 740.185,
+          "late": 14,
+          "peak_us": 800.2,
+          "peak_cycles": 3030987,
+          "peak_pair": 7,
+          "peak_i": 321
+        },
+        "trial": {
+          "mean_cycles": 2098449.42,
+          "median_cycles": 2086718.5,
+          "mean_us": 553.416,
+          "median_us": 550.25,
+          "p99_us": 606.544,
+          "late": 0,
+          "peak_us": 623.7,
+          "peak_cycles": 2364935,
+          "peak_pair": 0,
+          "peak_i": 769
+        }
+      },
+      "post2": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -7.192,
+          -3.007,
+          -5.017,
+          -3.511,
+          -3.29,
+          -4.149,
+          -4.499,
+          -4.731,
+          -3.105,
+          -3.435
+        ],
+        "paired_median_pct": -3.83,
+        "by_first_pct": [
+          -4.499,
+          -3.511
+        ],
+        "base": {
+          "mean_cycles": 2086961.667,
+          "median_cycles": 2062444.0,
+          "mean_us": 553.418,
+          "median_us": 544.75,
+          "p99_us": 709.356,
+          "late": 4,
+          "peak_us": 902.0,
+          "peak_cycles": 3260462,
+          "peak_pair": 0,
+          "peak_i": 770
+        },
+        "trial": {
+          "mean_cycles": 1999211.88,
+          "median_cycles": 1983360.0,
+          "mean_us": 533.131,
+          "median_us": 523.15,
+          "p99_us": 657.604,
+          "late": 2,
+          "peak_us": 1241.7,
+          "peak_cycles": 2061496,
+          "peak_pair": 5,
+          "peak_i": 642
+        }
+      },
+      "late_phase": {
+        "n": 7050,
+        "mean_cycle_delta_pct": [
+          0.532,
+          0.457,
+          -1.727,
+          -1.052,
+          0.193,
+          1.855,
+          -0.439,
+          2.01,
+          -1.003,
+          3.766
+        ],
+        "paired_median_pct": 0.325,
+        "by_first_pct": [
+          -0.439,
+          1.855
+        ],
+        "base": {
+          "mean_cycles": 1071031.407,
+          "median_cycles": 1038902.0,
+          "mean_us": 283.78,
+          "median_us": 273.8,
+          "p99_us": 424.259,
+          "late": 5,
+          "peak_us": 1582.0,
+          "peak_cycles": 1748573,
+          "peak_pair": 9,
+          "peak_i": 404
+        },
+        "trial": {
+          "mean_cycles": 1075882.575,
+          "median_cycles": 1047627.0,
+          "mean_us": 284.582,
+          "median_us": 276.1,
+          "p99_us": 411.202,
+          "late": 6,
+          "peak_us": 1869.9,
+          "peak_cycles": 1505063,
+          "peak_pair": 2,
+          "peak_i": 684
+        }
+      }
+    },
+    {
+      "rate": 96000,
+      "keys": 88,
+      "first": 21,
+      "kind": 2,
+      "all": {
+        "n": 9600,
+        "mean_cycle_delta_pct": [
+          4.596,
+          3.7,
+          1.674,
+          4.045,
+          0.844,
+          1.618,
+          2.447,
+          2.545,
+          -0.708,
+          -2.395
+        ],
+        "paired_median_pct": 2.061,
+        "by_first_pct": [
+          2.545,
+          1.674
+        ],
+        "base": {
+          "mean_cycles": 1240494.126,
+          "median_cycles": 1061281.0,
+          "mean_us": 329.283,
+          "median_us": 280.0,
+          "p99_us": 901.602,
+          "late": 386,
+          "peak_us": 2476.9,
+          "peak_cycles": 3344665,
+          "peak_pair": 2,
+          "peak_i": 449
+        },
+        "trial": {
+          "mean_cycles": 1262989.348,
+          "median_cycles": 1071901.0,
+          "mean_us": 334.906,
+          "median_us": 282.8,
+          "p99_us": 843.405,
+          "late": 389,
+          "peak_us": 2202.6,
+          "peak_cycles": 3922720,
+          "peak_pair": 0,
+          "peak_i": 390
+        }
+      },
+      "strike": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -1.632,
+          -3.102,
+          -5.065,
+          -3.461,
+          -7.266,
+          -3.573,
+          -5.446,
+          -4.404,
+          -8.362,
+          -10.047
+        ],
+        "paired_median_pct": -4.735,
+        "by_first_pct": [
+          -3.573,
+          -5.446
+        ],
+        "base": {
+          "mean_cycles": 3434027.953,
+          "median_cycles": 3421286.5,
+          "mean_us": 908.894,
+          "median_us": 904.05,
+          "p99_us": 1116.221,
+          "late": 150,
+          "peak_us": 1220.1,
+          "peak_cycles": 4231091,
+          "peak_pair": 8,
+          "peak_i": 128
+        },
+        "trial": {
+          "mean_cycles": 3252886.927,
+          "median_cycles": 3217602.5,
+          "mean_us": 860.83,
+          "median_us": 853.3,
+          "p99_us": 1087.208,
+          "late": 150,
+          "peak_us": 1158.2,
+          "peak_cycles": 4288366,
+          "peak_pair": 5,
+          "peak_i": 128
+        }
+      },
+      "post1": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -0.391,
+          -1.462,
+          -0.336,
+          -1.102,
+          -2.797,
+          -1.269,
+          -3.846,
+          -2.318,
+          -3.91,
+          -5.855
+        ],
+        "paired_median_pct": -1.89,
+        "by_first_pct": [
+          -1.462,
+          -2.797
+        ],
+        "base": {
+          "mean_cycles": 2880146.28,
+          "median_cycles": 2849301.5,
+          "mean_us": 771.745,
+          "median_us": 753.7,
+          "p99_us": 1083.305,
+          "late": 150,
+          "peak_us": 2476.9,
+          "peak_cycles": 3344665,
+          "peak_pair": 2,
+          "peak_i": 449
+        },
+        "trial": {
+          "mean_cycles": 2812453.853,
+          "median_cycles": 2732098.5,
+          "mean_us": 743.685,
+          "median_us": 726.8,
+          "p99_us": 923.358,
+          "late": 150,
+          "peak_us": 1088.6,
+          "peak_cycles": 3892377,
+          "peak_pair": 2,
+          "peak_i": 193
+        }
+      },
+      "post2": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          3.719,
+          2.685,
+          0.39,
+          4.311,
+          1.612,
+          4.219,
+          3.339,
+          0.932,
+          1.675,
+          -0.452
+        ],
+        "paired_median_pct": 2.18,
+        "by_first_pct": [
+          2.685,
+          1.675
+        ],
+        "base": {
+          "mean_cycles": 2469164.58,
+          "median_cycles": 2502242.0,
+          "mean_us": 657.079,
+          "median_us": 659.4,
+          "p99_us": 864.829,
+          "late": 65,
+          "peak_us": 1477.8,
+          "peak_cycles": 2649031,
+          "peak_pair": 6,
+          "peak_i": 834
+        },
+        "trial": {
+          "mean_cycles": 2524259.213,
+          "median_cycles": 2477398.5,
+          "mean_us": 666.791,
+          "median_us": 653.25,
+          "p99_us": 838.121,
+          "late": 64,
+          "peak_us": 993.5,
+          "peak_cycles": 3722072,
+          "peak_pair": 5,
+          "peak_i": 130
+        }
+      },
+      "late_phase": {
+        "n": 7050,
+        "mean_cycle_delta_pct": [
+          3.365,
+          2.715,
+          0.214,
+          3.391,
+          -0.269,
+          0.521,
+          1.812,
+          1.919,
+          -1.512,
+          -3.373
+        ],
+        "paired_median_pct": 1.167,
+        "by_first_pct": [
+          1.919,
+          0.214
+        ],
+        "base": {
+          "mean_cycles": 1071103.654,
+          "median_cycles": 1044972.0,
+          "mean_us": 284.283,
+          "median_us": 275.6,
+          "p99_us": 417.808,
+          "late": 12,
+          "peak_us": 1811.0,
+          "peak_cycles": 1760332,
+          "peak_pair": 8,
+          "peak_i": 430
+        },
+        "trial": {
+          "mean_cycles": 1080266.732,
+          "median_cycles": 1055213.0,
+          "mean_us": 286.475,
+          "median_us": 278.2,
+          "p99_us": 396.306,
+          "late": 10,
+          "peak_us": 1996.9,
+          "peak_cycles": 1390891,
+          "peak_pair": 1,
+          "peak_i": 756
+        }
+      }
+    },
+    {
+      "rate": 96000,
+      "keys": 88,
+      "first": 21,
+      "kind": 4,
+      "all": {
+        "n": 9600,
+        "mean_cycle_delta_pct": [
+          1.88,
+          0.734,
+          -0.692,
+          -0.402,
+          2.737,
+          1.991,
+          3.633,
+          0.798,
+          1.522,
+          0.623
+        ],
+        "paired_median_pct": 1.16,
+        "by_first_pct": [
+          1.88,
+          0.734
+        ],
+        "base": {
+          "mean_cycles": 1170098.229,
+          "median_cycles": 1036816.0,
+          "mean_us": 309.606,
+          "median_us": 273.5,
+          "p99_us": 741.102,
+          "late": 161,
+          "peak_us": 1814.3,
+          "peak_cycles": 1216794,
+          "peak_pair": 4,
+          "peak_i": 148
+        },
+        "trial": {
+          "mean_cycles": 1185152.521,
+          "median_cycles": 1043075.0,
+          "mean_us": 313.555,
+          "median_us": 275.2,
+          "p99_us": 596.802,
+          "late": 29,
+          "peak_us": 1769.1,
+          "peak_cycles": 1381031,
+          "peak_pair": 6,
+          "peak_i": 448
+        }
+      },
+      "strike": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          4.658,
+          0.936,
+          -2.738,
+          -3.058,
+          0.468,
+          -1.422,
+          1.93,
+          2.737,
+          3.383,
+          -2.584
+        ],
+        "paired_median_pct": 0.702,
+        "by_first_pct": [
+          1.93,
+          -1.422
+        ],
+        "base": {
+          "mean_cycles": 1229766.48,
+          "median_cycles": 1194036.5,
+          "mean_us": 324.827,
+          "median_us": 314.8,
+          "p99_us": 468.418,
+          "late": 0,
+          "peak_us": 529.5,
+          "peak_cycles": 1998531,
+          "peak_pair": 6,
+          "peak_i": 896
+        },
+        "trial": {
+          "mean_cycles": 1235008.353,
+          "median_cycles": 1202760.0,
+          "mean_us": 335.16,
+          "median_us": 317.15,
+          "p99_us": 475.258,
+          "late": 1,
+          "peak_us": 1769.1,
+          "peak_cycles": 1381031,
+          "peak_pair": 6,
+          "peak_i": 448
+        }
+      },
+      "post1": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -19.329,
+          -20.15,
+          -19.792,
+          -20.56,
+          -16.775,
+          -19.596,
+          -19.489,
+          -19.05,
+          -18.192,
+          -20.278
+        ],
+        "paired_median_pct": -19.543,
+        "by_first_pct": [
+          -19.329,
+          -20.15
+        ],
+        "base": {
+          "mean_cycles": 2833396.253,
+          "median_cycles": 2813078.5,
+          "mean_us": 748.685,
+          "median_us": 742.05,
+          "p99_us": 861.92,
+          "late": 150,
+          "peak_us": 907.8,
+          "peak_cycles": 3451630,
+          "peak_pair": 6,
+          "peak_i": 897
+        },
+        "trial": {
+          "mean_cycles": 2285982.973,
+          "median_cycles": 2255697.5,
+          "mean_us": 609.297,
+          "median_us": 595.05,
+          "p99_us": 807.195,
+          "late": 7,
+          "peak_us": 1343.9,
+          "peak_cycles": 2355831,
+          "peak_pair": 1,
+          "peak_i": 769
+        }
+      },
+      "post2": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -9.211,
+          -11.223,
+          -12.521,
+          -12.248,
+          -7.841,
+          -10.929,
+          -6.892,
+          -11.333,
+          -9.335,
+          -12.456
+        ],
+        "paired_median_pct": -11.076,
+        "by_first_pct": [
+          -9.211,
+          -11.333
+        ],
+        "base": {
+          "mean_cycles": 2367009.04,
+          "median_cycles": 2352419.0,
+          "mean_us": 625.805,
+          "median_us": 620.5,
+          "p99_us": 728.785,
+          "late": 4,
+          "peak_us": 775.8,
+          "peak_cycles": 2946782,
+          "peak_pair": 5,
+          "peak_i": 2
+        },
+        "trial": {
+          "mean_cycles": 2120878.733,
+          "median_cycles": 2080650.0,
+          "mean_us": 560.438,
+          "median_us": 548.35,
+          "p99_us": 733.82,
+          "late": 7,
+          "peak_us": 844.5,
+          "peak_cycles": 3197879,
+          "peak_pair": 6,
+          "peak_i": 514
+        }
+      },
+      "late_phase": {
+        "n": 7050,
+        "mean_cycle_delta_pct": [
+          1.678,
+          0.1,
+          -0.806,
+          -0.383,
+          2.389,
+          2.718,
+          3.948,
+          0.454,
+          1.754,
+          1.084
+        ],
+        "paired_median_pct": 1.381,
+        "by_first_pct": [
+          1.754,
+          0.454
+        ],
+        "base": {
+          "mean_cycles": 1050306.133,
+          "median_cycles": 1025627.0,
+          "mean_us": 277.808,
+          "median_us": 270.3,
+          "p99_us": 379.359,
+          "late": 4,
+          "peak_us": 1814.3,
+          "peak_cycles": 1216794,
+          "peak_pair": 4,
+          "peak_i": 148
+        },
+        "trial": {
+          "mean_cycles": 1063924.341,
+          "median_cycles": 1030558.0,
+          "mean_us": 281.376,
+          "median_us": 271.6,
+          "p99_us": 417.806,
+          "late": 5,
+          "peak_us": 1240.2,
+          "peak_cycles": 1148140,
+          "peak_pair": 3,
+          "peak_i": 365
+        }
+      }
+    },
+    {
+      "rate": 96000,
+      "keys": 64,
+      "first": 45,
+      "kind": 1,
+      "all": {
+        "n": 9600,
+        "mean_cycle_delta_pct": [
+          -0.525,
+          -2.137,
+          -0.293,
+          -2.501,
+          0.074,
+          -2.35,
+          -2.299,
+          -1.105,
+          0.49,
+          -2.355
+        ],
+        "paired_median_pct": -1.621,
+        "by_first_pct": [
+          -2.35,
+          -0.293
+        ],
+        "base": {
+          "mean_cycles": 719871.896,
+          "median_cycles": 647845.0,
+          "mean_us": 190.618,
+          "median_us": 170.7,
+          "p99_us": 509.0,
+          "late": 9,
+          "peak_us": 1433.2,
+          "peak_cycles": 1981841,
+          "peak_pair": 5,
+          "peak_i": 322
+        },
+        "trial": {
+          "mean_cycles": 710465.32,
+          "median_cycles": 653155.0,
+          "mean_us": 188.03,
+          "median_us": 172.1,
+          "p99_us": 373.8,
+          "late": 4,
+          "peak_us": 1606.7,
+          "peak_cycles": 884908,
+          "peak_pair": 7,
+          "peak_i": 799
+        }
+      },
+      "strike": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -27.034,
+          -26.972,
+          -24.952,
+          -26.866,
+          -26.363,
+          -27.248,
+          -29.0,
+          -26.21,
+          -23.222,
+          -29.919
+        ],
+        "paired_median_pct": -26.919,
+        "by_first_pct": [
+          -26.972,
+          -26.363
+        ],
+        "base": {
+          "mean_cycles": 1964564.127,
+          "median_cycles": 1933862.0,
+          "mean_us": 519.961,
+          "median_us": 510.1,
+          "p99_us": 702.31,
+          "late": 2,
+          "peak_us": 820.7,
+          "peak_cycles": 2923644,
+          "peak_pair": 9,
+          "peak_i": 448
+        },
+        "trial": {
+          "mean_cycles": 1437936.413,
+          "median_cycles": 1421996.0,
+          "mean_us": 380.59,
+          "median_us": 374.75,
+          "p99_us": 486.602,
+          "late": 0,
+          "peak_us": 586.8,
+          "peak_cycles": 2227629,
+          "peak_pair": 8,
+          "peak_i": 704
+        }
+      },
+      "post1": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -19.424,
+          -21.275,
+          -18.045,
+          -18.669,
+          -14.641,
+          -19.32,
+          -21.279,
+          -18.616,
+          -16.394,
+          -19.829
+        ],
+        "paired_median_pct": -18.995,
+        "by_first_pct": [
+          -19.32,
+          -18.045
+        ],
+        "base": {
+          "mean_cycles": 1470553.753,
+          "median_cycles": 1454996.0,
+          "mean_us": 388.543,
+          "median_us": 383.8,
+          "p99_us": 487.648,
+          "late": 0,
+          "peak_us": 609.1,
+          "peak_cycles": 2264801,
+          "peak_pair": 1,
+          "peak_i": 193
+        },
+        "trial": {
+          "mean_cycles": 1194463.78,
+          "median_cycles": 1179054.0,
+          "mean_us": 315.553,
+          "median_us": 310.65,
+          "p99_us": 395.012,
+          "late": 0,
+          "peak_us": 520.8,
+          "peak_cycles": 1942017,
+          "peak_pair": 4,
+          "peak_i": 577
+        }
+      },
+      "post2": {
+        "n": 150,
+        "mean_cycle_delta_pct": [
+          -11.803,
+          -14.104,
+          -11.739,
+          -11.2,
+          -7.436,
+          -14.864,
+          -16.428,
+          -10.489,
+          -10.446,
+          -12.463
+        ],
+        "paired_median_pct": -11.771,
+        "by_first_pct": [
+          -12.463,
+          -11.739
+        ],
+        "base": {
+          "mean_cycles": 1225675.113,
+          "median_cycles": 1207312.0,
+          "mean_us": 332.405,
+          "median_us": 318.4,
+          "p99_us": 656.982,
+          "late": 2,
+          "peak_us": 1433.2,
+          "peak_cycles": 1981841,
+          "peak_pair": 5,
+          "peak_i": 322
+        },
+        "trial": {
+          "mean_cycles": 1076777.087,
+          "median_cycles": 1069246.5,
+          "mean_us": 284.611,
+          "median_us": 281.65,
+          "p99_us": 328.231,
+          "late": 0,
+          "peak_us": 427.4,
+          "peak_cycles": 1623025,
+          "peak_pair": 4,
+          "peak_i": 578
+        }
+      },
+      "late_phase": {
+        "n": 7050,
+        "mean_cycle_delta_pct": [
+          1.422,
+          0.287,
+          2.312,
+          -0.433,
+          2.216,
+          -0.176,
+          0.637,
+          0.946,
+          2.446,
+          -0.257
+        ],
+        "paired_median_pct": 0.791,
+        "by_first_pct": [
+          -0.176,
+          2.216
+        ],
+        "base": {
+          "mean_cycles": 661772.894,
+          "median_cycles": 643672.0,
+          "mean_us": 175.017,
+          "median_us": 169.5,
+          "p99_us": 251.951,
+          "late": 3,
+          "peak_us": 1039.7,
+          "peak_cycles": 742290,
+          "peak_pair": 3,
+          "peak_i": 925
+        },
+        "trial": {
+          "mean_cycles": 667963.648,
+          "median_cycles": 649362.0,
+          "mean_us": 176.905,
+          "median_us": 170.9,
+          "p99_us": 257.651,
+          "late": 4,
+          "peak_us": 1606.7,
+          "peak_cycles": 884908,
+          "peak_pair": 7,
+          "peak_i": 799
+        }
+      }
+    }
+  ]
+}
