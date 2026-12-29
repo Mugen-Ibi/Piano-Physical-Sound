@@ -127,6 +127,7 @@ struct Window {
             say(L"保存しました    " + ui.destination.wstring());
         }
         auto previous = stats;
+        host.watchContact(ui.forcePanel ? ui.focusKey : 0);
         stats = host.stats();
         // The audio thread clears all sources on overflow or an invalid sample.
         // Discard cached mouse latches and held shortcuts in the same recovery.
@@ -375,6 +376,7 @@ struct Window {
                         L"全音停止\nCtrl + O    楽曲を開く\nCtrl + M / Ctrl + W    MIDI / WAV "
                         L"保存\nCtrl + E    強弱を編集　　Ctrl + S    楽譜を別名保存\n"
                         L"F4    内部表示の切り替え　　弦をクリック、鍵盤を右クリック、または ← → で音を固定\n"
+                        L"F5    断面のスロー・打弦同期　　F6    全体図・打弦力の切り替え\n"
                         L"編集中    ← → 選択　↑ ↓ で 1 ずつ変更　F2 数値入力　F3 試聴\n"
                         L"Ctrl + Z / Ctrl + Y    "
                         L"元に戻す・やり直す\n\nペダル名で保持・解除、下のバーで深さを調整します。\n"
@@ -452,6 +454,20 @@ struct Window {
             break;
         case SlowAction:
             ui.slowAction = !ui.slowAction;
+            break;
+        case ForcePanel:
+            layout.toggleForce(ui);
+            host.watchContact(ui.forcePanel ? ui.focusKey : 0);
+            ui.noticeUntil = 0;
+            break;
+        case KeepBlow:
+            if (!ui.forcePanel || !layout.targets.count(KeepBlow)) break;
+            if (ui.reference.trace.midi)
+                ui.reference.trace.midi = 0;
+            else if (layout.painted.trace.midi)
+                ui.reference = layout.painted;
+            layout.targets.erase(KeepBlow);
+            ui.noticeUntil = 0;
             break;
         case EditMode:
             if (editor.notes().empty()) break;
@@ -669,6 +685,10 @@ struct Window {
             activate(SlowAction);
             return;
         }
+        if (down && code == VK_F6 && ui.interior) {
+            activate(ForcePanel);
+            return;
+        }
         if (down && ui.interior && (code == VK_LEFT || code == VK_RIGHT)) {
             activate(code == VK_LEFT ? LowerKey : HigherKey);
             return;
@@ -827,7 +847,10 @@ struct Window {
             InvalidateRect(wnd, nullptr, FALSE);
             return 0;
         case WM_MOUSELEAVE:
-            if (ui.dragging == None) ui.mx = ui.my = -1;
+            if (ui.dragging == None) {
+                ui.mx = ui.my = -1;
+                InvalidateRect(wnd, nullptr, FALSE);
+            }
             return 0;
         case WM_LBUTTONUP:
         case WM_CAPTURECHANGED:
@@ -1001,6 +1024,34 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
         pianoKey('A', true);
         if (!waitFor([&] { return c4.held && c4.impact >= 0 && c4.vibration > 0; })) return stage;
         draw();
+        if (!layout.targets.count(ForcePanel)) return stage;
+        activate(ForcePanel);
+        if (!ui.forcePanel || layout.targets.count(Courses) ||
+            !waitFor([&] { return stats.contact(60) && stats.contact(60)->complete; }))
+            return stage;
+        draw();
+        if (layout.painted.trace.midi != 60 || !layout.targets.count(KeepBlow) ||
+            layout.targets.count(Courses) || !layout.painted.trace.count)
+            return stage;
+        // Follow the same resize path as moving the hidden test window
+        // between two monitors. No system or monitor settings are changed.
+        RECT original{};
+        if (!GetWindowRect(wnd, &original)) return stage;
+        auto resizeAndRead = [&](int dpi, RECT bounds) {
+            handle(WM_DPICHANGED, MAKELONG(dpi, dpi), reinterpret_cast<LPARAM>(&bounds));
+            draw();
+            if (!layout.targets.count(KeepBlow) || layout.painted.trace.midi != 60) return false;
+            const auto b = layout.targets.at(KeepBlow);
+            return layout.hit((b.left + b.right) * .5f, (b.top + b.bottom) * .5f, ui, editor) == KeepBlow;
+        };
+        if (!resizeAndRead(96, {0, 0, 915, 591})) return stage;
+        const auto keep = layout.targets.at(KeepBlow);
+        handle(WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(int((keep.left + keep.right) * layout.scale * .5f),
+                                                     int((keep.top + keep.bottom) * layout.scale * .5f)));
+        handle(WM_LBUTTONUP, 0, 0);
+        if (!resizeAndRead(144, {0, 0, 1062, 1399}) || !resizeAndRead(GetDpiForWindow(wnd), original))
+            return stage;
+        if (ui.reference.trace.midi != 60 || ui.reference.trace.peak <= 0) return stage;
         activate(SlowAction);
         activate(Sostenuto);
         if (!waitFor([&] { return c4.latched; })) return stage;
@@ -1015,7 +1066,13 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
                        stats.mechanism.rail > .45f && stats.mechanism.rail < .55f;
             }))
             return stage;
+        if (!waitFor([&] { return stats.contact(96) && stats.contact(96)->complete; })) return stage;
         draw();
+        if (layout.painted.trace.midi != 96 || ui.reference.trace.midi != 60 ||
+            layout.painted.shift < .99f || ui.reference.shift > .01f)
+            return stage;
+        activate(KeepBlow);
+        if (ui.reference.trace.midi) return stage;
         activate(LowerKey);
         if (ui.focusKey != 95 || ui.follow) return stage;
         activate(Follow);
@@ -1034,6 +1091,12 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
         const auto still = stats.mechanism;
         const int pitch = stats.lastPitch, key = pitch - 21;
         if (key < 0 || key >= 88 || !still.frame || !still.courses[key].strike) return stage;
+        if (!stats.contact(pitch) || stats.contact(pitch)->strike != still.courses[key].strike) return stage;
+        activate(ForcePanel);
+        draw();
+        if (ui.forcePanel || layout.targets.count(KeepBlow) || !layout.targets.count(Courses)) return stage;
+        activate(ForcePanel);
+        if (!waitFor([&] { return stats.contact(pitch) != nullptr; })) return stage;
         draw();
         activate(ui.focusKey > 21 ? LowerKey : HigherKey);
         if (ui.follow || !waitFor([&] {
@@ -1062,7 +1125,7 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
             return stage;
         activate(EditMode);
         draw();
-        if (ui.interior || !ui.editing || !layout.targets.count(Overview)) return stage;
+        if (ui.interior || ui.forcePanel || !ui.editing || !layout.targets.count(Overview)) return stage;
         activate(EditMode);
         draw();
         if (ui.editing || !layout.targets.count(Timeline)) return stage;

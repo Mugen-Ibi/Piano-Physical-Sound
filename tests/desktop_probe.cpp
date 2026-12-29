@@ -78,6 +78,7 @@ class Timer {
 
 struct Options {
     double from{}, length{};
+    bool force{};
     int pin{}, w = 1680, h = 1000;
     std::filesystem::path output;
     std::wstring mode;
@@ -101,6 +102,7 @@ class Playback {
     ScoreEditor editor;
     Playback(const std::filesystem::path& file, const Options& opt) : editor(loadScore(file)) {
         ui.interior = opt.mode != L"--bench-roll";
+        ui.forcePanel = opt.force;
         ui.source = file;
         if (opt.pin) {
             ui.focusKey = opt.pin;
@@ -114,6 +116,7 @@ class Playback {
     void start() {
         host.start({}, true, true);
         host.observe(ui.interior);
+        if (ui.forcePanel) host.watchContact(ui.focusKey);
         host.playSnapshot(editor.snapshot());
         progress = Clock::now();
     }
@@ -130,6 +133,14 @@ class Playback {
     }
     void apply(const Sample& s) {
         if (ui.interior) observeMotion(ui, s.stats, previous, true);
+        if (ui.forcePanel) {
+            host.watchContact(ui.focusKey);
+            const auto* t = s.stats.contact(ui.focusKey);
+            if (!ui.reference.trace.midi && t && t->complete && t->count) {
+                const auto& course = s.stats.mechanism.courses[ui.focusKey - 21];
+                ui.reference = {*t, course.speed, course.attackSoft};
+            }
+        }
         previous = s.stats;
     }
     Sample at(double target, bool nearest) {
@@ -300,7 +311,8 @@ void benchmark(Playback& play, const Options& opt) {
         throw std::runtime_error("Playback stopped before completion");
     std::sort(elapsed.begin(), elapsed.end());
     double average = (b.averageLoad * b.frames - a.averageLoad * a.frames) / (b.frames - a.frames);
-    std::cout << (concert            ? "concert"
+    std::cout << (play.ui.forcePanel ? (concert ? "concert-force" : "bench-force")
+                  : concert          ? "concert"
                   : play.ui.interior ? "bench"
                                      : "bench-roll")
               << " " << opt.w << "x" << opt.h << " "
@@ -319,16 +331,18 @@ void benchmark(Playback& play, const Options& opt) {
 
 void probe(int argc, wchar_t** args) {
     Options opt;
-    if (argc >= 4) opt.mode = args[3];
+    opt.force = argc >= 4 && std::wstring_view(args[3]) == L"--force";
+    int mode = opt.force ? 4 : 3;
+    if (argc > mode) opt.mode = args[mode];
     bool frames = opt.mode == L"--frames";
-    int base = frames ? 6 : 4;
-    if (argc != base && argc != base + 1 && argc != base + 3)
-        throw std::runtime_error("desktop_probe SCORE SECONDS NEW.png|--bench|--bench-roll|--concert|"
+    int base = mode + (frames ? 3 : 1);
+    if ((opt.force && opt.mode == L"--bench-roll") || (argc != base && argc != base + 1 && argc != base + 3))
+        throw std::runtime_error("desktop_probe SCORE SECONDS [--force] NEW.png|--bench|--bench-roll|--concert|"
                                  "--frames NEW_DIRECTORY LENGTH [MIDI_OR_0 [WIDTH HEIGHT]]");
     opt.from = std::stod(args[2]);
-    opt.output = args[frames ? 4 : 3];
+    opt.output = args[frames ? mode + 1 : mode];
     if (frames) {
-        opt.length = std::stod(args[5]);
+        opt.length = std::stod(args[mode + 2]);
         if (!(opt.length >= 1. / fps && opt.length <= 3604.))
             throw std::runtime_error("Invalid capture length");
     }

@@ -668,6 +668,13 @@ bool observeMotion(ViewState& ui, const HostStats& stats, const HostStats& previ
         ui.focusKey = stats.lastPitch;
     }
     changed |= reset || now.rail != old.rail || now.soft != old.soft || now.sostenuto != old.sostenuto;
+    if (ui.forcePanel) {
+        const auto* a = stats.contact(ui.focusKey);
+        const auto* b = previous.contact(ui.focusKey);
+        changed |= (a == nullptr) != (b == nullptr) ||
+                   (a && b && (a->count != b->count || a->complete != b->complete ||
+                               a->impulse != b->impulse || a->truncated != b->truncated));
+    }
     for (size_t i = 0; i < now.courses.size(); ++i) {
         const auto& key = now.courses[i];
         const auto& before = old.courses[i];
@@ -689,6 +696,34 @@ bool observeMotion(ViewState& ui, const HostStats& stats, const HostStats& previ
                                  (before.released >= 0 && before.released < .2f)));
     }
     return changed;
+}
+
+ContactScale::ContactScale(const HammerTrace* live, const HammerTrace* held) {
+    float limit = .1f;
+    for (const auto* t : {live, held}) {
+        if (!t || !t->count) continue;
+        limit = std::max(limit, t->peak * 1.05f);
+        int end = t->count;
+        while (end && t->force[end - 1] == 0) --end;
+        while (ms < 8 && (t->truncated || end * 1050.f > ms * t->rate)) ms *= 2;
+    }
+    const float unit = std::pow(10.f, std::floor(std::log10(limit)));
+    for (float n : {1.f, 1.2f, 1.6f, 2.f, 2.4f, 3.2f, 4.f, 5.f, 6.f, 8.f, 10.f}) {
+        newtons = unit * n;
+        if (newtons >= limit) break;
+    }
+}
+
+int ContactScale::sample(const HammerTrace& t, float position) const {
+    if (position < 0 || position > 1 || !t.count) return -1;
+    const int n = int(std::lround(position * ms * t.rate / 1000));
+    return n < t.count ? n : -1; // Don't extrapolate beyond the recorded samples.
+}
+
+int ContactScale::peakSample(const HammerTrace& t) {
+    for (int i = 0; i < t.count; ++i)
+        if (t.force[i] == t.peak) return i;
+    return -1; // The strongest contact can be later than the drawing window.
 }
 
 Box Layout::grand() const {
@@ -743,12 +778,12 @@ void Instrument::draw(ID2D1RenderTarget& target, const Layout& layout, const Vie
         check(layer->EndDraw());
         check(layer->GetBitmap(image.ReleaseAndGetAddressOf()));
     };
-    cacheLayer(plate, soundboard, SizeF(boardW, boardH), pixels);
-    cacheLayer(bass, castingAndBass, SizeF(boardW, boardH), pixels);
-    cacheLayer(parts, movingParts, SizeF(60, 17), SizeU(240, 68));
-    target.DrawBitmap(plate.Get(), b);
     float seconds = rate > 0 ? float(std::fmod(double(mechanism.frame) / rate, 3600.)) : 0;
-    {
+    if (!ui.forcePanel) {
+        cacheLayer(plate, soundboard, SizeF(boardW, boardH), pixels);
+        cacheLayer(bass, castingAndBass, SizeF(boardW, boardH), pixels);
+        cacheLayer(parts, movingParts, SizeF(60, 17), SizeU(240, 68));
+        target.DrawBitmap(plate.Get(), b);
         Transform map(target,
                       Matrix3x2F::Scale(w / boardW, h / boardH) * Matrix3x2F::Translation(b.left, b.top));
         bank(p, mechanism, ui, seconds, hot, false);
