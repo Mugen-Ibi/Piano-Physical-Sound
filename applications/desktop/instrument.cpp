@@ -409,14 +409,63 @@ void actionRail(Painter& p, ID2D1Bitmap* parts, const Layout& layout, const Mech
 // Side section. The key rotates about its balance rail. A capstan lifts
 // the wippen, the jack escapes under the knuckle, and the hammer swings
 // about a fixed flange. The checked head stays short of the strings.
-void keybed(Painter& p, float down, bool sharp) {
+constexpr float letOff = .70f, resetKey = .50f, catchHeight = .66f;
+constexpr float radians = 3.14159265f / 180;
+
+// Approximate the driven branch of the two-circle linkage. The jack cap
+// (r=3) and roller (r=7.5) must be 10.5 apart. Interpolate the tangent
+// solutions at 0, .20, .45 and .70 key travel. No solve in the 88-key loop.
+constexpr float driven(float key) {
+    return key * (1.432f + key * (-.293f + .1245f * key));
+}
+
+ActionPose riseFrom(Travel start, float time, bool loaded) {
+    if (time <= 0) return {Phase::Rising, start.key, start.hammer};
+    if (time < .90f) {
+        float u = time / .90f;
+        float key = start.key + (letOff - start.key) * u * u;
+        return {Phase::Rising, key, driven(key)};
+    }
+    // The toe has met its button. The jack pivots away as the key bottoms
+    // out; the hammer continues in free flight. Stop short on a miss.
+    float u = unit((time - .90f) / .10f);
+    float aftertouch = u * (.4f + .6f * u);
+    float flight = loaded ? (1 - driven(letOff)) * u : (.96f - driven(letOff)) * u * (2 - u);
+    return {Phase::Rising, letOff + (1 - letOff) * aftertouch, driven(letOff) + flight};
+}
+
+ActionPose returning(float key) {
+    if (key <= 0) return {Phase::Rest, 0, 0};
+    if (key <= resetKey) return {Phase::Return, key, driven(key)};
+    // The backcheck releases the tail. The spring raises the roller briefly
+    // before the jack resets underneath it at a partial key release.
+    constexpr float raised = .72f;
+    float hammer = driven(resetKey) + (raised - driven(resetKey)) * smooth((key - resetKey) / .35f)
+                   - (raised - catchHeight) * smooth((key - .85f) / .15f);
+    return {Phase::Return, key, hammer};
+}
+
+constexpr float restPad = 173;
+float tailTop(float key) {
+    // Intersect the rotated key surface with the pickup at x=436.
+    float a = 3.25f * key * radians;
+    return 196 - (18 + 255 * std::sin(a)) / std::cos(a);
+}
+float keyLift(ActionPose action, const CourseMotion& course, Travel start) {
+    float lift = unit((restPad - tailTop(action.key)) / (restPad - tailTop(1)));
+    if (action.phase == Phase::Rising)
+        lift = std::max(lift, start.damper * (1 - smooth(course.elapsed / .075f)));
+    return lift;
+}
+
+void keybed(Painter& p, float angle, bool sharp) {
     p.wash(16, 206, 516, 8, {0x967149, 0x3d2417, 0x201514}, 1);
     p.wash(166, 196, 30, 10, {0xb97844, 0x73451f}, 1);
     p.box(169, 194, 24, 4, wine, 1);
     p.box(178, 169, 5, 26, 0x927448, 1);
-    p.box(38, 201, 45, 5, 0x396353, 1);
+    p.box(38, 203, 45, 3, 0x396353, 1);
     p.box(411, 196, 26, 10, 0x396353, 1);
-    Transform key(p.target, Matrix3x2F::Rotation(-3.25f * down, {181, 196}));
+    Transform key(p.target, Matrix3x2F::Rotation(angle, {181, 196}));
     p.wash(21, 178, 424, 17, {0xf6d398, 0xdba467, 0xb8814e, 0x815335}, 1);
     p.line(145, 184, 441, 184, 0x916337, .8f, .6f);
     p.line(139, 190, 427, 190, 0x563623, .7f, .46f);
@@ -436,14 +485,15 @@ void keybed(Painter& p, float down, bool sharp) {
     }
     // Adjustable capstan and the check attached to the key tail.
     p.wash(274, 165, 6, 14, {0xc28f3e, 0xffeb96, 0xa56b2a});
-    p.wash(271, 163, 12, 7, {0xffdd8c, 0x946022}, 2);
-    p.line(404, 179, 404, 142, 0xe4d0a0, 3);
-    p.line(404, 179, 404, 142, 0x966646);
-    p.line(407, 155, 398, 133, maple, 10);
-    p.line(401, 157, 392, 135, 0xb24e45, 4);
+    p.oval(277, 166.5f, 5, 3.5f, 0xffdd8c);
+    p.wash(272, 166, 10, 4, {0xffdd8c, 0x946022}, 1);
+    p.line(397, 179, 397, 145, 0xe4d0a0, 3);
+    p.line(397, 179, 397, 145, 0x966646);
+    p.line(394, 158, 402, 136, maple, 10);
+    p.line(388, 156, 396, 134, 0xb24e45, 4);
 }
 
-void wippen(Painter& p, float key, float hammer, float escape) {
+void wippen(Painter& p, const ActionLinks& links) {
     // Fixed mounting and regulating button sit behind the pivoted train.
     // Action rail and flange screws. Keep the cast support in shadow
     // behind the mechanism so the moving parts read in silhouette.
@@ -452,16 +502,16 @@ void wippen(Painter& p, float key, float hammer, float escape) {
     p.line(209, 106, 331, 155, 0x99734e, 1.5f);
     p.wash(191, 95, 48, 11, {0xdbb581, 0x925b33}, 1);
     p.wash(194, 105, 45, 10, {0xe2b057, 0x9c5d22}, 1);
-    p.line(235, 113, 235, 134, light, 3);
-    p.box(229, 130, 13, 5, maple, 1);
-    p.box(230, 134, 11, 3, wine);
+    p.line(238, 113, 238, 134, light, 3);
+    p.box(232, 130, 12, 5, maple, 1);
+    p.box(232, 134, 13, 3.1f, wine);
     p.wash(327, 158, 39, 11, {0xf7cc71, 0x9c6426}, 1);
     p.line(339, 151, 340, 162, 0xd19760, 11);
 
-    Transform travel(p.target, Matrix3x2F::Rotation(5.f * key, {339, 152}));
+    Transform travel(p.target, Matrix3x2F::Rotation(links.wippen, {339, 152}));
     p.wash(247, 147, 94, 10, {0xffdba1, 0xd8a36c, 0x985c33}, 3);
     p.box(262, 155, 27, 6, 0xb67a47, 1);
-    p.box(263, 161, 25, 3, wine, 1);
+    p.box(263, 161, 25, 2, wine, 1);
     p.line(305, 150, 294, 125, maple, 9);
     p.line(303, 149, 292, 125, 0x916239, 1);
     // Repetition spring, lever and regulating screw.
@@ -470,43 +520,47 @@ void wippen(Painter& p, float key, float hammer, float escape) {
     p.oval(299, 136, 4.5f, 4.5f, 0x7d4e2b);
     p.oval(299, 136, 3, 3, 0xe5b463);
     {
-        Transform lever(p.target, Matrix3x2F::Rotation(-4 + 3.3f * hammer, {294, 126}));
+        Transform lever(p.target, Matrix3x2F::Rotation(links.lever, {294, 126}));
         p.wash(240, 121, 83, 8, {0xffdb9f, 0xb57f45}, 2);
         p.line(314, 123, 314, 138, 0xd9bb77, 2.2f);
         p.line(310, 123, 318, 123, light, 3);
         p.bolt(294, 126, 4);
     }
     {
-        Transform jack(p.target, Matrix3x2F::Rotation(-21 * escape, {249, 151}));
-        p.wash(245, 122, 8, 31, {0xffd29a, 0xdb9c64, 0xb87c43}, 2);
-        p.box(245, 119, 8, 3, 0xb65645);
-        p.line(249, 151, 235, 145, maple, 6);
-        p.line(248, 153, 235, 148, 0xa16e3d, 1.5f);
-        p.bolt(249, 151, 3);
+        Transform jack(p.target, Matrix3x2F::Rotation(links.jack, {250.5f, 151}));
+        p.oval(250.5f, 124.38f, 3, 3, 0xb65645);
+        p.wash(247.5f, 124.38f, 6, 29, {0xffd29a, 0xdb9c64, 0xb87c43}, 1);
+        p.line(250.5f, 151, 244.3f, 145, maple, 4);
+        p.oval(244.3f, 145, 2, 2, maple);
+        p.line(249, 152, 243, 146, 0xa16e3d, 1);
+        p.bolt(250.5f, 151, 3);
     }
     p.bolt(339, 152, 4.1f);
 }
 
-void hammerHead(Painter& p, float travel, bool contact, int key) {
-    Transform pivot(p.target, Matrix3x2F::Rotation(16.5f * (1 - travel), {232, 99}));
-    p.oval(254, 108, 8, 7.2f, 0x945a38);
-    p.oval(254, 108, 6.6f, 5.8f, 0xe7b47e);
-    p.oval(254, 108, 3.5f, 3, 0x93623d);
+void hammerHead(Painter& p, float angle, bool contact, int key) {
+    Transform pivot(p.target, Matrix3x2F::Rotation(angle, {232, 99}));
+    p.oval(254, 108, 7.5f, 7.5f, 0x945a38);
+    p.oval(254, 108, 6, 6, 0xe7b47e);
+    p.oval(254, 108, 3, 3, 0x93623d);
     p.box(250, 99, 8, 9, 0x7b4e22, .8f);
     p.wash(226, 95, 163, 8, {0xffe6a8, 0xe3b070, 0x985827}, 3);
     p.line(230, 100, 384, 100, 0x794222, .8f, .5f);
     p.bolt(232, 99, 5);
-    Transform taper(p.target, Matrix3x2F::Scale(1.08f - .22f * (key - 21) / 87, 1, {384, 99}));
-    Path head(*p.factory.Get(), {367, 69});
-    head.curve(367, 58, 374, 51, 384, 51);
-    head.curve(395, 51, 402, 59, 401, 70);
-    head.curve(401, 79, 399, 86, 393, 91);
-    head.line(375, 91);
-    head.curve(370, 85, 367, 77, 367, 69);
-    head.finish();
-    p.stroke(head, 0x4f351f, 2);
-    p.fill(head, {367, 56}, {400, 77}, {0xfffee7, 0xffeaca, 0xdec09b, 0xc39669});
-    p.oval(384, 77, 11.3f, 14.5f, wine);
+    {
+        // Vary the felt across registers without scaling the checked tail.
+        Transform taper(p.target, Matrix3x2F::Scale(1.08f - .22f * (key - 21) / 87, 1, {384, 99}));
+        Path head(*p.factory.Get(), {367, 69});
+        head.curve(367, 58, 374, 51, 384, 51);
+        head.curve(395, 51, 402, 59, 401, 70);
+        head.curve(401, 79, 399, 86, 393, 91);
+        head.line(375, 91);
+        head.curve(370, 85, 367, 77, 367, 69);
+        head.finish();
+        p.stroke(head, 0x4f351f, 2);
+        p.fill(head, {367, 56}, {400, 77}, {0xfffee7, 0xffeaca, 0xdec09b, 0xc39669});
+        p.oval(384, 77, 11.3f, 14.5f, wine);
+    }
     Path core(*p.factory.Get(), {376, 77});
     core.curve(376, 61, 393, 62, 392, 78);
     core.line(391, 109);
@@ -523,28 +577,27 @@ void hammerHead(Painter& p, float travel, bool contact, int key) {
     }
 }
 
-void damper(Painter& p, const CourseMotion& m, float rail, float lever) {
+void damper(Painter& p, const CourseMotion& m, const ActionLinks& links) {
     if (m.undamped) return;
-    float y = 50 - 18 * lever;
-    float tip = 173 - 15 * lever;
-    Color felt = m.latched ? copper : lever > .01f ? mint : 0xd2c5ac;
-    p.line(459, y - 11, 459, tip, 0x938579, 3.1f);
-    p.line(458.3f, y - 11, 458.3f, tip, 0xf3e7d6, 1);
+    float y = links.feltBottom, rod = links.rodJoint, pad = links.padBottom;
+    Color felt = m.latched ? copper : links.lift > .01f ? mint : 0xd2c5ac;
+    p.line(459, y - 11, 459, rod, 0x938579, 3.1f);
+    p.line(458.3f, y - 11, 458.3f, rod, 0xf3e7d6, 1);
     p.wash(446, 96, 26, 9, {0xffcd7b, 0x976124}, 1);
     p.box(452, 104, 14, 3, wine, 1);
-    p.line(431, tip, 519, 171, maple, 8);
-    p.line(431, tip + 3, 519, 174, 0x8f5229, 2);
-    p.box(428, tip + 3, 16, 3, felt);
+    p.line(436, pad - 6, 519, 171, maple, 8);
+    p.line(436, pad - 3, 519, 174, 0x8f5229, 2);
+    p.oval(436, pad - 2.5f, 6, 2.5f, felt);
     p.bolt(519, 171, 5);
-    p.wash(453, tip - 17, 12, 21, {0xffd47b, 0xa36227}, 2);
-    p.bolt(459, tip - 10, 3);
-    p.wash(477, 182 - rail * 10, 52, 9, {0x99744c, 0x653419}, 1);
-    p.box(479, 179 - rail * 10, 24, 3, 0x477666);
+    p.wash(453, rod - 17, 12, 21, {0xffd47b, 0xa36227}, 2);
+    p.bolt(459, rod - 10, 3);
+    p.wash(477, links.railTop + 3, 52, 9, {0x99744c, 0x653419}, 1);
+    p.box(482, links.railTop, 22, 3, 0x477666);
     p.line(475, 143, 517, 168, 0x5e452e, 6);
     p.line(475, 141, 517, 166, 0x87623e, 1);
     p.oval(475, 143, 6, 6, m.latched ? copper : 0x704829);
     p.bolt(475, 143, 4.5f);
-    if (m.latched) p.line(475, 143, 461, tip - 6, copper, 3.6f);
+    if (m.latched) p.line(475, 143, 461, rod - 6, copper, 3.6f);
     for (float x : {433.f, 464.f}) {
         p.box(x, y - 9, 20, 9, felt, 1);
         p.line(x + 1, y - 3, x + 19, y - 3, ebony, .8f, .35f);
@@ -594,11 +647,11 @@ void section(Painter& p, const Mechanism& state, int key, Travel start, bool slo
     const auto& m = state.courses[key - 21];
     auto action = pose(m, start, slow);
     bool contact = action.phase == Phase::Impact;
-    float lift = slow ? std::max(m.lift, unit((action.key - .46f) / .54f)) : m.lift;
-    keybed(p, action.key, accidental(key));
-    wippen(p, action.key, action.hammer, smooth((action.key - .76f) / .24f));
-    hammerHead(p, action.hammer, contact, key);
-    damper(p, m, state.rail, lift);
+    auto links = actionLinks(action, m, start, state.rail);
+    keybed(p, links.key, accidental(key));
+    wippen(p, links);
+    hammerHead(p, links.hammer, contact, key);
+    damper(p, m, links);
     // A bent wire is an amplitude illustration at readable speed. Its
     // supports are fixed. The real per-course modal envelope drives it.
     // During the enlarged approach show only motion from the previous
@@ -610,10 +663,14 @@ void section(Painter& p, const Mechanism& state, int key, Travel start, bool slo
     Path wire(*p.factory.Get(), {179, 51});
     float phase = std::sin(seconds * (15.f + key * .082f));
     float harmonic = .27f * std::sin(seconds * 27.f);
+    float room = unit((1 - action.hammer) * 6);
     for (int i = 1; i <= 32; ++i) {
         float t = i / 32.f;
         float oscillation = phase * std::sin(3.14159f * t) + harmonic * std::sin(6.28318f * t);
-        float y = 51 + glow * 5.4f * oscillation * (contact ? 0.f : 1.f);
+        // Keep the enlarged excursion clear of the approaching hammer and
+        // taper it where a seated damper touches the wire.
+        float support = m.undamped ? 1.f : std::max(links.lift, smooth((std::abs(t - .78f) - .09f) * 12));
+        float y = 51 + glow * 5.4f * oscillation * room * support;
         wire.line(179 + 358 * t, y);
     }
     wire.finish(false);
@@ -627,6 +684,41 @@ void section(Painter& p, const Mechanism& state, int key, Travel start, bool slo
 }
 
 } // namespace
+
+ActionLinks actionLinks(ActionPose action, const CourseMotion& course, Travel start, float rail) {
+    ActionLinks a{};
+    a.key = -3.25f * action.key;
+    a.wippen = 5 * action.key;
+    a.hammer = 16.5f * (1 - action.hammer);
+    float aftertouch = unit((action.key - letOff) / (1 - letOff));
+    float reset = unit((action.key - resetKey) / .38f);
+    a.jack = -20 * (action.phase == Phase::Return ? reset * (2 - reset) : aftertouch);
+
+    // In the wippen's local frame, the lever's top is 5 above its pivot.
+    // It follows the roller until the drop stop limits its upward travel.
+    // Only the selected section needs this tangent.
+    float stop = driven(letOff) + (catchHeight - driven(letOff)) * aftertouch;
+    float angle = 16.5f * (1 - std::min(action.hammer, stop));
+    Point roller = Matrix3x2F::Rotation(angle, {232, 99}).TransformPoint({254, 108});
+    roller = Matrix3x2F::Rotation(-a.wippen, {339, 152}).TransformPoint(roller);
+    float dx = 294 - roller.x, dy = roller.y - 126;
+    a.lever = (std::asin(-12.5f / std::hypot(dx, dy)) - std::atan2(dy, dx)) / radians;
+
+    // Match Pedals::clearance. During the reconstructed approach the engine
+    // has already opened the struck course, but other supports remain live.
+    float railLift = smooth((rail - .12f) / .68f);
+    float support = course.latched || course.undamped ? 1.f : railLift;
+    if (action.phase != Phase::Rising) support = std::max(support, course.lift);
+    a.lift = std::max(support, keyLift(action, course, start));
+    // Project the same underlever from its pivot (519,171) to the key
+    // pickup, the rod and the leading edge of the lifting rail.
+    float travel = restPad - tailTop(1);
+    a.padBottom = restPad - travel * a.lift;
+    a.rodJoint = 171 - (177 - a.padBottom) * (60.f / 83);
+    a.feltBottom = 50 - travel * a.lift * (60.f / 83);
+    a.railTop = 175 - (177 - restPad + travel * railLift) * (37.f / 83) + 3 * unit(1 - rail / .12f);
+    return a;
+}
 
 Shift hammerShift(const CourseMotion& course, Phase phase, float current) {
     if (phase == Phase::Rising || phase == Phase::Impact || phase == Phase::Rebound)
@@ -644,22 +736,19 @@ ActionPose pose(const CourseMotion& course, Travel start, bool slow) {
         // Real-time input cannot be anticipated. Latch contact on the first
         // frame that sees force and hold that pose for one display period.
         // The visual decay is independent of the wire's real envelope.
-        if (course.impact < 0 && course.elapsed < .05f) {
-            float k = unit(course.elapsed / .009f);
-            return {Phase::Rising, start.key + (1 - start.key) * k,
-                    start.hammer + (.96f - start.hammer) * k * k};
-        }
+        if (course.impact < 0 && course.elapsed < .05f)
+            return riseFrom(start, unit(course.elapsed / .009f), false);
         float t = course.impact < 0 ? course.elapsed : course.impact;
         if (course.impact >= 0 && t < .044f) return {Phase::Impact, 1, 1};
         float drop = .077f - .025f * unit(course.speed / 4);
         if (t < .044f + drop) {
             float u = smooth((t - .044f) / drop);
             return {course.impact >= 0 ? Phase::Rebound : Phase::Return, 1,
-                    (course.impact >= 0 ? 1.f : .96f) * (1 - u) + .60f * u};
+                    (course.impact >= 0 ? 1.f : .96f) * (1 - u) + catchHeight * u};
         }
-        if (course.held || course.released < 0) return {Phase::Checked, 1, .60f};
+        if (course.held || course.released < 0) return {Phase::Checked, 1, catchHeight};
         float r = 1 - smooth(std::min(course.released, t - .044f - drop) / .075f);
-        return {r > 0 ? Phase::Return : Phase::Rest, r, .60f * r};
+        return returning(r);
     }
     // A repeated stroke can depart from part-way up the arc. Even a
     // staccato attack gets one visible frame of contact at 30 fps.
@@ -669,21 +758,17 @@ ActionPose pose(const CourseMotion& course, Travel start, bool slow) {
     float checkTime = rebound + (repeat ? .055f : .10f);
     float t = course.elapsed;
 
-    if (t < rise) {
-        float k = t / rise;
-        return {Phase::Rising, start.key + (1 - start.key) * smooth(k),
-                start.hammer + (1 - start.hammer) * k * k};
-    }
+    if (t < rise) return riseFrom(start, t / rise, course.impact >= 0);
     // Only draw contact after positive force was observed in the model.
     if (course.impact >= 0 && t < rebound) return {Phase::Impact, 1, 1};
     if (t < checkTime) {
         float fall = smooth((t - rebound) / (checkTime - rebound));
         return {course.impact >= 0 ? Phase::Rebound : Phase::Return, 1,
-                (course.impact >= 0 ? 1.f : .96f) * (1 - fall) + .60f * fall};
+                (course.impact >= 0 ? 1.f : .96f) * (1 - fall) + catchHeight * fall};
     }
-    if (course.held || course.released < 0) return {Phase::Checked, 1, .60f};
+    if (course.held || course.released < 0) return {Phase::Checked, 1, catchHeight};
     float remaining = 1 - smooth(std::min(course.released, t - checkTime) / .116f);
-    return {remaining > 0 ? Phase::Return : Phase::Rest, remaining, remaining * .6f};
+    return returning(remaining);
 }
 
 bool observeMotion(ViewState& ui, const HostStats& stats, const HostStats& previous, bool /*playing*/) {
@@ -718,13 +803,14 @@ bool observeMotion(ViewState& ui, const HostStats& stats, const HostStats& previ
         const auto& before = old.courses[i];
         if (reset) ui.launch[i] = {};
         if (key.strike != before.strike) {
-            // Repetition starts from the last visible height.
-            // The knuckle must have dropped clear of the jack.
+            // A rapid repeat can start as soon as the jack has returned.
+            // Preserve any remaining key lift, never a released pedal.
             const auto from = pose(before, ui.launch[i], ui.slowAction);
+            float down = std::min(from.key, resetKey);
             ui.launch[i] = reset || !key.strike
                                ? Travel{}
-                               : Travel{std::min(from.key, .68f), std::min(from.hammer, .57f),
-                                        before.vibration, before.sympathetic};
+                               : Travel{down, driven(down), before.vibration, before.sympathetic,
+                                        keyLift(from, before, ui.launch[i])};
             changed = true;
         }
         // While paused, a moving course can stay at the same non-zero
