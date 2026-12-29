@@ -15,7 +15,9 @@ Windows の [CI](../.github/workflows/verify.yml) は、テスト前に [両 EXE
 
 配布用のビルドではリポジトリを `D:/Work/Experiments/Piano-Physical-Sound` に置き、出力先を例として `artifacts/v80kit` にします。Actions の手動実行で同じコミットを選び、`kit` に `v80kit` と入力すると、[配布時と同じ場所にソースを展開](hosted_rebuild.ps1)する専用ジョブが走ります。公開前に、このジョブの出力、`receipt.json` の `files`、展開した ZIP の3点を照合します。コンパイラーや SDK の版が変わると値が変わる場合があります。差があれば原因を確認します。
 
-手動実行で `verify_07` を選ぶと、0.7.0 と 0.7.0-beta.2 のコミットも別の Windows ランナーでビルドし、公開 ZIP の両 EXE と照合します。検査はバイナリをアップロードしません。ホストの Defender が利用可能な場合のみファイルをスキャンします。`unavailable` は未実施です。ハッシュの一致は同じ内容であることを示すもので、ファイル自体の安全性を保証しません。
+手動実行で `verify_07` を選ぶと、0.7.0 と 0.7.0-beta.2 のコミットも別の Windows ランナーでビルドし、公開 ZIP の両 EXE と照合します。SDK は配布時の 10.0.26100.0 を指定します。差が出たら `python -B distribution/windows_identity.py artifacts/v80kit/Atelier-src/build` で得たコンパイラー、ライブラリ、各セクションの SHA-256 を `Atelier-tools` と `Atelier-sections` の行と比較します。判定には両 EXE 全体の値を使います。
+
+検査はバイナリをアップロードしません。ホストの Defender が利用可能な場合のみファイルをスキャンします。`unavailable` は未実施です。ハッシュの一致は同じ内容であることを示すもので、ファイル自体の安全性を保証しません。
 
 ## 開発版の ZIP を作る
 
