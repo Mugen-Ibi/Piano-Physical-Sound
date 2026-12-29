@@ -86,6 +86,8 @@ struct Cue {
 
 struct Options {
     double from{}, length{};
+    double entrance{};
+    bool pickup{};
     bool force{}, history{}, guide{}, sections{};
     double ago{-1.};
     int pin{}, w = 1680, h = 1000;
@@ -127,12 +129,50 @@ class Playback {
     Sample lo, hi;
     HostStats previous{};
     Layout cueLayout;
+    const double entrance;
+    const bool pickup;
+    std::uint64_t idleFrames{};
+
+    void preparePickup() {
+        host.startPickup(editor.snapshot(), entrance, ui.settings);
+        const auto deadline = Clock::now() + 10s;
+        while (Clock::now() < deadline) {
+            auto status = host.pollPickup();
+            if (status == Pickup::Started) return; // Submitted, not yet observed.
+            if (status != Pickup::Preparing) throw std::runtime_error("Pickup cancelled or interrupted");
+            timer.wait(1ms);
+        }
+        host.cancelPickup();
+        throw std::runtime_error("Pickup preparation timed out");
+    }
+
+    bool observed(const Sample& s) {
+        const auto& stats = s.stats;
+        const auto observedFrame = stats.mechanism.frame;
+        const auto frame = [&](double t) { return std::uint64_t(std::llround(t * stats.rate)); };
+        if (entrance == 0)
+            return observedFrame == stats.frames && stats.frames != hi.stats.frames &&
+                   stats.frames >= frame(s.position);
+        if (stats.pendingTransport || s.position <= entrance || !observedFrame ||
+            observedFrame == hi.stats.mechanism.frame)
+            return false;
+        // A prepared piano starts its own clock at the beginning of the
+        // simulated interval. The device may have run idle while it loaded.
+        if (pickup) return observedFrame == frame(s.position) - frame(std::max(0., entrance - 4.));
+        // An immediate start retains the device clock. The cursor can move
+        // ahead of publication, but the number of idle frames cannot shrink.
+        const auto elapsed = frame(s.position) - frame(entrance);
+        if (observedFrame != stats.frames || observedFrame < elapsed + idleFrames) return false;
+        idleFrames = observedFrame - elapsed;
+        return true;
+    }
 
   public:
     ViewState ui;
     ScoreEditor editor;
     int cuts{};
-    Playback(const std::filesystem::path& file, const Options& opt) : editor(loadScore(file)) {
+    Playback(const std::filesystem::path& file, const Options& opt)
+        : entrance(opt.entrance), pickup(opt.pickup), editor(loadScore(file)) {
         ui.interior = opt.mode != L"--bench-roll";
         ui.forcePanel = opt.force;
         ui.historyPanel = opt.history;
@@ -158,8 +198,16 @@ class Playback {
     void start() {
         host.start({}, true, true);
         host.observe(ui.interior);
+        if (entrance > 0) {
+            ui.tour.restart(entrance);
+            if (followGuide(cueLayout, ui, entrance)) ++cuts;
+            if (!pickup) idleFrames = host.stats().frames;
+        }
         if (ui.forcePanel) host.watchContact(ui.focusKey);
-        host.playSnapshot(editor.snapshot());
+        if (pickup)
+            preparePickup();
+        else
+            host.playSnapshot(editor.snapshot(), entrance);
         progress = Clock::now();
     }
     void stop() { host.stop(); }
@@ -201,18 +249,19 @@ class Playback {
         previous = s.stats;
     }
     Sample at(double target, bool nearest) {
+        const auto deadline = Clock::now() + 2s;
         while (hi.position < target || !hi.stats.frames || hi.position <= 0) {
             // Keep both neighbours of the target. If the callback was
             // publishing while we read, wait for a complete observation.
             timer.wait(1ms);
+            if (entrance > 0 && Clock::now() >= deadline)
+                throw std::runtime_error("No matching observation after start");
             double before = host.position();
             Sample next = sample();
+            if (pickup && host.pickupInterrupted()) throw std::runtime_error("Pickup interrupted");
             if (!host.playing()) throw std::runtime_error("Score ended before the requested position");
             if (next.position != before || next.position <= hi.position) continue;
-            if (ui.interior &&
-                (next.stats.mechanism.frame != next.stats.frames || next.stats.frames == hi.stats.frames ||
-                 next.stats.frames < std::uint64_t(std::llround(next.position * next.stats.rate))))
-                continue;
+            if (ui.interior && !observed(next)) continue;
             lo = hi;
             hi = next;
         }
@@ -221,12 +270,39 @@ class Playback {
         return s;
     }
     void approach(double target) {
-        // Track the real repetitions and pedal history before the clip.
-        // Never start the synthesizer by seeking into the score.
+        if (entrance > 0) {
+            // Follow from the first published block, never the simulated lead-in.
+            for (int i = 0; entrance + double(i) / fps < target; ++i)
+                at(entrance + double(i) / fps, false);
+            return;
+        }
         for (int i = int(std::floor(target * fps)); i > 0; --i)
             at(target - double(i) / fps, true);
     }
 };
+
+void reportEntrance(const Options& opt, const Sample& s) {
+    const auto& stats = s.stats;
+    std::cout << std::setprecision(10) << "start=" << (opt.pickup ? "pickup" : "immediate")
+              << " start_s=" << opt.entrance << " target_s=" << opt.from << " position_s=" << s.position
+              << " engine_frame=" << stats.mechanism.frame << " rate=" << stats.rate
+              << " cc64=" << stats.sustain << " cc66=" << stats.sostenuto << " cc67=" << stats.soft;
+    auto keys = [&](const char* name, bool CourseMotion::*flag) {
+        int count = 0;
+        std::cout << ' ' << name << "_midi=";
+        for (int midi = 21; midi <= 108; ++midi) {
+            if (!(stats.mechanism.courses[midi - 21].*flag)) continue;
+            if (count++) std::cout << ',';
+            std::cout << midi;
+        }
+        if (!count) std::cout << "none";
+        std::cout << ' ' << name << '=' << count;
+    };
+    keys("latched", &CourseMotion::latched);
+    keys("held", &CourseMotion::held);
+    std::cout << " drops=" << stats.drops << " nonfinite=" << stats.nonFinite
+              << " overruns=" << stats.overruns << " gaps=" << stats.gaps << " empty=" << stats.empty << '\n';
+}
 
 void capture(Playback& play, const Options& opt) {
     bool sequence = opt.mode == L"--frames";
@@ -274,6 +350,7 @@ void capture(Playback& play, const Options& opt) {
               << " vibration=" << course.vibration << " sympathetic=" << course.sympathetic
               << " lift=" << course.lift << " sustain=" << first.stats.sustain << " soft=" << first.stats.soft
               << '\n';
+    if (opt.entrance > 0) reportEntrance(opt, first);
     std::ofstream csv;
     if (sequence) {
         std::cout << "frames=" << count << " fps=" << fps << " last=" << frames.back().sample.position
@@ -413,7 +490,9 @@ void probe(int argc, wchar_t** args) {
     Options opt;
     opt.force = argc >= 4 && std::wstring_view(args[3]) == L"--force";
     std::wstring option = argc >= 4 ? args[3] : L"";
-    opt.guide = option == L"--guide";
+    opt.pickup = option.starts_with(L"--pickup=");
+    const bool entrance = opt.pickup || option.starts_with(L"--immediate=");
+    opt.guide = option == L"--guide" || entrance;
     opt.sections = option == L"--sections";
     opt.history = option == L"--history" || option.starts_with(L"--history=");
     if (option.starts_with(L"--history=")) {
@@ -431,9 +510,19 @@ void probe(int argc, wchar_t** args) {
         (opt.ago >= 0 && (opt.mode == L"--bench" || opt.mode == L"--concert")) ||
         (argc != base && argc != base + 1 && argc != base + 3))
         throw std::runtime_error("desktop_probe SCORE SECONDS [--force|--history[=AGE]|--guide|--sections|--views=FILE] NEW.png|--bench|--bench-roll|--concert|"
-                                 "--frames NEW_DIRECTORY LENGTH [MIDI_OR_0 [WIDTH HEIGHT]]");
-    opt.from = std::stod(args[2]);
+                                 "--frames NEW_DIRECTORY LENGTH [MIDI_OR_0 [WIDTH HEIGHT]]\n"
+                                 "desktop_probe SCORE SECONDS --pickup=START|--immediate=START NEW.png [0 [WIDTH HEIGHT]]");
+    size_t used{};
+    opt.from = std::stod(args[2], &used);
     opt.output = args[frames ? mode + 1 : mode];
+    if (entrance) {
+        if (frames || opt.output.extension() != L".png" || used != std::wstring_view(args[2]).size())
+            throw std::runtime_error("Expected a still image time and new .png path");
+        const auto value = option.substr(option.find(L'=') + 1);
+        opt.entrance = std::stod(value, &used);
+        if (used != value.size() || !(opt.entrance > 0 && opt.entrance <= opt.from))
+            throw std::runtime_error("Expected 0 < START <= SECONDS");
+    }
     if (frames) {
         opt.length = std::stod(args[mode + 2]);
         if (!(opt.length >= 1. / fps && opt.length <= 3604.))

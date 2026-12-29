@@ -399,11 +399,12 @@ void actionRail(Painter& p, ID2D1Bitmap* parts, const Layout& layout, const Mech
         drawPart(contact ? 5 : m.held ? 4 : 3, x, y - 1);
         if (m.held || m.latched || m.vibration > .01f)
             p.box(x - 2.25f, 278, 4.5f, 3, m.latched ? copper : m.held ? light : mint, .7f);
-        if (focus || hover) {
-            p.oval(x, 288, 4.7f, 4.7f, ebony);
-            p.oval(x, 288, 3.25f, 3.25f, hover ? 0xffffff : light);
+        if (hover && !focus) {
+            p.oval(x, 289, 4.2f, 4.2f, ebony);
+            p.oval(x, 289, 2.8f, 2.8f, 0xffffff);
         }
     }
+    focusMark(p.target, *p.solid.Get(), layout.hammers[ui.focusKey - 21].x, 284, 4.2f);
 }
 
 // Side section. The key rotates about its balance rail. A capstan lifts
@@ -684,6 +685,23 @@ void section(Painter& p, const Mechanism& state, int key, Travel start, bool slo
 }
 
 } // namespace
+
+void focusMark(ID2D1RenderTarget& target, ID2D1SolidColorBrush& brush, float x, float y, float size) {
+    // A dark edge keeps the marker legible on the white keys and gold
+    // pressed keys. Keep the centre open, unlike the solid latch marks.
+    for (bool edge : {true, false}) {
+        brush.SetColor(D2D1::ColorF(edge ? ebony : light));
+        const auto width = (edge ? 1.1f : .55f) * size;
+        for (float side : {-1.f, 1.f})
+            target.DrawLine({x - side * .15f * size, y}, {x + side * size, y + 1.22f * size}, &brush, width);
+    }
+}
+
+unsigned capturedDampers(const Mechanism& mechanism) noexcept {
+    unsigned count = 0;
+    for (const auto& m : mechanism.courses) count += m.latched;
+    return count;
+}
 
 ActionLinks actionLinks(ActionPose action, const CourseMotion& course, Travel start, float rail) {
     ActionLinks a{};

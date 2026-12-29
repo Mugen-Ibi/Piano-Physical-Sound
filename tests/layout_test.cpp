@@ -633,6 +633,14 @@ int main() {
             for (bool hit : {false, true})
                 linkage(slow, hit);
         damperSupports();
+        Mechanism piano;
+        piano.sostenuto = piano.rail = 1;
+        for (auto& c : piano.courses) c.lift = 1;
+        piano.courses[83 - 21].held = true;
+        expect(!capturedDampers(piano), "pedal depth and open dampers alone do not imply capture");
+        for (int key : {48, 52, 55}) piano.courses[key - 21].latched = true;
+        piano.courses[48 - 21].held = true;
+        expect(capturedDampers(piano) == 3, "count the actual latches including a restruck key");
         movement();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

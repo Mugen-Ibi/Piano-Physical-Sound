@@ -386,7 +386,7 @@ struct PianoView::Scene {
         button(PlaySelection, xywh(x + 95, layout.rack - 54, w - 95, 38), L"ここから再生", false,
                frame.running);
     }
-    void boardLegend() {
+    void boardLegend(const Mechanism& mechanism) {
         // Label the empty space above the treble bend.
         Box a = layout.grand();
         float k = (a.right - a.left) / 560, sy = (a.bottom - a.top) / 300;
@@ -398,14 +398,19 @@ struct PianoView::Scene {
         if (auto mark = title.find(L" • "); mark != wstring::npos) title.resize(mark);
         if (frame.editor.dirty()) title = L"* " + title;
         canvas.text(xywh(right - 242 * k, top, 242 * k, 32), title, score ? 16 : 23, ink, endText, 2);
-        canvas.text(xywh(right - 180 * k, top + 34, 180 * k, 22), L"弦をクリックして固定", 13, mute, endText);
+        const unsigned held = capturedDampers(mechanism);
+        const bool sostenuto = held || mechanism.sostenuto >= .5f;
+        const auto hint = !sostenuto ? wstring(L"弦をクリックして固定")
+                           : held ? L"中央ペダルで " + std::to_wstring(held) + L" 鍵を保持"
+                                  : wstring(L"中央ペダル　保持なし");
+        canvas.text(xywh(right - 180 * k, top + 34, 180 * k, 22), hint, 13, held ? 0xfa9960 : mute, endText);
         auto legend = [&](float at, const wchar_t* name, Color c) {
             canvas.dot(right - at, top + 72, 3, c);
-            canvas.text(xywh(right - at + 10, top + 60, 58, 24), name, 13, c);
+            canvas.text(xywh(right - at + 10, top + 60, 68, 24), name, 13, c);
         };
-        legend(ui.showResonance ? 168.f : 116.f, L"主弦", mint);
-        if (ui.showResonance) legend(116, L"共鳴", sky);
-        legend(64, L"選択保持", 0xfa9960);
+        legend(ui.showResonance ? 178.f : 128.f, L"主弦", mint);
+        if (ui.showResonance) legend(128, L"共鳴", sky);
+        legend(76, L"中央ペダル", 0xfa9960);
     }
 
     void contactPlot() {
@@ -714,7 +719,7 @@ struct PianoView::Scene {
         canvas.instrument.draw(*canvas.rt.Get(), layout, ui, m, frame.stats.rate, area, hot);
         if (ui.forcePanel) contactPlot();
         else if (ui.historyPanel) motionPlot();
-        else boardLegend();
+        else boardLegend(m);
 
         float row = y - 37;
         button(LowerKey, xywh(x, row, 31, 30), L"\uE76B", false, ui.focusKey > 21, 4, 12);
@@ -722,9 +727,8 @@ struct PianoView::Scene {
         button(HigherKey, xywh(x + 93, row, 31, 30), L"\uE76C", false, ui.focusKey < 108, 4, 12);
         button(Follow, xywh(x + 135, row, 84, 30), past ? L"履歴表示" : ui.follow ? L"自動追従" : L"固定中",
                ui.follow && !past, !past, 1, 13);
-        constexpr const wchar_t* phases[] = {L"待機", L"上昇", L"打弦", L"反発", L"保持", L"復帰"};
-        canvas.text(xywh(x + 229, row, 61, 30), phases[int(action.phase)], 15,
-                    action.phase == Phase::Rest ? mute : gold, center, 1);
+        canvas.text(xywh(x + 225, row, 67, 30), key.held ? L"押鍵中" : key.elapsed < 0 ? L"未打鍵" : L"離鍵後",
+                    14, key.held ? gold : mute, center, 1);
         canvas.text(xywh(x + 298, row, w - 300, 30),
                     L"初速  " + (key.elapsed >= 0 ? fixed(key.speed, 2) : L"–") + L" m/s     " +
                         (key.undamped ? L"ダンパーなし" : L"開度  " + fixed(key.lift * 100, 0) + L"%"),
@@ -737,14 +741,26 @@ struct PianoView::Scene {
         const bool passive = ui.showResonance && key.sympathetic > .04f && action.phase != Phase::Rising;
         const bool direct = key.vibration > .065f && action.phase != Phase::Rising;
         label(175, 19, 50, passive && !direct ? L"共鳴" : L"弦", direct ? mint : passive ? sky : mute);
-        label(260, 5, 95, L"ハンマー");
+        constexpr const wchar_t* phases[] = {L"待機", L"上昇", L"打弦", L"反発", L"保持", L"復帰"};
+        label(236, 5, 105, wstring(L"ハンマー  ") + phases[int(action.phase)],
+              action.phase == Phase::Rest ? mute : gold);
         canvas.line(x + w * .627f, y + h * .08f, x + w * .68f, y + h * .08f, stroke);
         canvas.line(x + w * .68f, y + h * .08f, x + w * .69f, y + h * .19f, stroke);
         canvas.dot(x + w * .69f, y + h * .19f, 1.8f, mute);
         if (key.undamped)
             label(436, 66, 112, L"自然減衰");
         else
-            label(465, 66, 85, key.latched ? L"選択保持" : L"ダンパー", key.latched ? 0xfa9960 : mute);
+            label(465, 66, 85, L"ダンパー", key.latched ? 0xfa9960 : mute);
+        if (key.latched)
+            label(154, 65, 166, L"中央ペダルで保持", 0xfa9960);
+        else if (ui.tour.enabled && !ui.follow) {
+            if (ui.showResonance && passive && !direct && key.elapsed < 0)
+                label(154, 65, 166, L"打たずに共鳴", sky);
+            else if (key.undamped && !key.held && direct)
+                label(154, 65, 166, L"離鍵後も振動", mint);
+            else if (!key.undamped && m.rail > .12f && !key.held)
+                label(154, 65, 166, m.rail < .8f ? L"右ペダルで一部開放" : L"右ペダルで開放", mint);
+        }
         bool shifted = hammerShift(key, action.phase, m.soft).position > .01f;
         label(16, 135, 125, shifted ? L"右へシフト" : L"鍵盤", shifted ? mint : mute);
         float bottom = y + h + 1;
@@ -959,6 +975,7 @@ struct PianoView::Scene {
                 if (accidental(k) != black) continue;
                 Box b = layout.keys[k];
                 bool down = frame.stats.keys[k] != 0;
+                const bool latched = ui.interior && frame.stats.mechanism.courses[k - 21].latched;
                 float depth = down ? 1.f : 0.f;
                 if (ui.interior && !down) {
                     float age = frame.stats.mechanism.courses[k - 21].released;
@@ -979,13 +996,19 @@ struct PianoView::Scene {
                     b.bottom -= 5.f - 3.5f * depth;
                     canvas.fill(b, down ? gold : k == hot ? 0xfff9e9 : 0xefece4, 2);
                     canvas.fill(RectF(b.left, b.top, b.right, b.top + 7), background, 0, .1f);
-                    if (k % 12 == 0)
-                        canvas.text(RectF(b.left, b.bottom - 24, b.right, b.bottom), pitch(k), 11, 0x655b50,
-                                    center, 1);
+                    if (latched)
+                        canvas.fill(RectF(b.left, b.bottom - 20, b.right, b.bottom), 0xfa9960, 1.5f);
+                    if (k % 12 == 0 || latched)
+                        canvas.text(RectF(b.left, b.bottom - (latched ? 20 : 24), b.right, b.bottom),
+                                    pitch(k), 11, latched ? 0x3b210d : 0x655b50, center, 1);
                 }
-                if (ui.interior && k == ui.focusKey)
-                    canvas.fill(RectF(b.left + 1, b.top + 1, b.right - 1, b.top + 6), black ? mint : 0x29765b,
-                                1);
+                if (latched) {
+                    const float mid = (b.left + b.right) * .5f;
+                    canvas.fill(xywh(mid - 4, b.top + 1, 8, 6), 0x622d15, 1.4f);
+                    canvas.fill(xywh(mid - 3, b.top + 2, 6, 4), 0xfa9960, .8f);
+                    if (black)
+                        canvas.fill(RectF(b.left, b.bottom - 5, b.right, b.bottom), 0xfa9960, 1);
+                }
                 int pos = k - (ui.octave + 1) * 12;
                 if (pos >= 0 && pos < int(std::size(bindings))) {
                     float y = b.bottom - (black ? 25 : ui.interior ? 44 : 48);
@@ -993,6 +1016,10 @@ struct PianoView::Scene {
                                 black ? 11 : 13, black ? ink : 0x49433d, center, 1);
                 }
             }
+        }
+        if (ui.interior) {
+            const auto& b = layout.keys[ui.focusKey];
+            focusMark(*canvas.rt.Get(), *canvas.brush.Get(), (b.left + b.right) * .5f, b.top + 11, 3.35f);
         }
     }
     void footer() {
@@ -1029,6 +1056,9 @@ struct PianoView::Scene {
                    (hoverAt(Timeline) ||
                     inside(layout.progress(!frame.editor.sections().empty() && !ui.editing), ui.mx, ui.my))) {
             status = L"クリックで移動　Shift + クリックで直前の余韻を含めて再生";
+        } else if (hoverAt(Midi) || hoverAt(Wav)) {
+            status = hoverAt(Wav) ? L"楽曲を現在の音色で WAV に書き出します。手弾きは含まれません。"
+                                  : L"楽曲の演奏データを MIDI に書き出します。手弾きは含まれません。";
         } else if (hoverAt(PlaySelection) && !ui.numberEntry) {
             status = L"選んだ音から再生　Shift + クリックで直前の余韻も聴けます";
         } else if (hoverAt(Play) && !frame.playing && !ui.numberEntry) {

@@ -28,6 +28,13 @@ struct Shift {
 };
 Shift hammerShift(const CourseMotion& course, Phase phase, float current);
 
+// The same gold pointer identifies the inspected note on both scales.
+void focusMark(ID2D1RenderTarget& target, ID2D1SolidColorBrush& brush, float x, float y, float size);
+
+// Only an actual sostenuto latch holds a course. Pedal depth alone does
+// not tell us which dampers were raised when the pedal was pressed.
+unsigned capturedDampers(const Mechanism& mechanism) noexcept;
+
 // D2D may lose the device in either a cached layer or the main pass.
 struct RecreateTarget : std::runtime_error {
     RecreateTarget() : std::runtime_error("Direct2D target lost") {}
