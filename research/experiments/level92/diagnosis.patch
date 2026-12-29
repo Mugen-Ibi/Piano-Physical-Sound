@@ -1,0 +1,73 @@
+diff --git a/engine/acoustics/field.h b/engine/acoustics/field.h
+index 64475f0..5af930a 100644
+--- a/engine/acoustics/field.h
++++ b/engine/acoustics/field.h
+@@ -7,6 +7,7 @@
+ #include "atelier/piano.h"
+ #include <array>
+
++namespace piano { extern int r92; }
+ namespace piano::acoustics {
+ // Pressure contributions for a single frame. Passing these aggregates into
+ // inlined code avoids another buffer and keeps the exact accumulation order.
+@@ -50,6 +51,8 @@ class Field {
+                                    1285, 1437, 1577, 1799, 1970, 2230, 2651, 3057, 3571, 4205, 5320, 6411};
+         for (int i = 0; i < 36; ++i) {
+             float f = modes[i];
++            if ((r92 & 4) || ((r92 & 1) && f == 247.f) || ((r92 & 2) && f == 496.f))
++                continue;
+             board[i / 4].tune(i % 4, f, 9 + (.098f + .080f * physics::unit((f - 450) / 450)) * f, 9 + .12f * f, dt);
+         }
+     }
+diff --git a/engine/parameters/regulation.h b/engine/parameters/regulation.h
+index de62eb5..e765281 100644
+--- a/engine/parameters/regulation.h
++++ b/engine/parameters/regulation.h
+@@ -1,6 +1,7 @@
+ #pragma once
+ #include "parameters/keyboard.h"
+
++namespace piano { extern int r92; }
+ namespace piano::physics {
+ namespace {
+ // These windows and gains are calibration of the virtual grand. They
+@@ -50,9 +51,9 @@ struct Regulation {
+         float level = std::exp2(curve(k, {-2.760947097f, -2.768730126f, -2.761334610f,
+                                          -2.519441535f, -1.577398000f, -0.893227901f,
+                                          -1.529575858f, -2.399600317f, -3.185392277f}));
+-        if (k < 29)
++        if (!(r92 & 8) && k < 29)
+             level *= 1 + .4f * unit((k - 23.f) / 5.f);
+-        if (k >= 29 && k <= 40)
++        if (!(r92 & 8) && k >= 29 && k <= 40)
+             level *= 1 - .12f * unit((35.f - k) / 6.f) + .13f * unit((k - 36.f) / 4.f);
+         // Regulation of the two bridge regions. Keep the high strings
+         // present as the decay shortens. Use one level at every dynamic.
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index 6ca5d4f..ac79de0 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -228,6 +228,8 @@ struct Key {
+         // A grand's action shifts across the unison. Apply the same weights
+         // in the impulse and the collocated displacement measurement.
+         float shift = strings == 1 ? 0.f : ease((soft - .15f) / .85f);
++        if (r92 & 16)
++            shift = 0;
+         float norm = strings / (strings - shift);
+         compliance = fullCompliance;
+         projectionNorm = 0;
+diff --git a/engine/piano.cpp b/engine/piano.cpp
+index 10e880a..1bcef0c 100644
+--- a/engine/piano.cpp
++++ b/engine/piano.cpp
+@@ -9,6 +9,10 @@
+ #include <algorithm>
+ #include <stdexcept>
+
++// Diagnostic library only. Set before creating a piano in a single worker.
++namespace piano { int r92{}; }
++extern "C" __declspec(dllexport) void study92(int control) { piano::r92 = control; }
++
+ namespace piano {
+ using namespace physics;
+ constexpr int quantum = BridgeField::frames;
