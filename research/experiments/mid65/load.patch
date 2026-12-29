@@ -1,0 +1,47 @@
+diff --git a/engine/physics/modes.h b/engine/physics/modes.h
+index d273670..6af1466 100644
+--- a/engine/physics/modes.h
++++ b/engine/physics/modes.h
+@@ -7,7 +7,7 @@ namespace {
+ struct Group {
+     V x[3], v[3], hx, hv;
+     V c[3], s[3], hc, hs;
+-    V commonLoss, pickup, hPickup, side, felt, bridgeRatio;
++    V commonLoss, commonLead, pickup, hPickup, side, felt, bridgeRatio;
+     V impulse, shape, hProjection;
+     V contactBand, basePickup, baseSide, baseHPickup;
+     V tint, startTint, residual;
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index e9f5053..2d4f09d 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -115,7 +115,15 @@ struct Key {
+             float proj = shape / (2 * pi * fn * strings);
+             simd::set(z.shape, i, proj * (1 - cross));
+             simd::set(z.impulse, i, shape * dtInvMass);
+-            simd::set(z.commonLoss, i, (1 - std::exp(-dt * loss.bridge)) / strings);
++            // A viscous and inertial load on the in-phase bridge motion.
++            // Evaluate the complex admittance once at each mode frequency.
++            const float area = ease((k - 44.f) / 6.f) * (1 - ease((k - 66.f) / 6.f));
++            const float ratio = fn / 440.f;
++            const float drag = area * (.46f / .54f) * loss.bridge / (1 + ratio * ratio);
++            const float lead = dt * drag * ratio;
++            const float radius = std::exp(-dt * (loss.bridge + drag));
++            simd::set(z.commonLoss, i, (1 - radius * std::cos(lead)) / strings);
++            simd::set(z.commonLead, i, radius * std::sin(lead) / strings);
+             if (n == 1) {
+                 lossScale = 1 + 2.5f * loss.relief;
+                 lossRetention = 1 - .78f * dt * lossScale;
+@@ -354,6 +362,12 @@ struct Key {
+                 tv = j == 0 ? nv[j] : add(tv, nv[j]);
+             }
+             V leakX = mul(tx, z.commonLoss), leakV = mul(tv, z.commonLoss);
++            if constexpr (S == 3) {
++                // Rotate only the common component (v + i*x). The remaining
++                // differential modes still see just the wire loss.
++                leakX = sub(leakX, mul(tv, z.commonLead));
++                leakV = add(leakV, mul(tx, z.commonLead));
++            }
+             V damp = lifted ? freeDecay : sub(freeDecay, mul(splat(pedalLoss), z.felt));
+             for (int j = 0; j < S; ++j) {
+                 z.x[j] = open ? sub(nx[j], leakX) : mul(damp, sub(nx[j], leakX));
