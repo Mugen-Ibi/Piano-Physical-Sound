@@ -121,10 +121,15 @@ struct ViewState {
 // Reuse the exact geometry of the most recent paint for input dispatch.
 // Sizes below are logical units. scale is pixels per logical unit.
 struct Layout {
+    struct Hammer {
+        float x{}, y{}; // Top center in board coordinates.
+        bool contact{};
+    };
     float width = 1180, height = 710, scale = 1;
     float divider{}, rack{}, keyboard{}, bottom{};
     std::map<Control, Box> targets;
     std::array<Box, 128> keys{};
+    std::array<Hammer, 88> hammers{};
     CapturedBlow painted; // What the user saw when they chose to keep a blow.
     int firstVisible{};
 
@@ -133,6 +138,7 @@ struct Layout {
     void toggleForce(ViewState& ui);
     bool stacked() const { return rack - bar > 660.f; }
     Box grand() const;
+    void mapCourses(const Mechanism& mechanism, const ViewState& ui);
     int courseAt(float x, float y) const;
     Box progress() const;
     int capacity() const;
