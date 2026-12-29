@@ -1,0 +1,497 @@
+{
+  "cli_sha256": "f03f945983d43b41ffc401c2259e29d640d867bf35f6f0b2cbd496241404e7cf",
+  "score_source_sha256": "8dfc2577244572ba686d565e1dc54d8b1bc502b4f9b463d0953812b0d2cc5be4",
+  "changed": {
+    "velocity": 6180,
+    "offset": 6298,
+    "gate": 6001,
+    "qpm": 1041
+  },
+  "beta1": {
+    "seconds": 426.50455,
+    "score_sha256": "7dc3740c30fa3c390bca85ce04cc2760aa67dce6c0a20abf054b6a4e570247b5",
+    "midi_sha256": "af65564ba64a31bba8d241285d173234fb9994c843a74f20c3f52a1f049cad29",
+    "midi_events": 38630,
+    "max_midi_error_ms": 0.11168,
+    "hands": {
+      "peak_keys": {
+        "L": 5,
+        "R": 5
+      },
+      "max_semitones": {
+        "L": 12,
+        "R": 14
+      },
+      "shortest_held_ms": 43.05,
+      "shortest_release_gap_ms": 20.9998,
+      "crosses": 0,
+      "inverted_beats_in_voice": 0,
+      "shortest_interval_ms_at_least_17_semitones": 94.1677
+    },
+    "gestures": {
+      "opening": {
+        "seconds": 12.06202,
+        "mean_bass_m2_8": 64.95238,
+        "sf_and_reply_velocity": [
+          95,
+          76,
+          93,
+          74,
+          102,
+          90,
+          102,
+          90,
+          104,
+          86
+        ],
+        "mean_sf_minus_reply": 16
+      },
+      "repeat": {
+        "seconds": 11.77455,
+        "mean_bass_m2_8": 72.57143,
+        "sf_and_reply_velocity": [
+          98,
+          74,
+          90,
+          79,
+          99,
+          90,
+          100,
+          97,
+          102,
+          93
+        ],
+        "mean_sf_minus_reply": 11.2
+      },
+      "melody_mean_velocity": {
+        "21-24": {
+          "cantus": 69.73684,
+          "figures": 40.79167
+        },
+        "76-79": {
+          "tenor": 68.13636,
+          "figures": 52.92188
+        },
+        "84-87": {
+          "tenor": 81.42857,
+          "figures": 64.35294
+        },
+        "117-120": {
+          "cantus": 70,
+          "figures": 36.52083
+        },
+        "168-171": {
+          "tenor": 64.94737,
+          "figures": 47.31746
+        },
+        "172-177": {
+          "cantus": 78.82857,
+          "figures": 48.70833
+        }
+      },
+      "cc64_crossings": 408,
+      "cc64_min_crossing_interval_ms": 15.33742,
+      "m80_tenor_velocity": [
+        89,
+        80,
+        73,
+        62
+      ],
+      "m188_trill_interval_ms": [
+        63.75322,
+        75.80322,
+        118.17948
+      ]
+    },
+    "cli": {
+      "meter": "4/4",
+      "key": "C# minor",
+      "tempoChanges": 1045,
+      "tempoQpm": [
+        47,
+        245
+      ],
+      "notes": 6532,
+      "velocity": [
+        20,
+        110
+      ],
+      "peakKeys": 10,
+      "sustainRatio": 0.21996,
+      "pedals": [
+        {
+          "cc": 64,
+          "events": 24458,
+          "positions": 107,
+          "peak": 106,
+          "meanPosition": 33.25089,
+          "engagedSeconds": 93.8131,
+          "intermediateSeconds": 264.13116
+        },
+        {
+          "cc": 66,
+          "events": 0,
+          "positions": 0,
+          "peak": 0,
+          "meanPosition": 0,
+          "engagedSeconds": 0,
+          "intermediateSeconds": 0
+        },
+        {
+          "cc": 67,
+          "events": 1108,
+          "positions": 63,
+          "peak": 62,
+          "meanPosition": 5.13592,
+          "engagedSeconds": 0,
+          "intermediateSeconds": 91.34656
+        }
+      ],
+      "warningCount": 0
+    },
+    "wav": {
+      "frames": 20664219,
+      "peak_dbfs": -4.28328,
+      "rms_dbfs": -29.54358,
+      "sha256": "2f01eb5dc6d6f2ddbdf0c20bde74a382a1ac91a58a2c5e6fad22e14563d44e55"
+    },
+    "k_weighted_db": {
+      "1-8": -30.73657,
+      "9-13": -27.74676,
+      "21-24": -33.14464,
+      "33-42": -29.18712,
+      "43-48": -31.84654,
+      "49-52": -28.10838,
+      "57-60": -34.18788,
+      "72-75": -33.97425,
+      "76-79": -31.73923,
+      "84-87": -29.46046,
+      "95-100": -32.42217,
+      "101-102": -44.22792,
+      "103-110": -28.98914,
+      "117-120": -33.83666,
+      "144-147": -27.2645,
+      "160-163": -26.81797,
+      "164-165": -26.16673,
+      "166-167": -26.30207,
+      "168-171": -34.97158,
+      "172-177": -30.01926,
+      "178-181": -25.59536,
+      "182-183": -26.04018,
+      "184-185": -24.19358,
+      "186-187": -28.56195,
+      "188-188": -29.19304,
+      "189-190": -45.10923,
+      "191-196": -33.42998,
+      "197-199": -24.27475,
+      "200-201": -25.37199
+    },
+    "contrast_db": 20.03434,
+    "adagio_attack_dbfs": [
+      -38.67203,
+      -37.87781
+    ],
+    "adagio_change_db": 0.79422
+  },
+  "recital": {
+    "seconds": 410.57194,
+    "score_sha256": "f4670ef488007cb1cbc13d26d810e891145b8a9653b46aea8f609465e524d3a7",
+    "midi_sha256": "584eca41a2a2895088d24cd7803b290c495b08165fa8cfbd0738f384deb58bd5",
+    "midi_events": 32424,
+    "max_midi_error_ms": 0.096,
+    "hands": {
+      "peak_keys": {
+        "L": 5,
+        "R": 5
+      },
+      "max_semitones": {
+        "L": 12,
+        "R": 14
+      },
+      "shortest_held_ms": 42.71186,
+      "shortest_release_gap_ms": 24.99976,
+      "crosses": 0,
+      "inverted_beats_in_voice": 0,
+      "shortest_interval_ms_at_least_17_semitones": 82.62036
+    },
+    "gestures": {
+      "opening": {
+        "seconds": 11.14978,
+        "mean_bass_m2_8": 58.71429,
+        "sf_and_reply_velocity": [
+          97,
+          71,
+          93,
+          67,
+          100,
+          80,
+          97,
+          80,
+          103,
+          90
+        ],
+        "mean_sf_minus_reply": 20.4
+      },
+      "repeat": {
+        "seconds": 10.70263,
+        "mean_bass_m2_8": 71.38095,
+        "sf_and_reply_velocity": [
+          94,
+          82,
+          94,
+          83,
+          99,
+          89,
+          101,
+          90,
+          104,
+          92
+        ],
+        "mean_sf_minus_reply": 11.2
+      },
+      "melody_mean_velocity": {
+        "21-24": {
+          "cantus": 64.31579,
+          "figures": 41.125
+        },
+        "76-79": {
+          "tenor": 68.09091,
+          "figures": 45.76562
+        },
+        "84-87": {
+          "tenor": 80.07143,
+          "figures": 59.35294
+        },
+        "117-120": {
+          "cantus": 68.83333,
+          "figures": 41.83333
+        },
+        "168-171": {
+          "tenor": 60.84211,
+          "figures": 37.30159
+        },
+        "172-177": {
+          "cantus": 74.51429,
+          "figures": 48.26389
+        }
+      },
+      "cc64_crossings": 326,
+      "cc64_min_crossing_interval_ms": 33.76527,
+      "m80_tenor_velocity": [
+        93,
+        70,
+        62,
+        51
+      ],
+      "m188_trill_interval_ms": [
+        58.97143,
+        73.43021,
+        126.8538
+      ]
+    },
+    "cli": {
+      "meter": "4/4",
+      "key": "C# minor",
+      "tempoChanges": 1053,
+      "tempoQpm": [
+        42,
+        253
+      ],
+      "notes": 6532,
+      "velocity": [
+        20,
+        110
+      ],
+      "peakKeys": 10,
+      "sustainRatio": 0.21043,
+      "pedals": [
+        {
+          "cc": 64,
+          "events": 18242,
+          "positions": 112,
+          "peak": 111,
+          "meanPosition": 28.9266,
+          "engagedSeconds": 86.39651,
+          "intermediateSeconds": 216.3878
+        },
+        {
+          "cc": 66,
+          "events": 0,
+          "positions": 0,
+          "peak": 0,
+          "meanPosition": 0,
+          "engagedSeconds": 0,
+          "intermediateSeconds": 0
+        },
+        {
+          "cc": 67,
+          "events": 1118,
+          "positions": 80,
+          "peak": 79,
+          "meanPosition": 7.12364,
+          "engagedSeconds": 8.90782,
+          "intermediateSeconds": 89.68205
+        }
+      ],
+      "warningCount": 0
+    },
+    "wav": {
+      "frames": 19899454,
+      "peak_dbfs": -6.1099,
+      "rms_dbfs": -30.15549,
+      "sha256": "4afe24a33bac0fa860dfe8b5aaec3214d3a3c866f0c3f8819ba5f0939988a5ac"
+    },
+    "k_weighted_db": {
+      "1-8": -30.94387,
+      "9-13": -28.47634,
+      "21-24": -34.30975,
+      "33-42": -29.3623,
+      "43-48": -32.33534,
+      "49-52": -28.40576,
+      "57-60": -35.39664,
+      "72-75": -35.57158,
+      "76-79": -32.44009,
+      "84-87": -30.04806,
+      "95-100": -37.09438,
+      "101-102": -47.03913,
+      "103-110": -29.26925,
+      "117-120": -33.11168,
+      "144-147": -26.97603,
+      "160-163": -27.57847,
+      "164-165": -26.08788,
+      "166-167": -26.09329,
+      "168-171": -36.58296,
+      "172-177": -30.91155,
+      "178-181": -27.08962,
+      "182-183": -26.14579,
+      "184-185": -23.63215,
+      "186-187": -29.31497,
+      "188-188": -29.07879,
+      "189-190": -47.65952,
+      "191-196": -34.29245,
+      "197-199": -24.06084,
+      "200-201": -25.47779
+    },
+    "contrast_db": 23.40698,
+    "adagio_attack_dbfs": [
+      -37.92541,
+      -41.12035
+    ],
+    "adagio_change_db": -3.19494
+  },
+  "independent_audit": {
+    "source": "https://noctavepiano.com/partitions/beethoven-sonate-op27-2-3/beethoven-sonate-op27-2-3.mxl",
+    "mxl_sha256": "1d047683677a3a01fb56fc05d652e014c74e5cd4b137b86103d48b716890e74f",
+    "tolerance_q": 1e-05,
+    "written_measures": 201,
+    "performed_measures": 264,
+    "bars_including_cadenza": 267,
+    "ordinary_attacks_expected": 6376,
+    "grace_notes_expected": 58,
+    "trill_groups_expected": 10,
+    "performance_attacks": 6532,
+    "onset_pitch_matches": 6376,
+    "duration_matches": 6376,
+    "grace_groups": 28,
+    "grace_notes": 58,
+    "trill_groups": 10,
+    "trill_attacks_including_turns": 98,
+    "written_turn_notes": 18,
+    "issue_count": 0,
+    "issues": [],
+    "performance": {
+      "peak_velocity_on_marked_attack": {
+        "f": {
+          "n": 26,
+          "minimum": 82,
+          "median": 92.0,
+          "mean": 93.1154,
+          "maximum": 102
+        },
+        "ff": {
+          "n": 7,
+          "minimum": 96,
+          "median": 100,
+          "mean": 99.8571,
+          "maximum": 109
+        },
+        "fp": {
+          "n": 6,
+          "minimum": 27,
+          "median": 92.0,
+          "mean": 82.3333,
+          "maximum": 98
+        },
+        "p": {
+          "n": 36,
+          "minimum": 29,
+          "median": 54.0,
+          "mean": 54.5556,
+          "maximum": 79
+        },
+        "pp": {
+          "n": 1,
+          "minimum": 37,
+          "median": 37,
+          "mean": 37,
+          "maximum": 37
+        },
+        "sf": {
+          "n": 54,
+          "minimum": 88,
+          "median": 98.0,
+          "mean": 98.2778,
+          "maximum": 106
+        }
+      },
+      "all_attack_seconds_max_error": 0.0,
+      "engine_attacks_matched": 6532,
+      "eighth_key_down_fraction": {
+        "staccato": {
+          "n": 1056,
+          "minimum": 0.29,
+          "median": 0.38,
+          "mean": 0.401,
+          "maximum": 0.8492
+        },
+        "other": {
+          "n": 1275,
+          "minimum": 0.29,
+          "median": 0.53,
+          "mean": 0.5993,
+          "maximum": 1.01842
+        }
+      },
+      "printed_sf_pedal_pair": {
+        "prior_peak": {
+          "n": 25,
+          "minimum": 0,
+          "median": 0,
+          "mean": 0,
+          "maximum": 0
+        },
+        "sf_peak": {
+          "n": 25,
+          "minimum": 94,
+          "median": 94,
+          "mean": 97.36,
+          "maximum": 106
+        },
+        "peak_velocity": {
+          "n": 25,
+          "minimum": 91,
+          "median": 100,
+          "mean": 99.36,
+          "maximum": 106
+        },
+        "response_peak_velocity": {
+          "n": 25,
+          "minimum": 67,
+          "median": 83,
+          "mean": 83.8,
+          "maximum": 94
+        }
+      }
+    }
+  }
+}

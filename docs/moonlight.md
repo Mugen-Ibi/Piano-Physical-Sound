@@ -1,8 +1,28 @@
 # ベートーヴェン《月光》第3楽章　Presto agitato
 
+## 低音から組み立てる演奏　0.7
+
+[同梱譜面](../examples/moonlight-iii.piano)の演奏時間は **6分50.572秒**、余韻を含む録音は **6分54.572秒**。冒頭の右手が上がる間に、左手がどこまで下がっていくかを聴いてほしい。同じ音形の反復で低音を前へ出し、展開部では左手が旋律を引き受ける。最後の Adagio で音楽が止まるのも低音の動きによる。
+
+| 録音の位置 | 原譜の小節 | 聴きどころ |
+|---|---:|---|
+| 0:00、1:35 | 1、65 → 2 | 最初の上昇は二打目の和音をぐっと引く。反復では左手も前へ走り、二打目の重みを戻す。 |
+| 0:29、1:12 | 21、49 | 付点の後の短い音まで歌い、反復和音の中で動く声部に重みを渡す。 |
+| 3:23 | 76 | 左手の長い旋律。3:29 のト音を強く打ち、すぐに弱めて右手とすれ違う。 |
+| 3:52、4:07 | 95、103 | トレモロから静止へ。再現部では冒頭の低音を一段深く取る。 |
+| 5:37、6:18 | 164、188 | 減七和音を上って引き返し、カデンツァのトリルを一度遠くしてから下降する。 |
+| 6:25、6:33 | 189、191 | Adagio の二つ目の低音を抑え、沈黙を通って冒頭のテンポに戻る。 |
+| 6:42 | 197 | 両手の下降から最後の二和音まで。二打目の最低音を少し深く、長く残す。 |
+
+全 6,532 音の音高、記譜位置と音価、声部、左右の手を従来版から継承。全 1,068 拍の速度、打鍵の強さ、手の間合い、離鍵の順とペダルを改めた。[演奏の設計・試演・再現手順](../research/experiments/recital07/README.md)と[小節別の比較](../research/measurements/recital07/measures.csv)に詳細がある。位置は通常の全曲 WAV の曲頭から数える。再生中に `F4` で鍵盤の奥を開き、左手の弦をクリックすれば1鍵の動きを追える。
+
+## 0.6.0 の演奏と比較資料
+
+以下の時間、打鍵の統計と比較手順は 0.6.0 の記録。原典と装飾の扱いは今回も共通。
+
 ピアノソナタ第14番 嬰ハ短調 Op.27 No.2。Atelier 0.6.0 の演奏は **7分06.505秒**。書き出しの余韻を含めて **7分10.505秒**。提示部を反復する。
 
-[全曲 WAV](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii.wav) ・ [ホールでの響き](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii-hall.wav) ・ [11か所の聴き比べ](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii-comparison.wav) ・ [演奏データ](../examples/moonlight-iii.piano) ・ [MIDI](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii.mid)
+[全曲 WAV](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii.wav) ・ [ホールでの響き](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii-hall.wav) ・ [11か所の聴き比べ](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii-comparison.wav) ・ [演奏データ](https://github.com/Mugen-Ibi/Piano-Physical-Sound/blob/v0.6.0/examples/moonlight-iii.piano) ・ [MIDI](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii.mid)
 
 [Windows 版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.6.0)の Piano.exe で「楽曲を開く」から `examples/moonlight-iii.piano` を選び、Enter で再生する。標準録音は音色設定・強弱幅・残響の初期値を使用。ホール版は残響だけを 155% に変更した。録音は ZIP の `Atelier/Recordings` にも収録。Atelier フォルダーで次のコマンドを実行してもよい。
 
