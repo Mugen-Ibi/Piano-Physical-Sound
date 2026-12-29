@@ -49,6 +49,7 @@ evolve	physics/strings.cpp	enum class Loss	numeric	rd07/restrike.md	R10-R30	同�
 paths	physics/strings.cpp	void mixOne(	empirical	acoustics/sympathetic.md	R30	共通・差・自鍵の比。AVX2の8標本混合を含む
 retire	physics/strings.cpp	enum class Rail	numeric	rd07/widebank.md	R30	ダンパーの時間発展、静音の打ち切りとモード消去
 bank	physics/strings.cpp	struct Bank final	design	acoustics/spatial.md	legacy	鍵順での加算、低域オールパス、ブロック内での命令系の経路選択
+contact_window	physics/strings.cpp	histories[i].window =	interface	architecture/api.md	0.7	鍵別の直近打撃を保存。初回接触から8 ms未満の標本数を整数で切り上げる
 lanes	physics/modes.h	^	numeric	architecture/components.md	R10	隣接部分音の並列配置と再打撃のエネルギー
 axial	physics/axial.h	^	estimate	acoustics/strain.md	legacy	弦の伸びを1〜3個の縦モードに写す。周波数比、入力の帯域と放射の補正
 bridge_field	physics/bridge.h	^	numeric	architecture/components.md	legacy	1回の内部処理は64標本まで、各弦の自鍵経路を分離
@@ -76,8 +77,8 @@ vector	dsp/voice_lanes.h	^	numeric	rd07/contactsolver.md	R16	命令幅と8個の
 driver	piano.cpp	^	design	architecture/api.md	A05	範囲、CC、ダイナミクス、ブロックの進行
 api	api/atelier.cpp	^	interface	architecture/api.md	A06	検証とイベント、エラー値
 cpp	include/atelier/piano.h	^	interface	architecture/api.md	A06	初期設定と公開API
-observation	include/atelier/mechanism.h	^	interface	architecture/api.md	0.7	観察用の値域と初期状態、弦数とダンパー終端を音響モデルと共有
-motion	physics/strings.cpp	void inspect(Mechanism	design	architecture/api.md	0.7	弦の第1〜3部分音から表示用の圧縮振幅を作る
+observation	include/atelier/mechanism.h	^	interface	architecture/api.md	0.7	観察用の値域と初期状態、96 kHzでの接触力の記録上限、弦数とダンパー終端
+motion	physics/strings.cpp	void inspect(Mechanism	design	architecture/api.md	0.7	弦の第1〜3部分音から表示用の圧縮振幅を作り、打撃の接触力と集計値を読み出す
 bass_allpass	physics/strings.cpp	void disperse(float	design	acoustics/spatial.md	legacy	低域オールパス、ブロック内での命令系の経路選択
 c	include/atelier/atelier.h	^	interface	architecture/api.md	A06	ABI値と上限
 cpu	platform/cpu.cpp	^	interface	architecture/api.md	A04	CPUの対応確認
