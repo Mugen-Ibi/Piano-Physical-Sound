@@ -1,0 +1,33 @@
+{
+  "files": {
+    "Recordings/echo.mid": "034a9604dcaaf2cf9a167d5edd0c9a9c60caf4de2922df3360bc4ce4c0b091ed",
+    "Recordings/echo.wav": "3794d33b00be46ef892e6f56c9a38ebb703cea643a3ec2cfd4cd7ca977c7ca63",
+    "Recordings/moonlight-iii-hall.wav": "d74423d9fe962286830aaafcd82d9e265dad16d6d6cf920b750fde6a9a66c732",
+    "Recordings/moonlight-iii.mid": "584eca41a2a2895088d24cd7803b290c495b08165fa8cfbd0738f384deb58bd5",
+    "Recordings/moonlight-iii.wav": "4afe24a33bac0fa860dfe8b5aaec3214d3a3c866f0c3f8819ba5f0939988a5ac",
+    "Recordings/platform.mid": "8bceea98543a7b4ae3a820b28b4d7a1c4ad0e40284790d3d807d8312613d4186",
+    "Recordings/platform.wav": "d6cf34fcf799a830254586feadd89199bf298617fb70bd1f4c6e06deda154c7a",
+    "Recordings/prism.mid": "20dfec491d7ededecfa2517e7afc2469116f39c5a02239cbe5f99759ddaa7302",
+    "Recordings/prism.wav": "5a9b624ad5c0426ab96244f4744b872282baaa702216d57d577b4d56430aba52",
+    "Recordings/spindle.mid": "08922613103d22b348f5d823fce85cf7d124b2e0dbaa2824f0122a28565377af",
+    "Recordings/spindle.wav": "c15145ad27464c4120db5ce975da71c9ec5ff986835e765f780fe0fbc453a809",
+    "Recordings/steps.mid": "0d3fc8a99b85b42eddc7899a29da5b8dd1fdfbab13e4a4b86e7a0fa4bb698c9b",
+    "Recordings/steps.wav": "48f8891a131e8343088a32c9e015fe3cebfebdeb4c2c061d0575e46098bce52f",
+    "Recordings/tide.mid": "c985f41f1fb87a4aaedbb64e6e074470f8a0eae94d11af04ba58122da562a84f",
+    "Recordings/tide.wav": "c88e2118ece81d3c6d8b9a574260c7ca9d0bb3adc1b4ad8cfaf6255a913d739a",
+    "Recordings/touch.mid": "3e0a12f1e69f5573d8ce66b5e3c5e7dc383b45d6f90d114742ce6be7aafca69d",
+    "Recordings/touch.wav": "88fb99088eaecd1aee397d8cd577974fa59910cc24c6a835e58856129178687f",
+    "Recordings/tram.mid": "a7ea2ce953f9c833272c373a0835e716bbdf3fe92ddc0d41bd2dd3903386ddc5",
+    "Recordings/tram.wav": "97468d995c33fbe509f8773125292beab44a88f7a2631c096c3602a34766453c",
+    "examples/echo.piano": "065e1afb8059aa6e3ad64c785383a6a6e69e7637fa2075c8bb5e60cc96b65a59",
+    "examples/moonlight-iii.piano": "f4670ef488007cb1cbc13d26d810e891145b8a9653b46aea8f609465e524d3a7",
+    "examples/platform.piano": "f91afbf2a0401630485363b65c55771765d041b035d0ace84e02e4a5dc4394b8",
+    "examples/prism.piano": "e32a9ec8f0270292d9e09b41c19b1745a8fece67daeb26fd895d81a0146cca72",
+    "examples/spindle.piano": "e1530141589d11aad6135c57390e6e4972b2112afc2aac88b24f4000cabc9b9f",
+    "examples/steps.piano": "5b987232e3ae03ab6106c2bdcb64d6ecb71728dd07a94d02277707531c921579",
+    "examples/tide.piano": "5ef140b5f694dca021ef5124567799fff4a4772730fe8d20b65b9802cac04e93",
+    "examples/touch.piano": "e62f560e02175fe141cfe900a4171ed37383eb8638f29ee262d29324ef1ea7f3",
+    "examples/tram.piano": "98c2464d0279a8840d4eb79b047c05de43c1e26fa481f9815e8950b98d2f928c"
+  },
+  "version": "0.7.0-beta.2"
+}

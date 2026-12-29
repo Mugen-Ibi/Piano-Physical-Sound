@@ -26,6 +26,7 @@
 
 | 版 | 実装・検証記録 |
 | --- | --- |
+| 0.7.0-beta.2 | [《月光》の新演奏、内部機構の表示と負荷](releases/validation-0.7-beta2.md)・[書き出しの照合](../distribution/README.md) |
 | 0.7.0-beta.1 | [変更点](../distribution/windows/CHANGELOG.md)・[配布時の再現手順](releases/distribution-07.md)・[検証とハッシュ](releases/validation-0.7.md) |
 | 0.6.0 | [弦の改良と《月光》の改訂](releases/validation-0.6.md) |
 | 0.5.0 | [実録音との比較、GPU、演奏負荷](releases/validation-0.5.md) |

@@ -4,11 +4,13 @@ Windows 11 x64 用の物理モデリングピアノ。88 鍵の手弾きと、GP
 
 [演奏を始める](#すぐに弾く)　·　[ソースの構成](#ソースの構成)　·　[ビルド](#ソースからビルド)　·　[研究の入口](research/README.md)　·　[文書一覧](docs/README.md)
 
-**[Atelier 0.7.0-beta.1 と比較試聴集をダウンロード](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0-beta.1)**　プレリリース版です。音源を更新し、石段のこだまを改訂しました。《月光》第3楽章は4つの別解釈を試した上で従来の演奏を維持しました。[9曲の譜面](examples)・[操作ガイド](distribution/windows/MANUAL.md)・[主な変更と制約](distribution/windows/CHANGELOG.md)・[演奏の選定と比較](docs/releases/performances-07.md)。
+**[Atelier 0.7.0-beta.2　グランドの内部と《月光》の新演奏](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0-beta.2)**　プレリリース版です。F4 で88鍵の弦・ハンマー・ダンパーを観察し、気になる1鍵を断面で追えます。[9曲の譜面](examples)・[操作ガイド](distribution/windows/MANUAL.md)・[変更と制約](distribution/windows/CHANGELOG.md)。
+
+**[《月光》第3楽章の新演奏を聴く（WAV・約6分55秒）](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.7.0-beta.2/moonlight-iii.wav)**　3:23 に左手が歌い始め、6:18 のトリルから二つの低音へ向かいます。[同じ音源で従来演奏と11か所を比較](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.7.0-beta.2/moonlight-iii-comparison.wav)・[演奏の設計と試聴位置](docs/moonlight.md)・[beta.1 と比較試聴集](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.7.0-beta.1)。
 
 **[安定版 Atelier 0.6.0 をダウンロード](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.6.0)**　Windows x64 用の `Atelier-0.6.0-Windows-x64.zip` を展開し、`Atelier/Piano.exe` を起動してください。8曲のステレオ WAV と MIDI は `Atelier/Recordings` にあります。GitHub のソースアーカイブには実行ファイルと録音は入りません。
 
-**ベートーヴェン《月光》第3楽章**　[全曲を聴く（WAV・7分10秒）](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii.wav) ・ [11か所を聴き比べる](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii-comparison.wav) ・ [聴きどころと再生方法](docs/moonlight.md)
+**0.6.0 の従来演奏**　[全曲を聴く（WAV・7分10秒）](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii.wav) ・ [0.5.0 と11か所を聴き比べる](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.6.0/moonlight-iii-comparison.wav)
 
 0.6.0 では強く弾いた中高音の立ち上がりと低音の余韻を調整し、《月光》の演奏を全曲にわたって改訂しました。第76小節で左手に移る旋律、コーダのトリルから二つの低音へ移る間合いを聴いてみてください。[音源と演奏の効果を分けた検証](docs/releases/validation-0.6.md)には、実際のピアノの録音から遠ざかった点も記しています。
 
@@ -21,6 +23,8 @@ Windows 11 x64 用の物理モデリングピアノ。88 鍵の手弾きと、GP
 3. 「楽曲を開く」で examples 内の曲か手元の MIDI を開き、Enter で再生します。ロールをクリックすると曲の途中に移動します。
 4. **「強弱を編集」** で音を選び、棒を上下にドラッグします。F2 で 1〜127 の数値入力、F3 でその音を試聴、Ctrl + Z で元に戻せます。「音色設定」の **強弱幅** を右に動かすと、同じ打鍵でも抑揚が強くなります。詳しくは[編集操作](docs/guide/windows.md)を参照してください。
 5. Ctrl + S で楽譜または読み込んだ MIDI を別名保存します。「MIDI 保存」「WAV 保存」には編集結果が反映されます。既存ファイルには上書きしません。手弾きの録音はこの版の対象外です。
+
+**グランドの中を見る**　F4 で内部を開き、弦をクリックするか鍵盤を右クリックすると1鍵に固定できます。← → で半音ずつ移動し、「固定中」で自動追従に戻ります。F5 で断面だけをスローから打弦同期に切り替えられます。音色と演奏の速さは変わりません。
 
 | 例 | 試せる表現 |
 |---|---|
@@ -87,7 +91,7 @@ cmake --install build-product --config Release --component Runtime --prefix buil
 | 製品を検証する | `cmake --preset verify` → `cmake --build --preset verify` → `ctest --preset verify` | `build-verify/` |
 | Windows の性能計測器を作る | `cmake --preset benchmarks` → `cmake --build --preset benchmarks` | `build-benchmarks/` |
 
-配布時のソースは [v0.6.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.6.0) と [v0.7.0-beta.1](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.7.0-beta.1) に固定しています。各タグを使う場合は、その版の手順に従ってください。
+配布時のソースは [v0.6.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.6.0)、[v0.7.0-beta.1](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.7.0-beta.1)、[v0.7.0-beta.2](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.7.0-beta.2) に固定しています。各タグを使う場合は、その版の手順に従ってください。
 
 ## 文書
 

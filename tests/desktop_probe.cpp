@@ -2,10 +2,14 @@
 // a real WASAPI stream. Every packet is flagged silent.
 #include "desktop/instrument.h"
 #include <wincodec.h>
+#include <psapi.h>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <fstream>
+#include <iomanip>
 #include <iostream>
+#include <memory>
 #include <stdexcept>
 #include <thread>
 #include <vector>
@@ -50,83 +54,300 @@ double threadMs() {
     return ms(kernel) + ms(user);
 }
 
-void probe(int argc, wchar_t** args) {
-    using namespace std::chrono_literals;
-    if (argc != 4 && argc != 5 && argc != 7)
-        throw std::runtime_error("desktop_probe SCORE SECONDS NEW.png|--bench [MIDI_OR_0 [WIDTH HEIGHT]]");
-    ViewState ui;
-    ui.interior = true;
-    ui.source = args[1];
-    ScoreEditor editor(loadScore(ui.source));
-    double from = std::stod(args[2]);
-    bool bench = std::wstring(args[3]) == L"--bench";
-    int pin = argc >= 5 ? std::stoi(args[4]) : 0;
-    int w = argc == 7 ? std::stoi(args[5]) : 1680;
-    int h = argc == 7 ? std::stoi(args[6]) : 1000;
-    if (!(from >= 0 && from < editor.score()->duration) || (pin && (pin < 21 || pin > 108)) || w < 600 ||
-        h < 400 || w > 4096 || h > 4096)
-        throw std::runtime_error("Invalid playback time, MIDI key, or dimensions");
-    if (pin) {
-        ui.focusKey = pin;
-        ui.follow = false;
+using namespace std::chrono_literals;
+using Seconds = std::chrono::duration<double>;
+constexpr int fps = 30;
+
+// A private timer does not change system-wide timer resolution.
+class Timer {
+    std::unique_ptr<void, decltype(&CloseHandle)> handle{
+        CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS),
+        CloseHandle};
+
+  public:
+    void wait(Seconds delay) {
+        if (delay.count() <= 0) return;
+        LARGE_INTEGER due;
+        due.QuadPart = -std::max(1LL, std::llround(delay.count() * 1e7));
+        if (!handle || !SetWaitableTimer(handle.get(), &due, 0, nullptr, nullptr, FALSE))
+            std::this_thread::sleep_for(delay);
+        else if (WaitForSingleObject(handle.get(), INFINITE) != WAIT_OBJECT_0)
+            throw std::runtime_error("Frame timer failed");
     }
-    Host host;
-    host.start({}, true, true);
-    host.observe(true);
-    host.play(*editor.score());
+};
+
+struct Options {
+    double from{}, length{};
+    int pin{}, w = 1680, h = 1000;
+    std::filesystem::path output;
+    std::wstring mode;
+};
+
+struct Sample {
     HostStats stats{};
-    auto read = [&] {
-        auto previous = stats;
-        stats = host.stats();
-        if (!host.running() || stats.nonFinite || stats.drops) throw std::runtime_error("Playback error");
-        observeMotion(ui, stats, previous, true);
-    };
-    const auto timeout = Clock::now() + std::chrono::duration<double>(from + 5);
-    do {
-        std::this_thread::sleep_for(host.position() + .05 < from ? 30ms : 1ms);
-        read();
-        if (Clock::now() > timeout) throw std::runtime_error("Playback timeout");
-    } while (!stats.mechanism.frame || host.position() < from);
-    if (!bench) {
-        const double position = host.position();
-        const auto& course = stats.mechanism.courses[ui.focusKey - 21];
-        std::cout << "position=" << position << " focus=" << ui.focusKey << " elapsed=" << course.elapsed
-                  << " impact=" << course.impact << " speed=" << course.speed << " lift=" << course.lift
-                  << " sustain=" << stats.sustain << " soft=" << stats.soft << '\n';
-        host.stop();
-        writeImage(args[3], w, h, ui, {editor, stats, true, true, false, position, {}});
-        return;
+    double position{};
+};
+
+class Playback {
+    Host host;
+    Timer timer;
+    Clock::time_point progress;
+    double lastPosition = -1;
+    Sample lo, hi;
+    HostStats previous{};
+
+  public:
+    ViewState ui;
+    ScoreEditor editor;
+    Playback(const std::filesystem::path& file, const Options& opt) : editor(loadScore(file)) {
+        ui.interior = opt.mode != L"--bench-roll";
+        ui.source = file;
+        if (opt.pin) {
+            ui.focusKey = opt.pin;
+            ui.follow = false;
+        }
+        double finish = editor.score()->duration + 4.;
+        if (!(opt.from >= 0 && opt.from < finish && opt.from + opt.length <= finish) ||
+            (opt.mode == L"--concert" && opt.from != 0))
+            throw std::runtime_error("Invalid range or nonzero concert start");
     }
-    HWND window = CreateWindowExW(WS_EX_NOACTIVATE, L"STATIC", L"Atelier probe", WS_POPUP, 0, 0, w, h,
-                                  nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+    void start() {
+        host.start({}, true, true);
+        host.observe(ui.interior);
+        host.playSnapshot(editor.snapshot());
+        progress = Clock::now();
+    }
+    void stop() { host.stop(); }
+    bool playing() const { return host.playing(); }
+    Sample sample() {
+        Sample s{host.stats(), host.position()};
+        if (!host.running() || s.stats.nonFinite) throw std::runtime_error("Playback error");
+        if (s.position < lastPosition) throw std::runtime_error("Transport moved backwards");
+        if (s.position > lastPosition) progress = Clock::now();
+        if (Clock::now() - progress > 2s) throw std::runtime_error("Transport stalled");
+        lastPosition = s.position;
+        return s;
+    }
+    void apply(const Sample& s) {
+        if (ui.interior) observeMotion(ui, s.stats, previous, true);
+        previous = s.stats;
+    }
+    Sample at(double target, bool nearest) {
+        while (hi.position < target || !hi.stats.frames || hi.position <= 0) {
+            // Keep both neighbours of the target. If the callback was
+            // publishing while we read, wait for a complete observation.
+            timer.wait(1ms);
+            double before = host.position();
+            Sample next = sample();
+            if (!host.playing()) throw std::runtime_error("Score ended before the requested position");
+            if (next.position != before || next.position <= hi.position) continue;
+            if (ui.interior &&
+                (next.stats.mechanism.frame != next.stats.frames || next.stats.frames == hi.stats.frames ||
+                 next.stats.frames < std::uint64_t(std::llround(next.position * next.stats.rate))))
+                continue;
+            lo = hi;
+            hi = next;
+        }
+        const auto& s = nearest && lo.position > 0 && target - lo.position < hi.position - target ? lo : hi;
+        apply(s);
+        return s;
+    }
+    void approach(double target) {
+        // Track the real repetitions and pedal history before the clip.
+        // Never start the synthesizer by seeking into the score.
+        for (int i = int(std::floor(target * fps)); i > 0; --i)
+            at(target - double(i) / fps, true);
+    }
+};
+
+void capture(Playback& play, const Options& opt) {
+    bool sequence = opt.mode == L"--frames";
+    if (sequence && !std::filesystem::create_directory(opt.output))
+        throw std::runtime_error("Expected a new frame directory");
+    struct Exposure {
+        Sample sample;
+        ViewState ui;
+    };
+    std::vector<Exposure> frames;
+    int count = sequence ? int(std::lround(opt.length * fps)) : 1;
+    frames.reserve(count);
+    play.start();
+    play.approach(opt.from);
+    double peak = 0, sum = 0;
+    int duplicate = 0;
+    long long firstOffset{}, drift{};
+    for (int i = 0; i < count; ++i) {
+        double target = opt.from + double(i) / fps;
+        Sample s = play.at(target, sequence);
+        if (s.stats.drops) throw std::runtime_error("Dropped input while capturing");
+        if (i && s.position == frames.back().sample.position) ++duplicate;
+        // A fixed pre-roll is normal. Changing offsets can indicate the cursor
+        // and mechanism were published on opposite sides of a block boundary.
+        auto offset = std::int64_t(s.stats.mechanism.frame) - std::llround(s.position * s.stats.rate);
+        if (!i) firstOffset = offset;
+        drift = std::max(drift, std::abs(offset - firstOffset));
+        double error = std::abs(s.position - target);
+        peak = std::max(error, peak);
+        sum += error;
+        frames.push_back({s, play.ui});
+    }
+    play.stop();
+    const auto& first = frames.front().sample;
+    const auto& course = first.stats.mechanism.courses[frames.front().ui.focusKey - 21];
+    std::cout << "position=" << first.position << " focus=" << frames.front().ui.focusKey
+              << " elapsed=" << course.elapsed << " impact=" << course.impact << " speed=" << course.speed
+              << " lift=" << course.lift << " sustain=" << first.stats.sustain << " soft=" << first.stats.soft
+              << '\n';
+    std::ofstream csv;
+    if (sequence) {
+        std::cout << "frames=" << count << " fps=" << fps << " last=" << frames.back().sample.position
+                  << " mean_abs_ms=" << sum * 1000 / count << " max_abs_ms=" << peak * 1000
+                  << " max_abs_frames=" << peak * fps << " duplicates=" << duplicate
+                  << " offset_drift_samples=" << drift << std::endl;
+        if (drift) throw std::runtime_error("Inconsistent transport and engine clocks");
+        csv.exceptions(std::ios::badbit | std::ios::failbit);
+        csv.open(opt.output / L"timing.csv");
+        csv << "frame,target_s,position_s,error_ms,engine_frame,rate,focus\n"
+            << std::fixed << std::setprecision(8);
+    }
+    for (int i = 0; i < count; ++i) {
+        const auto& [s, ui] = frames[i];
+        auto path = opt.output;
+        if (sequence) {
+            wchar_t name[32];
+            swprintf_s(name, L"%06d.png", i);
+            path /= name;
+        }
+        writeImage(path, opt.w, opt.h, ui, {play.editor, s.stats, true, true, false, s.position, {}});
+        if (sequence) {
+            double target = opt.from + double(i) / fps;
+            csv << i << ',' << target << ',' << s.position << ',' << (s.position - target) * 1000 << ','
+                << s.stats.mechanism.frame << ',' << s.stats.rate << ',' << ui.focusKey << '\n';
+        }
+    }
+    if (sequence) csv.close();
+}
+
+PROCESS_MEMORY_COUNTERS memory() {
+    PROCESS_MEMORY_COUNTERS info{};
+    if (!GetProcessMemoryInfo(GetCurrentProcess(), &info, sizeof(info)))
+        throw std::runtime_error("Cannot read process working set");
+    return info;
+}
+
+void benchmark(Playback& play, const Options& opt) {
+    bool concert = opt.mode == L"--concert";
+    std::unique_ptr<HWND__, decltype(&DestroyWindow)> window(
+        CreateWindowExW(WS_EX_NOACTIVATE, L"STATIC", L"Atelier probe", WS_POPUP, 0, 0, opt.w, opt.h, nullptr,
+                        nullptr, GetModuleHandleW(nullptr), nullptr),
+        DestroyWindow);
     if (!window) throw std::runtime_error("Cannot create hidden window");
     PianoView view;
     Layout layout;
-    auto draw = [&] {
-        read();
-        if (!host.playing()) throw std::runtime_error("Choose an earlier position");
-        view.draw(window, layout, ui, {editor, stats, true, true, false, host.position(), {}});
+    auto draw = [&](const Sample& s) {
+        play.apply(s);
+        view.draw(window.get(), layout, play.ui, {play.editor, s.stats, true, true, false, s.position, {}});
     };
-    for (int i = 0; i < 5; ++i)
-        draw();
-    auto before = stats.overruns;
+    double finish = play.editor.score()->duration + 4.;
     std::vector<double> elapsed;
-    constexpr int samples = 90;
-    elapsed.reserve(samples);
-    const auto cpu = threadMs();
-    for (int i = 0; i < samples; ++i) {
-        auto start = Clock::now();
-        draw();
-        elapsed.push_back(std::chrono::duration<double, std::milli>(Clock::now() - start).count());
-        std::this_thread::sleep_until(start + 33ms);
+    elapsed.reserve(concert ? size_t(finish * fps + 30) : 90);
+    Timer timer;
+    if (concert) {
+        // Build graphics resources before commanding the first attack.
+        HostStats idle;
+        view.draw(window.get(), layout, play.ui, {play.editor, idle, false, false, false, 0, {}});
     }
-    const auto cost = (threadMs() - cpu) / samples;
-    DestroyWindow(window);
+    play.start();
+    if (!concert) {
+        play.approach(opt.from);
+        play.at(opt.from, false);
+        for (int i = 0; i < 5; ++i)
+            draw(play.sample());
+    }
+    const auto before = play.sample();
+    const auto initialMemory = memory();
+    const auto cpu = threadMs();
+    const auto begin = Clock::now();
+    auto deadline = begin;
+    const auto period = std::chrono::duration_cast<Clock::duration>(Seconds(1. / fps));
+    int stalls = 0;
+    auto last = begin;
+    do {
+        const auto start = Clock::now();
+        if (start - last > 250ms) ++stalls;
+        last = start;
+        auto s = play.sample();
+        if (!play.playing()) {
+            if (!concert) throw std::runtime_error("Choose an earlier position");
+            break;
+        }
+        draw(s);
+        elapsed.push_back(std::chrono::duration<double, std::milli>(Clock::now() - start).count());
+        // Pace from one deadline rather than accumulating sleep jitter.
+        deadline += period;
+        auto now = Clock::now();
+        if (deadline + period < now) deadline = now;
+        timer.wait(deadline - now);
+    } while (concert || elapsed.size() < 90);
+    auto end = play.sample();
+    double wall = Seconds(Clock::now() - begin).count();
+    double cpuMs = threadMs() - cpu;
+    auto finalMemory = memory();
+    play.stop();
+    const auto& a = before.stats;
+    const auto& b = end.stats;
+    if (elapsed.empty() || b.frames <= a.frames || (concert && end.position + .001 < finish))
+        throw std::runtime_error("Playback stopped before completion");
     std::sort(elapsed.begin(), elapsed.end());
-    std::cout << w << "x" << h << " samples=" << samples << " ui_cpu_ms=" << cost
-              << " wall_p50_ms=" << elapsed[45] << " wall_p95_ms=" << elapsed[85]
-              << " max_ms=" << elapsed.back() << " audio_overruns=" << stats.overruns - before
-              << " drops=" << stats.drops << '\n';
+    double average = (b.averageLoad * b.frames - a.averageLoad * a.frames) / (b.frames - a.frames);
+    std::cout << (concert            ? "concert"
+                  : play.ui.interior ? "bench"
+                                     : "bench-roll")
+              << " " << opt.w << "x" << opt.h << " "
+              << "samples=" << elapsed.size() << " start_s=" << before.position << " end_s=" << end.position
+              << " wall_s=" << wall << " ui_cpu_ms=" << cpuMs / elapsed.size()
+              << " wall_p50_ms=" << elapsed[elapsed.size() / 2]
+              << " wall_p95_ms=" << elapsed[elapsed.size() * 95 / 100] << " max_ms=" << elapsed.back()
+              << " stalls=" << stalls << " audio_load_pct=" << 100 * average
+              << " audio_overruns=" << b.overruns - a.overruns << " gaps=" << b.gaps - a.gaps
+              << " empty=" << b.empty - a.empty << " drops=" << b.drops - a.drops
+              << " working_set_start_mib=" << initialMemory.WorkingSetSize / 1048576.
+              << " working_set_end_mib=" << finalMemory.WorkingSetSize / 1048576.
+              << " peak_working_set_mib=" << finalMemory.PeakWorkingSetSize / 1048576. << std::endl;
+    if (b.drops != a.drops) throw std::runtime_error("Input dropped");
+}
+
+void probe(int argc, wchar_t** args) {
+    Options opt;
+    if (argc >= 4) opt.mode = args[3];
+    bool frames = opt.mode == L"--frames";
+    int base = frames ? 6 : 4;
+    if (argc != base && argc != base + 1 && argc != base + 3)
+        throw std::runtime_error("desktop_probe SCORE SECONDS NEW.png|--bench|--bench-roll|--concert|"
+                                 "--frames NEW_DIRECTORY LENGTH [MIDI_OR_0 [WIDTH HEIGHT]]");
+    opt.from = std::stod(args[2]);
+    opt.output = args[frames ? 4 : 3];
+    if (frames) {
+        opt.length = std::stod(args[5]);
+        if (!(opt.length >= 1. / fps && opt.length <= 3604.))
+            throw std::runtime_error("Invalid capture length");
+    }
+    if (argc > base) opt.pin = std::stoi(args[base]);
+    if (argc == base + 3) {
+        opt.w = std::stoi(args[base + 1]);
+        opt.h = std::stoi(args[base + 2]);
+    }
+    if ((opt.pin && (opt.pin < 21 || opt.pin > 108)) || opt.w < 600 || opt.h < 400 || opt.w > 4096 ||
+        opt.h > 4096)
+        throw std::runtime_error("Invalid MIDI key or dimensions");
+    Playback play(args[1], opt);
+    if (opt.mode == L"--bench" || opt.mode == L"--bench-roll" || opt.mode == L"--concert")
+        benchmark(play, opt);
+    else {
+        if (!frames && (opt.output.extension() != L".png" || std::filesystem::exists(opt.output)))
+            throw std::runtime_error("Expected a new .png path");
+        capture(play, opt);
+    }
 }
 } // namespace
 

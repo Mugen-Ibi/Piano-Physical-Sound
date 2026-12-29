@@ -1,7 +1,8 @@
-"""Verify a locally built DEMO07 kit and exercise the files from its fresh extraction."""
+"""Verify a release kit against its recorded masters and exercise the fresh extraction."""
 
 import argparse
 import json
+import re
 import struct
 import subprocess
 import zipfile
@@ -31,6 +32,37 @@ def pe64(app):
 
 def read(path):
     return json.loads(path.read_bytes())
+
+
+def check_masters(source, version, files):
+    require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z]+\.[0-9]+)?", version), "Invalid version")
+    if version == "0.7.0-beta.1":
+        # Preserve the evidence for both the archived source tree and the
+        # reorganized development checkout carrying the same recording.
+        records = source / "research/measurements"
+        if not records.is_dir():
+            records = source / "measurements"
+        expected = {}
+        for panel in ("f118", "w117"):
+            lines = (records / "demo07" / f"{panel}.jsonl").read_bytes().splitlines()
+            info = json.loads(lines[0])
+            require(info["valid"], "Missing coverage evidence")
+            for n, row in info["inputs"].items():
+                expected[f"Recordings/{n}.wav"] = row["wav"]
+                expected[f"examples/{n}.piano"] = row["score"]
+        require(set(expected) == {f"Recordings/{n}.wav" for n in SONGS}
+                | {f"examples/{n}.piano" for n in SONGS}, "Missing DEMO07 masters")
+    else:
+        # Independent exports were checked before the release commit.
+        # Never infer a new master from the package being tested.
+        record = read(source / "distribution/masters" / (version + ".json"))
+        require(record["version"] == version, "Wrong master version")
+        expected = record["files"]
+        require(set(expected) == {p for p in runtime_names() if p.startswith(("examples/", "Recordings/"))},
+                "Incomplete recording inventory")
+    for name, sha in expected.items():
+        require(files[name] == sha, f"File differs from recorded master: {name}")
+    return len(expected)
 
 
 def retrieve(k, target):
@@ -76,17 +108,10 @@ def check(k, target, device):
     receipt, folder = retrieve(k, target)
     files = receipt["files"]
     app = folder / "atelier.exe"
-    final = {}
     source = k / "Atelier-src"
-    # A previously built kit carries the source layout of its own commit.
-    records = source / "research/measurements" if (source / "research/measurements").is_dir() else source / "measurements"
-    for panel in ("f118", "w117"):
-        lines = (records / "demo07" / f"{panel}.jsonl").read_bytes().splitlines()
-        info = json.loads(lines[0])
-        require(info["valid"], "Missing coverage evidence")
-        final.update(info["inputs"])
     require(text([app, "--version"], folder) == "Atelier " + receipt["version"], "CLI build mismatch")
     result = {"commit": receipt["source"], "kit": receipt["zip_sha256"], "songs": {}, "wasapi": None}
+    result["checked_masters"] = check_masters(source, receipt["version"], files)
 
     def events(path):
         return list(map(json.loads, text([app, "events", path], folder).splitlines()))
@@ -94,8 +119,6 @@ def check(k, target, device):
     for n in SONGS:
         score = f"examples/{n}.piano"
         midi = f"Recordings/{n}.mid"
-        for key, path in (("wav", f"Recordings/{n}.wav"), ("score", score)):
-            require(files[path] == final[n][key], f"File differs from heard master: {path}")
         s, m = [json.loads(text([app, "check", path], folder)) for path in (score, midi)]
         require(
             s["warningCount"] == m["warningCount"] == 0 and s["notes"] == m["notes"],
