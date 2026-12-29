@@ -30,6 +30,11 @@ class Piano {
     Diagnostics diagnostics() const noexcept;
     // Read on the render thread between blocks. No allocations or synchronization.
     void inspect(Mechanism &out) const noexcept;
+    // Same thread. Capture launches while enabled (off by default). Disabling
+    // discards all traces. A reset clears traces but preserves the setting.
+    void observeContacts(bool enable) noexcept;
+    // False leaves out unchanged. A pending launch is valid with count == 0.
+    bool inspectContact(int midi, HammerTrace &out) const noexcept;
     void reset();
     void setParams(const Params &);
     void noteOn(int midi, int velocity);

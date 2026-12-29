@@ -88,6 +88,7 @@ void Piano::setSampleRate(int rate) {
     if (m->sampleRate != rate) {
         auto replacement = std::make_unique<Model>(rate, m->wide);
         replacement->params = m->params;
+        replacement->strings->observing = m->strings->observing;
         replacement->generation = m->generation;
         m.swap(replacement);
     }
@@ -135,6 +136,19 @@ void Piano::inspect(Mechanism &out) const noexcept {
         course.released = stroke.count && !damper.held ? float(m->clock - stroke.off) * m->dt : -1.f;
     }
     m->strings->inspect(out);
+}
+void Piano::observeContacts(bool enable) noexcept {
+    if (!enable && m->strings->observing)
+        m->strings->forgetContacts();
+    m->strings->observing = enable;
+}
+bool Piano::inspectContact(int midi, HammerTrace &out) const noexcept {
+    if (midi < 21 || midi > 108 || !m->strings->inspectContact(midi - 21, out))
+        return false;
+    out.midi = midi;
+    out.rate = m->sampleRate;
+    out.strike = m->strokes[midi - 21].count;
+    return true;
 }
 void Piano::reset() {
     m->reset();

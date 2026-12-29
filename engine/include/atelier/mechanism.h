@@ -24,6 +24,19 @@ struct CourseMotion {
     std::uint32_t strike{};
 };
 
+// One observed launch. The sample window starts at first positive force,
+// preserving gaps and recontacts. Statistics cover the entire blow so far.
+struct HammerTrace {
+    int midi{}, rate{}, count{}; // Only force[0..count) is valid.
+    std::uint32_t strike{};     // Same sequence as CourseMotion::strike.
+    float delay{-1};            // Seconds from launch to first load, or -1.
+    float peak{}, impulse{};    // N and N s.
+    float duration{};           // Sum of positive-force intervals, in seconds.
+    bool complete{};            // Hammer retired, even if it never made contact.
+    bool truncated{};           // Positive force beyond the 8 ms window.
+    std::array<float, 768> force{}; // N at the original sample rate, up to 96 kHz.
+};
+
 struct Mechanism {
     std::array<CourseMotion, 88> courses{}; // Indexed by MIDI pitch minus 21.
     float soft{}, sustain{}, rail{}, sostenuto{};
