@@ -1,4 +1,5 @@
 #include "instrument.h"
+#include "overhead.h"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -117,38 +118,13 @@ struct Painter {
     }
 };
 
-// Near rail is in front of the performer. The long copper courses
-// fan to the right over a separate bass bridge. The monochords and
-// bichords end at E2, where Atelier switches to three plain wires.
-struct Course {
-    Point front, bridge;
-    bool wound;
-    int wires;
-    static float frontX(int i) { return 34 + i / 87.f * 490; }
-    explicit Course(int i) {
-        front = {frontX(i), 232 - 5 * (i / 87.f)};
-        wound = i + 21 < firstTriple;
-        wires = wireCount(i + 21);
-        float t = (i - 20) / 67.f;
-        bridge = wound ? Point{116 + i * 5.4f, 46 + i * 1.85f}
-                       : Point{57 + t * 462, 77 + 115 * t + 17 * std::sin(8 * t)};
-    }
-    Point at(float fraction) const { return between(front, bridge, fraction); }
-    float thickness() const { return wires == 1 ? 2.8f : wound ? 1.55f : .76f; }
-    float offset(int j) const { return (j - .5f * (wires - 1)) * (wound ? 2.35f : 1.46f); }
-    bool onWire(float dx) const {
-        // At this depth, measure perpendicular to each wire's outer stroke.
-        float slope = (bridge.x - front.x) / (bridge.y - front.y);
-        float radius = (thickness() + .6f) * .5f;
-        for (int j = 0; j < wires; ++j) {
-            float d = dx - offset(j);
-            if (d * d <= radius * radius * (1 + slope * slope)) return true;
-        }
-        return false;
-    }
-};
-
-constexpr float boardW = 560, boardH = 300;
+using overhead::boardH;
+using overhead::boardW;
+using overhead::course;
+using overhead::damperHalfHeight;
+using overhead::damperHalfWidth;
+using overhead::hammerHalfWidth;
+using overhead::hammerHeight;
 
 void rim(Painter& p) {
     Path shape(*p.factory.Get(), {12, 282});
@@ -207,13 +183,28 @@ void rim(Painter& p) {
 }
 
 void strings(Painter& p, int start, int stop) {
-    // Curved bridge behind the unisons, followed by shadows, speaking
-    // lengths, duplex segments and hitch pins. Paint bass last.
-    Path bridge(*p.factory.Get(), Course(start).bridge);
-    for (int i = start + 1; i < stop; ++i) {
-        Point a = Course(i).bridge;
+    // One hitch marker per course. A separate ledge on the frame leaves
+    // a visible length of wire behind the soundboard bridge.
+    Point back = course(start).hitch();
+    Path shelf(*p.factory.Get(), {back.x - 3.2f, back.y - 1.1f});
+    for (int i = start; i < stop; ++i) {
+        Point a = course(i).hitch();
+        shelf.line(a.x, a.y);
+    }
+    back = course(stop - 1).hitch();
+    shelf.line(back.x + 3.2f, back.y + 1);
+    shelf.finish(false);
+    p.stroke(shelf, 0x472813, 8, .85f);
+    p.stroke(shelf, 0xffdb8e, 6.7f);
+    p.stroke(shelf, 0xbb8746, 5.3f);
+    Point tip = course(start).bridge;
+    Path bridge(*p.factory.Get(), {tip.x - 4, tip.y - 1});
+    for (int i = start; i < stop; ++i) {
+        Point a = course(i).bridge;
         bridge.line(a.x, a.y);
     }
+    tip = course(stop - 1).bridge;
+    bridge.line(tip.x + 4, tip.y + .8f);
     bridge.finish(false);
     {
         Transform shift(p.target, Matrix3x2F::Translation(0, 4));
@@ -222,24 +213,35 @@ void strings(Painter& p, int start, int stop) {
     p.stroke(bridge, 0x501f0a, 11);
     p.stroke(bridge, 0xc9884b, 8);
     p.stroke(bridge, 0x936032, 5);
+    p.stroke(bridge, 0xd6a159, 3);
 
     for (int i = start; i < stop; ++i) {
-        Course course(i);
-        auto a = course.front, b = course.bridge, c = course.at(1.07f);
-        float thick = course.thickness();
-        for (int j = 0; j < course.wires; ++j) {
-            float offset = course.offset(j);
+        const auto& wire = course(i);
+        auto a = wire.front, b = wire.bridge, c = wire.hitch();
+        float thick = wire.thickness();
+        for (int j = 0; j < wire.wires; ++j) {
+            float offset = wire.offset(j);
             float x = a.x + offset, y = b.x + offset;
-            float shadow = course.wound ? 4.3f : 1;
+            float shadow = wire.wound ? 4.3f : 1;
             p.line(x + shadow, a.y + 1, y + shadow, b.y + 3, 0x241106, thick + 1, .48f);
-            p.line(x, a.y, y, b.y, course.wound ? 0x8f4324 : 0x4c3e32, thick + .6f);
-            p.line(x - .25f, a.y, y - .25f, b.y, course.wound ? 0xe0925d : 0xeee1c5, thick, .88f);
-            p.line(x - .55f, a.y, y - .55f, b.y, course.wound ? 0xffd1a1 : 0xffffff, thick * .34f, .85f);
-            p.line(y, b.y, c.x + offset, c.y, 0xb7b9ab, .7f);
+            p.line(x, a.y, y, b.y, wire.wound ? 0x8f4324 : 0x4c3e32, thick + .6f);
+            p.line(x - .25f, a.y, y - .25f, b.y, wire.wound ? 0xe0925d : 0xeee1c5, thick, .88f);
+            p.line(x - .55f, a.y, y - .55f, b.y, wire.wound ? 0xffd1a1 : 0xffffff, thick * .34f, .85f);
+            const auto end = wire.tail(j);
+            p.line(y, b.y, end.x, end.y, 0xf1e0bb, .78f);
             p.oval(y, b.y, .67f, 1.3f, 0x35220d);
+            p.oval(y - .16f, b.y - .38f, .4f, .63f, 0xd8c39d);
+            const auto pin = wire.tuningPin(j);
+            p.line(x, a.y, pin.x, pin.y, 0x514032, 1.2f);
+            p.line(x - .22f, a.y, pin.x - .22f, pin.y, 0xffe9bd, .48f);
+            p.oval(pin.x + .45f, pin.y + .5f, 1.68f, 1.81f, 0x613714);
+            p.oval(pin.x, pin.y, 1.37f, 1.57f, 0x34383c);
+            p.oval(pin.x - .28f, pin.y - .48f, .75f, .63f, 0xd9e1db);
         }
         p.oval(c.x, c.y, 1.5f, 1.3f, 0x54351b);
         p.oval(c.x - .28f, c.y - .44f, 1, .74f, light);
+        p.line(a.x - 2.2f, a.y, a.x + 2.2f, a.y, 0x4b2b19, 2.4f);
+        p.line(a.x - 1.94f, a.y - .44f, a.x + 1.94f, a.y - .44f, 0xf5c070, 1.05f);
     }
 }
 
@@ -282,26 +284,40 @@ void soundboard(Painter& p) {
         p.oval(x, y + 1.2f, r - 1, r * .52f, 0x805233);
         p.oval(x, y + 2.2f, r - 1.3f, r * .39f, 0xb77a42);
     }
-    strings(p, firstTriple - 21, 88);
-}
-void castingAndBass(Painter& p) {
-    strings(p, 0, firstTriple - 21);
-    casting(p, {145, 232}, {244, 56}, 8.2f);
-    casting(p, {280, 230}, {251, 68}, 7);
-    casting(p, {410, 230}, {394, 125}, 6);
+    // This part of the plate is under both planes, including the runs
+    // from the forward bearings to each individual tuning pin.
     p.wash(16, 227, 528, 28, {0x5c3714, 0xe3bb68, 0x92581d, 0xc68637, 0x533219}, 3);
     p.box(19, 249, 523, 5, wine);
-    for (int i = 0; i < 88; ++i) {
-        Course c(i);
-        for (int j = 0; j < c.wires; ++j) {
-            float x = c.front.x + (j - 1) * 1.4f, y = 234.f + 6 * j;
-            p.line(c.front.x + (j - 1) * 1.5f, c.front.y - 4, x, y, 0x5c5142, 1);
-            p.oval(x + .45f, y + .5f, 1.9f, 1.9f, 0x613714);
-            p.oval(x, y, 1.42f, 1.6f, 0x34383c);
-            p.oval(x - .28f, y - .48f, .75f, .63f, 0xd9e1db);
-        }
-    }
+    strings(p, firstTriple - 21, 88);
+}
+void bassStrings(Painter& p) {
+    strings(p, 0, firstTriple - 21);
+}
+void frontCasting(Painter& p) {
+    for (const auto& rib : overhead::struts)
+        casting(p, rib.start, rib.stop, rib.width);
+    // The bass-to-tenor break carries a broad foot and the action rail
+    // has narrower supports where the other plate struts land.
+    Path foot(*p.factory.Get(), {132, 229});
+    foot.curve(135, 235, 135, 245, 132, 253);
+    foot.line(164, 253);
+    foot.curve(162, 241, 158, 235, 146, 228);
+    foot.finish();
+    p.stroke(foot, 0x643516, 1.8f);
+    p.fill(foot, {133, 239}, {163, 242}, {0x935620, 0xe9bd76, 0xf4ce84, 0xc2843d, 0x70411f});
+    p.line(135, 249, 161, 249, 0xf6dc9e, 1);
+    p.bolt(146, 241, 4.5f);
     p.wash(14, 253, 532, 27, {0x1b100e, 0x130d0c, 0x2b170e, 0x3d281d});
+    p.wash(26, 256, 508, 6, {0x19130e, 0x64452f, 0xab7650, 0x342014});
+    p.line(29, 263, 531, 263, 0xae6248, 1, .7f);
+    for (float x : {148.f, 328.f, 417.f}) {
+        float half = x < 200 ? 11.f : 4;
+        p.box(x - half - 1, 253, half * 2 + 2, 28, 0x140d0a, 2);
+        p.wash(x - half, 254, half * 2, 26, {0xa36838, 0x513317, 0x302418, 0x7f532b, 0x3f2719}, 2);
+        p.line(x - half + .6f, 257, x - half + .6f, 278, 0xf2c88c, .9f);
+        p.bolt(x, 258, 2.3f);
+        p.bolt(x, 276, 2.3f);
+    }
     p.wash(11, 280, 539, 8, {0x785242, 0x32170f, 0x1d1213, 0x544337});
     p.line(14, 282, 547, 282, 0xf3c481, .9f);
     for (float x : {13.f, 529.f}) {
@@ -315,7 +331,7 @@ void bank(Painter& p, const Mechanism& mechanism, const ViewState& ui, float sec
     int split = firstTriple - 21;
     for (int i = bass ? 0 : split; i < (bass ? split : 88); ++i) {
         const auto& m = mechanism.courses[i];
-        const Course wire(i);
+        const auto& wire = course(i);
         const auto a = wire.front, b = wire.bridge;
         float vibration = unit(m.vibration);
         bool focus = i + 21 == ui.focusKey, hover = i + 21 == hot;
@@ -363,19 +379,18 @@ void bank(Painter& p, const Mechanism& mechanism, const ViewState& ui, float sec
 // One small texture contains each moving part in three states.
 // Reuse its contours across 88 positions rather than tessellating
 // hundreds of identical rounded rectangles on every repaint.
-constexpr float hammerHalfWidth = 2.36f, hammerHeight = 11;
 void movingParts(Painter& p) {
     for (int i = 0; i < 3; ++i) {
         float x = i * 10.f + 5;
-        p.box(x - 2.55f, 2, 5.1f, 11, 0x150e0d, 1);
-        p.box(x - 2.2f, 2.7f, 4.4f, 8, 0x402d21, .6f);
-        p.line(x - 1.8f, 2.9f, x - 1.8f, 10, 0x9f8872, .55f);
-        p.box(x - 2.1f, 10.6f, 4.2f, 2.1f, i == 2 ? copper : i == 1 ? mint : 0xd4b88f);
+        p.box(x - damperHalfWidth, 2, 2 * damperHalfWidth, 2 * damperHalfHeight, 0x150e0d, 1);
+        p.box(x - 1.8f, 2.7f, 3.6f, 8, 0x402d21, .6f);
+        p.line(x - 1.46f, 2.9f, x - 1.46f, 10, 0x9f8872, .55f);
+        p.box(x - 1.82f, 10.6f, 3.64f, 2.1f, i == 2 ? copper : i == 1 ? mint : 0xd4b88f);
         x += 30;
         p.box(x - 2.2f, 2.3f, 5.2f, 13, 0, .7f, .5f);
         p.box(x - hammerHalfWidth, 1, 2 * hammerHalfWidth, hammerHeight, wine, 1);
         p.box(x - hammerHalfWidth, 1, 2 * hammerHalfWidth, 8, i == 1 ? 0xffb461 : 0xd5b18b, 1.2f);
-        p.box(x - 2.22f, 1, 4.44f, 4, i == 2 ? mint : bone, 1.3f);
+        p.box(x - 2.02f, 1, 4.04f, 4, i == 2 ? mint : bone, 1.3f);
     }
 }
 void actionRail(Painter& p, ID2D1Bitmap* parts, const Layout& layout, const Mechanism& mechanism,
@@ -386,13 +401,11 @@ void actionRail(Painter& p, ID2D1Bitmap* parts, const Layout& layout, const Mech
     };
     for (int i = 0; i < 88; ++i) {
         const auto& m = mechanism.courses[i];
-        const Course wire(i);
+        const auto& d = layout.dampers[i];
         bool focus = i + 21 == ui.focusKey, hover = i + 21 == hot;
-        if (!m.undamped) {
-            auto d = wire.at(.09f);
-            float y = d.y - 6 * m.lift;
-            if (m.lift > .04f) p.line(d.x, y, d.x, d.y + 3, mint, 2.2f);
-            drawPart(m.latched ? 2 : m.lift > .02f ? 1 : 0, d.x, y - 7);
+        if (d.visible) {
+            if (m.lift > .04f) p.line(d.x, d.y, d.x, d.rest + 2.5f, mint, 2.2f);
+            drawPart(m.latched ? 2 : m.lift > .02f ? 1 : 0, d.x, d.y - (2 + damperHalfHeight));
         }
         const auto [x, y, contact] = layout.hammers[i];
         p.line(x, 279, x, y, 0xbe804c, 2.2f);
@@ -1010,7 +1023,10 @@ void Layout::mapCourses(const Mechanism& mechanism, const ViewState& ui) {
         const auto& m = mechanism.courses[i];
         auto current = pose(m, ui.launch[i], false);
         float shift = hammerShift(m, current.phase, mechanism.soft).position;
-        hammers[i] = {Course::frontX(i) + shift * 1.38f, 266 - current.hammer * 17,
+        const auto& wire = course(i);
+        auto seat = wire.at(.09f);
+        dampers[i] = {seat.x, seat.y + .5f - 6 * m.lift, seat.y + .5f, i + 21 < firstOpen && !m.undamped};
+        hammers[i] = {wire.front.x + shift * 1.38f, 266 - current.hammer * 17,
                       current.phase == Phase::Impact};
     }
 }
@@ -1030,20 +1046,31 @@ int Layout::courseAt(float x, float y) const {
                 return i + 21;
         }
     }
+    // Test the last painted heads before the wires below them. Respect
+    // the one-unit corner radius of the damper cap from movingParts.
+    for (int i = 87; i >= 0; --i) {
+        const auto& d = dampers[i];
+        if (!d.visible) continue;
+        float dx = std::max(0.f, std::abs(d.x - x) - damperHalfWidth + 1);
+        float dy = std::max(0.f, std::abs(d.y - y) - damperHalfHeight + 1);
+        if (dx * dx + dy * dy <= 1) return i + 21;
+    }
+    for (const auto& rib : overhead::struts)
+        if (rib.covers({x, y})) return -1;
     // Prefer the upper copper layer at a crossing. Retain the forgiving
     // nearest-course target in the gaps and along the front rail.
     float best = 3.25f;
     int key = -1, visible = -1;
     for (int i = 0; i < 88; ++i) {
-        Course c(i);
-        if (y < c.bridge.y - 2 || y > 285) continue;
-        Point pt = c.at(unit((y - c.front.y) / (c.bridge.y - c.front.y)));
-        if (y >= c.bridge.y && y <= c.front.y && c.onWire(x - pt.x)) {
+        const auto& c = course(i);
+        if (y < c.hitch().y - 1.5f || y > 285) continue;
+        if (c.onWire({x, y})) {
             if (c.wound) return i + 21;
             visible = i + 21;
         }
+        Point pt = c.at((std::clamp(y, c.hitch().y, c.front.y) - c.front.y) / (c.bridge.y - c.front.y));
         float distance = std::abs(x - pt.x);
-        if (distance < best) {
+        if (distance < best && (y >= c.bridge.y || distance < 1.8f)) {
             key = i + 21;
             best = distance;
         }
@@ -1076,7 +1103,8 @@ void Instrument::draw(ID2D1RenderTarget& target, const Layout& layout, const Vie
     float seconds = rate > 0 ? float(std::fmod(double(mechanism.frame) / rate, 3600.)) : 0;
     if (ui.boardVisible()) {
         cacheLayer(plate, soundboard, SizeF(boardW, boardH), pixels);
-        cacheLayer(bass, castingAndBass, SizeF(boardW, boardH), pixels);
+        cacheLayer(bass, bassStrings, SizeF(boardW, boardH), pixels);
+        cacheLayer(frame, frontCasting, SizeF(boardW, boardH), pixels);
         cacheLayer(parts, movingParts, SizeF(60, 17), SizeU(240, 68));
         target.DrawBitmap(plate.Get(), b);
         Transform map(target,
@@ -1084,6 +1112,7 @@ void Instrument::draw(ID2D1RenderTarget& target, const Layout& layout, const Vie
         bank(p, mechanism, ui, seconds, hot, false);
         target.DrawBitmap(bass.Get(), xywh(0, 0, boardW, boardH));
         bank(p, mechanism, ui, seconds, hot, true);
+        target.DrawBitmap(frame.Get(), xywh(0, 0, boardW, boardH));
         actionRail(p, parts.Get(), layout, mechanism, ui, hot);
     }
     Transform side(target, Matrix3x2F::Scale((area.right - area.left) / 550, (area.bottom - area.top) / 218) *

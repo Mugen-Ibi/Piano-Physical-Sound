@@ -1,6 +1,7 @@
 // Windows geometry only. No window, Direct2D factory or audio device.
 #include "desktop/view.h"
 #include "desktop/instrument.h"
+#include "desktop/overhead.h"
 #include "score/notation.h"
 #include <algorithm>
 #include <cmath>
@@ -108,6 +109,38 @@ void keyboard(Layout& layout, int width, int height, bool inspection = false) {
            "progress hit priority");
 }
 
+void wireScale() {
+    using namespace overhead;
+    int wires = 0;
+    for (int i = 0; i < 88; ++i) {
+        const auto& c = course(i);
+        wires += c.wires;
+        for (int j = 0; j < c.wires; ++j) {
+            auto pin = c.tuningPin(j);
+            expect(pin.x == c.front.x + c.offset(j) && pin.y > c.front.y, "continuous tuning run");
+        }
+        if (i) {
+            const auto& left = course(i - 1);
+            expect(c.front.x - left.front.x > 2 * hammerHalfWidth, "clearance at front bearing");
+        }
+        auto h = c.hitch();
+        expect(h.y < c.bridge.y && c.bridge.y < c.front.y && h.x > 32 && h.x < 531, "bearing order");
+        for (const auto& rib : struts) {
+            expect(!rib.covers(c.bridge) && !rib.covers(h) && !rib.covers(c.front), "strut hid a bearing");
+        }
+        for (int k = 0; k < 87; ++k) {
+            const auto& u = course(k);
+            const auto& v = course(k + 1);
+            if (u.wound != c.wound || v.wound != c.wound) continue;
+            float dx = v.bridge.x - u.bridge.x, dy = v.bridge.y - u.bridge.y;
+            float sx = h.x - u.bridge.x, sy = h.y - u.bridge.y;
+            float t = std::clamp((sx * dx + sy * dy) / (dx * dx + dy * dy), 0.f, 1.f);
+            expect(std::hypot(sx - t * dx, sy - t * dy) >= 8, "hitch on bridge cap");
+        }
+    }
+    expect(wires == 236, "draw every string");
+}
+
 void interior() {
     Layout layout;
     ViewState ui;
@@ -121,7 +154,8 @@ void interior() {
     keyboard(layout, 2560, 1080, true);
     keyboard(layout, 1440, 1920, true);
     Mechanism motion;
-    for (auto [width, height] : {std::pair{1180, 710}, {840, 530}, {2560, 1080}, {1440, 1920}, {1680, 1000}}) {
+    for (auto [width, height] : {std::pair{1180, 710}, {840, 530}, {2560, 1080}, {1440, 1920},
+                                 {1680, 1000}, {1920, 1080}, {3840, 2160}}) {
         layout.resize(width, height, true);
         Box area = layout.grand();
         expect(layout.courseAt(area.left + 50, area.bottom - 30) == -1, "no stale map before repaint");
@@ -130,7 +164,7 @@ void interior() {
         expect(area.top > bar && area.bottom < layout.rack, "inspection stays within stage");
         expect(layout.hit(area.right - 1, area.top + 1, ui, editor) == None, "empty space above treble");
         for (int i = 0; i < 88; ++i) {
-            float x = area.left + (area.right - area.left) * (34 + i * 490.f / 87) / 560;
+            float x = area.left + (area.right - area.left) * overhead::course(i).front.x / 560;
             float y = area.top + (area.bottom - area.top) * .89f;
             expect(layout.hit(x, y, ui, editor) == Courses && layout.courseAt(x, y) == i + 21,
                    "88 selectable courses");
@@ -138,10 +172,54 @@ void interior() {
         motion.soft = 1;
         layout.mapCourses(motion, ui);
         for (int i = 0; i < 88; ++i) {
-            float x = area.left + (area.right - area.left) * (34 + i * 490.f / 87 + 3.4f) / 560;
+            float x = area.left + (area.right - area.left) * (overhead::course(i).front.x + 3.4f) / 560;
             float y = area.top + (area.bottom - area.top) * 269 / 300;
             expect(layout.hit(x, y, ui, editor) == Courses && layout.courseAt(x, y) == i + 21,
                    "shifted right edge across window sizes");
+        }
+        auto pixel = [&](float value) { return std::round(value * layout.scale) / layout.scale; };
+        auto select = [&](overhead::Point p) {
+            float x = pixel(area.left + (area.right - area.left) * p.x / overhead::boardW);
+            float y = pixel(area.top + (area.bottom - area.top) * p.y / overhead::boardH);
+            return layout.courseAt(x, y);
+        };
+        for (int i = 0; i < 88; ++i) {
+            const auto& wire = overhead::course(i);
+            expect(layout.dampers[i].visible == (i + 21 < firstOpen), "undamped before first packet");
+            for (int j = 0; j < wire.wires; ++j)
+                expect(select(wire.tuningPin(j)) == i + 21, "tuning pins switch courses");
+            auto pin = wire.hitch();
+            int back = select(pin);
+            if (back != i + 21) {
+                // The back of the tenor bridge passes under the bass.
+                // A rounded pointer can land on an exposed copper wire.
+                float w = area.right - area.left, h = area.bottom - area.top;
+                pin.x = (pixel(area.left + w * pin.x / 560) - area.left) * 560 / w;
+                pin.y = (pixel(area.top + h * pin.y / 300) - area.top) * 300 / h;
+                expect(!wire.wound && back >= 21 && back < firstTriple &&
+                           overhead::course(back - 21).onWire(pin), "hitch pin switched planes");
+            }
+        }
+        for (int step : {0, 1, 2, 3}) {
+            for (int i = 0; i < 88; ++i) {
+                motion.courses[i].undamped = i + 21 >= firstOpen;
+                motion.courses[i].lift = step == 3 ? float(i % 2) : .5f * step;
+            }
+            layout.mapCourses(motion, ui);
+            for (int i = 0; i < 88; ++i) {
+                const auto& d = layout.dampers[i];
+                expect(d.visible == (i + 21 < firstOpen), "undamped treble");
+                if (!d.visible) continue;
+                float x = pixel(area.left + (area.right - area.left) * d.x / 560);
+                float y = pixel(area.top + (area.bottom - area.top) * d.y / 300);
+                expect(layout.hit(x, y, ui, editor) == Courses && layout.courseAt(x, y) == i + 21,
+                       "damper selected a neighbour");
+                for (int n = 0; n < i; ++n) {
+                    auto left = layout.dampers[n];
+                    expect(d.x - left.x >= 2 * overhead::damperHalfWidth ||
+                               std::abs(d.y - left.y) >= 2 * overhead::damperHalfHeight, "overlapping dampers");
+                }
+            }
         }
         Box seek = layout.progress();
         expect(layout.hit(seek.left + 1, seek.top + 1, ui, editor) == Timeline, "seek while watching action");
@@ -149,18 +227,18 @@ void interior() {
     layout.resize(1680, 1000, true);
     layout.mapCourses(motion, ui);
     auto click = [&](int x, int y) { return layout.courseAt(x / layout.scale, y / layout.scale); };
-    expect(click(379, 488) == 60, "C4 right edge at full shift");
-    expect(click(162, 330) == 27 && click(159, 330) == 41, "copper crossing and uncovered tenor");
-    expect(click(205, 270) == 29, "left wire of a wound pair covers the nearer tenor center");
+    expect(click(388, 489) == 60, "C4 right edge at full shift");
+    expect(click(165, 312) == 27 && click(163, 312) == 41, "copper crossing and uncovered tenor");
+    expect(click(177, 325) == 29, "one wire of a wound pair covers the nearer tenor center");
     motion.soft = 0;
     auto& c4 = motion.courses[60 - 21];
     c4.elapsed = c4.impact = .01f;
     c4.attackSoft = 1;
-    expect(click(379, 488) == 60, "a new packet cannot move the previous paint's hit map");
+    expect(click(388, 489) == 60, "a new packet cannot move the previous paint's hit map");
     layout.mapCourses(motion, ui);
-    expect(click(379, 465) == 60 && click(379, 488) == 61, "raised hammer keeps launch shift only at its head");
+    expect(click(388, 466) == 60 && click(388, 489) == 61, "raised hammer keeps launch shift only at its head");
     layout.toggleForce(ui);
-    expect(ui.forcePanel && !layout.targets.count(Courses) && click(379, 465) == -1,
+    expect(ui.forcePanel && !layout.targets.count(Courses) && click(388, 466) == -1,
            "old strings cannot intercept graph input");
     layout.targets[KeepBlow] = xywh(20, 110, 94, 28);
     expect(layout.hit(25, 118, ui, editor) == KeepBlow, "keep a stroke");
@@ -781,6 +859,7 @@ int main() {
         keyboard(layout, 1440, 1920);
         editing(layout);
         transitions();
+        wireScale();
         interior();
         traceScale();
         history();

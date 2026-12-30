@@ -52,9 +52,9 @@ struct ContactScale {
 };
 
 struct Instrument {
-    // The two board layers and the strip of reusable moving parts
-    // belong to a single render target.
-    Microsoft::WRL::ComPtr<ID2D1Bitmap> plate, bass, parts;
+    // The two wire planes and the casting above both have independent
+    // silhouettes. Keep them and the moving parts on one render target.
+    Microsoft::WRL::ComPtr<ID2D1Bitmap> plate, bass, frame, parts;
     void draw(ID2D1RenderTarget& target, const Layout& layout, const ViewState& ui,
               const Mechanism& mechanism, int rate, Box section, int hot);
     void pedal(ID2D1RenderTarget& target, float x, float y, float amount);

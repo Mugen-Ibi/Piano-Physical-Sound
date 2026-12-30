@@ -223,11 +223,16 @@ struct Layout {
         float x{}, y{}; // Top center in board coordinates.
         bool contact{};
     };
+    struct Damper {
+        float x{}, y{}, rest{}; // Head center at this paint and at rest.
+        bool visible{};
+    };
     float width = 1180, height = 710, scale = 1;
     float divider{}, rack{}, keyboard{}, bottom{};
     std::map<Control, Box> targets;
     std::array<Box, 128> keys{};
     std::array<Hammer, 88> hammers{};
+    std::array<Damper, 88> dampers{};
     CapturedBlow painted; // What the user saw when they chose to keep a blow.
     MotionHistory::Stamp historyEnd{};
     int firstVisible{};
