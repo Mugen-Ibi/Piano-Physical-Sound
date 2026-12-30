@@ -91,22 +91,31 @@ struct Receivers {
     // Filter the unresolved reaction in place for both the body and
     // the receivers. Never feed it back to the hammer in this model.
     // The caller splits at every sleep checkpoint with a closed rail.
-    void block(BridgeField &bridge, const std::array<Damper, 88> &dampers,
+    void block(BridgeField &bridge, std::array<Damper, 88> &dampers,
                const float *lift, int n, bool railActive, bool wide, float *sym, float *symBass,
                bool checkpoint = true) {
         int openCourses = 0;
         float excess[BridgeField::frames]{};
         for (int k = 0; k < firstUndamped - 21; ++k) {
+            auto &state = receiver[k];
             if (dampers[k].raised()) {
                 ++openCourses;
-                settleDamper(receiver[k].remaining, receiver[k].step, n);
+                auto &finger = dampers[k].finger;
+                if (finger.support > 0) {
+                    // The latch holds the damper, but does not hold the key.
+                    for (int i = 0; i < n; ++i)
+                        finger.advance(state.remaining, state.step, true);
+                } else {
+                    settleDamper(state.remaining, state.step, n);
+                }
                 continue;
             }
             // Include a key in flight until it meets the rail. Preview
             // here, advancing the actual state once in the receiver loop.
-            float remaining = receiver[k].remaining;
+            float remaining = state.remaining;
+            auto finger = dampers[k].finger;
             for (int i = 0; i < n && remaining > 0; ++i)
-                excess[i] += std::max(0.f, damperHeight(remaining, receiver[k].step, false) - lift[i]);
+                excess[i] += std::max(0.f, finger.advance(remaining, state.step, false) - lift[i]);
         }
         // Scale the distributed hammer impulse with the fraction of
         // dampers lifted. An isolated held key retains pitch selectivity.
@@ -133,6 +142,10 @@ struct Receivers {
             bool free = key.raised();
             auto &bank = sympathetic[k];
             auto &damper = receiver[k];
+            // Even a silent bank may still be held up by the pedal. Avoid
+            // losing the first closed sample at a sleep checkpoint.
+            if (key.seat.waiting && (free || damper.remaining == 0))
+                key.seat.follow(n, free ? nullptr : lift);
             if (!free && damper.remaining == 0) {
                 // Only the lift at this instant decides retirement. A later
                 // lift in the block may wake the string, starting from zero.
@@ -146,8 +159,10 @@ struct Receivers {
             const auto *support = free ? &held : &onRail;
             if (!free && damper.remaining > 0) {
                 for (int i = 0; i < n; ++i)
-                    falling[pending].set(i, std::max(lift[i], damperHeight(damper.remaining, damper.step, false)));
+                    falling[pending].set(i, std::max(lift[i], key.finger.advance(damper.remaining, damper.step, false)));
                 support = &falling[pending];
+                if (key.seat.waiting)
+                    key.seat.follow(n, damper.remaining == 0 ? support->height : nullptr);
             }
             if (wide && n >= 8) {
                 jobs[pending++] = {&bank[0], &bank[1], support, bridge.local[k].data(), location, damper.loss};

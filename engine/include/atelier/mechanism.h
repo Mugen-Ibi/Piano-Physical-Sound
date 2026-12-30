@@ -10,6 +10,12 @@ constexpr int wireCount(int midi) noexcept {
     return midi < firstDouble ? 1 : midi < firstTriple ? 2 : 3;
 }
 
+// The latest completed interval survives a restrike between two paints.
+// Both positions use the same sample counter as Mechanism::frame.
+struct DamperLanding {
+    std::uint64_t off{}, closed{};
+};
+
 struct CourseMotion {
     int wires{};
     bool held{}, latched{}, undamped{};
@@ -24,6 +30,11 @@ struct CourseMotion {
     float impact{-1};   // Seconds since the first positive force of this blow, if any.
     std::uint32_t strike{};
     float sympathetic{}; // Compressed passive mode amplitude [0,1], including own-course drive.
+    int releaseVelocity{}; // Last key-up of this stroke, 1..127. Zero if absent or invalid.
+    float returnDelay{}; // Extra travel time due to finger support, in seconds. Independent of the pedals.
+    float seatDelay{-1}; // Release to first zero clearance (s). Negative until then, or if undamped.
+    DamperLanding landing{};
+    float repetitionGap{}; // Seconds key-up immediately before this strike. Zero on first/overlapping note-on.
 };
 
 // Instantaneous normal polarization of the main wires, before radiation.

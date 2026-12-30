@@ -15,6 +15,7 @@ struct ActionPose {
     float key, hammer;
 };
 ActionPose pose(const CourseMotion& course, Travel start = {}, bool slow = true);
+std::wstring keyStateText(const CourseMotion& course);
 
 // Side section only. Rotations are local to each part's parent in degrees.
 struct ActionLinks {

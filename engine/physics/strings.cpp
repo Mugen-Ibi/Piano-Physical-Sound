@@ -221,12 +221,16 @@ struct Key {
         ax = av = bx = bv = 0;
         quiet = pedalLoss = slideLoss = liftFromKey = motion = 0;
         damperState->held = damperState->latched = false;
+        damperState->finger = {};
+        damperState->seat = {};
     }
     float strike(float velocity, float soft, float brightness) {
         const float pressure = launchPressure(velocity);
         vh = launchSpeed(speeds, velocity, soft, pressure);
         pendingAxial = midi < 44 ? vh : 0;
         damperState->held = true;
+        damperState->finger = {};
+        damperState->seat.waiting = false;
         liftFromKey = damperLift(vh);
         // A grand's action shifts across the unison. Apply the same weights
         // in the impulse and the collocated displacement measurement.
@@ -637,6 +641,7 @@ struct Key {
     void render(float *l, float *r, int frames, const float *lift, float *bass, float *longBridge,
                 BridgeField &field) {
         const bool supported = damperState->raised();
+        auto finger = damperState->finger;
 #ifdef ATELIER_WIDE
         Output z;
         int end = 0;
@@ -646,7 +651,7 @@ struct Key {
             if constexpr (phase == Loss::general) {
                 // Key and rail independently support the damper. On release it
                 // falls onto whichever support is higher. No reset on repedal.
-                float gap = std::max(damperHeight(liftFromKey, fallStep, supported), lift[i]);
+                float gap = std::max(finger.advance(liftFromKey, fallStep, supported), lift[i]);
                 updateFoot(gap, dampRate, motion, excursionScale, dt, pedalLoss, slideLoss);
                 float loss = pedalLoss + extraLoss;
                 extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;
@@ -655,7 +660,7 @@ struct Key {
                                          : step<S, false>(loss, field.contact[i], field.upper[i]));
             } else {
                 // The key can still be falling towards the raised rail.
-                damperHeight(liftFromKey, fallStep, supported);
+                finger.advance(liftFromKey, fallStep, supported);
                 const float loss = extraLoss;
                 if constexpr (phase == Loss::blowOnly)
                     extraLoss = extraLoss < 3.e-8f ? 0.f : extraLoss * lossRetention;

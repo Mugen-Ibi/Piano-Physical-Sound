@@ -5,6 +5,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <initializer_list>
+#include <utility>
 
 namespace {
 void check(bool condition, const char *what) {
@@ -26,7 +28,10 @@ void sameState(const piano::Mechanism &a, const piano::Mechanism &b,
         check(p.wires == q.wires && p.held == q.held && p.latched == q.latched && p.undamped == q.undamped &&
               p.lift == q.lift && p.vibration == q.vibration && p.speed == q.speed && p.attackSoft == q.attackSoft &&
               p.firstLoad == q.firstLoad && p.elapsed == q.elapsed && p.released == q.released &&
-              p.impact == q.impact && p.strike == q.strike, "course motion changed");
+              p.impact == q.impact && p.strike == q.strike && p.releaseVelocity == q.releaseVelocity &&
+              p.returnDelay == q.returnDelay && p.seatDelay == q.seatDelay && p.repetitionGap == q.repetitionGap &&
+              p.landing.closed == q.landing.closed && p.landing.off == q.landing.off,
+              "course motion changed");
     }
 }
 
@@ -97,6 +102,189 @@ void receiverMotion(int rate, piano::Backend backend) {
     observed.inspect(view);
     for (const auto &c : view.courses)
         check(!c.sympathetic, "panic left a passive mode ringing");
+}
+
+void releaseMotion(int rate, piano::Backend backend) {
+    using namespace piano;
+    Piano p(rate, backend), q(rate, backend);
+    Mechanism view, reference;
+    const auto &middle = view.courses[60 - 21];
+    const auto &open = view.courses[89 - 21];
+    auto chord = [&](std::initializer_list<int> keys, int cc = 0) {
+        for (auto *model : {&p, &q}) {
+            model->reset();
+            for (int k : keys)
+                model->noteOn(k, 88);
+            if (cc)
+                model->control(cc, 127);
+        }
+    };
+    auto advance = [&](int frames, bool split = false) {
+        bool same = true;
+        while (frames > 0) {
+            std::array<float, 514> a{}, b{};
+            const int n = std::min(frames, 257);
+            p.render(a.data(), n);
+            for (int at = 0; at < n;) {
+                const int count = split ? std::min(n - at, at ? 31 : 1) : n;
+                q.render(b.data() + 2 * at, count);
+                at += count;
+            }
+            same &= std::memcmp(a.data(), b.data(), 2 * n * sizeof(float)) == 0;
+            frames -= n;
+        }
+        p.inspect(view);
+        q.inspect(reference);
+        return same;
+    };
+
+    chord({21, 41, 60, 72, 88, 89, 108});
+    advance(rate / 10);
+    p.releaseKey(20, 1);
+    p.releaseKey(109, 1);
+    constexpr std::pair<int, int> cases[]{{21, -1}, {41, 0}, {60, 64}, {72, 65}, {88, 127}, {89, 128}, {108, 0}};
+    for (auto [k, v] : cases) {
+        p.releaseKey(k, v);
+        q.noteOff(k);
+        p.inspect(view);
+        check(view.courses[k - 21].releaseVelocity == (v > 0 && v <= 127 ? v : 0), "release metadata");
+    }
+    check(advance(rate / 8), "neutral or invalid release changed audio");
+
+    chord({60, 64, 88, 89});
+    advance(rate / 10);
+    for (auto *model : {&p, &q}) {
+        model->releaseKey(60, 1);
+        model->releaseKey(64, 32);
+        model->releaseKey(88, 63);
+        model->releaseKey(89, 1);
+    }
+    p.noteOff(60);
+    p.releaseKey(89, 64);
+    check(advance(rate / 40, true), "split guided chord or repeated note-off");
+    check(!middle.held && middle.releaseVelocity == 1 && middle.lift > .8f &&
+          view.courses[64 - 21].lift > .35f && view.courses[64 - 21].lift < .6f &&
+          !view.courses[88 - 21].lift && open.lift == 1 && open.releaseVelocity == 1,
+          "independent guided chord and first open course");
+    for (auto *model : {&p, &q}) {
+        model->control(64, 64);
+        model->noteOn(88, 70);
+        model->stopCourse(89);
+    }
+    check(advance(rate / 50, true) && middle.lift == view.courses.front().lift &&
+          !open.releaseVelocity && !view.courses[88 - 21].releaseVelocity,
+          "moving half pedal, stop, or retrigger");
+    for (auto *model : {&p, &q}) {
+        model->control(121, 0);
+        model->control(123, 0);
+    }
+    check(advance(rate / 10, true) && !middle.lift && !view.courses[88 - 21].lift,
+          "guided return across pedal changes or block boundaries");
+
+    for (int cc : {0, 64, 66}) {
+        chord({60}, cc);
+        advance(rate / 10);
+        p.releaseKey(60, 1);
+        q.noteOff(60);
+        if (!cc) {
+            check(!advance(rate / 25) && middle.vibration > reference.courses[60 - 21].vibration &&
+                  middle.lift > .5f && !reference.courses[60 - 21].lift,
+                  "finger failed to sustain the active wire");
+        } else {
+            // No key-tail impulse at 60. Fully supported strings, case
+            // and passive field must agree, including after a late pedal-up.
+            check(advance(rate / 10) && middle.lift == 1, "guide changed fully supported sound");
+            p.control(cc, 0);
+            q.control(cc, 0);
+            check(advance(rate / 10) && !middle.lift, "replayed finger motion after pedal release");
+        }
+    }
+    // Unlatch while the key is still descending. After a short free
+    // fall the damper must rejoin the finger already in flight.
+    chord({60}, 66);
+    advance(rate / 10);
+    p.releaseKey(60, 1);
+    q.releaseKey(60, 1);
+    q.control(66, 0);
+    advance(rate / 100);
+    check(middle.lift == 1 && middle.latched, "sostenuto did not hold the damper");
+    p.control(66, 0);
+    advance(rate / 50);
+    check(middle.lift == reference.courses[60 - 21].lift && middle.lift > .7f,
+          "sostenuto lost or restarted the guide");
+
+    chord({89});
+    p.releaseKey(89, 1);
+    q.noteOff(89);
+    check(advance(rate / 32) && open.lift == 1, "open wire changed before key landing");
+    p.noteOn(89, 88);
+    q.noteOn(89, 88);
+    check(advance(rate / 10) && !open.releaseVelocity, "stale landing after restrike");
+    p.releaseKey(89, 1);
+    p.control(120, 0);
+    q.reset();
+    check(advance(rate / 10) && !open.releaseVelocity && !open.strike, "panic retained return");
+}
+
+// A returned key can be held up by its lever, the rail or the latch.
+// Verify the first zero in one-sample observations as well as whole blocks.
+void seatTime(int rate, piano::Backend backend) {
+    piano::Piano a(rate, backend), b(rate, backend);
+    piano::Mechanism step, block;
+    std::array<float, 512> samples{};
+    for (int cc : {0, 64, 66}) {
+        for (auto model : {&a, &b}) {
+            model->reset();
+            for (int k : {34, 60, 88, 89}) model->noteOn(k, 74);
+            if (cc) model->control(cc, 64);
+            for (int n = 0; n < 45; ++n) model->render(samples.data(), 256);
+            model->releaseKey(34, 1);
+            model->releaseKey(60, 32);
+            model->control(123, 0); // 88: neutral. 89: no damper.
+        }
+        std::array<int, 88> closed{};
+        const int drop = rate / 21 + 7;
+        for (int offset = 0; offset < rate / 9;) {
+            if (cc && offset == drop)
+                for (auto model : {&a, &b}) model->control(cc, 0);
+            const int n = std::min(233, offset < drop ? drop - offset : rate / 9 - offset);
+            b.render(samples.data(), n);
+            b.inspect(block);
+            for (int t = 1; t <= n; ++t) {
+                a.render(samples.data(), 1);
+                a.inspect(step);
+                for (int k : {34, 60, 88, 89}) {
+                    const auto& c = step.courses[k - 21];
+                    int& first = closed[k - 21];
+                    if (c.lift == 0 && !first) first = offset + t;
+                    check(first ? std::abs(c.seatDelay * rate - first) < .1f : c.seatDelay < 0,
+                          "wrong sample for first full seating");
+                    if (t == n)
+                        check(c.seatDelay == block.courses[k - 21].seatDelay, "seat time depends on block size");
+                }
+            }
+            offset += n;
+        }
+        check(closed[13] && closed[39] && closed[67] && !closed[68], "seating or missing damper");
+        if (cc) check(closed[67] > drop, "seat ignored supporting pedal");
+        a.control(64, 127);
+        for (int n = 0; n < 18; ++n) a.render(samples.data(), 256);
+        a.inspect(step);
+        check(step.courses[39].lift > .99f && step.courses[39].seatDelay == block.courses[39].seatDelay,
+              "repedalling rewrote the first closure");
+        a.noteOn(60, 70);
+        a.stopCourse(34);
+        a.inspect(step);
+        check(step.courses[39].seatDelay < 0 && step.courses[13].seatDelay < 0, "stale seating");
+        const auto& t = step.courses[39].landing;
+        check(t.off == 45 * 256 && t.closed == t.off + closed[39] && !step.courses[13].landing.closed,
+              "previous full closing edge lost to restrike, or retained across stop");
+        check(std::abs(step.courses[39].repetitionGap * rate - (step.frame - t.off)) < .1f &&
+                  step.courses[13].repetitionGap == 0, "previous key-up missing or survived stop");
+        a.noteOn(60, 70);
+        a.inspect(step);
+        check(step.courses[39].repetitionGap == 0, "overlapping note-ons invented a key-up gap");
+    }
 }
 
 void run(int rate, piano::Backend backend) {
@@ -310,5 +498,7 @@ int main() {
             for (auto rate : {44100, 48000, 88200, 96000}) {
                 run(rate, backend);
                 receiverMotion(rate, backend);
+                releaseMotion(rate, backend);
+                seatTime(rate, backend);
             }
 }

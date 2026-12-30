@@ -435,7 +435,12 @@ ActionPose riseFrom(Travel start, float time, bool loaded) {
     return {Phase::Rising, letOff + (1 - letOff) * aftertouch, driven(letOff) + flight};
 }
 
-ActionPose returning(float key) {
+ActionPose returning(const CourseMotion& course, float sinceCheck, bool slow) {
+    if (course.held || course.released < 0) return {Phase::Checked, 1, catchHeight};
+    // Stretch only the return stroke. Even a tap released during flight
+    // must finish its rebound first. Keep both visual speeds proportional.
+    const float duration = (slow ? .116f : .075f) * (1 + course.returnDelay / .075f);
+    float key = 1 - smooth(std::min(course.released, sinceCheck) / duration);
     if (key <= 0) return {Phase::Rest, 0, 0};
     if (key <= resetKey) return {Phase::Return, key, driven(key)};
     // The backcheck releases the tail. The spring raises the roller briefly
@@ -748,6 +753,13 @@ Shift hammerShift(const CourseMotion& course, Phase phase, float current) {
     return {current, (1 - fraction) * course.wires / (course.wires - fraction)};
 }
 
+std::wstring keyStateText(const CourseMotion& course) {
+    if (course.held) return L"押鍵中";
+    if (course.elapsed < 0) return L"未打鍵";
+    if (course.releaseVelocity > 0) return L"離鍵値 " + std::to_wstring(course.releaseVelocity);
+    return L"離鍵後";
+}
+
 ActionPose pose(const CourseMotion& course, Travel start, bool slow) {
     if (course.elapsed < 0) return {Phase::Rest, 0, 0};
     if (!slow) {
@@ -764,9 +776,7 @@ ActionPose pose(const CourseMotion& course, Travel start, bool slow) {
             return {course.impact >= 0 ? Phase::Rebound : Phase::Return, 1,
                     (course.impact >= 0 ? 1.f : .96f) * (1 - u) + catchHeight * u};
         }
-        if (course.held || course.released < 0) return {Phase::Checked, 1, catchHeight};
-        float r = 1 - smooth(std::min(course.released, t - .044f - drop) / .075f);
-        return returning(r);
+        return returning(course, t - .044f - drop, slow);
     }
     // A repeated stroke can depart from part-way up the arc. Even a
     // staccato attack gets one visible frame of contact at 30 fps.
@@ -784,9 +794,7 @@ ActionPose pose(const CourseMotion& course, Travel start, bool slow) {
         return {course.impact >= 0 ? Phase::Rebound : Phase::Return, 1,
                 (course.impact >= 0 ? 1.f : .96f) * (1 - fall) + catchHeight * fall};
     }
-    if (course.held || course.released < 0) return {Phase::Checked, 1, catchHeight};
-    float remaining = 1 - smooth(std::min(course.released, t - checkTime) / .116f);
-    return returning(remaining);
+    return returning(course, t - checkTime, slow);
 }
 
 void MotionHistory::clear() {
@@ -839,15 +847,31 @@ double MotionHistory::impactBack(int index, int course) const {
     return secondsBack(index) + c.impact;
 }
 
+double MotionHistory::seatedBack(int index, int course) const {
+    const auto& m = at(index).mechanism;
+    const auto& t = m.courses[course].landing;
+    if (!index || t.closed <= at(index - 1).mechanism.frame || t.closed > m.frame || t.closed <= t.off)
+        return -1.;
+    return double(at(last()).mechanism.frame - t.closed) / rate;
+}
+
+double MotionHistory::releaseBack(int index, int course) const {
+    const auto& t = at(index).mechanism.courses[course].landing;
+    return double(at(last()).mechanism.frame - t.off) / rate;
+}
+
 MotionHistory::Press MotionHistory::pressed(int index, int course) const {
     const auto& before = at(index - 1).mechanism.courses[course];
     const auto& after = at(index).mechanism.courses[course];
     if (!before.held && !after.held && after.strike == before.strike) return {};
-    // Both edges may fit between two repaints. Only the latest strike
-    // survives in the snapshot. Don't fabricate a gap in a repeated hold.
+    // Even an entire key-up interval may fit between paints. Preserve
+    // the gap before the latest restrike, including with a lifted rail.
     double span = double(at(index).mechanism.frame - at(index - 1).mechanism.frame) / rate;
     auto edge = [span](float age) { return unit(float(1. - age / span)); };
-    return {before.held ? 0.f : edge(after.elapsed), after.held ? 1.f : edge(after.released)};
+    const float end = after.held ? 1.f : edge(after.released);
+    if (before.held && after.strike != before.strike && after.repetitionGap > 0)
+        return {edge(after.elapsed), end, edge(after.elapsed + after.repetitionGap)};
+    return {before.held ? 0.f : edge(after.elapsed), end};
 }
 
 void MotionHistory::pin(Stamp painted, float fraction) {
@@ -921,10 +945,14 @@ bool observeMotion(ViewState& ui, const HostStats& stats, const HostStats& previ
         // While paused, a moving course can stay at the same non-zero
         // amplitude indefinitely. Its motion only advances on the audio clock.
         const float visible = i == size_t(ui.focusKey - 21) ? .03f : .12f;
-        changed |= key.lift != before.lift ||
+        // An early release can still be returning after a 288 ms slow
+        // approach and rebound, plus up to 186 ms of key travel.
+        const float finish = before.returnDelay > 0 && ui.slowAction ? .48f : .43f;
+        changed |= key.held != before.held || key.releaseVelocity != before.releaseVelocity ||
+                   key.lift != before.lift ||
                    (advanced && ui.showResonance && (key.sympathetic > visible || before.sympathetic > visible)) ||
                    (advanced && (key.vibration > .002f || before.vibration > .002f ||
-                                 (before.elapsed >= 0 && before.elapsed < .43f) ||
+                                 (before.elapsed >= 0 && before.elapsed < finish) ||
                                  (before.released >= 0 && before.released < .2f)));
     }
     if (ui.interior) ui.history.record(now, ui.launch, stats.rate);

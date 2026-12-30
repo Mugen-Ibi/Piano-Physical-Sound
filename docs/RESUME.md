@@ -2,6 +2,10 @@
 
 [文書一覧](README.md)・[製品のビルド](../README.md#ソースからビルド)・[研究用の配置と分析テスト](../research/README.md)・[配布手順](../distribution/README.md)
 
+## 指の戻し方
+
+[R152・155・159](../research/experiments/release152/README.md) で離鍵の速さを譜面・MIDI・手弾きに通し、F8 に全閉までの時間を追加した。例は [指を離す速さ](../examples/release.piano)。実鍵盤の出力特性は未確認。遅い離鍵に使ったレールの接触式を、通常離鍵での不連続にも使えるか別に検証する。
+
 ## 音源の次の検討に向けて
 
 [調律の比較](../research/experiments/octave147/README.md)と[打撃の共鳴対](../research/experiments/impact154/README.md)の試作差分は、それぞれ `0ed47ff` に単独で適用する。第2部分音の単音残差を縮めた Q と T は、2:1 の早期のずれで採用を見送った。鍵別に打撃の周波数を変える案にも一定の聴感上の利点は見いだせなかった。次は打音と弦の時間関係を個別の開発録音で確かめる。

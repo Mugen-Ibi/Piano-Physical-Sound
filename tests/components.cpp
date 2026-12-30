@@ -199,6 +199,186 @@ void receivers() {
         require(f == 0, "receiver reset");
 }
 
+void guidedReturn() {
+    // Independent time-domain check of the moving gap, the bridge aperture
+    // used for sympathetic drive, and the first impulse delivered to the case.
+    constexpr int midi = 60, index = midi - 21, n = BridgeField::frames;
+    constexpr double fall = .025 - .012 * (midi - 21) / 87.;
+    float previous = .05f;
+    for (int v = 1; v <= 64; ++v) {
+        const float delay = returnDelay(v);
+        require(delay >= 0 && delay < previous, "non-monotonic return", midi, v);
+        previous = delay;
+    }
+    require(previous == 0, "free return at 64");
+    for (int rate : {44100, 48000, 96000}) {
+        const float dt = 1.f / rate;
+        for (int v : {64, 32, 1}) {
+            const double duration = fall + .045 * std::pow((64 - v) / 63., 1.5);
+            DamperReturn box;
+            box.init(dt);
+            box.arm(midi, 2);
+            auto &flight = box.flights[index];
+            const float initial = _mm_cvtss_f32(flight.impulse);
+            Receivers bank(rate, dt);
+            auto &state = bank.receiver[index];
+            std::array<Damper, 88> keys{};
+            auto &finger = keys[index].finger;
+            if (v != 64)
+                finger.guide(returnDelay(v), state.step, dt);
+            // No extra settling even if released on the launch sample.
+            float a = damperLift(2), b = a;
+            auto shortStroke = finger;
+            while (a > 1) {
+                damperHeight(a, state.step, false);
+                shortStroke.advance(b, state.step, false);
+                require(a == b, "stretched damper settling", midi, v);
+            }
+            // Landing of a key tail takes 36 ms plus the finger delay.
+            // By then the finger cannot support a released latch, even
+            // when a loud note was released at the instant of launch.
+            shortStroke = finger;
+            a = b = damperLift(2);
+            for (int i = 0; i < rate * (.037 + returnDelay(v)); ++i) {
+                damperHeight(a, state.step, true);
+                shortStroke.advance(b, state.step, true);
+            }
+            // The lever itself may still be settling at this time.
+            require(!shortStroke.support && b == a, "return delayed by launch settling", rate, v);
+            while (a > 0) {
+                damperHeight(a, state.step, false);
+                shortStroke.advance(b, state.step, false);
+                require(b == a, "lever did not fall freely after key return", rate, v);
+            }
+            state.remaining = flight.remaining = 1;
+            BridgeField field;
+            float lift[n]{};
+            int contacts = 0;
+            for (int at = 0; at < rate / 12; at += n) {
+                field.contact.fill(1);
+                float sym[n]{}, bass[n]{};
+                box.collect(keys, lift, n);
+                bank.block(field, keys, lift, n, false, false, sym, bass);
+                for (int i = 0; i < n; ++i) {
+                    const double t = (at + i + 1) / (rate * duration);
+                    const double gap = std::max(0., 1 - t * t);
+                    require(std::abs(field.contact[i] * 68 / .036 - gap) < .0005,
+                            "receiver aperture", midi, v);
+                    const float energy = _mm_cvtss_f32(box.energy[i]);
+                    if (energy > 0) {
+                        ++contacts;
+                        require(std::abs(at + i + 1 - rate * duration) < 2 &&
+                                std::abs(std::sqrt(energy) / initial - fall / duration) < .0001,
+                                "damper landing time or impulse", midi, v);
+                    }
+                }
+                const double expected = std::max(0., 1 - (at + n) / (rate * duration));
+                require(std::abs(state.remaining - expected) < .00025 && state.remaining == flight.remaining,
+                        "receiver and case travel", midi, v);
+            }
+            require(contacts == 1 && !state.remaining && !finger.support, "damper did not seat once", midi, v);
+        }
+    }
+
+    // Move sostenuto-up one sample at a time through the crossing of
+    // finger and freely falling lever. A last-frame test used to switch
+    // this impulse from 30% to 100% in one sample.
+    for (int rate : {44100, 48000, 96000}) {
+        const float dt = 1.f / rate;
+        const int center = int(std::lround(.045 * rate));
+        float prev = 0;
+        const int first = center - int(std::ceil(.004 * rate));
+        for (int offset = first; offset < center + 8; ++offset) {
+            DamperReturn box;
+            box.init(dt);
+            box.arm(midi, 2);
+            auto &flight = box.flights[index];
+            flight.remaining = 1;
+            const float initial = _mm_cvtss_f32(flight.impulse);
+            std::array<Damper, 88> keys{};
+            auto &finger = keys[index].finger;
+            finger.guide(returnDelay(1), flight.step, dt);
+            float remaining = 1;
+            for (int i = 0; i < offset; ++i)
+                finger.advance(remaining, flight.step, true);
+            float lift[n]{}, value = 0;
+            for (int j = 0; flight.remaining > 0 && j < rate / 20; j += n) {
+                box.collect(keys, lift, n);
+                for (int i = 0; i < n; ++i) {
+                    finger.advance(remaining, flight.step, false);
+                    value += std::sqrt(_mm_cvtss_f32(box.energy[i])) / initial;
+                }
+            }
+            require(value >= .30f && value <= 1.0001f, "latch return range", rate, offset);
+            if (offset == first)
+                require(value < .31f, "latch missed guiding finger", rate, offset);
+            else
+                require(std::abs(value - prev) < .03f, "latch impulse jumps", rate, offset);
+            prev = value;
+        }
+        require(std::abs(prev - 1.f) < .0001f, "late latch must fall freely", rate);
+    }
+
+    // A retreating sustain rail can just graze the lever. Move pedal-up
+    // through that point one sample at a time. Compare total squared
+    // drive, since a given budget can be spent in several small taps.
+    for (auto [v, cc, first, last] : {std::array{1, 96, 320, 620}, {1, 64, 1940, 2190}, {63, 64, 555, 640}}) {
+        constexpr float dt = 1.f / 48000;
+        float previousEnergy = -1;
+        for (int offset = first; offset <= last; ++offset) {
+            DamperReturn box;
+            box.init(dt);
+            box.arm(midi, 2);
+            auto &flight = box.flights[index];
+            flight.remaining = 1;
+            flight.impulse = _mm_set1_ps(1);
+            std::array<Damper, 88> keys{};
+            auto &finger = keys[index].finger;
+            finger.guide(returnDelay(v), flight.step, dt);
+            float remaining = 1, energy = 0;
+            Pedals pedal;
+            pedal.pedal = pedal.railDepth = cc / 127.f;
+            for (int at = 0; flight.remaining > 0 && at < 4096;) {
+                if (at == offset) pedal.pedal = 0;
+                const int block = at < offset ? std::min(n, offset - at) : n;
+                float lift[n], mechanical[n];
+                pedal.advance(block, dt, lift, mechanical);
+                box.collect(keys, lift, block);
+                for (int i = 0; i < block; ++i) {
+                    finger.advance(remaining, flight.step, false);
+                    energy += _mm_cvtss_f32(box.energy[i]);
+                }
+                at += block;
+            }
+            require(!flight.remaining && flight.transferred == 1 && energy >= 0 && energy <= 1.00001f,
+                    "rail return impulse budget", cc, offset);
+            require(previousEnergy < 0 || std::abs(previousEnergy - energy) < .035f,
+                    "moving rail grazed then lost whole impulse", cc, offset);
+            previousEnergy = energy;
+        }
+    }
+
+    // Two tails in one chord, plus a third caught before its return.
+    Action action(48000, 1.f / 48000);
+    for (int k : {89, 90, 91}) {
+        action.strike(k, 2);
+        action.release(k, 1, returnDelay(k == 90 ? 64 : 1));
+    }
+    action.strike(91, 2);
+    using Mask = Keybed::Mask;
+    for (int at = 0; at < 4096; at += n) {
+        Mask events[n]{};
+        action.bed.collect(events, n);
+        for (int i = 0; i < n; ++i) {
+            const int key = at + i == 1728 ? 90 : at + i == 3888 ? 89 : 0;
+            const Mask expected = key ? Mask(1) << (key - Keybed::start) : 0;
+            require(events[i] == expected, "key tail timing or cancellation", key, at + i);
+        }
+    }
+    const float slow = -action.bed.settle(89, .002f);
+    require(std::abs(slow / (.002f * .84f) - 36.f / 81) < .00001f, "key tail speed");
+}
+
 void actionNoise() {
     // Follow the pre-existing sequence one sample at a time, including
     // prefixes crossing the render quantum and the four-second window.
@@ -273,6 +453,7 @@ int main() {
     contact();
     calibration();
     hardware();
+    guidedReturn();
     actionNoise();
     receivers();
     receiverSleep();

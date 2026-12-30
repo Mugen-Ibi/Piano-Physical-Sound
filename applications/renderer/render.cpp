@@ -159,7 +159,7 @@ int generate(const Score &score, double tail, Params params, Writer *writer, Met
             if (e.type == 1)
                 piano.noteOn(e.a, e.b);
             else if (e.type == 0)
-                piano.noteOff(e.a);
+                piano.releaseKey(e.a, e.b);
             else
                 piano.control(e.a, e.b);
         }

@@ -475,6 +475,8 @@ void history() {
     m.courses[39].strike++;
     m.courses[39].elapsed = .04f;
     m.courses[39].released = .01f;
+    m.courses[39].releaseVelocity = 1;
+    m.courses[39].returnDelay = .045f;
     h.record(m, ui.launch, 48000);
     auto flick = h.pressed(1, 39);
     expect(std::abs(flick.begin - .2f) < .0001f && std::abs(flick.end - .8f) < .0001f,
@@ -482,19 +484,53 @@ void history() {
     expect(h.pressed(1, 41).end == 0, "no false edges for an idle key");
     h.pin(h.end(), .98f);
     expect(h.selected() == 0 && h.secondsBack(h.selected()) == .05, "nonuniform clock");
+    h.step(1);
+    const auto& flickUp = h.at(h.selected()).mechanism.courses[39];
+    expect(keyStateText(flickUp) == L"離鍵値 1" && flickUp.returnDelay == .045f,
+           "release value follows the selected snapshot without extending the press");
+    h.step(-1);
+    expect(!h.at(h.selected()).mechanism.courses[39].returnDelay, "no release support before the tap");
+    expect(h.seatedBack(1, 39) < 0, "no estimated landing for moving damper");
     m.frame = 720;
     h.record(m, ui.launch, 48000);
     expect(!h.pinned() && !h.last(), "backward frame");
     m.frame += 4799;
+    m.courses[39].released = .11f;
+    m.courses[39].seatDelay = .065f;
+    m.courses[39].landing = {m.frame - 5280, m.frame - 2160};
     h.record(m, ui.launch, 48000);
+    expect(std::abs(h.seatedBack(1, 39) - .045) < .00001, "exact damper time between paints");
+    expect(std::abs(h.releaseBack(1, 39) - .11) < .00001, "separate bracket for the release");
     m.frame += 4800;
     h.record(m, ui.launch, 48000);
     m.frame += 9600;
     h.record(m, ui.launch, 48000);
     expect(!h.gapBefore(1) && h.gapBefore(2) && h.gapBefore(3), "exact 100 ms boundary");
+    expect(h.seatedBack(2, 39) < 0 && h.seatedBack(3, 39) < 0, "single landing per strike");
     h.pin(h.end(), 0);
     h.record(m, ui.launch, 96000);
     expect(!h.pinned() && !h.last(), "rate change");
+    auto& rapid = m.courses[39];
+    rapid.held = true;
+    rapid.released = -1;
+    m.frame += 4800;
+    h.record(m, ui.launch, 96000);
+    rapid.strike++;
+    rapid.elapsed = .01f;
+    rapid.repetitionGap = .025f;
+    m.frame += 4800;
+    h.record(m, ui.launch, 96000);
+    auto split = h.pressed(h.last(), 39);
+    expect(std::abs(split.priorEnd - .3f) < .0001f && std::abs(split.begin - .8f) < .0001f && split.end == 1,
+           "release and restrike between two held snapshots");
+    rapid.strike++;
+    rapid.released = .005f;
+    rapid.held = false;
+    m.frame += 4800;
+    h.record(m, ui.launch, 96000);
+    split = h.pressed(h.last(), 39);
+    expect(std::abs(split.priorEnd - .3f) < .0001f && std::abs(split.begin - .8f) < .0001f &&
+               std::abs(split.end - .9f) < .0001f, "release and entire next tap between paints");
     h.pin(h.end(), 1);
     layout.toggleForce(ui);
     expect(!ui.historyPanel && ui.forcePanel && h.last() < 0 && !h.pinned() &&
@@ -503,6 +539,62 @@ void history() {
     h.record(m, ui.launch, 48000);
     layout.setInterior(ui, false);
     expect(!ui.historyPanel && !ui.forcePanel && h.last() < 0, "no persistence outside interior");
+}
+
+void fingerReturn() {
+    CourseMotion m;
+    expect(keyStateText(m) == L"未打鍵", "untouched key has no release value");
+    for (bool slow : {false, true}) {
+        const float duration = slow ? .116f : .075f;
+        m.elapsed = .6f;
+        m.impact = .59f;
+        m.released = duration * .5f;
+        m.returnDelay = 0;
+        for (int velocity : {0, 64, 127}) {
+            m.releaseVelocity = velocity;
+            expect(pose(m, {}, slow).key == .5f, "neutral key return");
+            if (!velocity) expect(keyStateText(m) == L"離鍵後", "no invented release value");
+        }
+        expect(keyStateText(m) == L"離鍵値 127", "a fast release is still reported");
+        m.releaseVelocity = 1;
+        m.returnDelay = .045f;
+        expect(pose(m, {}, slow).key > .5f, "finger slows key travel");
+        m.released = duration;
+        auto partial = pose(m, {}, slow);
+        expect(partial.phase == Phase::Return && partial.key > 0 && partial.key < .5f,
+               "jack reset before finger finishes");
+        m.lift = .83f;
+        expect(actionLinks(partial, m, {}, 0).lift == m.lift, "do not apply finger support twice");
+        m.lift = 0;
+        m.released = .2f;
+        expect(pose(m, {}, slow).phase == Phase::Rest, "finger eventually clears");
+    }
+
+    // An early release on a missed blow is still moving near the end
+    // of the slow animation, even without wire or damper motion.
+    HostStats old, now;
+    ViewState ui;
+    m.strike = 1;
+    m.impact = -1;
+    m.elapsed = .44f;
+    m.released = .43f;
+    old.mechanism.courses[39] = m;
+    now = old;
+    ++now.mechanism.frame;
+    auto& key = now.mechanism.courses[39];
+    key.elapsed += .01f;
+    key.released += .01f;
+    auto from = pose(m);
+    expect(from.phase == Phase::Return && from.key > pose(key).key && from.hammer < 1 &&
+               observeMotion(ui, now, old, false), "silent slow return still repaints");
+    key = {};
+    key.strike = 2;
+    key.held = true;
+    key.elapsed = 0;
+    observeMotion(ui, now, old, false);
+    auto repeat = pose(key, ui.launch[39]);
+    expect(repeat.key == from.key && repeat.hammer == from.hammer && keyStateText(key) == L"押鍵中",
+           "restrike resumes the partial return without inheriting its release value");
 }
 
 void movement() {
@@ -698,6 +790,7 @@ int main() {
             for (bool hit : {false, true})
                 linkage(slow, hit);
         damperSupports();
+        fingerReturn();
         Mechanism piano;
         piano.sostenuto = piano.rail = 1;
         for (auto& c : piano.courses) c.lift = 1;

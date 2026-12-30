@@ -40,8 +40,63 @@ static inline float seatedPressure(float d) {
     return d * d * (.15f + .85f * d);
 }
 
+// Experimental, not measured. A finger can slow the key but cannot push
+// the damper down. Add up to 45 ms (16.3 ms at 32), with zero slope at 64.
+static inline float returnDelay(int velocity) {
+    if (velocity <= 0 || velocity >= 64)
+        return 0;
+    const float x = (64 - velocity) / 63.f;
+    return .045f * x * std::sqrt(x);
+}
+
+// Lower bound on the falling lever in the same normalized time coordinate
+// as damperHeight. The finger keeps moving under a sostenuto latch. When
+// it unlatches, free fall can catch the finger, but never outrun it.
+struct Finger {
+    float support{}, step{}, speedRatio{1};
+    void guide(float delay, float freeStep, float dt) {
+        support = 1;
+        speedRatio = dt / (dt + freeStep * delay);
+        step = freeStep * speedRatio;
+    }
+    float advance(float &remaining, float freeStep, bool raised) {
+        if (support == 0)
+            return damperHeight(remaining, freeStep, raised);
+        // A staccato may end before the lever settles from the launch.
+        // The finger must already be returning, even under the latch.
+        support = std::max(0.f, support - step);
+        remaining = std::max(raised ? 1.f : support, remaining - freeStep);
+        return remaining > 1 ? 1.f : remaining * (2 - remaining);
+    }
+};
+
+// Observe a return in the actual, rail-limited support sequence. This
+// interval ends at full seating, not at the beginning of felt damping.
+struct Seating {
+    DamperLanding last{};
+    std::uint64_t start{}, through{};
+    bool waiting{};
+    void follow(int n, const float *height = nullptr) {
+        if (height)
+            for (int i = 0; i < n; ++i)
+                if (height[i] == 0) {
+                    last = {start, through + i + 1};
+                    waiting = false;
+                    return;
+                }
+        through += n;
+    }
+};
+
 struct Damper {
     bool held{}, latched{}, alwaysOpen{};
+    Finger finger{};
+    Seating seat{};
+    void release(std::uint64_t frame) {
+        held = false;
+        seat.start = seat.through = frame;
+        seat.waiting = !alwaysOpen;
+    }
     bool raised() const { return held || latched || alwaysOpen; }
 };
 

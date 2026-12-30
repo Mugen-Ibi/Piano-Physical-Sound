@@ -81,6 +81,7 @@ struct Message {
     u64 time{};
     Params params{};
     int channel{-1}; // -1 for the whole port on disconnect
+    std::uint8_t off{}; // b remains zero on key-up, including a measured 0x8n.
 };
 
 void CALLBACK midiProc(HMIDIIN, UINT message, DWORD_PTR target, DWORD_PTR data, DWORD_PTR) {
@@ -170,6 +171,7 @@ struct Host::State {
     HMIDIIN midiHandle{};
     std::atomic<bool> alive{}, overflow{}, active{};
     std::atomic<bool> preserveTiming{};
+    std::atomic<bool> midiRelease{};
     std::atomic<double> midiOffsetMs{};
     std::atomic<u64> ended{}; // Last finished or interrupted take, even on a pending pause.
     std::atomic<u64> seen{}, silentSignal{}, count{}, late{}, gaps{}, drops{}, inputCount{}, empty{}, nonFinite{}, limited{},
@@ -267,6 +269,7 @@ struct Host::State {
         UINT32 offset;
         std::uint8_t a, b, channel;
         bool pedal;
+        std::uint8_t off;
     };
     std::array<TimedMidi, inputLimit> scheduled;
     unsigned scheduledCount{};
@@ -313,7 +316,7 @@ struct Host::State {
         }
     }
 
-    void key(Source source, int n, int v, bool restored = false) {
+    void key(Source source, int n, int v, bool restored = false, int off = 0) {
         if (n < 21 || n > 108) return;
         keys[source][n] = v;
         int held = std::max({keys[Local][n], keys[Midi][n], keys[Song][n]});
@@ -326,7 +329,7 @@ struct Host::State {
             lastStrike.store(n * 128 + v, std::memory_order_relaxed);
             instrument->noteOn(n, v);
         } else if (!held)
-            instrument->noteOff(n);
+            instrument->releaseKey(n, off);
     }
     void pedal(Source source, int n, int v) {
         if (n != 64 && n != 66 && n != 67) return;
@@ -337,17 +340,17 @@ struct Host::State {
             instrument->control(n, amount);
         }
     }
-    void midiOff(int channel, int n, bool all) {
+    void midiOff(int channel, int n, bool all, int off = 0) {
         auto& channels = midiHeld[n];
         auto& held = channels[channel];
         if (!held) return;
         held = all ? 0 : held - 1;
         if (std::none_of(channels.begin(), channels.end(), [](auto v) { return v != 0; }))
-            key(Midi, n, 0);
+            key(Midi, n, 0, false, off);
     }
-    void midiKey(int channel, int n, int velocity) {
+    void midiKey(int channel, int n, int velocity, int off) {
         if (n < 21 || n > 108) return;
-        if (!velocity) return midiOff(channel, n, false);
+        if (!velocity) return midiOff(channel, n, false, off);
         auto& held = midiHeld[n][channel];
         if (held == UINT16_MAX) {
             dropped(); // malformed stream, recover as for a lost message
@@ -413,7 +416,7 @@ struct Host::State {
     }
     void midiGesture(const TimedMidi& e) {
         if (e.pedal) midiPedal(e.channel, e.a, e.b);
-        else midiKey(e.channel, e.a, e.b);
+        else midiKey(e.channel, e.a, e.b, e.off);
     }
     bool scheduleMidi(const Message& m, UINT32 frames, u64 start) {
         if (!m.time || (m.action != Note && m.action != Pedal)) return false;
@@ -427,7 +430,7 @@ struct Host::State {
         const double low = scheduledCount ? scheduled[scheduledCount - 1].offset : 0;
         const auto offset = static_cast<UINT32>(std::clamp(phase + .5, low, double(frames - 1)));
         scheduled[scheduledCount++] = {offset, static_cast<std::uint8_t>(m.a), static_cast<std::uint8_t>(m.b),
-                                       static_cast<std::uint8_t>(m.channel), m.action == Pedal};
+                                       static_cast<std::uint8_t>(m.channel), m.action == Pedal, m.off};
         return true;
     }
 
@@ -464,71 +467,83 @@ struct Host::State {
         // the old score before the first such gesture, not after its attack.
         bool detach = requested && !panic && take && t.action != Resume && !liveInput();
         bool touched = false;
-        Message m;
-        for (auto source : {Local, Midi}) {
+        // Snapshot one message per producer and merge the bounded batches
+        // by receipt time. A local and a MIDI release of the same key can
+        // now carry different velocities. Keep FIFO order within a port,
+        // local first on ties. Never consult new arrivals after the snapshot.
+        Message local, external;
+        auto useImmediate = [&] {
+            for (unsigned i = 0; i < scheduledCount; ++i) midiGesture(scheduled[i]);
+            scheduledCount = 0;
+            timed = false;
+        };
+        if (localCount && !ui.read(local)) localCount = 0;
+        if (midiCount && !midi.read(external)) midiCount = 0;
+        while (localCount || midiCount) {
+            const Source source = !localCount || (midiCount && external.time < local.time) ? Midi : Local;
+            auto& pending = source == Midi ? midiCount : localCount;
             auto& queue = source == Midi ? midi : ui;
-            const unsigned limit = source == Midi ? midiCount : localCount;
-            for (unsigned budget = limit; budget && queue.read(m); --budget) {
-                if (m.time) {
-                    const auto now = ticks();
-                    double ms = (now > m.time ? now - m.time : 0) * secondsPerTick * 1e3;
-                    maxWait = std::max(ms, maxWait.load());
-                    inputSum += ms;
-                    waitMs = inputSum / static_cast<double>(++inputSamples);
-                    inputCount = inputSamples;
+            auto& head = source == Midi ? external : local;
+            const Message m = head;
+            if (--pending && !queue.read(head)) pending = 0;
+            const bool gesture = m.time && (m.action == Note || m.action == Pedal);
+            if (gesture) {
+                const auto now = ticks();
+                double ms = (now > m.time ? now - m.time : 0) * secondsPerTick * 1e3;
+                maxWait = std::max(ms, maxWait.load());
+                inputSum += ms;
+                waitMs = inputSum / static_cast<double>(++inputSamples);
+                inputCount = inputSamples;
+            }
+            if ((frozen || detach) && m.action != SetParams && m.action != Panic) {
+                // No live key or pedal was held at freeze time. Ignore
+                // stray releases. A real gesture takes over a clean piano.
+                if (!m.b || (m.action == Note && (m.a < 21 || m.a > 108)) ||
+                    (m.action == Pedal && m.a != 64 && m.a != 66 && m.a != 67))
+                    continue;
+                reset(true);
+                detach = false;
+            }
+            // Mixed gestures are immediate. Flush any earlier MIDI notes
+            // before this local gesture, not after it at their old offsets.
+            if (source == Local && m.action != SetParams) useImmediate();
+            if (source == Midi && enabled) {
+                if (m.action == Note && (m.a < 21 || m.a > 108)) continue;
+                if (gesture) ++gestures;
+                if (timed) {
+                    if (scheduleMidi(m, frames, callbackStart)) continue;
+                    useImmediate();
                 }
-                if ((frozen || detach) && m.action != SetParams && m.action != Panic) {
-                    // No live key or pedal was held at freeze time. Ignore
-                    // stray releases. A real gesture takes over a clean piano.
-                    if (!m.b || (m.action == Note && (m.a < 21 || m.a > 108)) ||
-                        (m.action == Pedal && m.a != 64 && m.a != 66 && m.a != 67))
-                        continue;
-                    reset(true);
-                    detach = false;
-                }
-                // Preserve original ordering with local gestures, untimed
-                // controller resets, port changes and counter overflow.
-                if (source == Local && m.action != SetParams) timed = false;
-                if (source == Midi && enabled) {
-                    if (m.action == Note && (m.a < 21 || m.a > 108)) continue;
-                    if (m.time) ++gestures;
-                    if (timed) {
-                        if (scheduleMidi(m, frames, callbackStart)) continue;
-                        for (unsigned i = 0; i < scheduledCount; ++i) midiGesture(scheduled[i]);
-                        scheduledCount = 0;
-                        timed = false;
-                    }
-                }
-                switch (m.action) {
-                case Note:
-                    touched |= m.b > 0 && m.a >= 21 && m.a <= 108;
-                    if (source == Midi)
-                        midiKey(m.channel, m.a, m.b);
-                    else
-                        key(source, m.a, m.b);
-                    break;
-                case Pedal:
-                    touched |= m.b > 0 && (m.a == 64 || m.a == 66 || m.a == 67);
-                    if (source == Midi)
-                        midiPedal(m.channel, m.a, m.b);
-                    else
-                        pedal(source, m.a, m.b);
-                    break;
-                case Release:
-                    release(static_cast<Source>(m.a), m.channel);
-                    break;
-                case ResetPedals:
-                    resetPedals(source);
-                    break;
-                case SetParams:
-                    instrument->setParams(m.params);
-                    break;
-                case Panic:
-                    reset();
-                    break;
-                default:
-                    break;
-                }
+            }
+            switch (m.action) {
+            case Note:
+                touched |= m.b > 0 && m.a >= 21 && m.a <= 108;
+                if (source == Midi)
+                    midiKey(m.channel, m.a, m.b, m.off);
+                else
+                    key(source, m.a, m.b, false, m.off);
+                break;
+            case Pedal:
+                touched |= m.b > 0 && (m.a == 64 || m.a == 66 || m.a == 67);
+                if (source == Midi)
+                    midiPedal(m.channel, m.a, m.b);
+                else
+                    pedal(source, m.a, m.b);
+                break;
+            case Release:
+                release(static_cast<Source>(m.a), m.channel);
+                break;
+            case ResetPedals:
+                resetPedals(source);
+                break;
+            case SetParams:
+                instrument->setParams(m.params);
+                break;
+            case Panic:
+                reset();
+                break;
+            default:
+                break;
             }
         }
         if (requested) {
@@ -673,7 +688,7 @@ struct Host::State {
                     if (e.type == 2)
                         pedal(Song, e.a, e.b);
                     else
-                        key(Song, e.a, e.type == 1 ? e.b : 0, frame < entrance);
+                        key(Song, e.a, e.type == 1 ? e.b : 0, frame < entrance, e.type == 0 ? e.b : 0);
                     ++next;
                     continue;
                 }
@@ -934,7 +949,7 @@ void Host::midiInput(int index) {
         midiInReset(s.midiHandle);
         midiInClose(s.midiHandle);
         s.midiHandle = nullptr;
-        if (!s.midi.send({Release, Midi})) s.dropped();
+        if (!s.midi.send({Release, Midi, 0, ticks()})) s.dropped();
     }
     if (index < 0) return;
     auto status = midiInOpen(&s.midiHandle, static_cast<UINT>(index), reinterpret_cast<DWORD_PTR>(&midiProc),
@@ -950,6 +965,9 @@ void Host::midiInput(int index) {
 
 void Host::preserveMidiTiming(bool enabled) noexcept {
     state->preserveTiming.store(enabled, std::memory_order_relaxed);
+}
+void Host::useMidiRelease(bool enabled) noexcept {
+    state->midiRelease.store(enabled, std::memory_order_relaxed);
 }
 
 void Host::start(const std::wstring& id, bool lowLatency, bool mute) {
@@ -1052,9 +1070,13 @@ void Host::watchContact(int midi) noexcept {
 void Host::watchUnison(int midi) noexcept {
     state->observation.watchUnison(midi);
 }
-void Host::note(int pitch, int velocity) {
+void Host::note(int pitch, int velocity, int releaseVelocity) {
     if (pitch >= 21 && pitch <= 108 && velocity > 0) state->cancelPickup(Pickup::Interrupted);
-    if (pitch >= 21 && pitch <= 108) state->send({Note, pitch, std::clamp(velocity, 0, 127), ticks()});
+    if (pitch < 21 || pitch > 108) return;
+    Message msg{Note, pitch, std::clamp(velocity, 0, 127), ticks()};
+    if (!msg.b && releaseVelocity > 0 && releaseVelocity <= 127)
+        msg.off = static_cast<std::uint8_t>(releaseVelocity);
+    state->send(msg);
 }
 void Host::cc(int number, int value) {
     if (value > 0 && (number == 64 || number == 66 || number == 67)) state->cancelPickup(Pickup::Interrupted);
@@ -1072,12 +1094,14 @@ void Host::receiveMidi(std::uint32_t message) noexcept {
     else if (op == 0xb0 && (a == 64 || a == 66 || a == 67))
         msg = {Pedal, a, b, ticks()};
     else if (op == 0xb0 && (a == 120 || a == 123))
-        msg = {Release, Midi};
+        msg = {Release, Midi, 0, ticks()};
     else if (op == 0xb0 && a == 121)
-        msg = {ResetPedals};
+        msg = {ResetPedals, 0, 0, ticks()};
     else
         return;
     msg.channel = static_cast<int>(message & 15);
+    if (op == 0x80 && state->midiRelease.load(std::memory_order_relaxed))
+        msg.off = static_cast<std::uint8_t>(b);
     if (msg.b && (msg.action == Pedal || (msg.action == Note && a >= 21 && a <= 108)))
         state->midiAttacks.fetch_add(1, std::memory_order_relaxed);
     if (!state->midi.send(msg)) state->dropped();

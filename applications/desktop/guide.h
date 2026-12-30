@@ -22,6 +22,7 @@ struct GuideCue {
 };
 
 std::span<const GuideCue> guideFor(const Score& score);
+bool isInsideGuide(std::span<const GuideCue> cues) noexcept;
 bool followGuide(Layout& layout, ViewState& ui, double position);
 bool collectBlow(ViewState& ui, const HostStats& stats, double position);
 

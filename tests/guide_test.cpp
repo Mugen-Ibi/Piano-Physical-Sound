@@ -44,6 +44,7 @@ void exercise(const fs::path& root, const char* name, size_t count, int markers)
     expect(cues.size() == count, "missing guide");
     auto midi = notation::decode(notation::encodeMidi(score), notation::Format::Midi);
     expect(guideFor(midi).data() == cues.data(), "MIDI identifies the same performance");
+    expect(isInsideGuide(cues) == (std::string_view(name) == "inside"), "diagnostic for Inside");
     for (const Score* source : {&score, &midi}) {
         auto sections = sectionMarks(*source);
         expect(int(sections.size()) == markers, "missing markers");
@@ -51,6 +52,12 @@ void exercise(const fs::path& root, const char* name, size_t count, int markers)
             expect(m.seconds >= 0 && m.seconds <= source->duration, "marker outside score");
     }
     auto edited = score;
+    if (std::string_view(name) == "release") {
+        for (auto& e : edited.events)
+            if (e.type == 0) e.b = 0;
+        expect(guideFor(edited).empty(), "missing release velocities should invalidate this guide");
+        edited = score;
+    }
     edited.title = "A copy";
     for (auto& e : edited.events)
         if (e.type == 1) e.b = 35;
@@ -183,6 +190,7 @@ int main(int argc, char** argv) try {
     expect(argc == 2, "expected root");
     exercise(argv[1], "inside", 10, 6);
     exercise(argv[1], "touch", 3, 3);
+    exercise(argv[1], "release", 6, 5);
     exercise(argv[1], "moonlight-iii", 28, 27);
     expect(guideFor(loadScore(fs::path(argv[1]) / "examples" / "spindle.piano")).empty(), "unrelated score");
     return 0;

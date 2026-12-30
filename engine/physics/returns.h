@@ -41,12 +41,12 @@ inline float trebleReturn(int k) {
 struct DamperReturn {
     struct Flight {
         dsp::Vec4 impulse{};
-        float remaining{}, step{}, cushion{};
+        float remaining{}, step{}, cushion{}, dwell{}, transferred{};
     };
     std::array<Flight, firstUndamped - 21> flights{};
     Frame ring, transfer, rise;
     dsp::Vec4 recent{}, energy[BridgeField::frames]{};
-    float memory{};
+    float memory{}, dwellStep{};
 
     void init(float dt) {
         constexpr float hz[] = {59.2f, 99.7f, 121.8f, 151.8f};
@@ -63,6 +63,7 @@ struct DamperReturn {
             key.cushion = .14f + .4f * ease((k - 57.f) / 14.f);
         }
         memory = std::exp(-dt / .004f);
+        dwellStep = dt / .002f;
     }
     void reset() {
         recent = ring.x = ring.v = transfer.x = transfer.v = rise.x = rise.v = _mm_setzero_ps();
@@ -73,9 +74,10 @@ struct DamperReturn {
         if (k >= firstUndamped)
             return;
         auto &key = flights[k - 21];
-        // A restrike catches a falling damper. Only strike speed is
-        // available, so cap the estimated return impulse at forte.
+        // A restrike catches a falling damper. Cap the unconstrained
+        // impulse at forte, then account for support at contact.
         key.remaining = damperLift(speed);
+        key.dwell = key.transferred = 0;
         float position = (.74f + .26f * ease((k - 43.f) / 12.f)) * (1 - trebleReturn(k));
         position *= 1 - .32f * ease((k - 62.f) / 8.f);
         float amount = .0064f * std::min(1.6f, std::pow(speed / 1.54f, .9f)) * position;
@@ -100,14 +102,38 @@ struct DamperReturn {
             }
             if (key.remaining == 0)
                 continue;
+            auto finger = dampers[k].finger;
             for (int i = 0; i < n; ++i) {
                 // Sample the actual moving rail at the first crossing.
                 // In particular, pedal and key events can share a sample.
-                if (damperHeight(key.remaining, key.step, false) > lift[i])
+                // A damper released from the latch may only graze the lever
+                // just before seating. Transfer the slowing effect over 2 ms
+                // of supported travel, instead of switching on its last frame.
+                if (finger.support > 0 && finger.support >= key.remaining)
+                    key.dwell = std::min(1.f, key.dwell + dwellStep);
+                const float height = finger.advance(key.remaining, key.step, false);
+                if (height > lift[i])
                     continue;
-                const float drive = (1 - lift[i]) * (1 - key.cushion * lift[i]);
+                // A grazing touch on a retreating rail need not consume
+                // the whole guided return. Use a smooth compression zone
+                // (8% of travel, assumed). Charge only new overlap
+                // and spend any balance on final seating. A free return
+                // retains the original first-crossing impulse.
+                float fraction = 1;
+                if (key.remaining > 0 && finger.speedRatio < 1) {
+                    fraction = unit(ease((lift[i] - height) / .08f));
+                    if (fraction <= key.transferred)
+                        continue;
+                }
+                float drive = (1 - lift[i]) * (1 - key.cushion * lift[i]);
+                if (key.dwell > 0)
+                    drive *= mix(1.f, finger.speedRatio, ease(key.dwell));
                 const dsp::Vec4 force = _mm_mul_ps(key.impulse, _mm_set1_ps(drive));
-                energy[i] = _mm_add_ps(energy[i], _mm_mul_ps(force, force));
+                const dsp::Vec4 part = _mm_set1_ps(fraction - key.transferred);
+                energy[i] = _mm_add_ps(energy[i], _mm_mul_ps(_mm_mul_ps(force, force), part));
+                key.transferred = fraction;
+                if (fraction < 1)
+                    continue;
                 key.remaining = 0;
                 break;
             }
@@ -142,20 +168,30 @@ struct Keybed {
     // Pending landings have sample resolution and do not depend on
     // the lifetime of their string voices or on pedal support.
     static constexpr float pulseFloor = .00028f;
+    static constexpr float freeTravel = .036f;
     using Mask = std::uint64_t;
     static_assert(109 - start <= 64);
     std::array<int, 109 - start> countdown{};
+    std::array<float, 109 - start> speedRatio{};
     Mask returning{};
     int travel{};
+    float sampleRate{};
     void cancel(int midi) {
         if (midi >= start)
             returning &= ~(Mask(1) << (midi - start));
     }
-    void arm(int midi) {
+    void arm(int midi, float delay = 0) {
         if (midi < start)
             return;
         const auto index = midi - start;
+        // Assume the same travel distance. The longer transit reduces
+        // velocity at the back rail, independently of the pedal and latch.
         countdown[index] = travel;
+        speedRatio[index] = 1;
+        if (delay > 0) {
+            countdown[index] += int(std::lround(delay * sampleRate));
+            speedRatio[index] = freeTravel / (freeTravel + delay);
+        }
         returning |= Mask(1) << index;
     }
     void collect(Mask *events, int frames) {
@@ -170,7 +206,9 @@ struct Keybed {
         }
     }
     void init(float dt) {
-        travel = int(std::lround(.036f / dt));
+        travel = int(std::lround(freeTravel / dt));
+        sampleRate = 1.f / dt;
+        speedRatio.fill(1.f);
         auto mode = [&](int i, float hz, float loss, float weight, float side) {
             ring.tune(i, hz, dt, loss, weight, side);
             rise.tune(i, hz, dt, loss + 31.f, weight, side);
@@ -204,7 +242,9 @@ struct Keybed {
         // The key tail meets the back rail. Its reaction has the opposite
         // sign from a strike. Use a separate short energy memory so that
         // a simultaneous release cannot suppress the next attack.
-        const float drive = pulse * .84f * trebleReturn(key) * unit((pulse - pulseFloor) / .001f);
+        float drive = pulse * .84f * trebleReturn(key) * unit((pulse - pulseFloor) / .001f);
+        if (key >= start && speedRatio[key - start] < 1)
+            drive *= speedRatio[key - start];
         if (drive <= 0)
             return 0;
         const float norm = std::sqrt(rebound * rebound + drive * drive);

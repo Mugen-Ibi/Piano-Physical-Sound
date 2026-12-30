@@ -168,11 +168,12 @@ void readMidi(string_view data, Score& out, Notation& x) {
     std::array<std::array<int, 128>, 16> held{};
     std::array<int, 128> active{};
     std::array<size_t, 128> last{};
-    auto release = [&](int p, double beat) {
+    auto release = [&](int p, double beat, int velocity) {
         auto& note = x.notes[last[p]];
         note.length = beat - note.beat;
         note.off = x.tempo.seconds(beat);
-        out.events.push_back({note.off, 0, p, 0});
+        note.releaseVelocity = velocity;
+        out.events.push_back({note.off, 0, p, velocity});
     };
     size_t ccCount = 0;
     for (auto msg : raw) {
@@ -185,7 +186,7 @@ void readMidi(string_view data, Score& out, Notation& x) {
             check(x.notes.size() < maxNotes, "MIDI note limit exceeded");
             if (active[a]++) {
                 ++x.retriggers;
-                release(a, beat);
+                release(a, beat, 0); // synthetic release before restrike
             }
             ++held[ch][a];
             last[a] = x.notes.size();
@@ -194,7 +195,7 @@ void readMidi(string_view data, Score& out, Notation& x) {
         } else if (held[ch][a]) {
             --held[ch][a];
             if (--active[a] == 0)
-                release(a, beat);
+                release(a, beat, b); // last owner, including note-on with velocity zero
         }
     }
     for (int key = 21; key <= 108; ++key)

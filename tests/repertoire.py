@@ -1,4 +1,5 @@
 """End-to-end score/render/roundtrip test using only the local CLI and Python stdlib."""
+from collections import defaultdict
 from contextlib import contextmanager
 import hashlib
 import json
@@ -10,7 +11,50 @@ import sys
 from tempfile import TemporaryDirectory
 import wave
 
-from moonlight_audit import read_piano, tempo_map
+from moonlight_audit import pitch, read_piano, tempo_map
+
+
+def check_release(path, events, midi, check):
+    # This study writes successive strikes of each key in order. Chord
+    # members share a lift, but different keys may come up in any order.
+    written, played = defaultdict(list), defaultdict(list)
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        fields = line.split()
+        if fields and fields[0] == "n":
+            lift = int(fields[-1].removeprefix("lift=")) if fields[-1].startswith("lift=") else 0
+            check(0 <= lift <= 127, "invalid lift")
+            for note in fields[2].split(","):
+                written[pitch(note)].append(lift)
+    offs = [(key, value) for _, kind, key, value in events if kind == 0]
+    for key, value in offs:
+        played[key].append(value)
+    check(played == written and len({v for _, v in offs}) > 1, "written release velocities")
+
+    # A zero-velocity Note On also decodes as an off. Check the actual 8n
+    # messages in Atelier's single track with explicit channel statuses.
+    track = iter(midi.read_bytes()[22:])
+
+    def vlq(first):
+        value = first & 127
+        while first & 128:
+            first = next(track)
+            value = value * 128 + (first & 127)
+        return value
+
+    exported = []
+    for delta in track:
+        vlq(delta)
+        status = next(track)
+        if status == 0xff:
+            next(track)  # meta type
+            for _ in range(vlq(next(track))):
+                next(track)
+        else:
+            check(status >> 4 in (8, 9, 11), "unexpected MIDI status")
+            key, value = next(track), next(track)
+            if status >> 4 == 8:
+                exported.append((key, value))
+    check(exported == offs, "MIDI Note Off velocities")
 
 
 def check_finale(path, events, check):
@@ -101,7 +145,7 @@ def main():
     with recordings(work) as folder:
         paths = sorted((root / "examples").glob("*.piano"))
         expected = {"moonlight-iii", "echo", "platform", "prism", "spindle", "steps", "tide", "touch", "tram",
-                    "inside"}
+                    "inside", "release"}
         if {p.stem for p in paths} != expected:
             raise RuntimeError(f"unexpected examples inventory: {paths}")
         for path in paths:
@@ -126,6 +170,9 @@ def main():
             before, after = events(path), events(midi)
             check(len(before) == len(after), "event count")
             check(all(x[1:] == y[1:] for x, y in zip(before, after)), "MIDI event mismatch")
+            if name == "release":
+                check(score["warningCount"] == 0, "release study")
+                check_release(path, before, midi, check)
             for pedal in score["pedals"]:
                 points = [(t, b) for t, kind, a, b in before if kind == 2 and a == pedal["cc"]]
                 check(len(points) == pedal["events"], "pedal message count")

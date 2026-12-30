@@ -98,8 +98,11 @@ class Host {
     // Off by default. Reproduce QPC receipt spacing within the current
     // callback. Even an isolated note may be delayed by up to frames - 1.
     void preserveMidiTiming(bool enabled) noexcept;
+    // Live 0x8n only, off by default. Some devices send a constant low
+    // value even when they have no release sensor. SMF carries its own data.
+    void useMidiRelease(bool enabled) noexcept;
     void params(Params value);
-    void note(int pitch, int velocity); // velocity 0 releases
+    void note(int pitch, int velocity, int releaseVelocity = 0); // velocity 0 releases
     void cc(int number, int value);
     void panic();
 

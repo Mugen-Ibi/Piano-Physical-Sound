@@ -212,7 +212,7 @@ void emitNotes(Score& out, Notation& x) {
     // Pedals already in the sequence. Exact ties follow the controls, then release before restrike.
     for (auto& n : x.notes) {
         out.events.push_back({n.on, 1, n.pitch, n.velocity});
-        out.events.push_back({n.off, 0, n.pitch, 0});
+        out.events.push_back({n.off, 0, n.pitch, n.releaseVelocity});
     }
     std::stable_sort(out.events.begin(), out.events.end(),
                      [](auto& a, auto& b) { return a.seconds < b.seconds; });
@@ -311,6 +311,13 @@ void readText(string_view text, Score& out, Notation& x) {
                 string name = row.empty() ? "main" : voice();
                 auto delay = row.empty() ? 0 : number(take(row), -500., 500., "delay (ms)");
                 auto gate = row.empty() ? 1 : number(take(row), 0.01, 2., "gate");
+                int lift = 0;
+                if (!row.empty()) {
+                    const auto field = take(row);
+                    check(field.starts_with("lift=") && field.find_first_not_of("0123456789", 5) == field.npos,
+                          "expected lift=0..127 after gate");
+                    lift = number(field.substr(5), 0, 127, "release velocity");
+                }
                 while (true) {
                     const auto comma = chord.find(',');
                     check(x.notes.size() < maxNotes, "note limit exceeded");
@@ -323,6 +330,7 @@ void readText(string_view text, Score& out, Notation& x) {
                         {start, length, pitch(chord.substr(0, comma)), velocity, name, delay, gate, line});
                     x.notes.back().velocityOffset = offset;
                     x.notes.back().fixedVelocity = absolute;
+                    x.notes.back().releaseVelocity = lift;
                     if (comma == chord.npos)
                         break;
                     chord.remove_prefix(comma + 1);

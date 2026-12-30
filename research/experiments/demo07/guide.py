@@ -7,7 +7,7 @@ import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 
-from distribution.build_kit import SONGS, archive, digest, inventory, require, sums, write
+from distribution.build_kit import SONGS_07, archive, digest, inventory, require, sums, write
 
 PRODUCT = "bfca398034f326cbc231181e447322a07e958836"
 ABOUT = (
@@ -54,7 +54,7 @@ def git(*args):
 
 def companion(folder, output):
     data = json.loads((folder / "catalog.json").read_bytes())
-    require(tuple(data) == SONGS, "Song sequence")
+    require(tuple(data) == SONGS_07, "Song sequence")
     expected = {}
     count = 0
     for song, info in data.items():

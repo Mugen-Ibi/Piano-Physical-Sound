@@ -70,13 +70,18 @@ void velocityEditing() {
     const std::string header = "\xef\xbb\xbf# 演奏用\r\nvoice RH .5\r\nhairpin 0 2 RH 0 8\r\n"
                                "vary 0 * RH 1 -3 0.8 5\r\npedal 0 72\r\n";
     const std::string input = header +
-        "\tn 1 G4,C4,E4 1  43,58,86 RH -20 .9\r\nn 0 G3,C3,E3 1 +55 LH\r\nn 3 C5 1 90";
+        "\tn 1 G4,C4,E4 1  43,58,86 RH -20 .9 lift=023\r\nn 0 G3,C3,E3 1 +55 LH\r\nn 3 C5 1 90";
     auto score = f.load(input);
     auto copy = score;
     expect(canSavePiano(score) && !canSavePiano(Score{}), "source availability");
     expect(score.events[0].type == 2 && score.events[1].b == 55 && score.events[4].a == 68 &&
                score.events[4].b == 23 && score.events[5].b == 30 && score.events[6].b == 44,
            "chord member order, gain or hairpin");
+    for (size_t i = 10; i <= 12; ++i) {
+        const auto& off = score.events.at(i);
+        expect(off.type == 0 && off.a == score.events[i - 6].a && off.b == 23 && near(off.seconds, .845),
+               "release velocity or timing changed by chord edits");
+    }
     auto before = analyzeScore(score);
     rejects([&] { setNoteVelocity(score, 0, 54); }, "edited a pedal");
     rejects([&] { setNoteVelocity(score, 7, 54); }, "edited a release");
@@ -99,7 +104,7 @@ void velocityEditing() {
     expect(readBytes(f.source) == input, "source changed");
     savePiano(score, f.edited);
     const std::string expected = header +
-        "\tn 1 G4,C4,E4 1  43,=127,86 RH -20 .9\r\nn 0 G3,C3,E3 1 +55,1,+55 LH\r\nn 3 C5 1 104";
+        "\tn 1 G4,C4,E4 1  43,=127,86 RH -20 .9 lift=023\r\nn 0 G3,C3,E3 1 +55,1,+55 LH\r\nn 3 C5 1 104";
     expect(readBytes(f.edited) == expected, "source formatting or chord order lost");
     auto round = loadScore(f.edited);
     expect(analyzeScore(round) == analyzeScore(score), "edited score analysis did not round trip");
@@ -120,7 +125,8 @@ void velocityEditing() {
     rejects([&] { savePiano(midi, f.dir / "invalid.piano"); }, "fabricated source from MIDI");
     setNoteVelocity(midi, 5, 2);
     saveMidi(midi, f.saved);
-    expect(loadScore(f.saved).events[5].b == 2, "MIDI velocity edit lost");
+    auto exported = loadScore(f.saved);
+    expect(exported.events[5].b == 2 && exported.events[11].b == 23, "MIDI strike or release edit lost");
 
     for (std::string field : {"12,13", "1,2,3,4", "0,2,3", "1,2,128", "1,=0,3", "=128", "=", "1,==2,3",
                               "1,,3", ",2,3", "1,2,", "1, 2,3", "1,2.4,3"})
@@ -133,11 +139,64 @@ void velocityEditing() {
     rejects([&] { savePiano(padded, tooWide); }, "expanded chord exceeded parser line limit");
     expect(!fs::exists(tooWide), "validation failed after opening output");
 }
+
+void releaseVelocities() {
+    Fixture f;
+    const std::string note = "piano 1\nn 0 C4 1 72";
+    const auto plain = f.load(note);
+    expect(plain.events.at(1).b == 0, "default release velocity");
+    for (int value : {0, 1, 63, 64, 127}) {
+        const auto s = f.load(note + " main 0 1 lift=" + std::to_string(value));
+        expect(s.events.at(1).type == 0 && s.events[1].b == value && analyzeScore(s) == analyzeScore(plain),
+               "release lost or affected strike analysis");
+    }
+    // Piano 1 voice names were arbitrary. Never reinterpret an existing
+    // voice field as an off velocity: the new suffix follows the gate.
+    const auto legacy = f.load(note + " lift=23");
+    expect(legacy.events.at(1).b == 0, "voice name was read as a lift");
+    for (std::string tail : {"RH lift=23", "RH 0 lift=23", "RH 0 1 23", "RH 0 1 lift=",
+                             "RH 0 1 lift=-1", "RH 0 1 lift=128", "RH 0 1 lift=1.5", "RH 0 1 lift=1,2",
+                             "RH 0 1 lift=+2", "RH 0 1 lift=4x", "RH 0 1 lift=2 lift=3", "RH 0 1 lift=2 x"})
+        rejects([&] { f.load(note + " " + tail); }, "invalid or misplaced lift accepted");
+
+    const auto header = "MThd" + encoded({0, 0, 0, 6, 0, 0, 0, 1, 0, 96});
+    auto parse = [&](const std::string& bytes) {
+        return f.load(header + chunk(bytes + encoded({0, 0xff, 0x2f, 0})), true);
+    };
+    auto score = parse(encoded({
+        0, 0x90, 60, 90, 24, 60, 91, 24, 0x91, 60, 92, // same channel, then another owner
+        12, 0x81, 60, 12, 12, 60, 13,                  // second off has no owner on channel 2
+        12, 0x80, 60, 14, 12, 60, 63,                  // only the last release counts
+        0, 0x90, 60, 87, 24, 60, 0,                   // note-on zero at running status
+        0, 0x90, 62, 80, 0, 64, 81, 24, 0x80, 62, 0, 0, 64, 127,
+    }));
+    expect(score.events.size() == 12 && score.events[1].b == 0 && score.events[3].b == 0 &&
+               score.events[5].b == 63 && near(score.events[5].seconds, .5) &&
+               score.events[7].b == 0 && score.events[10].b == 0 && score.events[11].b == 127,
+           "SMF running status, retrigger or final release ownership");
+    saveMidi(score, f.saved);
+    const auto round = loadScore(f.saved);
+    expect(round.events.size() == score.events.size(), "retrigger count changed on export");
+    for (size_t i = 0; i < score.events.size(); ++i) {
+        const auto& a = score.events[i];
+        const auto& b = round.events[i];
+        expect(a.type == b.type && a.a == b.a && a.b == b.b && near(a.seconds, b.seconds),
+               "SMF release changed on export");
+    }
+    rejects([&] { parse(encoded({0, 0x90, 60, 80, 96, 0x80, 60, 128})); }, "bad SMF release byte");
+    const auto bad = f.dir / "bad.mid";
+    for (int value : {-1, 128}) {
+        score.events[5].b = value;
+        rejects([&] { saveMidi(score, bad); }, "bad release exported");
+        expect(!fs::exists(bad), "invalid release left a file");
+    }
+}
 } // namespace
 
 int main() {
     try {
         velocityEditing();
+        releaseVelocities();
         Fixture f;
         auto s = f.load("\xef\xbb\xbf"
                         R"(piano 1

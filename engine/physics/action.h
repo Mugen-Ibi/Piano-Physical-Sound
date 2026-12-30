@@ -173,8 +173,8 @@ struct Action {
         bed.cancel(k);
         bed.excite(k, speed);
         returns.arm(k, speed);
-        // No key-return sensor in the score. Estimate the released action's
-        // energy from this key's attack, independent of subsequent chord tones.
+        // Estimate the unconstrained return from this key's attack. A
+        // guided release later changes only its landing, not this pulse.
         releaseStrength[k - 21] = Keybed::pulseFloor + .00172f * std::sqrt(unit(speed / 4.2f));
         const auto &key = projection[k - 21];
         const float kick = key.kick * std::pow(speed, key.kickExponent);
@@ -210,8 +210,8 @@ struct Action {
         noise = std::min(.08f, noise + .0032f * speed * (1.f + 1.25f * unit((speed - 2.f) / 2.5f)));
         knock = std::min(.08f, knock + .0039f * speed);
     }
-    void release(int k, float support) {
-        bed.arm(k);
+    void release(int k, float support, float delay = 0) {
+        bed.arm(k, delay);
         float pulse = releaseStrength[k - 21] * (1 - .43f * support);
         returnKick = std::min(.012f, returnKick + pulse);
     }

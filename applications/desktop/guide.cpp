@@ -55,6 +55,14 @@ constexpr GuideCue touch[] = {
     {114, Panel::Force, 60, false, L"中央のド　金は最初に捉えた一打。緑の波形の高さと幅に注目。"},
     {264, Panel::Board, 72, true, L"余韻　音域ごとの振動とダンパーの戻りに注目。"},
 };
+constexpr GuideCue releaseStudy[] = {
+    {0, Panel::Force, 60, false, L"離し方を変えても、打弦力の波形はほぼ重なります。"},
+    {120, Panel::History, 60, false, L"紫の目盛りは離鍵から全閉まで。標準、離鍵値 32、1、標準の順です。"},
+    {240, Panel::History, 60, false, L"4 回ずつ同じ連打。後半はダンパーが閉じる前に次の打鍵が来ます。"},
+    {360, Panel::History, 60, true, L"離鍵値は両方 1。ハーフペダルと全踏みでダンパーの止まる高さを比べます。"},
+    {480, Panel::History, 67, true, L"和音の一番上のソ。2 回目と 4 回目はこの鍵だけゆっくり戻ります。"},
+    {600, Panel::Board, 67, true, L"N を押しながら手弾きの鍵を離すと、離鍵値 1 を試せます。"},
+};
 
 // During longer shots the musical subject can change without a camera cut.
 // Start just ahead of the printed bar so the caption is already there when
@@ -102,18 +110,22 @@ const wchar_t* Tour::caption(double position) const {
     return shot->caption;
 }
 
+bool isInsideGuide(std::span<const GuideCue> cues) noexcept {
+    return cues.data() == insidePiano && cues.size() == std::size(insidePiano);
+}
+
 std::span<const GuideCue> guideFor(const Score& score) {
     // Recognise the bundled performances after renaming, opening their MIDI
     // exports or editing velocities. A different arrangement or tempo must
     // never select a tour just because its title happens to match.
     auto n = score.events.size();
-    if (n != 32897 && n != 261 && n != 44) return {};
+    if (n != 32897 && n != 261 && n != 44 && n != 64) return {};
     std::uint64_t h = 14695981039346656037ULL;
     for (const auto& e : score.events) {
         // Tie to the later millisecond even after roundoff in the tempo map.
         auto ms = std::uint64_t(std::llround(1000 * e.seconds + 1.e-6));
         auto token = (ms << 18) | (std::uint64_t(e.type) << 16) | (std::uint64_t(e.a) << 8) |
-                     (e.type == 2 ? e.b : 0);
+                     (e.type == 2 || (n == 64 && e.type == 0) ? e.b : 0);
         h = (h ^ token) * 1099511628211ULL;
     }
     // Each pair recognises the .piano score and its MIDI export, respectively.
@@ -123,6 +135,7 @@ std::span<const GuideCue> guideFor(const Score& score) {
         return moonlight;
     if (n == 261 && (h == 0xd5edd3855a62bfa3ULL || h == 0xa97199a82baabfa3ULL)) return insidePiano;
     if (n == 44 && h == 0xa8a39366a314f315ULL) return touch;
+    if (n == 64 && h == 0x1234955cc4d2524bULL) return releaseStudy;
     return {};
 }
 

@@ -162,8 +162,12 @@ class MotionHistory {
     double secondsBack(int index) const;
     bool gapBefore(int index) const;
     double impactBack(int index, int course) const;
+    double seatedBack(int index, int course) const;
+    // Use the pinned history's rate, even during a device change.
+    double releaseBack(int index, int course) const;
     struct Press {
         float begin{}, end{}; // Fraction of interval ending at this snapshot.
+        float priorEnd{-1};   // If present, the previous press lasted from 0 to priorEnd.
     };
     Press pressed(int index, int course) const;
 };
@@ -175,6 +179,7 @@ struct ViewState {
     int dragValue{};
     std::array<float, 128> glow{};
     int octave = 4, velocity = 80;
+    bool slowRelease{}; // N modifies local key-up only.
     PedalInput pedals;
     Params settings{};
     std::wstring deviceName = L"システム既定の出力", midiName = L"未接続", notice;

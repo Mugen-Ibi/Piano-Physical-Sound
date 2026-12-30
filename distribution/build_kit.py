@@ -16,7 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SONGS_07 = ("moonlight-iii", "echo", "platform", "prism", "spindle", "steps", "tide", "touch", "tram")
-SONGS = (*SONGS_07, "inside")
+SONGS_08 = (*SONGS_07, "inside")
+SONGS = (*SONGS_08, "release")
 GUIDES = ("README.md", "MANUAL.md", "NOTICES.md", "CHANGELOG.md")
 HALL = "moonlight-iii-hall.wav"
 

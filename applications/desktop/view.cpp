@@ -688,8 +688,14 @@ struct PianoView::Scene {
         canvas.dot(left + 138, top + 16, 3.5f, pinned ? gold : mint);
         wstring stamp = pinned ? L"記録  −" + fixed(history.secondsBack(history.selected()), 3) + L" 秒"
                                : L"現在";
-        canvas.text(xywh(left + 150, top, 220, 31), pitch(ui.focusKey) + L"    " + stamp,
+        canvas.text(xywh(left + 150, top, 148, 31), pitch(ui.focusKey) + L"    " + stamp,
                     15, pinned ? gold : mint, DWRITE_TEXT_ALIGNMENT_LEADING, 1);
+        constexpr Color seat = 0xcab5ff;
+        if (!open && c.released >= 0) {
+            wstring label = c.seatDelay < 0 ? L"全閉前" : L"全閉まで " + fixed(c.seatDelay * 1000, 1) + L" ms";
+            if (c.seatDelay >= 1) label = L"全閉まで " + fixed(c.seatDelay, 2) + L" 秒";
+            canvas.text(xywh(left + 300, top, right - 419 - left, 31), label, 13, seat, endText, 1);
+        }
         canvas.fill(RectF(x0, y0, x1, y1), 0x131b20, 3);
         for (int i = 0; i <= 8; ++i) {
             float x = x0 + (x1 - x0) * i / 8;
@@ -702,7 +708,7 @@ struct PianoView::Scene {
         }
         constexpr Color colors[] = {ink, gold, mint, 0xc2afed};
         const wchar_t* labels[] = {L"鍵盤", L"ハンマー", L"弦の振幅", L"ダンパー"};
-        const wstring details[] = {c.held ? L"押鍵" : L"離鍵", ui.slowAction ? L"スロー" : L"打弦同期", L"拡大表示",
+        const wstring details[] = {keyStateText(c), ui.slowAction ? L"スロー" : L"打弦同期", L"拡大表示",
                                    open ? L"なし" : fixed(c.lift * 100, 0) + L" %"};
         for (int j = 0; j < 4; ++j) {
             float y = y0 + (j + .5f) * row;
@@ -752,6 +758,8 @@ struct PianoView::Scene {
             auto held = history.pressed(n, index);
             float down = from + held.begin * (x - from);
             float up = from + held.end * (x - from);
+            const double seated = history.seatedBack(n, index);
+            const float rest = std::clamp(x1 - float(seated) * .5f * (x1 - x0), from, x);
             for (int j = 0; j < 5; ++j) {
                 auto& pen = pens[j];
                 if (gap || (open && j == 3) ||
@@ -764,15 +772,37 @@ struct PianoView::Scene {
                 if (!active[j]) pen->BeginFigure(Point2F(from, y), D2D1_FIGURE_BEGIN_HOLLOW);
                 active[j] = true;
                 if (j == 0) {
+                    if (held.priorEnd >= 0) {
+                        const float off = from + held.priorEnd * (x - from);
+                        if (off > from) canvas.fill(RectF(from, level(0, 1), off, level(0, 0)), mint, 0, .17f);
+                        pen->AddLine(Point2F(off, level(0, 1)));
+                        pen->AddLine(Point2F(off, level(0, 0)));
+                    }
                     if (up > down) canvas.fill(RectF(down, level(0, 1), up, level(0, 0)), mint, 0, .17f);
-                    if (!prev[j] && (next[j] || up > down)) {
+                    if ((!prev[j] || held.priorEnd >= 0) && (next[j] || up > down)) {
                         pen->AddLine(Point2F(down, level(0, 0)));
                         pen->AddLine(Point2F(down, level(0, 1)));
                     }
-                    if (!next[j] && (prev[j] || up > down)) {
+                    if (!next[j] && ((prev[j] && held.priorEnd < 0) || up > down)) {
                         pen->AddLine(Point2F(up, level(0, 1)));
                         pen->AddLine(Point2F(up, level(0, 0)));
                     }
+                } else if (j == 3 && seated >= 0) {
+                    // Even a new attack or pedal lift before this paint
+                    // cannot erase the preceding closure.
+                    const auto& t = now.courses[index].landing;
+                    if (before.courses[index].held && t.off > before.frame) {
+                        const float off = x1 - float(history.releaseBack(n, index)) * .5f * (x1 - x0);
+                        pen->AddLine(Point2F(std::clamp(off, from, rest), y));
+                    }
+                    pen->AddLine(Point2F(rest, level(3, 0)));
+                    if (next[j] > 0 && before.rail == 0 && now.rail == 0) {
+                        const float age = now.courses[index].elapsed;
+                        const float attack = x - age * .5f * (x1 - x0);
+                        if (age >= 0 && attack > rest) pen->AddLine(Point2F(attack, level(3, 0)));
+                    }
+                } else if (j == 3 && before.courses[index].held && up > from && next[j] < prev[j]) {
+                    pen->AddLine(Point2F(up, y));
                 } else if (!prev[j] && next[j] > 0 && down > from &&
                            (j == 1 || (j == 3 && before.rail == 0 && now.rail == 0))) {
                     // A resting hammer and key-driven damper cannot rise
@@ -795,6 +825,21 @@ struct PianoView::Scene {
             canvas.rt->DrawGeometry(curves[j].Get(), canvas.paint(j == 4 ? sky : colors[j]), j == 4 ? 1.5f : 1.9f);
         }
         canvas.line(cursor, y0 - 5, cursor, y1, pinned ? gold : ink, 1, .8f);
+        // Bracket measures key-up to first full seating, even if the raised
+        // pedal held it up first. No second marker after a pedal-only lift.
+        if (!open)
+            for (int n = std::max(1, first); n <= last; ++n) {
+                const auto close = history.seatedBack(n, index);
+                if (close < 0 || close > 2.) continue;
+                const float end = x1 - float(close) * .5f * (x1 - x0);
+                const float start = x1 - float(history.releaseBack(n, index)) * .5f * (x1 - x0);
+                const float base = level(3, 0);
+                if (start >= std::max(x0, timeX(first))) {
+                    canvas.line(start, base - 8, start, base + 3, seat, 1.4f);
+                    canvas.line(start, base + 3, end, base + 3, seat, 2);
+                }
+                canvas.dot(end, base, 3.4f, seat);
+            }
         auto current = points(history.selected());
         for (int j = 0; j < 4; ++j)
             if (!open || j != 3) canvas.dot(cursor, level(j, current[j]), 3.1f, colors[j]);
@@ -843,9 +888,9 @@ struct PianoView::Scene {
         button(HigherKey, xywh(x + 93, row, 31, 30), L"\uE76C", false, ui.focusKey < 108, 4, 12);
         button(Follow, xywh(x + 135, row, 84, 30), past ? L"履歴表示" : ui.follow ? L"自動追従" : L"固定中",
                ui.follow && !past, !past, 1, 13);
-        canvas.text(xywh(x + 225, row, 67, 30), key.held ? L"押鍵中" : key.elapsed < 0 ? L"未打鍵" : L"離鍵後",
+        canvas.text(xywh(x + 225, row, 82, 30), keyStateText(key),
                     14, key.held ? gold : mute, center, 1);
-        canvas.text(xywh(x + 298, row, w - 300, 30),
+        canvas.text(xywh(x + 313, row, w - 315, 30),
                     L"初速  " + (key.elapsed >= 0 ? fixed(key.speed, 2) : L"–") + L" m/s     " +
                         (key.undamped ? L"ダンパーなし" : L"開度  " + fixed(key.lift * 100, 0) + L"%"),
                     14, ink, endText);
@@ -1097,8 +1142,9 @@ struct PianoView::Scene {
                 const bool latched = ui.interior && frame.stats.mechanism.courses[k - 21].latched;
                 float depth = down ? 1.f : 0.f;
                 if (ui.interior && !down) {
-                    float age = frame.stats.mechanism.courses[k - 21].released;
-                    if (age >= 0) depth = 1 - std::min(1.f, age / .06f);
+                    const auto& course = frame.stats.mechanism.courses[k - 21];
+                    if (course.released >= 0)
+                        depth = 1 - std::min(1.f, course.released / (.06f + course.returnDelay));
                 }
                 if (black) {
                     canvas.fill(RectF(b.left - 1, b.top, b.right + 3, b.bottom + 4), 0x000000, 2, .34f);
@@ -1167,6 +1213,9 @@ struct PianoView::Scene {
         } else if (frame.stats.drops) {
             status = L"入力が集中したため全音を停止しました。";
             c = gold;
+        } else if (ui.slowRelease) {
+            status = L"N　ゆっくり離鍵　　このまま PC の鍵やマウスを離すと、鍵盤がゆっくり戻ります";
+            c = mint;
         } else if (ui.picker.visible()) {
             status = L"矢印で選択　Enter またはクリックで移動　Shift + クリックで余韻を含めて再生　緑の点は再生位置";
             if (ui.picker.pageCount(layout, int(frame.editor.sections().size())) > 1)
@@ -1199,7 +1248,7 @@ struct PianoView::Scene {
         } else if (hoverAt(Sostenuto)) {
             status = L"ソステヌート　クリックまたは V で、その瞬間に押している音だけを保持";
         } else if (hoverAt(Velocity)) {
-            status = L"PC・マウスの基準ベロシティ　↑ ↓ で微調整　1〜9 で強弱を選択　Shift でアクセント";
+            status = L"PC・マウス　↑ ↓ で微調整　1〜9 で強弱　Shift でアクセント　N を押したまま離すとゆっくり離鍵";
         } else if (ui.interior) {
             int key = ui.boardVisible() ? layout.courseAt(ui.mx, ui.my) : -1;
             if (key >= 0)
@@ -1208,7 +1257,7 @@ struct PianoView::Scene {
                 status = ui.follow ? L"演奏中の音を自動で表示　クリックで今の鍵に固定"
                                    : L"クリックで打鍵の自動追従を再開";
             else if (hoverAt(SlowAction))
-                status = L"F5 で断面の速さを切り替え　音と打弦力の記録は変わりません";
+                status = L"F5 で断面の速さを切り替え　音と打弦力の記録は変わりません　離鍵値 1〜63 では鍵がゆっくり戻ります";
             else if (hoverAt(ForcePanel))
                 status = L"F6  で全体図と打弦力を切り替え　鍵盤を右クリックするとその音を固定できます";
             else if (hoverAt(ResonanceView))
@@ -1221,7 +1270,7 @@ struct PianoView::Scene {
                 status = L"響板に垂直な主弦の振動　向きがずれると合成は振幅の和より小さくなります　スローは断面のみ";
             else if (ui.historyPanel)
                 status = ui.history.pinned() ? L"履歴を表示中　ドラッグで移動　ホイールで 1 コマずつ　音と下の鍵盤は現在の演奏"
-                                             : L"グラフをドラッグして断面を確認　ハンマーは表示用の動き　弦の青は共鳴";
+                                             : L"ドラッグして断面を確認　紫の目盛りは離鍵からダンパーの全閉まで　弦の青は共鳴";
             else if (hoverAt(KeepBlow))
                 status = ui.reference.trace.midi ? L"保存していた基準の波形を消します"
                                                  : L"この一打を基準に残します　次の打鍵と同じ目盛りで比較できます";
@@ -1264,8 +1313,8 @@ struct PianoView::Scene {
                 c = gold;
             else
                 status =
-                    L"Z / X   オクターブ     C   ソフト     V   ソステヌート     B   ハーフ     Space   サステイン     "
-                    L"Enter   再生・一時停止     Esc   全音停止";
+                    L"Z/X  オクターブ　 C  ソフト　 V  ソステヌート　 B  ハーフ　 Space  サステイン　 "
+                    L"N  ゆっくり離鍵　 Enter  再生・一時停止　 Esc  全音停止";
         }
         canvas.text(RectF(margin, layout.bottom, layout.width - 380, layout.height), status, 13, c);
         if (frame.running) {

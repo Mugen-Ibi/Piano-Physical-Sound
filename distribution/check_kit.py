@@ -13,6 +13,7 @@ from build_kit import (
     GUIDES,
     SONGS,
     SONGS_07,
+    SONGS_08,
     digest,
     inventory,
     require,
@@ -36,7 +37,11 @@ def read(path):
 
 
 def repertoire(version):
-    return SONGS_07 if version.startswith("0.7.") else SONGS
+    if version.startswith("0.7."):
+        return SONGS_07
+    if version.startswith(("0.8.", "0.9.", "0.10.", "0.11.", "0.12.")):
+        return SONGS_08
+    return SONGS
 
 
 def check_masters(source, version, files):

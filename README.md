@@ -77,7 +77,7 @@ Windows 11 x64 用の物理モデリングピアノ。88 鍵の手弾きと、GP
 | --- | --- |
 | [engine/](engine) | 88鍵の物理音源。C++20、[組み込み用の C API](docs/architecture/api.md)、計算済みの響板係数 |
 | [applications/](applications) | Windows GUI、CLI、楽譜・MIDI、編集、再生、WAV 書き出し |
-| [examples/](examples) | 「弦から弦へ」を含む10曲の譜面 |
+| [examples/](examples) | 「弦から弦へ」と開発版の「指を離す速さ」を含む11曲の譜面 |
 
 [製品の回帰テスト](tests/README.md)は `tests/` だけを追加すれば実行できます。製品のビルドと CTest は `research/` に依存しません。
 

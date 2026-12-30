@@ -45,6 +45,9 @@ class Piano {
     void setParams(const Params &);
     void noteOn(int midi, int velocity);
     void noteOff(int midi);
+    // Optional MIDI note-off velocity. 1..63 guide the key back (1 slowest).
+    // 64..127, zero and invalid values sound exactly like noteOff().
+    void releaseKey(int midi, int releaseVelocity);
     // Measurement only. Instantly arrest one group of strings under an
     // open pedal, leaving the other strings and the soundboard ringing.
     void stopCourse(int midi);

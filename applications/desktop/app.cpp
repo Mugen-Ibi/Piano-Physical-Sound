@@ -33,7 +33,7 @@ struct Window {
     ViewState ui;
     std::array<bool, 128> pc{};
     int mouseNote = -1;
-    bool preferFast = true, preserveMidi{}, wasPlaying{};
+    bool preferFast = true, preserveMidi{}, midiRelease{}, wasPlaying{};
     int sentDamper{}, sentSoft{}, sentSostenuto{};
     int watchedPitch{};
     double offset{};
@@ -311,7 +311,7 @@ struct Window {
                 int n = (ui.octave + 1) * 12 + i;
                 if (pc[n] == down) return;
                 pc[n] = down;
-                if (mouseNote != n) host.note(n, down ? touch() : 0);
+                if (mouseNote != n) host.note(n, down ? touch() : 0, ui.slowRelease ? 1 : 0);
             }
     }
     void sendPedals() {
@@ -340,6 +340,7 @@ struct Window {
             }
     }
     void releaseLocal() {
+        ui.slowRelease = false;
         releaseKeys();
         releasePedals();
     }
@@ -457,14 +458,14 @@ struct Window {
                              });
         }
     }
-    int menu(Control id, const std::vector<wstring>& items, int selected, int second = -1) {
+    int menu(Control id, const std::vector<wstring>& items, int selected, int second = -1, int third = -1) {
         HMENU popup = CreatePopupMenu();
         if (!popup) throw std::runtime_error("メニューを開けません");
         for (int i = 0; i < int(items.size()); ++i) {
             if (items[i].empty())
                 AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
             else
-                AppendMenuW(popup, MF_STRING | (i == selected || i == second ? MF_CHECKED : 0),
+                AppendMenuW(popup, MF_STRING | (i == selected || i == second || i == third ? MF_CHECKED : 0),
                             i + 1, items[i].c_str());
         }
         auto b = layout.targets.at(id);
@@ -480,13 +481,20 @@ struct Window {
         say(enabled ? L"MIDI の受信間隔を優先します。発音が少し遅れます。"
                     : L"MIDI の入力をすぐに鳴らします。");
     }
+    void setMidiRelease(bool enabled) {
+        midiRelease = enabled;
+        host.useMidiRelease(enabled);
+        say(enabled ? L"MIDI の離鍵値 1〜63 で鍵がゆっくり戻ります。"
+                    : L"MIDI 入力は標準の速さで鍵を戻します。");
+    }
     void setup() {
         switch (menu(
             Setup,
             {L"低遅延を優先", L"標準バッファ", L"", L"MIDI　すぐに鳴らす",
-             L"MIDI　受信間隔を優先（発音が遅れます）", L"", L"出力を再接続", L"動作状況", L"キー操作",
+             L"MIDI　受信間隔を優先（発音が遅れます）", L"MIDI　離鍵の速さを使う", L"",
+             L"出力を再接続", L"動作状況", L"キー操作",
              L"楽曲を閉じる"},
-            preferFast ? 0 : 1, preserveMidi ? 4 : 3)) {
+            preferFast ? 0 : 1, preserveMidi ? 4 : 3, midiRelease ? 5 : -1)) {
         case 0:
             preferFast = true;
             start();
@@ -501,10 +509,13 @@ struct Window {
         case 4:
             setMidiTiming(true);
             break;
-        case 6:
+        case 5:
+            setMidiRelease(!midiRelease);
+            break;
+        case 7:
             start();
             break;
-        case 7: {
+        case 8: {
             const auto& s = stats;
             wstring status = L"WASAPI  •  " + ui.deviceName + L"\n";
             status += s.lowLatency ? L"IAudioClient3" : L"標準";
@@ -524,16 +535,18 @@ struct Window {
                 status += L"MIDI　受信間隔を優先     区間内の平均追加時間  " + fixed(s.midiOffsetMs, 2) + L" ms\n";
             else
                 status += L"MIDI　すぐに鳴らす\n";
+            status += midiRelease ? L"MIDI　離鍵の速さを使用\n" : L"MIDI　標準の離鍵\n";
             status += L"\n入力待ちと出力待ちはアプリ内の入力と WASAPI キューの各平均です。\n"
                       L"物理的な入出力の遅延は含みません。";
             MessageBoxW(wnd, status.c_str(), L"オーディオの動作状況", MB_OK);
             break;
         }
-        case 8:
+        case 9:
             MessageBoxW(wnd,
                         L"A W S E D F T G Y H U J K O L P …    演奏\nZ / X    オクターブ移動\n↑ / ↓    "
                         L"ベロシティ\n1 〜 9    強弱の選択　　Shift ＋ 打鍵    アクセント\n"
                         L"C    ソフト　　V    ソステヌート\nB    ハーフペダル　　Space    サステイン\n"
+                        L"N    押しながら PC の鍵やマウスを離すとゆっくり離鍵\n"
                         L"Enter    再生・一時停止・準備の中止　　Home    曲頭に戻る\n"
                         L"Shift + Enter    停止位置や構成で選んだ区間から、直前の余韻を含めて再生\n"
                         L"Shift + クリック    区間・ロール・進行バー・停止中の再生ボタン・「ここから再生」\n"
@@ -543,7 +556,7 @@ struct Window {
                         L"F4    内部表示の切り替え　　弦をクリック、鍵盤を右クリック、または ← → で音を固定\n"
                         L"F5    断面のスロー・打弦同期　　F6    全体図・打弦力の切り替え\n"
                         L"F7    共鳴する弦の表示・非表示　　F8    動きの履歴\n"
-                        L"F9    見どころガイド（月光・弦から弦へ・タッチの聴き比べ）\n"
+                        L"F9    見どころガイド（月光・弦から弦へ・タッチの聴き比べ・指を離す速さ）\n"
                         L"F11    弦の重なり　　基音・第2〜4部分音をクリックで選択\n"
                         L"Tab    曲の構成　　Page Up / Down    前後の区間へ\n"
                         L"編集中    ← → 選択　↑ ↓ で 1 ずつ変更　F2 数値入力　F3 試聴\n"
@@ -553,7 +566,7 @@ struct Window {
                         L"を移動します。",
                         L"キー操作", MB_OK);
             break;
-        case 9:
+        case 10:
             if (editor.score() && mayDiscard()) {
                 panic();
                 editor = {};
@@ -837,7 +850,7 @@ struct Window {
         } else if (ui.dragging == Keys) {
             int n = layout.hitKey(ui.mx, ui.my);
             if (n == mouseNote) return;
-            if (mouseNote >= 0 && !pc[mouseNote]) host.note(mouseNote, 0);
+            if (mouseNote >= 0 && !pc[mouseNote]) host.note(mouseNote, 0, ui.slowRelease ? 1 : 0);
             mouseNote = n;
             if (n >= 0) {
                 float position = (ui.my - layout.keys[n].top) / (layout.keys[n].bottom - layout.keys[n].top);
@@ -872,8 +885,9 @@ struct Window {
             host.params(ui.settings);
         }
     }
-    void endDrag() {
-        if (mouseNote >= 0 && !pc[mouseNote]) host.note(mouseNote, 0);
+    void endDrag(bool played = false) {
+        if (mouseNote >= 0 && !pc[mouseNote])
+            host.note(mouseNote, 0, played && ui.slowRelease ? 1 : 0);
         mouseNote = -1;
         bool commit = ui.dragging == NoteSlider || ui.dragging == Lane;
         ui.dragging = None;
@@ -997,6 +1011,10 @@ struct Window {
                 audition();
                 return;
             }
+        }
+        if (code == 'N') {
+            ui.slowRelease = down;
+            return;
         }
         if (code == VK_SPACE || code == 'B' || code == 'V' || code == 'C') {
             if (code == VK_SPACE) ui.pedals.space = down;
@@ -1151,7 +1169,7 @@ struct Window {
             return 0;
         case WM_LBUTTONUP:
         case WM_CAPTURECHANGED:
-            endDrag();
+            endDrag(message == WM_LBUTTONUP);
             InvalidateRect(wnd, nullptr, FALSE);
             return 0;
         case WM_KEYDOWN:
@@ -1519,9 +1537,26 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
         if (preserveMidi || !waitFor([&] {
                 return !stats.midiOffsetMs && stats.keys[61] == 87 && stats.sustain == 52;
             })) return stage;
-        host.receiveMidi(0x81 | (61 << 8));
+        stage = 10;
+        activate(Inside);
+        setMidiRelease(true);
+        host.receiveMidi(0x81 | (61 << 8) | (32 << 16));
         host.receiveMidi(0xb2 | (64 << 8));
-        if (!waitFor(clear)) return stage;
+        if (!waitFor([&] { return clear() && stats.mechanism.courses[61 - 21].releaseVelocity == 32; }))
+            return stage;
+        setMidiRelease(false);
+        pianoKey('A', true);
+        if (!waitFor([&] { return c4.held && !c4.releaseVelocity; })) return stage;
+        this->key('N', true);
+        pianoKey('A', false);
+        this->key('N', false);
+        if (!waitFor([&] { return clear() && c4.releaseVelocity == 1 && c4.returnDelay == .045f; }))
+            return stage;
+        draw();
+        activate(Inside);
+        activate(Silence);
+        draw();
+        if (ui.interior || !waitFor(clear)) return stage;
         stage = 11;
         if (editor.sections().size() > 1) {
             activate(Sections);
@@ -1588,7 +1623,7 @@ int Window::checkPlayback(const fs::path& first, const fs::path& second) {
             // The guide fingerprint identifies Inside, including a renamed
             // copy. At 13 s its low chord has already been released. A cold
             // start would send CC66 without capturing any of those keys.
-            if (cues.size() == 9 && editor.score()->events.size() == 261) {
+            if (isInsideGuide(cues)) {
                 stage = 13;
                 offset = 13.;
                 seek(true);

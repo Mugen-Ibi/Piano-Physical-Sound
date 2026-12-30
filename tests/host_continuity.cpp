@@ -69,8 +69,11 @@ struct HostTest {
     // Synthetic QPC with 100 ticks per sample. Messages have the same
     // representation as those queued by receiveMidi.
     static u64 stamp(int sample) { return 1000000 + 100 * sample; }
-    void arrive(Action action, int number, int value, int sample, int channel = 0) {
-        expect(host.state->midi.send({action, number, value, stamp(sample), {}, channel}), "queue MIDI input");
+    void arriveLocal(int sample, std::uint8_t off) {
+        expect(host.state->ui.send({Note, 60, 0, stamp(sample), {}, -1, off}), "queue local release");
+    }
+    void arrive(Action action, int number, int value, int sample, int channel = 0, std::uint8_t off = 0) {
+        expect(host.state->midi.send({action, number, value, stamp(sample), {}, channel, off}), "queue MIDI input");
     }
     std::vector<float> processAt(int frames, int end) {
         host.state->secondsPerTick = 1. / (100 * host.state->info.rate);
@@ -158,6 +161,126 @@ void midiStagger() {
     reference.host.note(72, 88);
     expect(live.processAt(480, 960) == reference.process(480) && !live.host.stats().midiOffsetMs,
            "disable timing at next block, do not delay lone note");
+}
+
+void releaseGesture(bool timed) {
+    HostTest t(48000);
+    t.host.observe(true);
+    t.host.preserveMidiTiming(timed);
+    auto send = [&](int status, int value) { t.host.receiveMidi(status | (60 << 8) | (value << 16)); };
+    auto key = [&] { return t.action().courses[39]; };
+    send(0x91, 80);
+    t.process(480);
+    send(0x81, 1); // Still opt-out at receipt.
+    t.window.setMidiRelease(true);
+    t.process(480);
+    expect(!key().held && !key().releaseVelocity, "fixed low 8n unsafe by default");
+    send(0x91, 80);
+    send(0x92, 82);
+    send(0x81, 32);
+    t.process(480);
+    expect(key().held && !key().releaseVelocity, "first owner's release leaked");
+    send(0x82, 1);
+    t.window.setMidiRelease(false);
+    t.process(480);
+    expect(!key().held && key().releaseVelocity == 1 && key().returnDelay == .045f &&
+               t.host.stats().mechanism.courses[39].releaseVelocity == 1, "last owner lost measured 8n");
+    t.window.setMidiRelease(true);
+    for (int status : {0x90, 0xb0, -1}) {
+        send(0x90, 75);
+        t.process(480);
+        if (status == 0x90) send(0x90, 0);
+        else if (status == 0xb0) t.host.receiveMidi(0xb0 | (123 << 8));
+        else t.disconnectMidi();
+        t.process(480);
+        expect(!key().held && !key().releaseVelocity && key().returnDelay == 0, "invented release velocity");
+    }
+    t.host.note(60, 78);
+    send(0x90, 85);
+    send(0x80, 5);
+    t.process(480);
+    expect(key().held && !key().releaseVelocity, "live 8n overrode held local key");
+    t.host.note(60, 0);
+    t.process(480);
+    expect(!key().held && !key().releaseVelocity, "live 8n carried to final local release");
+    // Either order within a single write must agree with the same
+    // releases separated by a callback. MIDI remains the tie breaker.
+    for (int order : {-1, 1, 0}) {
+        for (bool split : {false, true}) {
+            if (!order && split) continue;
+            t.host.note(60, 78);
+            send(0x90, 85);
+            t.process(480);
+            if (order < 0) {
+                t.arrive(Note, 60, 0, 100, 0, 1);
+                if (split) t.processAt(160, 160);
+                t.arriveLocal(200, 0);
+            } else {
+                t.arriveLocal(100, 0);
+                if (split) t.processAt(160, 160);
+                t.arrive(Note, 60, 0, order ? 200 : 100, 0, 1);
+            }
+            t.processAt(split ? 320 : 480, 480);
+            expect(!key().held && key().releaseVelocity == int(order >= 0),
+                   "source order overrode the last finger to leave the key");
+        }
+    }
+}
+
+void localRelease() {
+    HostTest t(48000);
+    auto& w = t.window;
+    auto key = [&] { return t.action().courses[39]; };
+    w.key('N', true);
+    w.pianoKey('A', true);
+    t.process(480);
+    w.pianoKey('A', false);
+    t.process(480);
+    expect(key().releaseVelocity == 1 && !key().held, "N and PC key up");
+    w.pianoKey('A', true);
+    w.key('N', false);
+    w.pianoKey('A', false);
+    t.process(480);
+    expect(!key().releaseVelocity && !key().held, "N released before finger");
+    for (bool play : {true, false}) {
+        w.key('N', true);
+        w.mouseNote = 60;
+        t.host.note(60, 90);
+        w.endDrag(play);
+        t.process(480);
+        expect(key().releaseVelocity == int(play) && !key().held, "mouse-up versus cancellation");
+    }
+    w.pianoKey('A', true);
+    w.releaseLocal();
+    t.process(480);
+    expect(!w.ui.slowRelease && !key().held && !key().releaseVelocity, "releaseLocal cleared N");
+}
+
+void compareReleases(int rate) {
+    HostTest live(rate), song(rate), local(rate), old(rate);
+    live.host.preserveMidiTiming(true);
+    const int at = rate / 5, split = 173, block = 471;
+    Score score{{{0., 1, 60, 82}, {double(at + split)/rate, 0, 60, 1}}, .5};
+    song.host.play(score);
+    live.arrive(Note, 60, 82, 0);
+    local.host.note(60, 82);
+    old.host.note(60, 82);
+    auto first = live.processAt(at, at);
+    expect(first == local.process(at) && old.process(at) == first, "release changed earlier sound");
+    song.process(at); // startup transition
+    live.arrive(Note, 60, 0, at + split, 0, 1);
+    auto part = live.processAt(block, at + block);
+    auto direct = local.process(split);
+    local.host.note(60, 0, 1);
+    auto rest = local.process(block - split);
+    direct.insert(direct.end(), rest.begin(), rest.end());
+    old.process(split);
+    old.host.note(60, 0);
+    old.process(block - split);
+    expect(part == direct && song.process(block) == part, "sample offset on guided return");
+    auto tail = live.process(rate / 10);
+    expect(local.process(rate / 10) == tail && song.process(rate / 10) == tail &&
+               old.process(rate / 10) != tail, "guided return lost between playback routes");
 }
 
 void midiIntervals(int rate) {
@@ -676,6 +799,11 @@ void entrances(int argc, char** argv) {
 void pickupSound(int rate, int mode) {
     HostTest reference(rate), test(rate);
     auto score = std::make_shared<Score>(passage());
+    // The prepared state can be partway through a guided descent.
+    if (!mode) {
+        score->events[8].seconds = .18;
+        score->events[8].b = 1;
+    }
     auto& host = test.host;
     const double offset = mode ? .6 : .2;
     // Even before the cursor in seconds, a rounded event can belong to the
@@ -723,6 +851,7 @@ void pickupSound(int rate, int mode) {
             const auto& x = a.mechanism.courses[j];
             const auto& y = b.mechanism.courses[j];
             expect(x.strike == y.strike && x.elapsed == y.elapsed && x.released == y.released &&
+                       x.releaseVelocity == y.releaseVelocity && x.returnDelay == y.returnDelay && x.lift == y.lift &&
                        x.held == y.held && x.latched == y.latched && x.vibration == y.vibration,
                    "pickup stroke or vibration");
         }
@@ -1309,6 +1438,9 @@ int main(int argc, char** argv) try {
         return 0;
     }
     piano::midiStagger();
+    piano::localRelease();
+    for (bool timed : {false, true}) piano::releaseGesture(timed);
+    for (int rate : {44100, 48000, 96000}) piano::compareReleases(rate);
     for (int rate : {44100, 48000, 96000}) piano::midiIntervals(rate);
     piano::midiWithSong();
     piano::midiInterruptions();

@@ -12,7 +12,7 @@ struct Event {
     double seconds;
     int type; // 0: release, 1: strike, 2: pedal
     int a;    // MIDI key or CC number
-    int b;    // velocity or CC value
+    int b;    // release velocity (0 if omitted), strike velocity or CC value
 };
 
 struct SectionMark {

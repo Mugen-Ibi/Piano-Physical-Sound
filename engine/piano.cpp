@@ -29,7 +29,8 @@ struct Piano::Model {
     struct Stroke {
         std::uint64_t on{}, off{};
         std::uint32_t count{};
-        float speed{}, soft{};
+        float speed{}, soft{}, repetitionGap{};
+        int releaseVelocity{};
     };
     std::array<Stroke, 88> strokes{};
     std::uint64_t clock{};
@@ -58,6 +59,8 @@ struct Piano::Model {
         strings->block(l, r, n, lift, bass, longBridge);
         action.returns.collect(strings->dampers, lift, n);
         auto &bridge = strings->bridge;
+        // Strings and case took copies of the initial finger positions.
+        // Receivers commit them once, even after a voice goes quiet.
         receivers.block(bridge, strings->dampers, lift, n, railActive, wide, sym, symBass, check);
         for (int i = 0; i < n; ++i) {
             const auto path = action.next(mechanical[i], events[i], i);
@@ -159,6 +162,13 @@ void Piano::inspect(Mechanism &out) const noexcept {
         course.attackSoft = stroke.soft;
         course.elapsed = stroke.count ? float(m->clock - stroke.on) * m->dt : -1.f;
         course.released = stroke.count && !damper.held ? float(m->clock - stroke.off) * m->dt : -1.f;
+        course.releaseVelocity = stroke.releaseVelocity;
+        course.returnDelay = returnDelay(stroke.releaseVelocity);
+        course.repetitionGap = stroke.repetitionGap;
+        course.landing = damper.seat.last;
+        course.seatDelay = !damper.held && course.landing.closed > stroke.off
+                               ? float(course.landing.closed - stroke.off) * m->dt
+                               : -1.f;
     }
     m->strings->inspect(out);
 }
@@ -205,24 +215,36 @@ void Piano::noteOn(int k, int v) {
     float velocity = float(std::min(127, v));
     float x = (velocity - 64) / 63.f;
     velocity += (m->params.dynamics - 1) * (velocity - 64) * (1 - x * x);
-    float speed = m->strings->strike(k - 21, velocity, m->pedals.soft, m->params.brightness);
     auto &stroke = m->strokes[k - 21];
+    stroke.repetitionGap = stroke.count && !m->strings->dampers[k - 21].held
+                               ? float(m->clock - stroke.off) * m->dt
+                               : 0.f;
+    float speed = m->strings->strike(k - 21, velocity, m->pedals.soft, m->params.brightness);
     stroke.on = m->clock;
     stroke.speed = speed;
     stroke.soft = m->pedals.soft;
+    stroke.releaseVelocity = 0;
     ++stroke.count;
     m->action.strike(k, speed);
     m->receivers.arm(k - 21, speed);
 }
 void Piano::noteOff(int k) {
+    releaseKey(k, 0);
+}
+void Piano::releaseKey(int k, int releaseVelocity) {
     if (k < 21 || k > 108)
         return;
     auto &key = m->strings->dampers[k - 21];
     if (key.held) {
-        m->strokes[k - 21].off = m->clock;
+        auto &stroke = m->strokes[k - 21];
+        stroke.off = m->clock;
+        stroke.releaseVelocity = releaseVelocity > 0 && releaseVelocity <= 127 ? releaseVelocity : 0;
+        const float delay = returnDelay(stroke.releaseVelocity);
+        if (delay > 0 && !key.alwaysOpen)
+            key.finger.guide(delay, m->receivers.receiver[k - 21].step, m->dt);
         float support = key.latched || key.alwaysOpen ? 1.f : m->pedals.railDepth;
-        m->action.release(k, support);
-        key.held = false;
+        m->action.release(k, support, delay);
+        key.release(m->clock);
     }
 }
 void Piano::stopCourse(int midi) {
@@ -245,9 +267,10 @@ void Piano::control(int cc, int value) {
     if (cc == 123)
         for (int i = 0; i < 88; ++i) {
             auto &key = m->strings->dampers[i];
-            if (key.held)
+            if (key.held) {
                 m->strokes[i].off = m->clock;
-            key.held = false;
+                key.release(m->clock);
+            }
         }
     if (cc == 120)
         m->reset();

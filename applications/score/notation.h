@@ -35,7 +35,7 @@ struct Notation {
         int line = 0;
         double on = 0, off = 0;
         std::uint32_t eventIndex = 0, velocityOffset = 0;
-        int originalVelocity = 0;
+        int originalVelocity = 0, releaseVelocity = 0;
         bool fixedVelocity = false, scaledVelocity = false;
     };
     struct Marker {
