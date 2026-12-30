@@ -1,0 +1,192 @@
+diff --git a/engine/physics/action.h b/engine/physics/action.h
+index f4d70e6..a2789a2 100644
+--- a/engine/physics/action.h
++++ b/engine/physics/action.h
+@@ -44,13 +44,14 @@ struct KeyProjection {
+ // Two rotations in opposition let each band build up over several ms.
+ struct Impact {
+     Frame ring, rise;
+-    void tune(int i, float f, float weight, float dt) {
++    void tune(int i, float f, float weight, float dt, float offset = 0) {
+         const float loss = 85.f + 145.f * ease((f - 1450.f) / 1900.f);
+         const float side = -.47f * std::sin(.014f * f);
+-        ring.tune(i, f, dt, loss, weight, side);
++        // R154 shifts rotation only. Loss and both pickups stay at J.
++        ring.tune(i, f + offset, dt, loss, weight, side);
+         // Spread the initial drive of the near-field modes over a longer
+         // interval. The late decay, modal frequencies and phases are unchanged.
+-        rise.tune(i, f, dt, loss * 2.25f, weight, side);
++        rise.tune(i, f + offset, dt, loss * 2.25f, weight, side);
+     }
+     void excite(const ImpactDirection &direction, float kick) {
+         const dsp::Vec4 x = _mm_mul_ps(_mm_set1_ps(kick), direction.x);
+@@ -83,6 +84,44 @@ struct Action {
+     ImpactDirection direction[109 - firstImpact][4];
+     dsp::Vec4 landingBand[5];
+
++    // R154: the original pair, low pair and high pair can all ring at once.
++    int trial{};
++    std::array<Impact, 2> shifted{};
++    float pairGain[109 - firstImpact][2]{};
++    bool shiftedActive{};
++    static int mixedSign(int k) {
++        if (k == 91 || k == 105 || k == 103)
++            return 1;
++        if (k == 98 || k == 94)
++            return -1;
++        return 0;
++    }
++    int shiftSign(int k) const {
++        const int sign = mixedSign(k);
++        if (!sign || !trial)
++            return 0;
++        if (trial <= 2)
++            return trial == 1 ? -1 : 1;
++        return trial == 3 ? sign : -sign;
++    }
++    static ImpactDirection pairOnly(const ImpactDirection &d) {
++        const auto zero = _mm_setzero_ps();
++        return {_mm_movelh_ps(d.x, zero), _mm_movelh_ps(d.v, zero)};
++    }
++    // Constructor only. Run the exact two-lane recurrence from rest on
++    // a copy, including interference between the modes at each pickup.
++    static double pairEnergy(Impact p, const ImpactDirection &pair, int count) {
++        p.excite(pair, 1.f);
++        double energy = 0;
++        for (int n = 0; n < count; ++n) {
++            const auto a = _mm_sub_ps(p.ring.next(), p.rise.next());
++            const float mid = dsp::sum4(a), side = dsp::sum4(_mm_mul_ps(a, p.ring.side));
++            const double l = mid + side, r = mid - side;
++            energy += l * l + r * r;
++        }
++        return energy;
++    }
++
+     Action(int rate, float step) : dt(step) {
+         for (int k = 21; k <= 108; ++k)
+             projection[k - 21].init(k);
+@@ -114,6 +153,20 @@ struct Action {
+         constexpr float weights[] = {.83f * 1.10f, .71f * 1.10f, .36f, .30f, .27f, .60f, .48f, .54f};
+         for (int i = 0; i < 8; ++i)
+             impact[i / 4].tune(i % 4, attackHz[i], weights[i], dt);
++        const int count = (3 * rate + 25) / 50; // nearest 60 ms
++        for (int i = 0; i < 2; ++i) {
++            shifted[0].tune(i, attackHz[i], weights[i], dt, -60.f);
++            shifted[1].tune(i, attackHz[i], weights[i], dt, 60.f);
++        }
++        for (int k = firstImpact; k <= 108; ++k) {
++            if (!mixedSign(k))
++                continue;
++            const int key = k - firstImpact;
++            const auto pair = pairOnly(direction[key][0]);
++            const double reference = pairEnergy(impact[0], pair, count);
++            for (int b = 0; b < 2; ++b)
++                pairGain[key][b] = float(std::sqrt(reference / pairEnergy(shifted[b], pair, count)));
++        }
+         // Slow case response to the upper action. Paired rotations start
+         // in opposition so a blow adds no instantaneous pressure step.
+         auto caseMode = [&](int i, float f, float loss, float weight) {
+@@ -148,6 +201,9 @@ struct Action {
+         impactFrames = 0;
+         for (auto &p : impact)
+             p.ring.x = p.ring.v = p.rise.x = p.rise.v = _mm_setzero_ps();
++        for (auto &p : shifted)
++            p.ring.x = p.ring.v = p.rise.x = p.rise.v = _mm_setzero_ps();
++        shiftedActive = false;
+         noise = knock = lp = slow = 0;
+         pedalImpulse = pedalBody = felt = keybed = 0;
+         returnKick = returnThump = 0;
+@@ -183,7 +239,19 @@ struct Action {
+             if (k > 80) {
+                 const float impulse = .2f * std::pow(speed * .25f, 1.36f) * ease((k - 80.f) / 13.f) *
+                                       (1 - .45f * ease((k - 98.f) / 9.f));
+-                impact[0].excite(atKey[0], impulse);
++                if (const int sign = shiftSign(k)) {
++                    const int b = sign > 0 ? 1 : 0;
++                    shifted[b].excite(pairOnly(atKey[0]), impulse * pairGain[k - firstImpact][b]);
++                    shiftedActive = true;
++                    auto rest = atKey[0];
++                    for (int i = 0; i < 2; ++i) {
++                        simd::set(rest.x, i, 0);
++                        simd::set(rest.v, i, 0);
++                    }
++                    impact[0].excite(rest, impulse);
++                } else {
++                    impact[0].excite(atKey[0], impulse);
++                }
+                 impact[1].excite(atKey[1], impulse);
+                 if (k > 87)
+                     impact[2].excite(atKey[2], .0045f * speed * ease((k - 87.f) / 16.f));
+@@ -286,6 +354,11 @@ struct Action {
+             dsp::Vec4 strike = _mm_setzero_ps(), offAxis = strike;
+             for (auto &p : impact) {
+                 dsp::Vec4 a = _mm_sub_ps(p.ring.next(), p.rise.next());
++                if (shiftedActive && &p == &impact[0]) {
++                    // Rejoin in J's original lanes before the fixed side projection.
++                    for (auto &q : shifted)
++                        a = _mm_add_ps(a, _mm_sub_ps(q.ring.next(), q.rise.next()));
++                }
+                 strike = _mm_add_ps(strike, a);
+                 offAxis = _mm_add_ps(offAxis, _mm_mul_ps(a, p.ring.side));
+             }
+diff --git a/engine/piano.cpp b/engine/piano.cpp
+index ea806a9..ad75a53 100644
+--- a/engine/piano.cpp
++++ b/engine/piano.cpp
+@@ -8,6 +8,14 @@
+ #include "platform/cpu.h"
+ #include <algorithm>
+ #include <stdexcept>
++#if defined(_WIN32)
++#ifndef NOMINMAX
++#define NOMINMAX
++#endif
++#include <windows.h>
++#else
++#include <cstdlib>
++#endif
+
+ namespace piano {
+ using namespace physics;
+@@ -16,6 +24,21 @@ constexpr int quantum = BridgeField::frames;
+ // callback then needs at most one extra split per 256 samples.
+ constexpr int sleepPeriod = 4 * quantum;
+
++// R154 control thread only. The /MT DLL has its own CRT environment,
++// so use the process environment to see changes made by the host.
++static int impactTrial() noexcept {
++#if defined(_WIN32)
++    char value[2]{};
++    if (GetEnvironmentVariableA("ATELIER_TEST_IMPACT", value, 2) != 1)
++        return 0;
++#else
++    const char *value = std::getenv("ATELIER_TEST_IMPACT");
++    if (!value || !value[0] || value[1])
++        return 0;
++#endif
++    return value[0] >= '1' && value[0] <= '4' ? value[0] - '0' : 0;
++}
++
+ struct Piano::Model {
+     const bool wide;
+     const int sampleRate;
+@@ -37,7 +60,9 @@ struct Piano::Model {
+
+     Model(int rate, bool useWide)
+         : wide(useWide), sampleRate(rate), dt(1.f / rate), strings(wide ? makeAVX(rate) : makeSSE(rate)),
+-          receivers(rate, dt), action(rate, dt), field(rate, dt) {}
++          receivers(rate, dt), action(rate, dt), field(rate, dt) {
++        action.trial = impactTrial();
++    }
+
+     void reset() {
+         pedals = {};
+@@ -185,6 +210,8 @@ bool Piano::inspectContact(int midi, HammerTrace &out) const noexcept {
+ }
+ void Piano::reset() {
+     m->reset();
++    // CC120 can reset Model during rendering. Keep its trial unchanged.
++    m->action.trial = impactTrial();
+ }
+ void Piano::alignActionNoise(std::uint64_t frame) noexcept {
+     m->action.rng = Action::noiseStateAt(frame);

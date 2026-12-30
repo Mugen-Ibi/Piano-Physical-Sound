@@ -1,0 +1,39 @@
+diff --git a/engine/physics/strings.cpp b/engine/physics/strings.cpp
+index e5344a8..011b3ad 100644
+--- a/engine/physics/strings.cpp
++++ b/engine/physics/strings.cpp
+@@ -145,6 +145,16 @@ struct Key {
+             }
+             const auto [split, fraction, separation] = lateralPair(r, n, fn);
+             const float cross = projection.beta;
++            // Q: preserve the polarization spacing but tune the pair as a
++            // whole. Predict its power center after 400 ms of free decay.
++            float tuned = fn;
++            if (n > 1 && n <= 4 && k > 64 && k < 86) {
++                const float normal = (1 - cross) * std::exp(-.4f * (loss.wire + loss.bridge));
++                const float lateral = cross * std::exp(-.4f * loss.lateral);
++                const float share = lateral * lateral / (normal * normal + lateral * lateral);
++                const float blend = ease((k - 64.f) / 5.f) * ease((86.f - k) / 5.f);
++                tuned -= blend * share * split;
++            }
+             float shape = std::sin(pi * n * point) * std::exp(-.5f * std::pow(pi * width * n, 2.f));
+             // Subtract a band-limited estimate of the resolved reaction.
+             // Adjacent sine modes pull with opposite signs on the support.
+@@ -161,7 +171,7 @@ struct Key {
+                 lossRetention = 1 - .78f * dt * lossScale;
+             }
+             const float hr = std::exp(-dt * loss.lateral);
+-            float hw = 2 * pi * (fn + split) * dt;
++            float hw = 2 * pi * (tuned + split) * dt;
+             simd::set(z.hc, i, hr * std::cos(hw));
+             simd::set(z.hs, i, hr * std::sin(hw));
+             if (fraction > 0) {
+@@ -180,7 +190,7 @@ struct Key {
+             const float decay = std::exp(-dt * loss.wire);
+             for (int j = 0; j < strings; ++j) {
+                 const float d = r.offsetCents(j, n, fn, b, strings);
+-                float w = 2 * pi * fn * std::exp2(d / 1200.f) * dt;
++                float w = 2 * pi * tuned * std::exp2(d / 1200.f) * dt;
+                 simd::set(z.c[j], i, decay * std::cos(w));
+                 simd::set(z.s[j], i, decay * std::sin(w));
+                 float contribution = simd::get(z.s[j], i) * simd::get(z.impulse, i) * simd::get(z.shape, i);

@@ -8,6 +8,8 @@
 
 | 調べたいこと | 比較と結論 |
 | --- | --- |
+| 調律のずれを単音だけで判断できるか | [R146〜153](experiments/octave147/README.md)で単音の第2部分音を実録に近づけた。オクターブを広げる代償が残り、標準版を維持した。 |
+| 最高域の打音に同じ共鳴が続く影響 | [R154](experiments/impact154/README.md)の2つの共鳴をずらしても、原曲と等間隔の6打で木琴らしさが一貫して減る傾向は得られなかった。 |
 | 最高域の出だしは何が強いか | [過渡振動の伝わり方](experiments/route107/README.md)と[機構音の強弱差](experiments/speed111/README.md)を分離。[初速に比例させる案](experiments/momentum115/README.md)は一部の単音に効いたが、曲と反復で好みを判定できなかった。 |
 | Model D の実測図を減衰の目標にできるか | [G6 のスペクトル](experiments/figure109/README.md)は表示上限で減衰の形が変わる。図から正確な減衰率を求めることはできなかった。 |
 | 弦の重さ・長さ・本数を変えたらどうなるか | [鋼線の寸法](experiments/scale122/README.md)は最高域で誤差が増え、[短い弦とフェルト](experiments/support128/README.md)では弱打の欠損が残った。[巻線の3本化](experiments/wound137/README.md)は低音の後半が弱くなった。 |
