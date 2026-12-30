@@ -1,0 +1,119 @@
+diff --git a/engine/physics/action.h b/engine/physics/action.h
+index 41e7a6f..6929172 100644
+--- a/engine/physics/action.h
++++ b/engine/physics/action.h
+@@ -83,6 +83,26 @@ struct Action {
+     ImpactDirection direction[109 - firstImpact][4];
+     dsp::Vec4 landingBand[5];
+
++    // R161. Sign of the two low impact projections, 60 ms stereo energy matched.
++    int trial{};
++    ImpactDirection contrast[3][109 - firstImpact]{};
++    static double pairEnergy(Impact p, const ImpactDirection &d, int count) {
++        const auto zero = _mm_setzero_ps();
++        p.excite({_mm_movelh_ps(d.x, zero), _mm_movelh_ps(d.v, zero)}, 1.f);
++        double energy = 0;
++        for (int n = 0; n < count; ++n) {
++            const auto a = _mm_sub_ps(p.ring.next(), p.rise.next());
++            const float mid = dsp::sum4(a), side = dsp::sum4(_mm_mul_ps(a, p.ring.side));
++            const double l = mid + side, r = mid - side;
++            energy += l * l + r * r;
++        }
++        return energy;
++    }
++    static ImpactDirection scaled(const ImpactDirection &d, float a, float b) {
++        const auto scale = _mm_setr_ps(a, b, 1.f, 1.f);
++        return {_mm_mul_ps(d.x, scale), _mm_mul_ps(d.v, scale)};
++    }
++
+     Action(int rate, float step) : dt(step) {
+         for (int k = 21; k <= 108; ++k)
+             projection[k - 21].init(k);
+@@ -114,6 +134,16 @@ struct Action {
+         constexpr float weights[] = {.83f * 1.10f, .71f * 1.10f, .36f, .30f, .27f, .60f, .48f, .54f};
+         for (int i = 0; i < 8; ++i)
+             impact[i / 4].tune(i % 4, attackHz[i], weights[i], dt);
++        const int count = (3 * rate + 25) / 50;
++        for (int k = 81; k <= 108; ++k) {
++            const auto &d = direction[k - firstImpact][0];
++            const double normal = pairEnergy(impact[0], d, count);
++            const double opposed = pairEnergy(impact[0], scaled(d, 1.f, -1.f), count);
++            const float gain = float(std::sqrt(normal / opposed));
++            contrast[0][k - firstImpact] = scaled(d, -gain, gain);
++            contrast[1][k - firstImpact] = scaled(d, gain, -gain);
++            contrast[2][k - firstImpact] = scaled(d, -1.f, -1.f);
++        }
+         // Slow case response to the upper action. Paired rotations start
+         // in opposition so a blow adds no instantaneous pressure step.
+         auto caseMode = [&](int i, float f, float loss, float weight) {
+@@ -183,7 +213,8 @@ struct Action {
+             if (k > 80) {
+                 const float impulse = .2f * std::pow(speed * .25f, 1.36f) * ease((k - 80.f) / 13.f) *
+                                       (1 - .45f * ease((k - 98.f) / 9.f));
+-                impact[0].excite(atKey[0], impulse);
++                const auto &pair = trial >= 1 && trial <= 3 ? contrast[trial - 1][k - firstImpact] : atKey[0];
++                impact[0].excite(pair, impulse);
+                 impact[1].excite(atKey[1], impulse);
+                 if (k > 87)
+                     impact[2].excite(atKey[2], .0045f * speed * ease((k - 87.f) / 16.f));
+diff --git a/engine/piano.cpp b/engine/piano.cpp
+index b70627b..207b7d1 100644
+--- a/engine/piano.cpp
++++ b/engine/piano.cpp
+@@ -8,6 +8,14 @@
+ #include "platform/cpu.h"
+ #include <algorithm>
+ #include <stdexcept>
++#if defined(_WIN32)
++#ifndef NOMINMAX
++#define NOMINMAX
++#endif
++#include <windows.h>
++#else
++#include <cstdlib>
++#endif
+
+ namespace piano {
+ using namespace physics;
+@@ -16,6 +24,21 @@ constexpr int quantum = BridgeField::frames;
+ // callback then needs at most one extra split per 256 samples.
+ constexpr int sleepPeriod = 4 * quantum;
+
++// R161 control thread only. The /MT DLL has its own CRT environment,
++// so use the process environment to see changes made by the host.
++static int impactTrial() noexcept {
++#if defined(_WIN32)
++    char value[2]{};
++    if (GetEnvironmentVariableA("ATELIER_TEST_IMPACT", value, 2) != 1)
++        return 0;
++#else
++    const char *value = std::getenv("ATELIER_TEST_IMPACT");
++    if (!value || !value[0] || value[1])
++        return 0;
++#endif
++    return value[0] >= '1' && value[0] <= '3' ? value[0] - '0' : 0;
++}
++
+ struct Piano::Model {
+     const bool wide;
+     const int sampleRate;
+@@ -38,7 +61,9 @@ struct Piano::Model {
+
+     Model(int rate, bool useWide)
+         : wide(useWide), sampleRate(rate), dt(1.f / rate), strings(wide ? makeAVX(rate) : makeSSE(rate)),
+-          receivers(rate, dt), action(rate, dt), field(rate, dt) {}
++          receivers(rate, dt), action(rate, dt), field(rate, dt) {
++        action.trial = impactTrial();
++    }
+
+     void reset() {
+         pedals = {};
+@@ -195,6 +220,8 @@ bool Piano::inspectContact(int midi, HammerTrace &out) const noexcept {
+ }
+ void Piano::reset() {
+     m->reset();
++    // CC120 can reset Model during rendering. Keep its trial unchanged.
++    m->action.trial = impactTrial();
+ }
+ void Piano::alignActionNoise(std::uint64_t frame) noexcept {
+     m->action.rng = Action::noiseStateAt(frame);
