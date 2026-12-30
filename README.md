@@ -4,11 +4,13 @@ Windows 11 x64 用の物理モデリングピアノ。88 鍵の手弾きと、GP
 
 [演奏を始める](#すぐに弾く)　·　[ソースの構成](#ソースの構成)　·　[ビルド](#ソースからビルド)　·　[研究の入口](research/README.md)　·　[文書一覧](docs/README.md)
 
-**[Atelier 0.12.0 をダウンロード](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.12.0/Atelier-0.12.0-Windows-x64.zip)**　Windows x64 版の ZIP を展開し、`Atelier/Piano.exe` を起動してください。10曲のステレオ WAV と MIDI は `Atelier/Recordings` にあります。[リリースと SHA-256](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.12.0)・[操作ガイド](distribution/windows/MANUAL.md)・[変更点](distribution/windows/CHANGELOG.md)
+**[Atelier 0.13.0 をダウンロード](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.13.0/Atelier-0.13.0-Windows-x64.zip)**　Windows x64 版の ZIP を展開し、`Atelier/Piano.exe` を起動してください。11曲のステレオ WAV と MIDI は `Atelier/Recordings` にあります。[リリースと SHA-256](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/tag/v0.13.0)・[操作ガイド](distribution/windows/MANUAL.md)・[変更点](distribution/windows/CHANGELOG.md)
+
+**[指を離す速さで、響きがどう変わるかを見る](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.13.0/Atelier-release.mp4)**　24秒の練習譜です。4秒からはダンパーが閉じるまでの紫の目盛りを、8秒からは連打の合間にできる隙間を追ってみてください。[音だけを聴く](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.13.0/release.wav)・[画面を見る](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.13.0/Atelier-release.png)・[手弾きで試す](distribution/windows/MANUAL.md#指を離す速さを比べる)
 
 **[同じ鍵の3本の弦を見る](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.12.0/Atelier-unison.mp4)**　「弦から弦へ」の28秒。6秒付近で色の針が開き、3本の振動が互いに弱め合います。8秒で打弦力に、12秒で中央ペダルに切り替わります。[基音](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.12.0/Atelier-unison.png)・[第2部分音](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.12.0/Atelier-partial.png)・[音だけを聴く](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.12.0/inside.wav)
 
-**[《月光》第3楽章を聴く](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.12.0/moonlight-iii.wav)**　約6分55秒。0:29 と 2:03 で同じ旋律の歌い方が変わり、3:23 からは左手が歌います。6:25 の Adagio では二度目の低音に耳を澄ませてください。[ホール版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.12.0/moonlight-iii-hall.wav)・[演奏の設計と試聴位置](docs/moonlight.md)
+**[《月光》第3楽章を聴く](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.13.0/moonlight-iii.wav)**　約6分55秒。0:29 と 2:03 で同じ旋律の歌い方が変わり、3:23 からは左手が歌います。6:25 の Adagio では二度目の低音に耳を澄ませてください。[ホール版](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.13.0/moonlight-iii-hall.wav)・[演奏の設計と試聴位置](docs/moonlight.md)
 
 **[《月光》で低音を残すときの指とダンパー](https://github.com/Mugen-Ibi/Piano-Physical-Sound/releases/download/v0.12.0/Atelier-ties.mp4)**　第9〜12小節付近の8秒を2回。後半では G♯3 を小節の終わり近くまで押さえます。F4 → F8 で同じ動きを確かめられます。[6か所の比較](research/experiments/recital07/ties.md)
 
@@ -34,11 +36,14 @@ Windows 11 x64 用の物理モデリングピアノ。88 鍵の手弾きと、GP
 
 **グランドの中を見る**　F4 で内部を開き、弦をクリックするか鍵盤を右クリックすると1鍵に固定できます。← → で半音ずつ移動し、「固定中」で自動追従に戻ります。F5 で断面だけをスローから打弦同期に切り替えられます。音色と演奏の速さは変わりません。F6 で現在の打弦力を開き、「基準に残す」を押して次の一打と比べられます。F7 は共鳴の表示を切り替えます。[ペダルを使った観察手順](distribution/windows/MANUAL.md#ペダルと共鳴を観察する)
 
+**鍵をゆっくり戻す**　N を押したまま PC の演奏キーかマウスの左ボタンを離します。MIDI 鍵盤が離鍵速度を送る場合は、歯車から「MIDI　離鍵の速さを使う」をオンにします。[譜面](docs/guide/score.md)では音符の末尾の `lift=` で指定します。
+
 **MIDI で和音をずらして弾く**　歯車の[「MIDI　受信間隔を優先」](docs/guide/windows.md#入力の間隔を優先する場合)で、近い時刻に届いた打鍵の間隔を保ちやすくなります。発音までの時間が増えるため、既定は「すぐに鳴らす」です。
 
 | 例 | 試せる表現 |
 |---|---|
 | [ベートーヴェン《月光》第3楽章](examples/moonlight-iii.piano) | 提示部の反復を含む全曲。分散和音の頂点での踏み替え、左手に移る旋律、カデンツァと Adagio。[聴きどころと検証](docs/moonlight.md) |
+| [指を離す速さ](examples/release.piano) | F9 → Enter で中央のドの打弦、連打、ハーフペダル、和音へ。最後は一番上のソだけがゆっくり戻る |
 | [弦から弦へ](examples/inside.piano) | 3本のペダルと弦の本数の違いを観察する28秒。最初は C3 を右クリックして、半踏みで変わる共鳴に注目 |
 | [タッチの聴き比べ](examples/touch.piano) | 同じド・ミ・ソを4回弾き、均等 → ソ → ミ → ドの順で強調。後半は中央ハの5段階の強弱 |
 | [石段のこだま](examples/echo.piano) | 6/8 拍子。強打のすぐ後に弱く弾き直す反響、低音だけのソステヌート、途中で左手に移る旋律 |
@@ -77,7 +82,7 @@ Windows 11 x64 用の物理モデリングピアノ。88 鍵の手弾きと、GP
 | --- | --- |
 | [engine/](engine) | 88鍵の物理音源。C++20、[組み込み用の C API](docs/architecture/api.md)、計算済みの響板係数 |
 | [applications/](applications) | Windows GUI、CLI、楽譜・MIDI、編集、再生、WAV 書き出し |
-| [examples/](examples) | 「弦から弦へ」と開発版の「指を離す速さ」を含む11曲の譜面 |
+| [examples/](examples) | 「弦から弦へ」と「指を離す速さ」を含む11曲の譜面 |
 
 [製品の回帰テスト](tests/README.md)は `tests/` だけを追加すれば実行できます。製品のビルドと CTest は `research/` に依存しません。
 
@@ -102,7 +107,7 @@ cmake --install build-product --config Release --component Runtime --prefix buil
 | 製品を検証する | `cmake --preset verify` → `cmake --build --preset verify` → `ctest --preset verify` | `build-verify/` |
 | Windows の性能計測器を作る | `cmake --preset benchmarks` → `cmake --build --preset benchmarks` | `build-benchmarks/` |
 
-配布時のソースは [v0.12.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.12.0)、[v0.11.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.11.0)、[v0.10.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.10.0)、[v0.9.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.9.0)、[v0.8.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.8.0)、[v0.7.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.7.0)、[v0.6.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.6.0)、[v0.7.0-beta.1](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.7.0-beta.1)、[v0.7.0-beta.2](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.7.0-beta.2) に固定しています。各タグを使う場合は、その版の手順に従ってください。
+配布時のソースは [v0.13.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.13.0)、[v0.12.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.12.0)、[v0.11.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.11.0)、[v0.10.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.10.0)、[v0.9.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.9.0)、[v0.8.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.8.0)、[v0.7.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.7.0)、[v0.6.0](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.6.0)、[v0.7.0-beta.1](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.7.0-beta.1)、[v0.7.0-beta.2](https://github.com/Mugen-Ibi/Piano-Physical-Sound/tree/v0.7.0-beta.2) に固定しています。各タグを使う場合は、その版の手順に従ってください。
 
 ## 文書
 
