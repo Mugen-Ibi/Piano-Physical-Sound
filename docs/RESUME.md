@@ -4,7 +4,7 @@
 
 ## 指の戻し方
 
-[R152・155・159](../research/experiments/release152/README.md) で離鍵の速さを譜面・MIDI・手弾きに通し、F8 に全閉までの時間を追加した。例は [指を離す速さ](../examples/release.piano)。実鍵盤の出力特性は未確認。遅い離鍵に使ったレールの接触式を、通常離鍵での不連続にも使えるか別に検証する。
+[R152・155・159](../research/experiments/release152/README.md) で離鍵の速さを譜面・MIDI・手弾きに通し、F8 に全閉までの時間を追加した。例は [指を離す速さ](../examples/release.piano)。実鍵盤の出力特性は未確認。[R162](../research/experiments/rail162/README.md) で通常離鍵も同じレールの接触式にした。0.12 と全曲で同じ波形の検証点は c09581d まで。[R160](../research/experiments/cantabile160/README.md) の15音で離鍵の速さを変えた《月光》は試聴で共通の利点が出ず、採用を見送った。
 
 ## 音源の次の検討に向けて
 

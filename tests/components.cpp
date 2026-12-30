@@ -322,7 +322,8 @@ void guidedReturn() {
     // A retreating sustain rail can just graze the lever. Move pedal-up
     // through that point one sample at a time. Compare total squared
     // drive, since a given budget can be spent in several small taps.
-    for (auto [v, cc, first, last] : {std::array{1, 96, 320, 620}, {1, 64, 1940, 2190}, {63, 64, 555, 640}}) {
+    for (auto [v, cc, first, last] : {std::array{1, 96, 320, 620}, {1, 64, 1940, 2190},
+                                     {63, 64, 555, 640}, {64, 64, 530, 660}, {0, 96, 0, 300}}) {
         constexpr float dt = 1.f / 48000;
         float previousEnergy = -1;
         for (int offset = first; offset <= last; ++offset) {
@@ -334,7 +335,8 @@ void guidedReturn() {
             flight.impulse = _mm_set1_ps(1);
             std::array<Damper, 88> keys{};
             auto &finger = keys[index].finger;
-            finger.guide(returnDelay(v), flight.step, dt);
+            if (const float delay = returnDelay(v); delay > 0)
+                finger.guide(delay, flight.step, dt);
             float remaining = 1, energy = 0;
             Pedals pedal;
             pedal.pedal = pedal.railDepth = cc / 127.f;

@@ -115,12 +115,12 @@ struct DamperReturn {
                 if (height > lift[i])
                     continue;
                 // A grazing touch on a retreating rail need not consume
-                // the whole guided return. Use a smooth compression zone
+                // the whole return. Use a smooth compression zone
                 // (8% of travel, assumed). Charge only new overlap
-                // and spend any balance on final seating. A free return
-                // retains the original first-crossing impulse.
+                // and spend any balance on final seating. Full seating
+                // with no rail lift still excites a single impulse.
                 float fraction = 1;
-                if (key.remaining > 0 && finger.speedRatio < 1) {
+                if (key.remaining > 0) {
                     fraction = unit(ease((lift[i] - height) / .08f));
                     if (fraction <= key.transferred)
                         continue;
